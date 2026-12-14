@@ -296,6 +296,36 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .foldbody>section>.headrow:first-child{justify-content:flex-end}
 .foldbody>section>.headrow:first-child:not(:has(button)){display:none}
 .folds{gap:0}
+/* last workout, widgets, metrics, profile tabs */
+.prline{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 12px;border-radius:10px;background:rgba(242,194,48,.08);font-size:14px}
+.prline .mono{font-size:13px;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.musc{display:flex;flex-direction:column;gap:6px}
+.mrow{display:grid;grid-template-columns:minmax(0,104px) 1fr 24px;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.mrow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .mono{text-align:right;color:var(--faint);font-size:12px}
+.mbar{height:6px;border-radius:3px;background:var(--raised2);overflow:hidden}.mfill{display:block;height:100%;border-radius:3px;background:var(--fg);transform-origin:left}
+.enter .mfill{animation:grow .7s .2s var(--ease) both}
+.callouts{display:flex;flex-direction:column;gap:8px}
+.callout{display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.35}
+.cdot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--faint);transform:translateY(-1px)}.cdot.up{background:var(--up)}.cdot.down{background:var(--down)}
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.widget{display:flex;flex-direction:column;gap:2px;min-height:92px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-align:left;min-width:0}
+.widget .wk{font-size:12px;color:var(--muted)}
+.widget .wv{font-size:22px;font-weight:500;letter-spacing:-.01em;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:auto}
+.widget .ws{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rankcorner{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.metric{padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-width:0}
+.metric .k{font-size:12px;color:var(--muted)}.metric .v{font-size:18px;font-weight:500;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.metric .s{font-size:12px;color:var(--faint)}
+.ptabs{position:sticky;top:0;z-index:4;margin:0 -20px;padding:10px 20px;background:rgba(20,20,21,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.bstyles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bstyle{height:56px;border-radius:10px;border:1px solid var(--line);overflow:hidden;position:relative}
+.bstyle[aria-pressed="true"]{box-shadow:0 0 0 2px var(--fg)}
+.bstyle span{position:absolute;left:6px;bottom:4px;font-size:11px;color:var(--fg);text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.banner .bart{position:absolute;inset:0;width:100%;height:100%}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,20,21,.55) 0%,rgba(20,20,21,0) 38%,rgba(20,20,21,0) 62%,rgba(20,20,21,.85) 100%);pointer-events:none}
+.banner.preview::after{display:none}
+.bio.err{border-color:var(--down)}
 /* leaderboard */
 .lbtabs{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .lbnote{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:28px;padding:0 10px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--muted)}
@@ -520,7 +550,7 @@ function flagSvg(code, w = 22) {
 }
 const USER_RE = /^[a-z0-9._]{3,20}$/;
 const cleanUser = (v) => String(v || '').trim().replace(/^@/, '').toLowerCase();
-const userError = (u) => !u ? 'Choose a username' : u.length < 3 ? 'Usernames need at least 3 characters' : u.length > 20 ? 'Usernames can be at most 20 characters' : !USER_RE.test(u) ? 'Use only letters, numbers, dots and underscores' : /^[._]|[._]$/.test(u) ? 'Usernames can’t start or end with . or _' : '';
+const userError = (u) => !u ? 'Choose a username' : u.length < 3 ? 'Usernames need at least 3 characters' : u.length > 20 ? 'Usernames can be at most 20 characters' : !USER_RE.test(u) ? 'Use only letters, numbers, dots and underscores' : /^[._]|[._]$/.test(u) ? 'Usernames can’t start or end with . or _' : hasBadWords(u.replace(/[._]/g, ' ')) || hasBadWords(u) ? 'Pick a friendlier username' : '';
 const suggestUser = (n) => String(n || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa').replace(/[^a-z0-9]/g, '').slice(0, 20);
 const countryOptions = (sel) => `<option value="">Choose country</option>` + COUNTRIES.map(([c, n]) => `<option value="${c}"${c === sel ? ' selected' : ''}>${esc(n)}</option>`).join('');
 
@@ -714,7 +744,7 @@ function nextTrainingAfter(r, i) {
   return null;
 }
 function typicalMinutes(day) {
-  const ws = state.history.filter((w) => w.dayId === day.id).slice(-5);
+  const ws = state.history.filter((w) => w.dayId === day.id && w.end - w.start >= 5 * 60000).slice(-5); // ignore sessions shorter than 5 min
   if (ws.length) return Math.round(ws.reduce((t, w) => t + (w.end - w.start), 0) / ws.length / 60000);
   return day.ex.reduce((t, e) => t + e.sets * 3, 0);
 }
@@ -925,6 +955,10 @@ function prevListHtml(day) { // the first exercises with what you lifted last ti
   }).join('');
   return `<div class="prevlist">${rows}${day.ex.length > 3 ? `<div class="more">+ ${day.ex.length - 3} more</div>` : ''}</div>`;
 }
+function rankCornerHtml() { // your overall rank, always in the top corner
+  const o = rankReady() ? overallRank(rankAll()) : null; const r = o && o.t != null ? o : null;
+  return `<button class="rankcorner" id="rankCorner" data-act="openRanks" aria-label="${r ? 'Your rank: ' + esc(rankName(r)) : 'Strength ranks'}">${rankEmblem(r, 34)}</button>`;
+}
 function vToday() {
   if (!state.settings.onboarded) { ui.screen = 'welcome'; return vOnboarding(); }
   const a = state.active;
@@ -955,15 +989,17 @@ function vToday() {
         card = `<div style="display:flex;flex-direction:column;gap:4px">${label}<h1 class="hero-day">${esc(nd.day.name)}</h1><div class="muted small">${nd.day.ex.length} exercises · about ${typicalMinutes(nd.day)} min</div></div>
           ${prevListHtml(nd.day)}
           <div style="display:flex;flex-direction:column;gap:4px"><button class="btn" data-act="start" data-id="${nd.day.id}">Start workout</button>
-          <button class="btn-quiet" data-act="openRoutine" data-id="${r.id}">Choose another day</button></div>`;
+          <button class="btn-quiet" data-act="chooseDay">Choose another day</button></div>`;
       }
     }
   }
   return `<main class="home">
-    <header style="display:flex;flex-direction:column;gap:14px"><div class="home-bar"><button class="avatar" data-act="tab" data-s="profile" aria-label="Your profile">${name ? esc(name.charAt(0).toUpperCase()) : ICON.user}</button>${splitMenuHtml()}<span class="date">${date}</span></div>
+    <header style="display:flex;flex-direction:column;gap:14px"><div class="home-bar"><button class="avatar" data-act="tab" data-s="profile" aria-label="Your profile">${name ? esc(name.charAt(0).toUpperCase()) : ICON.user}</button>${splitMenuHtml()}<span class="date">${date}</span>${rankCornerHtml()}</div>
       <p class="muted" id="greeting" style="margin:0;font-size:15px">${esc(greeting())}</p></header>
     <section class="hero card-s" id="hero">${card}</section>
     ${weekBlockHtml()}
+    ${lastWorkoutHtml()}
+    ${widgetsHtml()}
   </main>${tabsHtml()}`;
 }
 function setVal(e, si) { // what a set shows: typed values, else last time's
@@ -1043,14 +1079,14 @@ function vWorkout() {
         if (sp) h += `<div class="muted small mono" style="padding-left:44px">${fmtNum(Math.round(sp * 10) / 10)} km/h average</div>`;
       });
     } else {
-      h += `<div class="set-grid set-head"><span>Set</span><span>kg</span><span>Reps</span><span></span></div>`;
+      h += `<div class="set-grid set-head"><span>Set</span><span>${eqOf(e.exId) === 'Bodyweight' ? '+kg' : 'kg'}</span><span>Reps</span><span></span></div>`;
       let work = 0;
       e.sets.forEach((st, si) => {
         const p = prev ? prev[Math.min(si, prev.length - 1)] : null;
         const type = st.type || 'normal'; if (type !== 'warmup') work++;
         const kgVal = st.done && parseNum(st.kg) !== null ? fmtNum(parseNum(st.kg)) : st.kg;
         h += `<div class="set-grid${st.done ? ' isdone' : ''}"><button class="stype ${type}" data-act="setType" data-e="${ei}" data-s="${si}" aria-label="Set ${si + 1}: ${TYPE_NAME[type]}. Tap to change type">${TYPE_TAG[type] || work}</button>
-          <input class="num" inputmode="decimal" autocomplete="off" maxlength="7" data-input="kg" data-e="${ei}" data-s="${si}" value="${esc(kgVal)}" placeholder="${p && isWeightSet(p) ? fmtNum(p.kg) : 'kg'}" aria-label="Set ${si + 1} weight in kg">
+          <input class="num" inputmode="decimal" autocomplete="off" maxlength="7" data-input="kg" data-e="${ei}" data-s="${si}" value="${esc(kgVal)}" placeholder="${p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') : eqOf(e.exId) === 'Bodyweight' ? 'BW' : 'kg'}" aria-label="Set ${si + 1} ${eqOf(e.exId) === 'Bodyweight' ? 'added weight in kg, empty for bodyweight' : 'weight in kg'}">
           <input class="num" inputmode="numeric" autocomplete="off" maxlength="3" data-input="reps" data-e="${ei}" data-s="${si}" value="${esc(st.reps)}" placeholder="${p && isWeightSet(p) ? p.reps : 'reps'}" aria-label="Set ${si + 1} reps">
           <button class="check${st.done ? ' on' : ''}" id="chk-${ei}-${si}" data-act="toggleSet" data-e="${ei}" data-s="${si}" aria-pressed="${!!st.done}" aria-label="Complete set ${si + 1}">${ICON.check}</button></div>`;
       });
@@ -1119,7 +1155,7 @@ function vRoutines() {
   const rows = state.routines.length ? state.routines.map((r) => {
     const on = r.id === state.activeRoutineId;
     return `<button class="row" data-act="openRoutine" data-id="${r.id}"><span><span class="row-main" style="display:block;${on ? 'font-weight:600' : ''}">${esc(r.name)}</span><span class="sub">${r.days.length} day${r.days.length === 1 ? '' : 's'} · ${modeName(r.mode)}</span></span><span class="right">${on ? '<span class="pos" style="font-weight:600">Active</span>' : ''}</span></button>`;
-  }).join('') : '<div class="empty">No splits yet. Tap + to create one.</div>';
+  }).join('') : '<div class="empty" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">A split is the days you train, like Push, Pull and Legs.<button class="btn" data-act="newRoutine" id="emptyNewSplit">Create your first split</button></div>';
   return `<main class="screen tabbed">
     <header class="headrow"><h1 class="title">Routines</h1><button class="iconbtn" data-act="newRoutine" aria-label="New split">${ICON.plus}</button></header>
     <section class="list"><div class="label">Your splits</div>${rows}</section>
@@ -1240,7 +1276,7 @@ function strength(days) {
   }
   return { pct: changes.length ? median(changes) : null, count: changes.length, series };
 }
-function vProgress() {
+function progressBodyHtml() {
   const p = ui.period; const since = Date.now() - p * DAY;
   const st = strength(p);
   const map = {};
@@ -1268,15 +1304,46 @@ function vProgress() {
   const head = st.pct === null ? '<div class="muted">Needs at least two sessions of a lift in this period.</div>'
     : `<div style="display:flex;align-items:baseline;gap:8px"><span class="big">${st.pct >= 0 ? '+' : '−'}${fmtNum(Math.round(Math.abs(st.pct) * 1000) / 10)} %</span><span class="muted small">median of ${st.count} lift${st.count > 1 ? 's' : ''}</span></div>
        ${chartSvg(st.series, 'Estimated strength trend')}<div class="headrow muted" style="font-size:12px"><span>${months(0)}</span><span>${months(0.5)}</span><span>Now</span></div>`;
-  return `<main class="screen tabbed">${ui.stack.length ? backHtml(backLabel('Profile')) : ''}
-    <header class="headrow"><h1 class="title">Progress</h1>
+  return `<section id="progressTab" style="gap:28px">
+    <header class="headrow"><h2 class="title" style="font-size:24px;margin:0">Progress</h2>
       <div class="seg">${[[30, 'Month'], [90, '3 mo'], [365, 'Year']].map(([v, l]) => `<button data-act="period" data-p="${v}" aria-pressed="${p === v}">${l}</button>`).join('')}</div></header>
     ${calendarHtml()}
     <section><div class="label">Estimated strength</div>${head}</section>
+    ${metricsHtml(since, p)}
     <button class="link" style="align-self:flex-start" data-act="moreStats" aria-expanded="${!!ui.moreStats}">${ui.moreStats ? 'Fewer stats' : 'More stats'}</button>
     ${ui.moreStats ? weeklySetsHtml() + muscleActivityHtml(since, { 30: 'last month', 90: 'last 3 months', 365: 'last year' }[p]) : ''}
-    <section class="list"><div class="label">Exercises</div>${rows}${crow}</section>
-  </main>${tabsHtml()}`;
+    <section class="list"><div class="label">Exercises</div>${rows}${crow}</section></section>`;
+}
+function metricsHtml(since, p) { // ten honest numbers for the chosen period
+  const W = state.history.filter((w) => w.start >= since); if (!W.length) return '';
+  const from = Math.max(since, startOfDay(state.history[0].start)); // a new user is measured from their first workout, not a whole year
+  const weeks = Math.max(1, (Date.now() - from) / (7 * DAY));
+  const sets = W.reduce((t, w) => t + w.ex.reduce((u, e) => u + e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).length, 0), 0);
+  const reps = W.reduce((t, w) => t + w.ex.reduce((u, e) => u + e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).reduce((a, x) => a + (x.reps || 0), 0), 0), 0);
+  const vol = W.reduce((t, w) => t + w.ex.reduce((u, e) => u + volOf(e.sets), 0), 0);
+  const avgMin = W.reduce((t, w) => t + (w.end - w.start), 0) / W.length;
+  const prs = W.reduce((t, w) => t + workoutPrs(w).length, 0);
+  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']; const dc = Array(7).fill(0); W.forEach((w) => dc[(new Date(w.start).getDay() + 6) % 7]++);
+  const fav = dc.indexOf(Math.max(...dc));
+  const heavy = W.reduce((m, w) => w.ex.reduce((mm, e) => e.sets.reduce((k, x) => (isWeightSet(x) && x.kg > (k ? k.kg : 0) ? { kg: x.kg, id: e.exId } : k), mm), m), null);
+  const mus = {}; W.forEach((w) => w.ex.forEach((e) => { const m = (exById(e.exId) || {}).muscle; if (m) mus[m] = (mus[m] || 0) + e.sets.filter((x) => !isWarm(x)).length; }));
+  const topM = Object.entries(mus).sort((a, b) => b[1] - a[1])[0];
+  const g = state.goal; let cons = null;
+  if (g && g.per === 'week') { const wkS = weekKey(from); const ks = []; for (let k = wkS; k < Date.now(); k += 7 * DAY) ks.push(k); const hit = ks.filter((k) => W.filter((w) => w.start >= k && w.start < k + 7 * DAY).length >= g.count).length; cons = Math.round(hit / Math.max(1, ks.length) * 100); }
+  const m = [
+    ['Workouts', fmtNum(W.length), fmtNum(Math.round(W.length / weeks * 10) / 10) + ' a week'],
+    ['Average session', fmtDur(avgMin), 'From start to finish'],
+    ['Records', fmtNum(prs), 'Personal records set'],
+    ['Favourite day', days[fav], dc[fav] + ' workouts']
+  ];
+  m.push(
+    ['Working sets', fmtNum(Math.round(sets / weeks)) + ' a week', fmtNum(sets) + ' in total'],
+    ['Volume', fmtNum(Math.round(vol / weeks / 100) / 10) + ' t a week', fmtNum(Math.round(vol / 1000)) + ' t in total'],
+    ['Average reps', sets ? fmtNum(Math.round(reps / sets * 10) / 10) : '—', 'Per working set'],
+    ['Heaviest lift', heavy ? fmtNum(heavy.kg) + ' kg' : '—', heavy ? exName(heavy.id) : ''],
+    ['Most trained', topM ? topM[0] : '—', topM ? topM[1] + ' sets' : ''],
+    ['Consistency', cons === null ? '—' : cons + ' %', cons === null ? 'Set a weekly goal' : 'Weeks on goal']);
+  return `<section id="metrics"><div class="label">Metrics</div><div class="mgrid">${m.map(([k, v, sub]) => `<div class="metric"><span class="k">${k}</span><span class="v">${esc(v)}</span><span class="s">${esc(sub)}</span></div>`).join('')}</div></section>`;
 }
 function vLift() {
   const id = ui.liftId; const x = exById(id);
@@ -1385,7 +1452,7 @@ function vProfile() {
   const list = (ui.showAll ? H.slice().reverse() : H.slice(-5).reverse()).map((w) => `<button class="row" data-act="openWorkout" data-id="${esc(w.id)}"><span><span class="row-main" style="display:block">${esc(w.name)}</span><span class="sub">${new Date(w.start).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span></span><span class="right">${fmtDur(w.end - w.start)} · ${w.ex.reduce((t, e) => t + e.sets.length, 0)} sets</span></button>`).join('') || '<div class="empty">No workouts yet.</div>';
   const favs = exerciseSessions(0).slice(0, 3);
   return `<main class="screen tabbed" style="padding-top:0">
-    <div class="banner${banner ? ' has' : ''}">${banner ? `<img src="${esc(banner.data)}" alt="">` : ''}
+    <div class="banner${banner ? ' has' : ''}">${banner ? `<img src="${esc(banner.data)}" alt="">` : bannerArt(state.settings.bannerStyle)}
       <div class="banner-bar"><h1 style="margin:0;font-size:17px;font-weight:600">Profile</h1><button class="iconbtn round" data-act="openSettings" aria-label="Settings">${ICON.gear}</button></div></div>
     <section class="phead">
       <div class="headrow" style="align-items:flex-end"><span class="avatar big" aria-hidden="true">${s.name ? esc(s.name.charAt(0).toUpperCase()) : ICON.user}</span>
@@ -1400,11 +1467,12 @@ function vProfile() {
       <div><div class="muted small">Workouts</div><div class="stat-v">${H.length}</div></div>
       <div><div class="muted small">Hours</div><div class="stat-v">${hours}</div></div></div>
       ${state.friends.length ? '' : '<div class="muted small">Adding friends comes with the social update.</div>'}</section>
-    <div class="folds" id="profileData">${profileFoldsHtml(list, favs)}</div>
+    <div class="ptabs"><div class="seg" role="group" aria-label="Profile or progress">${[['profile', 'Profile'], ['progress', 'Progress']].map(([v, l]) => `<button data-act="profTab" data-v="${v}" aria-pressed="${(ui.profTab || 'profile') === v}">${l}</button>`).join('')}</div></div>
+    ${ui.profTab === 'progress' ? progressBodyHtml() : `<div class="folds" id="profileData">${profileFoldsHtml(list, favs)}</div>`}
   </main>${tabsHtml()}`;
 }
 // Profile data folds open one section at a time; which ones are open is remembered between visits
-const PROFILE_FOLDS = ['progress', 'recent', 'favs', 'goal', 'body', 'myex', 'data'];
+const PROFILE_FOLDS = ['recent', 'favs', 'goal', 'body', 'myex', 'data'];
 function foldHtml(id, title, summary, body) {
   if (!body) return '';
   const open = !!(state.settings.profOpen || {})[id];
@@ -1420,12 +1488,7 @@ function profileFoldsHtml(list, favs) {
   const w = state.body.weights.length ? state.body.weights[state.body.weights.length - 1] : null;
   const custom = state.lib.filter((x) => x.custom && !x.hidden).length;
   ui.foldAnim = ui.foldAnim || null;
-  const st0 = strength(90);
   const out = [
-    foldHtml('progress', 'Progress', st0.pct === null ? 'Strength · 3 months' : `Strength ${st0.pct >= 0 ? '+' : '−'}${fmtNum(Math.round(Math.abs(st0.pct) * 1000) / 10)} % · 3 mo`,
-      `<section>${calendarHtml()}</section>
-      ${st0.pct !== null ? `<section><div class="muted small">Estimated strength, last 3 months</div>${chartSvg(st0.series, 'Estimated strength trend')}</section>` : ''}
-      <button class="btn ghost" data-act="openProgress">All progress</button>`),
     foldHtml('recent', 'Recent workouts', last ? esc(last.name) + ' · ' + new Date(last.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'None yet',
       `<section class="list"><div class="label">Recent workouts</div>${list || '<div class="empty">Your workouts show up here.</div>'}
       ${H.length > 5 ? `<button class="link" style="align-self:flex-start" data-act="toggleAll">${ui.showAll ? 'Show fewer' : 'Show all ' + H.length}</button>` : ''}</section>`),
@@ -1439,6 +1502,24 @@ function profileFoldsHtml(list, favs) {
   ui.foldAnim = null;
   return out;
 }
+/* Profile banner: an uploaded photo, or one of four drawn styles */
+const BANNER_STYLES = { graphite: 'Graphite', chalk: 'Chalk', plates: 'Plates', night: 'Night' };
+function bannerArt(style, h = 160) {
+  const W = 430; const st = BANNER_STYLES[style] ? style : 'graphite';
+  const body = {
+    graphite: `<rect width="${W}" height="${h}" fill="#1B1B1D"/><g stroke="rgba(237,237,235,.05)" stroke-width="1">${Array.from({ length: 40 }, (_, i) => `<line x1="${i * 18 - 120}" y1="0" x2="${i * 18 - 120 + h}" y2="${h}"/>`).join('')}</g>
+      <circle cx="${W - 70}" cy="${h * 0.45}" r="${h * 0.62}" fill="none" stroke="rgba(237,237,235,.06)" stroke-width="22"/><circle cx="${W - 70}" cy="${h * 0.45}" r="14" fill="rgba(237,237,235,.08)"/>`,
+    chalk: `<rect width="${W}" height="${h}" fill="#222224"/>${Array.from({ length: 70 }, (_, i) => { const x = (i * 97) % W, y = (i * 53) % h, r = 6 + (i * 7) % 26; return `<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(237,237,235,${(0.015 + (i % 5) * 0.008).toFixed(3)})"/>`; }).join('')}
+      <path d="M-10 ${h * 0.7} C ${W * 0.3} ${h * 0.5}, ${W * 0.6} ${h * 0.95}, ${W + 10} ${h * 0.6}" stroke="rgba(237,237,235,.12)" stroke-width="10" fill="none" stroke-linecap="round"/>`,
+    plates: `<rect width="${W}" height="${h}" fill="#161617"/><rect x="0" y="${h * 0.5 - 4}" width="${W}" height="8" fill="#2E2E31"/>
+      ${[[40, '#D8433A', 0.9], [68, '#2F6FD6', 0.9], [94, '#F2C230', 0.8], [116, '#3E9B5F', 0.7]].map(([x, c, k]) => `<rect x="${W - x - 18}" y="${h * (0.5 - k / 2)}" width="18" height="${h * k}" rx="4" fill="${c}" opacity=".55"/>`).join('')}
+      ${[[40, '#D8433A', 0.9], [68, '#2F6FD6', 0.9]].map(([x, c, k]) => `<rect x="${x}" y="${h * (0.5 - k / 2)}" width="18" height="${h * k}" rx="4" fill="${c}" opacity=".35"/>`).join('')}`,
+    night: `<defs><radialGradient id="bn" cx="75%" cy="10%" r="90%"><stop offset="0" stop-color="#2A2A40"/><stop offset=".6" stop-color="#151518"/><stop offset="1" stop-color="#111112"/></radialGradient></defs><rect width="${W}" height="${h}" fill="url(#bn)"/>
+      ${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 131) % W}" cy="${(i * 37) % (h * 0.7)}" r="${i % 7 === 0 ? 1.4 : 0.8}" fill="rgba(237,237,235,${i % 3 ? 0.35 : 0.7})"/>`).join('')}`
+  }[st];
+  return `<svg class="bart" viewBox="0 0 ${W} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${body}</svg>`;
+}
+
 /* Leaderboard. Until the server is live it shows example players (clearly marked) around your real rank;
    leaderboard() is the one place the server's data will plug in. */
 const LB_NAMES = ['mikkel.lifts', 'sara_squats', 'jonas.pr', 'ida.strong', 'emil_benches', 'freja.deads', 'oliver.iron', 'clara.reps', 'noah_pulls', 'alma.gains', 'lucas.plates', 'ella.chalk', 'victor.barbell', 'sofie_lifts', 'william.racks', 'karla.press', 'magnus.heavy', 'anna.sets', 'oscar.grind', 'laura.pump', 'august.lift', 'maja.pr', 'carl.squat', 'nora.bench'];
@@ -1533,6 +1614,7 @@ function vLeaderboard() {
 function leaderboardCardHtml() { // in the Arena
   const lb = leaderboard('global', 'overall'); const me = lb.me;
   return `<section class="list" id="lbCard"><div class="headrow" style="align-items:baseline"><h2 style="margin:0;font-size:15px">Leaderboard</h2><span class="mono small muted">${me ? '#' + fmtNum(me.pos) + ' of ' + fmtNum(lb.total) : 'Not ranked yet'}</span></div>
+    <span class="lbnote" style="margin-bottom:6px">Example players until the server is live</span>
     ${lb.entries.slice(0, 3).map(lbRowHtml).join('')}${me && me.pos > 3 ? `<div class="lbgap" aria-hidden="true">···</div>${lbRowHtml(me)}` : ''}
     <button class="link" style="align-self:flex-start" data-act="openLeaderboard">See leaderboard</button></section>`;
 }
@@ -1560,7 +1642,9 @@ function vFriends() {
     <section class="card-s" id="friendsEmpty" style="gap:12px;align-items:flex-start">
       <span style="color:var(--muted)">${svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.5 3.5 5.2"/>', 32, 1.5)}</span>
       <h2 style="margin:0;font-size:20px">Train with your friends</h2>
-      <p class="muted" style="margin:0">Adding friends needs an account, so it arrives with the server update. Until then everything stays on this phone.</p></section>
+      <p class="muted" style="margin:0">Adding friends needs an account, so it arrives with the server update. Until then everything stays on this phone.</p>
+      <button class="btn" id="inviteBtn" data-act="invite">Invite friends</button>
+      <button class="btn-quiet" data-act="openFriendsBoard">See the friends leaderboard</button></section>
     <section class="list"><div class="label">Coming with friends</div>
       ${soon('Attendance duel', 'Who trains most times in a week or a month', ICON.chart)}
       ${soon('Strength duel', 'Who improves most on a lift you pick', ICON.arena)}
@@ -1765,6 +1849,7 @@ function vSummary() {
   const g = state.goal;
   const w = state.history.find((x) => x.id === S.id);
   const goalHitNow = g && S.goalNow >= g.count;
+  if (goalHitNow && S.goalNow === g.count && !S.celebrated) { S.celebrated = true; S.celebrate = true; setTimeout(() => { confetti(); fanfare(); }, 250); }
   let head;
   if (S.prs.length >= 2) head = 'Record day';
   else if (S.prs.length === 1) head = 'New PR';
@@ -1787,6 +1872,7 @@ function vSummary() {
   return `<main class="screen" style="gap:24px">
     <div class="sumtop"><span style="font-weight:500">Workout complete</span><span class="mono">${esc(S.name)} · ${fmtDur(S.dur)} · ${S.sets} sets</span></div>
     ${top ? barFigureHtml(top.set.kg) : ''}
+    ${S.celebrate && head !== (g.per === 'week' ? 'Weekly goal reached' : 'Monthly goal reached') ? `<div class="prline" id="goalHit" style="font-size:15px"><span class="acc" style="font-weight:500">${g.per === 'week' ? 'Weekly' : 'Monthly'} goal reached</span><span class="mono">${g.count} of ${g.count}</span></div>` : ''}
     <div class="recordhead">${top ? `<span class="k">${S.prs.length > 1 ? `Record day · ${S.prs.length} new records` : 'New record'}</span>` : ''}
       <h1 class="title" id="sumHead" style="margin:0">${esc(top ? top.name : head)}</h1>
       ${top ? `<div class="v"><span class="mono">${esc(fmtSet(top.set).replace(' kg', ''))}</span><span class="mono">${esc(top.diff)}</span></div>` : ''}</div>
@@ -1796,7 +1882,8 @@ function vSummary() {
     ${S.rankUps && S.rankUps.length ? `<section class="list" id="rankUps"><div class="label">${S.rankUps.length === 1 ? L('Rank up', 'Ny rank') : L(`${S.rankUps.length} rank ups`, `${S.rankUps.length} nye ranks`)}</div>${S.rankUps.map(rankUpRowHtml).join('')}</section>` : ''}
     ${S.quests && S.quests.length ? `<section class="list" id="questDone"><div class="label">${S.quests.length === 1 ? 'Quest complete' : S.quests.length + ' quests complete'}</div>${S.quests.map((q) => `<div class="quest done"><span class="qmark on">${svg('<path d="M20 6 9 17l-5-5"/>', 14, 2)}</span><span class="qmain"><span class="qtop"><span>${esc(q.title)}</span></span></span></div>`).join('')}</section>` : ''}
     ${S.badges && S.badges.length ? `<section id="newBadges"><div class="label">${S.badges.length === 1 ? L('New achievement', 'Ny præstation') : L('New achievements', 'Nye præstationer')}</div><div class="bgrid">${S.badges.map((id) => badgeCell(badgeById(id))).join('')}</div></section>` : ''}
-    ${w ? `<section><div class="label">Training split today</div>${donutHtml(muscleSplit([w]), 'Training split today')}</section>
+    ${w && workoutCallouts(w).length ? `<section id="sumCallouts"><div class="label">Worth noting</div>${calloutsHtml(workoutCallouts(w))}</section>` : ''}
+    ${w ? `<section><div class="label">Muscles worked</div>${donutHtml(muscleSplit([w]), 'Training split today')}</section>
     <section class="list"><div class="label">Exercises today</div>${exList}</section>` : ''}
     <section><button class="btn" data-act="summaryDone">Done</button></section></main>`;
 }
@@ -1805,13 +1892,14 @@ function vEditProfile() {
   return `<main class="screen">${backHtml('Profile')}
     <header><h1 class="title">Edit profile</h1></header>
     <section><div class="label">Banner</div>
-      <div class="banner preview${banner ? ' has' : ''}">${banner ? `<img src="${esc(banner.data)}" alt="Your banner">` : '<span class="muted small">No banner yet</span>'}</div>
-      <div style="display:flex;gap:16px"><button class="link" data-act="pickBanner">${banner ? 'Change banner' : '+ Upload banner'}</button>${banner ? '<button class="link-muted" data-act="removeBanner">Remove</button>' : ''}</div></section>
+      <div class="banner preview${banner ? ' has' : ''}" style="position:relative">${banner ? `<img src="${esc(banner.data)}" alt="Your banner">` : bannerArt(s.bannerStyle, 110)}</div>
+      <div style="display:flex;gap:16px"><button class="link" data-act="pickBanner">${banner ? 'Change photo' : '+ Upload a photo'}</button>${banner ? '<button class="link-muted" data-act="removeBanner">Remove photo</button>' : ''}</div>
+      ${banner ? '' : `<div class="bstyles" role="group" aria-label="Banner style">${Object.entries(BANNER_STYLES).map(([k, l]) => `<button class="bstyle" data-act="bannerStyle" data-v="${k}" aria-pressed="${(s.bannerStyle || 'graphite') === k}" aria-label="${l} banner">${bannerArt(k, 56)}<span>${l}</span></button>`).join('')}</div>`}</section>
     <section><label class="label" for="puser">Username</label>
       <div class="atfield"><span aria-hidden="true">@</span><input id="puser" class="text" maxlength="21" autocapitalize="none" spellcheck="false" data-input="profUser" value="${esc(ui.profUser)}"></div></section>
     <section><label class="label" for="bio">Bio</label>
       <textarea id="bio" class="text" style="height:96px;padding:10px 12px;resize:none" maxlength="150" data-input="bioDraft" placeholder="A line about you and your training">${esc(ui.bioDraft)}</textarea>
-      <div class="muted small" style="text-align:right" id="bioCount">${ui.bioDraft.length}/150</div></section>
+      <div class="headrow"><span class="small danger" id="bioErr" role="alert">${hasBadWords(ui.bioDraft) ? 'Keep it friendly: no swear words or slurs' : ''}</span><span class="muted small" id="bioCount">${ui.bioDraft.length}/150</span></div></section>
     <section><label class="label" for="pcountry">Country</label>
       <div style="display:flex;align-items:center;gap:10px"><span id="countryFlag" style="display:flex">${flagSvg(ui.profCountry, 30)}</span><select id="pcountry" class="text" style="max-width:none;flex:1" data-change="profCountry">${countryOptions(ui.profCountry)}</select></div></section>
     <section><button class="btn" data-act="saveProfile">Save</button></section></main>`;
@@ -1865,6 +1953,8 @@ function vSettings() {
     <section class="list"><div class="label">Training</div>
       <button class="row" data-act="openRest"><span class="row-main">Rest timer</span><span class="right">${s.rest.on ? fmtTime(s.rest.secs) : 'Off'}</span></button>
       <div class="row"><div><div>Apple Health</div><div class="sub">Works in the iPhone app</div></div>${switchHtml(s.health, 'toggleHealth', 'Apple Health')}</div></section>
+    <section class="list"><div class="label">Fun</div>
+      <div class="row"><div><div>Celebrations</div><div class="sub">Confetti and a short fanfare when you reach your goal</div></div>${switchHtml(s.fx !== false, 'toggleFx', 'Celebrations')}</div></section>
     <section class="list"><div class="label">Setup</div>
       <button class="row" data-act="askRedoSetup"><span><span class="row-main" style="display:block">Go through setup again</span><span class="sub">Name, username, country, body and goal</span></span></button></section>
     <section class="list"><div class="label">About</div>
@@ -1968,7 +2058,8 @@ function syncBadges() {
   if (!state.badges) state.badges = {};
   const { earned } = historyScan(); const fresh = [];
   Object.entries(earned).forEach(([id, t]) => { if (!state.badges[id]) { state.badges[id] = t; fresh.push(id); } });
-  if (fresh.length) save();
+  let gone = 0; Object.keys(state.badges).forEach((id) => { if (!earned[id]) { delete state.badges[id]; gone++; } }); // edited or deleted history
+  if (fresh.length || gone) save();
   return fresh;
 }
 function badgeIcon(b, on, size = 56) {
@@ -2004,6 +2095,137 @@ function vBadges() {
   return `<main class="screen">${backHtml(backLabel('Arena'))}
     <header><h1 class="title">${L('Achievements', 'Præstationer')}</h1><div class="muted small">${n} ${L('of', 'af')} ${BADGES.length} ${L('unlocked', 'låst op')}</div></header>
     <section><div class="bgrid" id="allBadges">${BADGES.map((b) => badgeCell(b)).join('')}</div></section></main>`;
+}
+
+/* ---------- keep profiles friendly ----------
+   Words are matched after undoing l33t-speak and stretched letters ("fuuuck"). Roots match inside words
+   (so "motherf..." is caught); short words only match whole words, so "class" or "pistol" stay fine. */
+const BAD_ROOTS = ['fuck', 'shit', 'cunt', 'bitch', 'nigg', 'fagg', 'retard', 'whore', 'slut', 'kraftedeme', 'kraftidme', 'fisse', 'luder', 'perker', 'neger', 'kælling', 'bøsserøv', 'motherf'];
+const BAD_WORDS = ['ass', 'asshole', 'dick', 'cock', 'fag', 'pis', 'lort', 'pik', 'røv', 'fanden', 'satan', 'helvede', 'idiot', 'spasser', 'nazi'];
+function cleanText(t) {
+  return String(t || '').toLowerCase().replace(/[0@4]/g, (c) => ({ 0: 'o', '@': 'a', 4: 'a' }[c])).replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[5$]/g, 's').replace(/7/g, 't')
+    .replace(/(.)\1{2,}/g, '$1$1').replace(/[^a-zæøå\s]/g, ' ');
+}
+function hasBadWords(t) {
+  const c = cleanText(t); const squashed = c.replace(/(.)\1+/g, '$1');
+  if (BAD_ROOTS.some((r) => c.includes(r) || squashed.includes(r.replace(/(.)\1+/g, '$1')))) return true;
+  const words = c.split(/\s+/).filter(Boolean);
+  return words.some((w) => BAD_WORDS.includes(w) || BAD_WORDS.includes(w.replace(/(.)\1+/g, '$1')));
+}
+
+/* ---------- the last workout, worth a look ----------
+   Shown on Today and in the summary: records, muscles worked and anything unusual about the session. */
+function workoutCallouts(w) {
+  const out = []; const H = state.history.filter((x) => x.id !== w.id && x.start < w.start);
+  const vol = w.ex.reduce((t, e) => t + volOf(e.sets), 0); const dur = w.end - w.start;
+  const same = H.filter((x) => (w.dayId && x.dayId === w.dayId) || x.name === w.name).slice(-5);
+  const avg = (a) => a.reduce((t, x) => t + x, 0) / a.length;
+  if (same.length >= 2 && vol > 0) {
+    const v0 = avg(same.map((x) => x.ex.reduce((t, e) => t + volOf(e.sets), 0)));
+    const d = v0 > 0 ? (vol - v0) / v0 : 0;
+    if (Math.abs(d) >= 0.25) out.push({ up: d > 0, p: 4, text: `Volume ${Math.round(Math.abs(d) * 100)} % ${d > 0 ? 'above' : 'below'} your usual ${w.name}` });
+    const t0 = avg(same.map((x) => x.end - x.start));
+    if (t0 > 0 && Math.abs(dur - t0) / t0 >= 0.35 && dur > 5 * 60000) out.push({ up: null, p: 6, text: `${dur > t0 ? 'Longer' : 'Shorter'} than usual: ${fmtDur(dur)} against about ${fmtDur(t0)}` });
+  }
+  const prev = H[H.length - 1]; const lighter = [];
+  if (prev) { const gap = Math.floor((startOfDay(w.start) - startOfDay(prev.start)) / DAY); if (gap >= 7) out.push({ up: null, p: 1, text: `First workout in ${gap} days. Welcome back` }); }
+  w.ex.forEach((e) => {
+    if (isCardio(e.exId)) return; const cur = bestSet(e.sets); if (!cur) return;
+    const last = [...H].reverse().find((x) => x.ex.some((y) => y.exId === e.exId));
+    if (!last) { if (H.length >= 3) out.push({ up: true, p: 7, text: `First time doing ${exName(e.exId)}` }); return; }
+    const pb = bestSet(last.ex.find((y) => y.exId === e.exId).sets); if (!pb || !pb.kg || !cur.kg) return;
+    const d = (e1(cur) - e1(pb)) / e1(pb);
+    if (d <= -0.1) lighter.push([e.exId, Math.round(-d * 100)]);
+  });
+  if (lighter.length === 1) out.push({ up: false, p: 3, text: `${exName(lighter[0][0])} was ${lighter[0][1]} % lighter than last time. Tired, or a deload?` });
+  else if (lighter.length > 1) out.push({ up: false, p: 3, text: `${lighter.length} lifts were about ${Math.round(lighter.reduce((t, x) => t + x[1], 0) / lighter.length)} % lighter than last time. Tired, or a deload?` });
+  const day = w.dayId && dayById(w.dayId);
+  if (day && !day.rest) { const miss = day.ex.filter((x) => !w.ex.some((y) => y.exId === x.exId)).length; if (miss) out.push({ up: false, p: 2, text: `Skipped ${miss} planned exercise${miss === 1 ? '' : 's'} from ${day.name}` }); }
+  const hr = new Date(w.start).getHours(); if (hr >= 22 || hr < 5) out.push({ up: null, p: 8, text: 'A late session. Sleep counts as training too' });
+  const work = w.ex.reduce((t, e) => t + e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).length, 0);
+  if (work > 0 && work < 6 && w.ex.some((e) => !isCardio(e.exId))) out.push({ up: false, p: 5, text: `Only ${work} working set${work === 1 ? '' : 's'}. A short one` });
+  return out.sort((x, y) => x.p - y.p).slice(0, 3); // the three that matter most
+}
+function workoutPrs(w) { // records set in this workout
+  const out = []; const before = {};
+  state.history.forEach((x) => { if (x.start >= w.start || x.id === w.id) return; x.ex.forEach((e) => { const b = bestSet(e.sets); if (b && (!before[e.exId] || e1(b) > e1(before[e.exId]))) before[e.exId] = b; }); });
+  w.ex.forEach((e) => { if (isCardio(e.exId)) return; const b = bestSet(e.sets); const p = before[e.exId]; if (b && p && e1(b) > e1(p) + 0.01) out.push({ exId: e.exId, set: b }); });
+  return out;
+}
+function musclesHtml(w) { // muscles worked as bars: the visual and the list in one
+  const by = {}; w.ex.forEach((e) => { const n = e.sets.filter((x) => !isWarm(x)).length; if (!n) return; const m = (exById(e.exId) || {}).muscle || 'Other'; by[m] = (by[m] || 0) + n; });
+  const rows = Object.entries(by).sort((a, b) => b[1] - a[1]); if (!rows.length) return '';
+  const max = rows[0][1];
+  return `<div class="musc" role="list" aria-label="Muscles worked">${rows.slice(0, 6).map(([m, n]) => `<div class="mrow" role="listitem"><span>${esc(m)}</span><span class="mbar"><span class="mfill" style="width:${(n / max * 100).toFixed(0)}%"></span></span><span class="mono">${n}</span></div>`).join('')}</div>`;
+}
+const calloutsHtml = (cs) => cs.length ? `<div class="callouts">${cs.map((c) => `<div class="callout"><span class="cdot ${c.up === true ? 'up' : c.up === false ? 'down' : ''}" aria-hidden="true"></span><span>${esc(c.text)}</span></div>`).join('')}</div>` : '';
+function lastWorkoutHtml() {
+  const w = state.history[state.history.length - 1]; if (!w || state.active) return '';
+  const ago = Math.floor((startOfDay(Date.now()) - startOfDay(w.start)) / DAY);
+  if (ago > 7) return '';
+  const when = ago === 0 ? 'Today' : ago === 1 ? 'Yesterday' : new Date(w.start).toLocaleDateString('en-GB', { weekday: 'long' });
+  const prs = workoutPrs(w); const cs = workoutCallouts(w);
+  const top = prs.slice().sort((a, b) => (b.set.kg || 0) - (a.set.kg || 0))[0];
+  return `<section class="card-s" id="lastWorkout" style="gap:16px">
+    <div class="headrow" style="align-items:baseline"><div><div class="hero-label">Last workout · ${when}</div><h2 style="margin:2px 0 0;font-size:20px">${esc(w.name)}</h2></div><span class="mono small muted">${fmtDur(w.end - w.start)}</span></div>
+    ${prs.length ? `<div class="prline" id="lastPrs"><span class="acc" style="font-weight:500">${prs.length === 1 ? 'New record' : prs.length + ' new records'}</span><span class="mono">${esc(exName(top.exId))} · ${esc(fmtSet(top.set))}</span></div>` : ''}
+    ${musclesHtml(w)}
+    ${cs.length ? calloutsHtml(cs) : '<div class="muted small">Nothing unusual. A steady session.</div>'}
+    <button class="link" style="align-self:flex-start" data-act="openWorkout" data-id="${esc(w.id)}">See workout${ICON.next}</button></section>`;
+}
+
+/* ---------- widgets on Today ---------- */
+const WIDGETS = {
+  rank: { name: 'Overall rank', html() { if (!rankReady()) return ['Rank', '—', 'Add weight and sex']; const o = overallRank(rankAll()); return o.t == null ? ['Rank', 'Unranked', `${o.count} of 3 lifts`] : ['Rank', rankName(o), o.nextRank ? 'Next ' + rankName(o.nextRank) : 'Top rank', TIERS[o.t].ring]; }, act: 'openRanks' },
+  quests: { name: 'Weekly quests', html() { const q = weekQuests(); const n = q.filter((x) => x.done).length; return ['Quests', `${n} of 3`, n === 3 ? 'All done this week' : q.find((x) => !x.done).title]; }, act: 'openArena' },
+  volume: { name: 'Volume this week', html() {
+    const wk = weekKey(Date.now()); const v = (a, b) => state.history.filter((w) => w.start >= a && w.start < b).reduce((t, w) => t + w.ex.reduce((u, e) => u + volOf(e.sets), 0), 0);
+    const into = Date.now() - wk; const now = v(wk, Infinity), last = v(wk - 7 * DAY, wk - 7 * DAY + into); // same point in last week, so Monday morning is no −100 %
+    const pct = last > 0 && now > 0 ? Math.round((now / last - 1) * 100) : null;
+    return ['Volume', fmtNum(Math.round(now / 100) / 10) + ' t', pct === null ? (now ? 'This week' : 'Nothing lifted yet this week') : `${pct >= 0 ? '+' : '−'}${Math.abs(pct)} % vs this time last week`]; }, act: 'openArena' },
+  weight: { name: 'Bodyweight', html() { const ws = state.body.weights; if (!ws.length) return ['Weight', '—', 'Log your weight']; const l = ws[ws.length - 1]; const f = ws.find((x) => x.t >= l.t - 30 * DAY) || ws[0]; const d = Math.round((l.kg - f.kg) * 10) / 10; return ['Weight', fmtNum(l.kg) + ' kg', d ? `${d > 0 ? '+' : '−'}${fmtNum(Math.abs(d))} kg in 30 days` : 'Steady']; }, act: 'openBody' },
+  prs: { name: 'Records this month', html() { const m = new Date(); m.setDate(1); m.setHours(0, 0, 0, 0); const n = state.history.filter((w) => w.start >= m.getTime()).reduce((t, w) => t + workoutPrs(w).length, 0); return ['Records', String(n), 'This month']; }, act: 'openProgress' },
+  hours: { name: 'Time trained', html() { const wk = weekKey(Date.now()); const ms = state.history.filter((w) => w.start >= wk).reduce((t, w) => t + (w.end - w.start), 0); return ['Time', fmtDur(ms) || '0 min', 'This week']; }, act: 'openProgress' }
+};
+const DEFAULT_WIDGETS = ['rank', 'quests', 'volume', 'weight'];
+function widgetsHtml() {
+  if (!state.history.length) return '';
+  const ids = (state.settings.widgets || DEFAULT_WIDGETS).filter((id) => WIDGETS[id]);
+  if (!ids.length) return `<section><button class="link" data-act="editWidgets">+ Add widgets</button></section>`;
+  return `<section id="widgets"><div class="headrow" style="align-items:baseline"><h2 style="margin:0;font-size:15px">At a glance</h2><button class="link-muted" data-act="editWidgets">Edit</button></div>
+    <div class="wgrid">${ids.map((id) => { const [k, v, sub, col] = WIDGETS[id].html(); return `<button class="widget" data-act="openWidget" data-w="${id}"><span class="wk">${esc(k)}</span><span class="wv"${col ? ` style="color:${col}"` : ''}>${esc(v)}</span><span class="ws">${esc(sub)}</span></button>`; }).join('')}</div></section>`;
+}
+function widgetSheetHtml() {
+  const cur = state.settings.widgets || DEFAULT_WIDGETS;
+  return `<h2 id="mt">Widgets</h2><p>Pick up to four for Today.</p><div class="list">${Object.entries(WIDGETS).map(([id, w]) => `<div class="row"><span>${esc(w.name)}</span>${switchHtml(cur.includes(id), 'toggleWidget" data-w="' + id, w.name)}</div>`).join('')}</div>
+    <button class="btn" data-act="modalCancel">Done</button>`;
+}
+
+/* ---------- celebrating a reached weekly goal: confetti and a short fanfare ---------- */
+function fanfare() {
+  if (state.settings.fx === false) return;
+  try { if (navigator.vibrate) navigator.vibrate([30, 40, 30, 40, 80]); } catch (e) { /* not supported */ }
+  initAudio(); if (!actx) return;
+  [[523.25, 0], [659.25, 0.11], [783.99, 0.22], [1046.5, 0.33], [783.99, 0.5], [1046.5, 0.6]].forEach(([f, t], i) => {
+    const o = actx.createOscillator(), g = actx.createGain(); o.type = i > 3 ? 'square' : 'triangle'; o.frequency.value = f;
+    const at = actx.currentTime + t; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(i > 3 ? 0.05 : 0.12, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + (i === 5 ? 0.45 : 0.16));
+    o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + 0.5);
+  });
+}
+function confetti() {
+  if (state.settings.fx === false || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const c = document.createElement('canvas'); c.id = 'confetti'; c.setAttribute('aria-hidden', 'true');
+  c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40';
+  document.body.appendChild(c); const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr; const ctx = c.getContext('2d');
+  const cols = ['#F2C230', '#EDEDEB', '#D8433A', '#2F6FD6', '#3E9B5F', '#C9A2F5'];
+  const P = Array.from({ length: 140 }, (_, i) => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35, vx: (Math.random() - 0.5) * 18 * dpr, vy: (-Math.random() * 16 - 6) * dpr, s: (4 + Math.random() * 6) * dpr, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length] }));
+  const t0 = performance.now();
+  (function frame(t) {
+    const k = (t - t0) / 2400; ctx.clearRect(0, 0, W, H);
+    P.forEach((p) => { p.vy += 0.45 * dpr; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); });
+    if (k < 1) requestAnimationFrame(frame); else c.remove();
+  })(t0);
 }
 
 /* ---------- weekly quests ----------
@@ -2336,8 +2558,22 @@ function recapRowsHtml() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.13';
+const VERSION = '0.14';
 const CHANGELOG = [
+  ['0.14', [
+    ['Last workout on Today: records, the muscles you worked and anything unusual, like lower volume, a long break or skipped exercises', 'Sidste træning på I dag: rekorder, musklerne du trænede og alt usædvanligt, fx lavere volumen, en lang pause eller oversprungne øvelser'],
+    ['“Worth noting” in the workout summary', '“Værd at bemærke” i træningsopsummeringen'],
+    ['Widgets on Today: rank, quests, volume, bodyweight, records or time. Pick up to four', 'Widgets på I dag: rank, quests, volumen, kropsvægt, rekorder eller tid. Vælg op til fire'],
+    ['Your rank in the top corner of Today', 'Din rank i øverste hjørne af I dag'],
+    ['Progress is a tab on your profile, with new metrics', 'Progress er en fane på din profil med nye nøgletal'],
+    ['Confetti and a fanfare when you reach your weekly goal', 'Konfetti og en fanfare, når du når dit ugemål'],
+    ['Four drawn banner styles, and a softer fade on photos', 'Fire tegnede banner-stilarter og en blødere overgang på billeder'],
+    ['Bio, name and username are kept friendly: no swear words or slurs', 'Bio, navn og brugernavn holdes venlige: ingen bandeord eller skældsord'],
+    ['Invite friends from the Friends tab', 'Inviter venner fra Venner-fanen'],
+    ['Pull-ups, dips and other bodyweight sets tick without typing a weight (BW), and the column says +kg', 'Pull-ups, dips og andre kropsvægtssæt kan krydses af uden at skrive en vægt (BW), og kolonnen hedder +kg'],
+    ['“Choose another day” lists your days so you can start one directly', '“Vælg en anden dag” viser dine dage, så du kan starte en med det samme'],
+    ['Achievements, records and ranks follow your history when you edit or delete a workout', 'Præstationer, rekorder og ranks følger din historik, når du redigerer eller sletter en træning'],
+    ['Metrics count from your first workout, so a new user sees real weekly numbers', 'Nøgletal tælles fra din første træning, så nye brugere ser rigtige ugetal']]],
   ['0.13', [
     ['A real podium: one stand with 1 in the middle and highest, 2 on the left, 3 on the right, and gold, silver and bronze numerals', 'Et rigtigt podie: én stand med 1 i midten og højest, 2 til venstre, 3 til højre og tal i guld, sølv og bronze'],
     ['The list below fades and blurs row by row, down to a card with your own position and stats', 'Listen nedenunder toner ud og bliver sløret række for række, ned til et kort med din egen placering og dine stats']]],
@@ -2419,7 +2655,7 @@ function vChangelog() {
       ${items.map(([en, da]) => `<div class="row cl"><span>${esc(L(en, da))}</span></div>`).join('')}</section>`).join('')}</main>`;
 }
 
-const VIEWS = { leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: vProgress, lift: vLift, settings: vSettings, privacy: vPrivacy };
+const VIEWS = { leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'progress'; ui.screen = 'profile'; return vProfile(); }, lift: vLift, settings: vSettings, privacy: vPrivacy };
 function translate() { /* replaced by the language layer */ }
 let lastView = null;
 function render() {
@@ -2470,10 +2706,10 @@ function toggleSet(ei, si) {
   const a = state.active; const e = a && a.ex[ei]; const s = e && e.sets[si];
   if (!s) return;
   if (s.done) { s.done = false; if (ui.openEx) delete ui.openEx[ei]; save(true); render(); return; }
-  ui.pop = 'chk-' + ei + '-' + si;
-  if (e.sets.every((x, k) => k === si || x.done)) { ui.justDone = ei; if (ui.openEx) delete ui.openEx[ei]; ui.pop = null; }
   const prev = lastSets(e.exId); const p = prev ? prev[Math.min(si, prev.length - 1)] : null;
-  const pick = (k) => (s[k] !== '' && s[k] != null ? s[k] : (p && p[k] != null ? p[k] : ''));
+  const bwEx = eqOf(e.exId) === 'Bodyweight';
+  const pick = (k) => (s[k] !== '' && s[k] != null ? s[k] : (p && p[k] != null ? p[k] : k === 'kg' && bwEx ? '0' : ''));
+  const markDone = () => { ui.pop = 'chk-' + ei + '-' + si; if (e.sets.every((x, k) => k === si || x.done)) { ui.justDone = ei; if (ui.openEx) delete ui.openEx[ei]; ui.pop = null; } };
   if (isCardio(e.exId)) {
     const min = parseNum(pick('min')), kmRaw = pick('km'), incRaw = pick('inc');
     const km = kmRaw === '' ? null : parseNum(kmRaw), inc = incRaw === '' ? null : parseNum(incRaw);
@@ -2482,7 +2718,7 @@ function toggleSet(ei, si) {
     if (kmRaw !== '' && (km === null || km > 200)) bad.push('km');
     if (incRaw !== '' && (inc === null || inc > 40)) bad.push('inc');
     if (bad.length) { markErr(ei, si, bad); toast(bad.includes('min') ? 'Enter the time in minutes (up to 600)' : bad.includes('km') ? 'Distance must be 0–200 km' : 'Incline must be 0–40 %'); return; }
-    s.min = String(min); s.km = km === null ? '' : String(km); s.inc = inc === null ? '' : String(inc); s.done = true;
+    s.min = String(min); s.km = km === null ? '' : String(km); s.inc = inc === null ? '' : String(inc); s.done = true; markDone();
     save(true); render(); ui.justDone = null; advanceIfDone(ei); return; // no rest timer after cardio
   }
   const kg = parseNum(pick('kg')); const reps = parseNum(pick('reps'));
@@ -2494,7 +2730,7 @@ function toggleSet(ei, si) {
     return;
   }
   // 1) save the set first, 2) start rest as an END TIME (survives sleep/reload)
-  s.kg = String(kg); s.reps = String(reps); s.done = true;
+  s.kg = String(kg); s.reps = String(reps); s.done = true; markDone();
   const nextInSuperset = e.ss && a.ex[ei + 1] && a.ex[ei + 1].ss === e.ss; // in a superset you rest after the last exercise
   if (state.settings.rest.on && !nextInSuperset) { const r = restFor(e.exId); a.restEnd = Date.now() + r * 1000; a.restDur = r; }
   else if (nextInSuperset) a.restEnd = null;
@@ -2694,7 +2930,7 @@ async function addPhoto(file) {
 /* ---------- action table ---------- */
 const A = {
   noop() {},
-  tab: (d) => tab(d.s),
+  tab: (d) => { if (d.s === 'profile') ui.profTab = 'profile'; tab(d.s); },
   back: () => back(),
   modalOk() { const m = ui.modal; closeModal(); if (m && m.onOk) m.onOk(); },
   modalCancel: () => closeModal(),
@@ -2703,6 +2939,7 @@ const A = {
     const n = ui.nameDraft.replace(/[<>]/g, '').trim().slice(0, 30);
     const editing = ui.screen === 'name';
     if (!n && !editing) { toast('Enter your first name, or tap Skip'); focusInput('firstname'); return; }
+    if (hasBadWords(n)) { toast('Pick a friendlier name'); const el = document.getElementById('firstname'); if (el) el.classList.add('err'); return; }
     if (!editing) {
       const u = cleanUser(ui.userDraft || suggestUser(n)); const err = userError(u);
       if (err) { toast(err); const el = document.getElementById('username'); if (el) el.classList.add('err'); focusInput('username'); return; }
@@ -2712,6 +2949,13 @@ const A = {
     if (!editing) state.settings.country = ui.countryDraft || '';
     if (editing) { save(true); back(); toast(n ? 'Name saved' : 'Name removed'); } else { state.settings.onbStep = 1; ui.body = null; save(true); render(); }
   },
+  toggleFx() { state.settings.fx = state.settings.fx === false; save(true); render(); },
+  async invite() {
+    const u = state.settings.username; const data = { title: 'Train with me', text: u ? `Find me as @${u} in the app.` : 'Train with me in this app.', url: location.origin + location.pathname };
+    try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(data.text + ' ' + data.url); toast('Invite link copied'); } catch (e) { toast(data.url); }
+  },
+  bannerStyle(d) { state.settings.bannerStyle = d.v; save(true); render(); },
   skipName() { if (ui.countryDraft) state.settings.country = ui.countryDraft; A.onbSkip(); },
   onbSkip() {
     const st = state.settings.onbStep || 0;
@@ -2771,8 +3015,20 @@ const A = {
   openSettings: () => go('settings'),
   openChangelog: () => go('changelog'),
   openBadges: () => go('badges'),
-  openProgress: () => go('progress'),
+  openProgress() { ui.profTab = 'progress'; tab('profile'); },
+  profTab(d) { ui.profTab = d.v; render(); },
+  openArena() { tab('arena'); },
+  chooseDay() {
+    const r = activeRoutine(); if (!r) return; const nd = nextDay();
+    openSheet(`<h2 id="mt">Train another day</h2><p>Pick the day you want to do now. Your split carries on from there.</p><div class="list" id="dayChoices">
+      ${r.days.filter((d) => !d.rest && d.ex.length).map((d) => `<button class="row" data-act="start" data-id="${d.id}"><span><span class="row-main" style="display:block">${esc(d.name)}${nd && nd.day && nd.day.id === d.id ? ' <span class="muted small">· next</span>' : ''}</span><span class="sub">${d.ex.length} exercises · ${d.ex.slice(0, 3).map((x) => esc(exName(x.exId))).join(', ')}</span></span><span class="right">Start</span></button>`).join('')}</div>
+      <button class="btn-quiet" data-act="openRoutine" data-id="${r.id}">Edit split</button><button class="btn-quiet" data-act="modalCancel">Cancel</button>`);
+  },
+  openWidget(d) { const w = WIDGETS[d.w]; if (w) A[w.act](); },
+  editWidgets() { openSheet(widgetSheetHtml()); },
+  toggleWidget(d) { const cur = [...(state.settings.widgets || DEFAULT_WIDGETS)]; const i = cur.indexOf(d.w); if (i >= 0) cur.splice(i, 1); else { if (cur.length >= 4) { toast('Four widgets at most. Turn one off first'); return; } cur.push(d.w); } state.settings.widgets = cur; save(true); render(); openSheet(widgetSheetHtml()); },
   openLeaderboard: () => go('leaderboard'),
+  openFriendsBoard() { ui.lbScope = 'friends'; go('leaderboard'); },
   lbScope(d) { ui.lbScope = d.v; render(); },
   lbLift(d) { ui.lbLift = d.v; render(); },
   toggleFold(d) { const o = state.settings.profOpen = state.settings.profOpen || {}; if (o[d.id]) delete o[d.id]; else { o[d.id] = true; ui.foldAnim = d.id; } save(true); render(); },
@@ -2842,6 +3098,7 @@ const A = {
   removeBanner() { banner = null; PDB.del('banner').catch(() => {}); render(); toast('Banner removed'); },
   saveProfile() {
     if (ui.profUser) { const e = userError(ui.profUser); if (e) { toast(e); document.getElementById('puser').classList.add('err'); return; } }
+    if (hasBadWords(ui.bioDraft)) { toast('Keep it friendly: your bio can’t contain swear words or slurs'); document.getElementById('bio').classList.add('err'); document.getElementById('bioErr').textContent = 'Keep it friendly: no swear words or slurs'; return; }
     state.settings.username = ui.profUser; state.settings.bio = ui.bioDraft.replace(/[<>]/g, '').trim().slice(0, 150); state.settings.country = ui.profCountry; save(true); back(); toast('Profile saved'); },
   openWorkout: (d) => go('workoutDetail', { workoutId: d.id }),
   toggleAll() { ui.showAll = !ui.showAll; render(); },
@@ -2883,7 +3140,7 @@ const A = {
     save(true); back(); toast('Body stats saved');
   },
   // home
-  start: (d) => startWorkout(d.id),
+  start: (d) => { closeModal(); startWorkout(d.id); },
   repeat: (d) => repeatWorkout(d.id),
   resume() { ui.stack = []; ui.screen = 'workout'; render(); },
   skipTo(d) { const r = activeRoutine(); if (!r) return; r.next = Number(d.i); save(true); render(); },
@@ -2910,7 +3167,7 @@ const A = {
     if (r.days.length) confirmSheet({ title: 'Discard this split?', text: 'The days you added to it will be deleted.', ok: 'Discard split', danger: true, onOk: drop });
     else drop();
   },
-  openRoutine: (d) => { ui.splitMenu = false; go('split', { routineId: d.id }); },
+  openRoutine: (d) => { ui.splitMenu = false; closeModal(); go('split', { routineId: d.id }); },
   splitMenu() { ui.splitMenu = !ui.splitMenu; render(); const f = document.querySelector('.menu .mitem'); if (f) f.focus(); },
   pickSplit(d) { ui.splitMenu = false; const changed = state.activeRoutineId !== d.id; state.activeRoutineId = d.id; save(true); render(); if (changed) toast((routineById(d.id) || {}).name + ' is now active'); },
   editSplits() { ui.splitMenu = false; tab('routines'); },
@@ -3141,7 +3398,7 @@ const INPUT = {
   },
   userDraft(el) { ui.userTouched = true; ui.userDraft = cleanUser(el.value); el.classList.remove('err'); const h = document.getElementById('userHint'); if (h) { const e = ui.userDraft ? userError(ui.userDraft) : ''; h.textContent = e || 'Friends will find and add you by this name. Letters, numbers, dots and underscores.'; h.className = 'small ' + (e ? 'danger' : 'muted'); } },
   profUser(el) { ui.profUser = cleanUser(el.value); el.classList.remove('err'); },
-  bioDraft(el) { ui.bioDraft = el.value.slice(0, 150); const c = document.getElementById('bioCount'); if (c) c.textContent = ui.bioDraft.length + '/150'; },
+  bioDraft(el) { ui.bioDraft = el.value.slice(0, 150); const c = document.getElementById('bioCount'); if (c) c.textContent = ui.bioDraft.length + '/150'; const bad = hasBadWords(ui.bioDraft); const e = document.getElementById('bioErr'); if (e) e.textContent = bad ? 'Keep it friendly: no swear words or slurs' : ''; el.classList.toggle('err', bad); },
   exName(el) { if (ui.exDraft) ui.exDraft.name = el.value; },
   bodyField(el) { if (!ui.body) return; ui.body[el.dataset.f] = el.value; el.classList.remove('err'); const r = document.getElementById('bodyResults'); if (r) r.innerHTML = bodyResultsHtml(); },
   search(el) { ui.q = el.value; document.getElementById('picklist').innerHTML = pickListHtml(); }
