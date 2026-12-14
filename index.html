@@ -296,6 +296,28 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .foldbody>section>.headrow:first-child{justify-content:flex-end}
 .foldbody>section>.headrow:first-child:not(:has(button)){display:none}
 .folds{gap:0}
+/* leaderboard */
+.lbtabs{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.lbnote{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:28px;padding:0 10px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.lbchips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px 2px;scrollbar-width:none}
+.lbchips::-webkit-scrollbar{display:none}
+.lbchips .chip{flex:none}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;padding-top:8px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.pod .nm{font-size:13px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .rk2{font-size:12px;font-family:var(--mono);color:var(--muted)}
+.pod .blk{width:100%;border-radius:12px 12px 4px 4px;background:var(--surface);border:1px solid var(--line);display:flex;justify-content:center;padding-top:10px;font-family:var(--mono);font-size:22px;font-weight:500;color:var(--muted);transform-origin:bottom}
+.pod.p1 .blk{height:104px;border-top:2px solid var(--accent);color:var(--fg)}.pod.p2 .blk{height:76px}.pod.p3 .blk{height:56px}
+.pod.me .nm{color:var(--accent)}.pod.me .blk{background:rgba(242,194,48,.10);border-color:rgba(242,194,48,.45)}
+.enter .pod .blk{animation:growy .6s var(--ease) both}.enter .pod.p1 .blk{animation-delay:.15s}.enter .pod.p3 .blk{animation-delay:.08s}
+.lbrow{display:grid;grid-template-columns:48px 32px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:56px;padding:0 10px;border-top:1px solid var(--line)}
+.lbrow .pos{font-family:var(--mono);font-size:13px;color:var(--faint)}
+.lbrow .who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.lbrow .r{font-size:13px;font-weight:500}
+.lbrow.me{background:rgba(242,194,48,.10);border:1px solid rgba(242,194,48,.45);border-radius:12px}
+.lbrow.me .pos,.lbrow.me .who{color:var(--accent);font-weight:500}
+.lbrow.me+.lbrow{border-top-color:transparent}
+.lbgap{text-align:center;color:var(--faint);letter-spacing:.4em;padding:6px 0;border-top:1px solid var(--line);font-family:var(--mono)}
 /* history sheet */
 .hist{display:flex;flex-direction:column}
 .hist .hs{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
@@ -696,7 +718,7 @@ function back() {
   ui.screen = p.screen; ui.routineId = p.routineId; ui.dayId = p.dayId; ui.liftId = p.liftId; ui.workoutId = p.workoutId; ui.photoId = p.photoId; render(); window.scrollTo(0, p.y || 0);
 }
 const prevScreen = () => (ui.stack.length ? ui.stack[ui.stack.length - 1].screen : '');
-const backLabel = (fallback) => ({ picker: 'Back', ranks: 'Ranks', arena: 'Arena', badges: 'Achievements', myEx: 'Your exercises', today: 'Today', routines: 'Routines', progress: 'Progress', profile: 'Profile', settings: 'Settings', split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
+const backLabel = (fallback) => ({ picker: 'Back', leaderboard: 'Leaderboard', ranks: 'Ranks', arena: 'Arena', badges: 'Achievements', myEx: 'Your exercises', today: 'Today', routines: 'Routines', progress: 'Progress', profile: 'Profile', settings: 'Settings', split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
 
 /* ---------- body: BMI + body fat ---------- */
 function latestWeight() { const w = state.body.weights; return w.length ? w[w.length - 1] : null; }
@@ -782,7 +804,7 @@ function restDoneAlert() {
    ============================================================ */
 function tabsHtml() {
   const t = [['today', 'Today', ICON.home], ['routines', 'Routines', ICON.list], ['arena', 'Arena', ICON.arena], ['friends', 'Friends', ICON.friends], ['profile', 'Profile', ICON.profile]];
-  const cur = { progress: 'profile', ranks: 'arena', badges: 'arena' }[ui.screen] || ui.screen;
+  const cur = { progress: 'profile', ranks: 'arena', badges: 'arena', leaderboard: 'arena' }[ui.screen] || ui.screen;
   return `<nav class="tabs" aria-label="Main">${t.map(([s, l, i]) => `<button data-act="tab" data-s="${s}" ${cur === s ? 'aria-current="page"' : ''}>${i}${l}</button>`).join('')}</nav>`;
 }
 const switchHtml = (on, act, label) => `<button class="switch" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-act="${act}"></button>`;
@@ -1395,12 +1417,89 @@ function profileFoldsHtml(list, favs) {
   ui.foldAnim = null;
   return out;
 }
+/* Leaderboard. Until the server is live it shows example players (clearly marked) around your real rank;
+   leaderboard() is the one place the server's data will plug in. */
+const LB_NAMES = ['mikkel.lifts', 'sara_squats', 'jonas.pr', 'ida.strong', 'emil_benches', 'freja.deads', 'oliver.iron', 'clara.reps', 'noah_pulls', 'alma.gains', 'lucas.plates', 'ella.chalk', 'victor.barbell', 'sofie_lifts', 'william.racks', 'karla.press', 'magnus.heavy', 'anna.sets', 'oscar.grind', 'laura.pump', 'august.lift', 'maja.pr', 'carl.squat', 'nora.bench'];
+const LB_TOTAL = 48210;
+function lbRand(seed) { let x = (seed >>> 0) || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }
+const scoreRank = (sc) => { const v = Math.max(0, Math.min(20.999, sc)); return { t: Math.floor(v / 3), div: Math.floor(v % 3) + 1 }; };
+function myLbScore(lift) {
+  if (!rankReady()) return null;
+  if (lift === 'overall') { const o = overallRank(rankAll()); return o.t == null ? null : o.score; }
+  const r = rankOf(lift); return !r || r.none ? null : r.score;
+}
+function leaderboard(scope, lift) {
+  const seedBase = [...(scope + lift)].reduce((h, c) => h * 31 + c.charCodeAt(0), 7);
+  const rnd = lbRand(seedBase); const names = [...LB_NAMES].sort(() => rnd() - 0.5);
+  const me = { name: state.settings.username ? '@' + state.settings.username : 'You', you: true, score: myLbScore(lift) };
+  let list;
+  if (scope === 'friends') { // a handful of example friends spread around you
+    const base = me.score ?? 8;
+    list = names.slice(0, 6).map((n, i) => ({ name: '@' + n, score: Math.max(0.2, Math.min(20.9, base + (rnd() * 8 - 4) + (i % 2 ? 0.8 : -0.8))) }));
+    if (me.score != null) list.push(me);
+    list.sort((a, b) => b.score - a.score); list.forEach((e, i) => (e.pos = i + 1));
+    return { entries: list, me: me.score != null ? me : null, total: list.length, preview: true };
+  }
+  // global: an example top 10, then you at a position estimated from how rare your rank is
+  list = names.slice(0, 10).map((n, i) => ({ name: '@' + n, score: 20.95 - i * 0.28 - rnd() * 0.12 }));
+  let pos = null;
+  if (me.score != null) {
+    const above = 1 / (1 + Math.exp((me.score - 8) / 1.7)); // share of lifters ranked above you
+    pos = Math.max(11, Math.round(LB_TOTAL * above));
+    const at = list.findIndex((e) => me.score > e.score);
+    if (at >= 0) { list.splice(at, 0, me); list.length = 10; pos = at + 1; }
+  }
+  list.forEach((e, i) => (e.pos = i + 1));
+  let around = [];
+  if (me.score != null && pos > 10) {
+    around = [{ name: '@' + names[10], score: me.score + 0.03, pos: pos - 1 }, { ...me, pos }, { name: '@' + names[11], score: me.score - 0.03, pos: pos + 1 }];
+    me.pos = pos;
+  }
+  return { entries: list, around, me: me.score != null ? me : null, total: LB_TOTAL, preview: true };
+}
+function lbRowHtml(e) {
+  const r = scoreRank(e.score);
+  return `<div class="lbrow${e.you ? ' me' : ''}"${e.you ? ' id="lbMe" aria-current="true"' : ''}><span class="pos">#${fmtNum(e.pos)}</span>${rankEmblem(r, 32)}
+    <span class="who">${esc(e.name)}${e.you && e.name !== 'You' ? ' · You' : ''}</span><span class="r" style="color:${TIERS[r.t].ring}">${esc(rankName(r))}</span></div>`;
+}
+function podiumHtml(top) {
+  const order = [top[1], top[0], top[2]].filter(Boolean);
+  return `<div class="podium" id="podium">${order.map((e) => { const r = scoreRank(e.score);
+    return `<div class="pod p${e.pos}${e.you ? ' me' : ''}">${rankEmblem(r, e.pos === 1 ? 52 : 44)}<span class="nm">${esc(e.name)}</span><span class="rk2">${esc(rankName(r))}</span><div class="blk">${e.pos}</div></div>`; }).join('')}</div>`;
+}
+const LB_LIFTS = () => [['overall', 'Overall'], ...RANKED.map((id) => [id, exName(id)])];
+function vLeaderboard() {
+  const scope = ui.lbScope || 'global', lift = ui.lbLift || 'overall';
+  const lb = leaderboard(scope, lift); const E = lb.entries;
+  const me = lb.me;
+  const youLine = !rankReady() ? 'Add your weight and sex to get on the board'
+    : !me ? (lift === 'overall' ? 'Train three ranked lifts to get an overall rank' : `Log a working set of ${exName(lift)} to get on the board`)
+    : scope === 'global' ? `You are #${fmtNum(me.pos)} of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))} %` : `You are #${me.pos} of ${lb.total} friends`;
+  const rest = scope === 'friends' ? E.slice(3) : E.slice(3, 10);
+  return `<main class="screen">${backHtml(backLabel('Arena'))}
+    <header><h1 class="title">Leaderboard</h1><div class="muted small" id="lbYou">${esc(youLine)}</div></header>
+    <section style="gap:12px"><div class="seg" role="group" aria-label="Who to compare with">${[['global', 'Global'], ['friends', 'Friends']].map(([v, l]) => `<button data-act="lbScope" data-v="${v}" aria-pressed="${scope === v}">${l}</button>`).join('')}</div>
+      <div class="lbchips">${LB_LIFTS().map(([id, l]) => `<button class="chip${lift === id ? ' on' : ''}" data-act="lbLift" data-v="${esc(id)}" aria-pressed="${lift === id}">${esc(l)}</button>`).join('')}</div>
+      ${lb.preview ? `<span class="lbnote" id="lbPreview">${ICON.info || ''}Preview · example ${scope === 'friends' ? 'friends' : 'players'} until the server is live</span>` : ''}</section>
+    ${podiumHtml(E.slice(0, 3))}
+    <section class="list" id="lbList">${rest.map(lbRowHtml).join('')}
+      ${lb.around && lb.around.length ? `<div class="lbgap" aria-hidden="true">···</div>${lb.around.map(lbRowHtml).join('')}<div class="lbgap" aria-hidden="true">···</div>` : scope === 'global' ? '<div class="lbgap" aria-hidden="true">···</div>' : ''}
+      ${!me ? `<div class="lbrow me" id="lbMe"><span class="pos">—</span>${rankEmblem(null, 32)}<span class="who">You</span><span class="r muted">Unranked</span></div>` : ''}</section>
+  </main>`;
+}
+function leaderboardCardHtml() { // in the Arena
+  const lb = leaderboard('global', 'overall'); const me = lb.me;
+  return `<section class="list" id="lbCard"><div class="headrow" style="align-items:baseline"><h2 style="margin:0;font-size:15px">Leaderboard</h2><span class="mono small muted">${me ? '#' + fmtNum(me.pos) + ' of ' + fmtNum(lb.total) : 'Not ranked yet'}</span></div>
+    ${lb.entries.slice(0, 3).map(lbRowHtml).join('')}${me && me.pos > 3 ? `<div class="lbgap" aria-hidden="true">···</div>${lbRowHtml(me)}` : ''}
+    <button class="link" style="align-self:flex-start" data-act="openLeaderboard">See leaderboard</button></section>`;
+}
 /* Arena: everything that turns training into a game, in one place */
 function vArena() {
   const st = streakInfo(); const g = state.goal; const unit = st.per + (st.n === 1 ? '' : 's');
   return `<main class="screen tabbed">
     <header><h1 class="title">Arena</h1><div class="muted small">Ranks, quests, streaks and achievements</div></header>
     ${rankSectionHtml()}
+    ${leaderboardCardHtml()}
     ${questsHtml() || `<section class="list" id="quests"><h2 style="margin:0;font-size:15px">This week's quests</h2><div class="empty">Your first quests appear once you have a split or a workout.</div></section>`}
     <section id="arenaStreak"><div class="label">Streak</div>
       <div style="display:flex;align-items:center;gap:16px">${flameHtml(st.n, st.n + ' ' + unit + ' streak', 56)}<div><div class="rank-name" id="arenaStreakN">${st.n} ${unit} in a row</div>
@@ -2194,8 +2293,12 @@ function recapRowsHtml() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.11';
+const VERSION = '0.12';
 const CHANGELOG = [
+  ['0.12', [
+    ['Leaderboard in the Arena: a podium for the top 3, the next places below, and your own position highlighted in yellow', 'Leaderboard i Arena: podie til top 3, de næste pladser nedenunder og din egen placering fremhævet med gult'],
+    ['Global and Friends boards, overall or per lift', 'Global- og venne-leaderboard, samlet eller pr. løft'],
+    ['Until the server is live, the other players are clearly marked examples; your own rank and position are real', 'Indtil serveren kører, er de andre spillere tydeligt markerede eksempler; din egen rank og placering er rigtige']]],
   ['0.11', [
     ['New Arena tab with everything that makes training a game: ranks, weekly quests, streak, achievements and recaps', 'Ny Arena-fane med alt, der gør træning til et spil: ranks, ugentlige quests, streak, præstationer og opsummeringer'],
     ['New Friends tab, ready for duels and a feed when the server arrives', 'Ny Friends-fane, klar til dueller og feed, når serveren kommer'],
@@ -2270,7 +2373,7 @@ function vChangelog() {
       ${items.map(([en, da]) => `<div class="row cl"><span>${esc(L(en, da))}</span></div>`).join('')}</section>`).join('')}</main>`;
 }
 
-const VIEWS = { arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: vProgress, lift: vLift, settings: vSettings, privacy: vPrivacy };
+const VIEWS = { leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: vProgress, lift: vLift, settings: vSettings, privacy: vPrivacy };
 function translate() { /* replaced by the language layer */ }
 let lastView = null;
 function render() {
@@ -2623,6 +2726,9 @@ const A = {
   openChangelog: () => go('changelog'),
   openBadges: () => go('badges'),
   openProgress: () => go('progress'),
+  openLeaderboard: () => go('leaderboard'),
+  lbScope(d) { ui.lbScope = d.v; render(); },
+  lbLift(d) { ui.lbLift = d.v; render(); },
   toggleFold(d) { const o = state.settings.profOpen = state.settings.profOpen || {}; if (o[d.id]) delete o[d.id]; else { o[d.id] = true; ui.foldAnim = d.id; } save(true); render(); },
   openRanks: () => go('ranks'),
   badgeInfo(d) {
