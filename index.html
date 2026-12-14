@@ -302,14 +302,36 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .lbchips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px 2px;scrollbar-width:none}
 .lbchips::-webkit-scrollbar{display:none}
 .lbchips .chip{flex:none}
-.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;padding-top:8px}
-.pod{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+/* a real podium: one stand, centre step highest, top faces in perspective, metal numerals */
+.podium{position:relative;display:grid;grid-template-columns:1fr 1.12fr 1fr;align-items:end;padding:8px 2px 0;margin-top:4px}
+.podium::after{content:"";position:absolute;left:4%;right:4%;bottom:-14px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(10px);z-index:0}
+.pod{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;z-index:1}
+.pod .who{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 4px 18px;min-width:0;max-width:100%}
 .pod .nm{font-size:13px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pod .rk2{font-size:12px;font-family:var(--mono);color:var(--muted)}
-.pod .blk{width:100%;border-radius:12px 12px 4px 4px;background:var(--surface);border:1px solid var(--line);display:flex;justify-content:center;padding-top:10px;font-family:var(--mono);font-size:22px;font-weight:500;color:var(--muted);transform-origin:bottom}
-.pod.p1 .blk{height:104px;border-top:2px solid var(--accent);color:var(--fg)}.pod.p2 .blk{height:76px}.pod.p3 .blk{height:56px}
-.pod.me .nm{color:var(--accent)}.pod.me .blk{background:rgba(242,194,48,.10);border-color:rgba(242,194,48,.45)}
-.enter .pod .blk{animation:growy .6s var(--ease) both}.enter .pod.p1 .blk{animation-delay:.15s}.enter .pod.p3 .blk{animation-delay:.08s}
+.pod .step{position:relative;width:100%;display:flex;justify-content:center;align-items:flex-start;padding-top:16px;background:linear-gradient(180deg,#2D2D30 0%,#202022 45%,#18181A 100%);transform-origin:bottom}
+.pod .step::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px;background:linear-gradient(180deg,#48484C,#36363A)}
+.pod .step::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(255,255,255,.14)}
+.pod.p1{z-index:2}
+.pod.p1 .step{height:136px;box-shadow:-10px 0 18px -6px rgba(0,0,0,.6),10px 0 18px -6px rgba(0,0,0,.6)}
+.pod.p1 .step::before{clip-path:polygon(7% 0,93% 0,100% 100%,0 100%)}
+.pod.p2 .step{height:96px;border-bottom-left-radius:6px}
+.pod.p2 .step::before{clip-path:polygon(12% 0,100% 0,100% 100%,0 100%)}
+.pod.p3 .step{height:72px;border-bottom-right-radius:6px}
+.pod.p3 .step::before{clip-path:polygon(0 0,88% 0,100% 100%,0 100%)}
+.pod .n{font-size:44px;line-height:1;font-weight:700;font-family:-apple-system,"SF Pro Display",Inter,sans-serif;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+.pod.p1 .n{font-size:56px;background-image:linear-gradient(180deg,#FFF0B8 0%,#F2C230 45%,#A87F12 100%)}
+.pod.p2 .n{background-image:linear-gradient(180deg,#FFFFFF 0%,#C9CFD8 50%,#7E838C 100%)}
+.pod.p3 .n{background-image:linear-gradient(180deg,#F7CFA8 0%,#C8875A 50%,#7E4A28 100%)}
+.pod.me .nm{color:var(--accent)}
+.enter .pod .step{animation:growy .6s var(--ease) both}.enter .pod.p1 .step{animation-delay:.16s}.enter .pod.p3 .step{animation-delay:.08s}
+.enter .pod .who{animation:rise .5s .45s var(--ease) both}
+.lbfade{display:flex;flex-direction:column;margin-top:16px}
+.mecard{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:16px;background:rgba(242,194,48,.10);border:1px solid rgba(242,194,48,.45)}
+.mecard .top{display:flex;align-items:center;gap:12px}
+.mecard .pos{font-family:var(--mono);font-size:28px;font-weight:500;color:var(--accent);letter-spacing:-.02em}
+.mecard .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mecard .stat-v{font-size:15px;font-family:inherit;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lbrow{display:grid;grid-template-columns:48px 32px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:56px;padding:0 10px;border-top:1px solid var(--line)}
 .lbrow .pos{font-family:var(--mono);font-size:13px;color:var(--faint)}
 .lbrow .who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
@@ -1457,16 +1479,37 @@ function leaderboard(scope, lift) {
   }
   return { entries: list, around, me: me.score != null ? me : null, total: LB_TOTAL, preview: true };
 }
-function lbRowHtml(e) {
+function lbRowHtml(e, idMe = false) {
   const r = scoreRank(e.score);
-  return `<div class="lbrow${e.you ? ' me' : ''}"${e.you ? ' id="lbMe" aria-current="true"' : ''}><span class="pos">#${fmtNum(e.pos)}</span>${rankEmblem(r, 32)}
+  return `<div class="lbrow${e.you ? ' me' : ''}"${e.you && idMe ? ' id="lbMeRow"' : ''}${e.you ? ' aria-current="true"' : ''}><span class="pos">#${fmtNum(e.pos)}</span>${rankEmblem(r, 32)}
     <span class="who">${esc(e.name)}${e.you && e.name !== 'You' ? ' · You' : ''}</span><span class="r" style="color:${TIERS[r.t].ring}">${esc(rankName(r))}</span></div>`;
 }
 function podiumHtml(top) {
   const order = [top[1], top[0], top[2]].filter(Boolean);
-  return `<div class="podium" id="podium">${order.map((e) => { const r = scoreRank(e.score);
-    return `<div class="pod p${e.pos}${e.you ? ' me' : ''}">${rankEmblem(r, e.pos === 1 ? 52 : 44)}<span class="nm">${esc(e.name)}</span><span class="rk2">${esc(rankName(r))}</span><div class="blk">${e.pos}</div></div>`; }).join('')}</div>`;
+  return `<div class="podium" id="podium" role="list" aria-label="Top 3">${order.map((e) => { const r = scoreRank(e.score);
+    return `<div class="pod p${e.pos}${e.you ? ' me' : ''}" role="listitem" aria-label="Place ${e.pos}: ${esc(e.name)}, ${esc(rankName(r))}">
+      <div class="who">${rankEmblem(r, e.pos === 1 ? 56 : 44)}<span class="nm">${esc(e.name)}</span><span class="rk2">${esc(rankName(r))}</span></div>
+      <div class="step"><span class="n" aria-hidden="true">${e.pos}</span></div></div>`; }).join('')}</div>`;
 }
+function myStatsHtml(lb, scope, lift) { // your own card at the end of the list
+  const me = lb.me;
+  if (!me) return `<section class="mecard" id="lbMe"><div class="top">${rankEmblem(null, 44)}<div><div class="rank-name">${L('Unranked', 'Ingen rank')}</div><div class="muted small">${!rankReady() ? 'Add your weight and sex to get on the board' : lift === 'overall' ? 'Train three ranked lifts to get an overall rank' : 'Log a working set to get on the board'}</div></div></div>
+    ${!rankReady() ? `<button class="btn ghost" data-act="openBody">Add weight and sex</button>` : ''}</section>`;
+  const r = scoreRank(me.score); let cells;
+  if (lift === 'overall') {
+    const all = rankAll().filter((x) => !x.none).sort((a, b) => b.score - a.score); const o = overallRank(rankAll());
+    cells = [['Lifts ranked', String(all.length)], ['Best lift', all[0] ? exName(all[0].exId) : '—'], ['Next', o.nextRank ? rankName(o.nextRank) : 'Top']];
+  } else {
+    const x = rankOf(lift);
+    cells = [['Best set', fmtSet(x.best.set)], ['Est. 1RM', fmtNum(Math.round(x.best.e1 * 2) / 2) + ' kg'], ['To next', x.gap ? (x.gap.reps ? `+${x.gap.reps} reps` : `+${fmtNum(x.gap.kg)} kg`) : 'Top']];
+  }
+  return `<section class="mecard" id="lbMe" aria-label="Your position"><div class="top"><span class="pos">#${fmtNum(me.pos)}</span>
+      <span style="flex:1;min-width:0"><span class="muted small" style="display:block">${scope === 'global' ? `of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))} %` : `of ${lb.total} friends`}</span>
+      <span style="font-weight:500;color:${TIERS[r.t].ring}">${esc(rankName(r))}</span></span>${rankEmblem(r, 44)}</div>
+    <div class="stats">${cells.map(([k, v]) => `<div><div class="muted small">${k}</div><div class="stat-v">${esc(v)}</div></div>`).join('')}</div></section>`;
+}
+// the list fades and blurs a little more with every row, until your own card
+const lbFade = (i, n, you) => { if (you) return 'opacity:1'; const k = n > 1 ? i / (n - 1) : 0; return `opacity:${(1 - 0.85 * k).toFixed(2)};filter:blur(${(k * 3.2).toFixed(1)}px)`; };
 const LB_LIFTS = () => [['overall', 'Overall'], ...RANKED.map((id) => [id, exName(id)])];
 function vLeaderboard() {
   const scope = ui.lbScope || 'global', lift = ui.lbLift || 'overall';
@@ -1475,16 +1518,16 @@ function vLeaderboard() {
   const youLine = !rankReady() ? 'Add your weight and sex to get on the board'
     : !me ? (lift === 'overall' ? 'Train three ranked lifts to get an overall rank' : `Log a working set of ${exName(lift)} to get on the board`)
     : scope === 'global' ? `You are #${fmtNum(me.pos)} of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))} %` : `You are #${me.pos} of ${lb.total} friends`;
-  const rest = scope === 'friends' ? E.slice(3) : E.slice(3, 10);
+  const rest = (scope === 'friends' ? E.slice(3) : E.slice(3, 10)).filter((e) => !e.you || scope === 'global');
   return `<main class="screen">${backHtml(backLabel('Arena'))}
     <header><h1 class="title">Leaderboard</h1><div class="muted small" id="lbYou">${esc(youLine)}</div></header>
     <section style="gap:12px"><div class="seg" role="group" aria-label="Who to compare with">${[['global', 'Global'], ['friends', 'Friends']].map(([v, l]) => `<button data-act="lbScope" data-v="${v}" aria-pressed="${scope === v}">${l}</button>`).join('')}</div>
       <div class="lbchips">${LB_LIFTS().map(([id, l]) => `<button class="chip${lift === id ? ' on' : ''}" data-act="lbLift" data-v="${esc(id)}" aria-pressed="${lift === id}">${esc(l)}</button>`).join('')}</div>
       ${lb.preview ? `<span class="lbnote" id="lbPreview">${ICON.info || ''}Preview · example ${scope === 'friends' ? 'friends' : 'players'} until the server is live</span>` : ''}</section>
     ${podiumHtml(E.slice(0, 3))}
-    <section class="list" id="lbList">${rest.map(lbRowHtml).join('')}
-      ${lb.around && lb.around.length ? `<div class="lbgap" aria-hidden="true">···</div>${lb.around.map(lbRowHtml).join('')}<div class="lbgap" aria-hidden="true">···</div>` : scope === 'global' ? '<div class="lbgap" aria-hidden="true">···</div>' : ''}
-      ${!me ? `<div class="lbrow me" id="lbMe"><span class="pos">—</span>${rankEmblem(null, 32)}<span class="who">You</span><span class="r muted">Unranked</span></div>` : ''}</section>
+    <section class="lbfade" id="lbList" aria-label="Places 4 and below">${rest.map((e, i) => lbRowHtml(e).replace('<div class="lbrow', `<div style="${lbFade(i, rest.length, e.you)}" class="lbrow`)).join('')}
+      <div class="lbgap" aria-hidden="true" style="opacity:.25;filter:blur(3px)">···</div></section>
+    ${myStatsHtml(lb, scope, lift)}
   </main>`;
 }
 function leaderboardCardHtml() { // in the Arena
@@ -2293,8 +2336,11 @@ function recapRowsHtml() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.12';
+const VERSION = '0.13';
 const CHANGELOG = [
+  ['0.13', [
+    ['A real podium: one stand with 1 in the middle and highest, 2 on the left, 3 on the right, and gold, silver and bronze numerals', 'Et rigtigt podie: én stand med 1 i midten og højest, 2 til venstre, 3 til højre og tal i guld, sølv og bronze'],
+    ['The list below fades and blurs row by row, down to a card with your own position and stats', 'Listen nedenunder toner ud og bliver sløret række for række, ned til et kort med din egen placering og dine stats']]],
   ['0.12', [
     ['Leaderboard in the Arena: a podium for the top 3, the next places below, and your own position highlighted in yellow', 'Leaderboard i Arena: podie til top 3, de næste pladser nedenunder og din egen placering fremhævet med gult'],
     ['Global and Friends boards, overall or per lift', 'Global- og venne-leaderboard, samlet eller pr. løft'],
