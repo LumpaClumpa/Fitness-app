@@ -2573,7 +2573,8 @@ const CHANGELOG = [
     ['Pull-ups, dips and other bodyweight sets tick without typing a weight (BW), and the column says +kg', 'Pull-ups, dips og andre kropsvægtssæt kan krydses af uden at skrive en vægt (BW), og kolonnen hedder +kg'],
     ['“Choose another day” lists your days so you can start one directly', '“Vælg en anden dag” viser dine dage, så du kan starte en med det samme'],
     ['Achievements, records and ranks follow your history when you edit or delete a workout', 'Præstationer, rekorder og ranks følger din historik, når du redigerer eller sletter en træning'],
-    ['Metrics count from your first workout, so a new user sees real weekly numbers', 'Nøgletal tælles fra din første træning, så nye brugere ser rigtige ugetal']]],
+    ['Metrics count from your first workout, so a new user sees real weekly numbers', 'Nøgletal tælles fra din første træning, så nye brugere ser rigtige ugetal'],
+    ['Added or removed an exercise mid-workout? When you finish, you choose: keep it in your split, or just this time', 'Har du tilføjet eller fjernet en øvelse under træningen? Når du afslutter, vælger du: behold i dit split eller kun denne gang']]],
   ['0.13', [
     ['A real podium: one stand with 1 in the middle and highest, 2 on the left, 3 on the right, and gold, silver and bronze numerals', 'Et rigtigt podie: én stand med 1 i midten og højest, 2 til venstre, 3 til højre og tal i guld, sølv og bronze'],
     ['The list below fades and blurs row by row, down to a card with your own position and stats', 'Listen nedenunder toner ud og bliver sløret række for række, ned til et kort med din egen placering og dine stats']]],
@@ -2767,7 +2768,8 @@ function saveWorkout() {
   const a = state.active; if (!a) return;
   const ex = a.ex.map((e) => ({ exId: e.exId, sets: cleanSets(e), ...(e.note ? { note: e.note } : {}) })).filter((e) => e.sets.length);
   if (!ex.length) { toast('Tick at least one set first'); return; }
-  if (!ui.finish) ui.finish = { updateRoutine: true };
+  if (!ui.finish) ui.finish = { updateRoutine: null };
+  if (a.changed && findDay(a.dayId) && ui.finish.updateRoutine == null) { A.askFinish(); toast('Choose: keep the changes in your split, or just this time'); return; }
   const sum = summarize(a);
   // volume compared with the last time you did this day (or a workout with the same name)
   const prevSame = [...state.history].reverse().find((w) => (a.dayId && w.dayId === a.dayId) || w.name === a.name);
@@ -3322,20 +3324,25 @@ const A = {
   askDiscard() { confirmSheet({ title: 'Discard this workout?', text: 'All sets you logged in this workout will be deleted. Your split does not move on.', ok: 'Discard workout', danger: true, onOk: discardWorkout }); },
   askFinish() {
     const a = state.active; if (!a) return;
-    if (!ui.finish) ui.finish = { updateRoutine: true };
+    if (!ui.finish) ui.finish = { updateRoutine: null }; // no default: you decide when you changed the exercises
     const sm = summarize(a); const f = findDay(a.dayId);
+    const mustChoose = a.changed && f && ui.finish.updateRoutine == null;
     let total = 0; a.ex.forEach((e) => { total += e.sets.length; });
     ui.modal = { onOk: null };
     $modal.innerHTML = `<div class="backdrop" data-act="modalCancel"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt" data-act="noop">
       <h2 id="mt">Finish workout?</h2>
       <p>${sm.sets} of ${total} sets done${sm.unticked ? `. ${sm.unticked} set${sm.unticked > 1 ? 's' : ''} with numbers but not ticked won't be saved` : ''}.</p>
-      ${a.changed && f ? `<div class="row" style="border:0"><span>Save exercise changes to ${esc(f.d.name)}</span>${switchHtml(ui.finish.updateRoutine, 'finUpdate', 'Save exercise changes to routine')}</div>` : ''}
-      <button class="btn" data-act="saveWorkout" ${sm.sets ? '' : 'disabled'}>${sm.sets ? 'Finish workout' : 'Tick at least one set to finish'}</button>
+      ${a.changed && f ? `<section id="splitChoice" style="gap:8px"><div class="label" style="color:var(--fg)">You changed the exercises. Keep them in ${esc(f.d.name)}?</div>
+        <div class="seg" role="radiogroup" aria-label="Keep exercise changes in your split">
+          <button role="radio" data-act="finUpdate" data-v="1" aria-pressed="${ui.finish.updateRoutine === true}" aria-checked="${ui.finish.updateRoutine === true}">Keep in split</button>
+          <button role="radio" data-act="finUpdate" data-v="0" aria-pressed="${ui.finish.updateRoutine === false}" aria-checked="${ui.finish.updateRoutine === false}">Just this time</button></div>
+        <div class="muted small">${ui.finish.updateRoutine === true ? `Next time ${esc(f.d.name)} has the exercises you did today.` : ui.finish.updateRoutine === false ? `${esc(f.d.name)} stays as it was.` : 'Choose one to finish.'}</div></section>` : ''}
+      <button class="btn" data-act="saveWorkout" ${sm.sets && !mustChoose ? '' : 'disabled'}>${!sm.sets ? 'Tick at least one set to finish' : mustChoose ? 'Choose above to finish' : 'Finish workout'}</button>
       <button class="btn-quiet danger" data-act="askDiscard">Discard workout</button>
       <button class="btn-quiet" data-act="modalCancel">Keep training</button></div></div>`;
     $modal.querySelector('.btn').focus();
   },
-  finUpdate() { ui.finish.updateRoutine = !ui.finish.updateRoutine; A.askFinish(); },
+  finUpdate(d) { ui.finish.updateRoutine = d.v === '1'; A.askFinish(); },
   saveWorkout() { closeModal(); saveWorkout(); },
   summaryDone() { ui.summary = null; ui.stack = []; ui.screen = 'today'; render(); window.scrollTo(0, 0); },
   // progress
