@@ -100,7 +100,12 @@ with sync_playwright() as p:
     check(page.locator("#hero .prevlist div").count() >= 3 and "+ " in page.locator("#hero .prevlist").inner_text(), "next day lists its first exercises with last time's weight")
     check(page.locator(".splitname").inner_text() == "PPL / Arnold", "active split shown next to the profile picture")
     check(re.search(r"^\d+ of 5$", page.locator("#weekCount").inner_text()) is not None, "goal progress next to This week")
-    check(page.locator(".weekbar .wday").count() == 7 and page.locator(".weekbar .plate-s.now, .weekbar .plate-s.on").count() >= 1, "the week is drawn as a loaded bar with today marked")
+    check(page.locator(".goalsegs span").count() == 5 and page.locator(".goalsegs span.on").count() == st(page, "goalPeriods().slice(-1)[0].n"), "the week's goal as segments, filled per workout")
+    check(page.locator("#todayName").inner_text().startswith(st(page, "new Date().toLocaleDateString('en-GB', { weekday: 'long' })")), f"Today shows the real weekday ({page.locator('#todayName').inner_text()})")
+    check(page.locator(".weekbar").count() == 0, "no row of seven weekday letters")
+    check(page.locator("#streakHome svg.flame.lit").count() == 1, "streak shown as a lit flame on Today")
+    anim = page.evaluate("() => getComputedStyle(document.querySelector('#streakHome .fl-out')).animationName")
+    check(anim == "flick", f"the flame flickers ({anim})")
     sy = page.locator("#streakHome").bounding_box()["y"]
     check(sy > cy, f"week + streak below the button (y={sy:.0f})")
     check("in a row" in page.locator("#streakHome").inner_text(), "streak stays on the home screen")
@@ -887,10 +892,10 @@ with sync_playwright() as p:
 
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
-    check(page.locator("#appVersion").inner_text() == "0.14", "Settings shows version 0.14")
+    check(page.locator("#appVersion").inner_text() == "0.15", "Settings shows version 0.15")
     act(page, "openChangelog")
-    check(page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.14 down to 0.1")
-    check(page.locator("#v0_14").get_by_text("Current").is_visible(), "current version marked")
+    check(page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.15 down to 0.1")
+    check(page.locator("#v0_15").get_by_text("Current").is_visible(), "current version marked")
     shot(page, "82_changelog")
     act(page, "back")
     expect(page.locator("#appVersion")).to_be_visible(); ok("changelog back returns to Settings")
@@ -1129,6 +1134,46 @@ with sync_playwright() as p:
     page.evaluate("() => { window.__r = state.routines; state.routines = []; state.activeRoutineId = null; tab('routines'); }")
     expect(page.locator("#emptyNewSplit")).to_be_visible(); ok("empty Routines has a Create your first split button")
     page.evaluate("() => { state.routines = window.__r; state.activeRoutineId = state.routines[0].id; tab('today'); }")
+
+    # ---- 0.15: notifications and the day turning over
+    page.evaluate("""() => { state = demoState(); state.settings.onboarded = true; state.body.sex = 'male'; state.body.weights = [{ t: Date.now() - 400 * DAY, kg: 83 }];
+      state.goal = { per: 'week', count: 3 }; state.notes = []; state.noteKeys = {}; state.notesSeen = Date.now(); state.active = null; ui.summary = null; ui.stack = []; save(true); tab('today'); }""")
+    check(page.locator("#notifBell .cnt").count() == 0, "no badge on the bell when everything is read")
+    page.evaluate("() => { beginWorkout({ name: 'Notify test', dayId: null, ex: [{ exId: 'bench', sets: [{ kg: '180', reps: '5', done: true, type: 'normal' }] }] }); state.active.start = Date.now() - 40 * 60000; saveWorkout(); }")
+    kinds = st(page, "state.notes.map(n => n.kind)")
+    check("records" in kinds and "ranks" in kinds, f"a heavy workout makes record and rank notifications ({kinds})")
+    act(page, "summaryDone")
+    cnt = page.locator("#notifBell .cnt").inner_text()
+    check(int(cnt) == len(kinds), f"bell shows {cnt} new")
+    act(page, "openNotes")
+    expect(page.get_by_role("heading", name="Notifications")).to_be_visible()
+    check(page.locator(".note.new").count() == len(kinds) and "Bench Press" in page.locator(".note").first.inner_text() + page.locator(".note").nth(1).inner_text(), "new notifications are marked and name the lift")
+    shot(page, "96_notifications")
+    page.locator('.note .tt', has_text=re.compile(r"^New record")).first.click()
+    check(page.locator(".title").first.inner_text() == "Notify test" or "Notify test" in page.locator("main").inner_text(), "tapping a record notification opens the workout")
+    page.evaluate("() => { ui.stack = []; tab('today'); }")
+    check(page.locator("#notifBell .cnt").count() == 0, "badge clears once seen")
+    n0 = st(page, "state.notes.length")
+    page.evaluate("() => { checkNotes(); checkNotes(); }")
+    n1 = st(page, "state.notes.length"); page.evaluate("() => checkNotes()")
+    check(st(page, "state.notes.length") == n1, "day notifications are never doubled")
+    page.evaluate("() => { ui.stack = []; tab('profile'); A.openSettings(); }")
+    page.locator('[data-act="toggleNotify"][data-k="records"]').click()
+    check(st(page, "notifyOn('records')") is False and "Soon" in page.locator("#notifySettings").inner_text(), "turn record notifications off; friends marked Soon")
+    page.evaluate("() => { const c = state.notes.length; pushNote({ kind: 'records', title: 'x' }); window.__c = c; }")
+    check(st(page, "state.notes.length === window.__c"), "a kind turned off makes no notifications")
+    page.evaluate("() => { state.settings.notify.records = true; }")
+    # streak at risk on the last days of the week
+    risk = st(page, """(() => { state.notes = []; state.noteKeys = {}; const real = Date.now; const wk = weekKey(real()); Date.now = () => wk + 6 * DAY + 10 * 3600000;
+      state.history = state.history.filter(w => w.start < wk); checkNotes(); Date.now = real; return state.notes.map(n => n.title); })()""")
+    check(any("at risk" in r for r in risk), f"a streak at risk on Sunday gets a nudge ({risk})")
+    # the day turns over while the app is open: Today follows the phone's clock
+    page.evaluate("() => { ui.stack = []; tab('today'); }")
+    before = page.locator("#todayName").inner_text()
+    page.evaluate("() => { const real = Date.now; window.__real = real; Date.now = () => real() + DAY; document.dispatchEvent(new Event('visibilitychange')); }")
+    after = page.locator("#todayName").inner_text()
+    check(before.split()[0] != after.split()[0], f"after midnight Today shows the new day without a reload ({before.split()[0]} -> {after.split()[0]})")
+    page.evaluate("() => { Date.now = window.__real; dayCheck(true); }")
 
     # migration from the older single-routine save format
     page.evaluate("""() => { window.save = () => {}; localStorage.setItem('traeningsapp.v1', JSON.stringify({v:1, settings:{rest:{on:true,sound:true,secs:120,per:{}},health:true,analytics:false},
