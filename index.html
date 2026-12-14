@@ -344,6 +344,23 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .note .tt{font-size:15px;font-weight:500}.note .bd{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.35}
 .note .tm{font-size:11px;color:var(--faint);font-family:var(--mono);white-space:nowrap}
 .note.new .tt::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px;transform:translateY(-1px)}
+.podium.mini .pod .step{padding-top:8px}.podium.mini .pod.p1 .step{height:72px}.podium.mini .pod.p2 .step{height:52px}.podium.mini .pod.p3 .step{height:38px}
+.podium.mini .pod .n{font-size:28px}.podium.mini .pod.p1 .n{font-size:34px}.podium.mini .pod .who{padding-bottom:12px}.podium.mini .pod .nm{font-size:12px}
+.lbcardpod{display:block;width:100%;padding:4px 0 10px}.lbcardpod:active{transform:none}
+/* routines */
+.splitcard{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);margin-top:8px}
+.splitcard.on{border-color:var(--line2);padding:20px;gap:16px}
+.splitopen{display:flex;flex-direction:column;gap:8px;text-align:left;width:100%}
+.splitopen:active{transform:none}
+.daystrip{display:flex;flex-wrap:wrap;gap:6px}
+.daychip{height:28px;padding:0 10px;border-radius:14px;background:var(--raised);border:1px solid var(--line);font-size:13px;display:inline-flex;align-items:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.daychip.rest{background:none;color:var(--faint);border-style:dashed}
+.daychip.next{background:var(--fg);color:#141415;border-color:var(--fg);font-weight:500}
+.dayex{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.dayex .ord{display:flex;align-items:center;gap:2px}.dayex .ord .mono{width:16px;text-align:center}
+.dayex .mv{display:flex;flex-direction:column}.dayex .mv .x{width:28px;height:22px}
+.dayex .nm{display:flex;flex-direction:column;min-width:0}.dayex .nm span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dayex .stepper span{min-width:44px}
 /* leaderboard */
 .lbtabs{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .lbnote{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:28px;padding:0 10px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--muted)}
@@ -970,6 +987,24 @@ function prevListHtml(day) { // the first exercises with what you lifted last ti
   }).join('');
   return `<div class="prevlist">${rows}${day.ex.length > 3 ? `<div class="more">+ ${day.ex.length - 3} more</div>` : ''}</div>`;
 }
+function personalLine() {
+  const a = state.active; const H = state.history; const g = state.goal; const st = streakInfo();
+  const cur = goalPeriods().slice(-1)[0]; const last = H[H.length - 1]; const nd = nextDay();
+  const today = startOfDay(Date.now());
+  if (a) return `Your ${a.name} is still open. Pick it up where you left off.`;
+  if (last && last.start >= today) { const prs = workoutPrs(last).length; return prs ? `${prs === 1 ? 'A new record' : prs + ' new records'} today. Rest well, you earned it.` : `${last.name} is done for today. Rest and eat well.`; }
+  if (!H.length) return state.routines.length ? 'Your first workout is the hardest one to start. Let’s go.' : 'Set up your split, then your first workout is one tap away.';
+  const gap = last ? Math.floor((today - startOfDay(last.start)) / DAY) : 0;
+  if (gap >= 5) return `It has been ${gap} days. One workout gets you rolling again.`;
+  if (g && g.per === 'week' && st.n > 0) { const need = g.count - cur.n; const left = 7 - todayIndex();
+    if (need > 0 && left <= need + 1) return `${need} more this week keeps your ${fmtStreak(st)} streak alive.`;
+    if (need <= 0) return `Weekly goal done${st.n > 1 ? `, ${fmtStreak(st)} in a row` : ''}. Anything extra is a bonus.`; }
+  if (rankReady()) { const r = rankAll().filter((x) => !x.none && x.gap).sort((x, y) => y.p - x.p)[0];
+    if (r && r.p >= 0.7) return `${exName(r.exId)} is close to ${rankName(r.nextRank)}: ${rankGapText(r).replace(/ to .*/, '')} to go.`; }
+  if (nd && nd.day && !nd.day.rest && nd.day.ex.length) { const e0 = nd.day.ex[0]; const ls = lastSets(e0.exId); const w = ls && ls.find((x) => !isWarm(x) && isWeightSet(x));
+    if (w) return `${nd.day.name} next. Last time you did ${exName(e0.exId)} ${(w.kg > 0 ? fmtNum(w.kg) : 'BW') + ' × ' + w.reps}. Beat it.`; }
+  return `${cur.n} workout${cur.n === 1 ? '' : 's'} this ${g ? g.per : 'week'} so far. Keep it rolling.`;
+}
 function rankCornerHtml() { // your overall rank, always in the top corner
   const o = rankReady() ? overallRank(rankAll()) : null; const r = o && o.t != null ? o : null;
   return `<button class="rankcorner" id="rankCorner" data-act="openRanks" aria-label="${r ? 'Your rank: ' + esc(rankName(r)) : 'Strength ranks'}">${rankEmblem(r, 34)}</button>`;
@@ -1010,7 +1045,8 @@ function vToday() {
   }
   return `<main class="home">
     <header style="display:flex;flex-direction:column;gap:14px"><div class="home-bar"><button class="avatar" data-act="tab" data-s="profile" aria-label="Your profile">${name ? esc(name.charAt(0).toUpperCase()) : ICON.user}</button>${splitMenuHtml()}<span class="date">${date}</span>${bellHtml()}${rankCornerHtml()}</div>
-      <p class="muted" id="greeting" style="margin:0;font-size:15px">${esc(greeting())}</p></header>
+      <div><p id="greeting" style="margin:0;font-size:22px;font-weight:500;letter-spacing:-.01em">${esc(greeting())}</p>
+      <p class="muted" id="personalLine" style="margin:4px 0 0;font-size:15px">${esc(personalLine())}</p></div></header>
     <section class="hero card-s" id="hero">${card}</section>
     ${weekBlockHtml()}
     ${lastWorkoutHtml()}
@@ -1166,14 +1202,25 @@ function vRest() {
 }
 
 /* Routines tab: all splits */
+function splitDaysStrip(r, nextId) { // the split's days as chips, the next one lit
+  return `<div class="daystrip" aria-label="Days in ${esc(r.name)}">${r.days.map((d) => `<span class="daychip${d.rest ? ' rest' : ''}${d.id === nextId ? ' next' : ''}">${esc(d.rest ? 'Rest' : d.name)}</span>`).join('')}</div>`;
+}
 function vRoutines() {
-  const rows = state.routines.length ? state.routines.map((r) => {
-    const on = r.id === state.activeRoutineId;
-    return `<button class="row" data-act="openRoutine" data-id="${r.id}"><span><span class="row-main" style="display:block;${on ? 'font-weight:600' : ''}">${esc(r.name)}</span><span class="sub">${r.days.length} day${r.days.length === 1 ? '' : 's'} · ${modeName(r.mode)}</span></span><span class="right">${on ? '<span class="pos" style="font-weight:600">Active</span>' : ''}</span></button>`;
-  }).join('') : '<div class="empty" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">A split is the days you train, like Push, Pull and Legs.<button class="btn" data-act="newRoutine" id="emptyNewSplit">Create your first split</button></div>';
+  const act = activeRoutine(); const nd = act ? nextDay() : null;
+  const nextId = nd && nd.day ? nd.day.id : null;
+  const mode = (r) => (r.mode === 'cycle' ? `Cycle · ${r.days.length} day${r.days.length === 1 ? '' : 's'}` : 'Weekdays · ' + r.days.filter((d) => !d.rest).length + ' training days');
+  const others = state.routines.filter((r) => !act || r.id !== act.id);
+  const activeCard = act ? `<section class="splitcard on" id="activeSplit"><div class="headrow" style="align-items:flex-start"><div><div class="hero-label">Active split</div><h2 style="margin:4px 0 0;font-size:24px">${esc(act.name)}</h2><div class="muted small">${mode(act)}</div></div>
+      <button class="chip" data-act="openRoutine" data-id="${act.id}">Edit</button></div>
+      ${act.days.length ? splitDaysStrip(act, nextId) : '<div class="muted small">No days yet. Add the days you train.</div>'}
+      ${nd && nd.day && !nd.day.rest && nd.day.ex.length ? `<button class="btn" data-act="start" data-id="${nd.day.id}">Start ${esc(nd.day.name)}</button>` : `<button class="btn ghost" data-act="openRoutine" data-id="${act.id}">${act.days.length ? 'Open split' : 'Add days'}</button>`}</section>` : '';
+  const otherCards = others.map((r) => `<div class="splitcard"><button class="splitopen" data-act="openRoutine" data-id="${r.id}"><span class="row-main" style="display:block;font-weight:500">${esc(r.name)}</span><span class="sub">${mode(r)}</span>
+      ${r.days.length ? splitDaysStrip(r, null) : ''}</button><button class="link" style="align-self:flex-start" data-act="setActive" data-id="${r.id}">Use this split</button></div>`).join('');
   return `<main class="screen tabbed">
-    <header class="headrow"><h1 class="title">Routines</h1><button class="iconbtn" data-act="newRoutine" aria-label="New split">${ICON.plus}</button></header>
-    <section class="list"><div class="label">Your splits</div>${rows}</section>
+    <header class="headrow"><h1 class="title">Routines</h1><button class="chip" style="height:36px;padding:0 14px" data-act="newRoutine">+ New split</button></header>
+    ${state.routines.length ? `${activeCard}${others.length ? `<section class="list" id="otherSplits"><div class="label">Other splits</div>${otherCards}</section>` : ''}
+      <p class="muted small" style="margin:0">A split is the days you train. Cycle runs the days in order; Weekdays ties each day to a weekday.</p>`
+    : '<div class="empty" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">A split is the days you train, like Push, Pull and Legs.<button class="btn" data-act="newRoutine" id="emptyNewSplit">Create your first split</button></div>'}
   </main>${tabsHtml()}`;
 }
 
@@ -1220,13 +1267,13 @@ function vDay() {
   const f = findDay(ui.dayId);
   if (!f) { ui.screen = 'split'; return vSplit(); }
   const { r, d, i } = f;
-  const exRows = d.ex.length ? d.ex.map((e, k) => `<div class="row"><span style="display:flex;align-items:center;gap:2px">
-      <button class="x" data-act="moveDayEx" data-k="${k}" data-d="-1" aria-label="Move ${esc(exName(e.exId))} up" ${k === 0 ? 'disabled style="opacity:.25"' : ''}>${ICON.up}</button>
-      <button class="x" data-act="moveDayEx" data-k="${k}" data-d="1" aria-label="Move ${esc(exName(e.exId))} down" ${k === d.ex.length - 1 ? 'disabled style="opacity:.25"' : ''}>${ICON.down}</button>
-      <span style="margin-left:4px">${esc(exName(e.exId))}</span></span><span class="stepper">
-      <button data-act="setCount" data-k="${k}" data-d="-1" aria-label="Fewer sets">−</button><span>${e.sets} set${e.sets > 1 ? 's' : ''}</span>
-      <button data-act="setCount" data-k="${k}" data-d="1" aria-label="More sets">+</button>
-      <button class="x" data-act="removeDayEx" data-k="${k}" aria-label="Remove ${esc(exName(e.exId))}">${ICON.xs}</button></span></div>`).join('')
+  const exRows = d.ex.length ? d.ex.map((e, k) => `<div class="dayex"><span class="ord"><span class="mono small muted">${k + 1}</span>
+      <span class="mv"><button class="x" data-act="moveDayEx" data-k="${k}" data-d="-1" aria-label="Move ${esc(exName(e.exId))} up" ${k === 0 ? 'disabled style="opacity:.2"' : ''}>${ICON.up}</button>
+      <button class="x" data-act="moveDayEx" data-k="${k}" data-d="1" aria-label="Move ${esc(exName(e.exId))} down" ${k === d.ex.length - 1 ? 'disabled style="opacity:.2"' : ''}>${ICON.down}</button></span></span>
+      <span class="nm"><span>${esc(exName(e.exId))}</span><span class="sub">${esc((exById(e.exId) || {}).muscle || '')}${isCardio(e.exId) ? '' : ' · ' + (e.min || 8) + '–' + (e.max || 12) + ' reps'}</span></span>
+      <span class="stepper"><button data-act="setCount" data-k="${k}" data-d="-1" aria-label="Fewer sets">−</button><span>${e.sets} set${e.sets > 1 ? 's' : ''}</span>
+      <button data-act="setCount" data-k="${k}" data-d="1" aria-label="More sets">+</button></span>
+      <button class="x" data-act="removeDayEx" data-k="${k}" aria-label="Remove ${esc(exName(e.exId))}">${ICON.xs}</button></div>`).join('')
     : '<div class="empty">No exercises yet.</div>';
   const canStart = !d.rest && d.ex.length;
   return `<main class="screen">
@@ -1614,11 +1661,12 @@ function lbRowHtml(e, idMe = false) {
   return `<div class="lbrow${e.you ? ' me' : ''}"${e.you && idMe ? ' id="lbMeRow"' : ''}${e.you ? ' aria-current="true"' : ''}><span class="pos">#${fmtNum(e.pos)}</span>${rankEmblem(r, 32)}
     <span class="who">${esc(e.name)}${e.you && e.name !== 'You' ? ' · You' : ''}</span><span class="r" style="color:${TIERS[r.t].ring}">${esc(rankName(r))}</span></div>`;
 }
-function podiumHtml(top) {
-  const order = [top[1], top[0], top[2]].filter(Boolean);
-  return `<div class="podium" id="podium" role="list" aria-label="Top 3">${order.map((e) => { const r = scoreRank(e.score);
-    return `<div class="pod p${e.pos}${e.you ? ' me' : ''}" role="listitem" aria-label="Place ${e.pos}: ${esc(e.name)}, ${esc(rankName(r))}">
-      <div class="who">${rankEmblem(r, e.pos === 1 ? 56 : 44)}<span class="nm">${esc(e.name)}</span><span class="rk2">${esc(rankName(r))}</span></div>
+function podiumHtml(top, mini = false) {
+  const fill = [0, 1, 2].map((i) => top[i] || { name: 'Open spot', score: 0, pos: i + 1, empty: true });
+  const order = [fill[1], fill[0], fill[2]];
+  return `<div class="podium${mini ? ' mini' : ''}"${mini ? '' : ' id="podium"'} role="list" aria-label="Top 3">${order.map((e) => { const r = scoreRank(e.score);
+    return `<div class="pod p${e.pos}${e.you ? ' me' : ''}" role="listitem" aria-label="Place ${e.pos}: ${esc(e.name)}${e.empty ? '' : ', ' + esc(rankName(r))}">
+      <div class="who">${e.empty ? rankEmblem(null, mini ? 32 : 44) : rankEmblem(r, mini ? (e.pos === 1 ? 40 : 32) : e.pos === 1 ? 56 : 44)}<span class="nm">${esc(e.name)}</span><span class="rk2">${e.empty ? '—' : esc(rankName(r))}</span></div>
       <div class="step"><span class="n" aria-hidden="true">${e.pos}</span></div></div>`; }).join('')}</div>`;
 }
 function myStatsHtml(lb, scope, lift) { // your own card at the end of the list
@@ -1664,7 +1712,8 @@ function leaderboardCardHtml() { // in the Arena
   const lb = leaderboard('global', 'overall'); const me = lb.me;
   return `<section class="list" id="lbCard"><div class="headrow" style="align-items:baseline"><h2 style="margin:0;font-size:15px">Leaderboard</h2><span class="mono small muted">${me ? '#' + fmtNum(me.pos) + ' of ' + fmtNum(lb.total) : 'Not ranked yet'}</span></div>
     <span class="lbnote" style="margin-bottom:6px">Example players until the server is live</span>
-    ${lb.entries.slice(0, 3).map(lbRowHtml).join('')}${me && me.pos > 3 ? `<div class="lbgap" aria-hidden="true">···</div>${lbRowHtml(me)}` : ''}
+    <button class="lbcardpod" data-act="openLeaderboard" aria-label="Open the leaderboard">${podiumHtml(lb.entries.slice(0, 3), true)}</button>
+    ${me && me.pos > 3 ? `<div class="lbgap" aria-hidden="true" style="margin-top:14px">···</div>${lbRowHtml(me)}` : ''}
     <button class="link" style="align-self:flex-start" data-act="openLeaderboard">See leaderboard</button></section>`;
 }
 /* Arena: everything that turns training into a game, in one place */
@@ -2706,7 +2755,10 @@ const CHANGELOG = [
     ['Your gym, city and how you train (bodybuilding, strength training or your own) on your profile', 'Dit fitnesscenter, by og træningsform (bodybuilding, styrketræning eller din egen) på profilen'],
     ['Recent workouts straight on your profile', 'Seneste træninger direkte på profilen'],
     ['Private profile: only friends see your workouts, ranks and stats. Choose what everyone else sees, and preview it with “View as”', 'Privat profil: kun venner ser dine træninger, ranks og stats. Vælg hvad alle andre ser, og se det med “View as”'],
-    ['Find friends by username and friend requests on the Friends tab, ready for the server', 'Find venner via brugernavn og venneanmodninger på Venner-fanen, klar til serveren']]],
+    ['Find friends by username and friend requests on the Friends tab, ready for the server', 'Find venner via brugernavn og venneanmodninger på Venner-fanen, klar til serveren'],
+    ['Routines: your active split as a card with its days and the next one lit, other splits below, and a tidier day editor', 'Routines: dit aktive split som et kort med dagene og den næste fremhævet, andre splits nedenunder og en mere overskuelig dag-editor'],
+    ['The leaderboard always shows a podium, also in the Arena', 'Leaderboardet viser altid et podie, også i Arena'],
+    ['Today speaks to you: one line about your day, like how close a lift is to its next rank or what keeps your streak alive', 'I dag taler til dig: én linje om din dag, fx hvor tæt et løft er på næste rank, eller hvad der holder din streak i live']]],
   ['0.14', [
     ['Last workout on Today: records, the muscles you worked and anything unusual, like lower volume, a long break or skipped exercises', 'Sidste træning på I dag: rekorder, musklerne du trænede og alt usædvanligt, fx lavere volumen, en lang pause eller oversprungne øvelser'],
     ['“Worth noting” in the workout summary', '“Værd at bemærke” i træningsopsummeringen'],
