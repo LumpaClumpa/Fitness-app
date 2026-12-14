@@ -203,6 +203,17 @@ select{background:var(--field);border:0;border-radius:8px;height:36px;padding:0 
 .recap .bcell span{color:#fff}
 .cl{min-height:40px;font-size:14px}
 .empty{color:var(--muted);font-size:14px;padding:12px 0;border-top:1px solid var(--line)}
+/* strength ranks */
+.rank-hero{display:flex;align-items:center;gap:16px;padding-top:4px}
+.rank-hero svg{flex:none}
+.rank-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rank-name{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.rank-bar{height:6px;border-radius:3px;background:var(--field);overflow:hidden}
+.rank-fill{height:100%;border-radius:3px;min-width:3px}
+.rank-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.rank-row svg{flex:none}
+.rank-row .rank-main{gap:4px}
+.rank-up{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -484,7 +495,7 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) { const s = migrate(JSON.parse(raw)); if (s && s.v === 2 && Array.isArray(s.routines) && Array.isArray(s.history)) return s; }
   } catch (e) { console.warn('Could not read saved data', e); }
-  return demoState();
+  return baseState(); // a new user starts empty; demo data only on request (Settings → Load demo data)
 }
 let saveTimer = null;
 function save(now) {
@@ -564,7 +575,7 @@ function back() {
   ui.screen = p.screen; ui.routineId = p.routineId; ui.dayId = p.dayId; ui.liftId = p.liftId; ui.workoutId = p.workoutId; ui.photoId = p.photoId; render(); window.scrollTo(0, p.y || 0);
 }
 const prevScreen = () => (ui.stack.length ? ui.stack[ui.stack.length - 1].screen : '');
-const backLabel = (fallback) => ({ picker: 'Back', myEx: 'Your exercises', today: 'Today', routines: 'Routines', progress: 'Progress', profile: 'Profile', settings: 'Settings', split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
+const backLabel = (fallback) => ({ picker: 'Back', ranks: 'Ranks', myEx: 'Your exercises', today: 'Today', routines: 'Routines', progress: 'Progress', profile: 'Profile', settings: 'Settings', split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
 
 /* ---------- body: BMI + body fat ---------- */
 function latestWeight() { const w = state.body.weights; return w.length ? w[w.length - 1] : null; }
@@ -1083,6 +1094,7 @@ function vLift() {
   const recent = ss.slice(-12).reverse().map((q) => `<div class="row"><span>${new Date(q.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span><span class="right">${fmtSet(q.b)}${q.b.kg > 0 ? ' · e1RM ' + fmtE1(q.b) : ''}</span></div>`).join('') || '<div class="empty">No sessions yet.</div>';
   return `<main class="screen">${backHtml(backLabel('Progress'))}
     <header><div class="muted small">${esc(x ? x.muscle : '')}</div><h1 class="title">${esc(x ? x.name : 'Exercise')}</h1></header>
+    ${liftRankHtml(id)}
     <section><div class="label">${bw ? 'Best reps' : 'Best estimated 1RM'}</div><div class="big">${!bestS ? '—' : bw ? bestS.reps : fmtE1(bestS)}</div>
       ${chartSvg(ss.slice(-20).map((q) => e1(q.b)), 'Trend for ' + (x ? x.name : 'exercise'))}
       ${bw ? '' : `<div class="muted small">Estimated with the Epley formula, using your best set of ${E1_MAX} reps or fewer. Values marked ≈ come from higher-rep sets and are rough.</div>`}</section>
@@ -1165,6 +1177,7 @@ function vProfile() {
       <div><div class="muted small">Workouts</div><div class="stat-v">${H.length}</div></div>
       <div><div class="muted small">Hours</div><div class="stat-v">${hours}</div></div></div>
       ${state.friends.length ? '' : '<div class="muted small">Adding friends comes with the social update.</div>'}</section>
+    ${rankSectionHtml()}
     ${achievementsHtml()}
     ${recapRowsHtml()}
     <section class="list"><div class="label">Favourite exercises</div>${favs.length ? favs.map(sessionRow).join('') : '<div class="empty">Your most trained exercises show up here.</div>'}</section>
@@ -1377,6 +1390,7 @@ function vSummary() {
       <div class="muted small">${esc(S.name)} · ${fmtDur(S.dur)} · ${S.sets} sets</div></header>
     <section class="list">${rows.map(([k, v]) => `<div class="row"><span>${k}</span><span class="right${/^\+|new|reached/.test(v) ? ' pos' : ''}">${esc(v)}</span></div>`).join('')}</section>
     ${S.prs.length ? `<section class="list"><div class="label">Your records</div>${S.prs.map((q) => `<div class="row"><span>${esc(q.name)}</span><span>${fmtSet(q.set)} <span class="pos small">${esc(q.diff)}</span></span></div>`).join('')}</section>` : ''}
+    ${S.rankUps && S.rankUps.length ? `<section class="list" id="rankUps"><div class="label">${S.rankUps.length === 1 ? L('Rank up', 'Ny rank') : L(`${S.rankUps.length} rank ups`, `${S.rankUps.length} nye ranks`)}</div>${S.rankUps.map(rankUpRowHtml).join('')}</section>` : ''}
     ${S.badges && S.badges.length ? `<section id="newBadges"><div class="label">${S.badges.length === 1 ? L('New achievement', 'Ny præstation') : L('New achievements', 'Nye præstationer')}</div><div class="bgrid">${S.badges.map((id) => badgeCell(badgeById(id))).join('')}</div></section>` : ''}
     ${w ? `<section><div class="label">Training split today</div>${donutHtml(muscleSplit([w]), 'Training split today')}</section>
     <section class="list"><div class="label">Exercises today</div>${exList}</section>` : ''}
@@ -1578,6 +1592,170 @@ function vBadges() {
     <section><div class="bgrid" id="allBadges">${BADGES.map((b) => badgeCell(b)).join('')}</div></section></main>`;
 }
 
+/* ---------- strength ranks ----------
+   Seven tiers, each split into 1–3 (3 is best): Iron 1 … Master 3.
+   A lift's rank comes from its best set in the last 12 months: estimated 1RM (Epley) ÷ bodyweight on that day.
+   Barbell lifts are scaled to a reference bodyweight (80 kg men, 62 kg women, allometric bw^(2/3)) so light and
+   heavy lifters are judged fairly. Pull-ups and dips count bodyweight + added weight.
+   Machines and cables are not ranked: they differ too much between gyms. */
+const TIERS = [
+  { id: 'iron', name: 'Iron', ring: '#8E929B', fill: '#1A1C20' },
+  { id: 'bronze', name: 'Bronze', ring: '#C8875A', fill: '#2A1D14' },
+  { id: 'silver', name: 'Silver', ring: '#C9CFD8', fill: '#1E2126' },
+  { id: 'gold', name: 'Gold', ring: '#E0B45A', fill: '#2B2414' },
+  { id: 'platinum', name: 'Platinum', ring: '#7FD1C4', fill: '#132623' },
+  { id: 'diamond', name: 'Diamond', ring: '#9DB8F2', fill: '#16233F' },
+  { id: 'master', name: 'Master', ring: '#C9A2F5', fill: '#24183A' }
+];
+// where Bronze, Silver, Gold, Platinum, Diamond and Master start, as a bodyweight multiple (men).
+// f: women, either a factor on the men's numbers or their own list. Our own starting table; tune it on real user data later.
+const RANK_STD = {
+  squat: { m: [0.8, 1.15, 1.5, 1.85, 2.2, 2.6], f: 0.7 },
+  bench: { m: [0.55, 0.8, 1.05, 1.3, 1.55, 1.85], f: 0.55 },
+  deadlift: { m: [1.0, 1.4, 1.8, 2.2, 2.6, 3.0], f: 0.72 },
+  ohp: { m: [0.4, 0.55, 0.7, 0.85, 1.0, 1.2], f: 0.6 },
+  row: { m: [0.5, 0.7, 0.9, 1.1, 1.3, 1.55], f: 0.6 },
+  rdl: { m: [0.75, 1.0, 1.3, 1.6, 1.9, 2.25], f: 0.72 },
+  pullup: { bw: true, m: [1.0, 1.15, 1.3, 1.5, 1.75, 2.05], f: [1.0, 1.08, 1.18, 1.32, 1.5, 1.75] },
+  dip: { bw: true, m: [1.05, 1.25, 1.45, 1.7, 1.95, 2.3], f: [1.0, 1.12, 1.28, 1.48, 1.7, 2.0] }
+};
+const RANKED = Object.keys(RANK_STD);
+const RANK_WINDOW = 365 * DAY;
+const rankSex = () => (state.body.sex === 'male' || state.body.sex === 'female' ? state.body.sex : null);
+const rankReady = () => !!rankSex() && state.body.weights.length > 0;
+const rankThresholds = (exId, sex) => { const s = RANK_STD[exId]; return sex === 'female' ? (Array.isArray(s.f) ? s.f : s.m.map((x) => x * s.f)) : s.m; };
+const rankScale = (bw, sex) => Math.cbrt(bw / (sex === 'female' ? 62 : 80));
+const rankName = (r) => TIERS[r.t].name + ' ' + r.div;
+const rankLevel = (r) => (r ? r.t * 3 + r.div - 1 : -1); // 0 = Iron 1 … 20 = Master 3
+function weightAt(t) { // the bodyweight logged closest before t (or the first one logged)
+  const ws = [...state.body.weights].sort((a, b) => a.t - b.t); if (!ws.length) return null;
+  let w = ws[0]; for (const x of ws) { if (x.t <= t + DAY) w = x; else break; } return w.kg;
+}
+function rankLoad(exId, s, bw) { // estimated 1RM that counts for the rank, or null
+  const std = RANK_STD[exId];
+  if (!isWeightSet(s) || isWarm(s) || !(s.reps >= 1) || s.reps > (std.bw ? 25 : 15)) return null;
+  const load = std.bw ? bw + (s.kg || 0) : s.kg;
+  return load > 0 ? load * (1 + s.reps / 30) : null;
+}
+function rankFromRatio(r, th) {
+  const b = [th[0] * 0.5, ...th, th[5] * 1.2];
+  let t = 0; for (let i = 1; i <= 6; i++) if (r >= b[i]) t = i;
+  const lo = b[t], hi = b[t + 1];
+  const frac = Math.max(0, Math.min(0.99999, (r - lo) / (hi - lo)));
+  const div = Math.floor(frac * 3) + 1;
+  const max = t === 6 && div === 3;
+  return { t, div, score: t * 3 + frac * 3, p: max ? 1 : frac * 3 - (div - 1), next: max ? null : lo + (hi - lo) * div / 3, nextRank: max ? null : div < 3 ? { t, div: div + 1 } : { t: t + 1, div: 1 } };
+}
+function rankOf(exId, at = Date.now()) {
+  const sex = rankSex(); if (!sex || !RANK_STD[exId] || !state.body.weights.length) return null;
+  const std = RANK_STD[exId]; let best = null;
+  state.history.forEach((w) => {
+    if (w.start > at || w.start < at - RANK_WINDOW) return;
+    const bw = weightAt(w.start); if (!bw) return;
+    w.ex.forEach((e) => { if (e.exId !== exId) return; e.sets.forEach((s) => {
+      const e1v = rankLoad(exId, s, bw); if (!e1v) return;
+      const ratio = std.bw ? e1v / bw : e1v / bw * rankScale(bw, sex);
+      if (!best || ratio > best.ratio) best = { ratio, e1: e1v, bw, set: s, t: w.start };
+    }); });
+  });
+  if (!best) return { exId, none: true };
+  const r = rankFromRatio(best.ratio, rankThresholds(exId, sex));
+  let gap = null;
+  if (r.next) {
+    if (std.bw) { // more reps at the same added weight, or added kg when that would take too many reps
+      const need = r.next * best.bw; const add = best.set.kg || 0;
+      const reps = Math.max(best.set.reps + 1, Math.ceil((need / (best.bw + add) - 1) * 30));
+      gap = reps - best.set.reps <= 5 && reps <= 25 ? { reps: reps - best.set.reps } : { kg: Math.max(0.5, Math.ceil((need / (1 + best.set.reps / 30) - best.bw - add) * 2) / 2) };
+    } else gap = { kg: Math.max(0.5, Math.ceil((r.next * best.bw / rankScale(best.bw, sex) - best.e1) * 2) / 2) };
+  }
+  return { exId, ...r, best, gap };
+}
+const rankAll = (at) => RANKED.map((id) => rankOf(id, at)).filter(Boolean);
+function overallRank(all) { // the average of every ranked lift; needs at least three
+  const got = all.filter((x) => !x.none);
+  if (got.length < 3) return { count: got.length };
+  const sc = Math.min(20.999, got.reduce((t, x) => t + x.score, 0) / got.length);
+  const t = Math.floor(sc / 3), div = Math.floor(sc % 3) + 1;
+  return { count: got.length, t, div, score: sc, p: t === 6 && div === 3 ? 1 : (sc % 3) - (div - 1), nextRank: t === 6 && div === 3 ? null : div < 3 ? { t, div: div + 1 } : { t: t + 1, div: 1 } };
+}
+function rankEmblem(r, size = 48) { // hexagon in the tier's colour with the division (1–3) inside; r null = locked
+  const T = r ? TIERS[r.t] : null; const ring = T ? T.ring : '#2A2D33', fill = T ? T.fill : '#121418';
+  const hex = (rad) => [0, 1, 2, 3, 4, 5].map((i) => { const a = Math.PI / 3 * i - Math.PI / 2; return (28 + rad * Math.cos(a)).toFixed(1) + ',' + (28 + rad * Math.sin(a)).toFixed(1); }).join(' ');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true">
+    <polygon points="${hex(26)}" fill="${fill}" stroke="${ring}" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="${hex(20)}" fill="none" stroke="${ring}" stroke-width="1" stroke-linejoin="round"${r && r.t === 6 ? '' : ' stroke-dasharray="2 3" opacity=".7"'}/>
+    <text x="28" y="34.5" text-anchor="middle" font-size="18" font-weight="800" fill="${r ? '#F2F3F5' : '#4A4E57'}">${r ? r.div : '–'}</text></svg>`;
+}
+const rankBarHtml = (r) => `<div class="rank-bar" aria-hidden="true"><div class="rank-fill" style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(1)}%;background:${TIERS[r.t].ring}"></div></div>`;
+function rankGapText(r) {
+  if (!r.nextRank) return L('Top rank', 'Højeste rank');
+  const to = rankName(r.nextRank);
+  if (!r.gap) return L('Next: ', 'Næste: ') + to;
+  if (r.gap.reps) return L(`${r.gap.reps} more rep${r.gap.reps === 1 ? '' : 's'} to ${to}`, `${r.gap.reps} rep mere til ${to}`);
+  return RANK_STD[r.exId].bw ? L(`+${fmtNum(r.gap.kg)} kg added to reach ${to}`, `+${fmtNum(r.gap.kg)} kg ekstra til ${to}`) : L(`${fmtNum(r.gap.kg)} kg on your estimated 1RM to ${to}`, `${fmtNum(r.gap.kg)} kg på din estimerede 1RM til ${to}`);
+}
+const rankBodyRow = () => `<button class="row" data-act="openBody"><span><span class="row-main" style="display:block">${L('Add your weight and sex', 'Tilføj din vægt og dit køn')}</span><span class="sub">${L('Ranks compare your lifts with your bodyweight', 'Ranks sammenligner dine løft med din kropsvægt')}</span></span><span class="pos small">${L('Add', 'Tilføj')}</span></button>`;
+function overallHeroHtml(o) {
+  if (o.t == null) {
+    const need = 3 - o.count;
+    return `<div class="rank-hero" id="overallRank">${rankEmblem(null, 64)}<div class="rank-main"><div class="rank-name">${L('Unranked', 'Ingen rank endnu')}</div>
+      <div class="muted small">${L(`Train ${need} more ranked lift${need === 1 ? '' : 's'} to get your overall rank`, `Træn ${need} rankede løft mere for at få din samlede rank`)}</div></div></div>`;
+  }
+  return `<div class="rank-hero" id="overallRank">${rankEmblem(o, 64)}<div class="rank-main"><div class="rank-name">${esc(rankName(o))}</div>
+    ${rankBarHtml(o)}<div class="muted small">${L(`Overall · ${o.count} lifts`, `Samlet · ${o.count} løft`)}${o.nextRank ? ' · ' + L('next', 'næste') + ' ' + esc(rankName(o.nextRank)) : ''}</div></div></div>`;
+}
+function rankRowHtml(r) {
+  if (r.none) {
+    return `<button class="rank-row" data-act="openLift" data-id="${esc(r.exId)}">${rankEmblem(null, 40)}<span class="rank-main"><span>${esc(exName(r.exId))}</span><span class="muted small">${L('Not ranked yet · log a working set', 'Ingen rank endnu · log et arbejdssæt')}</span></span></button>`;
+  }
+  return `<button class="rank-row" data-act="openLift" data-id="${esc(r.exId)}">${rankEmblem(r, 40)}<span class="rank-main">
+    <span style="display:flex;justify-content:space-between;gap:8px"><span>${esc(exName(r.exId))}</span><span style="font-weight:600;color:${TIERS[r.t].ring}">${esc(rankName(r))}</span></span>
+    ${rankBarHtml(r)}<span class="muted small">${esc(rankGapText(r))}</span></span></button>`;
+}
+function rankSectionHtml() { // on Profile
+  const head = `<div class="label">${L('Strength rank', 'Styrkerank')}</div>`;
+  if (!rankReady()) return `<section class="list" id="rankSection">${head}${rankBodyRow()}</section>`;
+  const all = rankAll(); const o = overallRank(all);
+  const top = all.filter((x) => !x.none).sort((a, b) => b.score - a.score).slice(0, 3);
+  return `<section id="rankSection">${head}${overallHeroHtml(o)}
+    ${top.length ? `<div class="list" style="display:flex;flex-direction:column;margin-top:8px">${top.map(rankRowHtml).join('')}</div>` : ''}
+    <button class="link" style="align-self:flex-start" data-act="openRanks">${L('See all ranks', 'Se alle ranks')}</button></section>`;
+}
+function vRanks() {
+  const ready = rankReady(); const all = ready ? rankAll() : [];
+  const done = all.filter((x) => !x.none).sort((a, b) => b.score - a.score), todo = all.filter((x) => x.none);
+  return `<main class="screen">${backHtml(backLabel(L('Profile', 'Profil')))}
+    <header><h1 class="title">${L('Strength ranks', 'Styrkeranks')}</h1><div class="muted small">Iron · Bronze · Silver · Gold · Platinum · Diamond · Master</div></header>
+    ${ready ? `<section>${overallHeroHtml(overallRank(all))}</section>
+    <section class="list" id="rankList"><div class="label">${L('Your lifts', 'Dine løft')}</div>${[...done, ...todo].map(rankRowHtml).join('')}</section>`
+    : `<section class="list">${rankBodyRow()}</section>`}
+    <section><div class="label">${L('How ranks work', 'Sådan virker ranks')}</div>
+      <p class="muted small" style="margin:0">${L('Each lift is ranked from your best set in the last 12 months: your estimated 1RM compared with your bodyweight that day. Sets of up to 15 reps count (25 for pull-ups and dips, where your bodyweight counts as part of the load). Lighter and heavier lifters are scaled so they compare fairly. Every tier has three steps, and 3 is the best. Your overall rank is the average of your ranked lifts, from three lifts up.',
+        'Hvert løft får sin rank ud fra dit bedste sæt de sidste 12 måneder: din estimerede 1RM sammenlignet med din kropsvægt den dag. Sæt med op til 15 reps tæller (25 for pull-ups og dips, hvor din kropsvægt tæller med i belastningen). Lette og tunge løftere skaleres, så de kan sammenlignes fair. Hvert niveau har tre trin, og 3 er bedst. Din samlede rank er gennemsnittet af dine rankede løft, fra tre løft og op.')}</p>
+      <p class="muted small" style="margin:0">${L('Machines and cable exercises are not ranked, because they differ too much from gym to gym.', 'Maskiner og kabeløvelser får ingen rank, fordi de varierer for meget fra center til center.')}</p></section>
+  </main>`;
+}
+function liftRankHtml(id) { // on an exercise's own screen
+  if (!RANK_STD[id]) return '';
+  const head = `<div class="label">${L('Rank', 'Rank')}</div>`;
+  if (!rankReady()) return `<section class="list" id="liftRank">${head}${rankBodyRow()}</section>`;
+  const r = rankOf(id);
+  if (r.none) return `<section id="liftRank">${head}<div class="rank-hero">${rankEmblem(null, 56)}<div class="rank-main"><div class="rank-name">${L('Not ranked yet', 'Ingen rank endnu')}</div><div class="muted small">${L('Log a working set to get your rank', 'Log et arbejdssæt for at få din rank')}</div></div></div></section>`;
+  return `<section id="liftRank">${head}<div class="rank-hero">${rankEmblem(r, 56)}<div class="rank-main"><div class="rank-name" style="color:${TIERS[r.t].ring}">${esc(rankName(r))}</div>
+    ${rankBarHtml(r)}<div class="muted small">${esc(rankGapText(r))}</div></div></div>
+    <div class="muted small">${L('From', 'Fra')} ${esc(fmtSet(r.best.set))} ${L('at', 'ved')} ${fmtNum(r.best.bw)} kg ${L('bodyweight', 'kropsvægt')}, ${new Date(r.best.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+    <button class="link" style="align-self:flex-start" data-act="openRanks">${L('All ranks', 'Alle ranks')}</button></section>`;
+}
+// ranks that went up between two moments (used by the workout summary and the recaps)
+function rankUpsBetween(before, after) {
+  const out = [];
+  after.forEach((a) => { if (a.none) return; const b = before.find((x) => x.exId === a.exId);
+    const from = b && !b.none ? b : null; if (rankLevel(a) > rankLevel(from)) out.push({ exId: a.exId, from: from ? { t: from.t, div: from.div } : null, to: { t: a.t, div: a.div } }); });
+  return out;
+}
+const rankUpRowHtml = (u) => `<div class="rank-row">${rankEmblem(u.to, 40)}<span class="rank-main"><span>${esc(exName(u.exId))}</span>
+  <span class="rank-up">${u.from ? esc(rankName(u.from)) + ' &rarr; ' : L('New rank: ', 'Ny rank: ')}<span style="font-weight:600;color:${TIERS[u.to.t].ring}">${esc(rankName(u.to))}</span></span></span></div>`;
+
 /* ---------- weekly / monthly recap ---------- */
 function periodRange(per, k) { const key = per === 'week' ? weekKey : monthKey; let e = key(Date.now()); for (let j = 1; j < k; j++) e = key(e - 3 * DAY); return { s: key(e - 3 * DAY), e }; }
 function rangeLabel(per, r) {
@@ -1611,6 +1789,7 @@ function recapData(per) {
     tod: buckets.indexOf(Math.max(...buckets)),
     longest: W.reduce((m, w) => (!m || w.end - w.start > m.end - m.start ? w : m), null),
     badges: BADGES.filter((b) => state.badges[b.id] >= r.s && state.badges[b.id] < r.e),
+    rankUps: rankReady() ? rankUpsBetween(rankAll(r.s - 1), rankAll(Math.min(r.e - 1, Date.now()))) : [],
     split: muscleSplit(W)
   };
 }
@@ -1663,6 +1842,10 @@ function recapSlides(d) {
     add('prs', `<div class="rk">${L('Personal records', 'Personlige rekorder')}</div><div class="rbig">${d.prs.length}</div>
       <div class="rlist">${d.prs.slice(0, 5).map((q) => `<div><span>${esc(exName(q.exId))}</span><span>${esc(fmtSet(q.set))}</span></div>`).join('')}</div>`);
   }
+  if (d.rankUps.length) {
+    add('ranks', `<div class="rk">${L('Rank ups', 'Nye ranks')}</div><div class="rbig">${d.rankUps.length}</div>
+      <div class="rlist">${d.rankUps.slice(0, 5).map((u) => `<div><span>${esc(exName(u.exId))}</span><span>${u.from ? esc(rankName(u.from)) + ' &rarr; ' : ''}${esc(rankName(u.to))}</span></div>`).join('')}</div>`);
+  }
   const st = streakInfo(); const g = state.goal;
   const goalLine = g && g.per === d.per ? (n >= g.count ? L(`Goal reached: ${n} of ${g.count} workouts`, `Mål nået: ${n} af ${g.count} træninger`) : L(`${n} of ${g.count} workouts. Next one’s yours.`, `${n} af ${g.count} træninger. Den næste er din.`)) : '';
   add('streak', `<div class="rk">${L('Consistency', 'Stabilitet')}</div>${flameHtml(st.n, st.n + ' ' + perWord(st.per, st.n), 96)}
@@ -1697,8 +1880,14 @@ function recapRowsHtml() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.8';
+const VERSION = '0.9';
 const CHANGELOG = [
+  ['0.9', [
+    ['Strength ranks from Iron 1 to Master 3 for squat, bench, deadlift, overhead press, row, Romanian deadlift, pull-ups and dips, compared with your bodyweight', 'Styrkeranks fra Iron 1 til Master 3 for squat, bænkpres, dødløft, militærpres, roning, rumænsk dødløft, pull-ups og dips, sammenlignet med din kropsvægt'],
+    ['Overall rank on your profile, and how far you are from the next rank on each lift', 'Samlet rank på din profil, og hvor langt du er fra næste rank på hvert løft'],
+    ['Rank ups in the workout summary and in your recaps', 'Nye ranks i træningsopsummeringen og i dine opsummeringer'],
+    ['New users start with an empty app instead of demo data', 'Nye brugere starter med en tom app i stedet for demodata'],
+    ['Loading demo data keeps your username, country, bio and settings', 'Når du indlæser demodata, beholder du brugernavn, land, bio og indstillinger']]],
   ['0.8', [
     ['Calendar of training days on Progress: tap a day to see the muscles you trained', 'Kalender over træningsdage under Fremgang: tryk på en dag for at se de muskler, du trænede'],
     ['Leaner Progress screen, with the detailed stats behind More stats', 'Enklere Fremgang-side med de detaljerede tal under Flere tal'],
@@ -1750,7 +1939,7 @@ function vChangelog() {
       ${items.map(([en, da]) => `<div class="row cl"><span>${esc(L(en, da))}</span></div>`).join('')}</section>`).join('')}</main>`;
 }
 
-const VIEWS = { badges: vBadges, recap: vRecap, changelog: vChangelog,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: vProgress, lift: vLift, settings: vSettings, privacy: vPrivacy };
+const VIEWS = { ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: vProgress, lift: vLift, settings: vSettings, privacy: vPrivacy };
 function translate() { /* replaced by the language layer */ }
 function render() {
   $app.innerHTML = (VIEWS[ui.screen] || vToday)();
@@ -1853,7 +2042,9 @@ function saveWorkout() {
   const prevSame = [...state.history].reverse().find((w) => (a.dayId && w.dayId === a.dayId) || w.name === a.name);
   const prevVol = prevSame ? prevSame.ex.reduce((t, e) => t + volOf(e.sets), 0) : 0;
   const end = Date.now();
+  const ranksBefore = rankReady() ? rankAll(end) : null;
   state.history.push({ id: a.id, dayId: a.dayId, name: a.name, start: a.start, end, ex });
+  const rankUps = ranksBefore ? rankUpsBetween(ranksBefore, rankAll(end)).filter((u) => ex.some((e) => e.exId === u.exId)) : [];
   const f = findDay(a.dayId);
   if (f) {
     if (a.changed && ui.finish.updateRoutine) f.d.ex = a.ex.filter((e) => e.sets.length).map((e) => ({ exId: e.exId, sets: e.sets.length, min: e.min || 8, max: e.max || 12, ...(e.ss ? { ss: e.ss } : {}) }));
@@ -1863,7 +2054,7 @@ function saveWorkout() {
   const newBadges = syncBadges();
   save(true);
   ui.finish = null;
-  ui.summary = { id: a.id, name: a.name, dur: end - a.start, ...sum, volPct: prevVol > 0 && sum.volume > 0 ? (sum.volume / prevVol - 1) : null, streak: streakInfo(), goalNow: state.goal ? goalPeriods().slice(-1)[0].n : null, pick: Math.floor(Math.random() * 4), badges: newBadges };
+  ui.summary = { id: a.id, name: a.name, dur: end - a.start, ...sum, volPct: prevVol > 0 && sum.volume > 0 ? (sum.volume / prevVol - 1) : null, streak: streakInfo(), goalNow: state.goal ? goalPeriods().slice(-1)[0].n : null, pick: Math.floor(Math.random() * 4), badges: newBadges, rankUps };
   ui.stack = []; ui.screen = 'summary'; render(); window.scrollTo(0, 0);
 }
 function discardWorkout() {
@@ -2084,6 +2275,7 @@ const A = {
   openSettings: () => go('settings'),
   openChangelog: () => go('changelog'),
   openBadges: () => go('badges'),
+  openRanks: () => go('ranks'),
   badgeInfo(d) {
     const b = badgeById(d.id); if (!b) return;
     const t = state.badges[b.id]; const { S } = historyScan();
@@ -2413,8 +2605,8 @@ const A = {
   },
   askDemo() {
     confirmSheet({ title: 'Load demo data?', text: 'This replaces your splits and workouts with two sample splits and a year of workouts. Your name, body stats and goal are kept.', ok: 'Load demo data', onOk() {
-      const keep = { name: state.settings.name, onboarded: state.settings.onboarded }; const body = state.body; const goal = state.goal;
-      state = demoState(); Object.assign(state.settings, keep); state.body = body; state.goal = goal; save(true); ui.stack = []; ui.screen = 'today'; render(); toast('Demo data loaded');
+      const settings = state.settings; const body = state.body; const goal = state.goal; // keep username, country, bio and rest settings too
+      state = demoState(); state.settings = settings; state.body = body; state.goal = goal; save(true); ui.stack = []; ui.screen = 'today'; render(); toast('Demo data loaded');
     } });
   }
 };

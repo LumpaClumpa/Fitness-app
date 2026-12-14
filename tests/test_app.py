@@ -84,6 +84,10 @@ with sync_playwright() as p:
     # greeting variety: all variants end with the name
     variants = set(st(page, f"(ui.greet = {i}, greeting())") for i in range(6))
     check(len(variants) >= 4 and all(v.endswith(", Tobias") for v in variants), f"{len(variants)} greeting variants")
+    # a new user starts empty (no demo data); the rest of the test uses the demo data from Settings
+    check(st(page, "state.history.length") == 0 and st(page, "state.routines.length") == 0, "new user starts with no demo data")
+    page.evaluate("() => { A.askDemo(); A.modalOk(); }")
+    check(st(page, "state.history.length") > 100 and st(page, "state.settings.username") == "tobias.sejer" and st(page, "state.settings.country") == "DK", "Load demo data keeps username and country")
     page.reload()
 
     # ---- Home
@@ -841,10 +845,10 @@ with sync_playwright() as p:
 
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
-    check(page.locator("#appVersion").inner_text() == "0.8", "Settings shows version 0.8")
+    check(page.locator("#appVersion").inner_text() == "0.9", "Settings shows version 0.9")
     act(page, "openChangelog")
-    check(page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.8 down to 0.1")
-    check(page.locator("#v0_8").get_by_text("Current").is_visible(), "current version marked")
+    check(page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.9 down to 0.1")
+    check(page.locator("#v0_9").get_by_text("Current").is_visible(), "current version marked")
     shot(page, "82_changelog")
     act(page, "back")
     expect(page.locator("#appVersion")).to_be_visible(); ok("changelog back returns to Settings")
@@ -862,6 +866,50 @@ with sync_playwright() as p:
     shot(page, "83_offline")
     ctx.set_offline(False)
     page.reload()
+
+    # ---- strength ranks
+    check(st(page, "rankName(rankFromRatio(1.05, RANK_STD.bench.m))") == "Gold 1", "bench at 1.05 x bodyweight is Gold 1")
+    check(st(page, "rankName(rankFromRatio(0.1, RANK_STD.bench.m))") == "Iron 1", "very light lift is Iron 1")
+    check(st(page, "(r => rankName(r) === 'Master 3' && r.next === null)(rankFromRatio(9, RANK_STD.bench.m))") is True, "very heavy lift is Master 3, the top")
+    check(st(page, "rankName(rankFromRatio(1.25, RANK_STD.bench.m))") == "Gold 3", "3 is the best step inside a tier (Gold 3 below Platinum 1)")
+    check(st(page, "Math.abs(rankThresholds('bench','female')[2] - 1.05*0.55) < 1e-9 && rankThresholds('pullup','female')[0] === 1.0") is True, "women have their own thresholds")
+    page.evaluate("""() => { state = demoState(); state.settings.onboarded = true; state.settings.name = 'Tobias'; state.body = emptyBody(); ui.stack = []; tab('profile'); }""")
+    check("Add your weight and sex" in page.locator("#rankSection").inner_text(), "without weight and sex, Profile asks for them to unlock ranks")
+    act(page, "openBody", 0)
+    expect(page.get_by_role("heading", name="Body")).to_be_visible(); ok("rank prompt opens the body screen")
+    page.evaluate("""() => { state.body.sex = 'male'; state.body.weights = [{ t: Date.now() - 400 * DAY, kg: 83 }]; save(true); ui.stack = []; tab('profile'); }""")
+    ov = page.locator("#overallRank").inner_text()
+    check(re.search(r"(Iron|Bronze|Silver|Gold|Platinum|Diamond|Master) [123]", ov) is not None and "Overall" in ov, f"Profile shows an overall rank ({ov.splitlines()[0]})")
+    check(page.locator("#rankSection .rank-row").count() == 3, "Profile lists the three best ranked lifts")
+    shot(page, "84_profile_rank")
+    act(page, "openRanks")
+    expect(page.get_by_role("heading", name="Strength ranks")).to_be_visible()
+    check(page.locator("#rankList .rank-row").count() == 8, "Ranks screen lists all 8 ranked lifts")
+    check(st(page, "rankOf('bench').best.set.kg") == 100 and st(page, "rankName(rankOf('bench'))") == "Platinum 2", f"bench 100 kg x 6 at 83 kg is Platinum 2 ({st(page, 'rankName(rankOf(\'bench\'))')})")
+    check(st(page, "rankOf('bench').gap.kg > 0") is True, "shows kg left to the next rank")
+    shot(page, "85_ranks")
+    page.locator('#rankList [data-id="bench"]').click()
+    expect(page.locator("#liftRank")).to_be_visible()
+    check(" to " in page.locator("#liftRank").inner_text() and "83 kg bodyweight" in page.locator("#liftRank").inner_text(), "exercise screen shows its rank, the gap and the set it comes from")
+    shot(page, "86_lift_rank")
+    check(page.get_by_role("button", name="Ranks", exact=True).count() == 1, "back button from the exercise says Ranks")
+    act(page, "back"); expect(page.get_by_role("heading", name="Strength ranks")).to_be_visible(); ok("back returns to Ranks")
+    page.evaluate("() => { ui.liftId = 'legext'; ui.stack = []; ui.screen = 'lift'; render(); }")
+    check(page.locator("#liftRank").count() == 0, "machines get no rank")
+    check(st(page, "['pullup','dip'].every(id => { const r = rankOf(id); return !r.none && r.gap && (r.gap.reps > 0 || r.gap.kg > 0); })") is True, "pull-ups and dips get a rank and a reps-or-kg gap")
+    # bodyweight on the day counts: a lighter bodyweight later does not change an old lift
+    before = st(page, "rankOf('squat').score")
+    page.evaluate("() => { state.body.weights.push({ t: Date.now() + DAY, kg: 60 }); }")
+    check(abs(st(page, "rankOf('squat').score") - before) < 1e-9, "a new bodyweight does not change ranks from earlier lifts")
+    page.evaluate("() => { state.body.weights.pop(); }")
+    # rank up in the workout summary
+    page.evaluate("""() => { state.active = { id: uid(), dayId: null, name: 'Test bench', start: Date.now() - 40 * 60000, changed: false,
+      ex: [{ exId: 'bench', sets: [{ kg: '190', reps: '3', done: true, type: 'normal' }] }] }; saveWorkout(); }""")
+    expect(page.locator("#rankUps")).to_be_visible()
+    check(st(page, "ui.summary.rankUps.length") == 1 and st(page, "ui.summary.rankUps[0].to.t") == 6 and "Master" in page.locator("#rankUps").inner_text(), "summary shows the rank up (Platinum -> Master)")
+    shot(page, "87_summary_rankup")
+    check(st(page, "Array.isArray(recapData('week').rankUps)") is True, "recaps know about rank ups")
+    page.evaluate("() => { state.history.pop(); ui.summary = null; ui.stack = []; tab('today'); }")
 
     # migration from the older single-routine save format
     page.evaluate("""() => { window.save = () => {}; localStorage.setItem('traeningsapp.v1', JSON.stringify({v:1, settings:{rest:{on:true,sound:true,secs:120,per:{}},health:true,analytics:false},
