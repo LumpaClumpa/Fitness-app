@@ -1471,10 +1471,11 @@ function vProfile() {
       <div class="banner-bar"><h1 style="margin:0;font-size:17px;font-weight:600">Profile</h1><button class="iconbtn round" data-act="openSettings" aria-label="Settings">${ICON.gear}</button></div></div>
     <section class="phead">
       <div class="headrow" style="align-items:flex-end"><span class="avatar big" aria-hidden="true">${s.name ? esc(s.name.charAt(0).toUpperCase()) : ICON.user}</span>
-        <button class="chip" style="height:36px;padding:0 14px" data-act="editProfile">Edit profile</button></div>
+        <span style="display:flex;gap:8px"><button class="chip" style="height:36px;padding:0 12px" data-act="viewAs" aria-label="See your profile as others see it">View as</button><button class="chip" style="height:36px;padding:0 14px" data-act="editProfile">Edit profile</button></span></div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><button style="font-size:24px;font-weight:500;letter-spacing:-.01em" data-act="editName">${s.name ? esc(s.name) : 'Add your name'}</button>${s.country ? flagSvg(s.country, 24) : ''}</div>
       ${s.username ? `<div class="small" id="handle" style="color:var(--fg)">@${esc(s.username)}</div>` : '<button class="link" style="align-self:flex-start;min-height:28px" data-act="editProfile">+ Choose a username</button>'}
-      <div class="muted small">${s.country && s.country !== 'XX' ? esc(countryName(s.country)) + ' · ' : ''}${esc((activeRoutine() || { name: 'No active split' }).name)}</div>
+      ${trainLineHtml(s) || '<button class="link" style="align-self:flex-start;min-height:28px" data-act="editProfile">+ Add your gym and training style</button>'}
+      <div class="muted small">${s.country && s.country !== 'XX' ? esc(countryName(s.country)) + ' · ' : ''}${esc((activeRoutine() || { name: 'No active split' }).name)}${privacy().private ? ' · <span id="privateTag">' + svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 12, 1.8) + ' Private</span>' : ''}</div>
       ${s.bio ? `<p class="bio">${esc(s.bio)}</p>` : '<button class="link" style="align-self:flex-start;min-height:32px" data-act="editProfile">+ Add a bio</button>'}
     </section>
     <section><div class="stats">
@@ -1483,11 +1484,47 @@ function vProfile() {
       <div><div class="muted small">Hours</div><div class="stat-v">${hours}</div></div></div>
       ${state.friends.length ? '' : '<div class="muted small">Adding friends comes with the social update.</div>'}</section>
     <div class="ptabs"><div class="seg" role="group" aria-label="Profile or progress">${[['profile', 'Profile'], ['progress', 'Progress']].map(([v, l]) => `<button data-act="profTab" data-v="${v}" aria-pressed="${(ui.profTab || 'profile') === v}">${l}</button>`).join('')}</div></div>
-    ${ui.profTab === 'progress' ? progressBodyHtml() : `<div class="folds" id="profileData">${profileFoldsHtml(list, favs)}</div>`}
+    ${ui.profTab === 'progress' ? progressBodyHtml() : `<section class="list" id="recentWorkouts"><div class="headrow" style="align-items:baseline"><h2 style="margin:0;font-size:15px">Recent workouts</h2>${H.length > 3 ? `<button class="link-muted" data-act="toggleAll">${ui.showAll ? 'Show fewer' : 'Show all ' + H.length}</button>` : ''}</div>
+      ${H.length ? (ui.showAll ? list : list.split('</button>').slice(0, 3).join('</button>') + '</button>') : '<div class="empty">Your workouts show up here.</div>'}</section>
+    <div class="folds" id="profileData">${profileFoldsHtml(list, favs)}</div>`}
   </main>${tabsHtml()}`;
 }
+const STYLES = { bodybuilding: 'Bodybuilding', strength: 'Strength training', other: 'Other' };
+function trainLineHtml(s) { // "Bodybuilding · Fitness World Nørrebro · Copenhagen"
+  const style = s.style === 'other' ? (s.styleOther || 'Other') : STYLES[s.style] || '';
+  const parts = [style, s.gym, s.city].filter(Boolean);
+  return parts.length ? `<div class="small" id="trainLine" style="display:flex;align-items:center;gap:6px;color:var(--fg)">${svg('<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>', 16, 1.6)}<span>${parts.map(esc).join(' · ')}</span></div>` : '';
+}
+// who sees what: a private profile shows others only your name, picture and gym; friends always see everything
+const PRIV_ITEMS = { workouts: 'Recent workouts', ranks: 'Ranks and records', stats: 'Workouts and hours', body: 'Bodyweight' };
+function privacy() { const p = state.settings.privacy || {}; return { private: !!p.private, show: { workouts: true, ranks: true, stats: true, body: false, ...(p.show || {}) } }; }
+function vPublicProfile() {
+  const s = state.settings; const H = state.history; const mode = ui.viewAs || 'public';
+  const pv = privacy(); const friend = mode === 'friend'; const can = (k) => friend || (!pv.private && pv.show[k]);
+  const hours = Math.round(H.reduce((t, w) => t + (w.end - w.start), 0) / 3600000);
+  const ranked = rankReady() ? rankAll().filter((x) => !x.none).sort((a, b) => b.score - a.score).slice(0, 3) : [];
+  const recent = H.slice(-5).reverse().map((w) => `<div class="row"><span><span class="row-main" style="display:block">${esc(w.name)}</span><span class="sub">${new Date(w.start).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</span></span><span class="right">${w.ex.length} exercises</span></div>`).join('');
+  const w = state.body.weights.length ? state.body.weights[state.body.weights.length - 1] : null;
+  return `<main class="screen" style="padding-top:0">
+    <div class="banner${banner ? ' has' : ''}">${banner ? `<img src="${esc(banner.data)}" alt="">` : bannerArt(s.bannerStyle)}
+      <div class="banner-bar"><button class="iconbtn round" data-act="back" aria-label="Back">${ICON.back || '‹'}</button><span class="small" style="color:var(--fg)">Preview</span></div></div>
+    <section class="phead"><span class="avatar big" aria-hidden="true">${s.name ? esc(s.name.charAt(0).toUpperCase()) : ICON.user}</span>
+      <div style="font-size:24px;font-weight:500;margin-top:6px">${esc(s.name || 'No name')}</div>
+      ${s.username ? `<div class="small">@${esc(s.username)}</div>` : ''}${trainLineHtml(s)}
+      ${s.bio && can('workouts') ? `<p class="bio">${esc(s.bio)}</p>` : ''}</section>
+    <section><div class="seg" role="group" aria-label="See your profile as">${[['public', 'Not a friend'], ['friend', 'A friend']].map(([v, l]) => `<button data-act="viewAsMode" data-v="${v}" aria-pressed="${mode === v}">${l}</button>`).join('')}</div>
+      <div class="muted small">This is how your profile looks to ${friend ? 'your friends. Friends see everything' : pv.private ? 'people who are not your friends. Your profile is private' : 'people who are not your friends'}.</div></section>
+    ${!friend && pv.private ? `<section class="card-s" id="lockedCard" style="gap:10px;align-items:flex-start"><span class="muted">${svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 26, 1.5)}</span>
+      <h2 style="margin:0;font-size:18px">This profile is private</h2><p class="muted" style="margin:0">Send a friend request. When ${esc(s.name || 'they')} accepts, you see workouts, ranks and stats.</p>
+      <button class="btn" data-act="previewRequest">Send friend request</button></section>` : ''}
+    ${can('stats') ? `<section><div class="stats"><div><div class="muted small">Workouts</div><div class="stat-v">${H.length}</div></div><div><div class="muted small">Hours</div><div class="stat-v">${hours}</div></div><div><div class="muted small">Friends</div><div class="stat-v">${state.friends.length}</div></div></div></section>` : ''}
+    ${can('ranks') && ranked.length ? `<section class="list" id="pubRanks"><div class="label">Best ranks</div>${ranked.map(rankRowHtml).join('').replace(/data-act="openLift"/g, 'data-act="noop"')}</section>` : ''}
+    ${can('workouts') ? `<section class="list" id="pubWorkouts"><div class="label">Recent workouts</div>${recent || '<div class="empty">No workouts yet.</div>'}</section>` : ''}
+    ${can('body') && w ? `<section class="list"><div class="label">Body</div><div class="row"><span>Weight</span><span class="right">${fmtNum(w.kg)} kg</span></div></section>` : ''}
+  </main>`;
+}
 // Profile data folds open one section at a time; which ones are open is remembered between visits
-const PROFILE_FOLDS = ['recent', 'favs', 'goal', 'body', 'myex', 'data'];
+const PROFILE_FOLDS = ['favs', 'goal', 'body', 'myex', 'data'];
 function foldHtml(id, title, summary, body) {
   if (!body) return '';
   const open = !!(state.settings.profOpen || {})[id];
@@ -1504,9 +1541,6 @@ function profileFoldsHtml(list, favs) {
   const custom = state.lib.filter((x) => x.custom && !x.hidden).length;
   ui.foldAnim = ui.foldAnim || null;
   const out = [
-    foldHtml('recent', 'Recent workouts', last ? esc(last.name) + ' · ' + new Date(last.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'None yet',
-      `<section class="list"><div class="label">Recent workouts</div>${list || '<div class="empty">Your workouts show up here.</div>'}
-      ${H.length > 5 ? `<button class="link" style="align-self:flex-start" data-act="toggleAll">${ui.showAll ? 'Show fewer' : 'Show all ' + H.length}</button>` : ''}</section>`),
     foldHtml('favs', 'Favourite exercises', favs.length ? esc(exName(favs[0][0])) : '—', `<section class="list"><div class="label">Favourite exercises</div>${favs.length ? favs.map(sessionRow).join('') : '<div class="empty">Your most trained exercises show up here.</div>'}</section>`),
     foldHtml('goal', 'Goal', g ? `${cur.n} of ${g.count} this ${g.per}${st.n ? ' · ' + esc(fmtStreak(st)) : ''}` : 'No goal', goalChartHtml() || `<section class="list"><button class="row" data-act="openGoal"><span class="row-main">Set a training goal</span><span class="pos small">Add</span></button></section>`),
     foldHtml('body', 'Body', w ? fmtNum(w.kg) + ' kg' : '—', bodySectionHtml()),
@@ -1660,6 +1694,10 @@ function vFriends() {
       <p class="muted" style="margin:0">Adding friends needs an account, so it arrives with the server update. Until then everything stays on this phone.</p>
       <button class="btn" id="inviteBtn" data-act="invite">Invite friends</button>
       <button class="btn-quiet" data-act="openFriendsBoard">See the friends leaderboard</button></section>
+    <section id="findFriends"><label class="label" for="fsearch">Find friends</label>
+      <div class="atfield"><span aria-hidden="true">@</span><input id="fsearch" class="text" autocapitalize="none" spellcheck="false" placeholder="username" data-input="friendSearch" value="${esc(ui.friendSearch || '')}"></div>
+      ${ui.friendSearch ? `<div class="muted small" id="searchNote">Searching for @${esc(cleanUser(ui.friendSearch))} starts with the server update. Then you send a request, and once they accept you both see everything.</div>` : '<div class="muted small">Send a friend request by username. Friends see your workouts, ranks and stats, even when your profile is private.</div>'}</section>
+    <section class="list" id="requests"><div class="label">Friend requests</div><div class="empty">No requests yet. When someone sends you one, it shows up here and in your notifications.</div></section>
     <section class="list"><div class="label">Coming with friends</div>
       ${soon('Attendance duel', 'Who trains most times in a week or a month', ICON.chart)}
       ${soon('Strength duel', 'Who improves most on a lift you pick', ICON.arena)}
@@ -1918,6 +1956,15 @@ function vEditProfile() {
     <section><label class="label" for="bio">Bio</label>
       <textarea id="bio" class="text" style="height:96px;padding:10px 12px;resize:none" maxlength="150" data-input="bioDraft" placeholder="A line about you and your training">${esc(ui.bioDraft)}</textarea>
       <div class="headrow"><span class="small danger" id="bioErr" role="alert">${hasBadWords(ui.bioDraft) ? 'Keep it friendly: no swear words or slurs' : ''}</span><span class="muted small" id="bioCount">${ui.bioDraft.length}/150</span></div></section>
+    <section id="trainEdit"><div class="label">How you train</div>
+      <div class="seg" role="group" aria-label="Training style">${Object.entries(STYLES).map(([k, l]) => `<button data-act="profStyle" data-v="${k}" aria-pressed="${ui.profStyle === k}">${l}</button>`).join('')}</div>
+      ${ui.profStyle === 'other' ? `<input id="pstyle" class="text" maxlength="30" data-input="profStyleOther" placeholder="For example CrossFit or calisthenics" value="${esc(ui.profStyleOther)}" aria-label="Your training style">` : ''}
+      <label class="label" for="pgym" style="margin-top:8px">Gym</label><input id="pgym" class="text" maxlength="40" data-input="profGym" placeholder="Where you train" value="${esc(ui.profGym)}">
+      <label class="label" for="pcity" style="margin-top:8px">City</label><input id="pcity" class="text" maxlength="40" data-input="profCity" placeholder="Your city" value="${esc(ui.profCity)}"></section>
+    <section class="list" id="privacyEdit"><div class="label">Privacy</div>
+      <div class="row"><div><div>Private profile</div><div class="sub">Only friends see your workouts, ranks and stats. Others see your name, picture and gym, and can send a friend request.</div></div>${switchHtml(ui.profPriv.private, 'profPrivate', 'Private profile')}</div>
+      ${ui.profPriv.private ? '' : Object.entries(PRIV_ITEMS).map(([k, l]) => `<div class="row"><div><div>${l}</div><div class="sub">Shown to everyone</div></div>${switchHtml(ui.profPriv.show[k], 'profShow" data-k="' + k, l + ' shown to everyone')}</div>`).join('')}
+      <div class="muted small" style="padding-top:8px">Friends always see everything.</div></section>
     <section><label class="label" for="pcountry">Country</label>
       <div style="display:flex;align-items:center;gap:10px"><span id="countryFlag" style="display:flex">${flagSvg(ui.profCountry, 30)}</span><select id="pcountry" class="text" style="max-width:none;flex:1" data-change="profCountry">${countryOptions(ui.profCountry)}</select></div></section>
     <section><button class="btn" data-act="saveProfile">Save</button></section></main>`;
@@ -2655,7 +2702,11 @@ const CHANGELOG = [
     ['Today follows your phone’s clock: the day updates by itself, also when the app wakes up after midnight', 'I dag følger telefonens ur: dagen opdaterer sig selv, også når appen vågner efter midnat'],
     ['Your streak as a small flickering flame, with the count inside', 'Din streak som en lille blafrende flamme med tallet indeni'],
     ['A calmer week on Today: your goal as segments and the real weekday, instead of seven letters', 'En roligere uge på I dag: dit mål som segmenter og den rigtige ugedag i stedet for syv bogstaver'],
-    ['Notifications: records, rank ups, quests, reached goals, achievements, a streak at risk and last week’s recap. Choose which in Settings', 'Notifikationer: rekorder, ranks, quests, nåede mål, præstationer, streak i fare og sidste uges opsummering. Vælg hvilke i Indstillinger']]],
+    ['Notifications: records, rank ups, quests, reached goals, achievements, a streak at risk and last week’s recap. Choose which in Settings', 'Notifikationer: rekorder, ranks, quests, nåede mål, præstationer, streak i fare og sidste uges opsummering. Vælg hvilke i Indstillinger'],
+    ['Your gym, city and how you train (bodybuilding, strength training or your own) on your profile', 'Dit fitnesscenter, by og træningsform (bodybuilding, styrketræning eller din egen) på profilen'],
+    ['Recent workouts straight on your profile', 'Seneste træninger direkte på profilen'],
+    ['Private profile: only friends see your workouts, ranks and stats. Choose what everyone else sees, and preview it with “View as”', 'Privat profil: kun venner ser dine træninger, ranks og stats. Vælg hvad alle andre ser, og se det med “View as”'],
+    ['Find friends by username and friend requests on the Friends tab, ready for the server', 'Find venner via brugernavn og venneanmodninger på Venner-fanen, klar til serveren']]],
   ['0.14', [
     ['Last workout on Today: records, the muscles you worked and anything unusual, like lower volume, a long break or skipped exercises', 'Sidste træning på I dag: rekorder, musklerne du trænede og alt usædvanligt, fx lavere volumen, en lang pause eller oversprungne øvelser'],
     ['“Worth noting” in the workout summary', '“Værd at bemærke” i træningsopsummeringen'],
@@ -2752,7 +2803,7 @@ function vChangelog() {
       ${items.map(([en, da]) => `<div class="row cl"><span>${esc(L(en, da))}</span></div>`).join('')}</section>`).join('')}</main>`;
 }
 
-const VIEWS = { notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'progress'; ui.screen = 'profile'; return vProfile(); }, lift: vLift, settings: vSettings, privacy: vPrivacy };
+const VIEWS = { publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'progress'; ui.screen = 'profile'; return vProfile(); }, lift: vLift, settings: vSettings, privacy: vPrivacy };
 function translate() { /* replaced by the language layer */ }
 let lastView = null;
 function render() {
@@ -3201,13 +3252,24 @@ const A = {
       ui.stack = []; ui.screen = 'welcome'; render(); window.scrollTo(0, 0);
     } });
   },
-  editProfile() { ui.profUser = state.settings.username || ''; ui.bioDraft = state.settings.bio || ''; ui.profCountry = state.settings.country || ''; go('editProfile'); },
+  editProfile() { const s = state.settings; ui.profUser = s.username || ''; ui.bioDraft = s.bio || ''; ui.profCountry = s.country || ''; ui.profGym = s.gym || ''; ui.profCity = s.city || ''; ui.profStyle = s.style || ''; ui.profStyleOther = s.styleOther || ''; ui.profPriv = JSON.parse(JSON.stringify(privacy())); go('editProfile'); },
+  profStyle(d) { ui.profStyle = ui.profStyle === d.v ? '' : d.v; render(); },
+  profPrivate() { ui.profPriv.private = !ui.profPriv.private; render(); },
+  profShow(d) { ui.profPriv.show[d.k] = !ui.profPriv.show[d.k]; render(); },
+  viewAs() { ui.viewAs = 'public'; go('publicProfile'); },
+  viewAsMode(d) { ui.viewAs = d.v; render(); },
+  previewRequest() { toast('This is a preview. Friend requests start with the server update'); },
   pickBanner() { const f = document.getElementById('bannerFile'); f.value = ''; f.click(); },
   removeBanner() { banner = null; PDB.del('banner').catch(() => {}); render(); toast('Banner removed'); },
   saveProfile() {
     if (ui.profUser) { const e = userError(ui.profUser); if (e) { toast(e); document.getElementById('puser').classList.add('err'); return; } }
     if (hasBadWords(ui.bioDraft)) { toast('Keep it friendly: your bio can’t contain swear words or slurs'); document.getElementById('bio').classList.add('err'); document.getElementById('bioErr').textContent = 'Keep it friendly: no swear words or slurs'; return; }
-    state.settings.username = ui.profUser; state.settings.bio = ui.bioDraft.replace(/[<>]/g, '').trim().slice(0, 150); state.settings.country = ui.profCountry; save(true); back(); toast('Profile saved'); },
+    const clean = (t, n) => String(t || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+    const gym = clean(ui.profGym, 40), city = clean(ui.profCity, 40), other = clean(ui.profStyleOther, 30);
+    const bad = [[gym, 'pgym', 'gym name'], [city, 'pcity', 'city'], [other, 'pstyle', 'training style']].find(([v]) => hasBadWords(v));
+    if (bad) { toast(`Keep it friendly: pick another ${bad[2]}`); const el = document.getElementById(bad[1]); if (el) el.classList.add('err'); return; }
+    Object.assign(state.settings, { username: ui.profUser, bio: ui.bioDraft.replace(/[<>]/g, '').trim().slice(0, 150), country: ui.profCountry, gym, city, style: ui.profStyle, styleOther: ui.profStyle === 'other' ? other : '', privacy: ui.profPriv });
+    save(true); back(); toast('Profile saved'); },
   openWorkout: (d) => go('workoutDetail', { workoutId: d.id }),
   toggleAll() { ui.showAll = !ui.showAll; render(); },
   askDeleteWorkout() {
@@ -3510,7 +3572,11 @@ const INPUT = {
     if (u && !ui.userTouched) { ui.userDraft = suggestUser(el.value); u.value = ui.userDraft; }
   },
   userDraft(el) { ui.userTouched = true; ui.userDraft = cleanUser(el.value); el.classList.remove('err'); const h = document.getElementById('userHint'); if (h) { const e = ui.userDraft ? userError(ui.userDraft) : ''; h.textContent = e || 'Friends will find and add you by this name. Letters, numbers, dots and underscores.'; h.className = 'small ' + (e ? 'danger' : 'muted'); } },
+  friendSearch(el) { const had = !!ui.friendSearch; ui.friendSearch = el.value; if (!!el.value !== had) { render(); const f = document.getElementById('fsearch'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } } else { const n = document.getElementById('searchNote'); if (n) n.textContent = `Searching for @${cleanUser(el.value)} starts with the server update. Then you send a request, and once they accept you both see everything.`; } },
   profUser(el) { ui.profUser = cleanUser(el.value); el.classList.remove('err'); },
+  profGym(el) { ui.profGym = el.value; el.classList.remove('err'); },
+  profCity(el) { ui.profCity = el.value; el.classList.remove('err'); },
+  profStyleOther(el) { ui.profStyleOther = el.value; el.classList.remove('err'); },
   bioDraft(el) { ui.bioDraft = el.value.slice(0, 150); const c = document.getElementById('bioCount'); if (c) c.textContent = ui.bioDraft.length + '/150'; const bad = hasBadWords(ui.bioDraft); const e = document.getElementById('bioErr'); if (e) e.textContent = bad ? 'Keep it friendly: no swear words or slurs' : ''; el.classList.toggle('err', bad); },
   exName(el) { if (ui.exDraft) ui.exDraft.name = el.value; },
   bodyField(el) { if (!ui.body) return; ui.body[el.dataset.f] = el.value; el.classList.remove('err'); const r = document.getElementById('bodyResults'); if (r) r.innerHTML = bodyResultsHtml(); },
