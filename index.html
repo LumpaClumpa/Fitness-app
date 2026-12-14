@@ -62,7 +62,7 @@ button.row:active{transform:none;background:rgba(237,237,235,.03)}
 .switch[aria-checked="true"]{background:var(--up)}
 .switch[aria-checked="true"]::after{transform:translateX(20px)}
 .tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:calc(84px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(15,15,16,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:flex;justify-content:space-around;padding-top:8px;z-index:5}
-.tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;font-size:11px;color:var(--faint)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:60px;font-size:11px;color:var(--faint)}
 .tabs button[aria-current="page"]{color:var(--fg);font-weight:500}
 .tabs button svg{transition:transform .25s var(--ease)}
 .tabs button[aria-current="page"] svg{transform:translateY(-1px)}
@@ -281,6 +281,21 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .rank-row svg{flex:none}
 .rank-row .rank-main{gap:4px}
 .rank-up{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+/* profile: data sections that fold open */
+.fold{gap:0;border-top:1px solid var(--line)}
+.fold:last-of-type{border-bottom:1px solid var(--line)}
+.foldhead{display:flex;align-items:center;gap:12px;min-height:60px;width:100%;text-align:left}
+.foldhead:active{transform:none}
+.foldhead .ft{font-size:16px;font-weight:500;flex:none}
+.foldhead .fs{flex:1;min-width:0;text-align:right;font-size:13px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono)}
+.foldhead .chev{flex:none;color:var(--faint);display:flex;transition:transform .25s var(--ease)}
+.fold.open .chev{transform:rotate(180deg)}
+.foldbody{padding:0 0 16px;display:flex;flex-direction:column;gap:8px}
+.foldbody.anim{animation:rise .3s var(--ease) both}
+.foldbody>section>.label:first-child,.foldbody>section>.headrow:first-child>.label{display:none}
+.foldbody>section>.headrow:first-child{justify-content:flex-end}
+.foldbody>section>.headrow:first-child:not(:has(button)){display:none}
+.folds{gap:0}
 /* history sheet */
 .hist{display:flex;flex-direction:column}
 .hist .hs{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
@@ -384,6 +399,8 @@ const svg = (d, s = 22, w = 1.5) => `<svg width="${s}" height="${s}" viewBox="0 
 const ICON = {
   home: svg('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),
   list: svg('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'),
+  arena: svg('<path d="M12 2.5 20.5 7.25v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="m9 12 2 2 4-4"/>'),
+  friends: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.5 3.5 5.2"/>'),
   chart: svg('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>'),
   sliders: svg('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),
   user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', 20, 1.8),
@@ -679,7 +696,7 @@ function back() {
   ui.screen = p.screen; ui.routineId = p.routineId; ui.dayId = p.dayId; ui.liftId = p.liftId; ui.workoutId = p.workoutId; ui.photoId = p.photoId; render(); window.scrollTo(0, p.y || 0);
 }
 const prevScreen = () => (ui.stack.length ? ui.stack[ui.stack.length - 1].screen : '');
-const backLabel = (fallback) => ({ picker: 'Back', ranks: 'Ranks', myEx: 'Your exercises', today: 'Today', routines: 'Routines', progress: 'Progress', profile: 'Profile', settings: 'Settings', split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
+const backLabel = (fallback) => ({ picker: 'Back', ranks: 'Ranks', arena: 'Arena', badges: 'Achievements', myEx: 'Your exercises', today: 'Today', routines: 'Routines', progress: 'Progress', profile: 'Profile', settings: 'Settings', split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
 
 /* ---------- body: BMI + body fat ---------- */
 function latestWeight() { const w = state.body.weights; return w.length ? w[w.length - 1] : null; }
@@ -764,8 +781,9 @@ function restDoneAlert() {
    VIEWS
    ============================================================ */
 function tabsHtml() {
-  const t = [['today', 'Today', ICON.home], ['routines', 'Routines', ICON.list], ['progress', 'Progress', ICON.chart], ['profile', 'Profile', ICON.profile]];
-  return `<nav class="tabs" aria-label="Main">${t.map(([s, l, i]) => `<button data-act="tab" data-s="${s}" ${ui.screen === s ? 'aria-current="page"' : ''}>${i}${l}</button>`).join('')}</nav>`;
+  const t = [['today', 'Today', ICON.home], ['routines', 'Routines', ICON.list], ['arena', 'Arena', ICON.arena], ['friends', 'Friends', ICON.friends], ['profile', 'Profile', ICON.profile]];
+  const cur = { progress: 'profile', ranks: 'arena', badges: 'arena' }[ui.screen] || ui.screen;
+  return `<nav class="tabs" aria-label="Main">${t.map(([s, l, i]) => `<button data-act="tab" data-s="${s}" ${cur === s ? 'aria-current="page"' : ''}>${i}${l}</button>`).join('')}</nav>`;
 }
 const switchHtml = (on, act, label) => `<button class="switch" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-act="${act}"></button>`;
 const backHtml = (label) => `<button class="back" data-act="back">${ICON.back}${esc(label)}</button>`;
@@ -902,7 +920,6 @@ function vToday() {
       <p class="muted" id="greeting" style="margin:0;font-size:15px">${esc(greeting())}</p></header>
     <section class="hero card-s" id="hero">${card}</section>
     ${weekBlockHtml()}
-    ${questsHtml()}
   </main>${tabsHtml()}`;
 }
 function setVal(e, si) { // what a set shows: typed values, else last time's
@@ -1207,7 +1224,7 @@ function vProgress() {
   const head = st.pct === null ? '<div class="muted">Needs at least two sessions of a lift in this period.</div>'
     : `<div style="display:flex;align-items:baseline;gap:8px"><span class="big">${st.pct >= 0 ? '+' : '−'}${fmtNum(Math.round(Math.abs(st.pct) * 1000) / 10)} %</span><span class="muted small">median of ${st.count} lift${st.count > 1 ? 's' : ''}</span></div>
        ${chartSvg(st.series, 'Estimated strength trend')}<div class="headrow muted" style="font-size:12px"><span>${months(0)}</span><span>${months(0.5)}</span><span>Now</span></div>`;
-  return `<main class="screen tabbed">
+  return `<main class="screen tabbed">${ui.stack.length ? backHtml(backLabel('Profile')) : ''}
     <header class="headrow"><h1 class="title">Progress</h1>
       <div class="seg">${[[30, 'Month'], [90, '3 mo'], [365, 'Year']].map(([v, l]) => `<button data-act="period" data-p="${v}" aria-pressed="${p === v}">${l}</button>`).join('')}</div></header>
     ${calendarHtml()}
@@ -1339,19 +1356,74 @@ function vProfile() {
       <div><div class="muted small">Workouts</div><div class="stat-v">${H.length}</div></div>
       <div><div class="muted small">Hours</div><div class="stat-v">${hours}</div></div></div>
       ${state.friends.length ? '' : '<div class="muted small">Adding friends comes with the social update.</div>'}</section>
+    <div class="folds" id="profileData">${profileFoldsHtml(list, favs)}</div>
+  </main>${tabsHtml()}`;
+}
+// Profile data folds open one section at a time; which ones are open is remembered between visits
+const PROFILE_FOLDS = ['progress', 'recent', 'favs', 'goal', 'body', 'myex', 'data'];
+function foldHtml(id, title, summary, body) {
+  if (!body) return '';
+  const open = !!(state.settings.profOpen || {})[id];
+  return `<section class="fold${open ? ' open' : ''}" id="fold-${id}"><button class="foldhead" data-act="toggleFold" data-id="${id}" aria-expanded="${open}"${open ? ` aria-controls="fb-${id}"` : ''}>
+    <span class="ft">${title}</span><span class="fs">${summary}</span><span class="chev" aria-hidden="true">${svg('<path d="m6 9 6 6 6-6"/>', 18, 1.5)}</span></button>
+    ${open ? `<div class="foldbody${ui.foldAnim === id ? ' anim' : ''}" id="fb-${id}">${body}</div>` : ''}</section>`;
+}
+function profileFoldsHtml(list, favs) {
+  syncBadges();
+  const H = state.history; const s = state.settings;
+  const last = H[H.length - 1];
+  const g = state.goal; const st = streakInfo(); const cur = goalPeriods().slice(-1)[0];
+  const w = state.body.weights.length ? state.body.weights[state.body.weights.length - 1] : null;
+  const custom = state.lib.filter((x) => x.custom && !x.hidden).length;
+  ui.foldAnim = ui.foldAnim || null;
+  const st0 = strength(90);
+  const out = [
+    foldHtml('progress', 'Progress', st0.pct === null ? 'Strength · 3 months' : `Strength ${st0.pct >= 0 ? '+' : '−'}${fmtNum(Math.round(Math.abs(st0.pct) * 1000) / 10)} % · 3 mo`,
+      `<section>${calendarHtml()}</section>
+      ${st0.pct !== null ? `<section><div class="muted small">Estimated strength, last 3 months</div>${chartSvg(st0.series, 'Estimated strength trend')}</section>` : ''}
+      <button class="btn ghost" data-act="openProgress">All progress</button>`),
+    foldHtml('recent', 'Recent workouts', last ? esc(last.name) + ' · ' + new Date(last.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'None yet',
+      `<section class="list"><div class="label">Recent workouts</div>${list || '<div class="empty">Your workouts show up here.</div>'}
+      ${H.length > 5 ? `<button class="link" style="align-self:flex-start" data-act="toggleAll">${ui.showAll ? 'Show fewer' : 'Show all ' + H.length}</button>` : ''}</section>`),
+    foldHtml('favs', 'Favourite exercises', favs.length ? esc(exName(favs[0][0])) : '—', `<section class="list"><div class="label">Favourite exercises</div>${favs.length ? favs.map(sessionRow).join('') : '<div class="empty">Your most trained exercises show up here.</div>'}</section>`),
+    foldHtml('goal', 'Goal', g ? `${cur.n} of ${g.count} this ${g.per}${st.n ? ' · ' + esc(fmtStreak(st)) : ''}` : 'No goal', goalChartHtml() || `<section class="list"><button class="row" data-act="openGoal"><span class="row-main">Set a training goal</span><span class="pos small">Add</span></button></section>`),
+    foldHtml('body', 'Body', w ? fmtNum(w.kg) + ' kg' : '—', bodySectionHtml()),
+    foldHtml('myex', 'Your exercises', custom + ' custom', `<section class="list"><button class="row" data-act="openMyEx"><span class="row-main">Custom exercises</span><span class="right">${custom}</span></button></section>`),
+    foldHtml('data', 'Your data', 'CSV', `<section class="list"><button class="row" data-act="exportCsv"><span class="row-main">Export all workouts</span><span class="right">CSV</span></button>
+      <button class="row" data-act="importClick"><span class="row-main">Import from Hevy or Strong</span><span class="right">CSV</span></button></section>`)
+  ].join('');
+  ui.foldAnim = null;
+  return out;
+}
+/* Arena: everything that turns training into a game, in one place */
+function vArena() {
+  const st = streakInfo(); const g = state.goal; const unit = st.per + (st.n === 1 ? '' : 's');
+  return `<main class="screen tabbed">
+    <header><h1 class="title">Arena</h1><div class="muted small">Ranks, quests, streaks and achievements</div></header>
     ${rankSectionHtml()}
+    ${questsHtml() || `<section class="list" id="quests"><h2 style="margin:0;font-size:15px">This week's quests</h2><div class="empty">Your first quests appear once you have a split or a workout.</div></section>`}
+    <section id="arenaStreak"><div class="label">Streak</div>
+      <div style="display:flex;align-items:center;gap:16px">${flameHtml(st.n, st.n + ' ' + unit + ' streak', 56)}<div><div class="rank-name" id="arenaStreakN">${st.n} ${unit} in a row</div>
+      <div class="muted small">${g ? `Goal: ${g.count} workouts a ${g.per}` : 'Set a goal to make the streak count'}</div></div></div></section>
     ${achievementsHtml()}
     ${recapRowsHtml()}
-    <section class="list"><div class="label">Favourite exercises</div>${favs.length ? favs.map(sessionRow).join('') : '<div class="empty">Your most trained exercises show up here.</div>'}</section>
-    <section class="list"><div class="label">Recent workouts</div>${list}
-      ${H.length > 5 ? `<button class="link" style="align-self:flex-start" data-act="toggleAll">${ui.showAll ? 'Show fewer' : 'Show all ' + H.length}</button>` : ''}</section>
-    ${goalChartHtml()}
-    ${bodySectionHtml()}
-    <section class="list"><div class="label">Your exercises</div>
-      <button class="row" data-act="openMyEx"><span class="row-main">Custom exercises</span><span class="right">${state.lib.filter((x) => x.custom && !x.hidden).length}</span></button></section>
-    <section class="list"><div class="label">Your data</div>
-      <button class="row" data-act="exportCsv"><span class="row-main">Export all workouts</span><span class="right">CSV</span></button>
-      <button class="row" data-act="importClick"><span class="row-main">Import from Hevy or Strong</span><span class="right">CSV</span></button></section>
+  </main>${tabsHtml()}`;
+}
+/* Friends: comes alive with the server; until then it says so plainly */
+function vFriends() {
+  const s = state.settings;
+  const soon = (t, d, ic) => `<div class="rank-row" style="opacity:.75"><span style="color:var(--muted);flex:none">${ic}</span><span class="rank-main"><span>${t}</span><span class="muted small">${d}</span></span><span class="mono small muted">Soon</span></div>`;
+  return `<main class="screen tabbed">
+    <header><h1 class="title">Friends</h1><div class="muted small">${s.username ? '@' + esc(s.username) : 'Choose a username on your profile so friends can find you'}</div></header>
+    <section class="card-s" id="friendsEmpty" style="gap:12px;align-items:flex-start">
+      <span style="color:var(--muted)">${svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.5 3.5 5.2"/>', 32, 1.5)}</span>
+      <h2 style="margin:0;font-size:20px">Train with your friends</h2>
+      <p class="muted" style="margin:0">Adding friends needs an account, so it arrives with the server update. Until then everything stays on this phone.</p></section>
+    <section class="list"><div class="label">Coming with friends</div>
+      ${soon('Attendance duel', 'Who trains most times in a week or a month', ICON.chart)}
+      ${soon('Strength duel', 'Who improves most on a lift you pick', ICON.arena)}
+      ${soon('Gym legend', 'Most workouts in your group over 90 days', ICON.arena)}
+      ${soon('Feed', 'See your friends’ workouts and react', ICON.list)}</section>
   </main>${tabsHtml()}`;
 }
 /* Charts shared by the summary and Progress */
@@ -1787,7 +1859,7 @@ function achievementsHtml() {
 function vBadges() {
   syncBadges();
   const n = BADGES.filter((b) => state.badges[b.id]).length;
-  return `<main class="screen">${backHtml(L('Profile', 'Profil'))}
+  return `<main class="screen">${backHtml(backLabel('Arena'))}
     <header><h1 class="title">${L('Achievements', 'Præstationer')}</h1><div class="muted small">${n} ${L('of', 'af')} ${BADGES.length} ${L('unlocked', 'låst op')}</div></header>
     <section><div class="bgrid" id="allBadges">${BADGES.map((b) => badgeCell(b)).join('')}</div></section></main>`;
 }
@@ -1966,7 +2038,7 @@ function rankSectionHtml() { // on Profile
 function vRanks() {
   const ready = rankReady(); const all = ready ? rankAll() : [];
   const done = all.filter((x) => !x.none).sort((a, b) => b.score - a.score), todo = all.filter((x) => x.none);
-  return `<main class="screen">${backHtml(backLabel(L('Profile', 'Profil')))}
+  return `<main class="screen">${backHtml(backLabel('Arena'))}
     <header><h1 class="title">${L('Strength ranks', 'Styrkeranks')}</h1><div class="muted small">Iron · Bronze · Silver · Gold · Platinum · Diamond · Master</div></header>
     ${ready ? `<section>${overallHeroHtml(overallRank(all))}</section>
     <section class="list" id="rankList"><div class="label">${L('Your lifts', 'Dine løft')}</div>${[...done, ...todo].map(rankRowHtml).join('')}</section>`
@@ -2122,8 +2194,14 @@ function recapRowsHtml() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.10';
+const VERSION = '0.11';
 const CHANGELOG = [
+  ['0.11', [
+    ['New Arena tab with everything that makes training a game: ranks, weekly quests, streak, achievements and recaps', 'Ny Arena-fane med alt, der gør træning til et spil: ranks, ugentlige quests, streak, præstationer og opsummeringer'],
+    ['New Friends tab, ready for duels and a feed when the server arrives', 'Ny Friends-fane, klar til dueller og feed, når serveren kommer'],
+    ['Profile is tidier: every section folds open, with a one-line summary when closed, and remembers what you opened', 'Profilen er mere overskuelig: hver sektion kan foldes ud, viser et resumé på én linje, når den er lukket, og husker hvad du har åbnet'],
+    ['Progress now lives under Profile', 'Progress ligger nu under Profil'],
+    ['Your streak stays on the home screen', 'Din streak bliver på forsiden']]],
   ['0.10', [
     ['New look, “chalk and iron”: graphite, chalk-white buttons, one yellow accent for a finished set, today and a record, and numbers in a logbook font', 'Nyt udtryk, “kridt og jern”: grafit, kridthvide knapper, én gul accent til færdige sæt, i dag og rekorder, og tal i logbogsskrift'],
     ['Today shows the first exercises with last time’s weight, and the week as a barbell being loaded', 'I dag viser de første øvelser med vægten fra sidst og ugen som en vægtstang, der bliver læsset'],
@@ -2192,7 +2270,7 @@ function vChangelog() {
       ${items.map(([en, da]) => `<div class="row cl"><span>${esc(L(en, da))}</span></div>`).join('')}</section>`).join('')}</main>`;
 }
 
-const VIEWS = { ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: vProgress, lift: vLift, settings: vSettings, privacy: vPrivacy };
+const VIEWS = { arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: vProgress, lift: vLift, settings: vSettings, privacy: vPrivacy };
 function translate() { /* replaced by the language layer */ }
 let lastView = null;
 function render() {
@@ -2544,6 +2622,8 @@ const A = {
   openSettings: () => go('settings'),
   openChangelog: () => go('changelog'),
   openBadges: () => go('badges'),
+  openProgress: () => go('progress'),
+  toggleFold(d) { const o = state.settings.profOpen = state.settings.profOpen || {}; if (o[d.id]) delete o[d.id]; else { o[d.id] = true; ui.foldAnim = d.id; } save(true); render(); },
   openRanks: () => go('ranks'),
   badgeInfo(d) {
     const b = badgeById(d.id); if (!b) return;
