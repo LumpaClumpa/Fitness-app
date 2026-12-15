@@ -347,7 +347,13 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .streakrow{display:flex;align-items:center;gap:12px}
 .sgrow{flex:1;min-width:0}
 .wcount{font-size:15px;color:var(--fg);flex:none}
-.weekcard{gap:16px}
+.weekcard{gap:12px}
+.weekmore{display:flex;justify-content:flex-start}
+.streakwrap{position:relative;display:inline-flex;flex:none}
+.streakbtn{display:flex;align-items:center;justify-content:center;width:36px;height:40px;margin:-2px 0}
+.streaktip{position:absolute;top:calc(100% + 6px);left:-8px;z-index:20;white-space:nowrap;padding:8px 12px;border-radius:10px;background:var(--raised2);border:1px solid var(--line2);font-size:13px;font-weight:500;color:var(--fg);box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .15s ease}
+.streaktip.show{opacity:1}
+@media (hover:hover){.streakwrap:hover .streaktip{opacity:1}}
 .streakrow .sbig{font-size:22px;font-weight:500;letter-spacing:-.02em;line-height:1.1}
 .streakrow .sbig .n{font-family:var(--mono)}
 .streakrow .link{margin-left:auto;align-self:center}
@@ -984,6 +990,15 @@ function splitMenuHtml() {
       <button class="mitem" role="menuitem" data-act="newRoutine"><span class="pos">+ New split</span></button>
       <button class="mitem" role="menuitem" data-act="editSplits"><span>Edit splits</span></button></div>` : ''}</div>`;
 }
+function streakText(st, g) {
+  const unit = st.per + (st.n === 1 ? '' : 's');
+  return st.n ? `${st.n} ${unit} in a row${st.need > 1 ? ' on goal' : ''}` : g ? `Hit ${g.count} this ${g.per} to light your streak` : 'Train this week to light your streak';
+}
+function streakBtnHtml() { // the streak as a small flame by your picture. Tap (or hover) for the words
+  const st = streakInfo(); const txt = streakText(st, state.goal);
+  return `<span class="streakwrap"><button class="streakbtn" id="streakHome" data-act="streakTip" aria-label="Streak: ${esc(txt)}" aria-expanded="${!!ui.streakTip}" aria-describedby="streakTip">${flameHtml(st.n, txt, 30)}</button>
+    <span class="streaktip${ui.streakTip ? ' show' : ''}" id="streakTip" role="tooltip">${esc(txt)}</span></span>`;
+}
 function weekBlockHtml() {
   const st = streakInfo(); const g = state.goal; const cur = goalPeriods().slice(-1)[0];
   const unit = st.per + (st.n === 1 ? '' : 's');
@@ -992,12 +1007,10 @@ function weekBlockHtml() {
   const left = !g ? '' : g.per === 'week' ? (daysLeft === 0 ? 'last day of the week' : `${daysLeft + 1} days left`) : '';
   const segs = g ? Math.min(g.count, 14) : 0;
   const segHtml = g ? `<div class="goalsegs" style="grid-template-columns:repeat(${segs},1fr)" aria-hidden="true">${Array.from({ length: segs }, (_, i) => `<span class="${i < cur.n ? 'on' : ''}" style="animation-delay:${(i * 0.06).toFixed(2)}s"></span>`).join('')}</div>` : '';
+  const more = recapPromptHtml() || (g ? '' : `<button class="link" data-act="openGoal">Set a weekly goal</button>`);
   return `<section class="card-s weekcard" id="weekBlock">
-    <div class="streakrow" id="streakHome">${flameHtml(st.n, st.n + ' ' + unit + ' streak', 40)}
-      <div class="sgrow"><div class="sbig"><span class="n">${st.n}</span> ${unit}</div><div class="muted small">${st.n ? `in a row${st.need > 1 ? ' on goal' : ''}` : g ? `Hit ${g.count} this ${g.per} to light it` : 'Train this week to light it'}</div></div>
-      <span class="mono wcount" id="weekCount">${g ? `${cur.n} of ${g.count}` : `${cur.n} workout${cur.n === 1 ? '' : 's'}`}${g && g.per === 'month' ? ' this month' : ''}</span></div>
-    ${segHtml}
-    <div class="goalline"><span id="todayName">${weekday}${left ? ` <span class="muted">· ${left}</span>` : ''}</span>${recapPromptHtml() || (g ? '' : `<button class="link" data-act="openGoal">Set a weekly goal</button>`)}</div></section>`;
+    <div class="goalline"><span id="todayName">${weekday}${left ? ` <span class="muted">· ${left}</span>` : ''}</span><span class="mono" id="weekCount">${g ? `${cur.n} of ${g.count}` : `${cur.n} workout${cur.n === 1 ? '' : 's'}`}${g && g.per === 'month' ? ' this month' : ''}</span></div>
+    ${segHtml}${more ? `<div class="weekmore">${more}</div>` : ''}</section>`;
 }
 function recapPromptHtml() {
   const r = periodRange('week', 1);
@@ -1070,7 +1083,7 @@ function vToday() {
     }
   }
   return `<main class="home">
-    <header class="homehead"><div class="home-bar"><button class="avatar" data-act="tab" data-s="profile" aria-label="Your profile">${name ? esc(name.charAt(0).toUpperCase()) : ICON.user}</button><span class="date">${date}</span>${bellHtml()}${rankCornerHtml()}</div>
+    <header class="homehead"><div class="home-bar"><button class="avatar" data-act="tab" data-s="profile" aria-label="Your profile">${name ? esc(name.charAt(0).toUpperCase()) : ICON.user}</button>${streakBtnHtml()}<span class="date">${date}</span>${bellHtml()}${rankCornerHtml()}</div>
       <div class="hello"><p id="greeting">${esc(greeting())}</p><p class="muted" id="personalLine">${esc(personalLine())}</p></div></header>
     <section class="hero card-s" id="hero">${card}</section>
     ${weekBlockHtml()}
@@ -1808,14 +1821,15 @@ function donutHtml(split, label) {
 // streak: a small flame that flickers while the streak is alive (still and grey at 0), with the count inside
 function flameHtml(n, label, w = 84) {
   const on = n > 0; const t = String(n);
-  const fs = t.length <= 2 ? 22 : t.length === 3 ? 17 : t.length === 4 ? 14 : 11;
+  const small = w < 48;
+  const fs = small ? (t.length <= 2 ? 25 : t.length === 3 ? 18 : t.length === 4 ? 14 : 11) : t.length <= 2 ? 22 : t.length === 3 ? 17 : t.length === 4 ? 14 : 11;
   const outer = on ? '#E8742A' : '#2C2C2F', mid = on ? '#F2C230' : '#3A3A3D', core = on ? '#FFE7A0' : '#47474A';
   return `<svg class="flame${on ? ' lit' : ''}" viewBox="0 0 64 80" width="${w}" height="${Math.round(w * 80 / 64)}" role="img" aria-label="${esc(label)}">
     ${on ? '<circle class="spark s1" cx="22" cy="20" r="1.6" fill="#F2C230"/><circle class="spark s2" cx="42" cy="16" r="1.3" fill="#FFE7A0"/>' : ''}
     <path class="fl-out" d="M32 3C35 15 50 24 52 42C54 62 44 77 32 77C20 77 10 63 12 44C13 34 19 27 23 21C23 30 26 35 30 36C27 24 28 12 32 3Z" fill="${outer}"/>
     <path class="fl-mid" d="M33 24C36 34 46 40 46 53C46 66 40 74 32 74C24 74 18 66 18 55C18 47 23 42 27 37C28 43 30 46 33 46C31 39 31 31 33 24Z" fill="${mid}"/>
     <path class="fl-core" d="M32 44C35 50 40 54 40 61C40 68 36 72 32 72C28 72 24 68 24 62C24 56 29 52 32 44Z" fill="${core}"/>
-    <text x="32" y="${(66 + fs * 0.05).toFixed(1)}" text-anchor="middle" font-family="SF Mono,ui-monospace,Menlo,monospace" font-size="${fs}" font-weight="700" fill="${on ? '#141415' : '#85858B'}">${esc(t)}</text></svg>`;
+    <text x="32" y="${(small ? 63 + fs * 0.2 : 66 + fs * 0.05).toFixed(1)}" text-anchor="middle" font-family="SF Mono,ui-monospace,Menlo,monospace" font-size="${fs}" font-weight="700" fill="${on ? '#141415' : '#85858B'}">${esc(t)}</text></svg>`;
 }
 function exerciseSessions(since) {
   const by = {};
@@ -2781,6 +2795,7 @@ const VERSION = '0.16';
 const CHANGELOG = [
   ['0.16', [
     ['A calmer Today: the split picker moved into the workout card, the date sits by your avatar, and the week is one small card with your streak and count', 'En roligere I dag: splitvælgeren er flyttet ind i træningskortet, datoen sidder ved dit billede, og ugen er ét lille kort med streak og antal'],
+    ['Your streak is a small flame with its number in the top bar, next to your picture. Tap it (or hover on a computer) to see how many weeks in a row', 'Din streak er en lille flamme med tallet i topbaren ved siden af dit billede. Tryk på den (eller hold musen over på en computer) for at se hvor mange uger i træk'],
     ['Today shows just your next workout and your week. The exercises fold into one line you tap to open', 'I dag viser kun din næste træning og din uge. Øvelserne er foldet sammen i én linje, du trykker på for at åbne'],
     ['Last workout and At a glance moved to Profile › Progress, where your other numbers live. Muscles worked are one bar with a legend', 'Sidste træning og Overblik er flyttet til Profil › Progress, hvor dine andre tal bor. Trænede muskler er én bar med forklaring'],
     ['Two widgets by default instead of four. Add more under Edit', 'To widgets som standard i stedet for fire. Tilføj flere under Rediger'],
@@ -3274,6 +3289,11 @@ const A = {
     openSheet(`<h2 id="mt">Train another day</h2><p>Pick the day you want to do now. Your split carries on from there.</p><div class="list" id="dayChoices">
       ${r.days.filter((d) => !d.rest && d.ex.length).map((d) => `<button class="row" data-act="start" data-id="${d.id}"><span><span class="row-main" style="display:block">${esc(d.name)}${nd && nd.day && nd.day.id === d.id ? ' <span class="muted small">· next</span>' : ''}</span><span class="sub">${d.ex.length} exercises · ${d.ex.slice(0, 3).map((x) => esc(exName(x.exId))).join(', ')}</span></span><span class="right">Start</span></button>`).join('')}</div>
       <button class="btn-quiet" data-act="openRoutine" data-id="${r.id}">Edit split</button><button class="btn-quiet" data-act="modalCancel">Cancel</button>`);
+  },
+  streakTip() {
+    ui.streakTip = !ui.streakTip; clearTimeout(ui.streakTimer);
+    if (ui.streakTip) ui.streakTimer = setTimeout(() => { ui.streakTip = false; const t = document.getElementById('streakTip'); if (t) t.classList.remove('show'); const b = document.getElementById('streakHome'); if (b) b.setAttribute('aria-expanded', 'false'); }, 3000);
+    render();
   },
   toggleHeroEx() { ui.heroEx = !ui.heroEx; render(); },
   openWidget(d) { const w = WIDGETS[d.w]; if (w) A[w.act](); },

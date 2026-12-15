@@ -112,9 +112,14 @@ with sync_playwright() as p:
     check(page.locator("#streakHome svg.flame.lit").count() == 1, "streak shown as a lit flame on Today")
     anim = page.evaluate("() => getComputedStyle(document.querySelector('#streakHome .fl-out')).animationName")
     check(anim == "flick", f"the flame flickers ({anim})")
-    sy = page.locator("#streakHome").bounding_box()["y"]
-    check(sy > cy, f"week + streak below the button (y={sy:.0f})")
-    check("in a row" in page.locator("#streakHome").inner_text(), "streak stays on the home screen")
+    sy = page.locator("#streakHome").bounding_box()["y"]; ay = page.locator(".home-bar .avatar").bounding_box()
+    check(abs(sy + page.locator("#streakHome").bounding_box()["height"] / 2 - (ay["y"] + ay["height"] / 2)) < 6 and page.locator("#streakHome").bounding_box()["x"] > ay["x"], "the streak flame sits in the top bar, right of the profile picture")
+    check(page.locator("#streakHome text").text_content() == str(st(page, "streakInfo().n")) and not page.locator("#streakTip").is_visible() or page.locator("#streakTip").evaluate("e => getComputedStyle(e).opacity") == "0", "only the flame and its number show")
+    page.locator("#streakHome").click()
+    check(page.locator("#streakTip").evaluate("e => getComputedStyle(e).opacity") != "0" and "in a row" in page.locator("#streakTip").inner_text(), f"tapping the flame shows the weeks in a row ({page.locator('#streakTip').inner_text()})")
+    page.mouse.move(380, 700); page.wait_for_timeout(3300)
+    check(page.locator("#streakTip").evaluate("e => getComputedStyle(e).opacity") == "0", "the label hides itself after a few seconds")
+    check(page.locator("#weekBlock #streakHome").count() == 0, "the week card no longer repeats the streak")
     pl = page.locator("#personalLine").inner_text()
     check(len(pl) > 10 and "undefined" not in pl and "NaN" not in pl, f"a personal line under the greeting ({pl})")
     check(page.locator("#quests").count() == 0, "quests live in the Arena, not on Today")
@@ -372,7 +377,7 @@ with sync_playwright() as p:
     check(last_w["name"] == wname and last_w["ex"][0]["sets"][0].get("type") == "warmup", "warm-up type saved in history")
     check(st(page, "state.history[state.history.length-1].ex.some(e => e.exId === 'treadmill' && e.sets[0].min === 37)"), "cardio set saved (37 min)")
     check(st(page, "volOf([{kg:100,reps:5,type:'warmup'},{kg:100,reps:5}])") == 500, "warm-ups excluded from volume")
-    check(st(page, "streakInfo().n") > 0 and "in a row" in page.locator("#streakHome").inner_text(), f"streak on home ({page.locator('#streakHome').inner_text()})")
+    check(st(page, "streakInfo().n") > 0 and "in a row" in page.locator("#streakHome").get_attribute("aria-label"), f"streak on home ({page.locator('#streakHome').get_attribute('aria-label')})")
 
     # ---- Routines: several splits
     page.locator('nav [data-s="routines"]').click()
