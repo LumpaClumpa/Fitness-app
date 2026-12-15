@@ -241,6 +241,20 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 .phead{margin-top:-52px;gap:4px;position:relative}
 .avatar.big{width:76px;height:76px;font-size:28px;box-shadow:0 0 0 4px var(--bg)}
 .bio{margin:8px 0 0;font-size:15px;line-height:1.45;white-space:pre-line}
+.pname{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pname>button{font-size:24px;font-weight:500;letter-spacing:-.01em;text-align:left}
+.ptag{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);padding:4px 8px;border-radius:8px;background:var(--raised)}
+.ptags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ptagi{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 12px 4px 8px;min-height:28px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--fg)}
+.ptagi svg{color:var(--faint);flex:none}
+.statstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:16px 0;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.statstrip>*{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.statstrip>*+*{border-left:1px solid var(--line)}
+.statstrip .stat-v{margin:0;font-family:var(--mono)}
+.pcard{padding:4px 16px 8px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.pcard>.label,.pcard>.headrow{padding:12px 0 8px}
+.pcard .fold:first-of-type{border-top:0}.pcard .fold:last-of-type{border-bottom:0}
+.pcard>.row:first-of-type,.pcard>button.row:first-of-type{border-top:0}
 .flag{flex:none;display:block}
 .atfield{display:flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:10px}
 .atfield>span{padding-left:12px;color:var(--muted);font-size:16px}
@@ -401,7 +415,12 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 .uw{overflow-wrap:anywhere;min-width:0}
 .daychip{display:inline-block;line-height:26px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .daychip.rest{background:none;color:var(--faint);border-style:dashed}
-.daychip.next{background:var(--fg);color:#141415;border-color:var(--fg);font-weight:500}
+.daychip{height:32px;line-height:30px}
+.daychip.next{border-color:var(--line2);color:var(--fg)}
+.daychip.next::after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:var(--accent);vertical-align:1px}
+.daychip.sel{background:var(--fg);color:#141415;border-color:var(--fg);font-weight:500}
+.daynote{margin-top:-4px}
+.nextdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);vertical-align:1px}
 .dayex{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
 .dayex .ord{display:flex;align-items:center;gap:2px}.dayex .ord .mono{width:16px;text-align:center}
 .dayex .mv{display:flex;flex-direction:column}.dayex .mv .x{width:28px;height:22px}
@@ -1258,20 +1277,30 @@ function vRest() {
 }
 
 /* Routines tab: all splits */
-function splitDaysStrip(r, nextId) { // the split's days as chips, the next one lit
-  return `<div class="daystrip" aria-label="Days in ${esc(r.name)}">${r.days.map((d) => `<span class="daychip${d.rest ? ' rest' : ''}${d.id === nextId ? ' next' : ''}">${esc(d.rest ? 'Rest' : d.name)}</span>`).join('')}</div>`;
+function splitDaysStrip(r, selId, nextId) { // the split's days as chips: tap one to pick it, the next one is marked
+  return `<div class="daystrip" role="group" aria-label="Days in ${esc(r.name)}">${r.days.map((d) => `<button class="daychip${d.rest ? ' rest' : ''}${d.id === selId ? ' sel' : ''}${d.id === nextId ? ' next' : ''}" data-act="pickDay" data-r="${r.id}" data-id="${d.id}" aria-pressed="${d.id === selId}">${esc(d.rest ? 'Rest' : d.name)}</button>`).join('')}</div>`;
+}
+function dayStartBtn(d, r) { // what the card's main button does for the picked day
+  if (!d) return '';
+  if (d.rest) return `<button class="btn ghost" disabled>Rest day · pick a training day</button>`;
+  if (!d.ex.length) return `<button class="btn ghost" data-act="openRoutine" data-id="${r.id}">Add exercises to ${esc(d.name)}</button>`;
+  return `<button class="btn" data-act="start" data-id="${d.id}">Start ${esc(d.name)}</button>`;
 }
 function vRoutines() {
   const act = activeRoutine(); const nd = act ? nextDay() : null;
   const nextId = nd && nd.day ? nd.day.id : null;
   const mode = (r) => (r.mode === 'cycle' ? `Cycle · ${r.days.length} day${r.days.length === 1 ? '' : 's'}` : 'Weekdays · ' + r.days.filter((d) => !d.rest).length + ' training days');
   const others = state.routines.filter((r) => !act || r.id !== act.id);
+  const pick = ui.pickDay || {};
+  const selA = act ? (act.days.find((d) => d.id === pick[act.id]) || (nd && nd.day) || null) : null;
   const activeCard = act ? `<section class="splitcard on" id="activeSplit"><div class="headrow" style="align-items:flex-start"><div class="uw"><div class="hero-label">Active split</div><h2 class="uw" style="margin:4px 0 0;font-size:24px">${esc(act.name)}</h2><div class="muted small">${mode(act)}</div></div>
       <button class="chip" data-act="openRoutine" data-id="${act.id}">Edit</button></div>
-      ${act.days.length ? splitDaysStrip(act, nextId) : '<div class="muted small">No days yet. Add the days you train.</div>'}
-      ${nd && nd.day && !nd.day.rest && nd.day.ex.length ? `<button class="btn" data-act="start" data-id="${nd.day.id}">Start ${esc(nd.day.name)}</button>` : `<button class="btn ghost" data-act="openRoutine" data-id="${act.id}">${act.days.length ? 'Open split' : 'Add days'}</button>`}</section>` : '';
-  const otherCards = others.map((r) => `<div class="splitcard"><button class="splitopen" data-act="openRoutine" data-id="${r.id}"><span class="row-main uw" style="display:block;font-weight:500">${esc(r.name)}</span><span class="sub">${mode(r)}</span>
-      ${r.days.length ? splitDaysStrip(r, null) : ''}</button><button class="link" style="align-self:flex-start" data-act="setActive" data-id="${r.id}">Use this split</button></div>`).join('');
+      ${act.days.length ? `${splitDaysStrip(act, selA && selA.id, nextId)}<div class="muted small daynote">Tap a day to train it${nextId ? ' · <span class="nextdot"></span> is next in your split' : ''}</div>${dayStartBtn(selA, act)}` : `<div class="muted small">No days yet. Add the days you train.</div><button class="btn ghost" data-act="openRoutine" data-id="${act.id}">Add days</button>`}</section>` : '';
+  const otherCards = others.map((r) => { const sel = r.days.find((d) => d.id === pick[r.id]) || null;
+    return `<div class="splitcard" id="split-${r.id}"><div class="headrow" style="align-items:flex-start"><div class="uw"><div class="row-main uw" style="font-weight:500">${esc(r.name)}</div><div class="muted small" style="margin-top:4px">${mode(r)}</div></div><button class="chip" data-act="openRoutine" data-id="${r.id}">Edit</button></div>
+      ${r.days.length ? splitDaysStrip(r, sel && sel.id, null) : ''}
+      ${sel ? dayStartBtn(sel, r) : r.days.length ? '<div class="muted small daynote">Tap a day to train it once</div>' : ''}
+      <button class="link" style="align-self:flex-start" data-act="setActive" data-id="${r.id}">Make this my active split</button></div>`; }).join('');
   return `<main class="screen tabbed">
     <header class="headrow"><h1 class="title">Routines</h1><button class="chip" style="height:36px;padding:0 16px" data-act="newRoutine">+ New split</button></header>
     ${state.routines.length ? `${activeCard}${others.length ? `<section class="list" id="otherSplits"><div class="label">Other splits</div>${otherCards}</section>` : ''}
@@ -1582,24 +1611,29 @@ function vProfile() {
     <section class="phead">
       <div class="headrow" style="align-items:flex-end"><span class="avatar big" aria-hidden="true">${s.name ? esc(s.name.charAt(0).toUpperCase()) : ICON.user}</span>
         <span style="display:flex;gap:8px"><button class="chip" style="height:36px;padding:0 12px" data-act="viewAs" aria-label="See your profile as others see it">View as</button><button class="chip" style="height:36px;padding:0 16px" data-act="editProfile">Edit profile</button></span></div>
-      <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><button class="uw" style="font-size:24px;font-weight:500;letter-spacing:-.01em;text-align:left" data-act="editName">${s.name ? esc(s.name) : 'Add your name'}</button>${s.country ? flagSvg(s.country, 24) : ''}</div>
-      ${s.username ? `<div class="small" id="handle" style="color:var(--fg)">@${esc(s.username)}</div>` : '<button class="link" style="align-self:flex-start;min-height:28px" data-act="editProfile">+ Choose a username</button>'}
-      ${trainLineHtml(s) || '<button class="link" style="align-self:flex-start;min-height:28px" data-act="editProfile">+ Add your gym and training style</button>'}
-      <div class="muted small">${s.country && s.country !== 'XX' ? esc(countryName(s.country)) + ' · ' : ''}${esc((activeRoutine() || { name: 'No active split' }).name)}${privacy().private ? ' · <span id="privateTag">' + svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 12, 1.8) + ' Private</span>' : ''}</div>
-      ${s.bio ? `<p class="bio">${esc(s.bio)}</p>` : '<button class="link" style="align-self:flex-start;min-height:32px" data-act="editProfile">+ Add a bio</button>'}
+      <div class="pname"><button class="uw" data-act="editName">${s.name ? esc(s.name) : 'Add your name'}</button>${s.country ? flagSvg(s.country, 22) : ''}${privacy().private ? '<span id="privateTag" class="ptag">' + svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 12, 1.8) + ' Private</span>' : ''}</div>
+      ${s.username ? `<div class="small muted" id="handle">@${esc(s.username)}</div>` : ''}
+      ${s.bio ? `<p class="bio">${esc(s.bio)}</p>` : ''}
+      ${profileTagsHtml(s)}
+      ${!s.username || !s.bio || !(s.gym || s.style || s.city) ? `<button class="link" id="completeProfile" style="align-self:flex-start;min-height:32px" data-act="editProfile">+ Add ${[!s.username && 'a username', !(s.gym || s.style || s.city) && 'your gym', !s.bio && 'a bio'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1')}</button>` : ''}
     </section>
-    <section><div class="stats">
-      <div><div class="muted small">Friends</div><div class="stat-v" id="friendCount">${state.friends.length}</div></div>
-      <div><div class="muted small">Workouts</div><div class="stat-v">${H.length}</div></div>
-      <div><div class="muted small">Hours</div><div class="stat-v">${hours}</div></div></div>
-      ${state.friends.length ? '' : '<div class="muted small">Adding friends comes with the social update.</div>'}</section>
+    <section class="statstrip" aria-label="Your numbers">
+      <div><div class="stat-v">${H.length}</div><div class="muted small">Workouts</div></div>
+      <div><div class="stat-v">${hours}</div><div class="muted small">Hours</div></div>
+      <button data-act="tab" data-s="friends"><div class="stat-v" id="friendCount">${state.friends.length}</div><div class="muted small">Friends</div></button></section>
     <div class="ptabs"><div class="seg" role="group" aria-label="Profile or progress">${[['profile', 'Profile'], ['progress', 'Progress']].map(([v, l]) => `<button data-act="profTab" data-v="${v}" aria-pressed="${(ui.profTab || 'profile') === v}">${l}</button>`).join('')}</div></div>
-    ${ui.profTab === 'progress' ? progressBodyHtml() : `<section class="list" id="recentWorkouts"><div class="headrow" style="align-items:baseline"><h2 style="margin:0;font-size:15px">Recent workouts</h2>${H.length > 3 ? `<button class="link-muted" data-act="toggleAll">${ui.showAll ? 'Show fewer' : 'Show all ' + H.length}</button>` : ''}</div>
+    ${ui.profTab === 'progress' ? progressBodyHtml() : `<section class="list pcard" id="recentWorkouts"><div class="headrow" style="align-items:baseline"><h2 style="margin:0;font-size:15px">Recent workouts</h2>${H.length > 3 ? `<button class="link-muted" data-act="toggleAll">${ui.showAll ? 'Show fewer' : 'Show all ' + H.length}</button>` : ''}</div>
       ${H.length ? (ui.showAll ? list : list.split('</button>').slice(0, 3).join('</button>') + '</button>') : '<div class="empty">Your workouts show up here.</div>'}</section>
-    <div class="folds" id="profileData">${profileFoldsHtml(list, favs)}</div>`}
+    <section class="folds pcard" id="profileData"><div class="label">Overview</div>${profileFoldsHtml(list, favs)}</section>`}
   </main>${tabsHtml()}`;
 }
 const STYLES = { bodybuilding: 'Bodybuilding', strength: 'Strength training', other: 'Other' };
+function profileTagsHtml(s) { // how and where you train, as small tags
+  const style = s.style === 'other' ? (s.styleOther || 'Other') : STYLES[s.style] || '';
+  const r = activeRoutine();
+  const tags = [[style, '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>'], [s.gym, '<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/>'], [s.city, '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'], [r && r.name, '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>']].filter(([t]) => t);
+  return tags.length ? `<div class="ptags" id="trainLine">${tags.map(([t, d]) => `<span class="ptagi">${svg(d, 14, 1.7)}<span class="uw">${esc(t)}</span></span>`).join('')}</div>` : '';
+}
 function trainLineHtml(s) { // "Bodybuilding · Fitness World Nørrebro · Copenhagen"
   const style = s.style === 'other' ? (s.styleOther || 'Other') : STYLES[s.style] || '';
   const parts = [style, s.gym, s.city].filter(Boolean);
@@ -1634,7 +1668,7 @@ function vPublicProfile() {
   </main>`;
 }
 // Profile data folds open one section at a time; which ones are open is remembered between visits
-const PROFILE_FOLDS = ['favs', 'goal', 'body', 'myex', 'data'];
+const PROFILE_FOLDS = ['goal', 'body', 'favs'];
 function foldHtml(id, title, summary, body) {
   if (!body) return '';
   const open = !!(state.settings.profOpen || {})[id];
@@ -1651,12 +1685,9 @@ function profileFoldsHtml(list, favs) {
   const custom = state.lib.filter((x) => x.custom && !x.hidden).length;
   ui.foldAnim = ui.foldAnim || null;
   const out = [
-    foldHtml('favs', 'Favourite exercises', favs.length ? esc(exName(favs[0][0])) : '—', `<section class="list"><div class="label">Favourite exercises</div>${favs.length ? favs.map(sessionRow).join('') : '<div class="empty">Your most trained exercises show up here.</div>'}</section>`),
     foldHtml('goal', 'Goal', g ? `${cur.n} of ${g.count} this ${g.per}${st.n ? ' · ' + esc(fmtStreak(st)) : ''}` : 'No goal', goalChartHtml() || `<section class="list"><button class="row" data-act="openGoal"><span class="row-main">Set a training goal</span><span class="pos small">Add</span></button></section>`),
     foldHtml('body', 'Body', w ? fmtNum(w.kg) + ' kg' : '—', bodySectionHtml()),
-    foldHtml('myex', 'Your exercises', custom + ' custom', `<section class="list"><button class="row" data-act="openMyEx"><span class="row-main">Custom exercises</span><span class="right">${custom}</span></button></section>`),
-    foldHtml('data', 'Your data', 'CSV', `<section class="list"><button class="row" data-act="exportCsv"><span class="row-main">Export all workouts</span><span class="right">CSV</span></button>
-      <button class="row" data-act="importClick"><span class="row-main">Import from Hevy or Strong</span><span class="right">CSV</span></button></section>`)
+    foldHtml('favs', 'Favourite exercises', favs.length ? esc(exName(favs[0][0])) : '—', `<section class="list"><div class="label">Favourite exercises</div>${favs.length ? favs.map(sessionRow).join('') : '<div class="empty">Your most trained exercises show up here.</div>'}</section>`)
   ].join('');
   ui.foldAnim = null;
   return out;
@@ -2131,6 +2162,10 @@ function vSettings() {
     <section class="list"><div class="label">Training</div>
       <button class="row" data-act="openRest"><span class="row-main">Rest timer</span><span class="right">${s.rest.on ? fmtTime(s.rest.secs) : 'Off'}</span></button>
       <div class="row"><div><div>Apple Health</div><div class="sub">Works in the iPhone app</div></div>${switchHtml(s.health, 'toggleHealth', 'Apple Health')}</div></section>
+    <section class="list" id="dataSettings"><div class="label">Exercises and data</div>
+      <button class="row" data-act="openMyEx"><span class="row-main">Your custom exercises</span><span class="right">${state.lib.filter((x) => x.custom && !x.hidden).length}</span></button>
+      <button class="row" data-act="exportCsv"><span class="row-main">Export all workouts</span><span class="right">CSV</span></button>
+      <button class="row" data-act="importClick"><span class="row-main">Import from Hevy or Strong</span><span class="right">CSV</span></button></section>
     <section class="list" id="notifySettings"><div class="label">Notifications</div>
       ${Object.entries(NOTE_KINDS).map(([k, v]) => `<div class="row"><div><div>${v.name}</div><div class="sub">${v.desc}</div></div>${v.soon ? '<span class="muted small">Soon</span>' : switchHtml(notifyOn(k), 'toggleNotify" data-k="' + k, v.name)}</div>`).join('')}</section>
     <section class="list"><div class="label">Fun</div>
@@ -2815,6 +2850,9 @@ const VERSION = '0.16';
 const CHANGELOG = [
   ['0.16', [
     ['A calmer Today: the split picker moved into the workout card, the date sits by your avatar, and the week is one small card with your streak and count', 'En roligere I dag: splitvælgeren er flyttet ind i træningskortet, datoen sidder ved dit billede, og ugen er ét lille kort med streak og antal'],
+    ['Routines: tap any day on a split card and start it right there. No more choosing a split first and a day on the next screen. A small yellow dot marks your next day', 'Routines: tryk på en dag i et split-kort og start den lige der. Ikke længere først split og så dag på næste skærm. En lille gul prik viser din næste dag'],
+    ['A tidier profile: name, handle and bio together, how and where you train as tags, your numbers in one strip, and Recent workouts and Overview as two cards', 'En mere overskuelig profil: navn, brugernavn og bio samlet, hvordan og hvor du træner som tags, dine tal i én stribe, og Seneste træninger og Overblik som to kort'],
+    ['Your custom exercises and CSV import and export moved to Settings › Exercises and data', 'Dine egne øvelser og CSV-import og -eksport er flyttet til Indstillinger › Øvelser og data'],
     ['Minimize a workout with the arrow at the top left and use the rest of the app. It keeps running, and a bar at the bottom shows the time, your rest timer and the exercise you are on. Tap it to go back', 'Minimer en træning med pilen øverst til venstre og brug resten af appen. Den kører videre, og en bar i bunden viser tiden, din pausetimer og øvelsen du er i gang med. Tryk på den for at gå tilbage'],
     ['Your streak is a small flame with its number in the top bar, next to your picture. Tap it (or hover on a computer) to see how many weeks in a row', 'Din streak er en lille flamme med tallet i topbaren ved siden af dit billede. Tryk på den (eller hold musen over på en computer) for at se hvor mange uger i træk'],
     ['Today shows just your next workout and your week. The exercises fold into one line you tap to open', 'I dag viser kun din næste træning og din uge. Øvelserne er foldet sammen i én linje, du trykker på for at åbne'],
@@ -2948,7 +2986,7 @@ function render() {
    ============================================================ */
 function beginWorkout(w) {
   if (state.active) { toast('Finish or discard your current workout first'); ui.stack = []; ui.screen = 'workout'; render(); return; }
-  ui.openEx = {};
+  ui.openEx = {}; ui.pickDay = {};
   state.active = { id: uid(), restEnd: null, restDur: 0, changed: false, start: Date.now(), ...w };
   save(true); ui.stack = []; ui.screen = 'workout'; render(); window.scrollTo(0, 0);
 }
@@ -3499,7 +3537,8 @@ const A = {
   splitMenu() { ui.splitMenu = !ui.splitMenu; render(); const f = document.querySelector('.menu .mitem'); if (f) f.focus(); },
   pickSplit(d) { ui.splitMenu = false; const changed = state.activeRoutineId !== d.id; state.activeRoutineId = d.id; save(true); render(); if (changed) toast((routineById(d.id) || {}).name + ' is now active'); },
   editSplits() { ui.splitMenu = false; tab('routines'); },
-  setActive(d) { state.activeRoutineId = d.id; save(true); render(); toast('Active split changed'); },
+  setActive(d) { state.activeRoutineId = d.id; if (ui.pickDay) delete ui.pickDay[d.id]; save(true); render(); toast('Active split changed'); },
+  pickDay(d) { ui.pickDay = ui.pickDay || {}; ui.pickDay[d.r] = ui.pickDay[d.r] === d.id && (activeRoutine() || {}).id !== d.r ? null : d.id; render(); },
   mode(d) { const r = routineById(ui.routineId); if (!r) return; r.mode = d.m; save(true); render(); },
   askDeleteRoutine() {
     const r = routineById(ui.routineId); if (!r) return;
