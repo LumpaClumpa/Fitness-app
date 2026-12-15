@@ -20,7 +20,7 @@
   --mono:"SF Mono",ui-monospace,"Geist Mono",Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg)}
-body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit;transition:transform .12s var(--ease),background-color .18s,color .18s,opacity .18s}
 button:active:not(:disabled){transform:scale(.97)}
@@ -34,7 +34,7 @@ button:disabled{cursor:not-allowed}
 h2{font-weight:500}
 .label{font-size:13px;font-weight:500;color:var(--muted)}
 .muted{color:var(--muted)}.small{font-size:13px}
-.pos{color:var(--up)}.danger{color:var(--danger)}.acc{color:var(--accent)}
+.pos{color:var(--up)}.row>.pos{flex:none}.danger{color:var(--danger)}.acc{color:var(--accent)}
 section{display:flex;flex-direction:column;gap:8px}
 .list{gap:0}.list>.label,.list>.headrow{padding-bottom:8px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:4px 0;border-top:1px solid var(--line);font-size:15px;width:100%}
@@ -55,7 +55,7 @@ button.row:active{transform:none;background:rgba(237,237,235,.03)}
 .back{display:inline-flex;align-items:center;gap:2px;color:var(--muted);font-size:15px;min-height:44px;align-self:flex-start;margin-bottom:-20px}
 .iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px}
-.seg button{height:32px;border-radius:8px;font-size:13px;font-weight:500;color:var(--faint);text-align:center;padding:0 10px}
+.seg button{height:32px;border-radius:8px;font-size:13px;font-weight:500;color:var(--faint);text-align:center;padding:0 8px;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--raised2);color:var(--fg);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .switch{width:51px;height:31px;border-radius:16px;background:var(--seg);padding:2px;display:flex;align-items:center;flex:none;transition:background .2s}
 .switch::after{content:"";width:27px;height:27px;border-radius:50%;background:var(--fg);transition:transform .25s var(--ease)}
@@ -354,16 +354,19 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .splitopen:active{transform:none}
 .daystrip{display:flex;flex-wrap:wrap;gap:6px}
 .daychip{height:28px;padding:0 10px;border-radius:14px;background:var(--raised);border:1px solid var(--line);font-size:13px;display:inline-flex;align-items:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uw{overflow-wrap:anywhere;min-width:0}
+.daychip{display:inline-block;line-height:26px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .daychip.rest{background:none;color:var(--faint);border-style:dashed}
 .daychip.next{background:var(--fg);color:#141415;border-color:var(--fg);font-weight:500}
 .dayex{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
 .dayex .ord{display:flex;align-items:center;gap:2px}.dayex .ord .mono{width:16px;text-align:center}
 .dayex .mv{display:flex;flex-direction:column}.dayex .mv .x{width:28px;height:22px}
-.dayex .nm{display:flex;flex-direction:column;min-width:0}.dayex .nm span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dayex .nm{display:flex;flex-direction:column;min-width:0}.dayex .nm span:first-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.dayex .nm .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dayex .stepper span{min-width:44px}
 /* leaderboard */
 .lbtabs{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.lbnote{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:28px;padding:0 10px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.lbnote{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:28px;padding:5px 10px;border-radius:14px;line-height:1.3;background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--muted)}
 .lbchips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px 2px;scrollbar-width:none}
 .lbchips::-webkit-scrollbar{display:none}
 .lbchips .chip{flex:none}
@@ -1210,11 +1213,11 @@ function vRoutines() {
   const nextId = nd && nd.day ? nd.day.id : null;
   const mode = (r) => (r.mode === 'cycle' ? `Cycle · ${r.days.length} day${r.days.length === 1 ? '' : 's'}` : 'Weekdays · ' + r.days.filter((d) => !d.rest).length + ' training days');
   const others = state.routines.filter((r) => !act || r.id !== act.id);
-  const activeCard = act ? `<section class="splitcard on" id="activeSplit"><div class="headrow" style="align-items:flex-start"><div><div class="hero-label">Active split</div><h2 style="margin:4px 0 0;font-size:24px">${esc(act.name)}</h2><div class="muted small">${mode(act)}</div></div>
+  const activeCard = act ? `<section class="splitcard on" id="activeSplit"><div class="headrow" style="align-items:flex-start"><div class="uw"><div class="hero-label">Active split</div><h2 class="uw" style="margin:4px 0 0;font-size:24px">${esc(act.name)}</h2><div class="muted small">${mode(act)}</div></div>
       <button class="chip" data-act="openRoutine" data-id="${act.id}">Edit</button></div>
       ${act.days.length ? splitDaysStrip(act, nextId) : '<div class="muted small">No days yet. Add the days you train.</div>'}
       ${nd && nd.day && !nd.day.rest && nd.day.ex.length ? `<button class="btn" data-act="start" data-id="${nd.day.id}">Start ${esc(nd.day.name)}</button>` : `<button class="btn ghost" data-act="openRoutine" data-id="${act.id}">${act.days.length ? 'Open split' : 'Add days'}</button>`}</section>` : '';
-  const otherCards = others.map((r) => `<div class="splitcard"><button class="splitopen" data-act="openRoutine" data-id="${r.id}"><span class="row-main" style="display:block;font-weight:500">${esc(r.name)}</span><span class="sub">${mode(r)}</span>
+  const otherCards = others.map((r) => `<div class="splitcard"><button class="splitopen" data-act="openRoutine" data-id="${r.id}"><span class="row-main uw" style="display:block;font-weight:500">${esc(r.name)}</span><span class="sub">${mode(r)}</span>
       ${r.days.length ? splitDaysStrip(r, null) : ''}</button><button class="link" style="align-self:flex-start" data-act="setActive" data-id="${r.id}">Use this split</button></div>`).join('');
   return `<main class="screen tabbed">
     <header class="headrow"><h1 class="title">Routines</h1><button class="chip" style="height:36px;padding:0 14px" data-act="newRoutine">+ New split</button></header>
@@ -1367,7 +1370,7 @@ function progressBodyHtml() {
     : `<div style="display:flex;align-items:baseline;gap:8px"><span class="big">${st.pct >= 0 ? '+' : '−'}${fmtNum(Math.round(Math.abs(st.pct) * 1000) / 10)} %</span><span class="muted small">median of ${st.count} lift${st.count > 1 ? 's' : ''}</span></div>
        ${chartSvg(st.series, 'Estimated strength trend')}<div class="headrow muted" style="font-size:12px"><span>${months(0)}</span><span>${months(0.5)}</span><span>Now</span></div>`;
   return `<section id="progressTab" style="gap:28px">
-    <header class="headrow"><h2 class="title" style="font-size:24px;margin:0">Progress</h2>
+    <header class="headrow"><h2 class="title" style="font-size:24px;margin:0;flex:none">Progress</h2>
       <div class="seg">${[[30, 'Month'], [90, '3 mo'], [365, 'Year']].map(([v, l]) => `<button data-act="period" data-p="${v}" aria-pressed="${p === v}">${l}</button>`).join('')}</div></header>
     ${calendarHtml()}
     <section><div class="label">Estimated strength</div>${head}</section>
@@ -1482,8 +1485,13 @@ function bodyResultsHtml() {
 }
 const numField = (id, label, unit, val, hint) => `<div class="row"><label for="${id}">${label}${hint ? `<span class="sub" style="display:block">${hint}</span>` : ''}</label>
   <span style="display:flex;align-items:center;gap:8px"><input id="${id}" class="num" style="width:96px;text-align:right" inputmode="decimal" autocomplete="off" maxlength="6" data-input="bodyField" data-f="${id}" value="${esc(val ?? '')}"><span class="muted small" style="width:22px">${unit}</span></span></div>`;
+function bodyDraft() { // the edit copy of your body data
+  const b = state.body; const w = latestWeight();
+  const str = (v) => (v == null ? '' : fmtNum(v));
+  ui.body = { sex: b.sex, height: str(b.height), weight: w ? fmtNum(w.kg) : '', fatMode: b.fatMode, fatManual: str(b.fatManual), waist: str(b.waist), neck: str(b.neck), hip: str(b.hip) };
+}
 function vBody() {
-  const d = ui.body;
+  const d = ui.body || bodyDraft() || ui.body;
   const hist = state.body.weights.slice(-8).reverse().map((w) => `<div class="row"><span>${new Date(w.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span><span class="right">${fmtNum(w.kg)} kg</span></div>`).join('');
   return `<main class="screen">${backHtml(backLabel('Progress'))}
     <header><h1 class="title">Body</h1><div class="muted small" style="margin-top:6px">Used for BMI and body fat. Stored only on this device.</div></header>
@@ -1519,7 +1527,7 @@ function vProfile() {
     <section class="phead">
       <div class="headrow" style="align-items:flex-end"><span class="avatar big" aria-hidden="true">${s.name ? esc(s.name.charAt(0).toUpperCase()) : ICON.user}</span>
         <span style="display:flex;gap:8px"><button class="chip" style="height:36px;padding:0 12px" data-act="viewAs" aria-label="See your profile as others see it">View as</button><button class="chip" style="height:36px;padding:0 14px" data-act="editProfile">Edit profile</button></span></div>
-      <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><button style="font-size:24px;font-weight:500;letter-spacing:-.01em" data-act="editName">${s.name ? esc(s.name) : 'Add your name'}</button>${s.country ? flagSvg(s.country, 24) : ''}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><button class="uw" style="font-size:24px;font-weight:500;letter-spacing:-.01em;text-align:left" data-act="editName">${s.name ? esc(s.name) : 'Add your name'}</button>${s.country ? flagSvg(s.country, 24) : ''}</div>
       ${s.username ? `<div class="small" id="handle" style="color:var(--fg)">@${esc(s.username)}</div>` : '<button class="link" style="align-self:flex-start;min-height:28px" data-act="editProfile">+ Choose a username</button>'}
       ${trainLineHtml(s) || '<button class="link" style="align-self:flex-start;min-height:28px" data-act="editProfile">+ Add your gym and training style</button>'}
       <div class="muted small">${s.country && s.country !== 'XX' ? esc(countryName(s.country)) + ' · ' : ''}${esc((activeRoutine() || { name: 'No active split' }).name)}${privacy().private ? ' · <span id="privateTag">' + svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 12, 1.8) + ' Private</span>' : ''}</div>
@@ -1540,7 +1548,7 @@ const STYLES = { bodybuilding: 'Bodybuilding', strength: 'Strength training', ot
 function trainLineHtml(s) { // "Bodybuilding · Fitness World Nørrebro · Copenhagen"
   const style = s.style === 'other' ? (s.styleOther || 'Other') : STYLES[s.style] || '';
   const parts = [style, s.gym, s.city].filter(Boolean);
-  return parts.length ? `<div class="small" id="trainLine" style="display:flex;align-items:center;gap:6px;color:var(--fg)">${svg('<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>', 16, 1.6)}<span>${parts.map(esc).join(' · ')}</span></div>` : '';
+  return parts.length ? `<div class="small" id="trainLine" style="display:flex;align-items:center;gap:6px;color:var(--fg)">${svg('<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>', 16, 1.6)}<span class="uw">${parts.map(esc).join(' · ')}</span></div>` : '';
 }
 // who sees what: a private profile shows others only your name, picture and gym; friends always see everything
 const PRIV_ITEMS = { workouts: 'Recent workouts', ranks: 'Ranks and records', stats: 'Workouts and hours', body: 'Bodyweight' };
@@ -1726,7 +1734,7 @@ function vArena() {
     ${questsHtml() || `<section class="list" id="quests"><h2 style="margin:0;font-size:15px">This week's quests</h2><div class="empty">Your first quests appear once you have a split or a workout.</div></section>`}
     <section id="arenaStreak"><div class="label">Streak</div>
       <div style="display:flex;align-items:center;gap:16px">${flameHtml(st.n, st.n + ' ' + unit + ' streak', 56)}<div><div class="rank-name" id="arenaStreakN">${st.n} ${unit} in a row</div>
-      <div class="muted small">${g ? `Goal: ${g.count} workouts a ${g.per}` : 'Set a goal to make the streak count'}</div></div></div></section>
+      <div class="muted small">${g ? `Goal: ${g.count} workouts a ${g.per}` : 'Counting weeks with at least one workout. Set a goal to raise the bar'}</div></div></div></section>
     ${achievementsHtml()}
     ${recapRowsHtml()}
   </main>${tabsHtml()}`;
@@ -2758,7 +2766,9 @@ const CHANGELOG = [
     ['Find friends by username and friend requests on the Friends tab, ready for the server', 'Find venner via brugernavn og venneanmodninger på Venner-fanen, klar til serveren'],
     ['Routines: your active split as a card with its days and the next one lit, other splits below, and a tidier day editor', 'Routines: dit aktive split som et kort med dagene og den næste fremhævet, andre splits nedenunder og en mere overskuelig dag-editor'],
     ['The leaderboard always shows a podium, also in the Arena', 'Leaderboardet viser altid et podie, også i Arena'],
-    ['Today speaks to you: one line about your day, like how close a lift is to its next rank or what keeps your streak alive', 'I dag taler til dig: én linje om din dag, fx hvor tæt et løft er på næste rank, eller hvad der holder din streak i live']]],
+    ['Today speaks to you: one line about your day, like how close a lift is to its next rank or what keeps your streak alive', 'I dag taler til dig: én linje om din dag, fx hvor tæt et løft er på næste rank, eller hvad der holder din streak i live'],
+    ['Long names, gyms, cities and split names wrap neatly on small phones instead of pushing the page sideways', 'Lange navne, fitnesscentre, byer og splitnavne ombrydes pænt på små telefoner i stedet for at skubbe siden ud til siden'],
+    ['Small fixes: period buttons stay on one line, the leaderboard note fits two lines, and a broken image upload no longer shows an error behind the scenes', 'Små rettelser: periodeknapperne holder sig på én linje, leaderboardnoten kan fylde to linjer, og et ødelagt billede giver ikke længere en fejl i baggrunden']]],
   ['0.14', [
     ['Last workout on Today: records, the muscles you worked and anything unusual, like lower volume, a long break or skipped exercises', 'Sidste træning på I dag: rekorder, musklerne du trænede og alt usædvanligt, fx lavere volumen, en lang pause eller oversprungne øvelser'],
     ['“Worth noting” in the workout summary', '“Værd at bemærke” i træningsopsummeringen'],
@@ -3332,9 +3342,7 @@ const A = {
   },
   // body
   openBody() {
-    const b = state.body; const w = latestWeight();
-    const str = (v) => (v == null ? '' : fmtNum(v));
-    ui.body = { sex: b.sex, height: str(b.height), weight: w ? fmtNum(w.kg) : '', fatMode: b.fatMode, fatManual: str(b.fatManual), waist: str(b.waist), neck: str(b.neck), hip: str(b.hip) };
+    bodyDraft();
     go('body');
   },
   bodySex(d) { ui.body.sex = d.v || null; render(); },
@@ -3638,11 +3646,11 @@ const CHANGE = {
   dayNameDone(el) { const d = dayById(ui.dayId); if (d && !d.name.trim()) { d.name = 'Untitled day'; el.value = d.name; } save(true); },
   routineNameDone(el) { const r = routineById(ui.routineId); if (r && !r.name.trim()) { r.name = 'Untitled split'; el.value = r.name; } save(true); },
   weekday(el) { const r = routineById(ui.routineId); if (!r) return; r.week[Number(el.dataset.w)] = el.value || null; save(true); toast(el.value ? 'Saved' : 'Set to rest'); },
-  banner(el) { setBanner(el.files && el.files[0]).catch((e) => { console.error(e); toast('Could not use that image'); }); },
+  banner(el) { setBanner(el.files && el.files[0]).catch((e) => { console.warn(e); toast('Could not use that image'); }); },
   countryDraft(el) { ui.countryDraft = el.value; const f = document.getElementById('countryFlag'); if (f) f.innerHTML = flagSvg(el.value, 30); },
   profCountry(el) { ui.profCountry = el.value; const f = document.getElementById('countryFlag'); if (f) f.innerHTML = flagSvg(el.value, 30); },
-  photo(el) { addPhoto(el.files && el.files[0]).catch((e) => { console.error(e); toast('Could not add that photo'); }); },
-  import(el) { importCsv(el.files && el.files[0]).catch((e) => { console.error(e); toast('Could not read that file'); }); }
+  photo(el) { addPhoto(el.files && el.files[0]).catch((e) => { console.warn(e); toast('Could not add that photo'); }); },
+  import(el) { importCsv(el.files && el.files[0]).catch((e) => { console.warn(e); toast('Could not read that file'); }); }
 };
 
 document.addEventListener('click', (ev) => {

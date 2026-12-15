@@ -947,6 +947,8 @@ with sync_playwright() as p:
     check(hs[0] > hs[1] > hs[2], f"podium steps: 1 highest, then 2, then 3 ({hs})")
     xs = [page.locator(f"#podium .pod.p{k}").bounding_box()["x"] for k in (2, 1, 3)]
     check(xs == sorted(xs), "podium steps stand side by side as one stand")
+    short = page.evaluate("() => { const d = document.createElement('div'); d.innerHTML = podiumHtml([{ name: 'Solo', score: 500, pos: 1, you: true }]); return [d.querySelectorAll('.pod').length, d.querySelectorAll('.pod .nm')[0].textContent, d.innerText.includes('undefined') || d.innerText.includes('NaN')]; }")
+    check(short[0] == 3 and short[1] == "Open spot" and not short[2], f"podium keeps three places when the board has fewer players ({short})")
     check(page.locator("#lbList .lbrow").count() <= 7 and page.locator("#lbList .lbgap").count() == 1, "not everyone is listed: the list is cut with a gap")
     ops = page.evaluate("() => [...document.querySelectorAll('#lbList .lbrow')].map(r => [parseFloat(getComputedStyle(r).opacity), getComputedStyle(r).filter])")
     check(all(ops[i][0] > ops[i + 1][0] for i in range(len(ops) - 1)) and "blur" in ops[-1][1] and ops[0][1] in ("none", "blur(0px)"), f"list fades and blurs towards your stats ({ops[0]} … {ops[-1]})")
@@ -1213,6 +1215,31 @@ with sync_playwright() as p:
     page.evaluate("() => { ui.stack = []; tab('friends'); }")
     page.locator("#fsearch").fill("ida.lifts")
     check("@ida.lifts" in page.locator("#searchNote").inner_text() and page.locator("#requests").is_visible(), "find friends by username, requests section ready")
+
+    # long text without spaces never makes the page wider than a small phone
+    page.set_viewport_size({"width": 320, "height": 568})
+    wide = page.evaluate("""() => { const keep = JSON.stringify(state); const out = [];
+      state.settings.name = 'Ø'.repeat(30); state.settings.username = 'a'.repeat(21); state.settings.bio = 'W'.repeat(150); state.settings.gym = 'G'.repeat(40); state.settings.city = 'C'.repeat(40);
+      state.routines.forEach(r => { r.name = 'R'.repeat(40); r.days.forEach(d => d.name = 'D'.repeat(40)); });
+      for (const sc of ['today', 'profile', 'publicProfile', 'friends', 'leaderboard', 'arena', 'routines']) { ui.stack = []; ui.screen = sc; render();
+        if (document.documentElement.scrollWidth > innerWidth + 1) out.push(sc); }
+      state = JSON.parse(keep); ui.stack = []; ui.screen = 'today'; render(); return out; }""")
+    check(wide == [], f"long names, bio, gym and city wrap on a 320 px screen ({wide})")
+    page.evaluate("() => { ui.stack = []; ui.profTab = 'progress'; tab('profile'); }")
+    wrapped = page.evaluate("() => [...document.querySelectorAll('.seg button')].filter(b => b.getBoundingClientRect().height > 40).map(b => b.textContent)")
+    check(wrapped == [], f"segment labels stay on one line on a small phone ({wrapped})")
+    split_words = page.evaluate(r"""() => { const out = [];
+      for (const [sc, prog] of [['today', 0], ['routines', 0], ['arena', 0], ['friends', 0], ['profile', 0], ['profile', 1], ['leaderboard', 0], ['ranks', 0], ['settings', 0]]) {
+        ui.stack = []; ui.profTab = prog ? 'progress' : 'profile'; ui.screen = sc; render();
+        const walk = document.createTreeWalker(document.getElementById('app'), NodeFilter.SHOW_TEXT); let n;
+        while ((n = walk.nextNode())) { const re = /[^\s-]{2,}/g; let m; if (n.parentElement.closest('svg')) continue;
+          while ((m = re.exec(n.textContent))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+            const rs = [...r.getClientRects()].filter(x => x.width > 0); if (rs.length > 1 && Math.abs(rs[0].top - rs[rs.length - 1].top) > 4) out.push(sc + ': ' + m[0]); } } }
+      ui.profTab = 'profile'; ui.stack = []; ui.screen = 'today'; render(); return out; }""")
+    check(split_words == [], f"no word is cut in two on a 320 px screen ({split_words})")
+    ok_body = page.evaluate("() => { ui.body = null; ui.stack = []; ui.screen = 'body'; render(); const ok = !!document.querySelector('[data-act=\"bodySex\"]'); ui.screen = 'today'; render(); return ok; }")
+    check(ok_body, "the body screen sets itself up even when opened without its button")
+    page.set_viewport_size({"width": 390, "height": 844})
 
     # migration from the older single-routine save format
     page.evaluate("""() => { window.save = () => {}; localStorage.setItem('traeningsapp.v1', JSON.stringify({v:1, settings:{rest:{on:true,sound:true,secs:120,per:{}},health:true,analytics:false},
