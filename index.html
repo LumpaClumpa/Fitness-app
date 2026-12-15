@@ -152,6 +152,22 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 #restbar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);width:calc(100% - 16px);max-width:414px;transform:translate(-50%,130%);border-radius:24px;background:var(--raised);border:1px solid var(--line2);box-shadow:0 -12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);padding:16px 16px 16px;display:flex;flex-direction:column;gap:12px;z-index:15;transition:transform .38s var(--ease),opacity .25s;opacity:0;pointer-events:none}
 #restbar.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 #restbar[hidden]{display:none}
+#minibar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:15;width:calc(100% - 16px);max-width:414px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-radius:16px;background:var(--raised);border:1px solid var(--line2);box-shadow:0 -8px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06);text-align:left;overflow:hidden;animation:miniup .25s var(--ease) both}
+@keyframes miniup{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+#minibar.above-tabs{bottom:calc(84px + env(safe-area-inset-bottom) + 8px)}
+#minibar[hidden]{display:none}
+.mb-main{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mb-name{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-sub{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-rest{color:var(--accent);font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mb-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.mb-clock{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums}
+.mb-go{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:500;color:var(--fg)}
+.mb-go svg{transform:rotate(180deg)}
+.mb-track{position:absolute;left:0;right:0;bottom:0;height:2px;background:transparent}
+.mb-fill{display:block;height:2px;width:0;background:var(--accent);transition:width .3s linear}
+body.has-mini #app main{padding-bottom:calc(env(safe-area-inset-bottom) + 190px)}
+body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 .restrow{display:flex;justify-content:space-between;align-items:center}
 .restv{display:block;font-size:44px;line-height:1;font-weight:500;letter-spacing:-.02em}
 .restbtns{display:flex;gap:8px}
@@ -467,6 +483,10 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 <div id="app" class="app"></div>
 <div id="modal"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<button id="minibar" hidden data-act="resume" aria-label="Resume workout">
+  <span class="mb-main"><span class="mb-name" id="mbName"></span><span class="mb-sub" id="mbSub"></span></span>
+  <span class="mb-side"><span class="mb-clock" id="mbClock">0:00</span><span class="mb-go">Resume<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></span>
+  <span class="mb-track"><span class="mb-fill" id="mbFill"></span></span></button>
 <aside id="restbar" hidden aria-label="Rest timer">
   <div class="restrow"><div><span class="muted small">Rest</span><span class="restv" id="restlabel">0:00</span></div>
     <div class="restbtns"><button class="chip" data-act="restMinus" aria-label="15 seconds less">−15</button><button class="chip" data-act="restPlus" aria-label="15 seconds more">+15</button><button class="skip" data-act="restSkip">Skip</button></div></div>
@@ -1123,7 +1143,7 @@ function vWorkout() {
   const pct = total ? done / total * 100 : 0;
   const cur = a.ex.findIndex((e) => e.sets.some((x) => !x.done));
   let h = `<div class="wk-top"><header class="wk-head">
-      <button class="x" data-act="askDiscard" aria-label="Discard workout">${ICON.x}</button>
+      <button class="x" data-act="minimize" aria-label="Minimize workout. It keeps running">${ICON.chev}</button>
       <div class="wk-title"><div class="t">${esc(a.name)}</div><div class="muted small tnum"><span id="elapsed">${fmtClock(Math.floor((Date.now() - a.start) / 1000))}</span> · <span id="setcount">${done}/${total}</span> sets</div></div>
       <button class="iconbtn" style="justify-self:end" data-act="pickForWorkout" aria-label="Add exercise">${ICON.plus}</button></header>
     <div class="wk-prog" aria-hidden="true"><span class="f" style="width:${pct.toFixed(1)}%"></span><span class="t" style="left:${pct.toFixed(1)}%"></span></div></div>
@@ -2795,6 +2815,7 @@ const VERSION = '0.16';
 const CHANGELOG = [
   ['0.16', [
     ['A calmer Today: the split picker moved into the workout card, the date sits by your avatar, and the week is one small card with your streak and count', 'En roligere I dag: splitvælgeren er flyttet ind i træningskortet, datoen sidder ved dit billede, og ugen er ét lille kort med streak og antal'],
+    ['Minimize a workout with the arrow at the top left and use the rest of the app. It keeps running, and a bar at the bottom shows the time, your rest timer and the exercise you are on. Tap it to go back', 'Minimer en træning med pilen øverst til venstre og brug resten af appen. Den kører videre, og en bar i bunden viser tiden, din pausetimer og øvelsen du er i gang med. Tryk på den for at gå tilbage'],
     ['Your streak is a small flame with its number in the top bar, next to your picture. Tap it (or hover on a computer) to see how many weeks in a row', 'Din streak er en lille flamme med tallet i topbaren ved siden af dit billede. Tryk på den (eller hold musen over på en computer) for at se hvor mange uger i træk'],
     ['Today shows just your next workout and your week. The exercises fold into one line you tap to open', 'I dag viser kun din næste træning og din uge. Øvelserne er foldet sammen i én linje, du trykker på for at åbne'],
     ['Last workout and At a glance moved to Profile › Progress, where your other numbers live. Muscles worked are one bar with a legend', 'Sidste træning og Overblik er flyttet til Profil › Progress, hvor dine andre tal bor. Trænede muskler er én bar med forklaring'],
@@ -2919,7 +2940,7 @@ function render() {
   const view = ui.screen + (ui.screen === 'recap' && ui.recap ? ':' + ui.recap.i : '');
   if (view !== lastView) { const m = $app.querySelector('main'); if (m) m.classList.add('enter'); lastView = view; }
   if (ui.pop) { const el = document.getElementById(ui.pop); if (el) el.classList.add('pop'); ui.pop = null; }
-  updateRestBar();
+  updateRestBar(); updateMiniBar();
 }
 
 /* ============================================================
@@ -3001,6 +3022,31 @@ function advanceIfDone(ei) {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: next === undefined ? 'center' : 'start' });
   });
   if (next === undefined) toast('All exercises done. Finish when you are ready.');
+}
+function curExText() { // where you are in the workout, for the mini bar
+  const a = state.active; if (!a) return '';
+  for (const e of a.ex) { const si = e.sets.findIndex((x) => !x.done); if (si >= 0) return `${exName(e.exId)} · set ${si + 1} of ${e.sets.length}`; }
+  return a.ex.length ? 'All sets done · finish when ready' : 'No exercises yet';
+}
+function updateMiniBar() {
+  const bar = document.getElementById('minibar'); if (!bar) return;
+  const a = state.active;
+  const show = !!a && !['workout', 'welcome', 'summary'].includes(ui.screen) && state.settings.onboarded;
+  document.body.classList.toggle('has-mini', show);
+  if (!show) { bar.hidden = true; return; }
+  bar.hidden = false;
+  bar.classList.toggle('above-tabs', !!$app.querySelector('nav.tabs'));
+  const set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; };
+  set('mbName', a.name);
+  set('mbClock', fmtClock(Math.floor((Date.now() - a.start) / 1000)));
+  const resting = a.restEnd && a.restEnd > Date.now();
+  const rem = resting ? Math.max(0, Math.ceil((a.restEnd - Date.now()) / 1000)) : 0;
+  const sub = document.getElementById('mbSub');
+  const html = resting ? `<span class="mb-rest">Rest ${fmtTime(rem)}</span> · ${esc(nextSetText().replace(/^Next · /, ''))}` : esc(curExText());
+  if (sub && sub.innerHTML !== html) sub.innerHTML = html;
+  bar.classList.toggle('resting', !!resting);
+  const fill = document.getElementById('mbFill'); if (fill) fill.style.width = resting ? Math.min(100, rem / Math.max(1, a.restDur) * 100).toFixed(1) + '%' : '0%';
+  bar.setAttribute('aria-label', `Resume ${a.name}. ${resting ? 'Resting, ' + fmtTime(rem) + ' left' : curExText()}`);
 }
 let restHideTimer = null;
 function updateRestBar() {
@@ -3423,7 +3469,8 @@ const A = {
   // home
   start: (d) => { closeModal(); startWorkout(d.id); },
   repeat: (d) => repeatWorkout(d.id),
-  resume() { ui.stack = []; ui.screen = 'workout'; render(); },
+  resume() { closeModal(); ui.stack = []; ui.screen = 'workout'; render(); },
+  minimize() { ui.stack = []; ui.screen = 'today'; render(); window.scrollTo(0, 0); },
   skipTo(d) { const r = activeRoutine(); if (!r) return; r.next = Number(d.i); save(true); render(); },
   // splits
   newRoutine() {
@@ -3738,7 +3785,7 @@ setInterval(() => {
     const late = Date.now() - a.restEnd; a.restEnd = null; save(true);
     if (late < 5000) restDoneAlert();
   }
-  updateRestBar();
+  updateRestBar(); updateMiniBar();
 }, 250);
 
 syncBadges(); // date the badges already earned
