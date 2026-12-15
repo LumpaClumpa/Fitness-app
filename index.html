@@ -89,6 +89,13 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .herotop .splitbtn{height:32px;background:var(--raised);font-size:13px;max-width:200px}
 .herotop .hero-label{flex:none}
 .herohead{display:flex;flex-direction:column;gap:4px}
+.exdrop{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;min-height:32px;margin:-4px 0;font-size:14px;color:var(--muted)}
+.exdrop .chev{display:inline-flex;color:var(--faint);transition:transform .2s var(--ease,ease)}
+.exdrop[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.exdrow{display:grid!important;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:baseline}
+.exdrow .n{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.exdrow .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#heroEx{animation:fade .2s ease}
 .heroacts{display:flex;flex-direction:column;gap:4px}
 .splitwrap{position:relative;min-width:0}
 .splitbtn{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:500;max-width:220px}
@@ -997,13 +1004,15 @@ function recapPromptHtml() {
   if (state.recapSeen === r.s || !state.history.some((w) => w.start >= r.s && w.start < r.e)) return '';
   return `<button class="link" id="recapHome" data-act="openRecap" data-p="week">${L('Last week', 'Sidste uge')}${ICON.next}</button>`;
 }
-function prevListHtml(day) { // the first exercises with what you lifted last time
-  const rows = day.ex.slice(0, 3).map((e) => {
+function exDropHtml(day) { // the day's exercises, folded into one line until you want them
+  const open = !!ui.heroEx;
+  const rows = day.ex.map((e, k) => {
     const last = lastSets(e.exId); const w = last && last.filter((x) => !isWarm(x))[0];
     const v = !w ? '—' : isWeightSet(w) ? (w.kg > 0 ? fmtNum(w.kg) : 'BW') + ' × ' + w.reps : fmtCardio(w).split(' · ')[0];
-    return `<div><span>${esc(exName(e.exId))}</span><span class="mono">${esc(v)}</span></div>`;
+    return `<div class="exdrow"><span class="n">${k + 1}</span><span class="nm">${esc(exName(e.exId))}</span><span class="mono">${esc(v)}</span></div>`;
   }).join('');
-  return `<div class="prevlist">${rows}${day.ex.length > 3 ? `<div class="more">+ ${day.ex.length - 3} more</div>` : ''}</div>`;
+  return `<button class="exdrop" data-act="toggleHeroEx" aria-expanded="${open}" aria-controls="heroEx">${day.ex.length} exercise${day.ex.length === 1 ? '' : 's'} · about ${typicalMinutes(day)} min<span class="chev">${ICON.chev}</span></button>
+    ${open ? `<div class="prevlist" id="heroEx">${rows}<div class="more">Last time on the right</div></div>` : ''}`;
 }
 function personalLine() {
   const a = state.active; const H = state.history; const g = state.goal; const st = streakInfo();
@@ -1054,8 +1063,7 @@ function vToday() {
         card = `${label}<div class="herohead"><h1 class="hero-day">${isEmptyDay ? esc(nd.day.name) : 'Rest day'}</h1><div class="muted small">${isEmptyDay ? 'No exercises in this day yet.' : 'Recovery is part of the plan.'}</div></div>
           ${after ? `<button class="btn" data-act="skipTo" data-i="${after.index}">Skip to ${esc(after.day.name)}</button>` : `<button class="btn" data-act="openRoutine" data-id="${r.id}">Train another day</button>`}`;
       } else {
-        card = `${label}<div class="herohead"><h1 class="hero-day">${esc(nd.day.name)}</h1><div class="muted small">${nd.day.ex.length} exercises · about ${typicalMinutes(nd.day)} min</div></div>
-          ${prevListHtml(nd.day)}
+        card = `${label}<div class="herohead"><h1 class="hero-day">${esc(nd.day.name)}</h1>${exDropHtml(nd.day)}</div>
           <div class="heroacts"><button class="btn" data-act="start" data-id="${nd.day.id}">Start workout</button>
           <button class="btn-quiet" data-act="chooseDay">Choose another day</button></div>`;
       }
@@ -1066,8 +1074,6 @@ function vToday() {
       <div class="hello"><p id="greeting">${esc(greeting())}</p><p class="muted" id="personalLine">${esc(personalLine())}</p></div></header>
     <section class="hero card-s" id="hero">${card}</section>
     ${weekBlockHtml()}
-    ${lastWorkoutHtml()}
-    ${widgetsHtml()}
   </main>${tabsHtml()}`;
 }
 function setVal(e, si) { // what a set shows: typed values, else last time's
@@ -1384,6 +1390,8 @@ function progressBodyHtml() {
     : `<div style="display:flex;align-items:baseline;gap:8px"><span class="big">${st.pct >= 0 ? '+' : '−'}${fmtNum(Math.round(Math.abs(st.pct) * 1000) / 10)} %</span><span class="muted small">median of ${st.count} lift${st.count > 1 ? 's' : ''}</span></div>
        ${chartSvg(st.series, 'Estimated strength trend')}<div class="headrow muted" style="font-size:12px"><span>${months(0)}</span><span>${months(0.5)}</span><span>Now</span></div>`;
   return `<section id="progressTab" style="gap:32px">
+    ${lastWorkoutHtml()}
+    ${widgetsHtml()}
     <header class="headrow"><h2 class="title" style="font-size:24px;margin:0;flex:none">Progress</h2>
       <div class="seg">${[[30, 'Month'], [90, '3 mo'], [365, 'Year']].map(([v, l]) => `<button data-act="period" data-p="${v}" aria-pressed="${p === v}">${l}</button>`).join('')}</div></header>
     ${calendarHtml()}
@@ -2303,8 +2311,7 @@ const calloutsHtml = (cs) => cs.length ? `<div class="callouts">${cs.map((c) => 
 function lastWorkoutHtml() {
   const w = state.history[state.history.length - 1]; if (!w || state.active) return '';
   const ago = Math.floor((startOfDay(Date.now()) - startOfDay(w.start)) / DAY);
-  if (ago > 7) return '';
-  const when = ago === 0 ? 'Today' : ago === 1 ? 'Yesterday' : new Date(w.start).toLocaleDateString('en-GB', { weekday: 'long' });
+  const when = ago === 0 ? 'Today' : ago === 1 ? 'Yesterday' : ago < 7 ? new Date(w.start).toLocaleDateString('en-GB', { weekday: 'long' }) : new Date(w.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   const prs = workoutPrs(w); const cs = workoutCallouts(w);
   const top = prs.slice().sort((a, b) => (b.set.kg || 0) - (a.set.kg || 0))[0];
   return `<section class="card-s" id="lastWorkout">
@@ -2774,7 +2781,8 @@ const VERSION = '0.16';
 const CHANGELOG = [
   ['0.16', [
     ['A calmer Today: the split picker moved into the workout card, the date sits by your avatar, and the week is one small card with your streak and count', 'En roligere I dag: splitvælgeren er flyttet ind i træningskortet, datoen sidder ved dit billede, og ugen er ét lille kort med streak og antal'],
-    ['Last workout takes half the space: muscles worked as one bar with a legend, at most two notes', 'Sidste træning fylder det halve: trænede muskler som én bar med forklaring, højst to noter'],
+    ['Today shows just your next workout and your week. The exercises fold into one line you tap to open', 'I dag viser kun din næste træning og din uge. Øvelserne er foldet sammen i én linje, du trykker på for at åbne'],
+    ['Last workout and At a glance moved to Profile › Progress, where your other numbers live. Muscles worked are one bar with a legend', 'Sidste træning og Overblik er flyttet til Profil › Progress, hvor dine andre tal bor. Trænede muskler er én bar med forklaring'],
     ['Two widgets by default instead of four. Add more under Edit', 'To widgets som standard i stedet for fire. Tilføj flere under Rediger'],
     ['Even spacing everywhere: all gaps and padding now follow one 4, 8, 12, 16, 20, 24, 32 scale', 'Ens afstande overalt: alle mellemrum følger nu én skala på 4, 8, 12, 16, 20, 24, 32']]],
   ['0.15', [
@@ -3267,6 +3275,7 @@ const A = {
       ${r.days.filter((d) => !d.rest && d.ex.length).map((d) => `<button class="row" data-act="start" data-id="${d.id}"><span><span class="row-main" style="display:block">${esc(d.name)}${nd && nd.day && nd.day.id === d.id ? ' <span class="muted small">· next</span>' : ''}</span><span class="sub">${d.ex.length} exercises · ${d.ex.slice(0, 3).map((x) => esc(exName(x.exId))).join(', ')}</span></span><span class="right">Start</span></button>`).join('')}</div>
       <button class="btn-quiet" data-act="openRoutine" data-id="${r.id}">Edit split</button><button class="btn-quiet" data-act="modalCancel">Cancel</button>`);
   },
+  toggleHeroEx() { ui.heroEx = !ui.heroEx; render(); },
   openWidget(d) { const w = WIDGETS[d.w]; if (w) A[w.act](); },
   editWidgets() { openSheet(widgetSheetHtml()); },
   toggleWidget(d) { const cur = [...(state.settings.widgets || DEFAULT_WIDGETS)]; const i = cur.indexOf(d.w); if (i >= 0) cur.splice(i, 1); else { if (cur.length >= 4) { toast('Four widgets at most. Turn one off first'); return; } cur.push(d.w); } state.settings.widgets = cur; save(true); render(); openSheet(widgetSheetHtml()); },
