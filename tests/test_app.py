@@ -146,6 +146,15 @@ with sync_playwright() as p:
     check(first_kg.get_attribute("placeholder") == "60", "faded previous weight shown as placeholder (60)")
     check(page.locator('input[data-input="reps"]').first.get_attribute("placeholder") == "6", "faded previous reps shown (6)")
     shot(page, "02_workout")
+    # 0.17: a target for today on each exercise, and Use fills the open sets with it
+    tline = page.locator("#tg-0")
+    check(tline.count() == 1 and "×" in tline.inner_text(), f"exercise shows a target for today ({tline.inner_text() if tline.count() else 'none'})")
+    tgt = st(page, "fmtTarget(nextTarget(state.active.ex[0].exId, state.active.ex[0]))")
+    page.locator('#tg-0 [data-act="useTarget"]').click()
+    kg0 = page.locator('input[data-input="kg"]').first.input_value(); r0 = page.locator('input[data-input="reps"]').first.input_value()
+    check(tgt.startswith(kg0 + " kg") and tgt.endswith("× " + r0), f"Use fills the open sets with the target ({kg0} × {r0} = {tgt})")
+    shot(page, "02b_workout_target")
+    page.evaluate("() => { state.active.ex[0].sets.forEach(s => { s.kg = ''; s.reps = ''; }); save(true); render(); }")
 
     # exercise cards
     check(page.locator(".card").count() == st(page, "state.active.ex.length"), "each exercise has its own card")
@@ -573,8 +582,62 @@ with sync_playwright() as p:
     check(page.locator(".donut").count() == 0 and page.locator(".msrow").count() == 0, "deep stats hidden by default")
     act(page, "moreStats")
     check(page.locator(".donut").count() == 1, "More stats shows training split donut")
+    groups = set(page.locator("#actMap .bm").evaluate_all("els => els.map(e => e.dataset.m)"))
+    check(len(groups) == 11 and page.locator("#actMap .bm").count() == 28, f"More stats draws muscle activity on a front and back body ({len(groups)} groups)")
     shot(page, "12a_muscle_activity")
     act(page, "moreStats")
+    # 0.17: training chart (volume, reps, time)
+    expect(page.locator("#trainChart")).to_be_visible()
+    check(page.locator("#trainChart .tbar").count() == 13, f"3 mo training chart has 13 weekly bars ({page.locator('#trainChart .tbar').count()})")
+    vol = page.locator("#trainTotal").inner_text()
+    check(vol.endswith(" t") and "%" in page.locator("#trainChart").inner_text(), f"volume total in tonnes with change vs before ({vol})")
+    page.locator('[data-act="tmetric"][data-m="reps"]').click()
+    check(page.locator("#trainTotal").inner_text().endswith("reps"), f"Reps switch ({page.locator('#trainTotal').inner_text()})")
+    page.locator('[data-act="tmetric"][data-m="time"]').click()
+    check(re.search(r"(h|min)$", page.locator("#trainTotal").inner_text()) is not None, f"Time switch ({page.locator('#trainTotal').inner_text()})")
+    page.locator('[data-act="tmetric"][data-m="volume"]').click()
+    page.locator('#progressTab [data-act="period"][data-p="365"]').click()
+    check(page.locator("#trainChart .tbar").count() == 12, "Year chart has 12 monthly bars")
+    page.locator('#progressTab [data-act="period"][data-p="30"]').click()
+    check(page.locator("#trainChart .tbar").count() == 5, "Month chart has 5 weekly bars")
+    page.locator('#progressTab [data-act="period"][data-p="90"]').click()
+    # recovery map and model
+    expect(page.locator("#recMap")).to_be_visible()
+    groups = set(page.locator("#recMap .bm").evaluate_all("els => els.map(e => e.dataset.m)"))
+    check(len(groups) == 11, f"recovery map draws 11 muscle groups ({len(groups)})")
+    rr = page.evaluate("""() => { const T = Date.now() + 30 * DAY; state.history.push({ id: 'tmp', name: 'Legs', start: T - 3600000, end: T - 600000, ex: [{ exId: 'squat', sets: [1, 2, 3, 4].map(() => ({ kg: 100, reps: 5 })) }] });
+      const R = recovery(T); state.history.pop(); return { q: R.Quads.rec, c: R.Chest.rec, h: (R.Quads.readyAt - T) / 3600000 }; }""")
+    check(rr["q"] < 0.05 and rr["c"] == 1 and abs(rr["h"] - 47.83) < 0.5, f"4 hard squat sets: quads recovering for about 48 h, chest ready ({rr})")
+    # targets and stalled lifts from your own sets
+    tg = page.evaluate("""() => { const T0 = Date.now(); const keep = state.history; const mk = (d, sets) => ({ id: 'w' + d, name: 'x', start: T0 - d * DAY, end: T0 - d * DAY + 3600000, ex: [{ exId: 'bench', sets }] });
+      const R = { min: 6, max: 10 }; const o = {};
+      state.history = [mk(3, [{ kg: 80, reps: 10 }, { kg: 80, reps: 10 }, { kg: 80, reps: 10 }])]; o.up = nextTarget('bench', R);
+      state.history = [mk(3, [{ kg: 80, reps: 8 }, { kg: 80, reps: 7 }])]; o.rep = nextTarget('bench', R);
+      state.history = [mk(42, [{ kg: 80, reps: 8 }]), mk(35, [{ kg: 82.5, reps: 8 }]), mk(28, [{ kg: 80, reps: 8 }]), mk(21, [{ kg: 80, reps: 8 }]), mk(14, [{ kg: 80, reps: 7 }]), mk(7, [{ kg: 80, reps: 8 }])]; o.stall = nextTarget('bench', R);
+      state.history = [mk(42, [{ kg: 70, reps: 8 }]), mk(35, [{ kg: 72.5, reps: 8 }]), mk(28, [{ kg: 75, reps: 8 }]), mk(21, [{ kg: 77.5, reps: 8 }]), mk(14, [{ kg: 80, reps: 8 }]), mk(7, [{ kg: 82.5, reps: 8 }])]; o.rising = !!stallInfo('bench');
+      state.history = keep; return o; }""")
+    check(tg["up"]["kg"] == 82.5 and tg["up"]["reps"] == 6, f"top of the range on every set: +2,5 kg and back to 6 reps ({tg['up']['kg']} × {tg['up']['reps']})")
+    check(tg["rep"]["kg"] == 80 and tg["rep"]["reps"] == 8, f"below the top: same weight, one more rep on the weakest set ({tg['rep']['kg']} × {tg['rep']['reps']})")
+    check(tg["stall"]["stall"] and tg["stall"]["kg"] == 72.5 and tg["stall"]["reps"] == 8, f"4 sessions over 3 weeks without beating the old best: stalled, about 10 % lighter at the same reps ({tg['stall']['kg']} × {tg['stall']['reps']})")
+    check(page.evaluate("() => { const keep = state.history; const T0 = Date.now(); state.history = [6, 5, 4, 3, 2, 1].map((w) => ({ id: 'd' + w, name: 'x', start: T0 - w * 7 * DAY, end: T0 - w * 7 * DAY + 3600000, ex: [{ exId: 'bench', sets: [{ kg: 60, reps: 6 }, { kg: 55, reps: 7 }] }] })); const t = nextTarget('bench', { min: 6, max: 10 }); state.history = keep; return t.stall && e1(t) < e1({ kg: 60, reps: 6 }); }"), "a stalled lift's target is easier than last time")
+    check(not tg["rising"], "a rising lift is not flagged as stalled")
+    # Review: this period against the one before
+    act(page, "openReview")
+    expect(page.get_by_role("heading", name="Review")).to_be_visible()
+    check(page.locator("#reviewCompare .row").count() == 6 and "before" in page.locator("#reviewCompare").inner_text(), "Review compares 6 numbers with the period before")
+    check(page.locator("#reviewGains [data-act=openLift]").count() >= 1, f"Review lists biggest gains ({page.locator('#reviewGains [data-act=openLift]').count()})")
+    check(page.locator("#reviewStalled").count() == 1 and page.locator("#reviewNext .row").count() >= 1, "Review has stalled lifts and work on next")
+    check(page.locator("#reviewPatterns .row").count() == 4, "Review shows your patterns")
+    shot(page, "17_review")
+    page.locator('#review [data-act="period"][data-p="365"]').click()
+    check(st(page, "ui.period") == 365 and page.get_by_role("heading", name="Review").is_visible(), "Review period switch stays on Review")
+    page.locator("#reviewGains [data-act=openLift]").first.click()
+    expect(page.locator("#nextSession")).to_be_visible()
+    check(page.locator("#liftInsights .row").count() == 4 and "×" in page.locator("#nextSession").inner_text(), "lift page shows next session and insights")
+    shot(page, "17b_lift_next")
+    act(page, "back"); expect(page.get_by_role("heading", name="Review")).to_be_visible(); ok("lift back to Review")
+    act(page, "back"); expect(page.get_by_role("heading", name="Progress")).to_be_visible(); ok("Review back to Progress")
+    page.locator('#progressTab [data-act="period"][data-p="90"]').click()
     # calendar of training days
     check(page.locator(".cal").count() == 1, "Progress shows the training calendar")
     page.locator('.cald.on').first.click()
@@ -954,10 +1017,10 @@ with sync_playwright() as p:
 
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
-    check(page.locator("#appVersion").inner_text() == "0.16", "Settings shows version 0.16")
+    check(page.locator("#appVersion").inner_text() == "0.17", "Settings shows version 0.17")
     act(page, "openChangelog")
-    check(page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.16 down to 0.1")
-    check(page.locator("#v0_16").get_by_text("Current").is_visible(), "current version marked")
+    check(page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.17 down to 0.1")
+    check(page.locator("#v0_17").get_by_text("Current").is_visible(), "current version marked")
     shot(page, "82_changelog")
     act(page, "back")
     expect(page.locator("#appVersion")).to_be_visible(); ok("changelog back returns to Settings")
@@ -1218,7 +1281,7 @@ with sync_playwright() as p:
     check(int(cnt) == len(kinds), f"bell shows {cnt} new")
     act(page, "openNotes")
     expect(page.get_by_role("heading", name="Notifications")).to_be_visible()
-    check(page.locator(".note.new").count() == len(kinds) and "Bench Press" in page.locator(".note").first.inner_text() + page.locator(".note").nth(1).inner_text(), "new notifications are marked and name the lift")
+    check(page.locator(".note.new").count() == len(kinds) and "Bench Press" in " ".join(page.locator(".note.new").all_inner_texts()), "new notifications are marked and name the lift")
     shot(page, "96_notifications")
     page.locator('.note .tt', has_text=re.compile(r"^New record")).first.click()
     check(page.locator(".title").first.inner_text() == "Notify test" or "Notify test" in page.locator("main").inner_text(), "tapping a record notification opens the workout")
