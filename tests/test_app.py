@@ -636,6 +636,13 @@ with sync_playwright() as p:
     groups = set(page.locator("#recMap .bm").evaluate_all("els => els.map(e => e.dataset.m)"))
     check(len(groups) == 11, f"recovery map draws 11 muscle groups ({len(groups)})")
     check(re.search(r"(All muscles are ready|need rest)", page.locator("#recHead").inner_text()) is not None, f"recovery says it in one line ({page.locator('#recHead').inner_text()})")
+    page.locator("#recovery .bmwrap").click()
+    check(page.locator("#recMap .bmtag").count() == 11 and "stronger" in page.locator("#recHead").inner_text(), f"tapping the body shows 11 muscle tags with % ({page.locator('#recHead').inner_text()})")
+    page.locator('#recMap .bmtag[data-m="Chest"]').click()
+    check(page.locator("#bmGroupList [data-act=sheetLift]").count() >= 1, "tapping a muscle tag lists its exercises")
+    page.locator("#bmGroupList [data-act=sheetLift]").first.click()
+    check(st(page, "ui.screen") == "lift" and page.locator(".sheet").count() == 0, "an exercise in the list opens its page")
+    act(page, "back"); page.evaluate("() => { ui.bmTags = false; render(); }")
     page.locator("#recovery").screenshot(path=f"{SHOTS}/12b_recovery.png", animations="disabled")
     rr = page.evaluate("""() => { const T = Date.now() + 30 * DAY; state.history.push({ id: 'tmp', name: 'Legs', start: T - 3600000, end: T - 600000, ex: [{ exId: 'squat', sets: [1, 2, 3, 4].map(() => ({ kg: 100, reps: 5 })) }] });
       const R = recovery(T); state.history.pop(); return { q: R.Quads.rec, c: R.Chest.rec, h: (R.Quads.readyAt - T) / 3600000 }; }""")

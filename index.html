@@ -452,6 +452,13 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 .ddopt.rest{color:var(--faint)}
 .ddopt[aria-selected="true"]{background:var(--raised2)}
 .ddcheck{margin-left:auto;display:flex;color:var(--fg)}
+.bmwrap.tap{cursor:pointer}
+.bmhint{font-size:12px;color:var(--faint);margin-top:-4px}
+.bodymap.tagged{max-width:100%}
+.bmtag{cursor:pointer;animation:fade .35s var(--d,0s) var(--ease) both}
+.bodymap .bmtag text{font-family:-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif}.bodymap .bmtag text.mono{font-family:var(--mono)}
+.bmtag:active text{opacity:.6}
+#bmGroupList{max-height:50vh;overflow-y:auto}
 .rrbtn{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:4px;height:26px;padding:0 10px;border-radius:13px;background:var(--raised);border:1px solid var(--line2);font-size:13px;color:var(--fg);font-family:var(--mono)}
 .rrbtn svg{color:var(--faint)}
 .rrbig{font-size:44px;font-weight:500;text-align:center;letter-spacing:-.02em;margin:4px 0}
@@ -1505,8 +1512,9 @@ function strength(days) {
     ids.forEach((id) => { let last = null; for (const p of per[id]) { if (p.t <= t) last = p; else break; } if (last) r.push(last.e / per[id][0].e - 1); });
     series.push(r.length ? median(r) : 0);
   }
-  return { pct: changes.length ? median(changes) : null, count: changes.length, series };
+  return { pct: changes.length ? median(changes) : null, count: changes.length, series, byId: Object.fromEntries(ids.map((id, i) => [id, changes[i]])) };
 }
+let PG = { groups: {}, pct: {} }; // exercises per muscle group on Progress, and each group's strength change
 function progressBodyHtml() {
   const p = ui.period; const since = Date.now() - p * DAY;
   const st = strength(p);
@@ -1533,6 +1541,8 @@ function progressBodyHtml() {
   });
   // exercises sorted into muscle groups: one line per group, tap it to see each exercise
   const groups = {}; [...rows, ...crow].forEach((x) => { const m = isCardio(x.id) ? 'Cardio' : ((exById(x.id) || {}).muscle || 'Other'); (groups[m] = groups[m] || []).push(x); });
+  PG = { groups, pct: {} };
+  Object.keys(groups).forEach((m) => { const c = groups[m].map((x) => st.byId[x.id]).filter((v) => v !== undefined); PG.pct[m] = c.length ? c.reduce((s, x) => s + x, 0) / c.length : null; });
   const og = ui.exGroups || {};
   const groupsHtml = MUSCLES.filter((m) => groups[m]).map((m) => { const a = groups[m], up = a.filter((x) => x.up).length, open = !!og[m];
     return `<div class="exgrp${open ? ' open' : ''}" id="exg-${esc(m.replace(/\W+/g, ''))}"><button class="row exghead" data-act="exGroup" data-m="${esc(m)}" aria-expanded="${open}"><span><span class="row-main" style="display:block">${esc(mName(m))}</span><span class="sub">${a.length} ${a.length === 1 ? 'exercise' : 'exercises'}</span></span>
@@ -2144,7 +2154,31 @@ const BODY_MUSCLES = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Forear
 const MUSCLE_DA = { Chest: 'Bryst', Back: 'Ryg', Shoulders: 'Skuldre', Biceps: 'Biceps', Triceps: 'Triceps', Forearms: 'Underarme', Abs: 'Mave', Quads: 'Forlår', Hamstrings: 'Baglår', 'Glutes & hips': 'Balder og hofter', Calves: 'Lægge' };
 const mName = (m) => (DA() && MUSCLE_DA[m]) || m;
 const mixHex = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
-function bodyMapHtml(fill, label, id) {
+// where each muscle group's line starts on the figure: front groups point left, back groups right
+const BM_ANCHOR = { Shoulders: [27.5, 42, 'f'], Chest: [41, 43, 'f'], Biceps: [28.6, 63, 'f'], Abs: [46, 72, 'f'], Forearms: [24.6, 84, 'f'], Quads: [40.6, 116, 'f'],
+  Back: [158, 58, 'b'], Triceps: [171.4, 62, 'b'], 'Glutes & hips': [157, 95, 'b'], Hamstrings: [159, 121, 'b'], Calves: [160, 153, 'b'] };
+const fmtPct = (v) => (v === null || v === undefined ? '—' : Math.abs(v) < 0.0005 ? '±0 %' : (v > 0 ? '+' : '−') + fmtNum(Math.round(Math.abs(v) * 1000) / 10) + ' %');
+function bmTagsSvg(pct) {
+  const out = [];
+  ['f', 'b'].forEach((side) => {
+    const ms = Object.keys(BM_ANCHOR).filter((m) => BM_ANCHOR[m][2] === side).sort((a, b) => BM_ANCHOR[a][1] - BM_ANCHOR[b][1]);
+    const ys = []; ms.forEach((m, i) => { ys[i] = Math.max(BM_ANCHOR[m][1], i ? ys[i - 1] + 25 : 14); });
+    const over = ys[ys.length - 1] - 178; if (over > 0) for (let i = ys.length - 1; i >= 0; i--) { ys[i] -= over; if (i && ys[i - 1] > ys[i] - 25) ys[i - 1] = ys[i] - 25; else break; }
+    ms.forEach((m, i) => {
+      const [ax, ay] = BM_ANCHOR[m], y = ys[i], v = pct[m];
+      const ex = side === 'f' ? 10 : 190, tx = side === 'f' ? 6 : 194, an = side === 'f' ? 'end' : 'start';
+      const val = fmtPct(v);
+      const col = v === null || v === undefined ? '#85858B' : v > 0.0005 ? 'var(--up)' : v < -0.0005 ? 'var(--down)' : '#A3A3A6';
+      out.push(`<g class="bmtag" data-act="bmGroup" data-m="${esc(m)}" role="button" aria-label="${esc(mName(m) + ' ' + val + '. Show exercises')}" style="--d:${(i * 0.05).toFixed(2)}s">
+        <path d="M${ax} ${ay}L${ex} ${y}L${tx + (side === 'f' ? 2 : -2)} ${y}" fill="none" stroke="#EDEDEB" stroke-opacity=".45" stroke-width=".6"/><circle cx="${ax}" cy="${ay}" r="1.8" fill="#EDEDEB"/>
+        <rect x="${side === 'f' ? tx - 52 : tx}" y="${y - 10}" width="52" height="22" fill="transparent"/>
+        <text x="${tx}" y="${y - 1.5}" text-anchor="${an}" font-size="8.5" fill="#EDEDEB">${esc(mName(m))}</text>
+        <text x="${tx}" y="${y + 8.5}" text-anchor="${an}" font-size="8.5" fill="${col}" class="mono">${esc(val)}</text></g>`);
+    });
+  });
+  return out.join('');
+}
+function bodyMapHtml(fill, label, id, tags) {
   const half = (n) => {
     const parts = BODY[n].filter(([m]) => m !== 'f');
     return `<path d="${BODY_SIL}" fill="#1E1E20" stroke="#2E2E31" stroke-width=".5" stroke-linejoin="round"/>`
@@ -2153,10 +2187,10 @@ function bodyMapHtml(fill, label, id) {
       + `<path d="${BODY[n].filter(([m]) => m === 'f').map(([, d]) => d).join('')}" fill="none" stroke="#141415" stroke-opacity=".38" stroke-width=".4" stroke-linecap="round" pointer-events="none"/>`;
   };
   const side = (n, x) => `<g transform="translate(${x} 0)"><g>${half(n)}</g><g transform="matrix(-1 0 0 1 100 0)">${half(n)}</g></g>`;
-  return `<svg class="bodymap" id="${id}" viewBox="14 0 172 200" width="100%" role="img" aria-label="${esc(label)}">
+  return `<svg class="bodymap${tags ? ' tagged' : ''}" id="${id}" viewBox="${tags ? '-54 0 308 200' : '14 0 172 200'}" width="100%" role="img" aria-label="${esc(label)}">
     <defs><radialGradient id="${id}-sh" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient></defs>
     ${side('front', 0)}${side('back', 100)}
-    <text x="50" y="199" text-anchor="middle" font-size="7" fill="#85858B">${L('Front', 'Forside')}</text><text x="150" y="199" text-anchor="middle" font-size="7" fill="#85858B">${L('Back', 'Bagside')}</text></svg>`;
+    <text x="50" y="199" text-anchor="middle" font-size="7" fill="#85858B">${L('Front', 'Forside')}</text><text x="150" y="199" text-anchor="middle" font-size="7" fill="#85858B">${L('Back', 'Bagside')}</text>${tags ? bmTagsSvg(tags) : ''}</svg>`;
 }
 
 /* ---- Recovery: a rough estimate from your hard sets and the time since ---- */
@@ -2181,10 +2215,21 @@ function recoveryHtml() {
   const fill = (m) => (R[m].rec >= 1 ? '#4A4A4F' : mixHex('#6B5A24', '#F2C230', Math.min(1, (1 - R[m].rec) * 1.4)));
   const label = L('Recovery map. Recovering: ', 'Restitutionskort. Restituerer: ') + (tired.length ? tired.map(mName).join(', ') : L('none', 'ingen')) + '. ' + L('Ready: ', 'Klar: ') + ready.map(mName).join(', ');
   const head = tired.length ? L(tired.length === 1 ? '1 muscle needs rest' : tired.length + ' muscles need rest', tired.length === 1 ? '1 muskel skal hvile' : tired.length + ' muskler skal hvile') : L('All muscles are ready', 'Alle muskler er klar');
+  if (ui.bmTags) {
+    const per = { 30: L('this month', 'denne måned'), 90: L('the last 3 months', 'de sidste 3 måneder'), 365: L('this year', 'i år') }[ui.period] || '';
+    const gfill = (m) => { const v = PG.pct[m]; return v === null || v === undefined ? '#2C2C2F' : v > 0.0005 ? mixHex('#2F4A3C', '#4CC38A', Math.min(1, 0.35 + v * 6)) : '#4A4A4F'; };
+    const up = BODY_MUSCLES.filter((m) => PG.pct[m] > 0.0005).length;
+    return `<section id="recovery" style="gap:12px"><span class="label">${L('Progress per muscle', 'Fremgang per muskel')} · ${esc(per)}</span>
+    <div class="rechead ok" id="recHead"><span class="recdot"></span>${up === 1 ? L('1 muscle got stronger', '1 muskel er blevet stærkere') : L(up + ' muscles got stronger', up + ' muskler er blevet stærkere')}</div>
+    <div class="bmwrap tap" data-act="bmTags">${bodyMapHtml(gfill, L('Strength change per muscle', 'Styrkeændring per muskel'), 'recMap', PG.pct)}
+      <div class="bmlegend"><span>${L('Tap a muscle to see its exercises', 'Tryk på en muskel for at se øvelserne')}</span></div></div>
+    <button class="link" style="align-self:flex-start" data-act="bmTags">${L('Back to recovery', 'Tilbage til restitution')}</button></section>`;
+  }
   return `<section id="recovery" style="gap:12px"><span class="label">${L('Muscle recovery', 'Muskelrestitution')}</span>
     <div class="rechead${tired.length ? '' : ' ok'}" id="recHead"><span class="recdot"></span>${esc(head)}</div>
-    <div class="bmwrap">${bodyMapHtml(fill, label, 'recMap')}
-      <div class="bmlegend"><span><i style="background:#F2C230"></i>${L('Needs rest', 'Skal hvile')}</span><span><i style="background:#4A4A4F"></i>${L('Ready', 'Klar')}</span></div></div>
+    <div class="bmwrap tap" data-act="bmTags" role="button" aria-label="${L('Show progress per muscle', 'Vis fremgang per muskel')}">${bodyMapHtml(fill, label, 'recMap')}
+      <div class="bmlegend"><span><i style="background:#F2C230"></i>${L('Needs rest', 'Skal hvile')}</span><span><i style="background:#4A4A4F"></i>${L('Ready', 'Klar')}</span></div>
+      <div class="bmhint">${L('Tap the body for progress per muscle', 'Tryk på kroppen for fremgang per muskel')}</div></div>
     ${tired.length ? `<div class="list">${tired.map((m) => `<div class="row recrow"><span style="flex:1;min-width:0">${esc(mName(m))}</span><span class="tnum" style="flex:none;color:var(--accent)">${esc(fmtIn(R[m].readyAt - now))}</span></div>`).join('')}
       <div class="row"><span class="muted">${L('Everything else is ready', 'Alt andet er klar')}</span></div></div>` : ''}
     <div class="muted small">${L('Estimated from your sets', 'Skønnet ud fra dine sæt')}</div></section>`;
@@ -3259,6 +3304,7 @@ const CHANGELOG = [
     ['The days in a split are now a dropdown: the day you picked shows, tap to see them all', 'Dagene i et split er nu en dropdown: den valgte dag står øverst, tryk for at se dem alle'],
     ['A more lifelike body map, front and back, drawn like the charts on gym machines', 'Et mere naturtro kropskort, for og bag, tegnet som tegningerne på maskinerne i fitnesscentret'],
     ['Muscle recovery is quicker to read: one line says how many muscles need rest, and only those are listed', 'Muskelrestitution er hurtigere at læse: én linje siger, hvor mange muskler der skal hvile, og kun de står på listen'],
+    ['Tap the body on Progress: lines point to each muscle group with how much stronger it got, and tapping a group shows its exercises', 'Tryk på kroppen under Fremgang: streger peger på hver muskelgruppe med hvor meget stærkere den er blevet, og et tryk på en gruppe viser øvelserne'],
     ['Exercises on Progress are grouped by muscle; tap a group to see each exercise', 'Øvelserne under Fremgang er samlet i muskelgrupper; tryk på en gruppe for at se hver øvelse'],
     ['A finished exercise folds smoothly in place, without moving the screen, and no message covers the rest timer', 'En færdig øvelse folder blødt sammen på stedet uden at flytte skærmen, og ingen besked dækker pausetimeren'],
     ['Finishing a workout plays a short check animation, and the summary is simpler: time, sets and volume, the muscles you trained on the body with their rest, and the exercises folded away', 'Når du afslutter en træning, kommer en kort animation, og opsummeringen er enklere: tid, sæt og volumen, de trænede muskler på kroppen med deres hvile, og øvelserne foldet sammen'],
@@ -3973,6 +4019,13 @@ const A = {
     if (mn > mx) { if (d.w === 'min') mx = mn; else mn = mx; }
     e.min = mn; e.max = mx; save(true); render(); openSheet(rrSheetHtml(), `[data-act="rrStep"][data-w="${d.w}"][data-d="${d.d}"]`); },
   rrSet(d) { const f = findDay(ui.dayId); const e = f && f.d.ex[ui.rrK]; if (!e) return; e.min = Number(d.a); e.max = Number(d.b); save(true); render(); openSheet(rrSheetHtml(), '[data-act="modalCancel"].btn'); },
+  bmTags() { ui.bmTags = !ui.bmTags; render(); },
+  bmGroup(d) { const m = d.m, a = PG.groups[m] || [], v = PG.pct[m]; const per = { 30: L('this month', 'denne måned'), 90: L('last 3 months', 'sidste 3 måneder'), 365: L('this year', 'i år') }[ui.period] || '';
+    const val = v === null || v === undefined ? L('Not enough sessions to compare yet', 'Ikke nok træninger at sammenligne endnu') : Math.abs(v) < 0.0005 ? L('No change in strength', 'Ingen ændring i styrke') : fmtPct(v) + ' ' + L(v > 0 ? 'stronger' : 'weaker', v > 0 ? 'stærkere' : 'svagere') + ' · ' + per;
+    openSheet(`<h2 id="mt">${esc(mName(m))}</h2><p class="${v > 0.0005 ? 'pos' : ''}">${esc(val)}</p>
+      <div class="list" id="bmGroupList">${a.length ? a.map((x) => x.html.replace(/data-act="openLift"/g, 'data-act="sheetLift"')).join('') : `<div class="empty">${L('No exercises for this muscle in this period.', 'Ingen øvelser for denne muskel i perioden.')}</div>`}</div>
+      <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`, '.sheet [data-act="modalCancel"]'); },
+  sheetLift(d) { closeModal(); go('lift', { liftId: d.id }); },
   exGroup(d) { ui.exGroups = ui.exGroups || {}; if (ui.exGroups[d.m]) delete ui.exGroups[d.m]; else ui.exGroups[d.m] = true; render(); },
   dayMenu(d) { const o = !(ui.dayMenu || {})[d.r]; ui.dayMenu = {}; if (o) ui.dayMenu[d.r] = true; render(); },
   mode(d) { const r = routineById(ui.routineId); if (!r) return; r.mode = d.m; save(true); render(); },
