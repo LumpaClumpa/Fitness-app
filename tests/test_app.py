@@ -10,9 +10,11 @@ handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=APP_
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 handler = functools.partial(Quiet, directory=APP_DIR)
-srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8765), handler)
+PORT = int(os.environ.get("TEST_PORT", "8765"))  # set TEST_PORT to run several test runs side by side
+BM_PATHS = 114  # tappable muscle shapes in one body map: 30 front + 27 back, each drawn on both sides
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), handler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = "http://127.0.0.1:8765/index.html"
+URL = f"http://127.0.0.1:{PORT}/index.html"
 
 results, errors = [], []
 def ok(name): results.append(("PASS", name)); print("PASS", name)
@@ -338,7 +340,7 @@ with sync_playwright() as p:
     sm = page.locator("main").inner_text()
     check("Personal records" in sm and "Weight" in sm and "in a row" in page.locator("#streakLabel").inner_text(), "summary shows PRs, weight and streak")
     check(page.locator("svg.flame").count() == 1 and page.locator("svg.flame text").text_content() == str(st(page, "ui.summary.streak.n")), "flame icon with streak number")
-    check(page.locator("#sumMap .bm").count() == 56 and page.locator("#sumMuscles .row").count() >= 1, f"summary shows the body with trained muscles and their rest ({page.locator('#sumMuscles .row').count()} muscles)")
+    check(page.locator("#sumMap .bm").count() == BM_PATHS and page.locator("#sumMuscles .row").count() >= 1, f"summary shows the body with trained muscles and their rest ({page.locator('#sumMuscles .row').count()} muscles)")
     check(page.locator(".sumstats > div").count() == 3 and page.locator("#sumExercises .row").count() == 0, "time, sets and volume up top; exercises folded away")
     act(page, "sumEx"); check(page.locator("#sumExercises .row").count() >= 1, "the exercise list opens on tap")
     shot(page, "06b_summary")
@@ -584,73 +586,211 @@ with sync_playwright() as p:
     check(page.locator("#fb-body").count() == 1, "open folds are remembered")
     page.locator('[data-act="toggleFold"][data-id="favs"]').click(); page.locator('[data-act="toggleFold"][data-id="body"]').click()
     check(page.locator("#profileData .foldbody").count() == 0, "folds close again")
-    # Progress is a tab on the profile
-    page.locator('[data-act="profTab"][data-v="progress"]').click()
-    expect(page.locator("#progressTab")).to_be_visible()
-    check(page.locator("#profileData").count() == 0 and page.locator('nav [data-s="profile"]').get_attribute("aria-current") == "page", "Progress tab replaces the folds, Profile stays lit")
-    check(page.locator("#metrics .metric").count() == 10, f"Progress shows 10 metrics ({page.locator('#metrics .metric').count()})")
-    shot(page, "14b_profile_progress_tab")
+    # Analysis is a tab on the profile: an overview with a card per page
+    page.locator('[data-act="profTab"][data-v="analysis"]').click()
+    expect(page.locator("#analysisTab")).to_be_visible()
+    check(page.locator("#profileData").count() == 0 and page.locator('nav [data-s="profile"]').get_attribute("aria-current") == "page", "Analysis tab replaces the folds, Profile stays lit")
+    check([b.inner_text() for b in page.locator('[data-act="profTab"]').all()] == ["Profile", "Analysis"], "the profile switch reads Profile | Analysis")
+    check(all(page.locator(f"#{i}").count() == 1 for i in ["ovTraining", "ovStrength", "ovReady", "ovMuscles", "ovBody", "reviewCard"]), "Analysis has cards for Training, Strength, Readiness, Muscle activity, Body progress and Review")
+    ovv = page.locator("#ovVolume").inner_text()
+    check(re.match(r"^[\d.]+ kg$", ovv) is not None and page.locator("#ovTraining .abar").count() >= 10 and page.locator("#ovMap .bm").count() > 0 and "%" in page.locator("#ovReady").inner_text(), f"the cards show live previews ({ovv})")
+    check(page.get_by_text("Plus", exact=True).count() == 0 and "unlock" not in page.locator("#analysisTab").inner_text().lower(), "no paywall: every feature is simply there")
+    shot(page, "14b_profile_analysis_tab")
     page.locator('[data-act="profTab"][data-v="profile"]').click(); expect(page.locator("#profileData")).to_be_visible(); ok("back to the Profile tab")
     page.evaluate("() => { state.settings.profOpen = Object.fromEntries(PROFILE_FOLDS.map(k => [k, true])); save(true); render(); }")
-    page.locator('[data-act="profTab"][data-v="progress"]').click()
-    expect(page.get_by_role("heading", name="Progress")).to_be_visible()
-    shot(page, "11_progress_year")
-    big_year = page.locator(".big").first.inner_text()
-    page.locator('[data-act="period"][data-p="30"]').click()
-    shot(page, "12_progress_month")
-    check(st(page, "ui.period") == 30, f"Month filter (year {big_year} → month {page.locator('.big').first.inner_text()})")
-    page.locator('[data-act="period"][data-p="90"]').click(); check(st(page, "ui.period") == 90, "3 mo filter")
+    page.locator('[data-act="profTab"][data-v="analysis"]').click()
+    expect(page.get_by_role("heading", name="Analysis")).to_be_visible()
+    check(page.locator(".anl-in").count() == 1, "the overview rises in when the tab opens")
+    shot(page, "11_analysis_year")
+    page.locator('#analysisTab [data-act="period"][data-p="30"]').click()
+    check(st(page, "ui.period") == 30 and page.locator("#ovVolume").inner_text() != ovv, f"Month filter changes the previews ({ovv} → {page.locator('#ovVolume').inner_text()})")
+    check(page.locator(".anl-in").count() == 0, "changing the period does not replay the opening animation")
+    page.locator('#analysisTab [data-act="period"][data-p="90"]').click(); check(st(page, "ui.period") == 90, "3 mo filter")
+
+    # ---- Training page: total, weekly bars, review, strength graph, history, insights
+    page.locator("#ovTraining").click()
+    expect(page.get_by_role("heading", name="Training", exact=True)).to_be_visible(); ok("the Training card opens the Training page")
+    check(page.locator(".phd .rback").count() == 1 and page.locator(".phd h1").inner_text() == "Training", "round back button next to a big title")
+    check(page.locator("#trBars .abar").count() == 13, f"3 months: 13 weekly bars ({page.locator('#trBars .abar').count()})")
+    ax = page.locator("#trBars text").evaluate_all("els => els.map(e => e.textContent)")[:4]
+    check(ax[0] == "0" and all(re.match(r"^\d{1,3}(\.\d{3})+$", t) for t in ax[1:]), f"axis labels on the right in Danish thousands ({ax})")
+    check(page.locator("#trainChart .anim, #trBars.anim").count() >= 1, "the bars grow in when the page opens")
+    vol = page.locator("#trainTotal").inner_text()
+    check(re.match(r"^\d{1,3}(\.\d{3})* kg$", vol) is not None and "%" in page.locator("#trainChange").inner_text(), f"volume total in kg with change vs before ({vol})")
+    page.locator('[data-act="tmetric"][data-m="reps"]').click()
+    reps = page.locator("#trainTotal").inner_text()
+    check(reps.endswith(" reps") and reps != vol, f"Reps changes the big number ({reps})")
+    page.locator('[data-act="tmetric"][data-m="time"]').click()
+    tm = page.locator("#trainTotal").inner_text()
+    check(re.search(r"^\d+ h \d+ min$", tm) is not None, f"Time changes the big number ({tm})")
+    page.locator('[data-act="tmetric"][data-m="volume"]').click()
+    check(page.locator("#trainTotal").inner_text() == vol, "back to Volume")
+    shot(page, "15_training")
+    # the period: a chip in the header; the floating pill stays away until you have scrolled past it
+    chip = page.locator("#perChip")
+    check(chip.inner_text().strip() == "3 months" and "off" in page.locator(".ppwrap").get_attribute("class"), "on open a 3 months chip sits in the header and the floating pill is out of the way")
+    sb = page.locator('[data-act="trTab"][data-v="insights"]').bounding_box(); pb = page.locator("#periodPill").bounding_box()
+    check(page.locator(".ppwrap").evaluate("e => getComputedStyle(e).pointerEvents") == "none" or pb["y"] >= sb["y"] + sb["height"] or pb["x"] >= sb["x"] + sb["width"], "the pill never covers Graph / History / Insights when the page opens")
+    chip.click()
+    check(page.locator("#pm-trPerTop .mitem").count() == 3 and page.locator('#pm-trPerTop [aria-checked="true"]').inner_text().startswith("3 months"), "the chip opens Month, 3 months, Year")
+    shot(page, "15b_period_menu")
+    page.locator('#pm-trPerTop [data-p="365"]').click()
+    check(st(page, "ui.period") == 365 and page.locator("#trBars .abar").count() == 12 and page.locator("#perChip").inner_text().strip() == "Year" and page.locator(".pmenu").count() == 0, "Year: 12 monthly bars, the menu closes")
+    page.locator("#perChip").click(); page.locator('#pm-trPerTop [data-p="30"]').click()
+    check(page.locator("#trBars .abar").count() == 5 and page.locator("#perChip").inner_text().strip() == "Month", "Month: 5 weekly bars")
+    page.locator("#perChip").click(); page.keyboard.press("Escape")
+    check(page.locator(".pmenu").count() == 0, "Escape closes the period menu")
+    page.locator("#perChip").click(); page.mouse.click(60, 600)
+    check(page.locator(".pmenu").count() == 0 and st(page, "ui.period") == 30, "tapping outside closes it without changing the period")
+    page.locator("#perChip").click(); page.locator('#pm-trPerTop [data-p="90"]').click()
+    ticks = " ".join(page.locator("#trBars text, #strChart text").evaluate_all("els => els.map(e => e.textContent)"))
+    check("Sept" not in ticks and re.search(r"\b1 (Oct|Nov|Dec)\b", ticks) is not None, f"short month names in the charts ({ticks[-40:]})")
+    # the floating pill: away while scrolling down, back on the way up and at the end, never over the last row
+    page.evaluate("() => { ui.exAll = true; render(); }"); page.mouse.move(200, 400)
+    page.mouse.wheel(0, 900); page.wait_for_timeout(450)
+    check("off" in page.locator(".ppwrap").get_attribute("class"), "the pill hides while you scroll down")
+    page.mouse.wheel(0, -200); page.wait_for_timeout(150)
+    check("off" not in page.locator(".ppwrap").get_attribute("class") and page.locator("#periodPill").inner_text() == "3 months", "and comes back when you scroll up")
+    check(page.locator(".ppill").evaluate("e => getComputedStyle(e).backdropFilter").startswith("blur"), "translucent with a blur behind it")
+    page.locator("#periodPill").click()
+    check(page.locator("#pm-trPer .mitem").count() == 3, "the pill opens the same period menu")
+    page.locator('#pm-trPer [data-p="365"]').click()
+    check(st(page, "ui.period") == 365 and page.locator("#periodPill").inner_text() == "Year" and "off" not in page.locator(".ppwrap").get_attribute("class"), "Year from the pill, and it stays in view")
+    page.evaluate("() => { ui.period = 90; render(); }")
+    page.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)"); page.wait_for_timeout(450)
+    gap = page.evaluate("() => { const l = [...document.querySelectorAll('#exList .lrow, #exList .morebtn')].pop().getBoundingClientRect(), p = document.getElementById('periodPill').getBoundingClientRect(); return p.top - l.bottom; }")
+    check("off" not in page.locator(".ppwrap").get_attribute("class") and gap >= 8, f"at the end the pill shows below the last row and Show all lifts ({gap:.0f} px clear)")
+    shot(page, "15f_period_pill")
+    page.evaluate("() => { ui.exAll = false; render(); window.scrollTo(0, 0); }"); page.wait_for_timeout(300)
+    check("off" in page.locator(".ppwrap").get_attribute("class"), "back at the top the chip takes over again")
+    # strength graph and every lift
+    check(page.locator("#strChart .sline").count() == 1 and "lifts" in page.locator(".strhead").inner_text() and "%" in page.locator("#strPct").inner_text(), f"Graph: the strength line and {page.locator('.strhead').inner_text()}")
+    check(page.locator("#strChart line[stroke-dasharray]").count() == 1, "a dashed 0 % baseline")
+    cv = page.evaluate("() => { const s = strength(90, 90); const d = s.series.slice(1).map((v, i) => v - s.series[i]); return { last: s.series[90], pct: s.pct, head: strength(90).pct, worst: Math.min(0, ...d), ups: d.filter(x => x > 1e-9).length, downs: d.filter(x => x < -1e-9).length }; }")
+    check(abs(cv["last"] - cv["pct"]) < 1e-12 and abs(cv["head"] - cv["pct"]) < 1e-12, f"the headline is the line's last point ({cv['pct'] * 100:.2f} %)")
+    check(cv["worst"] > -0.005 and cv["ups"] > 3 * cv["downs"], f"the line climbs in small steps: {cv['ups']} up, {cv['downs']} down, worst dip {cv['worst'] * 100:.2f} %")
+    st_txt = page.locator("#strPct").inner_text().replace("−", "-").replace("±", "").replace(" %", "").replace(",", ".")
+    check(abs(float(st_txt) - round(cv["pct"] * 100, 1)) < 0.051, f"the headline shows that number ({page.locator('#strPct').inner_text()})")
+    one_off = page.evaluate("""() => { const keep = state.history; const T = Date.now(); const mk = (d, kg) => ({ id: 'o' + d, name: 'x', start: T - d * DAY, end: T - d * DAY + 3600000, ex: [{ exId: 'bench', sets: [{ kg, reps: 5 }] }] });
+      state.history = [mk(40, 100), mk(30, 100), mk(20, 100), mk(10, 80), mk(2, 100)]; const s = strength(30, 30); state.history = keep; return Math.min(...s.series); }""")
+    check(abs(one_off) < 1e-9, f"one off day does not pull the line down ({one_off})")
+    check(page.locator("#allEx").count() == 1 and page.locator('#exList [data-act="openLift"]').count() == 6, "All exercises first, then the 6 latest lifts")
+    act(page, "exAll"); n_all = page.locator('#exList [data-act="openLift"]').count()
+    check(n_all > 6 and n_all == st(page, "EXL.items.length"), f"Show all lifts ({n_all})")
+    page.locator("#exQ").click(); page.keyboard.type("curl")
+    names = page.locator('#exList [data-act="openLift"] .lname').all_inner_texts()
+    check(len(names) >= 2 and all("curl" in n.lower() for n in names) and page.locator("#allEx").count() == 0, f"search filters the list live ({names})")
+    check(page.evaluate("document.activeElement && document.activeElement.id") == "exQ", "the search field keeps focus while typing")
+    page.locator("#exQ").fill("zzzz"); check(page.locator("#exNone").count() == 1 and "zzzz" in page.locator("#exNone").inner_text(), "no match says so")
+    page.locator("#exQ").fill("")
+    check(page.locator("#allEx").count() == 1, "clearing the search brings the full list back")
+    act(page, "exFilter")
+    check(page.locator("#exSorts .row").count() == 3 and page.locator('#exSorts [aria-pressed="true"]').inner_text().startswith("Recent"), "the filter button sorts: Recent, Most improved, A–Z")
+    page.locator('#exSorts [data-v="az"]').click()
+    names = page.locator('#exList [data-act="openLift"] .lname').all_inner_texts()
+    check(names == sorted(names, key=lambda n: n.lower()), "A–Z sorts by name")
+    act(page, "exFilter"); page.locator('#exSorts [data-v="improved"]').click()
+    vals = [float(v.replace("−", "-").replace("±", "").replace(" %", "").replace(".", "").replace(",", ".")) for v in page.locator('#exList [data-act="openLift"] .ld').all_inner_texts()[:5] if "%" in v]
+    check(len(vals) >= 3 and vals == sorted(vals, reverse=True), f"Most improved puts the biggest % first ({vals})")
+    act(page, "exFilter"); page.locator('#exSorts [data-v="recent"]').click(); act(page, "exAll")
+    shot(page, "15c_training_graph")
+    first = page.locator('#exList [data-act="openLift"]').first.get_attribute("data-id")
+    page.locator('#exList [data-act="openLift"]').first.click()
+    check(st(page, "ui.screen") == "lift" and st(page, "ui.liftId") == first and page.locator("svg[role=img]").count() == 1, "an exercise opens its lift page with a chart")
+    check(page.locator(".back").inner_text().strip() == "Training", "the lift page goes back to Training")
+    shot(page, "13_lift")
+    act(page, "back"); expect(page.get_by_role("heading", name="Training", exact=True)).to_be_visible(); ok("lift back")
+    # History: the calendar and the workouts in the period
+    page.locator('[data-act="trTab"][data-v="history"]').click()
+    n_hist = st(page, "state.history.filter(w => w.start >= Date.now() - 90 * DAY).length")
+    check(page.locator('#trHistory [data-act="openWorkout"]').count() == min(8, n_hist) and page.locator("#trHistory .ld").first.inner_text().split("\n")[0].endswith(" kg"), "History lists the period's workouts with their volume")
+    check(page.locator(".cal").count() == 1, "History shows the training calendar")
+    page.locator('.cald.on').first.click()
+    check(page.locator(".sheet .chip").count() >= 1, "tapping a training day lists muscles")
+    act(page, "modalCancel")
+    act(page, "histAll"); check(page.locator('#trHistory [data-act="openWorkout"]').count() == n_hist, f"Show all {n_hist} workouts")
+    shot(page, "15d_training_history")
+    page.locator('#trHistory [data-act="openWorkout"]').first.click()
+    check(st(page, "ui.screen") == "workoutDetail", "a workout in History opens it"); act(page, "back")
+    # Insights: month against month, gains, plateaus, the period before, the numbers
+    page.locator('[data-act="trTab"][data-v="insights"]').click()
+    check(page.get_by_role("heading", name="Find your training patterns").is_visible(), "Insights: find your training patterns")
+    mvm = page.locator("#mvm").inner_text()
+    check(page.locator("#mvmChart .sline").count() == 2 and "this month" in page.locator("#mvmNow").inner_text() and re.search(r"(Up from|Down from|The same as)", mvm) is not None and "Day 1" in mvm, f"month against month: this month and last month ({page.locator('#mvmNow').inner_text()})")
+    check(page.locator("#insGains [data-act=openLift]").count() >= 1 and page.locator("#insPlateaus").count() == 1 and page.locator("#insCompare .cmprow").count() == 4, "biggest gains, plateaus and the period before")
+    check(page.locator("#insPlateaus [data-act=openLift]").count() <= 5, "plateaus start with at most five")
+    check(page.locator("#metrics .metric").count() == 10, f"Insights shows 10 metrics ({page.locator('#metrics .metric').count()})")
+    shot(page, "15e_training_insights")
+    page.locator('[data-act="trTab"][data-v="graph"]').click()
+    act(page, "back"); expect(page.locator("#analysisTab")).to_be_visible(); ok("Training back to Analysis")
+
+    # ---- Muscle activity: the body by sets, the split, recovery, sets a week, exercises by muscle
+    page.locator("#ovMuscles").click()
+    expect(page.get_by_role("heading", name="Muscle activity")).to_be_visible(); ok("Muscle activity opens from its card")
+    groups = set(page.locator("#actMap .bm").evaluate_all("els => els.map(e => e.dataset.m)"))
+    check(len(groups) == 11 and page.locator("#actMap .bm").count() >= 22, f"the body shows sets per muscle, front and back ({len(groups)} groups)")
+    fills = page.locator("#actMap .bm").evaluate_all("els => [...new Set(els.map(e => e.getAttribute('fill') || e.parentNode.getAttribute('fill')))]")
+    rgb = [tuple(int(f[i:i + 2], 16) for i in (1, 3, 5)) for f in fills]
+    check(len(rgb) >= 3 and all(max(c) - min(c) <= 8 for c in rgb), f"greys and white only, never red or orange ({len(rgb)} shades)")
+    pcts = [int(x.rstrip("%")) for x in page.locator("#splitDonut .pc").all_inner_texts()]
+    check(len(pcts) >= 3 and abs(sum(pcts) - 100) <= 1, f"the training split legend adds up to 100 % ({pcts})")
+    check(page.locator("#splitDonut text").first.inner_html().replace(".", "").isdigit(), "the donut shows the sets in the middle")
+    page.locator("#musPer").click()
+    check(page.locator("#pm-musPer .mitem").count() == 3, "Over 3 months opens a period menu")
+    page.locator('#pm-musPer [data-p="365"]').click()
+    check(st(page, "ui.period") == 365 and page.locator("#musPer").inner_text().strip() == "Over a year", "and switches the page to a year")
+    page.evaluate("() => { ui.period = 90; render(); }")
+    page.locator("#actMap").scroll_into_view_if_needed()
+    bx = page.locator('#actMap .bm[data-m="Back"]').evaluate_all("els => els.map(e => e.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0]")
+    page.mouse.click(bx["x"] + bx["width"] * 0.5, bx["y"] + bx["height"] * 0.55)
+    check("Back" in page.locator(".sheet h2").inner_text() and page.locator("#bmGroupList [data-act=sheetLift]").count() >= 1, "tapping a muscle on the activity map lists its exercises")
+    page.locator('.sheet [data-act="modalCancel"]').click()
+    check(page.locator(".msrow").count() >= 5 and page.locator(".mstick").count() == page.locator(".msrow").count(), "hard sets per muscle per week with a 10-set marker")
     check(page.locator("#exGroups .exghead").count() >= 3 and page.locator("#exGroups [data-act=openLift]").count() == 0, f"exercises sit in closed muscle groups ({page.locator('#exGroups .exghead').count()} groups)")
     page.locator("#exGroups .exghead").first.click()
     check(page.locator("#exGroups [data-act=openLift]").count() >= 1, "tapping a muscle group shows its exercises")
     page.locator("#exGroups").screenshot(path=f"{SHOTS}/12c_exercise_groups.png", animations="disabled")
-    page.locator('#exGroups [data-act="openLift"]').first.click()
-    check(page.locator("svg[role=img]").count() == 1, "lift detail shows chart")
-    shot(page, "13_lift")
-    act(page, "back"); expect(page.get_by_role("heading", name="Progress")).to_be_visible(); ok("lift back")
-    # deep stats sit behind "More stats"
-    check(page.locator(".donut").count() == 0 and page.locator(".msrow").count() == 0, "deep stats hidden by default")
-    act(page, "moreStats")
-    check(page.locator(".donut").count() == 1, "More stats shows training split donut")
-    groups = set(page.locator("#actMap .bm").evaluate_all("els => els.map(e => e.dataset.m)"))
-    check(len(groups) == 11 and page.locator("#actMap .bm").count() == 56, f"More stats draws muscle activity on a front and back body ({len(groups)} groups)")
+    page.evaluate("() => { ui.exGroups = {}; render(); window.scrollTo(0, 0); }")
     shot(page, "12a_muscle_activity")
-    act(page, "moreStats")
-    # 0.17: training chart (volume, reps, time)
-    expect(page.locator("#trainChart")).to_be_visible()
-    check(page.locator("#trainChart .tbar").count() == 13, f"3 mo training chart has 13 weekly bars ({page.locator('#trainChart .tbar').count()})")
-    vol = page.locator("#trainTotal").inner_text()
-    check(vol.endswith(" t") and "%" in page.locator("#trainChart").inner_text(), f"volume total in tonnes with change vs before ({vol})")
-    page.locator('[data-act="tmetric"][data-m="reps"]').click()
-    check(page.locator("#trainTotal").inner_text().endswith("reps"), f"Reps switch ({page.locator('#trainTotal').inner_text()})")
-    page.locator('[data-act="tmetric"][data-m="time"]').click()
-    check(re.search(r"(h|min)$", page.locator("#trainTotal").inner_text()) is not None, f"Time switch ({page.locator('#trainTotal').inner_text()})")
-    page.locator('[data-act="tmetric"][data-m="volume"]').click()
-    page.locator('#progressTab [data-act="period"][data-p="365"]').click()
-    check(page.locator("#trainChart .tbar").count() == 12, "Year chart has 12 monthly bars")
-    page.locator('#progressTab [data-act="period"][data-p="30"]').click()
-    check(page.locator("#trainChart .tbar").count() == 5, "Month chart has 5 weekly bars")
-    page.locator('#progressTab [data-act="period"][data-p="90"]').click()
-    # recovery map and model
+    # Muscle recovery: one number, then the body with Rest / Stronger %
+    page.locator("#recCard").click()
+    expect(page.get_by_role("heading", name="Muscle recovery")).to_be_visible(); ok("the Muscle recovery card opens readiness")
+    rp = page.locator("#readyPct").inner_text()
+    check(rp.isdigit() and 0 <= int(rp) <= 100 and int(rp) == st(page, "readiness().pct") and "%" in page.locator("#readyCard").inner_text(), f"muscle readiness {rp} %")
     expect(page.locator("#recMap")).to_be_visible()
     groups = set(page.locator("#recMap .bm").evaluate_all("els => els.map(e => e.dataset.m)"))
     check(len(groups) == 11, f"recovery map draws 11 muscle groups ({len(groups)})")
+    # every group is drawn on both sides of the body, is tappable, and has a visible spot that takes the tap
+    bm = page.evaluate("""() => { const svg = document.querySelector('#recMap'), out = {}; svg.scrollIntoView({ block: 'center' });
+      svg.querySelectorAll('.bm').forEach((p) => { const m = p.dataset.m; out[m] = out[m] || { n: 0, tap: 0, hit: 0 }; out[m].n++; if (p.dataset.act === 'bmGroup') out[m].tap++;
+        const r = p.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, e = document.elementFromPoint(x, y);
+        if (e && e.closest('.bm') && e.closest('.bm').dataset.m === m) out[m].hit++; });
+      return out; }""")
+    check(all(v["n"] >= 2 and v["n"] % 2 == 0 and v["tap"] == v["n"] and v["hit"] >= 1 for v in bm.values()) and sum(v["n"] for v in bm.values()) == BM_PATHS,
+          f"each muscle group is mirrored, tappable and hit by a tap at its centre ({ {k: v['n'] for k, v in bm.items()} })")
+    check(page.locator("#recMap .bmo").count() >= BM_PATHS and page.locator("#recMap .bmf").count() > 40 and page.locator("#recMap .bmsil").count() == 2,
+          "the figure has shading, fibre lines and a silhouette for front and back")
     check(re.search(r"(All muscles are ready|need rest)", page.locator("#recHead").inner_text()) is not None, f"recovery says it in one line ({page.locator('#recHead').inner_text()})")
     page.locator('#recMap .bm[data-m="Quads"]').first.click()
     check("Quads" in page.locator(".sheet h2").inner_text() and page.locator("#bmGroupList [data-act=sheetLift]").count() >= 1 and page.locator(".mgstat > div").count() == 2, "tapping a muscle shows its exercises, change and recovery")
     page.locator('.sheet [data-act="modalCancel"]').click()
     page.locator('#recovery [data-act="bmView"][data-v="up"]').click()
-    check(page.locator("#recMap .bmtag").count() == 11 and "stronger" in page.locator("#recHead").inner_text(), f"tapping the body shows 11 muscle tags with % ({page.locator('#recHead').inner_text()})")
+    check(page.locator("#recMap .bmtag").count() == 11 and "stronger" in page.locator("#recHead").inner_text(), f"Stronger % shows 11 muscle tags with % ({page.locator('#recHead').inner_text()})")
+    shot(page, "16b_readiness_stronger")
     page.locator('#recMap .bmtag[data-m="Chest"]').click()
     check(page.locator("#bmGroupList [data-act=sheetLift]").count() >= 1, "tapping a muscle tag lists its exercises")
     page.locator("#bmGroupList [data-act=sheetLift]").first.click()
     check(st(page, "ui.screen") == "lift" and page.locator(".sheet").count() == 0, "an exercise in the list opens its page")
     act(page, "back"); page.locator('#recovery [data-act="bmView"][data-v="rest"]').click()
-    check(page.locator("#recMap .bmtag").count() == 0 and "Muscle recovery" in page.locator("#recovery").inner_text(), "the switch goes back to rest")
+    check(page.locator("#recMap .bmtag").count() == 0 and re.search(r"(All muscles are ready|need rest)", page.locator("#recHead").inner_text()) is not None, "the switch goes back to rest")
+    check(page.locator("#recovery .label").count() == 0 and page.locator("#recovery").evaluate("e => e.firstElementChild.classList.contains('seg') && e.children[1].id === 'recHead'"), "switch, one-line status and body read as one block, without repeating the page title")
     page.locator("#recovery").screenshot(path=f"{SHOTS}/12b_recovery.png", animations="disabled")
+    page.evaluate("() => window.scrollTo(0, 0)"); shot(page, "16_readiness")
     rr = page.evaluate("""() => { const T = Date.now() + 30 * DAY; state.history.push({ id: 'tmp', name: 'Legs', start: T - 3600000, end: T - 600000, ex: [{ exId: 'squat', sets: [1, 2, 3, 4].map(() => ({ kg: 100, reps: 5 })) }] });
       const R = recovery(T); state.history.pop(); return { q: R.Quads.rec, c: R.Chest.rec, h: (R.Quads.readyAt - T) / 3600000 }; }""")
     check(rr["q"] < 0.05 and rr["c"] == 1 and abs(rr["h"] - 47.83) < 0.5, f"4 hard squat sets: quads recovering for about 48 h, chest ready ({rr})")
+    act(page, "back"); expect(page.get_by_role("heading", name="Muscle activity")).to_be_visible(); ok("readiness back to Muscle activity")
+    act(page, "back"); expect(page.locator("#analysisTab")).to_be_visible(); ok("Muscle activity back to Analysis")
     # targets and stalled lifts from your own sets
     tg = page.evaluate("""() => { const T0 = Date.now(); const keep = state.history; const mk = (d, sets) => ({ id: 'w' + d, name: 'x', start: T0 - d * DAY, end: T0 - d * DAY + 3600000, ex: [{ exId: 'bench', sets }] });
       const R = { min: 6, max: 10 }; const o = {};
@@ -679,26 +819,25 @@ with sync_playwright() as p:
     check(page.locator("#liftInsights .row").count() == 4 and "×" in page.locator("#nextSession").inner_text(), "lift page shows next session and insights")
     shot(page, "17b_lift_next")
     act(page, "back"); expect(page.get_by_role("heading", name="Review")).to_be_visible(); ok("lift back to Review")
-    act(page, "back"); expect(page.get_by_role("heading", name="Progress")).to_be_visible(); ok("Review back to Progress")
-    page.locator('#progressTab [data-act="period"][data-p="90"]').click()
-    # calendar of training days
-    check(page.locator(".cal").count() == 1, "Progress shows the training calendar")
-    page.locator('.cald.on').first.click()
-    check(page.locator(".sheet .chip").count() >= 1, "tapping a training day lists muscles")
-    act(page, "modalCancel")
+    act(page, "back"); expect(page.get_by_role("heading", name="Analysis")).to_be_visible(); ok("Review back to Analysis")
+    page.locator('#analysisTab [data-act="period"][data-p="90"]').click()
     # flame number fits for big streaks
     widths = page.evaluate("""() => [1, 12, 123, 1000, 12345].map(n => { const d = document.createElement('div'); d.innerHTML = flameHtml(n, 'x'); document.body.appendChild(d);
         const w = d.querySelector('text').getBBox().width; d.remove(); return w; })""")
     check(all(w <= 46 for w in widths), f"flame number fits for 1…12345 (widths {[round(w) for w in widths]})")
-    # e1RM confidence
-    page.evaluate("() => { ui.exGroups = { Shoulders: true, Cardio: true }; render(); }")
+    fl = page.evaluate("""() => { const d = document.createElement('div'); d.innerHTML = flameHtml(5, 'x', 56) + flameHtml(0, 'y', 56) + flameIcon(14); document.body.appendChild(d);
+        const [a, b, c] = d.querySelectorAll('svg.flame'); const r = [a.querySelectorAll('path').length, getComputedStyle(a).color, getComputedStyle(b).color, a.querySelector('.fl-out').getAttribute('fill'), c.getAttribute('height'), c.querySelectorAll('text').length]; d.remove(); return r; }""")
+    check(fl[0] == 2 and fl[3] == "currentColor" and fl[1] == "rgb(242, 194, 48)" and fl[2] != fl[1] and fl[4] == "14" and fl[5] == 0, f"the flame: one outer and one inner flame, yellow while alive, grey at 0, also as a 14 px icon ({fl})")
+    # e1RM confidence (exercises by muscle on Muscle activity)
+    page.evaluate("() => { ui.exGroups = { Shoulders: true, Cardio: true }; go('muscles'); }")
     page.get_by_role("button", name=re.compile("^Lateral Raise")).last.click()
     check(page.locator(".big").first.inner_text().startswith("≈"), f"high-rep e1RM marked as rough ({page.locator('.big').first.inner_text()})")
     act(page, "back")
     page.evaluate("() => { ui.exGroups = { Shoulders: true, Cardio: true }; render(); }")
     page.get_by_role("button", name=re.compile("^Treadmill Incline Walk")).last.click()
     check("min" in page.locator(".big").first.inner_text(), "cardio detail page")
-    act(page, "back")
+    act(page, "back"); act(page, "back")
+    check(st(page, "ui.screen") == "profile" and st(page, "ui.profTab") == "analysis", "back on Analysis")
 
     # ---- Body stats on Profile
     page.locator('nav [data-s="profile"]').click()
@@ -751,6 +890,38 @@ with sync_playwright() as p:
     check(page.locator(".pthumb").count() == 1, "photo survives reload (IndexedDB)")
     act(page, "back")
 
+    # ---- Body progress (Analysis): photos and measurements for a date range
+    page.evaluate("() => { ui.stack = []; ui.profTab = 'analysis'; tab('profile'); }")
+    check("83 kg" in page.locator("#ovBody").inner_text(), "the Body progress card shows the latest weight")
+    page.locator("#ovBody").click()
+    expect(page.get_by_role("heading", name="Body progress")).to_be_visible(); ok("Body progress opens from its card")
+    rng = page.locator("#bpRange").inner_text().strip()
+    check(re.match(r"^\d+ \w+ \d{4} – \d+ \w+ \d{4}$", rng) is not None, f"the date range shows ({rng})")
+    check(page.locator("#bpPhotos .pthumb").count() == 1 and page.locator("#takePhoto").is_visible(), "this month's photo and a Take progress photo button")
+    check("83 kg" in page.locator("#bpW").inner_text() and "16 %" in page.locator("#bpFat").inner_text() and "84 cm" in page.locator("#bpWaist").inner_text(), "measurements: weight, body fat and waist")
+    check(re.search(r"\d+ \w+ \d{4}", page.locator("#bpW .lsub").inner_text()) is not None and "Measured" in page.locator("#bpWaist").inner_text(), "with the date they were taken")
+    page.locator("#bpRange").click()
+    check(page.locator("#pm-bpRange .mitem").count() == 4, "range menu: 30 days, 3 months, a year, all time")
+    page.evaluate("() => { photos[0].t = Date.now() - 100 * DAY; }")
+    page.locator('#pm-bpRange [data-r="30"]').click()
+    check(page.locator("#bpNoPhotos").count() == 1 and "No photos in this range" in page.locator("#bpPhotos").inner_text(), "an older photo is not in the last 30 days")
+    page.locator("#bpRange").click(); page.locator('#pm-bpRange [data-r="0"]').click()
+    check(page.locator("#bpPhotos .pthumb").count() == 1 and st(page, "ui.bpRange") == 0, "All time shows it again")
+    page.evaluate("() => { photos[0].t = Date.now(); state.body.waist = null; ui.bpRange = 30; render(); }")
+    check("No measurement yet" in page.locator("#bpWaist").inner_text() and page.locator("#bpWaist .mv").inner_text() == "—", "an empty measurement says No measurement yet")
+    page.evaluate("() => { state.body.weights = [{ t: Date.now() - 25 * DAY, kg: 84.5 }, { t: Date.now() - 12 * DAY, kg: 83.6 }, { t: Date.now(), kg: 83 }]; render(); }")
+    check(page.locator("#bpChart .sline").count() == 1 and "−1,5 kg" in page.locator("#bpWeight").inner_text(), "two or more weigh-ins draw the weight line with the change")
+    shot(page, "18_body_progress")
+    with page.expect_file_chooser() as fc:
+        act(page, "addPhoto")
+    fc.value.set_files(f"{SHOTS}/photo2.png"); page.wait_for_function("() => photos.length === 2")
+    check(page.locator("#bpPhotos .pthumb").count() == 2 and st(page, "ui.screen") == "bodyProgress", "Take progress photo adds it right here")
+    page.locator("#bpW").click()
+    expect(page.get_by_role("heading", name="Body", exact=True)).to_be_visible(); ok("a measurement opens the Body screen to update it")
+    check(page.locator(".back").inner_text().strip() == "Body progress", "and goes back to Body progress")
+    act(page, "back"); act(page, "back")
+    page.evaluate("() => { state.body.waist = 84; state.body.weights = [{ t: Date.now(), kg: 83 }]; save(true); }")
+
     # ---- Profile (all your data) + settings behind the gear
     page.locator('nav [data-s="profile"]').click()
     expect(page.get_by_role("heading", name="Profile")).to_be_visible()
@@ -784,6 +955,101 @@ with sync_playwright() as p:
     shot(page, "14_profile_top")
     act(page, "editProfile"); act(page, "removeBanner"); act(page, "back")
     check(page.locator(".banner img").count() == 0, "banner removed")
+
+    # ---- Profile picture: only JPEG, PNG, WebP or HEIC; checked by type, name, first bytes and decoding; cropped to 512 × 512
+    import io
+    from PIL import Image as _P
+    pdir = f"{SHOTS}/avatar"; os.makedirs(pdir, exist_ok=True)
+    png = _P.new("RGB", (600, 400), (200, 60, 60)); png.paste((60, 60, 200), (300, 0, 600, 400)); png.save(f"{pdir}/me.png")
+    jpg = _P.new("RGB", (400, 200), (40, 160, 90)); jpg.paste((240, 240, 240), (0, 0, 100, 200))
+    ex = _P.Exif(); ex[0x0112] = 6  # EXIF: rotate 90° when shown, so this landscape file is really a portrait photo
+    jpg.save(f"{pdir}/me.jpg", quality=90, exif=ex.tobytes())
+    _P.new("RGB", (64, 64), (9, 9, 9)).save(f"{pdir}/anim.gif")
+    open(f"{pdir}/notes.png", "w").write("not a picture, just text in a .png name")
+    open(f"{pdir}/broken.jpg", "wb").write(b"\xff\xd8\xff\xe0" + b"\x00garbage" * 500)
+    open(f"{pdir}/phone.heic", "wb").write(b"\x00\x00\x00\x18ftypheic\x00\x00\x00\x00mif1heic" + b"\x00" * 2000)
+    def idb_avatar(): return page.evaluate("() => PDB.all().then(a => a.filter(x => x.id === 'avatar').map(x => x.t))")
+    def pick(path, opener):
+        with page.expect_file_chooser() as fc:
+            opener()
+        fc.value.set_files(path)
+    check(page.locator("#avatarFile").get_attribute("accept") == "image/jpeg,image/png,image/webp,image/heic,image/heif", "the picker only offers JPEG, PNG, WebP and HEIC")
+    page.evaluate("() => { ui.stack = []; ui.profTab = 'profile'; tab('profile'); }")
+    check(page.locator("#profAvatar .avatar img").count() == 0 and page.locator("#profAvatar .avbadge").count() == 1, "no picture yet: the initial with a small + on the profile")
+    for bad, why in [("notes.png", "isn’t a photo"), ("anim.gif", "GIF files"), ("broken.jpg", "couldn’t be opened"), ("phone.heic", "HEIC")]:
+        pick(f"{pdir}/{bad}", lambda: page.locator("#profAvatar").click())
+        page.wait_for_selector("#avatarErr")
+        msg = page.locator("#avatarErr").inner_text()
+        check(why in msg and ("JPEG" in msg), f"{bad} is refused with a clear message ({msg[:70]}…)")
+        if bad == "notes.png": shot(page, "14e_avatar_error")
+        act(page, "modalCancel")
+        check(st(page, "avatar") is None and idb_avatar() == [], f"nothing saved after {bad}")
+    with page.expect_file_chooser() as fc:
+        page.locator("#profAvatar").click()
+    fc.value.set_files(files=[{"name": "huge.jpg", "mimeType": "image/jpeg", "buffer": b"\xff\xd8\xff\xe0" + b"\x00" * (16 * 1024 * 1024)}])
+    page.wait_for_selector("#avatarErr")
+    check("15 MB" in page.locator("#avatarErr").inner_text() and st(page, "avatar") is None, "a photo over 15 MB is refused")
+    act(page, "modalCancel")
+    # cancel in the crop sheet keeps nothing
+    pick(f"{pdir}/me.png", lambda: page.locator("#profAvatar").click())
+    page.wait_for_selector("#cropCanvas")
+    page.locator('.sheet .croprow [data-act="modalCancel"]').click()
+    check(st(page, "avatar") is None and idb_avatar() == [] and page.locator(".sheet").count() == 0, "Cancel in the crop sheet saves nothing")
+    # a PNG from the profile: crop sheet, Use photo
+    pick(f"{pdir}/me.png", lambda: page.locator("#profAvatar").click())
+    page.wait_for_selector("#cropCanvas")
+    check(page.locator("#cropZoom").count() == 1 and page.get_by_role("button", name="Use photo").is_visible() and page.get_by_role("button", name="Choose another").is_visible(), "crop sheet: zoom, Use photo, Choose another")
+    shot(page, "14f_avatar_crop")
+    act(page, "useAvatar"); page.wait_for_selector("#profAvatar .avatar img")
+    size = page.evaluate("() => new Promise(r => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.src = avatar.data; })")
+    check(size == [512, 512] and st(page, "avatar.data.startsWith('data:image/jpeg')"), f"saved as a 512 × 512 JPEG ({size})")
+    check(len(idb_avatar()) == 1 and "data:image" not in (st(page, "localStorage.getItem(KEY)") or ""), "kept in the on-device photo store (like photos and the banner), not in the saved state")
+    check(page.locator("#profAvatar .avbadge").count() == 0, "the + goes once there is a picture")
+    shot(page, "14g_profile_avatar")
+    t_png = st(page, "avatar.t")
+    page.evaluate("() => { ui.stack = []; tab('today'); }")
+    check(page.locator(".home-bar .avatar img").count() == 1, "the picture shows on Today")
+    page.evaluate("() => { ui.stack = []; tab('profile'); }"); act(page, "viewAs")
+    check(page.locator("#pubAvatar img").count() == 1, "and in View as")
+    act(page, "back")
+    page.reload(); page.wait_for_function("() => !!avatar")
+    page.evaluate("() => { ui.stack = []; tab('profile'); }")
+    check(page.locator("#profAvatar .avatar img").count() == 1 and st(page, "avatar.t") == t_png, "the picture is still there after a reload")
+    page.evaluate("() => { ui.stack = []; tab('today'); }")
+    check(page.locator(".home-bar .avatar img").count() == 1, "and on Today after a reload")
+    # a JPEG from Edit profile, with EXIF rotation, moved and zoomed
+    page.evaluate("() => { ui.stack = []; tab('profile'); }"); act(page, "editProfile")
+    check(page.locator("#avatarEdit .avatar img").count() == 1 and page.locator('#avatarEdit [data-act="askRemoveAvatar"]').count() == 1, "Edit profile shows the picture with Change and Remove")
+    pick(f"{pdir}/me.jpg", lambda: page.locator('#avatarEdit .link[data-act="pickAvatar"]').click())
+    page.wait_for_selector("#cropCanvas")
+    dims = st(page, "[ui.crop.w, ui.crop.h]")
+    check(dims[1] > dims[0], f"EXIF rotation is applied: the portrait photo stays portrait ({dims})")
+    page.locator("#cropZoom").fill("2"); page.locator("#cropBox").hover()  # hover waits until the sheet has slid in
+    bx = page.locator("#cropBox").bounding_box(); cx, cy = bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2
+    before = st(page, "[ui.crop.cx, ui.crop.cy]")
+    page.mouse.move(cx, cy); page.mouse.down(); page.mouse.move(cx + 30, cy + 40, steps=4); page.mouse.up()
+    after = st(page, "[ui.crop.cx, ui.crop.cy, ui.crop.z]")
+    check(after[2] == 2 and after[0] < before[0] and after[1] < before[1], f"zoom with the slider and drag to move ({before} -> {after[:2]})")
+    act(page, "useAvatar"); page.wait_for_function(f"() => avatar && avatar.t !== {t_png}")
+    check(page.locator("#avatarEdit .avatar img").count() == 1 and len(idb_avatar()) == 1, "the JPEG replaces the PNG")
+    shot(page, "14h_edit_profile_avatar")
+    # a wrong file now keeps the current picture
+    t_jpg = st(page, "avatar.t")
+    pick(f"{pdir}/anim.gif", lambda: page.locator('#avatarEdit .link[data-act="pickAvatar"]').click())
+    page.wait_for_selector("#avatarErr"); act(page, "modalCancel")
+    check(st(page, "avatar.t") == t_jpg and idb_avatar() == [t_jpg], "a refused file keeps the current picture")
+    act(page, "back")
+    # remove, with a confirmation
+    page.locator("#profAvatar").click()
+    check(page.locator(".sheet .avlarge img").count() == 1, "tapping the picture opens it with Choose a new photo and Remove")
+    act(page, "askRemoveAvatar")
+    check("Remove profile picture?" in page.locator(".sheet").inner_text(), "removing asks first")
+    act(page, "modalOk"); page.wait_for_function("() => !avatar && !document.querySelector('#profAvatar img')")
+    check(page.locator("#profAvatar .avatar img").count() == 0 and page.locator("#profAvatar .avatar").inner_text().strip() == st(page, "state.settings.name.charAt(0).toUpperCase()"), "removed: the initial is back")
+    page.wait_for_timeout(100)
+    check(idb_avatar() == [], "removed from the device too")
+    page.reload(); page.evaluate("() => { ui.stack = []; tab('profile'); }")
+    check(page.locator("#profAvatar .avatar img").count() == 0, "and stays removed after a reload")
     flag_codes = st(page, "COUNTRIES.map(c => c[0])")
     bad = [c for c in flag_codes if 'svg' not in st(page, f"flagSvg('{c}')")]
     check(not bad, f"every country has a flag ({len(flag_codes)})")
@@ -1054,18 +1320,19 @@ with sync_playwright() as p:
     check(w["name"] == "Edited session" and w["ex"][0]["sets"][0]["kg"] == 123.5 and w["ex"][0]["sets"][0].get("type") == "warmup", "edits saved: name, weight (da-DK comma) and set type")
     check(st(page, "ui.screen") == "workoutDetail" and "Edited session" in page.locator("h1").inner_text(), "back on the workout with the new name")
 
-    # sets per muscle on Progress
-    page.evaluate("() => tab('progress')"); act(page, "moreStats")
+    # sets per muscle on Muscle activity
+    page.evaluate("() => { ui.stack = []; tab('profile'); go('muscles'); }")
     check(page.locator(".msrow").count() >= 5 and page.locator(".mstick").count() == page.locator(".msrow").count(), "weekly sets per muscle with a 10-set marker")
     check(page.locator(".msfill.ok").count() >= 1, "muscles at 10+ sets are highlighted")
-    shot(page, "81_progress_sets")
+    shot(page, "81_muscle_sets")
+    page.evaluate("() => { ui.stack = []; tab('today'); }")
 
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
-    check(page.locator("#appVersion").inner_text() == "0.18", "Settings shows version 0.18")
+    check(page.locator("#appVersion").inner_text() == "0.19", "Settings shows version 0.19")
     act(page, "openChangelog")
-    check(page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.18 down to 0.1")
-    check(page.locator("#v0_18").get_by_text("Current").is_visible(), "current version marked")
+    check(page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
+    check(page.locator("#v0_19").get_by_text("Current").is_visible() and page.locator("#v0_18").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     shot(page, "82_changelog")
     act(page, "back")
     expect(page.locator("#appVersion")).to_be_visible(); ok("changelog back returns to Settings")
@@ -1225,15 +1492,15 @@ with sync_playwright() as p:
     # ---- 0.14: last workout on Today, callouts, widgets, rank corner, banner styles, bio filter, celebration
     page.evaluate("""() => { state = demoState(); state.settings.onboarded = true; state.settings.name = 'Tobias'; state.body.sex = 'male'; state.body.weights = [{ t: Date.now() - 400 * DAY, kg: 83 }];
       state.goal = { per: 'week', count: 3 }; state.active = null; ui.summary = null; ui.stack = []; save(true); tab('today'); }""")
-    page.evaluate("() => { ui.profTab = 'progress'; tab('profile'); }")
-    expect(page.locator("#progressTab #lastWorkout")).to_be_visible()
+    page.evaluate("() => { ui.profTab = 'analysis'; tab('profile'); }")
+    expect(page.locator("#analysisTab #lastWorkout")).to_be_visible()
     lw = page.locator("#lastWorkout").inner_text()
-    check("Last workout" in lw and page.locator("#lastWorkout .mrow").count() >= 1, "Progress shows the last workout with the muscles worked")
+    check("Last workout" in lw and page.locator("#lastWorkout .mrow").count() >= 1, "Analysis shows the last workout with the muscles worked")
     page.evaluate("() => { ui.stack = []; tab('today'); }")
     check(page.locator("#rankCorner svg").count() == 1 and "rank" in page.locator("#rankCorner").get_attribute("aria-label").lower(), "rank emblem in the top corner")
     act(page, "openRanks"); expect(page.get_by_role("heading", name="Strength ranks")).to_be_visible(); ok("rank corner opens the ranks"); act(page, "back")
-    page.evaluate("() => { ui.stack = []; ui.profTab = 'progress'; tab('profile'); }")
-    check(page.locator("#widgets .widget").count() == 2, "two widgets under Progress by default")
+    page.evaluate("() => { ui.stack = []; ui.profTab = 'analysis'; tab('profile'); }")
+    check(page.locator("#widgets .widget").count() == 2, "two widgets under Analysis by default")
     page.locator('[data-act="editWidgets"]').click()
     for w in ("rank", "weight"): page.locator(f'.sheet [data-w="{w}"]').click()
     page.locator('.sheet [data-act="modalCancel"]').last.click()
@@ -1245,7 +1512,7 @@ with sync_playwright() as p:
     page.locator('.sheet [data-w="weight"]').click(); page.locator('.sheet [data-w="hours"]').click()
     check(st(page, "state.settings.widgets") == ["quests", "volume", "rank", "hours"], "swap a widget")
     page.locator('.sheet [data-act="modalCancel"]').last.click()
-    check(page.locator('#widgets [data-w="hours"]').count() == 1, "the new widget shows under Progress")
+    check(page.locator('#widgets [data-w="hours"]').count() == 1, "the new widget shows under Analysis")
     page.locator('#widgets [data-w="quests"]').click(); expect(page.get_by_role("heading", name="Arena")).to_be_visible(); ok("a widget opens its screen"); page.locator('nav [data-s="today"]').click()
     # callouts: a short, light session after a long break, with skipped exercises
     cs = st(page, """(() => { const d = state.routines[0].days.find(x => !x.rest && x.ex.length > 2); const last = state.history[state.history.length - 1];
@@ -1359,6 +1626,7 @@ with sync_playwright() as p:
     act(page, "editProfile")
     page.locator('[data-act="profStyle"][data-v="other"]').click()
     page.locator("#pstyle").fill("Calisthenics"); page.locator("#pgym").fill("Fitness World Nørrebro"); page.locator("#pcity").fill("København")
+    page.locator("#pcountry").select_option("DK")
     act(page, "saveProfile")
     tl = page.locator("#trainLine").inner_text()
     tags = page.locator("#trainLine .ptagi").all_inner_texts()
@@ -1372,7 +1640,20 @@ with sync_playwright() as p:
     act(page, "saveProfile")
     check(st(page, "state.settings.gym") == "Fitness World" and st(page, "state.settings.style") == "bodybuilding" and st(page, "privacy().private") is True, "saved: tidy gym name, Bodybuilding, private")
     check(page.locator("#privateTag").count() == 1, "profile says Private")
-    act(page, "viewAs")
+    settled = "() => document.getAnimations().every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity)"  # screen-enter motion done
+    page.wait_for_function(settled)
+    prof_boxes = [page.locator(sel).bounding_box() for sel in (".phead .avatar", ".phead .pname", ".phead .pname svg.flag")]
+    bb = page.locator(".phero .banner").bounding_box(); av = prof_boxes[0]; ac = page.locator(".pacts").bounding_box()
+    check(abs(av["y"] + av["height"] / 2 - (bb["y"] + bb["height"])) < 1.5 and page.locator(".phero .banner").evaluate("e => getComputedStyle(e).borderBottomWidth") == "0px", "the picture sits half over the banner's edge, with no line through it")
+    check(abs(av["x"] - 20) < 1 and abs(ac["x"] + ac["width"] - 370) < 1, "20 px side padding for the picture and the buttons")
+    act(page, "viewAs"); page.wait_for_function(settled)
+    flag = page.locator(".phead .pname svg.flag")
+    check(flag.count() == 1 and flag.get_attribute("aria-label") == st(page, "'Flag of ' + countryName(state.settings.country)"), f"View as shows the country flag next to the name ({flag.get_attribute('aria-label') if flag.count() else 'none'})")
+    pub_boxes = [page.locator(sel).bounding_box() for sel in (".phead .avatar", ".phead .pname", ".phead .pname svg.flag")]
+    check(all(abs(a[k] - b[k]) < 1 for a, b in zip(prof_boxes, pub_boxes) for k in ("y", "height")) and all(abs(a["x"] - b["x"]) < 1 for a, b in zip(prof_boxes[:2], pub_boxes[:2])), f"View as has the same header layout as the profile: picture, name and flag in the same place ({prof_boxes} vs {pub_boxes})")
+    nb = page.locator(".phead .pname .pn").bounding_box(); fb = pub_boxes[2]
+    check(abs((nb["y"] + nb["height"] / 2) - (fb["y"] + fb["height"] / 2)) < 3, "the flag sits level with the name")
+    check(page.locator(".banner-bar #previewPill").is_visible() and page.locator('.banner-bar [data-act="back"]').is_visible(), "back button and Preview label in the banner")
     expect(page.locator("#lockedCard")).to_be_visible()
     check(page.locator("#pubWorkouts").count() == 0 and page.locator("#pubRanks").count() == 0, "not a friend + private: no workouts or ranks")
     check("Fitness World" in page.locator(".phead").inner_text(), "name, picture and gym still show")
@@ -1390,21 +1671,201 @@ with sync_playwright() as p:
     page.locator("#fsearch").fill("ida.lifts")
     check("@ida.lifts" in page.locator("#searchNote").inner_text() and page.locator("#requests").is_visible(), "find friends by username, requests section ready")
 
+    # ---- 0.19: share a split as a CSV file, import one (both ways, weights only when chosen)
+    import csv as _csv, io as _io
+    def csv_rows(text): return list(_csv.reader(_io.StringIO(text.lstrip("\ufeff"))))
+    page.evaluate("""() => { window.__keepCsv = JSON.stringify(state); closeModal(); state = demoState(); state.settings.onboarded = true; state.exNotes = {}; state.active = null; ui.stack = []; save(true); tab('routines');
+      // a split as plain data: names, days, rest days, exercises, sets, rep ranges, (weights), and the weekday plan
+      window.__sig = (r, kg) => JSON.stringify({ mode: r.mode, week: r.mode === 'week' ? r.week.map(id => id ? r.days.findIndex(d => d.id === id) : null) : null,
+        days: r.days.map(d => ({ n: d.name, rest: !!d.rest, ex: d.rest ? [] : d.ex.map(e => [exName(e.exId), e.sets, e.min, e.max, kg === 'file' ? (e.kg || null) : kg === 'orig' ? splitKg(e) : null]) })) }); }""")
+    expect(page.locator("#importSplitBtn")).to_be_visible(); ok("Routines has an Import button next to + New split")
+    page.evaluate("() => { window.__r = state.routines; state.routines = []; state.activeRoutineId = null; render(); }")
+    check(page.locator("#emptyImportSplit").is_visible(), "an empty Routines offers to import a split from a friend")
+    page.evaluate("() => { state.routines = window.__r; state.activeRoutineId = state.routines[0].id; render(); }")
+    page.locator(f'[data-act="openRoutine"][data-id="{st(page, "state.routines[0].id")}"]').first.click()
+    expect(page.locator("#shareSplitBtn")).to_be_visible(); ok("a split's screen has Share split")
+    act(page, "shareSplit")
+    expect(page.locator(".sheet h2")).to_have_text("Share split")
+    check(page.locator('.sheet [data-act="shareKg"]').get_attribute("aria-checked") == "false" and "Only exercises" in page.locator("#shareKgSub").inner_text(), "Share split asks about weights, off by default, with one line on what it means")
+    shot(page, "99a_share_split")
+    # without weights, where the phone can't share files: a download
+    page.evaluate("() => { navigator.canShare = () => false; }")
+    with page.expect_download() as dl:
+        act(page, "shareSplitGo")
+    check(dl.value.suggested_filename == "PPL-Arnold-split.csv", f"file name from the split name, letters, digits and dashes ({dl.value.suggested_filename})")
+    p_no = f"{SHOTS}/split_no_weights.csv"; dl.value.save_as(p_no)
+    raw = open(p_no, "rb").read(); rows = csv_rows(raw.decode("utf-8"))
+    check(raw.startswith(b"\xef\xbb\xbf") and b"\r\n" in raw and page.locator(".sheet").count() == 0, "the CSV starts with a BOM (Excel shows æøå), uses CRLF, and the sheet closes")
+    check(rows[0] == ["split", "schedule", "day_number", "day_name", "weekdays", "rest", "exercise", "muscle", "equipment", "sets", "rep_min", "rep_max", "weight_kg", "notes"], "one header row with readable column names")
+    n_ex = st(page, "state.routines[0].days.reduce((t, d) => t + (d.rest ? 0 : d.ex.length), 0)"); n_rest = st(page, "state.routines[0].days.filter(d => d.rest).length")
+    check(len(rows) - 1 == n_ex + n_rest and all(len(r) == 14 for r in rows), f"one row per exercise and one per rest day ({len(rows) - 1} rows)")
+    rest_rows = [r for r in rows[1:] if r[5] == "yes"]
+    check(len(rest_rows) == n_rest and all(r[6] == "" and r[3] == "Rest" for r in rest_rows), "rest days are rows with rest=yes and no exercise")
+    check(all(r[12] == "" for r in rows[1:]) and rows[1][:4] == ["PPL / Arnold", "cycle", "1", "Push A"] and rows[1][6:12] == ["Bench Press", "Chest", "Free weight", "3", "6", "10"], "without weights the weight column stays empty; name, schedule, day, exercise, sets and reps are there")
+    # with weights, through the iPhone share sheet
+    page.evaluate("""() => { window.__shared = null; navigator.canShare = (d) => !!(d && d.files && d.files.length);
+      navigator.share = async (d) => { window.__shared = { name: d.files[0].name, type: d.files[0].type, title: d.title, text: await d.files[0].text() }; }; }""")
+    act(page, "shareSplit"); page.locator('.sheet [data-act="shareKg"]').click()
+    check(page.locator('.sheet [data-act="shareKg"]').get_attribute("aria-checked") == "true" and "latest working weight" in page.locator("#shareKgSub").inner_text(), "Include weights switches on and says what goes with the file")
+    act(page, "shareSplitGo"); page.wait_for_function("() => window.__shared")
+    sh = st(page, "window.__shared")
+    check(sh["name"] == "PPL-Arnold-split.csv" and sh["type"] == "text/csv" and sh["title"] == "PPL / Arnold", "iPhone: the CSV file goes to the share sheet (navigator.share with a file)")
+    rk = csv_rows(sh["text"])
+    bench_kg = st(page, "(() => { const S = liftSessions('bench'); return Math.max(...S[S.length - 1].sets.map(s => s.kg)); })()")
+    check(float(next(r for r in rk if r[6] == "Bench Press")[12]) == bench_kg and next(r for r in rk if r[6] == "Chest Dip")[12] == "" and next(r for r in rk if r[6] == "Treadmill Incline Walk")[12] == "", f"with weights: your latest working weight (Bench Press {bench_kg} kg); bodyweight and cardio stay empty")
+    check(all(re.fullmatch(r"\d+(\.\d+)?", r[12]) for r in rk[1:] if r[12]), "weights use a dot decimal")
+    page.evaluate("() => { navigator.canShare = () => false; delete navigator.share; }")
+    # round trip: import the file shared without weights -> the same split, as a new one
+    page.evaluate("() => { ui.stack = []; tab('routines'); }")
+    n_r = st(page, "state.routines.length")
+    page.set_input_files("#splitFile", p_no)
+    expect(page.locator(".sheet h2")).to_have_text("Import split")
+    counts = page.locator("#impCounts").inner_text()
+    check(page.locator("#impName").inner_text() == "PPL / Arnold (2)" and "Cycle" in counts and f"12 days" in counts and f"{n_ex} exercises" in counts, f"the preview shows the name (a name you use gets (2)), the schedule, days and exercises ({counts})")
+    check(page.locator("#impKgRow").count() == 0 and page.locator("#impAllKnown").count() == 1 and page.locator("#impSkipped").count() == 0, "a file without weights asks nothing about weights; every exercise is known")
+    shot(page, "99b_import_preview")
+    check(st(page, "state.routines.length") == n_r, "nothing is added before you tap Import split")
+    act(page, "importSplitGo")
+    check(st(page, "state.routines.length") == n_r + 1 and st(page, "ui.screen") == "split" and st(page, "routineById(ui.routineId).name") == "PPL / Arnold (2)", "Import split adds a new split and opens it")
+    check(st(page, "window.__sig(state.routines[0], null) === window.__sig(state.routines[state.routines.length - 1], null)"), "round trip: the same days, rest days, exercises, sets and rep ranges")
+    check(st(page, "state.routines[state.routines.length - 1].days.every(d => d.ex.every(e => !e.kg))") and st(page, "state.routines[0].name") == "PPL / Arnold", "no weights from a file without them, and your own split is untouched")
+    # a weekdays split with weights: the importer chooses
+    ul_csv = st(page, "splitCsv(state.routines.find(r => r.name === 'Upper / Lower'), true)")
+    p_ul = f"{SHOTS}/split_upper_lower.csv"; open(p_ul, "w", encoding="utf-8", newline="").write(ul_csv)
+    check("weekdays" in ul_csv and "Mon Thu" in ul_csv, "a weekdays split writes its weekdays (Mon Thu)")
+    page.evaluate("() => { ui.stack = []; tab('routines'); }")
+    page.set_input_files("#splitFile", p_ul)
+    expect(page.locator("#impKgRow")).to_be_visible()  # the file is read asynchronously
+    check(page.locator("#impKgRow").is_visible() and page.locator('.sheet [data-act="impKg"]').get_attribute("aria-checked") == "false" and "Starting weights for" in page.locator("#impKgRow").inner_text(), "a file with weights asks: Use weights from the file (off)")
+    act(page, "importSplitGo")
+    check(st(page, "window.__sig(state.routines.find(r => r.name === 'Upper / Lower'), null) === window.__sig(state.routines[state.routines.length - 1], null)") and st(page, "state.routines[state.routines.length - 1].days.every(d => d.ex.every(e => !e.kg))"), "weights off: the same weekdays split, weights dropped")
+    page.evaluate("() => { ui.stack = []; tab('routines'); }")
+    page.set_input_files("#splitFile", p_ul)
+    page.locator('.sheet [data-act="impKg"]').click()
+    check(page.locator('.sheet [data-act="impKg"]').get_attribute("aria-checked") == "true", "Use weights from the file switches on")
+    act(page, "importSplitGo")
+    check(st(page, "routineById(ui.routineId).name") == "Upper / Lower (3)", "a third copy gets (3)")
+    check(st(page, "window.__sig(state.routines.find(r => r.name === 'Upper / Lower'), 'orig') === window.__sig(routineById(ui.routineId), 'file')"), "weights on: the same split, weekday plan and weights")
+    # the imported weight is the starting weight until you log the exercise yourself
+    page.evaluate("""() => { const r = routineById(ui.routineId); const d = r.days.find(x => x.ex.length); window.__d = d; const id = d.ex[0].exId;
+      state.history = state.history.filter(w => !w.ex.some(e => e.exId === id)); go('day', { dayId: d.id }); }""")
+    kg0 = st(page, "window.__d.ex[0].kg"); kg0s = st(page, "fmtNum(window.__d.ex[0].kg)")
+    check(page.locator(".dayex").first.locator(".startkg").inner_text() == f"Start {kg0s} kg" and page.locator(".dayex").nth(1).locator(".startkg").count() == 0, "the day shows the starting weight only on exercises you never logged")
+    page.evaluate("() => startWorkout(window.__d.id)")
+    check("Start at" in page.locator("#tg-0").inner_text() and f"{kg0s} kg" in page.locator("#tg-0").inner_text() and page.locator('#ex-0 input[data-input="kg"]').first.get_attribute("placeholder") == kg0s, f"workout: a lift you never logged starts at the imported weight ({page.locator('#tg-0').inner_text()})")
+    check(page.locator("#tg-1").count() == 0 or "Start at" not in page.locator("#tg-1").inner_text(), "lifts with history keep their own target")
+    page.locator('#ex-0 input[data-input="reps"]').first.fill("6"); page.locator('#ex-0 [data-act="toggleSet"]').first.click()
+    check(st(page, "state.active.ex[0].sets[0].done") is True and st(page, "parseNum(state.active.ex[0].sets[0].kg)") == kg0, "ticking a set without typing a weight uses the starting weight")
+    page.evaluate("() => { state.active = null; save(true); ui.stack = []; tab('routines'); }")
+    # Danish Excel: semicolons, Windows-1252, a comma decimal, Danish words, other column names, an unknown exercise and a broken row
+    semi = ("Split;Schedule;Day number;Day name;Weekdays;Rest;Exercise;Muscle;Equipment;Sets;Rep min;Rep max;Weight (kg);Notes\r\n"
+            "Mandag/torsdag;Ugedage;1;Overkrop;man tor;nej;Bænkpres med pause;Chest;Free weight;4;5;8;82,5;Pause 1 sek. i bunden\r\n"
+            "Mandag/torsdag;Ugedage;1;Overkrop;man tor;nej;barbell row;Back;Free weight;4;6;10;70;\r\n"
+            "Mandag/torsdag;Ugedage;2;Underkrop;tir fre;nej;Back Squat;Quads;Free weight;3;5;8;100;\r\n"
+            "Mandag/torsdag;Ugedage;2;Underkrop;tir fre;nej;Landmine-sving;Abs;Cable;3;mange;12;;\r\n"
+            "Mandag/torsdag;Ugedage;3;Hvile;;ja;;;;;;;;\r\n")
+    p_semi = f"{SHOTS}/split_semikolon.csv"; open(p_semi, "wb").write(semi.encode("cp1252"))
+    page.set_input_files("#splitFile", p_semi)
+    check(page.locator("#impName").inner_text() == "Mandag/torsdag" and "Weekdays" in page.locator("#impCounts").inner_text() and "3 days" in page.locator("#impCounts").inner_text(), "a semicolon file from Danish Excel (Windows-1252) is read")
+    check("1 new exercise" in page.locator("#impNew .label").inner_text() and "Bænkpres med pause" in page.locator("#impNew").inner_text() and page.locator("#impNew .row").count() == 1, "an exercise not in your library is listed as new (æ intact)")
+    check("1 row was skipped" in page.locator("#impSkipped").inner_text(), "a broken row is skipped and reported")
+    shot(page, "99c_import_semicolon")
+    page.locator('.sheet [data-act="impKg"]').click(); act(page, "importSplitGo")
+    got = st(page, "(() => { const r = routineById(ui.routineId); return { mode: r.mode, week: r.week.map(id => id ? r.days.findIndex(d => d.id === id) : null), days: r.days.map(d => [d.name, d.rest, d.ex.map(e => [exName(e.exId), e.sets, e.min, e.max, e.kg || null])]) }; })()")
+    check(got["mode"] == "week" and got["week"] == [0, 1, None, 0, 1, None, None], f"Danish weekdays: man tor / tir fre ({got['week']})")
+    check(got["days"][0][2] == [["Bænkpres med pause", 4, 5, 8, 82.5], ["Barbell Row", 4, 6, 10, 70]] and got["days"][1][2] == [["Back Squat", 3, 5, 8, 100]] and got["days"][2][:2] == ["Hvile", True], f"sets, rep ranges, a comma decimal, a name in other case, a rest day ({got['days']})")
+    check(st(page, "state.lib.some(x => x.custom && !x.hidden && x.name === 'Bænkpres med pause' && x.muscle === 'Chest' && x.type === 'weight' && x.eq === 'Free weight')") and st(page, "state.lib.filter(x => x.name === 'Bænkpres med pause').length") == 1, "the unknown exercise became one custom exercise with its muscle and equipment")
+    check(st(page, "state.exNotes[state.lib.find(x => x.name === 'Bænkpres med pause').id]") == "Pause 1 sek. i bunden", "a note in the file becomes the exercise note")
+    # robust parsing: quoting, other headers, missing columns, formulas, HTML
+    rt = st(page, """(() => { const r = JSON.parse(JSON.stringify(state.routines[0])); r.name = '=Push, "heavy"'; r.days[0].name = 'Day; one';
+      const p = parseSplitCsv(splitCsv(r, false), 'x.csv'); return [p.name, p.days[0].name, splitCsv(r, false).split('\\r\\n')[1].slice(0, 30)]; })()""")
+    check(rt[0] == '=Push, "heavy"' and rt[1] == "Day; one" and rt[2].startswith('"\'=Push, ""heavy"""'), f"commas, quotes and ; are quoted, a formula is defused and comes back ({rt})")
+    loose = st(page, """(() => { const p = parseSplitCsv('Exercise,REPS,Extra\\r\\nBench Press,8-12,x\\r\\n"Lat Pulldown",10,y\\r\\nSeated Cable Row,"6 to 8",z\\r\\n', 'Back-day-split.csv');
+      return [p.name, p.mode, p.days.length, p.days[0].name, p.days[0].ex.map(e => [e.k, e.sets, e.min, e.max])]; })()""")
+    check(loose == ["Back day", "cycle", 1, "Day 1", [["bench press", 3, 8, 12], ["lat pulldown", 3, 10, 10], ["seated cable row", 3, 6, 8]]], f"only an exercise column (any case, extra columns, a reps range): one day, defaults, name from the file ({loose})")
+    ml = st(page, """(() => { const p = parseSplitCsv('split,day_name,exercise,notes\\nX,Push,Bench Press,"two\\nlines, ok"\\nX,Push,Cable Flye,\\nX,Pull,Barbell Row,\\n', 'x.csv'); return [p.days.length, p.days[0].ex.length, p.days[0].ex[0].note]; })()""")
+    check(ml == [2, 2, "two\nlines, ok"], f"a quoted note over two lines stays one row; days split by day name ({ml})")
+    page.set_input_files("#splitFile", files=[{"name": "x.csv", "mimeType": "text/csv", "buffer": b'split,day_name,exercise\n"<img src=x onerror=alert(1)>",<b>Push</b>,Bench Press\n'}])
+    expect(page.locator("#impName")).to_be_visible()
+    check(page.locator("img").count() == 0 and page.locator(".sheet b").count() == 0 and "img src=x" in page.locator("#impName").inner_text(), "HTML in a file is never run")
+    # files that can't be imported say why, and nothing is added
+    def imp_err(name, data, mime="text/csv"):
+        page.evaluate("() => { closeModal(); ui.stack = []; tab('routines'); }")
+        page.set_input_files("#splitFile", files=[{"name": name, "mimeType": mime, "buffer": data}])
+        expect(page.locator("#impErr")).to_be_visible()
+        return page.locator("#impErr").inner_text()
+    n_r = st(page, "state.routines.length")
+    check("not a CSV" in imp_err("photo.png", b"\x89PNG\r\n\x1a\n" + bytes(64), "image/png"), "a picture is not a CSV file")
+    check("empty" in imp_err("empty.csv", b""), "an empty file")
+    check("too big" in imp_err("big.csv", b"a," * (600 * 1024)), "a file over 1 MB")
+    check("No exercise column" in imp_err("people.csv", b"name,age\nAnna,30\n"), "a CSV that is not a split")
+    e_broken = imp_err("broken.csv", b"split,day_name,exercise,sets\nX,Push,Bench Press,lots\nX,Push,Squat,0\n")
+    check("No exercises found" in e_broken and "2 rows" in e_broken, f"only broken rows: nothing to import, and how many were bad ({e_broken})")
+    check("spreadsheet" in imp_err("split.xlsx", b"PK\x03\x04" + bytes(64), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"), "an Excel workbook asks for a CSV")
+    check("workout history" in imp_err("hevy.csv", open(hevy, "rb").read()), "a workout history points to Settings")
+    shot(page, "99d_import_error")
+    check(st(page, "state.routines.length") == n_r and st(page, "ui.splitImport") is None, "nothing is imported from a bad file")
+    with page.expect_file_chooser() as fc:
+        page.locator('.sheet [data-act="importSplitClick"]').click()
+    fc.value.set_files(p_semi)
+    expect(page.locator("#impName")).to_have_text("Mandag/torsdag (2)"); ok("Choose another file opens the picker again")
+    act(page, "modalCancel")
+    check(st(page, "state.routines.length") == n_r and page.locator(".sheet").count() == 0, "Cancel imports nothing")
+    page.evaluate("() => { closeModal(); state = JSON.parse(window.__keepCsv); save(true); ui.stack = []; tab('today'); }")
+
+    # ---- motion: a screen animates only when it changes, re-renders stay still, sheets slide away, reduced motion only fades
+    page.evaluate("() => { closeModal(); ui.stack = []; ui.profTab = 'profile'; tab('today'); }")
+    mv = page.evaluate("() => { go('training'); const m = document.querySelector('main'); return [m.classList.contains('enter'), m.classList.contains('scr-push'), document.querySelectorAll('main .stg').length, getComputedStyle(m).animationName]; }")
+    check(mv[0] and mv[1] and mv[2] >= 5 and mv[3] == "scrpush", f"go() slides the new screen in from the right and its blocks rise one after another ({mv})")
+    mv = page.evaluate("() => { render(); const m = document.querySelector('main'); return [m.className, document.querySelectorAll('.stg, .counting').length, getComputedStyle(m).animationName]; }")
+    check("enter" not in mv[0] and "scr-" not in mv[0] and mv[1] == 0 and mv[2] == "none", f"a re-render on the same screen does not replay the entrance ({mv})")
+    mv = page.evaluate("() => { back(); const m = document.querySelector('main'); return [m.classList.contains('scr-pop'), document.querySelectorAll('.stg, .counting, .anl-in').length]; }")
+    check(mv[0] and mv[1] == 0, f"back() slides the screen in from the left as it was, nothing rises or counts again ({mv})")
+    mv = page.evaluate("() => { tab('profile'); return [document.querySelector('main').classList.contains('scr-tab'), !!document.querySelector('nav.tabs .tbump')]; }")
+    check(all(mv), "a tab switch cross-fades with a small rise and bumps the tab's icon")
+    cu = page.evaluate("() => { go('readiness'); const e = document.getElementById('readyPct'); return [e.textContent, String(readiness().pct), e.classList.contains('counting'), e.dataset.cv]; }")
+    check(cu[0] == cu[1] and cu[2] and cu[3] is not None and cu[3] != cu[1], f"the readiness number counts up on screen while the page keeps the real number ({cu})")
+    page.wait_for_timeout(900)
+    check(page.locator("#readyPct.counting").count() == 0, "the count-up finishes")
+    page.locator('[data-act="bmView"][data-v="up"]').click()
+    pill = page.evaluate("() => { const s = document.querySelector('#recovery .seg'); return [s.classList.contains('pill'), s.classList.contains('slide'), s.style.getPropertyValue('--pi'), document.querySelector('#recMap').classList.contains('bmin')]; }")
+    check(pill == [True, True, "1", True], f"Stronger %: the switch's pill slides over and the new map lights up ({pill})")
+    page.locator('[data-act="bmView"][data-v="rest"]').click()
+    page.evaluate("() => { tab('today'); confirmSheet({ title: 'Motion one', text: 'x', ok: 'OK', onOk() {} }); }")
+    gh = page.evaluate("() => { closeModal(); const g = document.querySelector('.mghost'); return [document.querySelectorAll('.sheet').length, document.getElementById('modal').children.length, ui.modal === null, !!g && g.getAttribute('aria-hidden') === 'true' && g.inert, g ? g.getAnimations().length : 0, document.querySelectorAll('.mdim').length]; }")
+    check(gh == [0, 0, True, True, 1, 1], f"closeModal removes the sheet at once while an inert copy slides away over a fading dim ({gh})")
+    page.wait_for_timeout(500)
+    check(page.locator(".mghost, .mdim").count() == 0, "and the copy is removed when it has slid away")
+    sw = page.evaluate("""() => { confirmSheet({ title: 'Motion one', text: 'x', ok: 'OK', onOk() {} }); closeModal();
+      openSheet('<h2 id="mt">Motion two</h2><button class="btn-quiet" data-act="modalCancel">Close</button>');
+      const r = [document.querySelectorAll('.sheet').length, document.querySelector('.sheet #mt').textContent, document.querySelector('.backdrop').classList.contains('swap'), document.querySelectorAll('.mdim').length];
+      openSheet('<h2 id="mt">Motion two</h2><button class="btn-quiet" data-act="modalCancel">Close</button>'); r.push(document.querySelector('.backdrop').classList.contains('still')); return r; }""")
+    check(sw == [1, "Motion two", True, 0, True], f"a sheet opened right after another closed slides up over the dim; the same sheet drawn again stays put ({sw})")
+    page.locator('.sheet [data-act="modalCancel"]').click()
+    check(page.locator(".sheet").count() == 0 and st(page, "ui.modal") is None, "closing it by its button works as before")
+    page.wait_for_timeout(500); page.emulate_media(reduced_motion="reduce")
+    rm = page.evaluate("""() => { tab('profile'); go('training'); const m = document.querySelector('main'), cs = getComputedStyle(m);
+      const r = [cs.animationName, parseFloat(cs.animationDuration), document.querySelectorAll('.stg, .counting').length, getComputedStyle(document.querySelector('main > *')).animationName];
+      confirmSheet({ title: 'Calm', text: 'x', ok: 'OK', onOk() {} }); r.push(getComputedStyle(document.querySelector('.sheet')).animationName); closeModal(); r.push(document.querySelectorAll('.mghost').length); return r; }""")
+    check(rm == ["fade", 0.16, 0, "none", "none", 0], f"reduced motion: a short fade only, no slides, staggers, count-ups or sliding sheets ({rm})")
+    page.emulate_media(reduced_motion="no-preference")
+    page.evaluate("() => { ui.stack = []; tab('today'); }")
+
     # long text without spaces never makes the page wider than a small phone
     page.set_viewport_size({"width": 320, "height": 568})
     wide = page.evaluate("""() => { const keep = JSON.stringify(state); const out = [];
       state.settings.name = 'Ø'.repeat(30); state.settings.username = 'a'.repeat(21); state.settings.bio = 'W'.repeat(150); state.settings.gym = 'G'.repeat(40); state.settings.city = 'C'.repeat(40);
       state.routines.forEach(r => { r.name = 'R'.repeat(40); r.days.forEach(d => d.name = 'D'.repeat(40)); });
-      for (const sc of ['today', 'profile', 'publicProfile', 'friends', 'leaderboard', 'arena', 'routines']) { ui.stack = []; ui.screen = sc; render();
+      for (const sc of ['today', 'profile', 'publicProfile', 'friends', 'leaderboard', 'arena', 'routines', 'training', 'muscles', 'readiness', 'bodyProgress']) { ui.stack = []; ui.screen = sc; render();
         if (document.documentElement.scrollWidth > innerWidth + 1) out.push(sc); }
       state = JSON.parse(keep); ui.stack = []; ui.screen = 'today'; render(); return out; }""")
     check(wide == [], f"long names, bio, gym and city wrap on a 320 px screen ({wide})")
-    page.evaluate("() => { ui.stack = []; ui.profTab = 'progress'; tab('profile'); }")
-    wrapped = page.evaluate("() => [...document.querySelectorAll('.seg button')].filter(b => b.getBoundingClientRect().height > 40).map(b => b.textContent)")
+    wrapped = page.evaluate("""() => { const out = []; for (const [sc, t] of [['profile', 'analysis'], ['training', 'graph'], ['training', 'insights'], ['muscles', ''], ['readiness', '']]) { ui.stack = []; ui.profTab = 'analysis'; ui.trTab = t || 'graph'; ui.screen = sc; render();
+        out.push(...[...document.querySelectorAll('.seg button, .pseg button')].filter(b => b.getBoundingClientRect().height > 40).map(b => sc + ': ' + b.textContent)); } ui.screen = 'today'; render(); return out; }""")
     check(wrapped == [], f"segment labels stay on one line on a small phone ({wrapped})")
     split_words = page.evaluate(r"""() => { const out = [];
-      for (const [sc, prog] of [['today', 0], ['routines', 0], ['arena', 0], ['friends', 0], ['profile', 0], ['profile', 1], ['leaderboard', 0], ['ranks', 0], ['settings', 0]]) {
-        ui.stack = []; ui.profTab = prog ? 'progress' : 'profile'; ui.screen = sc; render();
+      for (const [sc, prog] of [['today', 0], ['routines', 0], ['arena', 0], ['friends', 0], ['profile', 0], ['profile', 1], ['leaderboard', 0], ['ranks', 0], ['settings', 0], ['training', 0], ['training', 2], ['training', 3], ['muscles', 0], ['readiness', 0], ['bodyProgress', 0]]) {
+        ui.stack = []; ui.profTab = prog === 1 ? 'analysis' : 'profile'; ui.trTab = prog === 2 ? 'history' : prog === 3 ? 'insights' : 'graph'; ui.screen = sc; render();
         const walk = document.createTreeWalker(document.getElementById('app'), NodeFilter.SHOW_TEXT); let n;
         while ((n = walk.nextNode())) { const re = /[^\s-]{2,}/g; let m; if (n.parentElement.closest('svg')) continue;
           while ((m = re.exec(n.textContent))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
@@ -1413,6 +1874,38 @@ with sync_playwright() as p:
     check(split_words == [], f"no word is cut in two on a 320 px screen ({split_words})")
     ok_body = page.evaluate("() => { ui.body = null; ui.stack = []; ui.screen = 'body'; render(); const ok = !!document.querySelector('[data-act=\"bodySex\"]'); ui.screen = 'today'; render(); return ok; }")
     check(ok_body, "the body screen sets itself up even when opened without its button")
+
+    # layout on the smallest and the biggest iPhone: no screen scrolls sideways or pokes past the edge, no heading or button
+    # cuts a word in two, no button label wraps (the same checks as tests/layout_audit.py, without the tap-size sampling)
+    page.emulate_media(reduced_motion="reduce")
+    page.evaluate(open(os.path.join(APP_DIR, "tests", "layout_checks.js"), encoding="utf-8").read())
+    page.evaluate("() => { window.__keepLayout = JSON.stringify(state); }")
+    LAYOUT_SCREENS = [
+        ("today", "tab('today')"), ("routines", "tab('routines')"), ("arena", "tab('arena')"), ("friends", "tab('friends')"),
+        ("profile", "ui.profTab = 'profile'; state.settings.profOpen = { favs: true, body: true, goal: true }; tab('profile')"),
+        ("analysis", "ui.profTab = 'analysis'; tab('profile')"),
+        ("training", "ui.trTab = 'graph'; go('training')"), ("training history", "ui.trTab = 'history'; go('training')"), ("training insights", "ui.trTab = 'insights'; go('training')"),
+        ("muscles", "go('muscles')"), ("readiness", "go('readiness')"), ("body progress", "go('bodyProgress')"), ("review", "go('review')"),
+        ("split", "go('split', { routineId: state.routines[0].id })"), ("day", "go('day', { dayId: state.routines[0].days[0].id })"),
+        ("rep range sheet", "go('day', { dayId: state.routines[0].days[0].id }); A.repRange({ k: '0' })"),
+        ("share sheet", "go('split', { routineId: state.routines[0].id }); A.shareSplit()"),
+        ("lift", "go('lift', { liftId: 'bench' })"), ("workout detail", "go('workoutDetail', { workoutId: state.history[state.history.length - 1].id })"),
+        ("leaderboard", "go('leaderboard')"), ("ranks", "go('ranks')"), ("badges", "go('badges')"), ("settings", "go('settings')"),
+        ("workout", "startWorkout(state.routines[0].days[0].id)"), ("rest timer", "startWorkout(state.routines[0].days[0].id); toggleSet(0, 0)"),
+        ("summary", "startWorkout(state.routines[0].days[0].id); state.active.ex.forEach((e) => e.sets.forEach((s) => { s.kg = '60'; s.reps = '8'; s.done = true; })); saveWorkout()"),
+    ]
+    for w, h in ((320, 568), (430, 932)):
+        page.set_viewport_size({"width": w, "height": h})
+        bad = []
+        for name, js in LAYOUT_SCREENS:
+            found = page.evaluate(f"""async () => {{ closeModal(); state = demoState(); state.settings.onboarded = true; state.settings.name = 'Tobias'; state.goal = {{ per: 'week', count: 4 }};
+              ui.summary = null; ui.stack = []; ui.popMenu = null; tab('today'); {js};
+              await new Promise((r) => setTimeout(r, 30));
+              return (await window.__layout({{ tap: false }})).filter((f) => ['page-hscroll', 'past-edge', 'midword', 'btn-wrap'].includes(f.k)).map((f) => f.k + ' ' + f.el + ' ' + f.m); }}""")
+            bad += [f"{name}: {x}" for x in found]
+        check(bad == [], f"layout at {w} px: no sideways scroll, no word cut in a heading or button, no wrapped button label on {len(LAYOUT_SCREENS)} screens and sheets {bad[:6]}")
+    page.evaluate("() => { closeModal(); state = JSON.parse(window.__keepLayout); ui.summary = null; ui.stack = []; ui.popMenu = null; ui.screen = 'today'; save(true); render(); }")
+    page.emulate_media(reduced_motion="no-preference")
     page.set_viewport_size({"width": 390, "height": 844})
 
     # migration from the older single-routine save format

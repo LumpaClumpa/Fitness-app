@@ -1,0 +1,262 @@
+"""Layout and typography audit: every screen and sheet at several iPhone sizes (and in Danish), full-page screenshots + automatic checks.
+
+  python3 tests/layout_audit.py OUT_DIR [--only 320,375] [--scenes today,day] [--no-tap] [--no-shots]
+
+Each size runs with the iPhone's safe areas (status bar, home indicator) put in place of env(safe-area-inset-*),
+because desktop Chrome has none. Writes OUT_DIR/<size>/<scene>.png, OUT_DIR/findings.json and prints the findings per screen."""
+import functools, http.server, json, os, re, sys, threading, time
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+args = sys.argv[1:]
+OUT = args[0] if args and not args[0].startswith("--") else "/tmp/layout-audit"
+def opt(name):
+    return args[args.index(name) + 1] if name in args else None
+ONLY = (opt("--only") or "").split(",") if opt("--only") else None
+SCENES_ONLY = set(opt("--scenes").split(",")) if opt("--scenes") else None
+TAP = "--no-tap" not in args
+SHOTS = "--no-shots" not in args
+
+# width, height, safe area top, safe area bottom, language
+SIZES = [
+    ("320", 320, 568, 20, 0, "en"),    # iPhone SE (1st gen)
+    ("375", 375, 667, 20, 0, "en"),    # iPhone SE (2nd/3rd gen)
+    ("390", 390, 844, 47, 34, "en"),   # iPhone 13/14
+    ("393", 393, 852, 59, 34, "en"),   # iPhone 15/16
+    ("430", 430, 932, 59, 34, "en"),   # iPhone Pro Max
+    ("375da", 375, 667, 20, 0, "da"),
+    ("430da", 430, 932, 59, 34, "da"),
+]
+LONG = "Cable High Pulley Straight Bar Overhead Triceps Extension"
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f"http://127.0.0.1:{srv.server_address[1]}/index.html"
+SRC = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+CHECKS = open(os.path.join(ROOT, "tests", "layout_checks.js"), encoding="utf-8").read()
+
+def with_insets(top, bottom):
+    return re.sub(r"env\(safe-area-inset-(top|bottom|left|right)(?:,[^)]*)?\)", lambda m: {"top": f"{top}px", "bottom": f"{bottom}px"}.get(m.group(1), "0px"), SRC)
+
+# ---- the scenes: JS run after a fresh demo state (C = click the n-th match, W = wait ms)
+RESET = """
+  closeModal(); if (typeof mGhost !== 'undefined' && mGhost) mGhost.done();
+  for (const k of Object.keys(ui)) delete ui[k]; Object.assign(ui, JSON.parse(window.__ui0)); ui.greet = 0;
+  state = demoState(); Object.assign(state.settings, { onboarded: true, name: 'Tobias', username: 'tobias', country: 'DK', lang: window.__lang });
+  state.goal = { per: 'week', count: 4 }; state.body.sex = 'male'; state.body.height = 183; state.body.weights = [{ t: Date.now() - 200 * DAY, kg: 84 }, { t: Date.now() - 30 * DAY, kg: 82.5 }];
+  photos = []; banner = null; avatar = null; ui.stack = []; ui.screen = 'today'; window.scrollTo(0, 0);
+"""
+HELP = """
+  const C = (sel, n = 0) => { const el = document.querySelectorAll(sel)[n]; if (!el) throw new Error('no ' + sel); el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); };
+  const W = (ms) => new Promise((r) => setTimeout(r, ms));
+  const longEx = () => { if (!exById('longx')) state.lib.push({ id: 'longx', name: '%s', muscle: 'Arms', eq: 'Cable', custom: true }); };
+  const img = (w, h, c) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, c || '#556'); g.addColorStop(1, '#223'); x.fillStyle = g; x.fillRect(0, 0, w, h); return cv.toDataURL('image/jpeg', .7); };
+  const longNames = () => { state.settings.name = 'Ø'.repeat(30); state.settings.username = 'a'.repeat(21); state.settings.bio = 'W'.repeat(150); state.settings.gym = 'G'.repeat(40); state.settings.city = 'C'.repeat(40);
+    state.routines.forEach((r) => { r.name = 'R'.repeat(40); r.days.forEach((d) => { d.name = 'D'.repeat(40); }); }); state.history.forEach((w) => { w.name = 'D'.repeat(40); }); };
+  const empty = () => { state = baseState(); Object.assign(state.settings, { onboarded: true, name: 'Tobias', lang: window.__lang }); };
+""" % LONG
+PPL_DAY = "state.routines[0].days[0].id"
+S = [
+    # first run
+    ("welcome", "state = baseState(); state.settings.lang = window.__lang; ui.screen = 'welcome'; render();"),
+    ("welcome_body", "state = baseState(); state.settings.lang = window.__lang; state.settings.onbStep = 1; ui.screen = 'welcome'; render();"),
+    ("welcome_goal", "state = baseState(); state.settings.lang = window.__lang; state.settings.onbStep = 2; ui.screen = 'welcome'; render();"),
+    # tabs
+    ("today", "tab('today');"),
+    ("today_splitmenu", "tab('today'); C('.splitbtn');"),
+    ("today_heroex", "tab('today'); C('[data-act=toggleHeroEx]');"),
+    ("today_streaktip", "tab('today'); C('[data-act=streakTip]');"),
+    ("today_empty", "empty(); tab('today');"),
+    ("today_minibar", f"startWorkout(state.routines[0].days[1].id); C('[data-act=minimize]');"),
+    ("routines", "tab('routines');"),
+    ("routines_daymenu", "tab('routines'); C('[data-act=dayMenu]');"),
+    ("routines_empty", "empty(); tab('routines');"),
+    ("arena", "tab('arena');"),
+    ("arena_empty", "empty(); tab('arena');"),
+    ("friends", "tab('friends');"),
+    ("profile", "ui.profTab = 'profile'; tab('profile');"),
+    ("profile_folds", "state.settings.profOpen = { favs: true, body: true, goal: true }; ui.profTab = 'profile'; tab('profile');"),
+    ("profile_empty", "empty(); ui.profTab = 'profile'; tab('profile');"),
+    ("progress", "ui.profTab = 'analysis'; tab('profile');"),
+    ("progress_empty", "empty(); ui.profTab = 'analysis'; tab('profile');"),
+    # profile and arena pages
+    ("publicProfile", "tab('profile'); A.viewAs();"),
+    ("publicProfile_friend", "tab('profile'); A.viewAs(); ui.viewAs = 'friend'; render();"),
+    ("editProfile", "tab('profile'); A.editProfile();"),
+    ("name", "tab('profile'); A.editName();"),
+    ("goal", "tab('profile'); A.openGoal();"),
+    ("body", "tab('profile'); go('body');"),
+    ("photo", "photos = [{ id: 'p1', t: Date.now() - 3 * DAY, data: img(600, 800) }]; tab('profile'); go('photo', { photoId: 'p1' });"),
+    ("myEx", "longEx(); state.lib.push({ id: 'cx2', name: 'Landmine Press', muscle: 'Shoulders', eq: 'Free weight', custom: true }); tab('profile'); go('myEx');"),
+    ("myEx_empty", "tab('profile'); go('myEx');"),
+    ("customEx", "tab('profile'); go('myEx'); C('[data-act=newCustom]');"),
+    ("workoutDetail", "tab('profile'); go('workoutDetail', { workoutId: state.history[state.history.length - 1].id });"),
+    ("editWorkout", "tab('profile'); go('workoutDetail', { workoutId: state.history[state.history.length - 1].id }); A.editWorkout();"),
+    ("notes", "tab('today'); go('notes');"),
+    ("notes_empty", "state.notes = []; tab('today'); go('notes');"),
+    ("leaderboard", "tab('arena'); go('leaderboard');"),
+    ("leaderboard_friends", "tab('arena'); A.openFriendsBoard();"),
+    ("ranks", "tab('arena'); go('ranks');"),
+    ("badges", "tab('arena'); go('badges');"),
+    ("sheet_badge", "tab('arena'); go('badges'); C('[data-act=badgeInfo]', 1);"),
+    ("recap_0", "tab('arena'); ui.recap = { per: 'month', i: 0 }; go('recap');"),
+    ("recap_1", "tab('arena'); ui.recap = { per: 'month', i: 1 }; go('recap');"),
+    ("recap_2", "tab('arena'); ui.recap = { per: 'month', i: 2 }; go('recap');"),
+    ("recap_3", "tab('arena'); ui.recap = { per: 'month', i: 3 }; go('recap');"),
+    ("recap_4", "tab('arena'); ui.recap = { per: 'month', i: 4 }; go('recap');"),
+    ("recap_5", "tab('arena'); ui.recap = { per: 'month', i: 5 }; go('recap');"),
+    ("recap_6", "tab('arena'); ui.recap = { per: 'month', i: 6 }; go('recap');"),
+    ("recap_7", "tab('arena'); ui.recap = { per: 'month', i: 9 }; go('recap');"),
+    # analysis
+    ("training", "ui.trTab = 'graph'; tab('profile'); go('training');"),
+    ("training_menu", "ui.trTab = 'graph'; tab('profile'); go('training'); C('#perChip');"),
+    ("training_pill", "ui.trTab = 'graph'; tab('profile'); go('training'); ui.pillOn = true; ui.popMenu = 'trPer'; render();"),
+    ("training_history", "ui.trTab = 'history'; tab('profile'); go('training');"),
+    ("training_insights", "ui.trTab = 'insights'; tab('profile'); go('training');"),
+    ("training_empty", "empty(); ui.trTab = 'graph'; tab('profile'); go('training');"),
+    ("sheet_exsort", "ui.trTab = 'graph'; tab('profile'); go('training'); A.exFilter();"),
+    ("sheet_calday", "ui.trTab = 'history'; tab('profile'); go('training'); C('[data-act=calDay]', 2);"),
+    ("muscles", "tab('profile'); go('muscles');"),
+    ("muscles_menu", "tab('profile'); go('muscles'); C('#musPer');"),
+    ("muscles_empty", "empty(); tab('profile'); go('muscles');"),
+    ("sheet_muscle", "tab('profile'); go('muscles'); C('[data-act=bmGroup]', 4);"),
+    ("readiness", "tab('profile'); go('readiness');"),
+    ("readiness_empty", "empty(); tab('profile'); go('readiness');"),
+    ("bodyProgress", "photos = [{ id: 'p1', t: Date.now() - 90 * DAY, data: img(600, 800) }, { id: 'p2', t: Date.now() - 3 * DAY, data: img(600, 800, '#665') }]; tab('profile'); go('bodyProgress');"),
+    ("bodyProgress_menu", "tab('profile'); go('bodyProgress'); C('#bpRange');"),
+    ("bodyProgress_empty", "empty(); tab('profile'); go('bodyProgress');"),
+    ("review", "tab('profile'); go('review');"),
+    ("lift", "tab('profile'); go('lift', { liftId: 'bench' });"),
+    ("lift_cardio", "tab('profile'); go('lift', { liftId: 'treadmill' });"),
+    ("lift_long", "longEx(); state.history[state.history.length - 1].ex.push({ exId: 'longx', sets: [{ kg: 27.5, reps: 12 }, { kg: 27.5, reps: 11 }] }); tab('profile'); go('lift', { liftId: 'longx' });"),
+    # settings
+    ("settings", "tab('profile'); go('settings');"),
+    ("privacy", "tab('profile'); go('settings'); go('privacy');"),
+    ("changelog", "tab('profile'); go('settings'); go('changelog');"),
+    ("rest", "tab('profile'); go('settings'); go('rest');"),
+    ("sheet_widgets", "ui.profTab = 'analysis'; tab('profile'); A.editWidgets();"),
+    ("sheet_avatar", "tab('profile'); A.avatarMenu();"),
+    ("sheet_crop", "tab('profile'); const b = await (await fetch(img(900, 600))).blob(); await setAvatarFile(new File([b], 'me.jpg', { type: 'image/jpeg' }));"),
+    ("sheet_avatar_error", "tab('profile'); avatarError(L('That photo couldn’t be opened. It may be damaged or only partly downloaded. ', 'Billedet kunne ikke åbnes. Det er måske beskadiget eller kun delvist hentet. ') + AVATAR_OK());"),
+    ("confirm_deleteall", "tab('profile'); go('settings'); A.askDeleteAll();"),
+    ("confirm_demo", "tab('profile'); go('settings'); A.askDemo();"),
+    ("confirm_redo", "tab('profile'); go('settings'); A.askRedoSetup();"),
+    # splits
+    ("split", "tab('routines'); go('split', { routineId: state.routines[0].id });"),
+    ("split_week", "tab('routines'); go('split', { routineId: state.routines[1].id });"),
+    ("sheet_share", "tab('routines'); go('split', { routineId: state.routines[0].id }); A.shareSplit();"),
+    ("sheet_import", "tab('routines'); await readSplitFile(new File(['\\ufeff' + splitCsv(state.routines[0], true)], 'PPL-Arnold-split.csv', { type: 'text/csv' }));"),
+    ("sheet_import_error", "tab('routines'); await readSplitFile(new File(['x'], 'split.xlsx', { type: '' }));"),
+    ("confirm_deletesplit", "tab('routines'); go('split', { routineId: state.routines[0].id }); A.askDeleteRoutine();"),
+    ("day", f"tab('routines'); go('split', {{ routineId: state.routines[0].id }}); go('day', {{ dayId: {PPL_DAY} }});"),
+    ("day_long", f"longEx(); state.routines[0].days[0].ex.splice(1, 0, {{ exId: 'longx', sets: 3, min: 10, max: 15 }}); state.routines[0].days[0].ex[0].kg = 0; tab('routines'); go('split', {{ routineId: state.routines[0].id }}); go('day', {{ dayId: {PPL_DAY} }});"),
+    ("day_cardio", "tab('routines'); const d = state.routines[0].days.find((x) => x.ex.some((e) => e.exId === 'treadmill')); go('day', { dayId: d.id });"),
+    ("sheet_reprange", f"tab('routines'); go('day', {{ dayId: {PPL_DAY} }}); C('[data-act=repRange]');"),
+    ("picker", f"tab('routines'); go('day', {{ dayId: {PPL_DAY} }}); C('[data-act=pickForDay]');"),
+    ("picker_chip", f"longEx(); tab('routines'); go('day', {{ dayId: {PPL_DAY} }}); C('[data-act=pickForDay]'); C('[data-act=muscle][data-m=Triceps]');"),
+    # workout
+    ("workout", "startWorkout(state.routines[0].days[0].id);"),
+    ("workout_long", "longEx(); state.routines[0].days[0].ex.splice(0, 0, { exId: 'longx', sets: 3, min: 10, max: 15 }); state.exNotes = { longx: 'Elbows tucked, slow on the way down, full stretch at the top' }; startWorkout(state.routines[0].days[0].id);"),
+    ("workout_rest", "startWorkout(state.routines[0].days[0].id); C('[data-act=toggleSet]');"),
+    ("workout_cardio", "const d = state.routines[0].days.find((x) => x.ex.some((e) => e.exId === 'treadmill')); startWorkout(d.id);"),
+    ("sheet_exmenu", "startWorkout(state.routines[0].days[0].id); C('[data-act=exMenu]');"),
+    ("sheet_note", "startWorkout(state.routines[0].days[0].id); A.editNote({ e: '0' });"),
+    ("sheet_plates", "startWorkout(state.routines[0].days[0].id); A.plateCalc({ e: '0' });"),
+    ("sheet_warmup", "startWorkout(state.routines[0].days[0].id); A.warmupCalc({ e: '0' });"),
+    ("sheet_history", "startWorkout(state.routines[0].days[0].id); A.exHistory({ e: '0' });"),
+    ("sheet_chooseday", "tab('today'); A.chooseDay();"),
+    ("sheet_finish", "startWorkout(state.routines[0].days[0].id); C('[data-act=toggleSet]'); state.active.changed = true; A.askFinish();"),
+    ("confirm_discard", "startWorkout(state.routines[0].days[0].id); A.askDiscard();"),
+    ("summary", "startWorkout(state.routines[0].days[0].id); state.active.ex.forEach((e) => e.sets.forEach((s) => { s.kg = '200'; s.reps = '8'; s.done = true; })); state.active.start -= 3600e3; saveWorkout();"),
+    # long names without spaces (user text may break anywhere)
+    ("long_today", "longNames(); tab('today');"),
+    ("long_routines", "longNames(); tab('routines');"),
+    ("long_split", "longNames(); tab('routines'); go('split', { routineId: state.routines[0].id });"),
+    ("long_day", f"longNames(); tab('routines'); go('day', {{ dayId: {PPL_DAY} }});"),
+    ("long_profile", "longNames(); ui.profTab = 'profile'; tab('profile');"),
+    ("long_progress", "longNames(); ui.profTab = 'analysis'; tab('profile');"),
+    ("long_public", "longNames(); tab('profile'); A.viewAs();"),
+    ("long_workout", "longNames(); startWorkout(state.routines[0].days[0].id);"),
+    ("long_arena", "longNames(); tab('arena');"),
+    ("long_leaderboard", "longNames(); tab('arena'); go('leaderboard');"),
+    ("long_friends", "longNames(); tab('friends');"),
+    ("long_editProfile", "longNames(); tab('profile'); A.editProfile();"),
+    ("summary_open", "startWorkout(state.routines[0].days[0].id); state.active.ex.forEach((e) => e.sets.forEach((s) => { s.kg = '60'; s.reps = '8'; s.done = true; })); state.active.start -= 3600e3; saveWorkout(); C('[data-act=sumEx]');"),
+]
+
+# deliberate exceptions: (kind, scene prefix or '', text in the element description, why)
+EXCEPT = [
+    ("edge", "", ".ex.card", "the workout logger uses a 12 px gutter so the set grid has room on a 320 px phone"),
+    ("edge", "", "#finishArea", "the workout logger uses a 12 px gutter so the set grid has room on a 320 px phone"),
+    ("edge", "", "[askFinish]", "the workout logger uses a 12 px gutter so the set grid has room on a 320 px phone"),
+    ("edge", "", "[askDiscard]", "the workout logger uses a 12 px gutter so the set grid has room on a 320 px phone"),
+    ("tap", "", "[moveDayEx]", "move up / move down are a stacked pair, 28 × 56 together"),
+    ("btn-wrap", "long_", "", "a 30–40 character name without spaces wraps instead of widening the page"),
+]
+def deliberate(scene, f):
+    return next((why for k, pre, txt, why in EXCEPT if f["k"] == k and scene.startswith(pre) and txt in f["el"]), None)
+
+def run():
+    os.makedirs(OUT, exist_ok=True)
+    all_findings = {}
+    t0 = time.time()
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        for key, w, h, top, bot, lang in SIZES:
+            if ONLY and key not in ONLY: continue
+            os.makedirs(f"{OUT}/{key}", exist_ok=True)
+            ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, has_touch=False)
+            page = ctx.new_page()
+            errs = []
+            page.on("pageerror", lambda e: errs.append(str(e)))
+            body = with_insets(top, bot)
+            page.route("**/index.html", lambda route: route.fulfill(status=200, content_type="text/html; charset=utf-8", body=body))
+            page.emulate_media(reduced_motion="reduce")
+            page.goto(URL); page.evaluate("localStorage.clear(); sessionStorage.clear()"); page.reload()
+            page.evaluate(CHECKS)
+            page.evaluate(f"() => {{ window.__lang = '{lang}'; window.__ui0 = JSON.stringify(ui); window.save = () => {{}}; }}")
+            for name, js in S:
+                if SCENES_ONLY and name not in SCENES_ONLY: continue
+                errs.clear()
+                try:
+                    page.evaluate(f"async () => {{ {RESET} {HELP} {js} }}")
+                except Exception as e:
+                    all_findings.setdefault(name, {})[key] = [{"k": "setup-error", "el": "", "m": str(e).split("\n")[0][:200]}]
+                    print(f"[{key}] {name}: setup error {str(e)[:200]}"); continue
+                page.wait_for_timeout(120)
+                if SHOTS: page.screenshot(path=f"{OUT}/{key}/{name}.png", full_page=not page.evaluate("!!document.querySelector('#modal .sheet')"), animations="disabled")
+                f = page.evaluate("(o) => window.__layout(o)", {"insetTop": top, "insetBottom": bot, "tap": TAP, "why": "--why" in args})
+                f += [{"k": "page-error", "el": "", "m": e[:200]} for e in errs]
+                all_findings.setdefault(name, {})[key] = f
+            ctx.close()
+        b.close()
+    json.dump(all_findings, open(f"{OUT}/findings.json", "w"), indent=1, ensure_ascii=False)
+    # report: per screen, each finding with the sizes it shows at
+    INFO = {"ellipsis"}
+    total = 0
+    for name, per in all_findings.items():
+        agg = {}
+        for key, fs in per.items():
+            for f in fs:
+                agg.setdefault((f["k"], f["el"], f["m"] if f["k"] in ("midword", "midword-text", "setup-error", "page-error") else ""), []).append(key)
+        rows = [(k, el, m, sz) for (k, el, m), sz in agg.items() if k not in INFO and not deliberate(name, {"k": k, "el": el})]
+        if not rows: continue
+        print(f"\n== {name}")
+        for k, el, m, sz in sorted(rows):
+            total += 1
+            ex = next((f["m"] for key in sz for f in per[key] if f["k"] == k and f["el"] == el), "")
+            print(f"  {k:15} {el[:90]}  {m or ex}  @{','.join(sz)}")
+    ex = {}
+    for name, per in all_findings.items():
+        for fs in per.values():
+            for f in fs:
+                w = deliberate(name, f)
+                if w: ex[w] = ex.get(w, 0) + 1
+    if ex: print("\ndeliberate exceptions:\n" + "\n".join(f"  {n:4} × {w}" for w, n in ex.items()))
+    print(f"\n{total} findings ({time.time() - t0:.0f} s); ellipsized text: see findings.json")
+
+if __name__ == "__main__":
+    run()
+    srv.shutdown()
