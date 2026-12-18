@@ -910,6 +910,18 @@ body.has-mini .ppwrap{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 .lbchips{padding:4px 20px 6px;margin:-4px -20px -4px}
 @media (max-width:359px){.rrbtn{padding:0 8px}.rrbtn svg{display:none}.dayex .stepper{gap:4px}.dayex .stepper span{min-width:40px}} /* rep range and sets share one line on a 320 px phone */
 @media (max-width:360px){.hnum{font-size:36px}.phd h1{font-size:28px}.rdv{font-size:88px}.hnum2{font-size:34px}.split{grid-template-columns:36vw minmax(0,1fr);gap:14px}.sleg{font-size:14px;gap:8px}}
+/* exercise images: the credit always sits right under the image */
+.eximg-fig{margin:0;display:flex;flex-direction:column;gap:6px}
+.eximg-fig.in-card{flex-direction:row;align-items:center;gap:12px;padding:0 4px 10px}
+.eximg{display:block;background:#fff;border-radius:12px;object-fit:contain}
+.in-card .eximg{width:56px;height:56px;flex:none}
+.on-page .eximg{width:180px;height:180px}
+.credit{display:block;font-size:12px;line-height:1.45;color:var(--muted)}
+.lnk{color:var(--fg);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;display:inline-block;padding:13px 0;margin:-13px 0}
+.lnkline{display:block;margin-top:6px}
+.right .lnk{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.row.rule{justify-content:flex-start;align-items:baseline}
+.row.rule>.mono{width:16px;flex:none}
 </style>
 </head>
 <body>
@@ -1666,7 +1678,7 @@ function vWorkout() {
       <button data-act="exHistory" data-e="${ei}" aria-label="${esc(exName(e.exId))}: show history"><span class="ex-name" style="display:block">${esc(exName(e.exId))}</span>
       <span class="small muted exeq">${esc(eqOf(e.exId))}${linked ? ` · <span class="pos">Superset with ${esc(partners)}</span>` : ''}</span></button>
       ${meta}<button class="x" style="width:36px;height:36px" data-act="exMenu" data-e="${ei}" aria-label="Options for ${esc(exName(e.exId))}">${ICON.more}</button></div>
-      ${e.note ? `<button class="exnote" data-act="editNote" data-e="${ei}" aria-label="Edit note">${ICON.note}<span>${esc(e.note)}</span></button>` : ''}${cardio || allDone ? '' : targetLineHtml(e, ei)}`;
+      ${exImgHtml(e.exId, 'in-card')}${e.note ? `<button class="exnote" data-act="editNote" data-e="${ei}" aria-label="Edit note">${ICON.note}<span>${esc(e.note)}</span></button>` : ''}${cardio || allDone ? '' : targetLineHtml(e, ei)}`;
     if (cardio) {
       h += `<div class="set-grid c set-head"><span>Set</span><span>min</span><span>km</span><span>incline %</span><span></span></div>`;
       e.sets.forEach((st, si) => {
@@ -1979,6 +1991,7 @@ function vLift() {
   const recent = ss.slice(-12).reverse().map((q) => `<div class="row"><span>${new Date(q.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span><span class="right r2"><span>${fmtSet(q.b)}</span>${q.b.kg > 0 ? '<span>e1RM ' + fmtE1(q.b) + '</span>' : ''}</span></div>`).join('') || '<div class="empty">No sessions yet.</div>';
   return `<main class="screen">${backHtml(backLabel('Progress'))}
     <header><div class="muted small">${esc(x ? x.muscle : '')}</div><h1 class="title">${esc(x ? x.name : 'Exercise')}</h1></header>
+    ${exImgHtml(id, 'on-page')}
     ${liftRankHtml(id)}
     <section><div class="label">${bw ? 'Best reps' : 'Best estimated 1RM'}</div><div class="big cu">${!bestS ? '—' : bw ? bestS.reps : fmtE1(bestS)}</div>
       ${chartSvg(ss.slice(-20).map((q) => e1(q.b)), 'Trend for ' + (x ? x.name : 'exercise'))}
@@ -3471,8 +3484,10 @@ function vSettings() {
       <button class="row" data-act="askRedoSetup"><span><span class="row-main" style="display:block">Go through setup again</span><span class="sub">Name, username, country, body and goal</span></span></button></section>
     <section class="list"><div class="label">About</div>
       <div class="row"><span>Version</span><span class="right" id="appVersion">${VERSION}</span></div>
-      <button class="row" data-act="openChangelog"><span class="row-main">Changelog</span><span class="right">${L('What’s new', 'Nyheder')}</span></button></section>
+      <button class="row" data-act="openChangelog"><span class="row-main">Changelog</span><span class="right">${L('What’s new', 'Nyheder')}</span></button>
+      <button class="row" data-act="openLicenses"><span><span class="row-main" style="display:block">${L('Sources and licences', 'Kilder og licenser')}</span><span class="sub">${L('Rules and credits for exercise images', 'Regler og kreditering for øvelsesbilleder')}</span></span></button></section>
     <section class="list"><div class="label">Privacy</div>
+      <button class="row" data-act="openPrivacyPolicy"><span class="row-main">${L('Privacy policy', 'Privatlivspolitik')}</span></button>
       <button class="row" data-act="openPrivacy"><span class="row-main">Privacy choices</span></button>
       <button class="row danger" data-act="askDeleteAll">Delete all data</button></section>
   </main>`;
@@ -3482,7 +3497,8 @@ function vPrivacy() {
     <header><h1 class="title">Privacy</h1></header>
     <section class="list">
       <div class="row"><div><div>Usage analytics</div><div class="sub">Off by default. Nothing is sent in this version.</div></div>${switchHtml(state.settings.analytics, 'toggleAnalytics', 'Usage analytics')}</div>
-      <div class="row"><span>Where your data is stored</span><span class="right">This device only</span></div></section>
+      <div class="row"><span>Where your data is stored</span><span class="right">This device only</span></div>
+      <button class="row" data-act="openPrivacyPolicy"><span class="row-main">${L('Read the privacy policy', 'Læs privatlivspolitikken')}</span></button></section>
     <section><button class="btn-quiet" data-act="askDemo">Load demo data</button></section></main>`;
 }
 
@@ -4143,9 +4159,98 @@ function recapRowsHtml() {
   return `<section class="list"><div class="label">${L('Recaps', 'Opsummeringer')}</div>${row('week', L('Last week', 'Sidste uge'))}${row('month', L('Last month', 'Sidste måned'))}</section>`;
 }
 
+/* ---------- exercise images: sources and licences ----------
+   Every exercise image MUST have an entry in EX_IMAGES with author, licence and source.
+   An image with a missing or unknown credit is never shown (exImg returns null), and
+   tests/test_app.py fails. The rules are in the app under Settings → Sources and licences.
+   Only licences listed in LICENSES may be used. Check a new licence and add it here first. */
+const LICENSES = {
+  'CC-BY-SA-4.0': { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' }
+};
+// exercise id → { src, author, authorUrl?, license (key in LICENSES), source (https link to the image's page), changed (true if we altered it) }
+const EX_IMAGES = {};
+const imgCreditOk = (m) => !!(m && m.src && String(m.author || '').trim() && LICENSES[m.license] && /^https:\/\//.test(m.source || '') && (!m.authorUrl || /^https?:\/\//.test(m.authorUrl)));
+const exImg = (id) => (imgCreditOk(EX_IMAGES[id]) ? EX_IMAGES[id] : null);
+const extLink = (url, text) => `<a class="lnk" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
+function creditHtml(m) {
+  const lic = LICENSES[m.license];
+  const who = m.authorUrl ? extLink(m.authorUrl, m.author) : esc(m.author);
+  return `<span class="credit" data-credit>${L('Image', 'Billede')}: ${who} · ${extLink(m.source, 'wger.de')} · ${extLink(lic.url, lic.name)}${m.changed ? ' · ' + L('adapted', 'tilpasset') : ''}</span>`;
+}
+// The image and its credit always come together. Returns '' when the exercise has no image.
+function exImgHtml(id, cls) {
+  const m = exImg(id); if (!m) return '';
+  return `<figure class="eximg-fig ${cls || ''}" data-eximg="${esc(id)}"><img class="eximg" src="${esc(m.src)}" alt="${esc(L('How to do', 'Sådan udføres') + ' ' + exName(id))}" loading="lazy">${creditHtml(m)}</figure>`;
+}
+const IMG_RULES = [
+  ['Credit every image: the author, wger.de and the licence name with a link to the licence. The credit sits right under the image and on this page.', 'Kreditér hvert billede: forfatteren, wger.de og licensens navn med et link til licensen. Krediteringen står lige under billedet og på denne side.'],
+  ['Check the licence of each image before it is added. Only the licences listed below may be used. A new licence is checked and added to the list first.', 'Tjek licensen på hvert billede, før det bliver lagt ind. Kun licenserne på listen herunder må bruges. En ny licens bliver tjekket og skrevet på listen først.'],
+  ['Show the images unchanged. If an image is changed (colour, crop, drawing on it), the credit says “adapted”, and the changed image is shared under the same licence.', 'Vis billederne uændret. Bliver et billede ændret (farve, beskæring, tegning ovenpå), står der “tilpasset” i krediteringen, og det ændrede billede deles under samme licens.'],
+  ['Never suggest that wger or the author recommends (løft).', 'Det må aldrig se ud, som om wger eller forfatteren anbefaler (løft).'],
+  ['Add no terms or locks that stop others from doing what the licence allows.', 'Tilføj ingen vilkår eller spærringer, der forhindrer andre i at gøre det, licensen tillader.'],
+  ['The app checks this itself: an image without author, licence or source is not shown, and the test fails. Never remove or loosen that check.', 'Appen tjekker det selv: et billede uden forfatter, licens eller kilde bliver ikke vist, og testen fejler. Fjern eller løsn aldrig det tjek.']
+];
+function vLicenses() {
+  const ids = Object.keys(EX_IMAGES).filter((id) => exImg(id)).sort((a, b) => exName(a).localeCompare(exName(b)));
+  const used = [...new Set(ids.map((id) => EX_IMAGES[id].license))];
+  return `<main class="screen">${backHtml(L('Settings', 'Indstillinger'))}
+    <header><h1 class="title">${L('Sources and licences', 'Kilder og licenser')}</h1><div class="muted small">${L('Exercise images come from wger.de and are shared under Creative Commons licences. These rules apply every time an image is added or changed.', 'Øvelsesbillederne kommer fra wger.de og er delt under Creative Commons-licenser. Reglerne gælder, hver gang et billede bliver lagt ind eller ændret.')}</div></header>
+    <section class="list" id="imgRules"><div class="label">${L('Rules for exercise images', 'Regler for øvelsesbilleder')}</div>
+      ${IMG_RULES.map(([en, da], i) => `<div class="row cl rule"><span class="mono muted">${i + 1}</span><span>${esc(L(en, da))}</span></div>`).join('')}</section>
+    <section class="list" id="imgLicences"><div class="label">${L('Licences that may be used', 'Licenser, der må bruges')}</div>
+      ${Object.values(LICENSES).map((l) => `<div class="row"><span>${esc(l.name)}</span><span class="right">${extLink(l.url, L('Read the licence', 'Læs licensen'))}</span></div>`).join('')}</section>
+    <section class="list" id="imgCredits"><div class="label">${L('Image credits', 'Billedkreditering')}${ids.length ? ' · ' + ids.length : ''}</div>
+      ${ids.length ? ids.map((id) => `<div class="row cl"><div><div>${esc(exName(id))}</div>${creditHtml(EX_IMAGES[id])}</div></div>`).join('')
+        : `<div class="empty">${L('No exercise images yet. Each one shows up here with its credit as soon as it is added.', 'Ingen øvelsesbilleder endnu. Hvert billede kommer op her med sin kreditering, så snart det bliver lagt ind.')}</div>`}</section>
+    ${used.length ? `<div class="muted small">${L('Exercise data and images from wger.de, an open-source project. (løft) is not connected to or endorsed by wger.', 'Øvelsesdata og billeder fra wger.de, et open source-projekt. (løft) har ingen forbindelse til wger og er ikke anbefalet af wger.')}</div>` : ''}
+  </main>`;
+}
+
+/* ---------- privacy policy ----------
+   Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
+   update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
+const PRIVACY_UPDATED = { en: '18 December 2026', da: '18. december 2026', v: '0.21' };
+const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
+const PRIVACY = [
+  ['In short', 'Kort fortalt', [
+    ['(løft) has no server and no account. Everything you enter stays on this phone. The app sends nothing to the developer or to anyone else.', '(løft) har ingen server og ingen konto. Alt, hvad du skriver, bliver på denne telefon. Appen sender intet til udvikleren eller til andre.']]],
+  ['Who is responsible', 'Hvem er ansvarlig', [
+    [`(løft) is made by Tobias Sejer Lind. Contact: ${PRIVACY_CONTACT}`, `(løft) er lavet af Tobias Sejer Lind. Kontakt: ${PRIVACY_CONTACT}`]]],
+  ['What the app keeps, and where', 'Hvad appen gemmer, og hvor', [
+    ['Your name, username, country and bio; your sex, height, weight and body measurements; your goal, splits, workouts, notes and settings. They are kept in this browser’s storage on this phone.', 'Dit navn, brugernavn, land og bio; dit køn, din højde, vægt og dine kropsmål; dit mål, dine splits, træninger, noter og indstillinger. De gemmes i browserens lager på denne telefon.'],
+    ['Your profile picture, banner and progress photos. They are kept in the browser’s database on this phone.', 'Dit profilbillede, banner og dine fremskridtsbilleder. De gemmes i browserens database på denne telefon.'],
+    ['The screen you were on, so a refresh keeps your place. It is forgotten when the app is closed.', 'Den skærm, du var på, så en opdatering holder din plads. Den glemmes, når appen lukkes.'],
+    ['A copy of the app itself so it works offline. It holds no personal data.', 'En kopi af selve appen, så den virker offline. Den indeholder ingen personlige data.']]],
+  ['What the app sends', 'Hvad appen sender', [
+    ['Nothing. There are no ads, no trackers and no cookies. The usage analytics switch is off by default, and nothing is sent in this version even when it is on.', 'Intet. Der er ingen reklamer, ingen sporing og ingen cookies. Kontakten for brugsstatistik er slået fra fra start, og intet bliver sendt i denne version, heller ikke når den er slået til.'],
+    ['Your country is suggested from your phone’s language setting. That happens on the phone.', 'Dit land bliver foreslået ud fra telefonens sprogindstilling. Det sker på telefonen.'],
+    ['The web version does not connect to Apple Health.', 'Webversionen forbinder ikke til Apple Health.'],
+    ['Features with friends need a server and are not live yet. This policy will be updated before any of them sends data.', 'Funktioner med venner kræver en server og er ikke slået til endnu. Politikken bliver opdateret, før nogen af dem sender data.']]],
+  ['Files you share', 'Filer, du deler', [
+    ['When you export your workouts or share a split, you get a CSV file and decide yourself where it goes. When you import a file, it is read on the phone.', 'Når du eksporterer dine træninger eller deler et split, får du en CSV-fil og bestemmer selv, hvor den skal hen. Når du importerer en fil, bliver den læst på telefonen.']]],
+  ['Hosting', 'Hosting', [
+    ['The app is hosted on GitHub Pages. GitHub logs the IP address of everyone who visits a GitHub Pages site and keeps it for security purposes. The developer does not see these logs.', 'Appen ligger på GitHub Pages. GitHub logger IP-adressen på alle, der besøger en GitHub Pages-side, og gemmer den af sikkerhedshensyn. Udvikleren kan ikke se de logs.', 'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages', ['About GitHub Pages', 'Om GitHub Pages (på engelsk)']]]],
+  ['Your control', 'Din kontrol', [
+    ['Settings → Delete all data removes your data and photos from this phone. Deleting the app or clearing the website data in your browser does the same.', 'Indstillinger → Slet alle data fjerner dine data og billeder fra denne telefon. Det samme sker, hvis du sletter appen eller rydder hjemmesidens data i browseren.'],
+    ['The developer has none of your data, so he cannot see, send or delete it for you. You can still ask him anything about your privacy, and you can complain to the Danish Data Protection Agency (Datatilsynet).', 'Udvikleren har ingen af dine data, så han kan ikke se, sende eller slette dem for dig. Du kan stadig spørge ham om alt om dit privatliv, og du kan klage til Datatilsynet.', 'https://www.datatilsynet.dk', ['datatilsynet.dk', 'datatilsynet.dk']]]],
+  ['Changes', 'Ændringer', [
+    ['When the app changes what it keeps or sends, this policy is updated, and the change is written in the changelog.', 'Når appen ændrer, hvad den gemmer eller sender, bliver politikken opdateret, og ændringen står i ændringsloggen.']]]
+];
+function vPrivacyPolicy() {
+  return `<main class="screen">${backHtml(ui.stack.length && ui.stack[ui.stack.length - 1].screen === 'privacy' ? L('Privacy choices', 'Privatlivsvalg') : L('Settings', 'Indstillinger'))}
+    <header><h1 class="title">${L('Privacy policy', 'Privatlivspolitik')}</h1><div class="muted small">${L('Last updated ' + PRIVACY_UPDATED.en, 'Senest opdateret ' + PRIVACY_UPDATED.da)} · Version ${PRIVACY_UPDATED.v}</div></header>
+    ${PRIVACY.map(([en, da, ps], i) => `<section class="list pp" id="pp${i}"><div class="label">${esc(L(en, da))}</div>
+      ${ps.map(([pen, pda, url, txt]) => `<div class="row cl"><span>${esc(L(pen, pda))}${url ? '<span class="lnkline">' + extLink(url, L(txt[0], txt[1])) + '</span>' : ''}</span></div>`).join('')}</section>`).join('')}
+  </main>`;
+}
+
 /* ---------- changelog ---------- */
-const VERSION = '0.20';
+const VERSION = '0.21';
 const CHANGELOG = [
+  ['0.21', [
+    ['Settings → Sources and licences: the rules for exercise images and a credit for every image', 'Indstillinger → Kilder og licenser: reglerne for øvelsesbilleder og kreditering af hvert billede'],
+    ['An exercise image is only shown with its credit right under it: the author, wger.de and the licence', 'Et øvelsesbillede vises kun med sin kreditering lige under: forfatteren, wger.de og licensen'],
+    ['A privacy policy under Settings → Privacy: what the app keeps on your phone, that it sends nothing, and how you delete it all', 'En privatlivspolitik under Indstillinger → Privatliv: hvad appen gemmer på din telefon, at den intet sender, og hvordan du sletter det hele']]],
   ['0.20', [
     ['The app is now called (løft) - Træningsapp. On the home screen it shows as (løft)', 'Appen hedder nu (løft) - Træningsapp. På hjemmeskærmen står den som (løft)']]],
   ['0.19', [
@@ -4324,7 +4429,7 @@ function vChangelog() {
       ${items.map(([en, da]) => `<div class="row cl"><span>${esc(L(en, da))}</span></div>`).join('')}</section>`).join('')}</main>`;
 }
 
-const VIEWS = { publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, lift: vLift, review: vReview, settings: vSettings, privacy: vPrivacy };
+const VIEWS = { publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, licenses: vLicenses, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, lift: vLift, review: vReview, settings: vSettings, privacy: vPrivacy };
 function translate() { /* replaced by the language layer */ }
 
 /* ---------- motion ----------
@@ -5159,6 +5264,7 @@ const A = {
   // profile + settings
   openSettings: () => go('settings'),
   openChangelog: () => go('changelog'),
+  openLicenses: () => go('licenses'),
   openBadges: () => go('badges'),
   openProgress() { ui.profTab = 'analysis'; tab('profile'); },
   profTab(d) { ui.profTab = d.v; ANIM = {}; render(); },
@@ -5621,6 +5727,7 @@ const A = {
   importClick() { const f = document.getElementById('importFile'); f.value = ''; f.click(); },
   exportCsv: () => exportCsv(),
   openPrivacy: () => go('privacy'),
+  openPrivacyPolicy: () => go('privacyPolicy'),
   askDeleteAll() {
     confirmSheet({ title: 'Delete all data?', text: 'Your name, body stats, splits, every workout and all settings are removed from this device. This cannot be undone.', ok: 'Delete everything', danger: true, onOk() {
       try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
@@ -5722,7 +5829,7 @@ checkNotes();
    One history entry sits above the app, so the phone's back gesture steps back inside the app instead of leaving it.
    The screen you are on is kept for this session, so pulling down to refresh keeps you where you were. */
 const NAV_KEY = 'traeningsapp-nav';
-const NAV_SAFE = ['today', 'routines', 'arena', 'friends', 'profile', 'progress', 'split', 'day', 'lift', 'workoutDetail', 'settings', 'myEx', 'badges', 'ranks', 'leaderboard', 'notes', 'body', 'privacy', 'changelog', 'review', 'workout', 'training', 'muscles', 'readiness', 'bodyProgress'];
+const NAV_SAFE = ['today', 'routines', 'arena', 'friends', 'profile', 'progress', 'split', 'day', 'lift', 'workoutDetail', 'settings', 'myEx', 'badges', 'ranks', 'leaderboard', 'notes', 'body', 'privacy', 'privacyPolicy', 'changelog', 'licenses', 'review', 'workout', 'training', 'muscles', 'readiness', 'bodyProgress'];
 function saveNav() {
   try { sessionStorage.setItem(NAV_KEY, JSON.stringify({ screen: ui.screen, routineId: ui.routineId, dayId: ui.dayId, liftId: ui.liftId, workoutId: ui.workoutId, profTab: ui.profTab, y: window.scrollY,
     stack: ui.stack.filter((p) => NAV_SAFE.includes(p.screen)) })); } catch (e) { /* private mode: nothing to keep */ }

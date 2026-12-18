@@ -22,7 +22,11 @@ def check(cond, name):
     if cond: ok(name)
     else: results.append(("FAIL", name)); print("FAIL", name)
 
-def shot(page, name): page.screenshot(path=f"{SHOTS}/{name}.png", full_page=True, animations="disabled")
+def shot(page, name):
+    page.screenshot(path=f"{SHOTS}/{name}.png", full_page=True, animations="disabled")
+    # licence guard on every screen: no exercise image without its credit right under it
+    bare = page.evaluate("() => [...document.querySelectorAll('img.eximg')].filter(i => !i.parentElement.querySelector('[data-credit] a[href*=\\'creativecommons.org/licenses/\\']')).length")
+    if bare: results.append(("FAIL", f"{name}: {bare} exercise image(s) without credit")); print("FAIL", f"{name}: {bare} exercise image(s) without credit")
 def act(page, a, nth=0): page.locator(f'[data-act="{a}"]').nth(nth).click()
 def menu(page, e, a):  # exercise ⋯ menu, then an item in it
     page.locator(f'[data-act="exMenu"][data-e="{e}"]').click(); page.locator(f'.sheet [data-act="{a}"]').click()
@@ -1330,13 +1334,62 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "(løft) - Træningsapp", f"app is named (løft) - Træningsapp ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.20", "Settings shows version 0.20")
+    check(page.locator("#appVersion").inner_text() == "0.21", "Settings shows version 0.21")
     act(page, "openChangelog")
-    check(page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_20").get_by_text("Current").is_visible() and page.locator("#v0_19").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
+    check(page.locator("#v0_21").get_by_text("Current").is_visible() and page.locator("#v0_20").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     shot(page, "82_changelog")
     act(page, "back")
     expect(page.locator("#appVersion")).to_be_visible(); ok("changelog back returns to Settings")
+
+    # ---- exercise images: sources and licences (Settings). These checks guard the licence rules: never loosen them.
+    reg = st(page, "Object.entries(EX_IMAGES).map(([id, m]) => ({ id, ok: imgCreditOk(m), lib: !!exById(id) }))")
+    check(all(r["ok"] for r in reg), f"every exercise image has author, a listed licence and an https source ({len(reg)} images) {[r['id'] for r in reg if not r['ok']] or ''}")
+    check(all(r["lib"] for r in reg), f"every exercise image belongs to an exercise in the library {[r['id'] for r in reg if not r['lib']] or ''}")
+    check(st(page, "Object.values(LICENSES).every(l => l.name && /^https:\\/\\/creativecommons\\.org\\/licenses\\//.test(l.url))"), "every allowed licence links to its Creative Commons licence")
+    act(page, "openLicenses")
+    expect(page.get_by_role("heading", name="Sources and licences")).to_be_visible(); ok("Settings opens Sources and licences")
+    check(page.locator("#imgRules .rule").count() == 6, "the 6 rules for exercise images are listed")
+    lic = page.locator('#imgLicences a.lnk[href="https://creativecommons.org/licenses/by-sa/4.0/"]')
+    check(lic.count() == 1 and lic.get_attribute("target") == "_blank" and "noopener" in (lic.get_attribute("rel") or ""), "CC BY-SA 4.0 is listed with a link to the licence that opens outside the app")
+    check(page.locator("#imgCredits [data-credit]").count() == len([r for r in reg if r["ok"]]), "every image is credited on the page")
+    shot(page, "83_licences")
+    page.evaluate("() => { state.settings.lang = 'da'; render(); }")
+    check(page.get_by_role("heading", name="Kilder og licenser").is_visible() and "Kreditér hvert billede" in page.locator("#imgRules").inner_text(), "Sources and licences reads in Danish")
+    page.evaluate("() => { state.settings.lang = 'en'; render(); }")
+    act(page, "back"); expect(page.locator("#appVersion")).to_be_visible(); ok("back from Sources and licences returns to Settings")
+    # ---- privacy policy. It promises that nothing is sent: the code must keep that promise.
+    sends = [k for k in ("fetch(", "XMLHttpRequest", "sendBeacon", "document.cookie", "WebSocket", "EventSource", "navigator.geolocation") if k in src]
+    check(not sends, f"the app sends nothing, as the privacy policy says (update the policy first if this changes) {sends or ''}")
+    page.evaluate("() => { ui.stack = []; tab('profile'); A.openSettings(); }")
+    act(page, "openPrivacyPolicy")
+    expect(page.get_by_role("heading", name="Privacy policy")).to_be_visible(); ok("Settings opens the privacy policy")
+    pp = page.locator("main").inner_text()
+    check("sends nothing" in pp and "Delete all data" in pp and "GitHub Pages" in pp and "Tobias Sejer Lind" in pp, "the policy says what is kept, that nothing is sent, who is responsible and how to delete it")
+    check(page.locator('a.lnk[href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages"]').count() == 1 and page.locator('a.lnk[href="https://www.datatilsynet.dk"]').count() == 1, "the policy links to GitHub Pages and Datatilsynet")
+    check(st(page, "PRIVACY_UPDATED.v") == st(page, "VERSION"), "the policy is dated with the current version")
+    shot(page, "85_privacy_policy")
+    page.evaluate("() => { state.settings.lang = 'da'; render(); }")
+    check(page.get_by_role("heading", name="Privatlivspolitik").is_visible() and "sender intet" in page.locator("main").inner_text(), "the privacy policy reads in Danish")
+    page.evaluate("() => { state.settings.lang = 'en'; render(); }")
+    act(page, "back"); expect(page.locator("#appVersion")).to_be_visible(); ok("back from the privacy policy returns to Settings")
+    act(page, "openPrivacy"); act(page, "openPrivacyPolicy")
+    check(page.locator(".back").inner_text().strip() == "Privacy choices", "Privacy choices links to the policy, and back says where it goes")
+    act(page, "back")
+    # an image is only ever shown together with its credit
+    saved = st(page, "JSON.stringify(EX_IMAGES)")
+    px = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="
+    page.evaluate("(px) => { for (const k in EX_IMAGES) delete EX_IMAGES[k]; EX_IMAGES.bench = { src: px, author: 'Test Author', license: 'CC-BY-SA-4.0', source: 'https://wger.de/en/exercise/73/view' }; EX_IMAGES.squat = { src: px, author: '', license: 'CC-BY-SA-4.0', source: 'https://wger.de/' }; EX_IMAGES.row = { src: px, author: 'X', license: 'All rights reserved', source: 'https://wger.de/' }; EX_IMAGES.ohp = { src: px, author: 'X', license: 'CC-BY-SA-4.0', source: '' }; }", px)
+    page.evaluate("() => { ui.stack = []; tab('profile'); go('lift', { liftId: 'bench' }); }")
+    fig = page.locator('[data-eximg="bench"]')
+    check(fig.locator("img.eximg").count() == 1 and "Test Author" in fig.locator("[data-credit]").inner_text(), "an exercise page shows the image with its author right under it")
+    check(fig.locator('a[href="https://wger.de/en/exercise/73/view"]').count() == 1 and fig.locator('a[href="https://creativecommons.org/licenses/by-sa/4.0/"]').count() == 1, "the credit links to the source and to the licence")
+    shot(page, "84_exercise_image")
+    for bad, why in (("squat", "no author"), ("row", "a licence that is not on the list"), ("ohp", "no source")):
+        page.evaluate(f"() => go('lift', {{ liftId: '{bad}' }})")
+        check(page.locator("img.eximg").count() == 0, f"an image with {why} is never shown")
+    check(st(page, "exImgHtml('bench', 'in-card').includes('data-credit')") and "exImgHtml(e.exId, 'in-card')" in src, "workout cards show an exercise image only together with its credit")
+    page.evaluate("(j) => { for (const k in EX_IMAGES) delete EX_IMAGES[k]; Object.assign(EX_IMAGES, JSON.parse(j)); ui.stack = []; tab('today'); }", saved)
 
     # PWA: manifest, icons and offline
     man = page.evaluate("() => fetch('manifest.webmanifest').then(r => r.json())")
