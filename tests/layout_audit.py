@@ -26,6 +26,7 @@ SIZES = [
     ("430", 430, 932, 59, 34, "en"),   # iPhone Pro Max
     ("375da", 375, 667, 20, 0, "da"),
     ("430da", 430, 932, 59, 34, "da"),
+    ("440da", 440, 956, 62, 34, "da"),  # iPhone 16 Pro Max
 ]
 LONG = "Cable High Pulley Straight Bar Overhead Triceps Extension"
 
@@ -135,6 +136,8 @@ S = [
     ("settings", "tab('profile'); go('settings');"),
     ("privacy", "tab('profile'); go('settings'); go('privacy');"),
     ("changelog", "tab('profile'); go('settings'); go('changelog');"),
+    ("licenses", "tab('profile'); go('settings'); go('licenses');"),
+    ("privacy_policy", "tab('profile'); go('settings'); go('privacyPolicy');"),
     ("rest", "tab('profile'); go('settings'); go('rest');"),
     ("sheet_widgets", "ui.profTab = 'analysis'; tab('profile'); A.editWidgets();"),
     ("sheet_avatar", "tab('profile'); A.avatarMenu();"),
