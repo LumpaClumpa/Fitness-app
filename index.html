@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0B0D">
-<title>Træningsapp</title>
+<title>(løft) - Træningsapp</title>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Træningsapp">
+<meta name="apple-mobile-web-app-title" content="(løft)">
 <!-- System fonts only: no requests to Google Fonts (keeps the app GDPR-clean, EU first). -->
 <style>
 /* Kridt og jern: graphite surfaces, chalk text, one yellow accent (a finished set, today, a record). Numbers in mono like a logbook. */
@@ -934,7 +934,7 @@ body.has-mini .ppwrap{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 <script>
 'use strict';
 /* ============================================================
-   Træningsapp – web prototype (v1, no social yet)
+   (løft) - Træningsapp – web prototype (v1, no social yet)
    Everything lives in one state object that is saved to
    localStorage after every change, so a crash or reload never
    loses an active workout.
@@ -4144,8 +4144,10 @@ function recapRowsHtml() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.19';
+const VERSION = '0.20';
 const CHANGELOG = [
+  ['0.20', [
+    ['The app is now called (løft) - Træningsapp. On the home screen it shows as (løft)', 'Appen hedder nu (løft) - Træningsapp. På hjemmeskærmen står den som (løft)']]],
   ['0.19', [
     ['Share a split with a friend as a CSV file: open the split and tap Share split. You choose whether your weights go with it', 'Del et split med en ven som en CSV-fil: åbn splittet og tryk på Del split. Du vælger selv, om dine vægte kommer med'],
     ['Import a split from a CSV file under Routines. You see the split first, new exercises are added to your own, and you choose whether to use the weights in the file', 'Importér et split fra en CSV-fil under Routines. Du ser splittet først, nye øvelser bliver tilføjet til dine egne, og du vælger, om vægtene i filen skal bruges'],

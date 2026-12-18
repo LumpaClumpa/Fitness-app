@@ -1,4 +1,4 @@
-# Fitness-app
+# (løft) - Træningsapp
 
 A minimal, dark strength-training tracker (EU first: kg, cm, Monday weeks, data stays on your device).
 
