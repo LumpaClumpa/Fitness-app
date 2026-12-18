@@ -913,9 +913,22 @@ body.has-mini .ppwrap{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 /* exercise images: the credit always sits right under the image */
 .eximg-fig{margin:0;display:flex;flex-direction:column;gap:6px}
 .eximg-fig.in-card{flex-direction:row;align-items:center;gap:12px;padding:0 4px 10px}
-.eximg{display:block;background:#fff;border-radius:12px;object-fit:contain}
-.in-card .eximg{width:56px;height:56px;flex:none}
-.on-page .eximg{width:180px;height:180px}
+.eximg{display:block;background:#F4F3EF;border-radius:12px;object-fit:contain}
+.in-card .eximg{width:64px;height:72px;flex:none}
+.on-page .eximg{width:180px;height:200px}
+/* muscle pictures: the white 3D figure with each worked muscle group laid over it in blue through its own shape */
+.eximg.exbody{position:relative;overflow:hidden;background:none;border-radius:0}
+.exb{position:relative;isolation:isolate;width:200%;height:100%}
+.exbody.two .exb{width:100%}.exbody.bk .exb{transform:translateX(-50%)}
+.exbase{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.exl{position:absolute;inset:0;-webkit-mask:var(--m) 0 0/100% 100% no-repeat;mask:var(--m) 0 0/100% 100% no-repeat;mix-blend-mode:multiply}
+.in-card .eximg.exbody{width:44px;height:74px}
+.on-page .eximg.exbody{width:min(100%,357px);height:auto;aspect-ratio:714/600}
+.exmcap{display:flex;flex-direction:column;gap:6px}
+.exmleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.exmleg span{display:inline-flex;align-items:center;gap:6px}
+.exmleg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.exmleg i.m{background:#1F5EFF}.exmleg i.h{background:#7EA6FF}
 .credit{display:block;font-size:12px;line-height:1.45;color:var(--muted)}
 .lnk{color:var(--fg);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;display:inline-block;padding:13px 0;margin:-13px 0}
 .lnkline{display:block;margin-top:6px}
@@ -4165,28 +4178,78 @@ function recapRowsHtml() {
    tests/test_app.py fails. The rules are in the app under Settings → Sources and licences.
    Only licences listed in LICENSES may be used. Check a new licence and add it here first. */
 const LICENSES = {
+  'CC-BY-4.0': { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
   'CC-BY-SA-4.0': { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' }
 };
 // exercise id → { src, author, authorUrl?, license (key in LICENSES), source (https link to the image's page), changed (true if we altered it) }
 const EX_IMAGES = {};
+// Muscle pictures: a 3D figure (BODY_MODEL, CC BY 4.0, credited next to the picture and under Settings → Sources and licences)
+// is rendered by tools/muscle3d into img/body/: base.webp is the white figure from the front and from behind, side by side,
+// and m-<group>.webp is the shape of one muscle group in the same frame. The app lays blue through each shape onto the figure,
+// so every exercise (custom ones too) gets its picture without an image of its own, and nothing is loaded from outside.
+const BODY_MODEL = { src: 'img/body/base.webp', title: 'Practice Muscular Man Anatomy Study', author: 'AaronJOlson', authorUrl: 'https://sketchfab.com/aaolson817',
+  license: 'CC-BY-4.0', source: 'https://sketchfab.com/3d-models/practice-muscular-man-anatomy-study-90a65453592b40b6b3e90f0685e5ba7d', sourceName: 'Sketchfab', changed: true };
+// what we changed in the model (the licence asks us to say so)
+const BODY_MODEL_CHANGES = ['The arms are lowered to the sides, the muscle groups are marked and coloured, and the figure is shown as pictures from the front and from behind.',
+  'Armene er sænket ned langs siden, muskelgrupperne er markeret og farvet, og figuren vises som billeder forfra og bagfra.'];
+const BODY_MASK = { 'Chest': 'chest', 'Back': 'back', 'Shoulders': 'shoulders', 'Biceps': 'biceps', 'Triceps': 'triceps', 'Forearms': 'forearms',
+  'Abs': 'abs', 'Quads': 'quads', 'Hamstrings': 'hamstrings', 'Glutes & hips': 'glutes-hips', 'Calves': 'calves' };
+const EXM_COL = { main: '#1F5EFF', help: '#7EA6FF' };
+const EX_MUSCLES = {
+  bench: [['Chest'], ['Shoulders', 'Triceps']], incdb: [['Chest'], ['Shoulders', 'Triceps']], flye: [['Chest'], ['Shoulders']],
+  dip: [['Chest'], ['Triceps', 'Shoulders']], pecdeck: [['Chest'], ['Shoulders']], pushup: [['Chest'], ['Triceps', 'Shoulders', 'Abs']],
+  pullup: [['Back'], ['Biceps', 'Forearms']], row: [['Back'], ['Biceps', 'Shoulders']], latpd: [['Back'], ['Biceps']],
+  cablerow: [['Back'], ['Biceps']], tbar: [['Back'], ['Biceps']], deadlift: [['Back', 'Glutes & hips', 'Hamstrings'], ['Quads', 'Forearms']],
+  shrug: [['Back'], ['Forearms']], ohp: [['Shoulders'], ['Triceps', 'Chest']], arnold: [['Shoulders'], ['Triceps']], lateral: [['Shoulders'], []],
+  rearfly: [['Shoulders'], ['Back'], 'back'], facepull: [['Shoulders'], ['Back'], 'back'],
+  curl: [['Biceps'], ['Forearms']], preacher: [['Biceps'], ['Forearms']], hammer: [['Biceps', 'Forearms'], []], cablecurl: [['Biceps'], ['Forearms']],
+  pushdown: [['Triceps'], []], skull: [['Triceps'], []], ohext: [['Triceps'], []], wristcurl: [['Forearms'], []], revcurl: [['Forearms'], ['Biceps']],
+  squat: [['Quads', 'Glutes & hips'], ['Hamstrings', 'Back']], pendulum: [['Quads'], ['Glutes & hips']], hack: [['Quads'], ['Glutes & hips']],
+  legpress: [['Quads'], ['Glutes & hips', 'Hamstrings']], legext: [['Quads'], []], bulgarian: [['Quads', 'Glutes & hips'], ['Hamstrings']],
+  rdl: [['Hamstrings', 'Glutes & hips'], ['Back']], legcurl: [['Hamstrings'], ['Calves']], lyingcurl: [['Hamstrings'], ['Calves']],
+  hipthrust: [['Glutes & hips'], ['Hamstrings']], calf: [['Calves'], []], seatedcalf: [['Calves'], []],
+  crunch: [['Abs'], []], legraise: [['Abs'], ['Forearms']], abwheel: [['Abs'], ['Shoulders']]
+};
+const BACK_SIDE = new Set(['Back', 'Triceps', 'Glutes & hips', 'Hamstrings', 'Calves']);
+// main and helping muscles for an exercise: the table above, else the exercise's own muscle group (custom exercises too)
+function exMuscles(id) {
+  const t = EX_MUSCLES[id]; if (t) return { main: t[0], help: t[1], view: t[2] };
+  const x = exById(id); return x && BODY_MUSCLES.includes(x.muscle) ? { main: [x.muscle], help: [] } : null;
+}
+// The figure with the worked muscles in blue. Both sides on the exercise page; in a workout card only the side where the main muscles are.
+function exMuscleFig(id, two) {
+  const mm = exMuscles(id); if (!mm || !imgCreditOk(BODY_MODEL)) return '';
+  const back = !two && (mm.view ? mm.view === 'back' : mm.main.every((m) => BACK_SIDE.has(m)));
+  const layer = (m, c) => BODY_MASK[m] ? `<i class="exl" data-m="${esc(m)}" style="--m:url(img/body/m-${BODY_MASK[m]}.webp);background:${c}"></i>` : '';
+  const help = mm.help.filter((m) => !mm.main.includes(m));
+  const label = L('Muscles worked', 'Muskler, der trænes') + ': ' + mm.main.map(mName).join(', ') + (help.length ? '. ' + L('Helping', 'Hjælpemuskler') + ': ' + help.map(mName).join(', ') : '');
+  return `<div class="eximg exbody${two ? ' two' : ''}${back ? ' bk' : ''}" role="img" aria-label="${esc(label)}"><div class="exb"><img class="exbase" src="${BODY_MODEL.src}" alt="" draggable="false">`
+    + help.map((m) => layer(m, EXM_COL.help)).join('') + mm.main.map((m) => layer(m, EXM_COL.main)).join('') + '</div></div>';
+}
+const exMuscleLegend = (id) => { const mm = exMuscles(id); if (!mm) return '';
+  const help = mm.help.filter((m) => !mm.main.includes(m));
+  return `<div class="exmleg"><span><i class="m"></i>${esc(mm.main.map(mName).join(', '))}</span>${help.length ? `<span><i class="h"></i>${esc(help.map(mName).join(', '))}</span>` : ''}</div>`; };
 const imgCreditOk = (m) => !!(m && m.src && String(m.author || '').trim() && LICENSES[m.license] && /^https:\/\//.test(m.source || '') && (!m.authorUrl || /^https?:\/\//.test(m.authorUrl)));
 const exImg = (id) => (imgCreditOk(EX_IMAGES[id]) ? EX_IMAGES[id] : null);
 const extLink = (url, text) => `<a class="lnk" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
-function creditHtml(m) {
+function creditHtml(m, what) {
   const lic = LICENSES[m.license];
   const who = m.authorUrl ? extLink(m.authorUrl, m.author) : esc(m.author);
-  return `<span class="credit" data-credit>${L('Image', 'Billede')}: ${who} · ${extLink(m.source, 'wger.de')} · ${extLink(lic.url, lic.name)}${m.changed ? ' · ' + L('adapted', 'tilpasset') : ''}</span>`;
+  return `<span class="credit" data-credit>${what || L('Image', 'Billede')}: ${who} · ${extLink(m.source, m.sourceName || 'wger.de')} · ${extLink(lic.url, lic.name)}${m.changed ? ' · ' + L('adapted', 'tilpasset') : ''}</span>`;
 }
 // The image and its credit always come together. Returns '' when the exercise has no image.
 function exImgHtml(id, cls) {
-  const m = exImg(id); if (!m) return '';
-  return `<figure class="eximg-fig ${cls || ''}" data-eximg="${esc(id)}"><img class="eximg" src="${esc(m.src)}" alt="${esc(L('How to do', 'Sådan udføres') + ' ' + exName(id))}" loading="lazy">${creditHtml(m)}</figure>`;
+  const m = exImg(id);
+  if (!m) { const page = cls === 'on-page', fig = exMuscleFig(id, page); if (!fig) return '';
+    return `<figure class="eximg-fig ${cls || ''}" data-exmus="${esc(id)}">${fig}${page ? `<div class="exmcap">${exMuscleLegend(id)}${creditHtml(BODY_MODEL, L('3D figure', '3D-figur'))}</div>` : creditHtml(BODY_MODEL, '3D')}</figure>`; }
+  return `<figure class="eximg-fig ${cls || ''}" data-eximg="${esc(id)}"><img class="eximg" src="${esc(m.src)}" referrerpolicy="no-referrer" alt="${esc(L('How to do', 'Sådan udføres') + ' ' + exName(id))}" loading="lazy">${creditHtml(m)}</figure>`;
 }
 const IMG_RULES = [
-  ['Credit every image: the author, wger.de and the licence name with a link to the licence. The credit sits right under the image and on this page.', 'Kreditér hvert billede: forfatteren, wger.de og licensens navn med et link til licensen. Krediteringen står lige under billedet og på denne side.'],
+  ['Credit every image and 3D model: the author, where it comes from (for example wger.de or Sketchfab) and the licence name with a link to the licence. The credit sits right next to the image and on this page.', 'Kreditér hvert billede og hver 3D-model: forfatteren, hvor den kommer fra (for eksempel wger.de eller Sketchfab) og licensens navn med et link til licensen. Krediteringen står lige ved billedet og på denne side.'],
   ['Check the licence of each image before it is added. Only the licences listed below may be used. A new licence is checked and added to the list first.', 'Tjek licensen på hvert billede, før det bliver lagt ind. Kun licenserne på listen herunder må bruges. En ny licens bliver tjekket og skrevet på listen først.'],
-  ['Show the images unchanged. If an image is changed (colour, crop, drawing on it), the credit says “adapted”, and the changed image is shared under the same licence.', 'Vis billederne uændret. Bliver et billede ændret (farve, beskæring, tegning ovenpå), står der “tilpasset” i krediteringen, og det ændrede billede deles under samme licens.'],
-  ['Never suggest that wger or the author recommends (løft).', 'Det må aldrig se ud, som om wger eller forfatteren anbefaler (løft).'],
+  ['Look at every image before it is added. Leave it out if it shows another company’s copyright mark or watermark, looks copied from a commercial illustration set, or looks AI-made, even when the site lists it as free.', 'Se hvert billede, før det bliver lagt ind. Udelad det, hvis det har et andet firmas copyright-mærke eller vandmærke, ser kopieret ud fra et kommercielt tegnesæt eller ser AI-lavet ud, også selvom siden angiver det som frit.'],
+  ['Show the images unchanged. If an image is changed (colour, crop, drawing on it), the credit says “adapted”. If the licence is ShareAlike (SA), the changed image is shared under the same licence.', 'Vis billederne uændret. Bliver et billede ændret (farve, beskæring, tegning ovenpå), står der “tilpasset” i krediteringen. Er licensen ShareAlike (SA), deles det ændrede billede under samme licens.'],
+  ['Never suggest that the site or the author recommends (løft).', 'Det må aldrig se ud, som om siden eller forfatteren anbefaler (løft).'],
   ['Add no terms or locks that stop others from doing what the licence allows.', 'Tilføj ingen vilkår eller spærringer, der forhindrer andre i at gøre det, licensen tillader.'],
   ['The app checks this itself: an image without author, licence or source is not shown, and the test fails. Never remove or loosen that check.', 'Appen tjekker det selv: et billede uden forfatter, licens eller kilde bliver ikke vist, og testen fejler. Fjern eller løsn aldrig det tjek.']
 ];
@@ -4194,14 +4257,18 @@ function vLicenses() {
   const ids = Object.keys(EX_IMAGES).filter((id) => exImg(id)).sort((a, b) => exName(a).localeCompare(exName(b)));
   const used = [...new Set(ids.map((id) => EX_IMAGES[id].license))];
   return `<main class="screen">${backHtml(L('Settings', 'Indstillinger'))}
-    <header><h1 class="title">${L('Sources and licences', 'Kilder og licenser')}</h1><div class="muted small">${L('Exercise images come from wger.de and are shared under Creative Commons licences. These rules apply every time an image is added or changed.', 'Øvelsesbillederne kommer fra wger.de og er delt under Creative Commons-licenser. Reglerne gælder, hver gang et billede bliver lagt ind eller ændret.')}</div></header>
+    <header><h1 class="title">${L('Sources and licences', 'Kilder og licenser')}</h1><div class="muted small">${L('The muscle pictures are made from a free 3D model by someone else, shared under a Creative Commons licence. These rules apply to it and to every image from others that is ever added.', 'Muskelbillederne er lavet ud fra en gratis 3D-model, som en anden har lavet og delt under en Creative Commons-licens. Reglerne her gælder for den og for hvert billede fra andre, der nogensinde bliver lagt ind.')}</div></header>
     <section class="list" id="imgRules"><div class="label">${L('Rules for exercise images', 'Regler for øvelsesbilleder')}</div>
       ${IMG_RULES.map(([en, da], i) => `<div class="row cl rule"><span class="mono muted">${i + 1}</span><span>${esc(L(en, da))}</span></div>`).join('')}</section>
     <section class="list" id="imgLicences"><div class="label">${L('Licences that may be used', 'Licenser, der må bruges')}</div>
       ${Object.values(LICENSES).map((l) => `<div class="row"><span>${esc(l.name)}</span><span class="right">${extLink(l.url, L('Read the licence', 'Læs licensen'))}</span></div>`).join('')}</section>
+    <section class="list" id="ownArt"><div class="label">${L('Muscle pictures', 'Muskelbilleder')}</div>
+      <div class="row cl"><div><div>${L('The 3D figure in the muscle pictures', '3D-figuren i muskelbillederne')}: “${esc(BODY_MODEL.title)}”</div>${creditHtml(BODY_MODEL, L('3D model', '3D-model'))}</div></div>
+      <div class="row cl"><span>${esc(L(...BODY_MODEL_CHANGES))}</span></div>
+      <div class="row cl"><span>${L('The model is shared under CC BY 4.0: anyone may use and change it, also commercially, as long as the author is credited, the licence is linked and changes are marked. AaronJOlson and Sketchfab do not endorse (løft).', 'Modellen er delt under CC BY 4.0: alle må bruge og ændre den, også kommercielt, så længe forfatteren bliver krediteret, licensen er linket, og ændringer er markeret. AaronJOlson og Sketchfab anbefaler ikke (løft).')}</span></div></section>
     <section class="list" id="imgCredits"><div class="label">${L('Image credits', 'Billedkreditering')}${ids.length ? ' · ' + ids.length : ''}</div>
       ${ids.length ? ids.map((id) => `<div class="row cl"><div><div>${esc(exName(id))}</div>${creditHtml(EX_IMAGES[id])}</div></div>`).join('')
-        : `<div class="empty">${L('No exercise images yet. Each one shows up here with its credit as soon as it is added.', 'Ingen øvelsesbilleder endnu. Hvert billede kommer op her med sin kreditering, så snart det bliver lagt ind.')}</div>`}</section>
+        : `<div class="empty">${L('Apart from the 3D figure above, there are no images from others yet. Each one shows up here with its credit as soon as it is added.', 'Ud over 3D-figuren ovenfor er der ingen billeder fra andre endnu. Hvert billede kommer op her med sin kreditering, så snart det bliver lagt ind.')}</div>`}</section>
     ${used.length ? `<div class="muted small">${L('Exercise data and images from wger.de, an open-source project. (løft) is not connected to or endorsed by wger.', 'Øvelsesdata og billeder fra wger.de, et open source-projekt. (løft) har ingen forbindelse til wger og er ikke anbefalet af wger.')}</div>` : ''}
   </main>`;
 }
@@ -4209,7 +4276,7 @@ function vLicenses() {
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '18 December 2026', da: '18. december 2026', v: '0.21' };
+const PRIVACY_UPDATED = { en: '18 December 2026', da: '18. december 2026', v: '0.22' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -4223,6 +4290,7 @@ const PRIVACY = [
     ['A copy of the app itself so it works offline. It holds no personal data.', 'En kopi af selve appen, så den virker offline. Den indeholder ingen personlige data.']]],
   ['What the app sends', 'Hvad appen sender', [
     ['Nothing. There are no ads, no trackers and no cookies. The usage analytics switch is off by default, and nothing is sent in this version even when it is on.', 'Intet. Der er ingen reklamer, ingen sporing og ingen cookies. Kontakten for brugsstatistik er slået fra fra start, og intet bliver sendt i denne version, heller ikke når den er slået til.'],
+    ['The muscle pictures come with the app from the same address as the app itself, so showing them loads nothing from anywhere else.', 'Muskelbillederne følger med appen fra samme adresse som selve appen, så der hentes intet andre steder fra, når de vises.'],
     ['Your country is suggested from your phone’s language setting. That happens on the phone.', 'Dit land bliver foreslået ud fra telefonens sprogindstilling. Det sker på telefonen.'],
     ['The web version does not connect to Apple Health.', 'Webversionen forbinder ikke til Apple Health.'],
     ['Features with friends need a server and are not live yet. This policy will be updated before any of them sends data.', 'Funktioner med venner kræver en server og er ikke slået til endnu. Politikken bliver opdateret, før nogen af dem sender data.']]],
@@ -4245,8 +4313,13 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.21';
+const VERSION = '0.22';
 const CHANGELOG = [
+  ['0.22', [
+    ['Every exercise shows the muscles it works on a white 3D figure: the main ones in blue, the helping ones in light blue', 'Hver øvelse viser de muskler, den træner, på en hvid 3D-figur: de vigtigste i blåt og dem, der hjælper, i lyseblåt'],
+    ['The picture sits in the exercise card during a workout and at the top of the exercise page, where the muscles are also named', 'Billedet sidder i øvelsens kort under træningen og øverst på øvelsessiden, hvor musklerne også står med navn'],
+    ['Your own exercises show their muscle group too', 'Dine egne øvelser viser også deres muskelgruppe'],
+    ['The 3D figure is by AaronJOlson on Sketchfab (CC BY 4.0). The credit sits by the picture and under Settings → Sources and licences', '3D-figuren er lavet af AaronJOlson på Sketchfab (CC BY 4.0). Krediteringen står ved billedet og under Indstillinger → Kilder og licenser']]],
   ['0.21', [
     ['Settings → Sources and licences: the rules for exercise images and a credit for every image', 'Indstillinger → Kilder og licenser: reglerne for øvelsesbilleder og kreditering af hvert billede'],
     ['An exercise image is only shown with its credit right under it: the author, wger.de and the licence', 'Et øvelsesbillede vises kun med sin kreditering lige under: forfatteren, wger.de og licensen'],
