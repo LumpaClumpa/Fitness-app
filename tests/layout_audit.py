@@ -30,15 +30,6 @@ SIZES = [
 ]
 LONG = "Cable High Pulley Straight Bar Overhead Triceps Extension"
 
-# Exercise images come from wger.de; tests run offline, so they get a plain stand-in picture of the same size.
-def _stand_in_png(w=200, h=200):
-    import struct, zlib
-    raw = b"".join(b"\x00" + bytes([236, 236, 232]) * w for _ in range(h))
-    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
-STAND_IN = _stand_in_png()
-def stub_wger(ctx):
-    ctx.route("https://wger.de/**", lambda route: route.fulfill(status=200, content_type="image/png", body=STAND_IN))
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -146,7 +137,6 @@ S = [
     ("settings", "tab('profile'); go('settings');"),
     ("privacy", "tab('profile'); go('settings'); go('privacy');"),
     ("changelog", "tab('profile'); go('settings'); go('changelog');"),
-    ("licenses", "tab('profile'); go('settings'); go('licenses');"),
     ("privacy_policy", "tab('profile'); go('settings'); go('privacyPolicy');"),
     ("rest", "tab('profile'); go('settings'); go('rest');"),
     ("sheet_widgets", "ui.profTab = 'analysis'; tab('profile'); A.editWidgets();"),
@@ -221,7 +211,6 @@ def run():
             if ONLY and key not in ONLY: continue
             os.makedirs(f"{OUT}/{key}", exist_ok=True)
             ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, has_touch=False)
-            stub_wger(ctx)
             page = ctx.new_page()
             errs = []
             page.on("pageerror", lambda e: errs.append(str(e)))

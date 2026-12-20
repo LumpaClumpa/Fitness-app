@@ -18,15 +18,6 @@ URL = f"http://127.0.0.1:{PORT}/index.html"
 
 results, errors = [], []
 
-# Exercise images come from wger.de; tests run offline, so they get a plain stand-in picture of the same size.
-def _stand_in_png(w=200, h=200):
-    import struct, zlib
-    raw = b"".join(b"\x00" + bytes([236, 236, 232]) * w for _ in range(h))
-    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
-STAND_IN = _stand_in_png()
-def stub_wger(ctx):
-    ctx.route("https://wger.de/**", lambda route: route.fulfill(status=200, content_type="image/png", body=STAND_IN))
 def ok(name): results.append(("PASS", name)); print("PASS", name)
 def check(cond, name):
     if cond: ok(name)
@@ -34,9 +25,6 @@ def check(cond, name):
 
 def shot(page, name):
     page.screenshot(path=f"{SHOTS}/{name}.png", full_page=True, animations="disabled")
-    # licence guard on every screen: no exercise image without its credit right under it
-    bare = page.evaluate("() => [...document.querySelectorAll('img.eximg')].filter(i => !i.closest('figure')?.querySelector('[data-credit] a[href*=\\'creativecommons.org/licenses/\\']')).length")
-    if bare: results.append(("FAIL", f"{name}: {bare} exercise image(s) without credit")); print("FAIL", f"{name}: {bare} exercise image(s) without credit")
 def act(page, a, nth=0): page.locator(f'[data-act="{a}"]').nth(nth).click()
 def menu(page, e, a):  # exercise ⋯ menu, then an item in it
     page.locator(f'[data-act="exMenu"][data-e="{e}"]').click(); page.locator(f'.sheet [data-act="{a}"]').click()
@@ -45,7 +33,6 @@ def st(page, expr): return page.evaluate(f"() => {expr}")
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, accept_downloads=True)
-    stub_wger(ctx)
     page = ctx.new_page()
     page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type in ("error", "warning") else None)
     page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
@@ -1392,20 +1379,14 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "(løft) - Træningsapp", f"app is named (løft) - Træningsapp ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.23", "Settings shows version 0.23")
+    check(page.locator("#appVersion").inner_text() == "0.24", "Settings shows version 0.24")
     act(page, "openChangelog")
-    check(page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_23").get_by_text("Current").is_visible() and page.locator("#v0_22").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
+    check(page.locator("#v0_24").get_by_text("Current").is_visible() and page.locator("#v0_23").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     shot(page, "82_changelog")
     act(page, "back")
     expect(page.locator("#appVersion")).to_be_visible(); ok("changelog back returns to Settings")
 
-    # ---- exercise images: sources and licences (Settings). These checks guard the licence rules: never loosen them.
-    reg = st(page, "Object.entries(EX_IMAGES).map(([id, m]) => ({ id, ok: imgCreditOk(m), lib: !!exById(id) }))")
-    check(all(r["ok"] for r in reg), f"every exercise image has author, a listed licence and an https source ({len(reg)} images) {[r['id'] for r in reg if not r['ok']] or ''}")
-    check(all(r["lib"] for r in reg), f"every exercise image belongs to an exercise in the library {[r['id'] for r in reg if not r['lib']] or ''}")
-    remote = st(page, "Object.values(EX_IMAGES).filter(m => /^https?:/.test(m.src)).length")
-    check(remote == 0, "no exercise image is loaded from another site, as the privacy policy says")
     bad = st(page, "Object.entries(EX_MUSCLES).filter(([id, [main, help]]) => !exById(id) || !main.length || ![...main, ...help].every(m => BODY_MUSCLES.includes(m))).map(x => x[0])")
     check(not bad, f"every exercise in the muscle table exists and names real muscle groups {bad or ''}")
     nopic = st(page, "LIB.filter(x => x.type !== 'cardio' && !exMuscleFig(x.id, true)).map(x => x.id)")
@@ -1418,22 +1399,10 @@ with sync_playwright() as p:
     check(not os.path.exists(os.path.join(APP_DIR, "img", "body")) and not os.path.exists(os.path.join(APP_DIR, "tools", "muscle3d")), "the old figure images and their tool are gone")
     sw = open(os.path.join(APP_DIR, "sw.js")).read()
     check("img/body" not in sw and "BODY" not in sw, "the service worker no longer caches figure images")
-    check("referrerpolicy=\"no-referrer\"" in src, "exercise images are loaded without telling wger which page of the app asked")
-    check(st(page, "Object.values(LICENSES).every(l => l.name && /^https:\\/\\/creativecommons\\.org\\/licenses\\//.test(l.url))"), "every allowed licence links to its Creative Commons licence")
-    act(page, "openLicenses")
-    expect(page.get_by_role("heading", name="Sources and licences")).to_be_visible(); ok("Settings opens Sources and licences")
-    check(page.locator("#imgRules .rule").count() == 7, "the 7 rules for exercise images are listed")
-    lic = page.locator('#imgLicences a.lnk[href="https://creativecommons.org/licenses/by-sa/4.0/"]')
-    check(lic.count() == 1 and lic.get_attribute("target") == "_blank" and "noopener" in (lic.get_attribute("rel") or ""), "CC BY-SA 4.0 is listed with a link to the licence that opens outside the app")
-    check(page.locator('#imgLicences a.lnk[href="https://creativecommons.org/licenses/by/4.0/"]').count() == 1, "CC BY 4.0 is listed with a link to the licence")
-    own = page.locator("#ownArt")
-    check("made for (løft)" in own.inner_text() and "3D" not in page.locator("main").inner_text() and own.locator("[data-credit]").count() == 0, "Sources and licences says the figure is drawn for the app and names no 3D model")
-    check(page.locator("#imgCredits [data-credit]").count() == len([r for r in reg if r["ok"]]), "every image is credited on the page")
-    shot(page, "83_licences")
-    page.evaluate("() => { state.settings.lang = 'da'; render(); }")
-    check(page.get_by_role("heading", name="Kilder og licenser").is_visible() and "Kreditér hvert billede" in page.locator("#imgRules").inner_text(), "Sources and licences reads in Danish")
-    page.evaluate("() => { state.settings.lang = 'en'; render(); }")
-    act(page, "back"); expect(page.locator("#appVersion")).to_be_visible(); ok("back from Sources and licences returns to Settings")
+    # nothing is left of licences, image credits or wger.de: the app uses no images from others
+    check(st(page, "typeof LICENSES === 'undefined' && typeof EX_IMAGES === 'undefined' && typeof IMG_RULES === 'undefined' && !VIEWS.licenses") and not any(k in src for k in ("wger", "Sources and licences", "Kilder og licenser", "creativecommons", "openLicenses", "data-credit")), "no licences, image credits or wger.de anywhere in the app")
+    page.evaluate("() => { ui.stack = []; tab('profile'); A.openSettings(); }")
+    check(page.locator('[data-act="openLicenses"]').count() == 0 and "licen" not in page.locator("main").inner_text().lower(), "Settings has no Sources and licences")
     # ---- privacy policy. It promises that nothing is sent: the code must keep that promise.
     sends = [k for k in ("fetch(", "XMLHttpRequest", "sendBeacon", "document.cookie", "WebSocket", "EventSource", "navigator.geolocation") if k in src]
     check(not sends, f"the app sends nothing, as the privacy policy says (update the policy first if this changes) {sends or ''}")
@@ -1452,20 +1421,6 @@ with sync_playwright() as p:
     act(page, "openPrivacy"); act(page, "openPrivacyPolicy")
     check(page.locator(".back").inner_text().strip() == "Privacy choices", "Privacy choices links to the policy, and back says where it goes")
     act(page, "back")
-    # an image is only ever shown together with its credit
-    saved = st(page, "JSON.stringify(EX_IMAGES)")
-    px = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="
-    page.evaluate("(px) => { for (const k in EX_IMAGES) delete EX_IMAGES[k]; EX_IMAGES.row = { src: px, author: 'Test Author', license: 'CC-BY-SA-4.0', source: 'https://wger.de/en/exercise/73/view' }; EX_IMAGES.squat = { src: px, author: '', license: 'CC-BY-SA-4.0', source: 'https://wger.de/' }; EX_IMAGES.curl = { src: px, author: 'X', license: 'All rights reserved', source: 'https://wger.de/' }; EX_IMAGES.rdl = { src: px, author: 'X', license: 'CC-BY-SA-4.0', source: '' }; }", px)
-    page.evaluate("() => { ui.stack = []; tab('profile'); go('lift', { liftId: 'row' }); }")
-    fig = page.locator('[data-eximg="row"]')
-    check(fig.locator("img.eximg").count() == 1 and "Test Author" in fig.locator("[data-credit]").inner_text(), "an exercise page shows the image with its author right under it")
-    check(fig.locator('a[href="https://wger.de/en/exercise/73/view"]').count() == 1 and fig.locator('a[href="https://creativecommons.org/licenses/by-sa/4.0/"]').count() == 1, "the credit links to the source and to the licence")
-    shot(page, "84_exercise_image")
-    for bad, why in (("squat", "no author"), ("curl", "a licence that is not on the list"), ("rdl", "no source")):
-        page.evaluate(f"() => go('lift', {{ liftId: '{bad}' }})")
-        check(page.locator("img.eximg").count() == 0, f"an image with {why} is never shown")
-    check(st(page, "exImgHtml('row', 'in-card').includes('data-credit')") and "exImgHtml(e.exId, 'in-card')" in src, "workout cards show an exercise image only together with its credit")
-    page.evaluate("(j) => { for (const k in EX_IMAGES) delete EX_IMAGES[k]; Object.assign(EX_IMAGES, JSON.parse(j)); ui.stack = []; tab('today'); }", saved)
     # muscle pictures: the same drawn figure as Muscle activity, main muscles red, helping muscles a softer red
     page.evaluate("() => { ui.stack = []; tab('profile'); go('lift', { liftId: 'bench' }); }")
     fig = page.locator('[data-exmus="bench"]')
@@ -1513,6 +1468,10 @@ with sync_playwright() as p:
     man = page.evaluate("() => fetch('manifest.webmanifest').then(r => r.json())")
     check(man["display"] == "standalone" and len(man["icons"]) == 3, "web app manifest with icons")
     check(all(page.evaluate(f"() => fetch('{i['src']}').then(r => r.ok)") for i in man["icons"]) and page.evaluate("() => fetch('icons/apple-touch-icon.png').then(r => r.ok)"), "all icons load")
+    from PIL import Image as _Img
+    ic = _Img.open(os.path.join(APP_DIR, "icons", "icon-512.png")).convert("RGB"); px = list(ic.getdata())
+    cols = {c for c in px if max(c) - min(c) > 8}
+    check(ic.getpixel((0, 0)) == (0, 0, 0) and ic.getpixel((511, 511)) == (0, 0, 0) and not cols and sum(1 for c in px if c[0] > 200) > 0.05 * len(px), "the app icon is white on black, nothing else (no colour)")
     page.evaluate("() => navigator.serviceWorker.ready")
     page.reload(); page.evaluate("() => navigator.serviceWorker.ready"); time.sleep(0.5)
     check(page.evaluate("() => !!navigator.serviceWorker.controller"), "service worker controls the page")
