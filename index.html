@@ -16,7 +16,7 @@
 <style>
 /* Kridt og jern: graphite surfaces, chalk text, one yellow accent (a finished set, today, a record). Numbers in mono like a logbook. */
 :root{--bg:#141415;--deep:#0F0F10;--surface:#1A1A1C;--raised:#232325;--raised2:#2A2A2C;--fg:#EDEDEB;--muted:#A3A3A6;--faint:#85858B;--line:rgba(237,237,235,.07);--line2:rgba(237,237,235,.12);
-  --field:#1F1F21;--seg:#2A2A2C;--accent:#F2C230;--accent-text:#4CC38A;--up:#4CC38A;--down:#E5484D;--focus:#A3A3A6;--danger:#F07174;--accent-hi:#FFFFFF;
+  --field:#1F1F21;--seg:#2A2A2C;--accent:#FFFFFF;--accent-text:#4CC38A;--up:#4CC38A;--down:#E5484D;--focus:#A3A3A6;--danger:#F07174;--accent-hi:#FFFFFF;
   --mono:"SF Mono",ui-monospace,"Geist Mono",Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:dark;
   /* motion: glide = quick start, soft landing (screens, sheets); spring = a 3 % overshoot for small things; exit = leaves fast */
   --glide:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.3,1.3,.5,1);--exit:cubic-bezier(.4,0,1,1)}
@@ -220,7 +220,7 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 .ex-actions .link{color:var(--muted)}
 .set-grid.c{grid-template-columns:32px 1fr 1fr 1fr 44px}
 .stype{height:40px;width:32px;border-radius:8px;font-size:13px;color:var(--muted);text-align:center}
-.stype.warmup{color:#E0B45A}.stype.drop{color:#8FB4F0}.stype.failure{color:var(--danger)}
+.stype.warmup{color:#B9B9BC}.stype.drop{color:#8FB4F0}.stype.failure{color:var(--danger)}
 
 /* modal + toast */
 /* the dim is its own layer, so only the dim fades: the sheet is solid from its first frame */
@@ -293,6 +293,27 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 .bio{margin:12px 0 0;font-size:15px;line-height:1.45;white-space:pre-line}
 .ptag{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);padding:4px 8px;border-radius:8px;background:var(--raised)}
 .ptags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.faq{display:flex;flex-direction:column}
+.faqi{border-top:1px solid var(--line)}.faqi:last-child{border-bottom:1px solid var(--line)}
+.faqi summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:12px 0;font-size:15px;line-height:1.35;cursor:pointer}
+.faqi summary::-webkit-details-marker{display:none}
+.faqi summary .chev{flex:none;color:var(--muted);display:flex;transition:transform .3s var(--ease)}
+.faqi[open] summary .chev{transform:rotate(180deg)}
+.faqi p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
+.helpsecs{margin:0 -20px}
+.ex.card{position:relative}
+.exprog{position:absolute;left:16px;right:16px;top:-2px;height:3px;border-radius:2px;background:var(--raised2);overflow:hidden;pointer-events:none}
+.exprog span{display:block;height:100%;border-radius:2px;background:var(--fg);transition:width .3s linear,background-color .3s ease}
+.exprog.ready span{background:#4CC38A}
+.exprog.flash span{animation:exflash .5s ease-in-out 4}
+@keyframes exflash{0%,100%{opacity:1}50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.exprog.flash span{animation:none}.exprog span{transition:none}}
+.pbadges{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px 4px 5px;border-radius:20px;background:var(--surface);border:1px solid var(--line);color:var(--fg);font-size:13px;line-height:1.3}
+button.pbtn:active{transform:scale(.97)}
+.pbtn svg{display:block;flex:none}
+.bstack{display:inline-flex;align-items:center}
+.bst{position:relative;display:inline-flex;filter:drop-shadow(-1.5px 0 0 var(--surface))}.bst+.bst{margin-left:-13px}
 .ptagi{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 12px 4px 8px;min-height:28px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:13px;line-height:1.3;color:var(--fg)}
 .ptagi svg{color:var(--faint);flex:none}
 .phead #completeProfile{margin-top:8px}
@@ -326,7 +347,7 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 .atfield{display:flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:10px}
 .atfield>span{padding-left:12px;color:var(--muted);font-size:16px}
 .atfield .text{background:transparent;padding-left:4px;border:0}
-.exnote{display:flex;align-items:flex-start;gap:8px;text-align:left;font-size:13px;color:#E0B45A;padding:2px 4px 8px}
+.exnote{display:flex;align-items:flex-start;gap:8px;text-align:left;font-size:13px;color:#C9C9CC;padding:2px 4px 8px}
 .exnote svg{flex:none;margin-top:2px}
 .plates{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .plate{min-width:40px;height:40px;padding:0 8px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:14px;background:#3A3A3D;font-family:var(--mono)}
@@ -415,7 +436,7 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 .foldbody>section>.headrow:first-child:not(:has(button)){display:none}
 .folds{gap:0}
 /* last workout, widgets, metrics, profile tabs */
-.prline{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 12px;border-radius:10px;background:rgba(242,194,48,.08);font-size:14px}
+.prline{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:14px}
 .prline .mono{font-size:13px;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .musc{display:flex;flex-direction:column;gap:8px}
 .mstack{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}
@@ -589,14 +610,14 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 .pod.p3 .step{height:72px;border-bottom-right-radius:6px}
 .pod.p3 .step::before{clip-path:polygon(0 0,88% 0,100% 100%,0 100%)}
 .pod .n{font-size:44px;line-height:1;font-weight:700;font-family:-apple-system,"SF Pro Display",Inter,sans-serif;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
-.pod.p1 .n{font-size:56px;background-image:linear-gradient(180deg,#FFF0B8 0%,#F2C230 45%,#A87F12 100%)}
+.pod.p1 .n{font-size:56px;background-image:linear-gradient(180deg,#FFFFFF 0%,#E6E6E6 45%,#8E8E93 100%)}
 .pod.p2 .n{background-image:linear-gradient(180deg,#FFFFFF 0%,#C9CFD8 50%,#7E838C 100%)}
 .pod.p3 .n{background-image:linear-gradient(180deg,#F7CFA8 0%,#C8875A 50%,#7E4A28 100%)}
 .pod.me .nm{color:var(--accent)}
 .enter .pod .step{animation:growy .6s var(--ease) both}.enter .pod.p1 .step{animation-delay:.16s}.enter .pod.p3 .step{animation-delay:.08s}
 .enter .pod .who{animation:rise .5s .45s var(--ease) both}
 .lbfade{display:flex;flex-direction:column;margin-top:16px}
-.mecard{display:flex;flex-direction:column;gap:16px;padding:16px;border-radius:16px;background:rgba(242,194,48,.10);border:1px solid rgba(242,194,48,.45)}
+.mecard{display:flex;flex-direction:column;gap:16px;padding:16px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.35)}
 .mecard .top{display:flex;align-items:center;gap:12px}
 .mecard .pos{font-family:var(--mono);font-size:28px;font-weight:500;color:var(--accent);letter-spacing:-.02em}
 .mecard .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -606,7 +627,7 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 .lbrow .who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
 .lbrow .r{font-size:13px;font-weight:500}
 @media (max-width:359px){.lbrow{gap:8px;padding:0 8px}}
-.lbrow.me{background:rgba(242,194,48,.10);border:1px solid rgba(242,194,48,.45);border-radius:12px}
+.lbrow.me{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.35);border-radius:12px}
 .lbrow.me .pos,.lbrow.me .who{color:var(--accent);font-weight:500}
 .lbrow.me+.lbrow{border-top-color:transparent}
 .lbgap{text-align:center;color:var(--faint);letter-spacing:.4em;padding:8px 0;border-top:1px solid var(--line);font-family:var(--mono)}
@@ -640,7 +661,7 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 @keyframes tbump{0%{transform:translateY(-1px) scale(.78)}}
 @keyframes tick{0%{transform:scale(.72)}50%{transform:scale(1.12)}}
 @keyframes checkdraw{from{stroke-dashoffset:20}}
-@keyframes setflash{from{background-color:rgba(242,194,48,.2)}}
+@keyframes setflash{from{background-color:rgba(255,255,255,.16)}}
 @keyframes bmhit{0%,35%{fill:#FFFFFF}}
 .scr-push{animation:scrpush .4s var(--glide) both}
 .scr-pop{animation:scrpop .4s var(--glide) both}
@@ -728,7 +749,7 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 .sheet .row .sub{line-height:1.35}
 .startkg{font-size:12px;color:var(--muted);font-family:var(--mono)}
 .impchip .ic{display:none}
-@media (max-width:359px){.hdacts .chip{padding:0 10px;font-size:13px}.impchip{width:36px;padding:0!important;display:flex;align-items:center;justify-content:center}.impchip .ic{display:flex}.impchip .tx{display:none}}
+@media (max-width:359px){.hdacts{gap:6px}.hdacts .helpbtn{width:30px}.hdacts .nsw{display:none}.hdacts .chip{padding:0 10px;font-size:13px}.impchip{width:36px;padding:0!important;display:flex;align-items:center;justify-content:center}.impchip .ic{display:flex}.impchip .tx{display:none}}
 /* 0.19 analysis: an overview in Profile, a page per topic (round back button, big title, big numbers, light grey charts on black) */
 .screen.apage{gap:28px;padding-bottom:calc(env(safe-area-inset-bottom) + 136px)}
 .phd{position:relative;z-index:9}
@@ -916,19 +937,16 @@ body.has-mini .ppwrap{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 .eximg{display:block;background:#F4F3EF;border-radius:12px;object-fit:contain}
 .in-card .eximg{width:64px;height:72px;flex:none}
 .on-page .eximg{width:180px;height:200px}
-/* muscle pictures: the white 3D figure with each worked muscle group laid over it in blue through its own shape */
-.eximg.exbody{position:relative;overflow:hidden;background:none;border-radius:0}
-.exb{position:relative;isolation:isolate;width:200%;height:100%}
-.exbody.two .exb{width:100%}.exbody.bk .exb{transform:translateX(-50%)}
-.exbase{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.exl{position:absolute;inset:0;-webkit-mask:var(--m) 0 0/100% 100% no-repeat;mask:var(--m) 0 0/100% 100% no-repeat;mix-blend-mode:multiply}
-.in-card .eximg.exbody{width:44px;height:74px}
-.on-page .eximg.exbody{width:min(100%,357px);height:auto;aspect-ratio:714/600}
+/* muscle pictures: the drawn body figure (bodyMapHtml) with the worked muscles in red */
+.in-card .exfig .bodymap{width:40px}
+.on-page .exfig{width:min(100%,300px);align-self:center}.on-page .exfig .bodymap{max-width:none}
+.exfig .bodymap{display:block}
 .exmcap{display:flex;flex-direction:column;gap:6px}
 .exmleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.in-card .exmleg{flex-direction:column;gap:6px}
 .exmleg span{display:inline-flex;align-items:center;gap:6px}
 .exmleg i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.exmleg i.m{background:#1F5EFF}.exmleg i.h{background:#7EA6FF}
+.exmleg i.m{background:#E5484D}.exmleg i.h{background:#9E5457}
 .credit{display:block;font-size:12px;line-height:1.45;color:var(--muted)}
 .lnk{color:var(--fg);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;display:inline-block;padding:13px 0;margin:-13px 0}
 .lnkline{display:block;margin-top:6px}
@@ -1097,6 +1115,9 @@ function flagSvg(code, w = 22) {
   return `<svg class="flag" width="${w}" height="${Math.round(w * 2 / 3)}" viewBox="0 0 30 20" role="img" aria-label="${esc(code === 'XX' ? 'Country' : 'Flag of ' + countryName(code))}"><clipPath id="fc${code}${w}"><rect width="30" height="20" rx="2.5"/></clipPath><g clip-path="url(#fc${code}${w})">${b}</g><rect width="30" height="20" rx="2.5" fill="none" stroke="rgba(255,255,255,.18)"/></svg>`;
 }
 const USER_RE = /^[a-z0-9._]{3,20}$/;
+// Is the username free? Until accounts arrive there is no server to ask, so this answers null (not checked) and sends nothing.
+// The server step makes this ask the server and stops setup and Edit profile when the name is taken ('That username is taken').
+const usernameFree = async (u) => null;
 const cleanUser = (v) => String(v || '').trim().replace(/^@/, '').toLowerCase();
 const userError = (u) => !u ? 'Choose a username' : u.length < 3 ? 'Usernames need at least 3 characters' : u.length > 20 ? 'Usernames can be at most 20 characters' : !USER_RE.test(u) ? 'Use only letters, numbers, dots and underscores' : /^[._]|[._]$/.test(u) ? 'Usernames can’t start or end with . or _' : hasBadWords(u.replace(/[._]/g, ' ')) || hasBadWords(u) ? 'Pick a friendlier username' : '';
 const suggestUser = (n) => String(n || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa').replace(/[^a-z0-9]/g, '').slice(0, 20);
@@ -1302,12 +1323,13 @@ function typicalMinutes(day) {
 }
 
 /* ---------- greeting ---------- */
+const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 function greeting() {
   const h = new Date(Date.now()).getHours();
   const tod = h < 5 ? 'Late session' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   const lines = [tod, tod, "Let's do this", 'Ready when you are', 'Time to lift', 'Good to see you'];
   const line = lines[ui.greet % lines.length];
-  const n = state.settings.name;
+  const n = firstName(state.settings.name);
   return n ? line + ', ' + n : line;
 }
 
@@ -1504,11 +1526,11 @@ function vName(edit) {
   return `<main class="screen" style="min-height:100dvh;justify-content:center">
     ${edit ? backHtml(backLabel('Profile')) : ''}
     <header>${edit ? '' : stepHtml(1)}<h1 class="title">${edit ? 'Your name' : 'Welcome'}</h1><div class="muted" style="margin-top:8px">${edit ? 'Shown on the home screen and in your recaps.' : 'What should we call you?'}</div></header>
-    <section><label class="label" for="firstname">First name</label>
-      <input id="firstname" class="text" maxlength="30" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" data-input="nameDraft" value="${esc(ui.nameDraft)}"></section>
+    <section><label class="label" for="firstname">Name</label>
+      <input id="firstname" class="text" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="done" data-input="nameDraft" value="${esc(ui.nameDraft)}"></section>
     ${edit ? '' : `<section><label class="label" for="username">Username</label>
       <div class="atfield"><span aria-hidden="true">@</span><input id="username" class="text" maxlength="21" autocomplete="username" autocapitalize="none" spellcheck="false" data-input="userDraft" value="${esc(ui.userDraft)}" placeholder="yourname"></div>
-      <div class="muted small" id="userHint">Friends will find and add you by this name. Letters, numbers, dots and underscores.</div></section>
+      <div class="muted small" id="userHint">Friends find and add you by this name. Letters, numbers, dots and underscores. When accounts arrive, we check that no one else has it.</div></section>
     <section><label class="label" for="country">Country</label>
       <div style="display:flex;align-items:center;gap:12px"><span id="countryFlag" style="display:flex">${flagSvg(ui.countryDraft, 30)}</span><select id="country" class="text" style="max-width:none;flex:1" autocomplete="country" data-change="countryDraft">${countryOptions(ui.countryDraft)}</select></div></section>`}
     <section><button class="btn" data-act="saveName">${edit ? 'Save' : 'Continue'}</button>
@@ -1623,7 +1645,7 @@ function vToday() {
     }
   }
   return `<main class="home">
-    <header class="homehead"><div class="home-bar"><button class="avatar${avatar ? ' has' : ''}" data-act="tab" data-s="profile" aria-label="Your profile">${avatarFace(name)}</button>${streakBtnHtml()}<span class="date">${date}</span>${bellHtml()}${rankCornerHtml()}</div>
+    <header class="homehead"><div class="home-bar"><button class="avatar${avatar ? ' has' : ''}" data-act="tab" data-s="profile" aria-label="Your profile">${avatarFace(name)}</button>${streakBtnHtml()}<span class="date">${date}</span>${helpBtn('today')}${bellHtml()}${rankCornerHtml()}</div>
       <div class="hello"><p id="greeting">${esc(greeting())}</p><p class="muted" id="personalLine">${esc(personalLine())}</p></div></header>
     <section class="hero card-s" id="hero">${card}</section>
     ${weekBlockHtml()}
@@ -1665,7 +1687,7 @@ function vWorkout() {
   let h = `<div class="wk-top"><header class="wk-head">
       <button class="x" data-act="minimize" aria-label="Minimize workout. It keeps running">${ICON.chev}</button>
       <div class="wk-title"><div class="t">${esc(a.name)}</div><div class="muted small tnum"><span id="elapsed">${fmtClock(Math.floor((Date.now() - a.start) / 1000))}</span> · <span id="setcount">${done}/${total}</span> sets</div></div>
-      <button class="iconbtn" style="justify-self:end" data-act="pickForWorkout" aria-label="Add exercise">${ICON.plus}</button></header>
+      <span style="justify-self:end;display:flex">${helpBtn('workout')}<button class="iconbtn" data-act="pickForWorkout" aria-label="Add exercise">${ICON.plus}</button></span></header>
     <div class="wk-prog" aria-hidden="true"><span class="f" id="wkF" data-tw style="width:${pct.toFixed(1)}%"></span><span class="t" id="wkT" data-tw style="left:${pct.toFixed(1)}%"></span></div></div>
     <main class="wk-body">`;
   if (!a.ex.length) h += `<div class="empty">No exercises yet. Tap + to add one.</div>`;
@@ -1679,7 +1701,7 @@ function vWorkout() {
     const allDone = e.sets.length > 0 && e.sets.every((x) => x.done);
     if (allDone && !ui.openEx[ei]) { // a finished exercise folds to one line; tap to open it again
       const best = cardio ? null : bestSet(cleanSets(e));
-      h += `<button class="exfold ex card done${ui.justDone === ei ? ' folded' : ''}" id="ex-${ei}" data-act="unfold" data-e="${ei}" aria-label="${esc(exName(e.exId))}, done. Tap to show sets">
+      h += `<button class="exfold ex card done${ui.justDone === ei ? ' folded' : ''}" id="ex-${ei}" data-act="unfold" data-e="${ei}" aria-label="${esc(exName(e.exId))}, done. Tap to show sets">${exProgHtml(a, ei)}
         <span class="nm"><span class="okmark">${svg('<path d="M20 6 9 17l-5-5"/>', 14, 2)}</span><span>${esc(exName(e.exId))}</span></span>
         <span class="mono">${e.sets.length} set${e.sets.length === 1 ? '' : 's'}${best ? ' · ' + esc((best.kg > 0 ? fmtNum(best.kg) : 'BW') + ' × ' + best.reps) : cardio ? ' · ' + esc(fmtCardio(cardioTotal(cleanSets(e)))) : ''}</span></button>`;
       return;
@@ -1687,7 +1709,7 @@ function vWorkout() {
     const range = e.min && e.max ? e.min + '–' + e.max + ' reps · ' : '';
     const meta = cardio ? '<span class="link-muted">Cardio</span>'
       : `<button class="link-muted" data-act="openRest">${range}${restOn ? (nextEx && e.ss && nextEx.ss === e.ss ? 'rest after superset' : fmtTime(restFor(e.exId))) : 'rest off'}</button>`;
-    h += `<section class="ex card${ei === cur ? ' cur' : ''}${allDone ? ' done' : ''}" id="ex-${ei}" aria-label="${esc(exName(e.exId))}${allDone ? ', done' : ''}"><div class="ex-head">
+    h += `<section class="ex card${ei === cur ? ' cur' : ''}${allDone ? ' done' : ''}" id="ex-${ei}" aria-label="${esc(exName(e.exId))}${allDone ? ', done' : ''}">${exProgHtml(a, ei)}<div class="ex-head">
       <button data-act="exHistory" data-e="${ei}" aria-label="${esc(exName(e.exId))}: show history"><span class="ex-name" style="display:block">${esc(exName(e.exId))}</span>
       <span class="small muted exeq">${esc(eqOf(e.exId))}${linked ? ` · <span class="pos">Superset with ${esc(partners)}</span>` : ''}</span></button>
       ${meta}<button class="x" style="width:36px;height:36px" data-act="exMenu" data-e="${ei}" aria-label="Options for ${esc(exName(e.exId))}">${ICON.more}</button></div>
@@ -1810,9 +1832,9 @@ function vRoutines() {
       ${sel ? dayStartBtn(sel, r) : ''}
       <button class="link" style="align-self:flex-start" data-act="setActive" data-id="${r.id}">Make this my active split</button></div>`; }).join('');
   return `<main class="screen tabbed">
-    <header class="headrow"><h1 class="title">Routines</h1><div class="hdacts"><button class="chip impchip" data-act="importSplitClick" id="importSplitBtn" aria-label="${L('Import a split from a CSV file', 'Importér et split fra en CSV-fil')}"><span class="ic">${ICON.importf}</span><span class="tx">${L('Import', 'Importér')}</span></button><button class="chip" data-act="newRoutine">+ New split</button></div></header>
+    <header class="headrow"><h1 class="title">Routines</h1><div class="hdacts">${helpBtn('routines')}<button class="chip impchip" data-act="importSplitClick" id="importSplitBtn" aria-label="${L('Import a split from a CSV file', 'Importér et split fra en CSV-fil')}"><span class="ic">${ICON.importf}</span><span class="tx">${L('Import', 'Importér')}</span></button><button class="chip" data-act="newRoutine" aria-label="New split">+ New<span class="nsw"> split</span></button></div></header>
     ${state.routines.length ? `${activeCard}${others.length ? `<section class="list" id="otherSplits"><div class="label">Other splits</div>${otherCards}</section>` : ''}
-      <p class="muted small" style="margin:0">A split is the days you train. Cycle runs the days in order; Weekdays ties each day to a weekday. ${L('Got a split from a friend? Tap Import.', 'Har du fået et split af en ven? Tryk på Importér.')}</p>`
+`
     : `<div class="empty" style="display:flex;flex-direction:column;gap:12px;align-items:stretch">A split is the days you train, like Push, Pull and Legs.<button class="btn" data-act="newRoutine" id="emptyNewSplit">Create your first split</button><button class="btn ghost" data-act="importSplitClick" id="emptyImportSplit">${L('Import a split from a friend', 'Importér et split fra en ven')}</button></div>`}
   </main>${tabsHtml()}`;
 }
@@ -1926,7 +1948,7 @@ function chartSvg(values, label) {
   const w = 350, h = 96, pad = 6;
   const min = Math.min(...values), max = Math.max(...values), span = (max - min) || 1;
   const pts = values.map((v, i) => (i / (values.length - 1) * w).toFixed(1) + ',' + (h - pad - (v - min) / span * (h - 2 * pad)).toFixed(1)).join(' ');
-  return `<svg width="100%" height="96" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}"><line x1="0" y1="${h - 1}" x2="${w}" y2="${h - 1}" stroke="rgba(237,237,235,.12)"/><polyline fill="none" stroke="#F2C230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${pts}"/></svg>`;
+  return `<svg width="100%" height="96" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}"><line x1="0" y1="${h - 1}" x2="${w}" y2="${h - 1}" stroke="rgba(237,237,235,.12)"/><polyline fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${pts}"/></svg>`;
 }
 const cardioTotal = (sets) => ({ min: sets.reduce((t, s) => t + (s.min || 0), 0), km: sets.reduce((t, s) => t + (s.km || 0), 0) || null });
 /* Estimated strength over time. Each lift counts with its best e1RM over its last 3 sessions, so one off day does not pull it down,
@@ -2097,12 +2119,12 @@ function vProfile() {
   const favs = exerciseSessions(0).slice(0, 3);
   return `<main class="screen tabbed prof" style="padding-top:0">
     ${profileHeadHtml(s, {
-      bar: `<h1>Profile</h1><button class="iconbtn round" data-act="openSettings" aria-label="Settings">${ICON.gear}</button>`,
+      bar: `<h1>Profile</h1><span style="display:flex;gap:8px">${helpBtn('profile', true)}<button class="iconbtn round" data-act="openSettings" aria-label="Settings">${ICON.gear}</button></span>`,
       avatar: `<button class="avbtn" id="profAvatar" data-act="avatarMenu" aria-label="${avatar ? L('Change or remove your profile picture', 'Skift eller fjern dit profilbillede') : L('Add a profile picture', 'Tilføj et profilbillede')}"><span class="avatar big${avatar ? ' has' : ''}">${avatarFace(s.name)}</span>${avatar ? '' : `<span class="avbadge" aria-hidden="true">${svg('<path d="M12 5v14M5 12h14"/>', 16, 2)}</span>`}</button>`,
       actions: `<button class="chip" data-act="viewAs" aria-label="See your profile as others see it">View as</button><button class="chip" data-act="editProfile">Edit profile</button>`,
       name: `<button class="uw" data-act="editName">${s.name ? esc(s.name) : 'Add your name'}</button>`,
       tag: privacy().private ? '<span id="privateTag" class="ptag">' + svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 12, 1.8) + ' Private</span>' : '',
-      bio: !!s.bio, tags: profileTagsHtml(s),
+      bio: !!s.bio, tags: profileTagsHtml(s) + profileBadgesHtml(),
       extra: !s.username || !s.bio || !(s.gym || s.style || s.city) ? `<button class="link" id="completeProfile" style="align-self:flex-start;min-height:32px" data-act="editProfile">+ Add ${[!s.username && 'a username', !(s.gym || s.style || s.city) && 'your gym', !s.bio && 'a bio'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1')}</button>` : '' })}
     <section class="statstrip" aria-label="Your numbers">
       <div><div class="stat-v cu">${H.length}</div><div class="muted small">Workouts</div></div>
@@ -2139,8 +2161,8 @@ function profileTagsHtml(s, withSplit = true) { // how and where you train, as s
   return tags.length ? `<div class="ptags" id="trainLine">${tags.map(([t, d]) => `<span class="ptagi">${svg(d, 14, 1.7)}<span class="uw">${esc(t)}</span></span>`).join('')}</div>` : '';
 }
 // who sees what: a private profile shows others only your name, picture and gym; friends always see everything
-const PRIV_ITEMS = { workouts: 'Recent workouts', ranks: 'Ranks and records', stats: 'Workouts and hours', body: 'Bodyweight' };
-function privacy() { const p = state.settings.privacy || {}; return { private: !!p.private, show: { workouts: true, ranks: true, stats: true, body: false, ...(p.show || {}) } }; }
+const PRIV_ITEMS = { workouts: 'Recent workouts', ranks: 'Ranks and records', badges: 'Achievements and overall rank', stats: 'Workouts and hours', body: 'Bodyweight' };
+function privacy() { const p = state.settings.privacy || {}; return { private: !!p.private, show: { workouts: true, ranks: true, badges: true, stats: true, body: false, ...(p.show || {}) } }; }
 function vPublicProfile() {
   const s = state.settings; const H = state.history; const mode = ui.viewAs || 'public';
   const pv = privacy(); const friend = mode === 'friend'; const can = (k) => friend || (!pv.private && pv.show[k]);
@@ -2156,7 +2178,7 @@ function vPublicProfile() {
       actions: friend ? `<span class="chip pfriend">${svg('<path d="M20 6 9 17l-5-5"/>', 14, 2)} Friends</span>` : `<button class="chip" data-act="previewRequest">Add friend</button>`,
       name: `<span class="pn">${esc(s.name || 'No name')}</span>`,
       tag: pv.private ? `<span class="ptag">${lock} Private</span>` : '',
-      bio: can('workouts'), tags: profileTagsHtml(s, can('workouts')) })}
+      bio: can('workouts'), tags: profileTagsHtml(s, can('workouts')) + (can('badges') ? profileBadgesHtml(false) : '') })}
     <div class="ptabs"><div class="seg" role="group" aria-label="See your profile as">${[['public', 'Not a friend'], ['friend', 'A friend']].map(([v, l]) => `<button data-act="viewAsMode" data-v="${v}" aria-pressed="${mode === v}">${l}</button>`).join('')}</div></div>
     <div class="muted small pvnote" id="viewAsNote">This is how your profile looks to ${friend ? 'your friends. Friends see everything' : pv.private ? 'people who are not your friends. Your profile is private' : 'people who are not your friends'}.</div>
     ${!friend && pv.private ? `<section class="card-s ap rin" id="lockedCard" style="gap:12px;align-items:flex-start"><span class="muted">${svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 26, 1.5)}</span>
@@ -2206,7 +2228,7 @@ function bannerArt(style, h = 160) {
     chalk: `<rect width="${W}" height="${h}" fill="#222224"/>${Array.from({ length: 70 }, (_, i) => { const x = (i * 97) % W, y = (i * 53) % h, r = 6 + (i * 7) % 26; return `<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(237,237,235,${(0.015 + (i % 5) * 0.008).toFixed(3)})"/>`; }).join('')}
       <path d="M-10 ${h * 0.7} C ${W * 0.3} ${h * 0.5}, ${W * 0.6} ${h * 0.95}, ${W + 10} ${h * 0.6}" stroke="rgba(237,237,235,.12)" stroke-width="10" fill="none" stroke-linecap="round"/>`,
     plates: `<rect width="${W}" height="${h}" fill="#161617"/><rect x="0" y="${h * 0.5 - 4}" width="${W}" height="8" fill="#2E2E31"/>
-      ${[[40, '#D8433A', 0.9], [68, '#2F6FD6', 0.9], [94, '#F2C230', 0.8], [116, '#3E9B5F', 0.7]].map(([x, c, k]) => `<rect x="${W - x - 18}" y="${h * (0.5 - k / 2)}" width="18" height="${h * k}" rx="4" fill="${c}" opacity=".55"/>`).join('')}
+      ${[[40, '#D8433A', 0.9], [68, '#2F6FD6', 0.9], [94, '#E8E8E4', 0.8], [116, '#3E9B5F', 0.7]].map(([x, c, k]) => `<rect x="${W - x - 18}" y="${h * (0.5 - k / 2)}" width="18" height="${h * k}" rx="4" fill="${c}" opacity=".55"/>`).join('')}
       ${[[40, '#D8433A', 0.9], [68, '#2F6FD6', 0.9]].map(([x, c, k]) => `<rect x="${x}" y="${h * (0.5 - k / 2)}" width="18" height="${h * k}" rx="4" fill="${c}" opacity=".35"/>`).join('')}`,
     night: `<defs><radialGradient id="bn" cx="75%" cy="10%" r="90%"><stop offset="0" stop-color="#2A2A40"/><stop offset=".6" stop-color="#151518"/><stop offset="1" stop-color="#111112"/></radialGradient></defs><rect width="${W}" height="${h}" fill="url(#bn)"/>
       ${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 131) % W}" cy="${(i * 37) % (h * 0.7)}" r="${i % 7 === 0 ? 1.4 : 0.8}" fill="rgba(237,237,235,${i % 3 ? 0.35 : 0.7})"/>`).join('')}`
@@ -2318,7 +2340,7 @@ function leaderboardCardHtml() { // in the Arena
 function vArena() {
   const st = streakInfo(); const g = state.goal; const unit = st.per + (st.n === 1 ? '' : 's');
   return `<main class="screen tabbed">
-    <header><h1 class="title">Arena</h1><div class="muted small">Ranks, quests, streaks and achievements</div></header>
+    <header><div class="headrow"><h1 class="title">Arena</h1>${helpBtn('arena')}</div><div class="muted small">Ranks, quests, streaks and achievements</div></header>
     ${rankSectionHtml()}
     ${leaderboardCardHtml()}
     ${questsHtml() || `<section class="list" id="quests"><h2 style="margin:0;font-size:15px">This week's quests</h2><div class="empty">Your first quests appear once you have a split or a workout.</div></section>`}
@@ -2334,7 +2356,7 @@ function vFriends() {
   const s = state.settings;
   const soon = (t, d, ic) => `<div class="rank-row" style="opacity:.75"><span style="color:var(--muted);flex:none">${ic}</span><span class="rank-main"><span>${t}</span><span class="muted small">${d}</span></span><span class="mono small muted">Soon</span></div>`;
   return `<main class="screen tabbed">
-    <header><h1 class="title">Friends</h1><div class="muted small">${s.username ? '@' + esc(s.username) : 'Choose a username on your profile so friends can find you'}</div></header>
+    <header><div class="headrow"><h1 class="title">Friends</h1>${helpBtn('friends')}</div><div class="muted small">${s.username ? '@' + esc(s.username) : 'Choose a username on your profile so friends can find you'}</div></header>
     <section class="card-s" id="friendsEmpty" style="gap:12px;align-items:flex-start">
       <span style="color:var(--muted)">${svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.5 3.5 5.2"/>', 32, 1.5)}</span>
       <h2 style="margin:0;font-size:20px">Train with your friends</h2>
@@ -2634,7 +2656,7 @@ function bmTagsSvg(pct) {
   return out.join('');
 }
 const BM_COL = { '': '#3C3C40', t: '#737378', s: '#5A5A5F', h: '#28282B' };
-function bodyMapHtml(fill, label, id, tags, tap) {
+function bodyMapHtml(fill, label, id, tags, tap, side) { // side: 'f' or 'b' shows one side only
   const MX = ' transform="matrix(-1 0 0 1 100 0)"';
   // each shape: its fill, its fibres, then a shading overlay (a <use> of the same shape) so later shapes sit on top
   // the grey silhouette, then the muscles in one group (.bmm) that fades in over it when the map first shows
@@ -2647,7 +2669,7 @@ function bodyMapHtml(fill, label, id, tags, tap) {
       + (fb ? `<path class="bmf" id="${k}f" d="${fb}"/>` + (w ? '' : `<use class="bmf" href="#${k}f"${MX}/>`) : '')
       + ov + '/>' + (w ? '' : ov + MX + '/>');
   }).join('') + '</g></g>';
-  return `<svg class="bodymap${tags ? ' tagged' : ''}" id="${id}" data-k="${id}${tags ? ':up' : ''}" viewBox="${tags ? '-58 0 316 200' : '6 0 188 200'}" width="100%" role="img" aria-label="${esc(label)}">
+  return `<svg class="bodymap${tags ? ' tagged' : ''}" id="${id}" data-k="${id}${tags ? ':up' : ''}" viewBox="${tags ? '-58 0 316 200' : side === 'f' ? '6 0 88 200' : side === 'b' ? '106 0 88 200' : '6 0 188 200'}" width="100%" role="img" aria-label="${esc(label)}">
     <defs><radialGradient id="${id}-sh" cx=".5" cy=".42" r=".62" fx=".44" fy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".42" stop-color="#fff" stop-opacity=".02"/><stop offset=".76" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".52"/></radialGradient><radialGradient id="${id}-sk" cx=".5" cy=".4" r=".66" fx=".45" fy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient></defs>
     ${view('front', 0)}${view('back', 100)}
     <text x="50" y="199" text-anchor="middle" font-size="8.5" fill="#85858B">${L('Front', 'Forside')}</text><text x="150" y="199" text-anchor="middle" font-size="8.5" fill="#85858B">${L('Back', 'Bagside')}</text>${tags ? bmTagsSvg(tags) : ''}</svg>`;
@@ -2673,7 +2695,7 @@ function recoveryHtml() {
   const R = recovery(), now = Date.now();
   const tired = BODY_MUSCLES.filter((m) => R[m].rec < 1).sort((a, b) => R[a].readyAt - R[b].readyAt);
   const ready = BODY_MUSCLES.filter((m) => R[m].rec >= 1);
-  const fill = (m) => (R[m].rec >= 1 ? '#4A4A4F' : mixHex('#6B5A24', '#F2C230', Math.min(1, (1 - R[m].rec) * 1.4)));
+  const fill = (m) => (R[m].rec >= 1 ? '#4A4A4F' : mixHex('#8A8A8F', '#FFFFFF', Math.min(1, (1 - R[m].rec) * 1.4)));
   const label = L('Recovery map. Recovering: ', 'Restitutionskort. Restituerer: ') + (tired.length ? tired.map(mName).join(', ') : L('none', 'ingen')) + '. ' + L('Ready: ', 'Klar: ') + ready.map(mName).join(', ');
   const head = tired.length ? L(tired.length === 1 ? '1 muscle needs rest' : tired.length + ' muscles need rest', tired.length === 1 ? '1 muskel skal hvile' : tired.length + ' muskler skal hvile') : L('All muscles are ready', 'Alle muskler er klar');
   if (ui.bmTags) {
@@ -2689,7 +2711,7 @@ function recoveryHtml() {
   return `<section id="recovery" class="recblock">${bmSeg()}
     <div class="rechead${tired.length ? '' : ' ok'}" id="recHead"><span class="recdot"></span>${esc(head)}</div>
     <div class="bmwrap">${bodyMapHtml(fill, label, 'recMap', null, true)}
-      <div class="bmlegend"><span><i style="background:#F2C230"></i>${L('Needs rest', 'Skal hvile')}</span><span><i style="background:#4A4A4F"></i>${L('Ready', 'Klar')}</span></div>
+      <div class="bmlegend"><span><i style="background:#FFFFFF"></i>${L('Needs rest', 'Skal hvile')}</span><span><i style="background:#4A4A4F"></i>${L('Ready', 'Klar')}</span></div>
       <div class="bmhint">${L('Tap a muscle to see its exercises', 'Tryk på en muskel for at se øvelserne')}</div></div>
     ${tired.length ? `<div class="list ap rin" id="recList">${tired.map((m) => `<div class="row recrow"><span style="flex:1;min-width:0">${esc(mName(m))}</span><span class="tnum" style="flex:none;color:var(--accent)">${esc(fmtIn(R[m].readyAt - now))}</span></div>`).join('')}
       <div class="row"><span class="muted">${L('Everything else is ready', 'Alt andet er klar')}</span></div></div>` : ''}
@@ -3355,7 +3377,7 @@ function sumMusclesHtml(w) {
   const ms = BODY_MUSCLES.filter((m) => by[m]); if (!ms.length) return '';
   const R = recovery(), now = Date.now();
   ms.sort((x, y) => R[y].readyAt - R[x].readyAt);
-  const fill = (m) => (by[m] ? '#F2C230' : '#3A3A3E');
+  const fill = (m) => (by[m] ? '#EDEDEB' : '#3A3A3E');
   return `<section id="sumMuscles" style="gap:12px"><div class="label">${L('Trained today', 'Trænet i dag')}</div>
     <div class="bmwrap">${bodyMapHtml(fill, L('Trained today: ', 'Trænet i dag: ') + ms.map(mName).join(', '), 'sumMap')}</div>
     <div class="list">${ms.map((m) => `<div class="row"><span style="flex:1;min-width:0">${esc(mName(m))} <span class="muted small">· ${by[m]} ${by[m] === 1 ? 'set' : 'sets'}</span></span><span class="tnum" style="flex:none;color:var(--accent)">${R[m].readyAt > now ? esc(L('rest ', 'hvil ') + fmtIn(R[m].readyAt - now).replace(/^(ready in|klar om) /, '')) : esc(L('ready', 'klar'))}</span></div>`).join('')}</div></section>`;
@@ -3419,7 +3441,8 @@ function vEditProfile() {
       <div style="display:flex;gap:16px"><button class="link" data-act="pickBanner">${banner ? 'Change photo' : '+ Upload a photo'}</button>${banner ? '<button class="link-muted" data-act="removeBanner">Remove photo</button>' : ''}</div>
       ${banner ? '' : `<div class="bstyles" role="group" aria-label="Banner style">${Object.entries(BANNER_STYLES).map(([k, l]) => `<button class="bstyle" data-act="bannerStyle" data-v="${k}" aria-pressed="${(s.bannerStyle || 'graphite') === k}" aria-label="${l} banner">${bannerArt(k, 56)}<span>${l}</span></button>`).join('')}</div>`}</section>
     <section><label class="label" for="puser">Username</label>
-      <div class="atfield"><span aria-hidden="true">@</span><input id="puser" class="text" maxlength="21" autocapitalize="none" spellcheck="false" data-input="profUser" value="${esc(ui.profUser)}"></div></section>
+      <div class="atfield"><span aria-hidden="true">@</span><input id="puser" class="text" maxlength="21" autocapitalize="none" spellcheck="false" data-input="profUser" value="${esc(ui.profUser)}"></div>
+      <div class="muted small">When accounts arrive, we check that no one else has it.</div></section>
     <section><label class="label" for="bio">Bio</label>
       <textarea id="bio" class="text" style="height:96px;padding:12px 12px;resize:none" maxlength="150" data-input="bioDraft" placeholder="A line about you and your training">${esc(ui.bioDraft)}</textarea>
       <div class="headrow"><span class="small danger" id="bioErr" role="alert">${hasBadWords(ui.bioDraft) ? 'Keep it friendly: no swear words or slurs' : ''}</span><span class="muted small" id="bioCount">${ui.bioDraft.length}/150</span></div></section>
@@ -3477,7 +3500,7 @@ function vWorkoutDetail() {
 function vSettings() {
   const s = state.settings;
   return `<main class="screen">${backHtml('Profile')}
-    <h1 class="title">Settings</h1>
+    <div class="headrow"><h1 class="title">Settings</h1>${helpBtn('settings')}</div>
     <section class="list"><div class="label">Units</div>
       <div class="row"><span>Weight</span><span class="right">kg</span></div>
       <div class="row"><span>Body</span><span class="right">cm</span></div>
@@ -3603,16 +3626,55 @@ function syncBadges() {
   if (fresh.length || gone) save();
   return fresh;
 }
+// one drawn symbol per kind of achievement, in a 24 grid (stroke icons)
+const BADGE_GLYPH = {
+  workouts: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+  streak: '<path d="M12 3.5c.8 2.6 3.8 4.4 3.8 8.4a3.8 3.8 0 0 1-7.6 0c0-1.9.9-3.1 1.9-4 .1 1.8.9 2.8 1.9 2.9-.2-2.6-.9-4.7 0-7.3z"/>',
+  prs: '<path d="M8 4.5h8V9a4 4 0 0 1-8 0zM8 6.5H5.5a2.8 2.8 0 0 0 2.9 3.3M16 6.5h2.5a2.8 2.8 0 0 1-2.9 3.3M12 13v3.5M9 20h6M10 16.5h4V20h-4z"/>',
+  volume: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/>',
+  km: '<circle cx="6" cy="18" r="1.8"/><circle cx="18" cy="6" r="1.8"/><path d="M7.8 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7.2"/>',
+  early: '<path d="M12 4v2.5M5.4 8.4l1.7 1.7M18.6 8.4l-1.7 1.7M3.5 17h17M7 17a5 5 0 0 1 10 0M9 20.5h6"/>',
+  night: '<path d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z"/><path d="M17 4.5v2M16 5.5h2"/>',
+  full: '<circle cx="12" cy="4.8" r="1.8"/><path d="M6 9h12M12 9v5.5M8.8 20.5l3.2-6 3.2 6"/>',
+  rank: '<path d="M12 4l2.3 4.7 5.2.8-3.8 3.6.9 5.1L12 15.8l-4.6 2.4.9-5.1-3.8-3.6 5.2-.8z"/>'
+};
 function badgeIcon(b, on, size = 56) {
-  const fs = b.lbl.length <= 2 ? 17 : b.lbl.length === 3 ? 14 : 12;
-  const ring = !on ? '#2C2C2F' : b.k === 'rank' ? TIERS[b.n].ring : b.k === 'prs' || b.k === 'streak' ? '#F2C230' : '#EDEDEB';
+  const ring = !on ? '#3A3A3E' : b.k === 'rank' ? TIERS[b.n].ring : b.k === 'prs' || b.k === 'streak' ? '#FFFFFF' : '#A3A3A6';
+  const ink = !on ? '#4A4A4F' : b.k === 'rank' ? '#F2F3F5' : ring;
+  const small = size < 40; // in a small stack the symbol alone reads best
+  const num = !small && /\d/.test(b.lbl) ? b.lbl : b.k === 'rank' && !small ? b.lbl : '';
+  const gs = small ? 1.25 : num ? 0.95 : 1.15, gy = num ? 21.5 : 28; // symbol scale and centre
+  const glyph = `<g transform="translate(${(28 - 12 * gs).toFixed(2)} ${(gy - 12 * gs).toFixed(2)}) scale(${gs})" fill="none" stroke="${ink}" stroke-width="${(1.6 / gs).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${BADGE_GLYPH[b.k] || ''}</g>`;
+  const gid = `bg-${b.k === 'rank' ? 'r' + b.n : 'n'}-${on ? 1 : 0}`;
+  const grad = b.k === 'rank' && on
+    ? `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mixHex(TIERS[b.n].fill, '#FFFFFF', 0.08)}"/><stop offset="1" stop-color="${TIERS[b.n].fill}"/></linearGradient>`
+    : `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${on ? '#26262A' : '#18181A'}"/><stop offset="1" stop-color="${on ? '#17171A' : '#141415'}"/></linearGradient>`;
+  const hex = (r) => [0, 1, 2, 3, 4, 5].map((k) => { const a = Math.PI / 3 * k - Math.PI / 2; return (28 + r * Math.cos(a)).toFixed(1) + ',' + (28 + r * Math.sin(a)).toFixed(1); }).join(' ');
   const shape = b.k === 'rank'
-    ? `<polygon points="${[0, 1, 2, 3, 4, 5].map((i) => { const a = Math.PI / 3 * i - Math.PI / 2; return (28 + 25 * Math.cos(a)).toFixed(1) + ',' + (28 + 25 * Math.sin(a)).toFixed(1); }).join(' ')}" fill="${on ? TIERS[b.n].fill : '#141415'}" stroke="${ring}" stroke-width="1.5" stroke-linejoin="round"/>`
-    : `<rect x="3" y="3" width="50" height="50" rx="16" fill="${on ? '#1A1A1C' : '#141415'}" stroke="${ring}" stroke-width="1.5"/>`;
-  return `<svg width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true">${shape}
-    <text x="28" y="${(28 + fs * 0.36).toFixed(1)}" text-anchor="middle" font-family="SF Mono,ui-monospace,Menlo,monospace" font-size="${fs}" font-weight="500" fill="${on ? '#EDEDEB' : '#47474A'}">${esc(b.lbl)}</text></svg>`;
+    ? `<polygon points="${hex(26)}" fill="url(#${gid})" stroke="${ring}" stroke-width="1.8" stroke-linejoin="round"/><polygon points="${hex(21.5)}" fill="none" stroke="${ring}" stroke-opacity=".45" stroke-width="1" stroke-linejoin="round"/>`
+    : `<circle cx="28" cy="28" r="25.5" fill="url(#${gid})" stroke="${ring}" stroke-width="1.8"/><circle cx="28" cy="28" r="21" fill="none" stroke="${ring}" stroke-opacity="${on ? '.35' : '.6'}" stroke-width="1"/>`;
+  const fs = num.length <= 2 ? 10.5 : num.length === 3 ? 9.5 : 8.5;
+  const label = num ? `<text x="28" y="${b.k === 'rank' ? 41.5 : 40.5}" text-anchor="middle" font-family="SF Mono,ui-monospace,Menlo,monospace" font-size="${fs}" font-weight="600" letter-spacing=".02em" fill="${ink}">${esc(num)}</text>` : '';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true"><defs>${grad}</defs>${shape}${glyph}${label}</svg>`;
 }
 const badgeById = (id) => BADGES.find((b) => b.id === id);
+// best first, used wherever achievements are lined up: the profile stack and the achievements screen
+const BADGE_ORDER = ['rk6', 'w1000', 'v1000', 'rk5', 's52', 'w500', 'pr50', 'rk4', 'w250', 's26', 'v100', 'km100', 'rk3', 'w100', 'pr10', 's12', 'w50', 'rk2', 'v10', 'full', 'km10', 'w10', 's4', 'pr1', 'night', 'early', 'first'];
+const badgeWorth = (b) => { const i = BADGE_ORDER.indexOf(b.id); return i < 0 ? BADGE_ORDER.length : i; };
+const topBadges = () => BADGES.filter((b) => state.badges[b.id]).sort((a, b) => badgeWorth(a) - badgeWorth(b));
+// On the profile, by the tags: your overall rank, then your best achievements stacked on top of each other, best on the left.
+// Tap the stack for all achievements, the rank for Ranks. tap = false draws it for View as.
+function profileBadgesHtml(tap = true) {
+  syncBadges();
+  const got = topBadges(), top = got.slice(0, 5);
+  const o = rankReady() ? overallRank(rankAll()) : null, r = o && o.t != null ? o : null;
+  if (!got.length && !r) return '';
+  const el = (act, inner, label, id) => tap ? `<button class="pbtn" id="${id}" data-act="${act}" aria-label="${esc(label)}">${inner}</button>` : `<div class="pbtn" id="${id}" role="img" aria-label="${esc(label)}">${inner}</div>`;
+  const rank = r ? el('openRanks', `${rankEmblem(r, 30)}<span class="pbl">${esc(rankName(r))}</span>`, L('Overall rank', 'Samlet rank') + ': ' + rankName(r), 'profRank') : '';
+  const stack = got.length ? el('openBadges', `<span class="bstack">${top.map((b, i) => `<span class="bst" data-id="${b.id}" style="z-index:${top.length - i}">${badgeIcon(b, true, 30)}</span>`).join('')}</span><span class="pbl mono">${got.length}/${BADGES.length}</span>`,
+    L('Best achievements', 'Bedste præstationer') + ': ' + top.map((b) => L(b.en, b.da)).join(', ') + '. ' + got.length + ' ' + L('of', 'af') + ' ' + BADGES.length + (tap ? '. ' + L('See all', 'Se alle') : ''), 'profBadgeStack') : '';
+  return `<div class="pbadges" id="profBadges">${rank}${stack}</div>`;
+}
 const badgeCell = (b, tap = true) => { const on = !!state.badges[b.id];
   return `<${tap ? `button data-act="badgeInfo" data-id="${b.id}"` : 'div'} class="bcell${on ? '' : ' off'}" aria-label="${esc(L(b.en, b.da))}${on ? '' : ', ' + L('locked', 'låst')}">${badgeIcon(b, on)}<span>${esc(L(b.en, b.da))}</span></${tap ? 'button' : 'div'}>`; };
 function badgeProgress(b, S) {
@@ -3635,7 +3697,146 @@ function vBadges() {
   const n = BADGES.filter((b) => state.badges[b.id]).length;
   return `<main class="screen">${backHtml(backLabel('Arena'))}
     <header><h1 class="title">${L('Achievements', 'Præstationer')}</h1><div class="muted small">${n} ${L('of', 'af')} ${BADGES.length} ${L('unlocked', 'låst op')}</div></header>
-    <section><div class="bgrid" id="allBadges">${BADGES.map((b) => badgeCell(b)).join('')}</div></section></main>`;
+    <section><div class="bgrid" id="allBadges">${[...topBadges(), ...BADGES.filter((b) => !state.badges[b.id])].map((b) => badgeCell(b)).join('')}</div></section></main>`;
+}
+
+/* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
+   KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
+   The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
+const FAQ_VERSION = '0.23';
+const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
+const FAQ = {
+  today: [
+    ['What is on Today?', 'Hvad er der på I dag?',
+      'Your next workout from your active split, and your week so far against your goal. Tap the line with the number of exercises to see them, each with today’s target.',
+      'Din næste træning fra dit aktive split og din uge indtil nu mod dit mål. Tryk på linjen med antal øvelser for at se dem, hver med dagens mål.'],
+    ['How is today’s target worked out?', 'Hvordan bliver dagens mål regnet ud?',
+      'From your last sets of that exercise and the rep range in your split. Until every set reaches the top of the range, the target is one more rep. When they all do, the weight goes up.',
+      'Ud fra dine sidste sæt i øvelsen og rep-intervallet i dit split. Indtil alle sæt når toppen af intervallet, er målet én rep mere. Når de alle gør, går vægten op.'],
+    ['Why is a target yellow and lighter than last time?', 'Hvorfor er et mål gult og lettere end sidst?',
+      'The lift has stalled: 4 sessions over at least 2 weeks without beating your earlier best. A week at about 10 % less, with the same reps, usually gets it moving again.',
+      'Løftet står stille: 4 træninger over mindst 2 uger uden at slå dit tidligere bedste. En uge med cirka 10 % mindre og de samme reps får det som regel i gang igen.'],
+    ['How does the streak work?', 'Hvordan virker streaken?',
+      'The flame counts how many weeks (or months) in a row you have reached your goal. Change the goal under Profile › Overview › Goal.',
+      'Flammen tæller, hvor mange uger (eller måneder) i træk du har nået dit mål. Du ændrer målet under Profile › Overview › Goal.'],
+    ['Can I train another day than the one shown?', 'Kan jeg træne en anden dag end den viste?',
+      'Yes. Tap Choose another day, or pick a day from the split menu at the top of the card.',
+      'Ja. Tryk Choose another day, eller vælg en dag i split-menuen øverst i kortet.']
+  ],
+  workout: [
+    ['How do I log a set?', 'Hvordan logger jeg et sæt?',
+      'Type the weight and reps and tap the tick. Empty fields use the faded numbers from last time, so you can tick straight away when you did the same.',
+      'Skriv vægt og reps, og tryk på fluebenet. Tomme felter bruger de svage tal fra sidst, så du kan trykke med det samme, hvis du lavede det samme.'],
+    ['What does the bar on top of each exercise show?', 'Hvad viser baren øverst på hver øvelse?',
+      'How far you are with the exercise. Every set and every rest between them is one step, so the bar moves on while you rest. When the rest is over it flashes green and stays green: you are ready for the next set.',
+      'Hvor langt du er med øvelsen. Hvert sæt og hver pause imellem er ét trin, så baren bevæger sig, mens du hviler. Når pausen er slut, blinker den grønt og bliver grøn: du er klar til næste sæt.'],
+    ['What does Use next to the target do?', 'Hvad gør Brug ved siden af målet?',
+      'It fills the sets you haven’t ticked with today’s target. You can still change each number.',
+      'Den udfylder de sæt, du ikke har afkrydset, med dagens mål. Du kan stadig rette hvert tal.'],
+    ['How do warm-up, drop and failure sets work?', 'Hvordan virker opvarmnings-, drop- og failure-sæt?',
+      'Tap the set number to switch between a normal set, W (warm-up), D (drop set) and F (to failure). Warm-ups don’t count as hard sets.',
+      'Tryk på sætnummeret for at skifte mellem almindeligt sæt, W (opvarmning), D (drop-sæt) og F (til failure). Opvarmning tæller ikke som hårde sæt.'],
+    ['Where are superset, notes and the plate calculator?', 'Hvor er superset, noter og pladeberegneren?',
+      'In the ⋯ menu on each exercise, together with history, moving the exercise, warm-up sets and removing it. Swipe the menu down to close it.',
+      'I ⋯-menuen på hver øvelse sammen med historik, flyt øvelse, opvarmningssæt og fjern øvelse. Swipe menuen ned for at lukke den.'],
+    ['How do I change the rest timer?', 'Hvordan ændrer jeg pausetimeren?',
+      'It starts after each ticked set, 3 minutes by default. Change the time, the sound or turn it off under Settings › Rest timer.',
+      'Den starter efter hvert afkrydset sæt, 3 minutter som standard. Ret tiden, lyden eller slå den fra under Settings › Rest timer.'],
+    ['What do the red muscles on the figure mean?', 'Hvad betyder de røde muskler på figuren?',
+      'Red is what the exercise works most, a softer red the muscles that help. It is the same figure as in Muscle activity.',
+      'Rødt er det, øvelsen rammer mest, og svagere rødt er de muskler, der hjælper. Det er den samme figur som under Muskelaktivitet.']
+  ],
+  routines: [
+    ['What is a split?', 'Hvad er et split?',
+      'The days you train, each with its exercises, sets and rep ranges. Your active split decides the next workout on Today.',
+      'De dage, du træner, hver med øvelser, sæt og rep-intervaller. Dit aktive split bestemmer den næste træning på I dag.'],
+    ['What is the difference between Cycle and Weekdays?', 'Hvad er forskellen på Cyklus og Ugedage?',
+      'Cycle runs the days in order, whatever the weekday, and starts over at the end. Weekdays ties each day to a weekday, so Monday is always the same workout.',
+      'Cyklus kører dagene i rækkefølge uanset ugedag og starter forfra til sidst. Ugedage knytter hver dag til en ugedag, så mandag altid er den samme træning.'],
+    ['How do I share a split with a friend?', 'Hvordan deler jeg et split med en ven?',
+      'Open the split and tap Share split. You choose whether your weights go with it. Your friend taps Import here and picks the file.',
+      'Åbn splittet, og tryk Share split. Du vælger, om dine vægte følger med. Din ven trykker Importér her og vælger filen.'],
+    ['How do I set the rep range?', 'Hvordan sætter jeg rep-intervallet?',
+      'Edit the split and tap the range next to an exercise. The targets on Today and in the workout use it.',
+      'Redigér splittet, og tryk på intervallet ved en øvelse. Målene på I dag og under træningen bruger det.'],
+    ['Can I have more than one split?', 'Kan jeg have mere end ét split?',
+      'Yes. One is active, the others wait under Other splits. Tap Make this my active split to switch.',
+      'Ja. Ét er aktivt, de andre venter under Other splits. Tryk Make this my active split for at skifte.']
+  ],
+  arena: [
+    ['How do ranks work?', 'Hvordan virker ranks?',
+      'Each lift gets a rank from your best set compared with your bodyweight: Iron, Bronze, Silver, Gold, Platinum, Diamond and Master, each with divisions 1 to 3, where 3 is best. Ranks need your sex and weight.',
+      'Hvert løft får en rank ud fra dit bedste sæt sammenlignet med din kropsvægt: Iron, Bronze, Silver, Gold, Platinum, Diamond og Master, hver med division 1 til 3, hvor 3 er bedst. Ranks kræver dit køn og din vægt.'],
+    ['What is my overall rank?', 'Hvad er min samlede rank?',
+      'The average of all your ranked lifts. It needs at least 3 ranked lifts and shows in the corner of Today and on your profile.',
+      'Gennemsnittet af alle dine rankede løft. Den kræver mindst 3 rankede løft og står i hjørnet på I dag og på din profil.'],
+    ['Are the other players on the leaderboard real?', 'Er de andre spillere på ranglisten rigtige?',
+      'Not yet. They are example players until the server is live. Your own position is worked out from your real lifts.',
+      'Ikke endnu. Det er eksempelspillere, indtil serveren er klar. Din egen placering er regnet ud fra dine rigtige løft.'],
+    ['How do I unlock achievements?', 'Hvordan låser jeg præstationer op?',
+      'By training: workouts, streaks, records, tonnes lifted, cardio, early and late sessions, and ranks. Tap a badge to see what it takes and how close you are. The best ones show on your profile.',
+      'Ved at træne: træninger, streaks, rekorder, tons løftet, cardio, tidlige og sene træninger samt ranks. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. De bedste vises på din profil.'],
+    ['What is the recap?', 'Hvad er opsummeringen?',
+      'A short story of your last week or month: workouts, time, total weight, top exercise, records and new achievements. On Mondays Today reminds you until you have seen it.',
+      'En kort historie om din sidste uge eller måned: træninger, tid, samlet vægt, topøvelse, rekorder og nye præstationer. Om mandagen minder I dag dig om den, indtil du har set den.']
+  ],
+  friends: [
+    ['How do I find friends?', 'Hvordan finder jeg venner?',
+      'By username. Searching, friend requests and seeing each other’s workouts start when the server and accounts arrive.',
+      'Via brugernavn. Søgning, venneanmodninger og at se hinandens træninger starter, når serveren og konti kommer.'],
+    ['What do friends see?', 'Hvad kan venner se?',
+      'Friends see your workouts, ranks and stats. Others see what you allow under Settings › Privacy choices. Use View as on your profile to check.',
+      'Venner ser dine træninger, ranks og statistik. Andre ser det, du tillader under Settings › Privacy choices. Brug View as på din profil for at tjekke.'],
+    ['Can I change my username?', 'Kan jeg ændre mit brugernavn?',
+      'Yes, under Edit profile. When accounts arrive, the app checks that no one else has it.',
+      'Ja, under Edit profile. Når konti kommer, tjekker appen, at ingen andre har det.']
+  ],
+  profile: [
+    ['What is under Analysis?', 'Hvad er der under Analyse?',
+      'Your progress: estimated strength, training volume, reps and time per week, muscle recovery, muscle activity on the body and a review that compares periods.',
+      'Din fremgang: estimeret styrke, træningsvolumen, reps og tid per uge, muskelrestitution, muskelaktivitet på kroppen og en gennemgang, der sammenligner perioder.'],
+    ['How is recovery estimated?', 'Hvordan bliver restitution skønnet?',
+      'From your hard sets for each muscle and the time since: 2 sets take about 36 hours, 8 or more about 72. Sleep, food and stress count too, so treat it as a guide.',
+      'Ud fra dine hårde sæt for hver muskel og tiden siden: 2 sæt tager cirka 36 timer, 8 eller flere cirka 72. Søvn, mad og stress tæller også, så brug det som en rettesnor.'],
+    ['How can I fix a workout I logged wrong?', 'Hvordan retter jeg en træning, jeg har logget forkert?',
+      'Open it from Recent workouts and tap Edit workout. You can change weights, reps and set types, and add or remove sets and exercises.',
+      'Åbn den fra Recent workouts, og tryk Edit workout. Du kan rette vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
+    ['What are the badges by my city and gym?', 'Hvad er badgene ved min by og mit gym?',
+      'Your overall rank and your best achievements, best on the left. Tap them to see all. Turn them off for others under Settings › Privacy choices.',
+      'Din samlede rank og dine bedste præstationer med den bedste til venstre. Tryk på dem for at se alle. Skjul dem for andre under Settings › Privacy choices.'],
+    ['Where do I change my goal?', 'Hvor ændrer jeg mit mål?',
+      'Under Overview › Goal on your profile. Choose workouts per week or per month.',
+      'Under Overview › Goal på din profil. Vælg træninger om ugen eller om måneden.']
+  ],
+  settings: [
+    ['Where is my data kept?', 'Hvor er mine data gemt?',
+      'Only on this phone, in this browser. Nothing is sent anywhere. Read more in Settings › Privacy.',
+      'Kun på denne telefon, i denne browser. Intet bliver sendt nogen steder hen. Læs mere under Settings › Privacy.'],
+    ['How do I keep a backup or move to a new phone?', 'Hvordan tager jeg backup eller flytter til en ny telefon?',
+      'Export all workouts as a CSV file under Exercises and data, and import it on the new phone with Import. Do it before you delete the app from the home screen: on iPhone that deletes its data too.',
+      'Eksportér alle træninger som en CSV-fil under Exercises and data, og importér den på den nye telefon med Import. Gør det, før du sletter appen fra hjemmeskærmen: på iPhone sletter det også dens data.'],
+    ['Can I bring my history from Hevy or Strong?', 'Kan jeg tage min historik med fra Hevy eller Strong?',
+      'Yes. Export a CSV from that app and use Import from Hevy or Strong CSV under Exercises and data.',
+      'Ja. Eksportér en CSV fra den app, og brug Import from Hevy or Strong CSV under Exercises and data.'],
+    ['How do I get the newest version?', 'Hvordan får jeg den nyeste version?',
+      'Close the app completely and open it again. Your workouts, splits and pictures stay. Settings › Changelog shows what is new.',
+      'Luk appen helt, og åbn den igen. Dine træninger, splits og billeder bliver liggende. Settings › Changelog viser, hvad der er nyt.'],
+    ['Does it work on Android?', 'Virker den på Android?',
+      'Yes. Open the app’s page in Chrome and choose Install app or Add to home screen.',
+      'Ja. Åbn appens side i Chrome, og vælg Installér app eller Føj til startskærm.']
+  ]
+};
+// which FAQ section a screen belongs to
+const FAQ_OF = { today: 'today', workout: 'workout', routines: 'routines', split: 'routines', day: 'routines', arena: 'arena', ranks: 'arena', leaderboard: 'arena', badges: 'arena', recap: 'arena',
+  friends: 'friends', profile: 'profile', lift: 'profile', review: 'profile', publicProfile: 'profile', settings: 'settings', privacy: 'settings', licenses: 'settings', changelog: 'settings' };
+const helpBtn = (sec, round) => `<button class="iconbtn${round ? ' round' : ''} helpbtn" data-act="openHelp" data-s="${sec}" aria-label="${L('Help and questions', 'Hjælp og spørgsmål')}">${svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.2h.01"/>', 20, 1.8)}</button>`;
+function helpSheetHtml(sec) {
+  const qs = FAQ[sec] || FAQ.today;
+  return `<h2 id="mt">${L('Help', 'Hjælp')}</h2>
+    <div class="lbchips helpsecs" role="group" aria-label="${L('Part of the app', 'Del af appen')}">${faqSections().map(([k, l]) => `<button class="chip${k === sec ? ' on' : ''}" data-act="helpSec" data-s="${k}" aria-pressed="${k === sec}">${esc(l)}</button>`).join('')}</div>
+    <div class="faq" id="faq" data-sec="${sec}">${qs.map(([qen, qda, aen, ada]) => `<details class="faqi"><summary data-act="faqToggle">${esc(L(qen, qda))}<span class="chev" aria-hidden="true">${ICON.chev}</span></summary><p>${esc(L(aen, ada))}</p></details>`).join('')}</div>
+    <div class="muted small">${L('Checked for version', 'Gennemgået til version')} ${FAQ_VERSION}</div>
+    <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
 }
 
 /* ---------- keep profiles friendly ----------
@@ -3761,7 +3962,7 @@ function confetti() {
   c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40';
   document.body.appendChild(c); const dpr = Math.min(2, window.devicePixelRatio || 1);
   const W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr; const ctx = c.getContext('2d');
-  const cols = ['#F2C230', '#EDEDEB', '#D8433A', '#2F6FD6', '#3E9B5F', '#C9A2F5'];
+  const cols = ['#FFFFFF', '#EDEDEB', '#D8433A', '#2F6FD6', '#3E9B5F', '#C9A2F5'];
   const P = Array.from({ length: 140 }, (_, i) => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35, vx: (Math.random() - 0.5) * 18 * dpr, vy: (-Math.random() * 16 - 6) * dpr, s: (4 + Math.random() * 6) * dpr, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length] }));
   const t0 = performance.now();
   (function frame(t) {
@@ -3813,7 +4014,7 @@ function checkNotes() { // the day-based ones; safe to call often, every note ha
     if (gap >= 5) pushNote({ kind: 'streak', title: `${gap} days since your last workout`, body: nd && nd.day && !nd.day.rest ? `${nd.day.name} is up next when you are ready.` : 'Your next workout is waiting.', act: 'tabToday', key: 'break:' + last.id }); }
 }
 const NOTE_ICON = {
-  records: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2C230" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
+  records: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
   ranks: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9DB8F2" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.5 20.5 7.25v9.5L12 21.5l-8.5-4.75v-9.5z"/></svg>',
   quests: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EDEDEB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4 10-10"/></svg>',
   streak: '<svg width="18" height="18" viewBox="0 0 64 80"><path d="M32 3C35 15 50 24 52 42C54 62 44 77 32 77C20 77 10 63 12 44C13 34 19 27 23 21C23 30 26 35 30 36C27 24 28 12 32 3Z" fill="#E8742A"/><path d="M32 44C35 50 40 54 40 61C40 68 36 72 32 72C28 72 24 68 24 62C24 56 29 52 32 44Z" fill="#FFE7A0"/></svg>',
@@ -4183,18 +4384,9 @@ const LICENSES = {
 };
 // exercise id → { src, author, authorUrl?, license (key in LICENSES), source (https link to the image's page), changed (true if we altered it) }
 const EX_IMAGES = {};
-// Muscle pictures: a 3D figure (BODY_MODEL, CC BY 4.0, credited next to the picture and under Settings → Sources and licences)
-// is rendered by tools/muscle3d into img/body/: base.webp is the white figure from the front and from behind, side by side,
-// and m-<group>.webp is the shape of one muscle group in the same frame. The app lays blue through each shape onto the figure,
-// so every exercise (custom ones too) gets its picture without an image of its own, and nothing is loaded from outside.
-const BODY_MODEL = { src: 'img/body/base.webp', title: 'Practice Muscular Man Anatomy Study', author: 'AaronJOlson', authorUrl: 'https://sketchfab.com/aaolson817',
-  license: 'CC-BY-4.0', source: 'https://sketchfab.com/3d-models/practice-muscular-man-anatomy-study-90a65453592b40b6b3e90f0685e5ba7d', sourceName: 'Sketchfab', changed: true };
-// what we changed in the model (the licence asks us to say so)
-const BODY_MODEL_CHANGES = ['The arms are lowered to the sides, the muscle groups are marked and coloured, and the figure is shown as pictures from the front and from behind.',
-  'Armene er sænket ned langs siden, muskelgrupperne er markeret og farvet, og figuren vises som billeder forfra og bagfra.'];
-const BODY_MASK = { 'Chest': 'chest', 'Back': 'back', 'Shoulders': 'shoulders', 'Biceps': 'biceps', 'Triceps': 'triceps', 'Forearms': 'forearms',
-  'Abs': 'abs', 'Quads': 'quads', 'Hamstrings': 'hamstrings', 'Glutes & hips': 'glutes-hips', 'Calves': 'calves' };
-const EXM_COL = { main: '#1F5EFF', help: '#7EA6FF' };
+// Muscle pictures on every exercise use the same drawn figure as Muscle activity (bodyMapHtml), so a change to it shows everywhere.
+// The muscles the exercise works most are red, the helping ones a softer red, the rest the figure's own grey.
+const EXM_COL = { main: '#E5484D', help: '#9E5457', rest: '#4A4A4F' };
 const EX_MUSCLES = {
   bench: [['Chest'], ['Shoulders', 'Triceps']], incdb: [['Chest'], ['Shoulders', 'Triceps']], flye: [['Chest'], ['Shoulders']],
   dip: [['Chest'], ['Triceps', 'Shoulders']], pecdeck: [['Chest'], ['Shoulders']], pushup: [['Chest'], ['Triceps', 'Shoulders', 'Abs']],
@@ -4218,13 +4410,13 @@ function exMuscles(id) {
 }
 // The figure with the worked muscles in blue. Both sides on the exercise page; in a workout card only the side where the main muscles are.
 function exMuscleFig(id, two) {
-  const mm = exMuscles(id); if (!mm || !imgCreditOk(BODY_MODEL)) return '';
+  const mm = exMuscles(id); if (!mm) return '';
   const back = !two && (mm.view ? mm.view === 'back' : mm.main.every((m) => BACK_SIDE.has(m)));
-  const layer = (m, c) => BODY_MASK[m] ? `<i class="exl" data-m="${esc(m)}" style="--m:url(img/body/m-${BODY_MASK[m]}.webp);background:${c}"></i>` : '';
   const help = mm.help.filter((m) => !mm.main.includes(m));
+  const fill = (m) => (mm.main.includes(m) ? EXM_COL.main : help.includes(m) ? EXM_COL.help : EXM_COL.rest);
   const label = L('Muscles worked', 'Muskler, der trænes') + ': ' + mm.main.map(mName).join(', ') + (help.length ? '. ' + L('Helping', 'Hjælpemuskler') + ': ' + help.map(mName).join(', ') : '');
-  return `<div class="eximg exbody${two ? ' two' : ''}${back ? ' bk' : ''}" role="img" aria-label="${esc(label)}"><div class="exb"><img class="exbase" src="${BODY_MODEL.src}" alt="" draggable="false">`
-    + help.map((m) => layer(m, EXM_COL.help)).join('') + mm.main.map((m) => layer(m, EXM_COL.main)).join('') + '</div></div>';
+  const side = two ? null : back ? 'b' : 'f';
+  return `<div class="exfig${two ? ' two' : ''}${back ? ' bk' : ''}" data-main="${esc(mm.main.join(','))}" data-help="${esc(help.join(','))}">${bodyMapHtml(fill, label, 'exf-' + id.replace(/[^a-z0-9_-]/gi, '') + '-' + (side || 'fb'), null, false, side)}</div>`;
 }
 const exMuscleLegend = (id) => { const mm = exMuscles(id); if (!mm) return '';
   const help = mm.help.filter((m) => !mm.main.includes(m));
@@ -4241,11 +4433,11 @@ function creditHtml(m, what) {
 function exImgHtml(id, cls) {
   const m = exImg(id);
   if (!m) { const page = cls === 'on-page', fig = exMuscleFig(id, page); if (!fig) return '';
-    return `<figure class="eximg-fig ${cls || ''}" data-exmus="${esc(id)}">${fig}${page ? `<div class="exmcap">${exMuscleLegend(id)}${creditHtml(BODY_MODEL, L('3D figure', '3D-figur'))}</div>` : creditHtml(BODY_MODEL, '3D')}</figure>`; }
+    return `<figure class="eximg-fig ${cls || ''}" data-exmus="${esc(id)}">${fig}<div class="exmcap">${exMuscleLegend(id)}</div></figure>`; }
   return `<figure class="eximg-fig ${cls || ''}" data-eximg="${esc(id)}"><img class="eximg" src="${esc(m.src)}" referrerpolicy="no-referrer" alt="${esc(L('How to do', 'Sådan udføres') + ' ' + exName(id))}" loading="lazy">${creditHtml(m)}</figure>`;
 }
 const IMG_RULES = [
-  ['Credit every image and 3D model: the author, where it comes from (for example wger.de or Sketchfab) and the licence name with a link to the licence. The credit sits right next to the image and on this page.', 'Kreditér hvert billede og hver 3D-model: forfatteren, hvor den kommer fra (for eksempel wger.de eller Sketchfab) og licensens navn med et link til licensen. Krediteringen står lige ved billedet og på denne side.'],
+  ['Credit every image: the author, where it comes from (for example wger.de) and the licence name with a link to the licence. The credit sits right next to the image and on this page.', 'Kreditér hvert billede: forfatteren, hvor det kommer fra (for eksempel wger.de) og licensens navn med et link til licensen. Krediteringen står lige ved billedet og på denne side.'],
   ['Check the licence of each image before it is added. Only the licences listed below may be used. A new licence is checked and added to the list first.', 'Tjek licensen på hvert billede, før det bliver lagt ind. Kun licenserne på listen herunder må bruges. En ny licens bliver tjekket og skrevet på listen først.'],
   ['Look at every image before it is added. Leave it out if it shows another company’s copyright mark or watermark, looks copied from a commercial illustration set, or looks AI-made, even when the site lists it as free.', 'Se hvert billede, før det bliver lagt ind. Udelad det, hvis det har et andet firmas copyright-mærke eller vandmærke, ser kopieret ud fra et kommercielt tegnesæt eller ser AI-lavet ud, også selvom siden angiver det som frit.'],
   ['Show the images unchanged. If an image is changed (colour, crop, drawing on it), the credit says “adapted”. If the licence is ShareAlike (SA), the changed image is shared under the same licence.', 'Vis billederne uændret. Bliver et billede ændret (farve, beskæring, tegning ovenpå), står der “tilpasset” i krediteringen. Er licensen ShareAlike (SA), deles det ændrede billede under samme licens.'],
@@ -4257,18 +4449,16 @@ function vLicenses() {
   const ids = Object.keys(EX_IMAGES).filter((id) => exImg(id)).sort((a, b) => exName(a).localeCompare(exName(b)));
   const used = [...new Set(ids.map((id) => EX_IMAGES[id].license))];
   return `<main class="screen">${backHtml(L('Settings', 'Indstillinger'))}
-    <header><h1 class="title">${L('Sources and licences', 'Kilder og licenser')}</h1><div class="muted small">${L('The muscle pictures are made from a free 3D model by someone else, shared under a Creative Commons licence. These rules apply to it and to every image from others that is ever added.', 'Muskelbillederne er lavet ud fra en gratis 3D-model, som en anden har lavet og delt under en Creative Commons-licens. Reglerne her gælder for den og for hvert billede fra andre, der nogensinde bliver lagt ind.')}</div></header>
+    <header><h1 class="title">${L('Sources and licences', 'Kilder og licenser')}</h1><div class="muted small">${L('The muscle pictures are drawn for (løft) itself. These rules apply to every image from others that is ever added.', 'Muskelbillederne er tegnet til (løft) selv. Reglerne her gælder for hvert billede fra andre, der nogensinde bliver lagt ind.')}</div></header>
     <section class="list" id="imgRules"><div class="label">${L('Rules for exercise images', 'Regler for øvelsesbilleder')}</div>
       ${IMG_RULES.map(([en, da], i) => `<div class="row cl rule"><span class="mono muted">${i + 1}</span><span>${esc(L(en, da))}</span></div>`).join('')}</section>
     <section class="list" id="imgLicences"><div class="label">${L('Licences that may be used', 'Licenser, der må bruges')}</div>
       ${Object.values(LICENSES).map((l) => `<div class="row"><span>${esc(l.name)}</span><span class="right">${extLink(l.url, L('Read the licence', 'Læs licensen'))}</span></div>`).join('')}</section>
     <section class="list" id="ownArt"><div class="label">${L('Muscle pictures', 'Muskelbilleder')}</div>
-      <div class="row cl"><div><div>${L('The 3D figure in the muscle pictures', '3D-figuren i muskelbillederne')}: “${esc(BODY_MODEL.title)}”</div>${creditHtml(BODY_MODEL, L('3D model', '3D-model'))}</div></div>
-      <div class="row cl"><span>${esc(L(...BODY_MODEL_CHANGES))}</span></div>
-      <div class="row cl"><span>${L('The model is shared under CC BY 4.0: anyone may use and change it, also commercially, as long as the author is credited, the licence is linked and changes are marked. AaronJOlson and Sketchfab do not endorse (løft).', 'Modellen er delt under CC BY 4.0: alle må bruge og ændre den, også kommercielt, så længe forfatteren bliver krediteret, licensen er linket, og ændringer er markeret. AaronJOlson og Sketchfab anbefaler ikke (løft).')}</span></div></section>
+      <div class="row cl"><span>${L('The body figure in Muscle activity and on every exercise is one drawing made for (løft), so a change to it shows in both places.', 'Kropsfiguren under Muskelaktivitet og på hver øvelse er én tegning lavet til (løft), så en ændring af den slår igennem begge steder.')}</span></div></section>
     <section class="list" id="imgCredits"><div class="label">${L('Image credits', 'Billedkreditering')}${ids.length ? ' · ' + ids.length : ''}</div>
       ${ids.length ? ids.map((id) => `<div class="row cl"><div><div>${esc(exName(id))}</div>${creditHtml(EX_IMAGES[id])}</div></div>`).join('')
-        : `<div class="empty">${L('Apart from the 3D figure above, there are no images from others yet. Each one shows up here with its credit as soon as it is added.', 'Ud over 3D-figuren ovenfor er der ingen billeder fra andre endnu. Hvert billede kommer op her med sin kreditering, så snart det bliver lagt ind.')}</div>`}</section>
+        : `<div class="empty">${L('There are no images from others yet. Each one shows up here with its credit as soon as it is added.', 'Der er ingen billeder fra andre endnu. Hvert billede kommer op her med sin kreditering, så snart det bliver lagt ind.')}</div>`}</section>
     ${used.length ? `<div class="muted small">${L('Exercise data and images from wger.de, an open-source project. (løft) is not connected to or endorsed by wger.', 'Øvelsesdata og billeder fra wger.de, et open source-projekt. (løft) har ingen forbindelse til wger og er ikke anbefalet af wger.')}</div>` : ''}
   </main>`;
 }
@@ -4276,7 +4466,7 @@ function vLicenses() {
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '18 December 2026', da: '18. december 2026', v: '0.22' };
+const PRIVACY_UPDATED = { en: '20 December 2026', da: '20. december 2026', v: '0.23' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -4313,13 +4503,26 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.22';
+const VERSION = '0.23';
 const CHANGELOG = [
+  ['0.23', [
+    ['Every exercise now shows the same body figure as Muscle activity. It is one drawing, so a change to it shows in both places', 'Hver øvelse viser nu den samme kropsfigur som Muskelaktivitet. Det er én tegning, så en ændring af den slår igennem begge steder'],
+    ['The muscles an exercise works most are red, the helping ones a softer red: on Bench Press the chest is red, shoulders and triceps a little red', 'De muskler, en øvelse rammer mest, er røde, og hjælpemusklerne svagere røde: på bænkpres er brystet rødt, skuldre og triceps lidt røde'],
+    ['The muscle pictures no longer need image files, so the app is smaller to download', 'Muskelbillederne skal ikke længere bruge billedfiler, så appen er mindre at hente'],
+    ['Setup asks for your name instead of your first name. The greeting on Today uses the first word of it', 'Opsætningen spørger om dit navn i stedet for dit fornavn. Hilsenen på I dag bruger det første ord'],
+    ['Your username is the one friends find you by. When accounts arrive, the app checks that no one else has it', 'Dit brugernavn er det, venner finder dig på. Når konti kommer, tjekker appen, at ingen andre har det'],
+    ['On the leaderboard the row of lifts stays where you scrolled it when you pick one', 'På ranglisten bliver rækken af løft, hvor du scrollede den hen, når du vælger et'],
+    ['Swipe a menu or sheet down to close it', 'Swipe en menu eller et ark ned for at lukke det'],
+    ['Your profile shows your overall rank and your best achievements stacked by your city and gym, best on the left. Tap them to see all', 'Din profil viser din samlede rank og dine bedste præstationer stablet ved din by og dit gym, den bedste til venstre. Tryk for at se dem alle'],
+    ['Achievements are lined up best first. Under Privacy you choose whether others see them', 'Præstationer står med den bedste først. Under Privatliv vælger du, om andre kan se dem'],
+    ['New achievement icons: a drawn symbol for each kind, in the same colours', 'Nye ikoner til præstationer: et tegnet symbol for hver slags, i de samme farver'],
+    ['A ? on every main screen opens questions and answers for that part of the app. The help text at the bottom of Routines moved there', 'Et ? på hver hovedskærm åbner spørgsmål og svar til den del af appen. Hjælpeteksten nederst på Rutiner er flyttet derind'],
+    ['Each exercise in a workout has a bar along its top: every set and rest is a step, it moves on during the rest, and flashes green when you are ready for the next set', 'Hver øvelse under træningen har en bar øverst: hvert sæt og hver pause er et trin, den bevæger sig under pausen og blinker grønt, når du er klar til næste sæt'],
+    ['No more yellow: the whole app is shades of black and white. Rank colours and the 15 kg plate keep their real colour', 'Ikke mere gul: hele appen er nuancer af sort og hvid. Rank-farver og 15 kg-skiven beholder deres rigtige farve']]],
   ['0.22', [
-    ['Every exercise shows the muscles it works on a white 3D figure: the main ones in blue, the helping ones in light blue', 'Hver øvelse viser de muskler, den træner, på en hvid 3D-figur: de vigtigste i blåt og dem, der hjælper, i lyseblåt'],
+    ['Every exercise shows the muscles it works on a body figure', 'Hver øvelse viser de muskler, den træner, på en kropsfigur'],
     ['The picture sits in the exercise card during a workout and at the top of the exercise page, where the muscles are also named', 'Billedet sidder i øvelsens kort under træningen og øverst på øvelsessiden, hvor musklerne også står med navn'],
-    ['Your own exercises show their muscle group too', 'Dine egne øvelser viser også deres muskelgruppe'],
-    ['The 3D figure is by AaronJOlson on Sketchfab (CC BY 4.0). The credit sits by the picture and under Settings → Sources and licences', '3D-figuren er lavet af AaronJOlson på Sketchfab (CC BY 4.0). Krediteringen står ved billedet og under Indstillinger → Kilder og licenser']]],
+    ['Your own exercises show their muscle group too', 'Dine egne øvelser viser også deres muskelgruppe'],]],
   ['0.21', [
     ['Settings → Sources and licences: the rules for exercise images and a credit for every image', 'Indstillinger → Kilder og licenser: reglerne for øvelsesbilleder og kreditering af hvert billede'],
     ['An exercise image is only shown with its credit right under it: the author, wger.de and the licence', 'Et øvelsesbillede vises kun med sin kreditering lige under: forfatteren, wger.de og licensen'],
@@ -4589,6 +4792,9 @@ function glideH(el, h0, h1) { // a fold or dropdown keeps its old height for a m
   a.onfinish = a.oncancel = () => { el.style.overflow = keep; };
 }
 const spin = (c, open) => c.animate([{ transform: `rotate(${open ? 0 : 180}deg)` }, { transform: `rotate(${open ? 180 : 0}deg)` }], { duration: 360, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+// rows that scroll sideways: a tap re-renders the screen, and the row must stay where you scrolled it
+const hsEls = () => [...$app.querySelectorAll('.lbchips, .hscroll, [data-hs]')];
+const hsKey = (el, i) => (el.id || el.className) + '#' + i;
 function sameScreen(s) {
   let k = 0;
   $app.querySelectorAll('.ap').forEach((el) => { if (s.ap.has(apKey(el))) el.classList.add('still'); else if (el.classList.contains('rin')) el.style.setProperty('--i', k++); });
@@ -4605,7 +4811,9 @@ function sameScreen(s) {
 let lastView = null;
 function render() {
   const snap = lastView === null ? null : uiSnap();
+  const hs = new Map(); hsEls().forEach((el, i) => hs.set(hsKey(el, i), el.scrollLeft)); // sideways rows keep their place on the same screen
   $app.innerHTML = (VIEWS[ui.screen] || vToday)();
+  if (lastView === ui.screen + (ui.screen === 'recap' && ui.recap ? ':' + ui.recap.i : '')) hsEls().forEach((el, i) => { const x = hs.get(hsKey(el, i)); if (x) el.scrollLeft = x; });
   // motion only when the screen (or recap slide) changes, never on ordinary updates, so typing and ticking stay calm
   const view = ui.screen + (ui.screen === 'recap' && ui.recap ? ':' + ui.recap.i : '');
   const fresh = view !== lastView, prev = lastView;
@@ -4682,7 +4890,8 @@ function toggleSet(ei, si) {
   // 1) save the set first, 2) start rest as an END TIME (survives sleep/reload)
   s.kg = String(kg); s.reps = String(reps); s.done = true; markDone();
   const nextInSuperset = e.ss && a.ex[ei + 1] && a.ex[ei + 1].ss === e.ss; // in a superset you rest after the last exercise
-  if (state.settings.rest.on && !nextInSuperset) { const r = restFor(e.exId); a.restEnd = Date.now() + r * 1000; a.restDur = r; }
+  a.readyAt = null;
+  if (state.settings.rest.on && !nextInSuperset) { const r = restFor(e.exId); a.restEnd = Date.now() + r * 1000; a.restDur = r; a.restEx = ei; }
   else if (nextInSuperset) a.restEnd = null;
   initAudio(); save(true); render(); ui.justDone = null; advanceIfDone(ei);
 }
@@ -4720,6 +4929,34 @@ function updateMiniBar() {
   bar.classList.toggle('resting', !!resting);
   const fill = document.getElementById('mbFill'); if (fill) fill.style.width = resting ? Math.min(100, rem / Math.max(1, a.restDur) * 100).toFixed(1) + '%' : '0%';
   bar.setAttribute('aria-label', `Resume ${a.name}. ${resting ? 'Resting, ' + fmtTime(rem) + ' left' : curExText()}`);
+}
+/* Each exercise card has a bar along its top edge. Every set and every rest between them is one step:
+   3 sets = set, rest, set, rest, set = 5 steps. During a rest the bar moves on with the countdown;
+   when the rest is over (or skipped) it flashes green and stays green until you tick the next set. */
+function exProgress(a, ei, now = Date.now()) {
+  const e = a.ex[ei]; const N = e ? e.sets.length : 0; if (!N) return { p: 0, st: '' };
+  const k = e.sets.filter((x) => x.done).length;
+  if (k >= N) return { p: 1, st: 'done' };
+  if (!k) return { p: 0, st: '' };
+  const steps = 2 * N - 1;
+  if (a.restEnd && a.restEx === ei && a.restEnd > now) {
+    const f = 1 - (a.restEnd - now) / Math.max(1, a.restDur * 1000);
+    return { p: (2 * k - 1 + Math.min(1, Math.max(0, f))) / steps, st: 'rest' };
+  }
+  return { p: 2 * k / steps, st: 'ready', since: a.restEx === ei && a.readyAt ? now - a.readyAt : null };
+}
+const EXFLASH = 2000; // ms of flashing when a rest is over
+function exProgHtml(a, ei) {
+  const g = exProgress(a, ei); const fl = g.st === 'ready' && g.since !== null && g.since < EXFLASH;
+  return `<div class="exprog ${g.st}${fl ? ' flash' : ''}" data-e="${ei}" aria-hidden="true"><span style="width:${(g.p * 100).toFixed(2)}%${fl ? `;animation-delay:-${Math.round(g.since)}ms` : ''}"></span></div>`;
+}
+function updateExBars() {
+  const a = state.active; if (!a || ui.screen !== 'workout') return;
+  $app.querySelectorAll('.exprog[data-e]').forEach((el) => {
+    const g = exProgress(a, +el.dataset.e); const fl = g.st === 'ready' && g.since !== null && g.since < EXFLASH;
+    const cls = `exprog ${g.st}${fl ? ' flash' : ''}`; if (el.className !== cls) el.className = cls;
+    const w = (g.p * 100).toFixed(2) + '%'; const sp = el.firstElementChild; if (sp && sp.style.width !== w) sp.style.width = w;
+  });
 }
 let restHideTimer = null;
 function updateRestBar() {
@@ -5259,9 +5496,9 @@ const A = {
   modalCancel: () => closeModal(),
   // name + greeting
   saveName() {
-    const n = ui.nameDraft.replace(/[<>]/g, '').trim().slice(0, 30);
+    const n = ui.nameDraft.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
     const editing = ui.screen === 'name';
-    if (!n && !editing) { toast('Enter your first name, or tap Skip'); focusInput('firstname'); return; }
+    if (!n && !editing) { toast('Enter your name, or tap Skip'); focusInput('firstname'); return; }
     if (hasBadWords(n)) { toast('Pick a friendlier name'); const el = document.getElementById('firstname'); if (el) el.classList.add('err'); return; }
     if (!editing) {
       const u = cleanUser(ui.userDraft || suggestUser(n)); const err = userError(u);
@@ -5339,6 +5576,9 @@ const A = {
   openChangelog: () => go('changelog'),
   openLicenses: () => go('licenses'),
   openBadges: () => go('badges'),
+  openHelp: (d) => openSheet(helpSheetHtml(FAQ[d.s] ? d.s : FAQ_OF[ui.screen] || 'today')),
+  helpSec: (d) => { openSheet(helpSheetHtml(d.s)); const c = $modal.querySelector('.helpsecs .on'); if (c) c.parentElement.scrollLeft = Math.max(0, c.offsetLeft - 20); },
+  faqToggle: (d, el) => { const det = el.parentElement; det.open = !det.open; },
   openProgress() { ui.profTab = 'analysis'; tab('profile'); },
   profTab(d) { ui.profTab = d.v; ANIM = {}; render(); },
   openArena() { tab('arena'); },
@@ -5711,9 +5951,9 @@ const A = {
     if (e.sets.length > 1) { e.sets.pop(); save(true); render(); return; }
     confirmSheet({ title: 'Remove ' + exName(e.exId) + '?', text: 'It is removed from this workout only, unless you save changes to the routine when you finish.', ok: 'Remove exercise', danger: true, onOk() { a.ex.splice(i, 1); a.changed = true; save(true); render(); } });
   },
-  restMinus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd -= 15000; if (a.restEnd <= Date.now()) a.restEnd = null; save(true); updateRestBar(); },
+  restMinus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd -= 15000; if (a.restEnd <= Date.now()) { a.restEnd = null; a.readyAt = Date.now(); } save(true); updateRestBar(); updateExBars(); },
   restPlus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd += 15000; a.restDur += 15; save(true); updateRestBar(); },
-  restSkip() { const a = state.active; if (!a) return; a.restEnd = null; save(true); updateRestBar(); },
+  restSkip() { const a = state.active; if (!a) return; a.restEnd = null; a.readyAt = Date.now(); save(true); updateRestBar(); updateExBars(); },
   openRest: () => go('rest'),
   restOn() { state.settings.rest.on = !state.settings.rest.on; if (!state.settings.rest.on && state.active) state.active.restEnd = null; save(true); render(); },
   restSound() { state.settings.rest.sound = !state.settings.rest.sound; save(true); render(); },
@@ -5889,15 +6129,53 @@ setInterval(() => {
   const a = state.active; if (!a) return;
   const el = document.getElementById('elapsed'); if (el) el.textContent = fmtClock(Math.floor((Date.now() - a.start) / 1000));
   if (a.restEnd && Date.now() >= a.restEnd) {
-    const late = Date.now() - a.restEnd; a.restEnd = null; save(true);
+    const late = Date.now() - a.restEnd; a.readyAt = a.restEnd; a.restEnd = null; save(true);
     if (late < 5000) restDoneAlert();
   }
-  updateRestBar(); updateMiniBar();
+  updateRestBar(); updateMiniBar(); updateExBars();
 }, 250);
 
 document.addEventListener('touchstart', () => {}, { passive: true }); // lets iOS show :active, so taps give press feedback
 syncBadges(); // date the badges already earned
 checkNotes();
+/* ---- Swipe a sheet down to close it ----
+   The sheet follows your finger. Let go far or fast enough and it closes like tapping outside it; otherwise it glides back.
+   A sheet that scrolls only starts to follow once it is scrolled to the top, and sliders, text fields and sideways rows are left alone. */
+const sheetDrag = { on: false };
+function sheetDragEnd(close) {
+  const d = sheetDrag; d.on = false; const sh = d.sheet; if (!sh) return;
+  d.sheet = null;
+  if (close) { if (A.modalCancel) A.modalCancel(); else closeModal(); return; }
+  const y = d.dy;
+  sh.style.transform = ''; sh.style.transition = '';
+  if (y > 0 && !calm()) sh.animate([{ transform: `translate3d(0,${y}px,0)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' });
+}
+$modal.addEventListener('touchstart', (e) => {
+  const sh = e.target.closest && e.target.closest('.sheet'); if (!sh || e.touches.length !== 1) return;
+  if (e.target.closest('input, textarea, select, .seg, .lbchips, .hscroll, [data-nodrag]')) return;
+  const t = e.touches[0];
+  Object.assign(sheetDrag, { sheet: sh, x0: t.clientX, y0: t.clientY, t0: Date.now(), dy: 0, on: false, top: sh.scrollTop <= 0, last: t.clientY, tl: Date.now(), v: 0 });
+}, { passive: true });
+$modal.addEventListener('touchmove', (e) => {
+  const d = sheetDrag; if (!d.sheet) return;
+  const t = e.touches[0], dx = t.clientX - d.x0, dy = t.clientY - d.y0;
+  if (!d.on) {
+    if (!d.top || d.sheet.scrollTop > 0 || dy < 8 || Math.abs(dx) > dy) { if (Math.abs(dx) > 10 || dy < -8 || (dy > 8 && !d.top)) d.sheet = null; return; }
+    d.on = true; d.sheet.style.transition = 'none'; d.sheet.style.animation = 'none'; // the open animation holds its end state and would override the drag
+  }
+  e.preventDefault();
+  const now = Date.now(); d.v = (t.clientY - d.last) / Math.max(1, now - d.tl); d.last = t.clientY; d.tl = now;
+  d.dy = Math.max(0, dy); d.sheet.style.transform = `translate3d(0,${d.dy}px,0)`;
+}, { passive: false });
+const sheetTouchEnd = () => {
+  const d = sheetDrag; if (!d.sheet) return;
+  if (!d.on) { d.sheet = null; return; }
+  const h = d.sheet.getBoundingClientRect().height;
+  sheetDragEnd(d.dy > Math.min(140, h * 0.3) || (d.v > 0.6 && d.dy > 24));
+};
+$modal.addEventListener('touchend', sheetTouchEnd);
+$modal.addEventListener('touchcancel', () => { if (sheetDrag.sheet) sheetDragEnd(false); });
+
 /* ---- Back swipe, pull to refresh and closing ----
    One history entry sits above the app, so the phone's back gesture steps back inside the app instead of leaving it.
    The screen you are on is kept for this session, so pulling down to refresh keeps you where you were. */
