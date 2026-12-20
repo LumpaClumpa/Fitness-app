@@ -85,6 +85,12 @@ with sync_playwright() as p:
     page.locator('[data-act="goalPer"][data-p="week"]').click()
     shot(page, "00c_goal")
     act(page, "saveGoal")
+    expect(page.locator("#tourIntro")).to_be_visible()
+    check(page.locator("#tourIntro .label").first.inner_text() == "Step 4 of 4" and page.locator("nav.tabs").count() == 0, "setup ends on a welcome screen in the setup's style (step 4 of 4, no tab bar)")
+    check(page.locator("#tourIntro [data-act=tourStart]").is_visible() and page.locator("#tourIntro [data-act=tourSkip]").is_visible(), "the welcome screen offers the tour, or skip")
+    shot(page, "00d_tour_intro")
+    act(page, "tourSkip")
+    check(st(page, "state.settings.tourSeen") is True, "skipping the tour is remembered")
     expect(page.locator("#greeting")).to_be_visible()
     check(st(page, "state.goal.per") == "week" and st(page, "state.goal.count") == 5, "goal saved (5 per week)")
     g = page.locator("#greeting").inner_text()
@@ -1158,6 +1164,7 @@ with sync_playwright() as p:
     act(page, "onbBodyNext")
     check(page.locator("#goalCount").inner_text() == "4", "goal step prefilled")
     page.locator('[data-act="goalStep"][data-d="1"]').click(); act(page, "saveGoal")
+    expect(page.locator("#tourIntro")).to_be_visible(); ok("setup again also ends on the welcome screen"); act(page, "tourSkip")
     expect(page.locator("#greeting")).to_be_visible()
     check(st(page, "state.history.length") == n_hist and st(page, "state.goal.count") == 5 and st(page, "state.settings.username") == "tobi_lifts", "setup again keeps workouts, updates goal")
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
@@ -1174,7 +1181,7 @@ with sync_playwright() as p:
     check(st(page, "state.history.length") == 0 and st(page, "state.routines.length") == 0 and st(page, "state.body.weights.length") == 0, "Delete all data")
     time.sleep(0.3); check(st(page, "photos.length") == 0 and page.evaluate("async () => (await PDB.all()).length") == 0, "Delete all also removes photos")
     expect(page.get_by_role("heading", name="Welcome")).to_be_visible(); ok("after delete, name screen shows again")
-    act(page, "skipName"); act(page, "onbSkip"); act(page, "onbSkip")
+    act(page, "skipName"); act(page, "onbSkip"); act(page, "onbSkip"); act(page, "tourSkip")
     check(st(page, "state.goal") is None, "skipping all steps leaves no goal")
     check(page.locator("#greeting").is_visible(), "skip through onboarding")
     check(page.locator("#greeting").inner_text().find(",") == -1, "greeting without a name after Skip")
@@ -1379,10 +1386,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "(løft) - Træningsapp", f"app is named (løft) - Træningsapp ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.24", "Settings shows version 0.24")
+    check(page.locator("#appVersion").inner_text() == "0.25", "Settings shows version 0.25")
     act(page, "openChangelog")
-    check(page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_24").get_by_text("Current").is_visible() and page.locator("#v0_23").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
+    check(page.locator("#v0_25").get_by_text("Current").is_visible() and page.locator("#v0_24").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     shot(page, "82_changelog")
     act(page, "back")
     expect(page.locator("#appVersion")).to_be_visible(); ok("changelog back returns to Settings")
@@ -1463,6 +1470,68 @@ with sync_playwright() as p:
     # achievement icons: a drawn symbol for each kind, the colours kept
     check(st(page, "BADGES.every(b => BADGE_GLYPH[b.k]) && BADGES.every(b => badgeIcon(b, true).includes('stroke-linecap'))"), "every achievement has a drawn symbol")
     check(st(page, "badgeIcon(badgeById('s12'), true).includes('#FFFFFF') && badgeIcon(badgeById('w10'), true).includes('#A3A3A6') && badgeIcon(badgeById('rk4'), true).includes(TIERS[4].ring) && badgeIcon(badgeById('w10'), false).includes('#3A3A3E')"), "streaks and records are white, the rest light grey, ranks keep their tier colour, locked ones are grey")
+
+    # Tour: welcome after setup, coach marks on the real screens, tried marks, replay
+    tctx = b.new_context(viewport={"width": 440, "height": 956}, device_scale_factor=2)
+    tp = tctx.new_page(); terr = []
+    tp.on("pageerror", lambda e: terr.append(str(e)))
+    tp.goto(URL); tp.evaluate("localStorage.clear()"); tp.reload()
+    tp.fill("#firstname", "Tobias Sejer Lind"); act(tp, "saveName"); act(tp, "onbSkip"); act(tp, "onbSkip")
+    expect(tp.locator("#tourIntro")).to_be_visible()
+    check("Tobias" in tp.locator("#tourIntro h1").inner_text() and tp.locator("#tourList .row").count() == 6, "the welcome screen greets you and lists the first stops")
+    act(tp, "tourStart"); time.sleep(0.5)
+    expect(tp.locator("#tour")).to_be_visible()
+    n = st(tp, "TOUR.length")
+    check(n >= 12 and tp.locator("#tour .label").first.inner_text() == f"1 of {n}", f"the tour starts at stop 1 of {n}")
+    check("build your split" in tp.locator("#tour p").inner_text().lower(), "with no split yet, the first stop says to build one")
+    check(tp.locator("#tour .tstate").inner_text().strip() == "Not tried yet", "each stop says if you have not tried it yet")
+    shot(tp, "tour_01")
+    screens, lit, centred = set(), 0, 0
+    for i in range(n):
+        s_ = st(tp, f"TOUR[{i}].s")
+        want = "profile" if s_ == "analysis" else s_
+        check(st(tp, "ui.screen") == want, f"stop {i + 1} opens {s_}") if i in (0, 5, 7, 10, 11, 12) else None
+        box = tp.locator("#tour .tcard").bounding_box()
+        check(box["y"] >= 0 and box["y"] + box["height"] <= 956, f"stop {i + 1}: the card is on screen") if i % 3 == 0 else None
+        if "nospot" in (tp.locator("#tour").get_attribute("class") or ""): centred += 1
+        else:
+            lit += 1
+            sp = tp.locator("#tour .tspot").bounding_box(); cb = box
+            check(sp["y"] + sp["height"] <= cb["y"] + 1 or cb["y"] + cb["height"] <= sp["y"] + 1, f"stop {i + 1}: the card does not cover what it lights up") if i in (0, 2, 3, 8, 13) else None
+        screens.add(s_)
+        if i < n - 1: act(tp, "tourNext"); time.sleep(0.45)
+    check(screens >= {"today", "routines", "arena", "friends", "profile", "analysis"}, "the tour visits every main screen")
+    check(lit >= n - 3, f"most stops light up a real part of the app ({lit} lit, {centred} centred)")
+    check(tp.locator("#tour .tnext").inner_text() == "Finish", "the last stop says Finish")
+    act(tp, "tourPrev"); time.sleep(0.4); check(tp.locator("#tour .label").first.inner_text() == f"{n - 1} of {n}", "Back goes one stop back")
+    act(tp, "tourNext"); time.sleep(0.4); act(tp, "tourNext"); time.sleep(0.3)
+    expect(tp.locator("#tourChecklist")).to_be_visible()
+    check(tp.locator("#tourChecklist .trow").count() == n and tp.locator("#tourChecklist .trow.done").count() == 0, "the end lists every stop, none tried yet")
+    shot(tp, "tour_end")
+    act(tp, "tourJump", 3); time.sleep(0.4)
+    check(tp.locator("#tour .label").first.inner_text() == f"4 of {n}", "tapping a row in the list jumps to that stop")
+    tp.keyboard.press("Escape"); time.sleep(0.2)
+    check(tp.locator("#tour").count() == 0 and st(tp, "ui.screen") == "today", "Escape ends the tour on Today")
+    tp.locator("#streakHome").click(); time.sleep(0.2); tp.keyboard.press("Escape"); time.sleep(0.2)
+    check(st(tp, "!!state.tried.streakTip"), "tapping something the tour shows is remembered")
+    tp.reload(); time.sleep(0.3)
+    check(st(tp, "!!state.tried.streakTip"), "what you have tried is kept after a reload")
+    tp.evaluate("() => { tab('profile'); A.openSettings(); }"); time.sleep(0.3)
+    check("1 of" in tp.locator("#tourReplay").inner_text(), "Settings shows how many things you have tried")
+    tp.locator("#tourReplay").click(); time.sleep(0.5)
+    check(tp.locator("#tour .label").first.inner_text() == f"1 of {n}", "Take the tour in Settings starts it again")
+    act(tp, "tourJump") if False else tp.evaluate("() => tourGo(3)"); time.sleep(0.4)
+    check(tp.locator("#tour .tstate").inner_text().strip() == "Tried" and tp.locator("#tour .tstate.done").count() == 1, "a stop you have tried is marked Tried")
+    act(tp, "tourEnd"); time.sleep(0.3)
+    check(tp.locator("#tour").count() == 0, "End tour closes it")
+    tp.locator('[data-act="openHelp"]').first.click(); time.sleep(0.3)
+    tp.locator("#helpTour").click(); time.sleep(0.5)
+    check(tp.locator("#tour").is_visible() and not st(tp, "!!ui.modal"), "the help sheet can start the tour too")
+    tp.evaluate("() => { state.settings.lang = 'da'; tourGo(0); }"); time.sleep(0.4)
+    check(tp.locator("#tour h2").inner_text() == "Din næste træning" and tp.locator("#tour .label").first.inner_text() == f"1 af {n}", "the tour is in Danish too")
+    tp.evaluate("() => { state.settings.lang = 'en'; }"); act(tp, "tourEnd")
+    check(not terr, f"no errors during the tour {terr[:2]}")
+    tctx.close()
 
     # PWA: manifest, icons and offline
     man = page.evaluate("() => fetch('manifest.webmanifest').then(r => r.json())")
@@ -1677,7 +1746,7 @@ with sync_playwright() as p:
     check(st(page, "userError('fuck_you')") == "Pick a friendlier username" and st(page, "userError('tobias.lifts')") == "", "usernames are checked too")
     # weekly goal: confetti and fanfare when this workout reaches it
     page.evaluate("""() => { const wk = weekKey(Date.now()); state.history = state.history.filter(w => w.start < wk); state.goal = { per: 'week', count: 1 }; state.settings.fx = true;
-      beginWorkout({ name: 'Goal test', dayId: null, ex: [{ exId: 'bench', sets: [{ kg: '60', reps: '8', done: true, type: 'normal' }] }] }); state.active.start = Date.now() - 30 * 60000; saveWorkout(); }""")
+      beginWorkout({ name: 'Goal test', dayId: null, ex: [{ exId: 'bench', sets: [{ kg: '60', reps: '8', done: true, type: 'normal' }] }] }); state.active.start = Math.max(Date.now() - 30 * 60000, wk + 1000); saveWorkout(); }""")  # just after midnight on the first day, the start stays in this week
     expect(page.locator("#sumHead")).to_have_text("Weekly goal reached")
     page.wait_for_selector("#confetti", state="attached", timeout=3000); ok("confetti when the weekly goal is reached")
     check(page.locator("#goalHit").count() == 0, "no doubled goal line when the headline already says it")
@@ -2052,7 +2121,7 @@ with sync_playwright() as p:
       history:[], active:null})); }""")
     page.reload()
     check(st(page, "state.v") == 2 and st(page, "state.routines[0].name") == "Old split" and st(page, "activeRoutine().days.length") == 1, "old saves migrate to splits")
-    act(page, "skipName"); act(page, "onbSkip"); act(page, "onbSkip")
+    act(page, "skipName"); act(page, "onbSkip"); act(page, "onbSkip"); act(page, "tourSkip")
     check(page.locator(".hero-day").inner_text() == "Push", "migrated split works on home")
 
     # keyboard: every interactive element reachable

@@ -308,6 +308,26 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 .exprog.flash span{animation:exflash .5s ease-in-out 4}
 @keyframes exflash{0%,100%{opacity:1}50%{opacity:.2}}
 @media (prefers-reduced-motion:reduce){.exprog.flash span{animation:none}.exprog span{transition:none}}
+/* tour: the app dimmed, one thing lit up, a card in the sheet's style */
+.tour{position:fixed;inset:0;z-index:300;touch-action:none}
+.tour .tspot{position:fixed;border-radius:16px;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 9999px rgba(0,0,0,.72);transition:left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease),opacity .2s;pointer-events:none}
+.tour.end,.tour.nospot{background:rgba(0,0,0,.72)}
+.tour .tcard{position:fixed;left:12px;right:12px;max-width:520px;margin:0 auto;padding:20px;border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 48px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px;transition:top .35s var(--ease);animation:tourin .3s var(--ease) both}
+@keyframes tourin{from{opacity:0;transform:translateY(6px)}}
+.tour .tcard h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.tour .tcard p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
+.tour .thead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tour .tstate{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--fg);padding:3px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.35)}
+.tour .tstate.done{color:var(--muted);border-color:var(--line)}.tour .tstate svg{width:14px;height:14px}
+.tour .tbar{height:3px;border-radius:2px;background:var(--raised2);overflow:hidden}.tour .tbar span{display:block;height:100%;background:var(--fg);transition:width .35s var(--ease)}
+.tour .tacts{display:flex;align-items:center;gap:8px;margin-top:4px}.tour .tacts .btn-quiet{width:auto;padding:0 4px;margin:0}
+.tour .tnext{width:auto;min-width:104px;padding:0 20px}
+.tour .tlist{display:flex;flex-direction:column;max-height:52vh;overflow:auto;margin:0 -4px}
+.tour .trow{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px;border-radius:10px;text-align:left;color:var(--fg);font-size:15px}
+.tour .trow span:nth-child(2){flex:1}.tour .trow.done span:nth-child(2){color:var(--muted)}
+.tour .tdot{width:22px;height:22px;flex:none;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center}
+.tour .trow.done .tdot{background:var(--fg);border-color:var(--fg);color:#141415}.tour .tdot svg{width:14px;height:14px}
+@media (prefers-reduced-motion:reduce){.tour .tspot,.tour .tcard{transition:none;animation:none}}
 .pbadges{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .pbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px 4px 5px;border-radius:20px;background:var(--surface);border:1px solid var(--line);color:var(--fg);font-size:13px;line-height:1.3}
 button.pbtn:active{transform:scale(.97)}
@@ -1486,7 +1506,7 @@ const switchHtml = (on, act, label) => `<button class="switch" role="switch" ari
 const backHtml = (label) => `<button class="back" data-act="back">${ICON.back}<span>${esc(label)}</span></button>`;
 const modeName = (m) => (m === 'cycle' ? 'Cycle' : 'Weekdays');
 
-const stepHtml = (n) => `<div class="label">Step ${n} of 3</div>`;
+const stepHtml = (n) => `<div class="label">Step ${n} of 4</div>`;
 function vOnboarding() {
   const st = state.settings.onbStep || 0;
   if (st === 1) {
@@ -3513,6 +3533,7 @@ function vSettings() {
     <section class="list"><div class="label">Fun</div>
       <div class="row"><div><div>Celebrations</div><div class="sub">Confetti and a short fanfare when you reach your goal</div></div>${switchHtml(s.fx !== false, 'toggleFx', 'Celebrations')}</div></section>
     <section class="list"><div class="label">Setup</div>
+      <button class="row" data-act="tourReplay" id="tourReplay"><span><span class="row-main" style="display:block">${L('Take the tour', 'Tag rundvisningen')}</span><span class="sub">${L(`${TOUR.filter(tourTried).length} of ${TOUR.length} things tried`, `${TOUR.filter(tourTried).length} af ${TOUR.length} ting prøvet`)}</span></span>${ICON.next}</button>
       <button class="row" data-act="askRedoSetup"><span><span class="row-main" style="display:block">Go through setup again</span><span class="sub">Name, username, country, body and goal</span></span></button></section>
     <section class="list"><div class="label">About</div>
       <div class="row"><span>Version</span><span class="right" id="appVersion">${VERSION}</span></div>
@@ -3683,7 +3704,7 @@ function badgeProgress(b, S) {
 function achievementsHtml() {
   syncBadges();
   const got = BADGES.filter((b) => state.badges[b.id]).sort((a, b) => state.badges[b.id] - state.badges[a.id]);
-  return `<section><div class="headrow"><span class="label">${L('Achievements', 'Præstationer')}</span><span class="small muted" id="badgeCount">${got.length} ${L('of', 'af')} ${BADGES.length}</span></div>
+  return `<section id="arenaBadges"><div class="headrow"><span class="label">${L('Achievements', 'Præstationer')}</span><span class="small muted" id="badgeCount">${got.length} ${L('of', 'af')} ${BADGES.length}</span></div>
     ${got.length ? `<div class="bgrid">${got.slice(0, 4).map((b) => badgeCell(b)).join('')}</div>` : `<div class="empty">${L('Finish your first workout to unlock your first achievement.', 'Gennemfør din første træning for at låse op for din første præstation.')}</div>`}
     <button class="link" style="align-self:flex-start" data-act="openBadges">${L('See all achievements', 'Se alle præstationer')}</button></section>`;
 }
@@ -3698,10 +3719,13 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.24';
+const FAQ_VERSION = '0.25';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
+    ['Is there a tour of the app?', 'Er der en rundvisning i appen?',
+      'Yes. It comes after setup, and you can take it again from Settings or with the button below. It lights up each important part of the app on the real screens and marks what you have not tried yet.',
+      'Ja. Den kommer efter opsætningen, og du kan tage den igen fra Indstillinger eller med knappen nedenfor. Den lyser hver vigtig del af appen op på de rigtige skærme og markerer, hvad du ikke har prøvet endnu.'],
     ['What is on Today?', 'Hvad er der på I dag?',
       'Your next workout from your active split, and your week so far against your goal. Tap the line with the number of exercises to see them, each with today’s target.',
       'Din næste træning fra dit aktive split og din uge indtil nu mod dit mål. Tryk på linjen med antal øvelser for at se dem, hver med dagens mål.'],
@@ -3804,6 +3828,9 @@ const FAQ = {
       'Under Overview › Goal på din profil. Vælg træninger om ugen eller om måneden.']
   ],
   settings: [
+    ['How do I see the tour again?', 'Hvordan ser jeg rundvisningen igen?',
+      'Tap Take the tour under Setup. It also shows how many of the important things you have tried.',
+      'Tryk Tag rundvisningen under Opsætning. Den viser også, hvor mange af de vigtige ting du har prøvet.'],
     ['Where is my data kept?', 'Hvor er mine data gemt?',
       'Only on this phone, in this browser. Nothing is sent anywhere. Read more in Settings › Privacy.',
       'Kun på denne telefon, i denne browser. Intet bliver sendt nogen steder hen. Læs mere under Settings › Privacy.'],
@@ -3830,9 +3857,101 @@ function helpSheetHtml(sec) {
   return `<h2 id="mt">${L('Help', 'Hjælp')}</h2>
     <div class="lbchips helpsecs" role="group" aria-label="${L('Part of the app', 'Del af appen')}">${faqSections().map(([k, l]) => `<button class="chip${k === sec ? ' on' : ''}" data-act="helpSec" data-s="${k}" aria-pressed="${k === sec}">${esc(l)}</button>`).join('')}</div>
     <div class="faq" id="faq" data-sec="${sec}">${qs.map(([qen, qda, aen, ada]) => `<details class="faqi"><summary data-act="faqToggle">${esc(L(qen, qda))}<span class="chev" aria-hidden="true">${ICON.chev}</span></summary><p>${esc(L(aen, ada))}</p></details>`).join('')}</div>
+    <button class="btn ghost" data-act="tourReplay" id="helpTour" style="margin-top:4px">${L('Take the tour', 'Tag rundvisningen')}</button>
     <div class="muted small">${L('Checked for version', 'Gennemgået til version')} ${FAQ_VERSION}</div>
     <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
 }
+
+/* ---------- Welcome and tour ----------
+   Setup ends on step 4, a welcome screen in the same style, which offers the tour.
+   The tour dims the app and lights up one thing at a time on the real screens, with a card that explains it.
+   Each stop says whether you have tried it yet (taps are remembered in state.tried); the last card lists what is left.
+   Take it again from Settings or from the ? on any screen. Keep TOUR in step with the app, like the FAQ. */
+const TOUR = [
+  { s: 'today', sel: '#hero', t: ['Your next workout', 'Din næste træning'], empty: ['Start here: build your split, the days you train. Then this card always shows your next workout and a Start button.', 'Start her: byg dit split, de dage du træner. Så viser kortet her altid din næste træning og en Start-knap.'], x: ['Today shows the next day of your split. Tap Start workout when you are at the gym, or Choose another day.', 'I dag viser den næste dag i dit split. Tryk Start workout, når du er i fitness, eller Choose another day.'], tried: ['start', 'chooseDay'] },
+  { s: 'today', sel: '[data-act="toggleHeroEx"]', alt: '#hero', t: ['Today’s targets', 'Dagens mål'], x: ['Tap here to see the exercises, each with a target worked out from your last sets.', 'Tryk her for at se øvelserne, hver med et mål regnet ud fra dine sidste sæt.'], tried: ['toggleHeroEx'] },
+  { s: 'today', sel: '#weekBlock', t: ['Your week', 'Din uge'], x: ['Your workouts this week against your goal. Reach the goal every week to keep your streak going.', 'Dine træninger i denne uge mod dit mål. Nå målet hver uge for at holde din streak i gang.'], tried: ['openRecap'] },
+  { s: 'today', sel: '#streakHome', t: ['Your streak', 'Din streak'], x: ['The flame counts the weeks in a row you reached your goal. Tap it to see more.', 'Flammen tæller de uger i træk, hvor du nåede dit mål. Tryk for at se mere.'], tried: ['streakTip'] },
+  { s: 'today', sel: '[data-act="start"]', alt: '#hero', t: ['In a workout', 'Under træningen'], x: ['Type the weight and reps and tick each set. The rest timer starts by itself, the bar on each exercise shows how far you are, and ⋯ holds superset, notes and the plate calculator.', 'Skriv vægt og reps, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv, baren på hver øvelse viser, hvor langt du er, og ⋯ har superset, noter og pladeberegneren.'], tried: ['toggleSet'] },
+  { s: 'routines', sel: '#activeSplit', alt: '[data-act="newRoutine"]', t: ['Your splits', 'Dine splits'], x: ['A split is the days you train. Tap Edit to change the days, exercises and rep ranges.', 'Et split er de dage, du træner. Tryk Edit for at ændre dage, øvelser og rep-intervaller.'], tried: ['openRoutine', 'newRoutine'] },
+  { s: 'routines', sel: '#importSplitBtn', t: ['Share a split', 'Del et split'], x: ['Got a split from a friend? Import it here. Open one of yours to share it.', 'Har du fået et split fra en ven? Importér det her. Åbn et af dine for at dele det.'], tried: ['importSplitClick', 'shareSplit'] },
+  { s: 'arena', sel: '#rankSection', t: ['Ranks', 'Ranks'], x: ['Every lift gets a rank from Iron to Master, compared with your bodyweight. Division 3 is the best in each rank.', 'Hvert løft får en rank fra Iron til Master sammenlignet med din kropsvægt. Division 3 er den bedste i hver rank.'], tried: ['openRanks', 'openLift'] },
+  { s: 'arena', sel: '#lbCard', t: ['Leaderboard', 'Rangliste'], x: ['See where you stand, globally and among friends. The other players are examples until the server is live.', 'Se hvor du står, globalt og blandt venner. De andre spillere er eksempler, indtil serveren er klar.'], tried: ['openLeaderboard', 'openFriendsBoard'] },
+  { s: 'arena', sel: '#arenaBadges', t: ['Achievements', 'Præstationer'], x: ['Unlock them by training. Tap one to see what it takes and how close you are.', 'Lås dem op ved at træne. Tryk på en for at se, hvad der skal til, og hvor tæt du er.'], tried: ['openBadges', 'badgeInfo'] },
+  { s: 'friends', sel: '#inviteBtn', t: ['Friends', 'Venner'], x: ['Invite friends to train with. Finding friends by username comes with accounts.', 'Invitér venner at træne med. At finde venner via brugernavn kommer med konti.'], tried: ['invite'] },
+  { s: 'profile', sel: '#profBadges', alt: '[data-act="editProfile"]', t: ['Your profile', 'Din profil'], x: ['Your overall rank and best achievements sit by your city and gym. Edit profile adds a picture, bio and more.', 'Din samlede rank og dine bedste præstationer står ved din by og dit gym. Edit profile tilføjer billede, bio og mere.'], tried: ['editProfile', 'viewAs'] },
+  { s: 'analysis', sel: '#ovTraining', alt: '#analysisTab', t: ['Analysis', 'Analyse'], x: ['Your progress: training, strength, readiness and muscle activity, for a month, 3 months or a year.', 'Din fremgang: træning, styrke, parathed og muskelaktivitet, for en måned, 3 måneder eller et år.'], tried: ['openAn'] },
+  { s: 'profile', sel: '[data-act="openSettings"]', t: ['Settings', 'Indstillinger'], x: ['Rest timer, backup to a file, privacy and notifications. Export your workouts now and then: they are only on this phone.', 'Pausetimer, backup til en fil, privatliv og notifikationer. Eksportér dine træninger en gang imellem: de ligger kun på denne telefon.'], tried: ['openSettings', 'exportCsv'] },
+  { s: 'today', sel: '[data-act="openHelp"]', t: ['Questions?', 'Spørgsmål?'], x: ['Tap ? on any screen for answers about that part of the app. You can take this tour again from Settings.', 'Tryk ? på en skærm for svar om den del af appen. Du kan tage rundvisningen igen fra Indstillinger.'], tried: ['openHelp'] }
+];
+const tourTried = (st) => st.tried.some((a) => state.tried && state.tried[a]) || (st.tried.includes('start') && state.history.length > 0) || (st.tried.includes('toggleSet') && state.history.length > 0);
+const markTried = (act) => { if (!state.tried) state.tried = {}; if (!state.tried[act] && TOUR.some((st) => st.tried.includes(act))) { state.tried[act] = Date.now(); save(true); } };
+function vTourIntro() {
+  const n = firstName(state.settings.name);
+  return `<main class="screen" id="tourIntro" style="min-height:100dvh;justify-content:center">
+    <header>${stepHtml(4)}<h1 class="title">${n ? L(`You’re set, ${esc(n)}`, `Du er klar, ${esc(n)}`) : L('You’re set', 'Du er klar')}</h1>
+      <div class="muted" style="margin-top:8px">${L(`Take a short tour of LØFT: ${TOUR.length} stops on the real screens, about two minutes. You can take it again from Settings.`, `Tag en kort rundvisning i LØFT: ${TOUR.length} stop på de rigtige skærme, cirka to minutter. Du kan tage den igen fra Indstillinger.`)}</div></header>
+    <section class="list" id="tourList">${TOUR.slice(0, 5).map((st, i) => `<div class="row" style="justify-content:flex-start"><span class="tnum muted" style="width:24px;flex:none">${i + 1}</span><span>${esc(L(...st.t))}</span></div>`).join('')}
+      <div class="row" style="justify-content:flex-start"><span class="tnum muted" style="width:24px;flex:none">…</span><span class="muted">${L(`and ${TOUR.length - 5} more`, `og ${TOUR.length - 5} mere`)}</span></div></section>
+    <section><button class="btn" data-act="tourStart">${L('Take the tour', 'Tag rundvisningen')}</button><button class="btn-quiet" data-act="tourSkip">${L('Skip for now', 'Spring over')}</button></section>
+  </main>`;
+}
+let tourEl = null;
+function tourGo(i) {
+  ui.tour = { i };
+  if (i >= TOUR.length) return tourCard(null);
+  const st = TOUR[i];
+  if (ui.modal) closeModal();
+  ui.stack = []; ui.splitMenu = false;
+  if (st.s === 'analysis') { ui.profTab = 'analysis'; tab('profile'); } else { if (st.s === 'profile') ui.profTab = 'profile'; tab(st.s); }
+  requestAnimationFrame(() => tourCard(st));
+}
+function tourTarget(st) {
+  let el = $app.querySelector(st.sel) || (st.alt && $app.querySelector(st.alt));
+  if (el && !el.getClientRects().length) el = null;
+  return el;
+}
+function tourCard(st) {
+  if (!tourEl) { tourEl = document.createElement('div'); tourEl.id = 'tour'; tourEl.setAttribute('role', 'dialog'); tourEl.setAttribute('aria-modal', 'true'); tourEl.setAttribute('aria-labelledby', 'tourT'); document.body.appendChild(tourEl); }
+  const i = ui.tour.i, n = TOUR.length;
+  if (!st) { // the end: what you have tried, and what is left
+    const left = TOUR.filter((x) => !tourTried(x)).length;
+    tourEl.className = 'tour end';
+    tourEl.innerHTML = `<div class="tspot" style="opacity:0"></div><div class="tcard" style="left:16px;right:16px;top:50%;transform:translateY(-50%)">
+      <div class="label">${L('Tour done', 'Rundvisning færdig')}</div><h2 id="tourT">${left ? L(`${left} things left to try`, `${left} ting tilbage at prøve`) : L('You have tried it all', 'Du har prøvet det hele')}</h2>
+      <div class="tlist" id="tourChecklist">${TOUR.map((x, k) => `<button class="trow${tourTried(x) ? ' done' : ''}" data-act="tourJump" data-i="${k}"><span class="tdot" aria-hidden="true">${tourTried(x) ? ICON.check : ''}</span><span>${esc(L(...x.t))}</span><span class="muted small">${tourTried(x) ? L('Tried', 'Prøvet') : L('Not tried yet', 'Ikke prøvet endnu')}</span></button>`).join('')}</div>
+      <div class="tacts"><button class="btn" data-act="tourEnd" style="flex:1">${L('Start using LØFT', 'Begynd at bruge LØFT')}</button></div></div>`;
+    tourEl.querySelector('[data-act="tourEnd"]').focus({ preventScroll: true });
+    return;
+  }
+  const el = tourTarget(st);
+  if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' });
+  const tried = tourTried(st);
+  tourEl.className = 'tour';
+  tourEl.innerHTML = `<div class="tspot"></div><div class="tcard">
+      <div class="thead"><span class="label">${i + 1} ${L('of', 'af')} ${n}</span><span class="tstate${tried ? ' done' : ''}">${tried ? ICON.check + L('Tried', 'Prøvet') : L('Not tried yet', 'Ikke prøvet endnu')}</span></div>
+      <h2 id="tourT">${esc(L(...st.t))}</h2><p>${esc(L(...(st.empty && !nextDay() ? st.empty : st.x)))}</p>
+      <div class="tbar" aria-hidden="true"><span style="width:${((i + 1) / n * 100).toFixed(1)}%"></span></div>
+      <div class="tacts"><button class="btn-quiet" data-act="tourEnd">${L('End tour', 'Afslut')}</button><span style="flex:1"></span>
+        ${i ? `<button class="chip" data-act="tourPrev">${L('Back', 'Tilbage')}</button>` : ''}<button class="btn tnext" data-act="tourNext">${i === n - 1 ? L('Finish', 'Færdig') : L('Next', 'Næste')}</button></div></div>`;
+  tourPlace(); setTimeout(tourPlace, 380); // again once the screen's entrance has settled
+  tourEl.querySelector('[data-act="tourNext"]').focus({ preventScroll: true });
+}
+function tourPlace() {
+  if (!tourEl || !ui.tour || ui.tour.i >= TOUR.length) return;
+  const st = TOUR[ui.tour.i], el = tourTarget(st), spot = tourEl.querySelector('.tspot'), card = tourEl.querySelector('.tcard');
+  if (!spot || !card) return;
+  const vh = innerHeight, pad = 8, ch = card.offsetHeight;
+  tourEl.classList.toggle('nospot', !el);
+  if (!el) { spot.style.opacity = '0'; Object.assign(card.style, { top: Math.max(16, (vh - ch) / 2) + 'px', bottom: 'auto' }); return; }
+  const r = el.getBoundingClientRect();
+  Object.assign(spot.style, { opacity: '1', left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+  const below = vh - r.bottom - pad - 16, above = r.top - pad - 16;
+  const top = below >= ch + 8 ? r.bottom + pad + 12 : above >= ch + 8 ? r.top - pad - 12 - ch : vh - ch - 16;
+  Object.assign(card.style, { top: Math.max(12, top) + 'px', bottom: 'auto' });
+}
+addEventListener('resize', tourPlace); addEventListener('scroll', tourPlace, { passive: true });
+function tourClose() { if (tourEl) { tourEl.remove(); tourEl = null; } ui.tour = null; }
 
 /* ---------- keep profiles friendly ----------
    Words are matched after undoing l33t-speak and stretched letters ("fuuuck"). Roots match inside words
@@ -4416,7 +4535,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '20 December 2026', da: '20. december 2026', v: '0.24' };
+const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.25' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -4453,8 +4572,12 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.24';
+const VERSION = '0.25';
 const CHANGELOG = [
+  ['0.25', [
+    ['A welcome screen as the last step of setup, with a guided tour of the app', 'En velkomstskærm som sidste trin i opsætningen med en rundvisning i appen'],
+    ['The tour lights up one thing at a time on the real screens and shows what you have not tried yet', 'Rundvisningen lyser én ting op ad gangen på de rigtige skærme og viser, hvad du ikke har prøvet endnu'],
+    ['Take the tour again from Settings or from the ? on any screen', 'Tag rundvisningen igen fra Indstillinger eller fra ? på en hvilken som helst skærm']]],
   ['0.24', [
     ['A new app icon in the new style: LØFT in bold white on black, with TRAINING small under it', 'Nyt app-ikon i den nye stil: LØFT med fed hvid skrift på sort og TRAINING med småt nedenunder']]],
   ['0.23', [
@@ -4655,7 +4778,7 @@ function vChangelog() {
       ${items.map(([en, da]) => `<div class="row cl"><span>${esc(L(en, da))}</span></div>`).join('')}</section>`).join('')}</main>`;
 }
 
-const VIEWS = { publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, lift: vLift, review: vReview, settings: vSettings, privacy: vPrivacy };
+const VIEWS = { publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, lift: vLift, tourIntro: vTourIntro, review: vReview, settings: vSettings, privacy: vPrivacy };
 function translate() { /* replaced by the language layer */ }
 
 /* ---------- motion ----------
@@ -4773,6 +4896,7 @@ function render() {
   navDir = null;
   if (ui.pop) { const el = document.getElementById(ui.pop); if (el) { el.classList.add('pop'); const row = el.closest('.set-grid'); if (row && el.classList.contains('on')) row.classList.add('justdone'); } ui.pop = null; }
   updateRestBar(); updateMiniBar(); saveNav();
+  if (ui.tour) tourPlace();
 }
 
 /* ============================================================
@@ -5469,7 +5593,7 @@ const A = {
   skipName() { if (ui.countryDraft) state.settings.country = ui.countryDraft; A.onbSkip(); },
   onbSkip() {
     const st = state.settings.onbStep || 0;
-    if (st >= 2) { state.settings.onboarded = true; ui.goalDraft = null; save(true); ui.stack = []; ui.screen = 'today'; render(); return; }
+    if (st >= 2) { state.settings.onboarded = true; ui.goalDraft = null; save(true); ui.stack = []; ui.screen = 'tourIntro'; render(); window.scrollTo(0, 0); return; }
     state.settings.onbStep = st + 1; ui.body = null; save(true); render();
   },
   onbBodyNext() {
@@ -5487,7 +5611,7 @@ const A = {
   goalStep(d) { const g = ui.goalDraft; g.count = Math.min(g.per === 'week' ? 14 : 31, Math.max(1, g.count + Number(d.d))); render(); },
   saveGoal() {
     state.goal = { ...ui.goalDraft }; ui.goalDraft = null;
-    if (!state.settings.onboarded) { state.settings.onboarded = true; save(true); ui.stack = []; ui.screen = 'today'; render(); toast('Goal set: ' + state.goal.count + ' per ' + state.goal.per); return; }
+    if (!state.settings.onboarded) { state.settings.onboarded = true; save(true); ui.stack = []; ui.screen = 'tourIntro'; render(); window.scrollTo(0, 0); toast('Goal set: ' + state.goal.count + ' per ' + state.goal.per); return; }
     save(true); back(); toast('Goal saved');
   },
   clearGoal() { state.goal = null; ui.goalDraft = null; save(true); back(); toast('Goal removed'); },
@@ -5525,6 +5649,13 @@ const A = {
   openSettings: () => go('settings'),
   openChangelog: () => go('changelog'),
   openBadges: () => go('badges'),
+  tourStart() { state.settings.tourSeen = true; save(true); tourGo(0); },
+  tourSkip() { state.settings.tourSeen = true; save(true); ui.stack = []; ui.screen = 'today'; render(); window.scrollTo(0, 0); toast(L('Take the tour any time from Settings', 'Tag rundvisningen når som helst fra Indstillinger')); },
+  tourNext: () => tourGo(ui.tour.i + 1),
+  tourPrev: () => tourGo(Math.max(0, ui.tour.i - 1)),
+  tourJump: (d) => tourGo(+d.i),
+  tourEnd() { tourClose(); ui.stack = []; tab('today'); window.scrollTo(0, 0); },
+  tourReplay() { if (ui.modal) closeModal(); state.settings.tourSeen = true; save(true); tourGo(0); },
   openHelp: (d) => openSheet(helpSheetHtml(FAQ[d.s] ? d.s : FAQ_OF[ui.screen] || 'today')),
   helpSec: (d) => { openSheet(helpSheetHtml(d.s)); const c = $modal.querySelector('.helpsecs .on'); if (c) c.parentElement.scrollLeft = Math.max(0, c.offsetLeft - 20); },
   faqToggle: (d, el) => { const det = el.parentElement; det.open = !det.open; },
@@ -6051,12 +6182,13 @@ document.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-act]');
   if (!el || el.disabled) return;
   const fn = A[el.dataset.act];
-  if (fn) { ev.preventDefault(); ev.stopPropagation(); fn(el.dataset, el); }
+  if (fn) { ev.preventDefault(); ev.stopPropagation(); markTried(el.dataset.act); fn(el.dataset, el); }
 });
 document.addEventListener('input', (ev) => { const k = ev.target.dataset && ev.target.dataset.input; if (k && INPUT[k]) INPUT[k](ev.target); });
 document.addEventListener('change', (ev) => { const k = ev.target.dataset && ev.target.dataset.change; if (k && CHANGE[k]) CHANGE[k](ev.target); });
 document.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Escape' && ui.modal) closeModal();
+  if (ev.key === 'Escape' && ui.tour) A.tourEnd();
+  else if (ev.key === 'Escape' && ui.modal) closeModal();
   else if (ev.key === 'Escape' && ui.popMenu) { ui.popMenu = null; render(); }
   else if (ev.key === 'Escape' && ui.splitMenu) { ui.splitMenu = false; render(); const b = document.querySelector('.splitbtn'); if (b) b.focus(); }
   if (ev.key === 'Enter' && ev.target.id === 'firstname') { ev.preventDefault(); A.saveName(); }
