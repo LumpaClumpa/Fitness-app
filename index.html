@@ -934,9 +934,6 @@ body.has-mini .ppwrap{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 /* exercise images: the credit always sits right under the image */
 .eximg-fig{margin:0;display:flex;flex-direction:column;gap:6px}
 .eximg-fig.in-card{flex-direction:row;align-items:center;gap:12px;padding:0 4px 10px}
-.eximg{display:block;background:#F4F3EF;border-radius:12px;object-fit:contain}
-.in-card .eximg{width:64px;height:72px;flex:none}
-.on-page .eximg{width:180px;height:200px}
 /* muscle pictures: the drawn body figure (bodyMapHtml) with the worked muscles in red */
 .in-card .exfig .bodymap{width:40px}
 .on-page .exfig{width:min(100%,300px);align-self:center}.on-page .exfig .bodymap{max-width:none}
@@ -947,7 +944,6 @@ body.has-mini .ppwrap{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 .exmleg span{display:inline-flex;align-items:center;gap:6px}
 .exmleg i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .exmleg i.m{background:#E5484D}.exmleg i.h{background:#9E5457}
-.credit{display:block;font-size:12px;line-height:1.45;color:var(--muted)}
 .lnk{color:var(--fg);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;display:inline-block;padding:13px 0;margin:-13px 0}
 .lnkline{display:block;margin-top:6px}
 .right .lnk{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -3520,8 +3516,7 @@ function vSettings() {
       <button class="row" data-act="askRedoSetup"><span><span class="row-main" style="display:block">Go through setup again</span><span class="sub">Name, username, country, body and goal</span></span></button></section>
     <section class="list"><div class="label">About</div>
       <div class="row"><span>Version</span><span class="right" id="appVersion">${VERSION}</span></div>
-      <button class="row" data-act="openChangelog"><span class="row-main">Changelog</span><span class="right">${L('What’s new', 'Nyheder')}</span></button>
-      <button class="row" data-act="openLicenses"><span><span class="row-main" style="display:block">${L('Sources and licences', 'Kilder og licenser')}</span><span class="sub">${L('Rules and credits for exercise images', 'Regler og kreditering for øvelsesbilleder')}</span></span></button></section>
+      <button class="row" data-act="openChangelog"><span class="row-main">Changelog</span><span class="right">${L('What’s new', 'Nyheder')}</span></button></section>
     <section class="list"><div class="label">Privacy</div>
       <button class="row" data-act="openPrivacyPolicy"><span class="row-main">${L('Privacy policy', 'Privatlivspolitik')}</span></button>
       <button class="row" data-act="openPrivacy"><span class="row-main">Privacy choices</span></button>
@@ -3703,7 +3698,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.23';
+const FAQ_VERSION = '0.24';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -3828,7 +3823,7 @@ const FAQ = {
 };
 // which FAQ section a screen belongs to
 const FAQ_OF = { today: 'today', workout: 'workout', routines: 'routines', split: 'routines', day: 'routines', arena: 'arena', ranks: 'arena', leaderboard: 'arena', badges: 'arena', recap: 'arena',
-  friends: 'friends', profile: 'profile', lift: 'profile', review: 'profile', publicProfile: 'profile', settings: 'settings', privacy: 'settings', licenses: 'settings', changelog: 'settings' };
+  friends: 'friends', profile: 'profile', lift: 'profile', review: 'profile', publicProfile: 'profile', settings: 'settings', privacy: 'settings', changelog: 'settings' };
 const helpBtn = (sec, round) => `<button class="iconbtn${round ? ' round' : ''} helpbtn" data-act="openHelp" data-s="${sec}" aria-label="${L('Help and questions', 'Hjælp og spørgsmål')}">${svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.2h.01"/>', 20, 1.8)}</button>`;
 function helpSheetHtml(sec) {
   const qs = FAQ[sec] || FAQ.today;
@@ -4373,17 +4368,9 @@ function recapRowsHtml() {
   return `<section class="list"><div class="label">${L('Recaps', 'Opsummeringer')}</div>${row('week', L('Last week', 'Sidste uge'))}${row('month', L('Last month', 'Sidste måned'))}</section>`;
 }
 
-/* ---------- exercise images: sources and licences ----------
-   Every exercise image MUST have an entry in EX_IMAGES with author, licence and source.
-   An image with a missing or unknown credit is never shown (exImg returns null), and
-   tests/test_app.py fails. The rules are in the app under Settings → Sources and licences.
-   Only licences listed in LICENSES may be used. Check a new licence and add it here first. */
-const LICENSES = {
-  'CC-BY-4.0': { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
-  'CC-BY-SA-4.0': { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' }
-};
-// exercise id → { src, author, authorUrl?, license (key in LICENSES), source (https link to the image's page), changed (true if we altered it) }
-const EX_IMAGES = {};
+/* ---------- exercise pictures ----------
+   Every exercise shows the drawn body figure with its muscles (exMuscleFig). The app uses no images from others. */
+const extLink = (url, text) => `<a class="lnk" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
 // Muscle pictures on every exercise use the same drawn figure as Muscle activity (bodyMapHtml), so a change to it shows everywhere.
 // The muscles the exercise works most are red, the helping ones a softer red, the rest the figure's own grey.
 const EXM_COL = { main: '#E5484D', help: '#9E5457', rest: '#4A4A4F' };
@@ -4421,52 +4408,15 @@ function exMuscleFig(id, two) {
 const exMuscleLegend = (id) => { const mm = exMuscles(id); if (!mm) return '';
   const help = mm.help.filter((m) => !mm.main.includes(m));
   return `<div class="exmleg"><span><i class="m"></i>${esc(mm.main.map(mName).join(', '))}</span>${help.length ? `<span><i class="h"></i>${esc(help.map(mName).join(', '))}</span>` : ''}</div>`; };
-const imgCreditOk = (m) => !!(m && m.src && String(m.author || '').trim() && LICENSES[m.license] && /^https:\/\//.test(m.source || '') && (!m.authorUrl || /^https?:\/\//.test(m.authorUrl)));
-const exImg = (id) => (imgCreditOk(EX_IMAGES[id]) ? EX_IMAGES[id] : null);
-const extLink = (url, text) => `<a class="lnk" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
-function creditHtml(m, what) {
-  const lic = LICENSES[m.license];
-  const who = m.authorUrl ? extLink(m.authorUrl, m.author) : esc(m.author);
-  return `<span class="credit" data-credit>${what || L('Image', 'Billede')}: ${who} · ${extLink(m.source, m.sourceName || 'wger.de')} · ${extLink(lic.url, lic.name)}${m.changed ? ' · ' + L('adapted', 'tilpasset') : ''}</span>`;
-}
-// The image and its credit always come together. Returns '' when the exercise has no image.
-function exImgHtml(id, cls) {
-  const m = exImg(id);
-  if (!m) { const page = cls === 'on-page', fig = exMuscleFig(id, page); if (!fig) return '';
-    return `<figure class="eximg-fig ${cls || ''}" data-exmus="${esc(id)}">${fig}<div class="exmcap">${exMuscleLegend(id)}</div></figure>`; }
-  return `<figure class="eximg-fig ${cls || ''}" data-eximg="${esc(id)}"><img class="eximg" src="${esc(m.src)}" referrerpolicy="no-referrer" alt="${esc(L('How to do', 'Sådan udføres') + ' ' + exName(id))}" loading="lazy">${creditHtml(m)}</figure>`;
-}
-const IMG_RULES = [
-  ['Credit every image: the author, where it comes from (for example wger.de) and the licence name with a link to the licence. The credit sits right next to the image and on this page.', 'Kreditér hvert billede: forfatteren, hvor det kommer fra (for eksempel wger.de) og licensens navn med et link til licensen. Krediteringen står lige ved billedet og på denne side.'],
-  ['Check the licence of each image before it is added. Only the licences listed below may be used. A new licence is checked and added to the list first.', 'Tjek licensen på hvert billede, før det bliver lagt ind. Kun licenserne på listen herunder må bruges. En ny licens bliver tjekket og skrevet på listen først.'],
-  ['Look at every image before it is added. Leave it out if it shows another company’s copyright mark or watermark, looks copied from a commercial illustration set, or looks AI-made, even when the site lists it as free.', 'Se hvert billede, før det bliver lagt ind. Udelad det, hvis det har et andet firmas copyright-mærke eller vandmærke, ser kopieret ud fra et kommercielt tegnesæt eller ser AI-lavet ud, også selvom siden angiver det som frit.'],
-  ['Show the images unchanged. If an image is changed (colour, crop, drawing on it), the credit says “adapted”. If the licence is ShareAlike (SA), the changed image is shared under the same licence.', 'Vis billederne uændret. Bliver et billede ændret (farve, beskæring, tegning ovenpå), står der “tilpasset” i krediteringen. Er licensen ShareAlike (SA), deles det ændrede billede under samme licens.'],
-  ['Never suggest that the site or the author recommends (løft).', 'Det må aldrig se ud, som om siden eller forfatteren anbefaler (løft).'],
-  ['Add no terms or locks that stop others from doing what the licence allows.', 'Tilføj ingen vilkår eller spærringer, der forhindrer andre i at gøre det, licensen tillader.'],
-  ['The app checks this itself: an image without author, licence or source is not shown, and the test fails. Never remove or loosen that check.', 'Appen tjekker det selv: et billede uden forfatter, licens eller kilde bliver ikke vist, og testen fejler. Fjern eller løsn aldrig det tjek.']
-];
-function vLicenses() {
-  const ids = Object.keys(EX_IMAGES).filter((id) => exImg(id)).sort((a, b) => exName(a).localeCompare(exName(b)));
-  const used = [...new Set(ids.map((id) => EX_IMAGES[id].license))];
-  return `<main class="screen">${backHtml(L('Settings', 'Indstillinger'))}
-    <header><h1 class="title">${L('Sources and licences', 'Kilder og licenser')}</h1><div class="muted small">${L('The muscle pictures are drawn for (løft) itself. These rules apply to every image from others that is ever added.', 'Muskelbillederne er tegnet til (løft) selv. Reglerne her gælder for hvert billede fra andre, der nogensinde bliver lagt ind.')}</div></header>
-    <section class="list" id="imgRules"><div class="label">${L('Rules for exercise images', 'Regler for øvelsesbilleder')}</div>
-      ${IMG_RULES.map(([en, da], i) => `<div class="row cl rule"><span class="mono muted">${i + 1}</span><span>${esc(L(en, da))}</span></div>`).join('')}</section>
-    <section class="list" id="imgLicences"><div class="label">${L('Licences that may be used', 'Licenser, der må bruges')}</div>
-      ${Object.values(LICENSES).map((l) => `<div class="row"><span>${esc(l.name)}</span><span class="right">${extLink(l.url, L('Read the licence', 'Læs licensen'))}</span></div>`).join('')}</section>
-    <section class="list" id="ownArt"><div class="label">${L('Muscle pictures', 'Muskelbilleder')}</div>
-      <div class="row cl"><span>${L('The body figure in Muscle activity and on every exercise is one drawing made for (løft), so a change to it shows in both places.', 'Kropsfiguren under Muskelaktivitet og på hver øvelse er én tegning lavet til (løft), så en ændring af den slår igennem begge steder.')}</span></div></section>
-    <section class="list" id="imgCredits"><div class="label">${L('Image credits', 'Billedkreditering')}${ids.length ? ' · ' + ids.length : ''}</div>
-      ${ids.length ? ids.map((id) => `<div class="row cl"><div><div>${esc(exName(id))}</div>${creditHtml(EX_IMAGES[id])}</div></div>`).join('')
-        : `<div class="empty">${L('There are no images from others yet. Each one shows up here with its credit as soon as it is added.', 'Der er ingen billeder fra andre endnu. Hvert billede kommer op her med sin kreditering, så snart det bliver lagt ind.')}</div>`}</section>
-    ${used.length ? `<div class="muted small">${L('Exercise data and images from wger.de, an open-source project. (løft) is not connected to or endorsed by wger.', 'Øvelsesdata og billeder fra wger.de, et open source-projekt. (løft) har ingen forbindelse til wger og er ikke anbefalet af wger.')}</div>` : ''}
-  </main>`;
+function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
+  const fig = exMuscleFig(id, cls === 'on-page'); if (!fig) return '';
+  return `<figure class="eximg-fig ${cls || ''}" data-exmus="${esc(id)}">${fig}<div class="exmcap">${exMuscleLegend(id)}</div></figure>`;
 }
 
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '20 December 2026', da: '20. december 2026', v: '0.23' };
+const PRIVACY_UPDATED = { en: '20 December 2026', da: '20. december 2026', v: '0.24' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -4480,7 +4430,7 @@ const PRIVACY = [
     ['A copy of the app itself so it works offline. It holds no personal data.', 'En kopi af selve appen, så den virker offline. Den indeholder ingen personlige data.']]],
   ['What the app sends', 'Hvad appen sender', [
     ['Nothing. There are no ads, no trackers and no cookies. The usage analytics switch is off by default, and nothing is sent in this version even when it is on.', 'Intet. Der er ingen reklamer, ingen sporing og ingen cookies. Kontakten for brugsstatistik er slået fra fra start, og intet bliver sendt i denne version, heller ikke når den er slået til.'],
-    ['The muscle pictures come with the app from the same address as the app itself, so showing them loads nothing from anywhere else.', 'Muskelbillederne følger med appen fra samme adresse som selve appen, så der hentes intet andre steder fra, når de vises.'],
+    ['The muscle pictures are drawn by the app itself, so showing them loads nothing from anywhere.', 'Muskelbillederne tegnes af appen selv, så der hentes intet, når de vises.'],
     ['Your country is suggested from your phone’s language setting. That happens on the phone.', 'Dit land bliver foreslået ud fra telefonens sprogindstilling. Det sker på telefonen.'],
     ['The web version does not connect to Apple Health.', 'Webversionen forbinder ikke til Apple Health.'],
     ['Features with friends need a server and are not live yet. This policy will be updated before any of them sends data.', 'Funktioner med venner kræver en server og er ikke slået til endnu. Politikken bliver opdateret, før nogen af dem sender data.']]],
@@ -4503,8 +4453,10 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.23';
+const VERSION = '0.24';
 const CHANGELOG = [
+  ['0.24', [
+    ['A new app icon in the new style: LØFT in bold white on black, with TRAINING small under it', 'Nyt app-ikon i den nye stil: LØFT med fed hvid skrift på sort og TRAINING med småt nedenunder']]],
   ['0.23', [
     ['Every exercise now shows the same body figure as Muscle activity. It is one drawing, so a change to it shows in both places', 'Hver øvelse viser nu den samme kropsfigur som Muskelaktivitet. Det er én tegning, så en ændring af den slår igennem begge steder'],
     ['The muscles an exercise works most are red, the helping ones a softer red: on Bench Press the chest is red, shoulders and triceps a little red', 'De muskler, en øvelse rammer mest, er røde, og hjælpemusklerne svagere røde: på bænkpres er brystet rødt, skuldre og triceps lidt røde'],
@@ -4524,8 +4476,6 @@ const CHANGELOG = [
     ['The picture sits in the exercise card during a workout and at the top of the exercise page, where the muscles are also named', 'Billedet sidder i øvelsens kort under træningen og øverst på øvelsessiden, hvor musklerne også står med navn'],
     ['Your own exercises show their muscle group too', 'Dine egne øvelser viser også deres muskelgruppe'],]],
   ['0.21', [
-    ['Settings → Sources and licences: the rules for exercise images and a credit for every image', 'Indstillinger → Kilder og licenser: reglerne for øvelsesbilleder og kreditering af hvert billede'],
-    ['An exercise image is only shown with its credit right under it: the author, wger.de and the licence', 'Et øvelsesbillede vises kun med sin kreditering lige under: forfatteren, wger.de og licensen'],
     ['A privacy policy under Settings → Privacy: what the app keeps on your phone, that it sends nothing, and how you delete it all', 'En privatlivspolitik under Indstillinger → Privatliv: hvad appen gemmer på din telefon, at den intet sender, og hvordan du sletter det hele']]],
   ['0.20', [
     ['The app is now called (løft) - Træningsapp. On the home screen it shows as (løft)', 'Appen hedder nu (løft) - Træningsapp. På hjemmeskærmen står den som (løft)']]],
@@ -4705,7 +4655,7 @@ function vChangelog() {
       ${items.map(([en, da]) => `<div class="row cl"><span>${esc(L(en, da))}</span></div>`).join('')}</section>`).join('')}</main>`;
 }
 
-const VIEWS = { publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, licenses: vLicenses, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, lift: vLift, review: vReview, settings: vSettings, privacy: vPrivacy };
+const VIEWS = { publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, lift: vLift, review: vReview, settings: vSettings, privacy: vPrivacy };
 function translate() { /* replaced by the language layer */ }
 
 /* ---------- motion ----------
@@ -5574,7 +5524,6 @@ const A = {
   // profile + settings
   openSettings: () => go('settings'),
   openChangelog: () => go('changelog'),
-  openLicenses: () => go('licenses'),
   openBadges: () => go('badges'),
   openHelp: (d) => openSheet(helpSheetHtml(FAQ[d.s] ? d.s : FAQ_OF[ui.screen] || 'today')),
   helpSec: (d) => { openSheet(helpSheetHtml(d.s)); const c = $modal.querySelector('.helpsecs .on'); if (c) c.parentElement.scrollLeft = Math.max(0, c.offsetLeft - 20); },
@@ -6180,7 +6129,7 @@ $modal.addEventListener('touchcancel', () => { if (sheetDrag.sheet) sheetDragEnd
    One history entry sits above the app, so the phone's back gesture steps back inside the app instead of leaving it.
    The screen you are on is kept for this session, so pulling down to refresh keeps you where you were. */
 const NAV_KEY = 'traeningsapp-nav';
-const NAV_SAFE = ['today', 'routines', 'arena', 'friends', 'profile', 'progress', 'split', 'day', 'lift', 'workoutDetail', 'settings', 'myEx', 'badges', 'ranks', 'leaderboard', 'notes', 'body', 'privacy', 'privacyPolicy', 'changelog', 'licenses', 'review', 'workout', 'training', 'muscles', 'readiness', 'bodyProgress'];
+const NAV_SAFE = ['today', 'routines', 'arena', 'friends', 'profile', 'progress', 'split', 'day', 'lift', 'workoutDetail', 'settings', 'myEx', 'badges', 'ranks', 'leaderboard', 'notes', 'body', 'privacy', 'privacyPolicy', 'changelog', 'review', 'workout', 'training', 'muscles', 'readiness', 'bodyProgress'];
 function saveNav() {
   try { sessionStorage.setItem(NAV_KEY, JSON.stringify({ screen: ui.screen, routineId: ui.routineId, dayId: ui.dayId, liftId: ui.liftId, workoutId: ui.workoutId, profTab: ui.profTab, y: window.scrollY,
     stack: ui.stack.filter((p) => NAV_SAFE.includes(p.screen)) })); } catch (e) { /* private mode: nothing to keep */ }
