@@ -996,7 +996,20 @@ html.spl,html.spl body{background:#000}
 @keyframes splLiftTurn{0%{transform:translateY(340px) rotate(-150deg)}62%{transform:translateY(-16px) rotate(8deg)}82%{transform:translateY(3px) rotate(-2deg)}100%{transform:none}}
 @keyframes splDust{0%{opacity:0;transform:none}15%{opacity:.75}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
 @keyframes splLoad{to{transform:scaleX(.85)}}@keyframes splLoadEnd{from{transform:scaleX(.85)}to{transform:scaleX(1)}}
-@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}#splash .spl-d,#splash .spl-floor{display:none}#splash .spl-in{transition:none}}
+/* reduce motion: the same intro, told with fades only; nothing moves */
+@keyframes splFade{to{opacity:1}}
+/* (!important wins over the app-wide rule that switches every animation off) */
+@media (prefers-reduced-motion:reduce){
+  #splash{transition:opacity .5s ease!important;animation:splFailsafe .3s 8s forwards!important}
+  #splash .spl-d,#splash .spl-floor{display:none}
+  #splash .spl-hi span{filter:none;transform:none;animation:splFade .5s ease calc(.1s + var(--i) * .03s) forwards!important}
+  #splash .spl-l,#splash .spl-l:nth-child(2){opacity:0;transform:none;animation:splFade .6s ease calc(.4s + var(--i) * .12s) forwards!important}
+  #splash .spl-s{transform:none;animation:splFade .7s ease .95s forwards!important}
+  #splash .spl-go{transform:none;animation:splFade .6s ease 1.15s forwards!important}
+  #splash .spl-bar{animation:splFade .4s ease .2s forwards!important}
+  #splash .spl-bar span{transform:scaleX(.85);animation:none!important}#splash.ready .spl-bar span{transform:none}
+  #splash .spl-in,#splash.out .spl-in{transition:none!important;transform:none}
+}
 </style>
 </head>
 <body>
@@ -3875,8 +3888,8 @@ const FAQ = {
   ],
   settings: [
     ['Can I skip the intro when the app opens?', 'Kan jeg springe introen over, når appen åbner?',
-      'Tap it. It covers the app only while it loads, so it is gone in about two seconds. With reduced motion turned on in your phone’s settings, it is shorter and nothing moves.',
-      'Tryk på den. Den dækker kun appen, mens den indlæses, så den er væk efter cirka to sekunder. Med reduceret bevægelse slået til i telefonens indstillinger er den kortere, og intet bevæger sig.'],
+      'Tap it. It covers the app only while it loads, so it is gone in about two seconds. With Reduce Motion turned on in your phone’s settings, it fades in and nothing moves.',
+      'Tryk på den. Den dækker kun appen, mens den indlæses, så den er væk efter cirka to sekunder. Med Reducer bevægelse slået til i telefonens indstillinger toner den frem, og intet bevæger sig.'],
     ['How do I see the tour again?', 'Hvordan ser jeg rundvisningen igen?',
       'Tap Take the tour under Setup. It also shows how many of the important things you have tried.',
       'Tryk Tag rundvisningen under Opsætning. Den viser også, hvor mange af de vigtige ting du har prøvet.'],
@@ -4624,10 +4637,11 @@ function vPrivacyPolicy() {
 const VERSION = '0.27';
 const CHANGELOG = [
   ['0.27', [
-    ['A new version now arrives the next time you open the app, instead of up to 10 minutes later', 'En ny version kommer nu, næste gang du åbner appen, i stedet for op til 10 minutter senere']]],
+    ['A new version now arrives the next time you open the app, instead of up to 10 minutes later', 'En ny version kommer nu, næste gang du åbner appen, i stedet for op til 10 minutter senere'],
+    ['With Reduce Motion on, the intro now fades in calmly instead of flashing past', 'Med Reducer bevægelse slået til toner introen nu roligt frem i stedet for at blinke forbi']]],
   ['0.26', [
     ['An intro every time you open the app: Welcome to LØFT, drawn like the app icon, while the app loads', 'Et intro hver gang du åbner appen: Velkommen til LØFT, tegnet som app-ikonet, mens appen indlæses'],
-    ['Tap it to skip the wait. With reduced motion on, it is short and nothing moves', 'Tryk for at springe ventetiden over. Med reduceret bevægelse slået til er den kort, og intet bevæger sig']]],
+    ['Tap it to skip the wait. With Reduce Motion on, it fades in instead of moving', 'Tryk for at springe ventetiden over. Med Reducer bevægelse slået til toner den frem i stedet for at bevæge sig']]],
   ['0.25', [
     ['A welcome screen as the last step of setup, with a guided tour of the app', 'En velkomstskærm som sidste trin i opsætningen med en rundvisning i appen'],
     ['The tour lights up one thing at a time on the real screens and shows what you have not tried yet', 'Rundvisningen lyser én ting op ad gangen på de rigtige skærme og viser, hvad du ikke har prøvet endnu'],
@@ -6353,8 +6367,8 @@ loadPhotos();
   const sp = document.getElementById('splash'); if (!sp) return;
   let gone = false;
   const done = () => { sp.remove(); document.documentElement.classList.remove('spl'); const tc = document.querySelector('meta[name="theme-color"]'); if (tc && tc.dataset.app) tc.content = tc.dataset.app; };
-  const end = () => { if (gone) return; gone = true; sp.classList.add('ready'); setTimeout(() => { sp.classList.add('out'); setTimeout(done, 520); }, calm() ? 0 : 220); };
-  setTimeout(end, Math.max(0, (calm() ? 600 : 1750) - (performance.now() - (window.__splT || 0))));
+  const end = () => { if (gone) return; gone = true; sp.classList.add('ready'); setTimeout(() => { sp.classList.add('out'); setTimeout(done, 520); }, 220); };
+  setTimeout(end, Math.max(0, 1750 - (performance.now() - (window.__splT || 0))));
   sp.addEventListener('click', end);
 })();
 // offline: cache the app once it has been opened (only works over http/https, not from a local file)
