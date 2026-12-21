@@ -1550,7 +1550,7 @@ with sync_playwright() as p:
     sp_.locator("#splash").wait_for(state="detached", timeout=5000)
     took = time.time() - t0
     check(sp_.evaluate("document.querySelector('meta[name=theme-color]').content") == "#0A0B0D" and not sp_.evaluate("document.documentElement.classList.contains('spl')"), "afterwards the app's own colours come back")
-    check(1.4 <= took <= 4, f"the intro plays, then gets out of the way ({took:.1f} s)")
+    check(1.1 <= took <= 3, f"the intro is quick: it plays, then gets out of the way ({took:.1f} s)")
     sp_.reload(); time.sleep(0.1)
     check(sp_.locator("#splash").is_visible(), "the intro plays every time the app opens")
     sp_.wait_for_function("!!document.querySelector('#splash') && performance.now() > 300"); sp_.locator("#splash").click(force=True)
@@ -1559,12 +1559,12 @@ with sync_playwright() as p:
     check(sp_.locator("#splHi").get_attribute("aria-label") == "Velkommen til" and sp_.locator("#splGo").inner_text() == "Lad os komme i gang", "the intro is in Danish when the app is")
     sp_.evaluate("localStorage.clear()"); sctx.close()
     rctx = b.new_context(viewport={"width": 440, "height": 956}, reduced_motion="reduce"); rp = rctx.new_page(); t0 = time.time(); rp.goto(URL)
-    time.sleep(1.3)
-    check(rp.locator("#splash").is_visible() and rp.evaluate("[...document.querySelectorAll('#splash .spl-l')].every(g => getComputedStyle(g).transform === 'none' && +getComputedStyle(g).opacity > .9)"), "with Reduce Motion the intro still plays: LØFT fades in, nothing moves")
-    check(rp.evaluate("getComputedStyle(document.querySelector('#splash .spl-floor')).display") == "none", "with Reduce Motion there is no floor line or dust")
-    shot(rp, "intro_calm")
+    time.sleep(0.2)
+    check(rp.evaluate("getComputedStyle(document.querySelector('#splash .spl-l')).animationName") == "splLift" and rp.evaluate("getComputedStyle(document.querySelector('#splash .spl-floor')).display") != "none", "the intro plays in full even with Reduce Motion on")
+    check(rp.evaluate("getComputedStyle(document.querySelector('#app')).animationName") in ("none", "") and rp.evaluate("[...document.querySelectorAll('#app *')].every(e => getComputedStyle(e).animationName === 'none')"), "the rest of the app still follows Reduce Motion")
+    shot(rp, "intro_reduce_motion")
     rp.locator("#splash").wait_for(state="detached", timeout=3000)
-    check(time.time() - t0 < 4, "with Reduce Motion it is gone as quickly as the full intro"); 
+    check(time.time() - t0 < 3, "with Reduce Motion it is gone as quickly as always"); 
     rp.evaluate("() => { document.body.insertAdjacentHTML('afterbegin', '<div id=splash style=\\'position:fixed;inset:0\\'></div>'); }"); time.sleep(0.1)
     check(rp.evaluate("getComputedStyle(document.getElementById('splash')).animationName") == "splFailsafe", "with Reduce Motion the intro can still never get stuck"); rctx.close()
     check(not serr, f"no errors during the intro {serr[:2]}")
