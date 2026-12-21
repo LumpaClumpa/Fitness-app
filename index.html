@@ -59,7 +59,7 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit;tran
 button:active:not(:disabled){transform:scale(.97)}
 button:disabled{cursor:not-allowed}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
-.app{max-width:430px;margin:0 auto;min-height:100dvh;position:relative}
+.app{max-width:430px;margin:0 auto;min-height:calc(100dvh + var(--vfix,0px));position:relative}
 .app:has(>.scr-push){overflow-x:clip} /* a screen sliding in from the right never makes the page scroll sideways */
 .mono,.tnum,.num,.big,.stat-v,.gval,.cald,.restv,.set-head,.stype,.wk-title .muted,#goalCount{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .screen{display:flex;flex-direction:column;gap:32px;padding:calc(env(safe-area-inset-top) + 48px) 20px calc(env(safe-area-inset-bottom) + 40px)}
@@ -100,7 +100,7 @@ button.row:active{transform:none;background:rgba(237,237,235,.03)}
 .switch::after{content:"";width:27px;height:27px;border-radius:50%;background:var(--fg);transition:transform .25s var(--ease)}
 .switch[aria-checked="true"]{background:var(--up)}
 .switch[aria-checked="true"]::after{transform:translateX(20px)}
-.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:calc(84px + env(safe-area-inset-bottom));border-top:0;background:var(--tabbg);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:flex;justify-content:space-around;padding-top:8px;z-index:5}
+.tabs{position:fixed;bottom:calc(0px - var(--vfix,0px));left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:calc(84px + env(safe-area-inset-bottom));border-top:0;background:var(--tabbg);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:flex;justify-content:space-around;padding-top:8px;z-index:5}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:48px;color:var(--tabdim,#636366)}
 .tabs button svg{width:24px;height:24px}
 .tabs button[aria-current="page"]{color:var(--fg)}
@@ -175,7 +175,7 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .weekcard .wk-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--faint)}
 .weekcard .wk-foot .link{flex:none;white-space:nowrap;margin:-12px 0}.weekcard .wk-foot>span{min-width:0}
 /* the side menu: streak, rank and notifications, in from the left (tap the menu button, or swipe right anywhere on Today) */
-.sidewrap{position:fixed;inset:0;z-index:40;pointer-events:none}
+.sidewrap{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));z-index:40;pointer-events:none}
 .sidewrap .sidescrim{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .28s var(--ease)}
 .sidewrap .side{position:absolute;top:0;bottom:0;left:max(0px,calc(50% - 215px));width:min(316px,82vw);background:var(--sidebg);border-right:1px solid var(--line2);padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;overflow-y:auto;transform:translateX(-105%);visibility:hidden;transition:transform .32s var(--glide),visibility 0s .32s}
 .sidewrap.open{pointer-events:auto}
@@ -243,12 +243,12 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .btn-sm{justify-self:end;height:36px;padding:0 16px;border-radius:10px;background:var(--fg);color:var(--on-fg);font-size:14px;font-weight:500;text-align:center}
 .chip{height:36px;padding:0 12px;border-radius:8px;background:var(--raised);border:1px solid var(--line);font-size:14px;text-align:center;white-space:nowrap;flex:none}
 .chip.on{background:var(--fg);color:var(--on-fg)}
-#restbar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);width:calc(100% - 16px);max-width:414px;transform:translate(-50%,130%);border-radius:24px;background:var(--raised);border:1px solid var(--line2);box-shadow:0 -12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);padding:16px 16px 16px;display:flex;flex-direction:column;gap:12px;z-index:15;transition:transform .26s var(--exit),opacity .2s ease;opacity:0;pointer-events:none}
+#restbar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px - var(--vfix,0px));width:calc(100% - 16px);max-width:414px;transform:translate(-50%,130%);border-radius:24px;background:var(--raised);border:1px solid var(--line2);box-shadow:0 -12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);padding:16px 16px 16px;display:flex;flex-direction:column;gap:12px;z-index:15;transition:transform .26s var(--exit),opacity .2s ease;opacity:0;pointer-events:none}
 #restbar.show{transform:translate(-50%,0);opacity:1;pointer-events:auto;transition:transform .48s var(--spring),opacity .2s ease}
 #restbar[hidden]{display:none}
-#minibar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:15;width:calc(100% - 16px);max-width:414px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-radius:16px;background:var(--raised);border:1px solid var(--line2);box-shadow:0 -8px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06);text-align:left;overflow:hidden;animation:miniup .25s var(--ease) both}
+#minibar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px - var(--vfix,0px));z-index:15;width:calc(100% - 16px);max-width:414px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-radius:16px;background:var(--raised);border:1px solid var(--line2);box-shadow:0 -8px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06);text-align:left;overflow:hidden;animation:miniup .25s var(--ease) both}
 @keyframes miniup{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
-#minibar.above-tabs{bottom:calc(84px + env(safe-area-inset-bottom) + 8px)}
+#minibar.above-tabs{bottom:calc(84px + env(safe-area-inset-bottom) + 8px - var(--vfix,0px))}
 #minibar[hidden]{display:none}
 .mb-main{display:flex;flex-direction:column;gap:4px;min-width:0}
 .mb-name{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -261,7 +261,7 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .mb-track{position:absolute;left:0;right:0;bottom:0;height:2px;background:transparent}
 .mb-fill{display:block;height:2px;width:0;background:var(--accent);transition:width .3s linear}
 body.has-mini #app main{padding-bottom:calc(env(safe-area-inset-bottom) + 190px)}
-body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
+body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px - var(--vfix,0px))}
 .restrow{display:flex;justify-content:space-between;align-items:center}
 .restv{display:block;font-size:clamp(32px,10.6vw,44px);line-height:1;font-weight:500;letter-spacing:-.02em;white-space:nowrap}
 .restbtns{display:flex;gap:8px}
@@ -310,7 +310,7 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 
 /* modal + toast */
 /* the dim is its own layer, so only the dim fades: the sheet is solid from its first frame */
-.backdrop{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.backdrop{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .backdrop::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6);animation:fade .26s ease both}
 /* the sheet springs up (a 2 % overshoot, its shadow fills the gap underneath) and slides away before it is removed */
 .sheet{width:100%;max-width:430px;max-height:88dvh;overflow:auto;background:var(--raised);border:1px solid var(--line2);border-bottom:0;border-radius:24px 24px 0 0;padding:12px 20px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:12px;box-shadow:0 48px 0 var(--raised);position:relative;animation:sheet .5s cubic-bezier(.2,1.12,.32,1) both}
@@ -319,12 +319,12 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 .backdrop.closing,.backdrop.closing *{pointer-events:none}
 .backdrop.closing::before{display:none}
 .backdrop.closing .sheet{animation:none}
-.mghost,.mdim{position:fixed;inset:0;z-index:19;pointer-events:none}
+.mghost,.mdim{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));z-index:19;pointer-events:none}
 .mdim{background:rgba(0,0,0,.6)}
 .sheet::before{content:"";align-self:center;width:36px;height:4px;border-radius:2px;background:#47474A;margin-bottom:8px}
 .sheet h2{margin:0;font-size:20px}.sheet p{margin:0 0 8px;color:var(--muted)}
 .sheet>*,.sheet::before{flex-shrink:0} /* a tall sheet scrolls; its buttons and handle never get squeezed */
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translate(-50%,10px) scale(.96);background:var(--raised2);border:1px solid var(--line2);padding:12px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .2s var(--exit);z-index:30;max-width:90%;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px - var(--vfix,0px));transform:translate(-50%,10px) scale(.96);background:var(--raised2);border:1px solid var(--line2);padding:12px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .2s var(--exit);z-index:30;max-width:90%;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.4)}
 .toast.show{opacity:1;transform:translate(-50%,0);transition:opacity .16s ease,transform .46s var(--spring)}
 @keyframes bump{40%{transform:translate(-50%,0) scale(1.04)}}
 .toast.show.bump{animation:bump .3s var(--ease)}
@@ -397,7 +397,7 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px)}
 @keyframes exflash{0%,100%{opacity:1}50%{opacity:.2}}
 @media (prefers-reduced-motion:reduce){.exprog.flash span{animation:none}.exprog span{transition:none}}
 /* tour: the app dimmed, one thing lit up, a card in the sheet's style */
-.tour{position:fixed;inset:0;z-index:300;touch-action:none}
+.tour{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));z-index:300;touch-action:none}
 .tour .tspot{position:fixed;border-radius:16px;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 9999px rgba(0,0,0,.72);transition:left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease),opacity .2s;pointer-events:none}
 .tour.end,.tour.nospot{background:rgba(0,0,0,.72)}
 .tour .tcard{position:fixed;left:12px;right:12px;max-width:520px;margin:0 auto;padding:20px;border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 48px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px;transition:top .35s var(--ease);animation:tourin .3s var(--ease) both}
@@ -437,6 +437,8 @@ button.pbtn:active{transform:scale(.97)}
 .cropbox{position:relative;align-self:center;width:min(100%,320px,calc(88dvh - 340px));aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--deep);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .cropbox:active{cursor:grabbing}
 .cropbox canvas{display:block;width:100%;height:100%}
+.cropbox.wide{width:100%;border-radius:12px} /* the banner: the same shape as on your profile */
+.cropmask.rect{border-radius:12px;box-shadow:inset 0 0 0 1.5px rgba(237,237,235,.7)}
 .cropmask{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(15,15,16,.62),inset 0 0 0 1.5px rgba(237,237,235,.7);pointer-events:none}
 .cropzoom{display:flex;align-items:center;gap:12px;color:var(--muted);padding:0 4px}
 .cropzoom input{flex:1;accent-color:var(--fg);height:40px}
@@ -465,7 +467,7 @@ button.pbtn:active{transform:scale(.97)}
 .bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px;padding-top:4px}
 .bcell{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;line-height:1.25;text-align:center;color:var(--fg)}
 .bcell.off span{color:var(--faint)}
-.recap{min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 24px);position:relative;color:var(--fg);transition:background-color .4s}
+.recap{min-height:calc(100dvh + var(--vfix,0px));display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 24px);position:relative;color:var(--fg);transition:background-color .4s}
 .rbars{display:flex;gap:4px}.rbars span{flex:1;height:3px;border-radius:2px;background:rgba(237,237,235,.18);transition:background .3s}.rbars span.on{background:var(--fg)}
 .rtop{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--muted)}
 .rtop .x{color:var(--fg);width:44px;height:44px;justify-content:flex-end}
@@ -505,7 +507,7 @@ button.pbtn:active{transform:scale(.97)}
 .sumstats div{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
 .sumstats .mono{font-size:clamp(17px,5.4vw,20px);font-weight:500;white-space:nowrap}
 .sumstats div span:last-child{font-size:12px;color:var(--faint)}
-.finfx{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);pointer-events:none;font-size:20px;font-weight:500;animation:finout .45s 1.1s var(--ease) both}
+.finfx{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);pointer-events:none;font-size:20px;font-weight:500;animation:finout .45s 1.1s var(--ease) both}
 .finfx svg{animation:pop .5s var(--ease) both}
 .finfx circle{stroke-dasharray:176;stroke-dashoffset:176;animation:draw .6s .1s var(--ease) forwards}
 .finfx path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .35s .55s var(--ease) forwards}
@@ -770,6 +772,8 @@ button.pbtn:active{transform:scale(.97)}
 @keyframes checkdraw{from{stroke-dashoffset:20}}
 @keyframes setflash{from{background-color:rgba(255,255,255,.16)}}
 @keyframes bmhit{0%,35%{fill:#FFFFFF}}
+@keyframes bmhitl{0%,35%{fill:#1C1C1E}}
+html[data-theme="light"] .bodymap .bm.bmhit{animation-name:bmhitl}
 .scr-push{animation:scrpush .4s var(--glide) both}
 .scr-pop{animation:scrpop .4s var(--glide) both}
 .scr-tab{animation:scrtab .32s var(--glide) both}
@@ -938,11 +942,11 @@ button.acard:active{transform:scale(.985)}
 .anl>#widgets,.anl>#lastWorkout{margin-top:16px}
 .anl>#widgets h2{font-size:20px!important;font-weight:600;letter-spacing:-.015em}
 /* floating period pill + small menus */
-.ppwrap{position:fixed;right:max(20px,calc(50vw - 195px));bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:6;transition:transform .32s var(--ease),opacity .22s ease}
+.ppwrap{position:fixed;right:max(20px,calc(50vw - 195px));bottom:calc(env(safe-area-inset-bottom) + 24px - var(--vfix,0px));z-index:6;transition:transform .32s var(--ease),opacity .22s ease}
 .ppwrap.off{transform:translateY(calc(100% + 32px));opacity:0;pointer-events:none}
-body.has-mini .ppwrap{bottom:calc(env(safe-area-inset-bottom) + 100px)}
+body.has-mini .ppwrap{bottom:calc(env(safe-area-inset-bottom) + 100px - var(--vfix,0px))}
 .ppill{height:50px;padding:0 24px;border-radius:25px;background:rgba(52,52,56,.56);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(255,255,255,.16);color:var(--fg);font-size:17px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);white-space:nowrap}
-.popshade{position:fixed;inset:0;z-index:9;background:transparent;cursor:default}
+.popshade{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));z-index:9;background:transparent;cursor:default}
 .popshade:active{transform:none}
 .pmenu{z-index:10;min-width:220px}
 .pmenu.up{top:auto;left:auto;right:0;bottom:calc(100% + 10px);transform-origin:bottom right}
@@ -995,7 +999,8 @@ body.has-mini .ppwrap{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 .actbody{display:flex;flex-direction:column;align-items:center;gap:14px}
 .actbody .bodymap{max-width:340px}
 .actleg{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
-.actleg i{width:96px;height:6px;border-radius:3px;background:linear-gradient(90deg,#3E3E42,#F4F4F2)}
+.actleg i{width:96px;height:6px;border-radius:3px;background:linear-gradient(90deg,#45454C,#F4F4F2)}
+html[data-theme="light"] .actleg i{background:linear-gradient(90deg,#A9A9B1,#1C1C1E)}
 .actbody .bmhint{margin-top:-6px}
 .split{display:grid;grid-template-columns:min(42vw,172px) minmax(0,1fr);gap:20px;align-items:center}
 .split svg{width:100%}
@@ -1045,6 +1050,19 @@ body.has-mini .ppwrap{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 .in-card .exfig .bodymap{width:40px}
 .on-page .exfig{width:min(100%,300px);align-self:center}.on-page .exfig .bodymap{max-width:none}
 .exfig .bodymap{display:block}
+/* the exercise figure has two versions: a dark one a little lighter than before in dark mode (it stands out from the grey card),
+   and a light grey one a little darker than the card in light mode. The red worked muscles stay the same in both. */
+.exfig,.actbody,.ovmap{--fx-sil:#2E2E33;--fx-sil-line:#48484F;--fx-plain:#4C4C53;--fx-rest:#5A5A62;--fx-tendon:#8E8E95;--fx-skin:#6C6C73;--fx-hair:#34343A;--fx-line:#0B0B0C;--fx-line-op:.5;--fx-shade:1}
+html[data-theme="light"] :is(.exfig,.actbody,.ovmap){--fx-sil:#D6D6DC;--fx-sil-line:#A4A4AC;--fx-plain:#B2B2BA;--fx-rest:#BEBEC5;--fx-tendon:#E2E2E7;--fx-skin:#C8C8CF;--fx-hair:#86868D;--fx-line:#4A4A52;--fx-line-op:.36;--fx-shade:.5}
+:is(.exfig,.actbody,.ovmap) .bodymap .bmsil{fill:var(--fx-sil);stroke:var(--fx-sil-line)}
+:is(.exfig,.actbody,.ovmap) .bodymap g[fill="#3C3C40"]{fill:var(--fx-plain)}
+:is(.exfig,.actbody,.ovmap) .bodymap g[fill="#4A4A4F"]{fill:var(--fx-rest)}
+:is(.exfig,.actbody,.ovmap) .bodymap g[fill="#737378"]{fill:var(--fx-tendon)}
+:is(.exfig,.actbody,.ovmap) .bodymap g[fill="#5A5A5F"]{fill:var(--fx-skin)}
+:is(.exfig,.actbody,.ovmap) .bodymap g[fill="#28282B"]{fill:var(--fx-hair)}
+:is(.exfig,.actbody,.ovmap) .bodymap .bmo{stroke:var(--fx-line);stroke-opacity:var(--fx-line-op);fill-opacity:var(--fx-shade)}
+:is(.exfig,.actbody,.ovmap) .bodymap :is(.bmf,.bmd){stroke:var(--fx-line)}
+html[data-theme="light"] :is(.exfig,.actbody,.ovmap) .bodymap .bmk{fill-opacity:.1}
 .exmcap{display:flex;flex-direction:column;gap:6px}
 .exmleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
 .in-card .exmleg{flex-direction:column;gap:6px}
@@ -1060,7 +1078,7 @@ body.has-mini .ppwrap{bottom:calc(env(safe-area-inset-bottom) + 100px)}
    a burst of chalk and a flash of the floor line, TRAINING snaps shut, and the whole mark is thrown up and out. It covers the app while it loads.
    It plays in full even with Reduce Motion on (Tobias wants it); everything else in the app still follows that setting. */
 html.spl,html.spl body{background:#000}
-#splash{position:fixed;inset:0;z-index:1000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .3s ease-in;animation:splFailsafe .3s 8s forwards}
+#splash{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));z-index:1000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .3s ease-in;animation:splFailsafe .3s 8s forwards}
 @keyframes splFailsafe{to{opacity:0;visibility:hidden}} /* never stuck, even if the app fails to start */
 #splash .spl-in{width:min(64vw,288px);display:flex;flex-direction:column;align-items:center;animation:splPunch .34s cubic-bezier(.2,.9,.3,1) .4s both}
 #splash .spl-hi{font-size:15px;line-height:20px;font-weight:500;color:#A3A3A6;margin-bottom:22px;white-space:pre}
@@ -1139,6 +1157,34 @@ const $app = document.getElementById('app');
 const $modal = document.getElementById('modal');
 const $toast = document.getElementById('toast');
 const calm = () => !(typeof state !== 'undefined' && state && state.settings && state.settings.motion !== 'system') && !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); // reduced motion: short fades, nothing moves. Settings › Appearance › Animations can keep them on
+/* ---------- full screen on iPhone ----------
+   An app added to the Home Screen sometimes opens with its page one status bar too short (iOS lays the page out
+   as if the status bar took space, though it draws the page under it): the tab bar then floats that far above
+   the bottom with a black strip below. When the missing strip is exactly the status bar's height, every layer
+   pinned to the bottom moves down by it (--vfix), so the app always reaches the bottom of any iPhone. It goes back
+   to 0 by itself once iOS fixes its own layout (a turn of the phone, a resize). */
+let vfix = 0;
+function safeTopPx() {
+  const d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
+  document.documentElement.appendChild(d); const h = d.getBoundingClientRect().height; d.remove(); return h;
+}
+function fitScreen() {
+  let gap = 0;
+  if (window.visualViewport && visualViewport.scale > 1.01) return; // zoomed in with two fingers: the height means something else, keep things as they are
+  if (navigator.standalone === true && window.screen) { // only the iPhone/iPad Home Screen app has this bug
+    const sw = screen.width, sh = screen.height, landscape = innerWidth > innerHeight;
+    const full = landscape ? Math.min(sw, sh) : Math.max(sw, sh); // the whole screen, the way the phone is held
+    const miss = full - innerHeight, top = safeTopPx();
+    if (top > 0 && miss > 0 && Math.abs(miss - top) <= 2) gap = Math.round(miss); // exactly the status bar, never a keyboard or a split screen
+  }
+  if (gap === vfix) return;
+  vfix = gap; document.documentElement.style.setProperty('--vfix', gap + 'px');
+}
+fitScreen();
+['resize', 'orientationchange', 'pageshow'].forEach((ev) => addEventListener(ev, () => { fitScreen(); setTimeout(fitScreen, 350); }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { fitScreen(); setTimeout(fitScreen, 350); } });
+if (window.visualViewport) visualViewport.addEventListener('resize', fitScreen);
+
 let navDir = null; // how the next screen arrives: push (go), pop (back), tab, up (the workout)
 
 /* ---------- helpers ---------- */
@@ -1638,7 +1684,7 @@ function vOnboarding() {
   if (st === 1) {
     if (!ui.body) { const b = state.body; const w = latestWeight(); ui.body = { sex: b.sex, height: b.height == null ? '' : fmtNum(b.height), weight: w ? fmtNum(w.kg) : '', fatMode: b.fatMode, fatManual: '', waist: '', neck: '', hip: '' }; }
     const d = ui.body;
-    return `<main class="screen" style="min-height:100dvh;justify-content:center">
+    return `<main class="screen" style="min-height:calc(100dvh + var(--vfix,0px));justify-content:center">
       <header>${stepHtml(2)}<h1 class="title">About you</h1><div class="muted" style="margin-top:8px">Used for BMI and to follow your progress. Stored only on this device.</div></header>
       <section><div class="label">Sex</div>
         <div class="seg">${[['male', 'Male'], ['female', 'Female'], ['', 'Not set']].map(([v, l]) => `<button data-act="bodySex" data-v="${v}" aria-pressed="${(d.sex || '') === v}">${l}</button>`).join('')}</div></section>
@@ -1652,7 +1698,7 @@ function vOnboarding() {
 function vGoal(edit) {
   if (!ui.goalDraft) ui.goalDraft = state.goal ? { ...state.goal } : { per: 'week', count: 4 };
   const g = ui.goalDraft;
-  return `<main class="screen" style="${edit ? '' : 'min-height:100dvh;justify-content:center'}">
+  return `<main class="screen" style="${edit ? '' : 'min-height:calc(100dvh + var(--vfix,0px));justify-content:center'}">
     ${edit ? backHtml(backLabel('Profile')) : ''}
     <header>${edit ? '' : stepHtml(3)}<h1 class="title">${edit ? 'Training goal' : 'Your goal'}</h1><div class="muted" style="margin-top:8px">How often do you want to train? You can change it any time.</div></header>
     <section><div class="seg"><button data-act="goalPer" data-p="week" aria-pressed="${g.per === 'week'}">Per week</button><button data-act="goalPer" data-p="month" aria-pressed="${g.per === 'month'}">Per month</button></div></section>
@@ -1665,7 +1711,7 @@ function vGoal(edit) {
   </main>`;
 }
 function vName(edit) {
-  return `<main class="screen" style="min-height:100dvh;justify-content:center">
+  return `<main class="screen" style="min-height:calc(100dvh + var(--vfix,0px));justify-content:center">
     ${edit ? backHtml(backLabel('Profile')) : ''}
     <header>${edit ? '' : stepHtml(1)}<h1 class="title">${edit ? 'Your name' : 'Welcome'}</h1><div class="muted" style="margin-top:8px">${edit ? 'Shown on the home screen and in your recaps.' : 'What should we call you?'}</div></header>
     <section><label class="label" for="firstname">Name</label>
@@ -3122,7 +3168,9 @@ function setsPerMuscle(since) {
   return by;
 }
 // more sets = lighter; never trained stays dark
-const actFill = (by) => { const max = Math.max(0, ...Object.values(by)); return (m) => (by[m] ? mixHex('#3E3E42', '#F4F4F2', 0.12 + 0.88 * by[m] / max) : '#262628'); };
+// Muscle activity: more sets, more contrast with the figure. Dark mode: dark grey to chalk white; light mode: light grey to near black.
+const ACT_COL = { dark: { lo: '#45454C', hi: '#F4F4F2', none: '#303036' }, light: { lo: '#A9A9B1', hi: '#1C1C1E', none: '#C9C9CF' } };
+const actFill = (by) => { const max = Math.max(0, ...Object.values(by)), c = ACT_COL[themeNow()] || ACT_COL.dark; return (m) => (by[m] ? mixHex(c.lo, c.hi, 0.12 + 0.88 * by[m] / max) : c.none); };
 function readiness() {
   const R = recovery(); const v = BODY_MUSCLES.reduce((t, m) => t + R[m].rec, 0) / BODY_MUSCLES.length;
   return { pct: Math.round(v * 100), R, tired: BODY_MUSCLES.filter((m) => R[m].rec < 1) };
@@ -3618,8 +3666,8 @@ function vEditProfile() {
         <div class="aveditr"><div style="display:flex;gap:16px;flex-wrap:wrap"><button class="link" data-act="pickAvatar">${avatar ? L('Change photo', 'Skift billede') : L('+ Add a photo', '+ Tilføj et billede')}</button>${avatar ? `<button class="link-muted" data-act="askRemoveAvatar">${L('Remove photo', 'Fjern billede')}</button>` : ''}</div>
         <div class="muted small">${L(`JPEG, PNG, WebP or HEIC, up to ${AVATAR_MAX_MB} MB. Kept only on this device and not part of the export, like your progress photos.`, `JPEG, PNG, WebP eller HEIC, op til ${AVATAR_MAX_MB} MB. Gemmes kun på denne enhed og kommer ikke med i eksporten, ligesom dine fremgangsbilleder.`)}</div></div></div></section>
     <section><div class="label">Banner</div>
-      <div class="banner preview${banner ? ' has' : ''}" style="position:relative">${banner ? `<img src="${esc(banner.data)}" alt="Your banner">` : bannerArt(s.bannerStyle, 110)}</div>
-      <div style="display:flex;gap:16px"><button class="link" data-act="pickBanner">${banner ? 'Change photo' : '+ Upload a photo'}</button>${banner ? '<button class="link-muted" data-act="removeBanner">Remove photo</button>' : ''}</div>
+      <div class="banner preview${banner ? ' has' : ''}" style="position:relative${banner && banner.a ? `;height:auto;aspect-ratio:${Number(banner.a).toFixed(4)}` : ''}">${banner ? `<img src="${esc(banner.data)}" alt="${L('Your banner', 'Dit banner')}">` : bannerArt(s.bannerStyle, 110)}</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap"><button class="link" data-act="pickBanner">${banner ? L('Change photo', 'Skift billede') : L('+ Upload a photo', '+ Upload et billede')}</button>${banner && banner.src ? `<button class="link" data-act="adjustBanner">${L('Adjust', 'Juster udsnit')}</button>` : ''}${banner ? `<button class="link-muted" data-act="removeBanner">${L('Remove photo', 'Fjern billede')}</button>` : ''}</div>
       ${banner ? '' : `<div class="bstyles" role="group" aria-label="Banner style">${Object.entries(BANNER_STYLES).map(([k, l]) => `<button class="bstyle" data-act="bannerStyle" data-v="${k}" aria-pressed="${(s.bannerStyle || 'graphite') === k}" aria-label="${l} banner">${bannerArt(k, 56)}<span>${l}</span></button>`).join('')}</div>`}</section>
     <section><label class="label" for="puser">Username</label>
       <div class="atfield"><span aria-hidden="true">@</span><input id="puser" class="text" maxlength="21" autocapitalize="none" spellcheck="false" data-input="profUser" value="${esc(ui.profUser)}"></div>
@@ -3908,7 +3956,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.30';
+const FAQ_VERSION = '0.31';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -4018,6 +4066,9 @@ const FAQ = {
     ['What are the badges under my bio?', 'Hvad er badgene under min bio?',
       'Your overall rank and your best achievements, best on the left. Tap them to see all. Turn them off for others under Settings › Privacy choices.',
       'Din samlede rank og dine bedste præstationer med den bedste til venstre. Tryk på dem for at se alle. Skjul dem for andre under Settings › Privacy choices.'],
+    ['How do I choose which part of my banner photo shows?', 'Hvordan vælger jeg, hvilken del af mit bannerbillede der vises?',
+      'Under Edit profile › Banner, upload a photo, then drag to move it and pinch or use the slider to zoom. The frame has the banner’s shape on your phone. Tap Adjust to change it later.',
+      'Under Rediger profil › Banner uploader du et billede, og så trækker du for at flytte det og knibber eller bruger skyderen for at zoome. Rammen har bannerets form på din telefon. Tryk Juster udsnit for at ændre det senere.'],
     ['Where do I change my goal?', 'Hvor ændrer jeg mit mål?',
       'Under Overview › Goal on your profile. Choose workouts per week or per month.',
       'Under Overview › Goal på din profil. Vælg træninger om ugen eller om måneden.']
@@ -4092,7 +4143,7 @@ const tourTried = (st) => st.tried.some((a) => state.tried && state.tried[a]) ||
 const markTried = (act) => { if (!state.tried) state.tried = {}; if (!state.tried[act] && TOUR.some((st) => st.tried.includes(act))) { state.tried[act] = Date.now(); save(true); } };
 function vTourIntro() {
   const n = firstName(state.settings.name);
-  return `<main class="screen" id="tourIntro" style="min-height:100dvh;justify-content:center">
+  return `<main class="screen" id="tourIntro" style="min-height:calc(100dvh + var(--vfix,0px));justify-content:center">
     <header>${stepHtml(4)}<h1 class="title">${n ? L(`You’re set, ${esc(n)}`, `Du er klar, ${esc(n)}`) : L('You’re set', 'Du er klar')}</h1>
       <div class="muted" style="margin-top:8px">${L(`Take a short tour of LØFT: ${TOUR.length} stops on the real screens, about two minutes. You can take it again from Settings.`, `Tag en kort rundvisning i LØFT: ${TOUR.length} stop på de rigtige skærme, cirka to minutter. Du kan tage den igen fra Indstillinger.`)}</div></header>
     <section class="list" id="tourList">${TOUR.slice(0, 5).map((st, i) => `<div class="row" style="justify-content:flex-start"><span class="tnum muted" style="width:24px;flex:none">${i + 1}</span><span>${esc(L(...st.t))}</span></div>`).join('')}
@@ -4145,7 +4196,7 @@ function tourPlace() {
   if (!tourEl || !ui.tour || ui.tour.i >= TOUR.length) return;
   const st = TOUR[ui.tour.i], el = tourTarget(st), spot = tourEl.querySelector('.tspot'), card = tourEl.querySelector('.tcard');
   if (!spot || !card) return;
-  const vh = innerHeight, pad = 8, ch = card.offsetHeight;
+  const vh = innerHeight + vfix, pad = 8, ch = card.offsetHeight;
   tourEl.classList.toggle('nospot', !el);
   if (!el) { spot.style.opacity = '0'; Object.assign(card.style, { top: Math.max(16, (vh - ch) / 2) + 'px', bottom: 'auto' }); return; }
   const r = el.getBoundingClientRect();
@@ -4277,9 +4328,9 @@ function fanfare() {
 function confetti() {
   if (state.settings.fx === false || calm()) return;
   const c = document.createElement('canvas'); c.id = 'confetti'; c.setAttribute('aria-hidden', 'true');
-  c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40';
+  c.style.cssText = 'position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));width:100%;height:calc(100% + var(--vfix,0px));pointer-events:none;z-index:40';
   document.body.appendChild(c); const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr; const ctx = c.getContext('2d');
+  const W = c.width = innerWidth * dpr, H = c.height = (innerHeight + vfix) * dpr; const ctx = c.getContext('2d');
   const cols = ['#FFFFFF', '#EDEDEB', '#D8433A', '#2F6FD6', '#3E9B5F', '#C9A2F5'];
   const P = Array.from({ length: 140 }, (_, i) => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35, vx: (Math.random() - 0.5) * 18 * dpr, vy: (-Math.random() * 16 - 6) * dpr, s: (4 + Math.random() * 6) * dpr, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length] }));
   const t0 = performance.now();
@@ -4736,7 +4787,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.30' };
+const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.31' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -4773,8 +4824,13 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.30';
+const VERSION = '0.31';
 const CHANGELOG = [
+  ['0.31', [
+    ['The app now reaches the bottom of the screen on every iPhone when opened from the Home Screen. Sometimes the tab bar sat a little above the bottom with a black strip below it', 'Appen når nu helt ned til bunden af skærmen på alle iPhones, når den åbnes fra hjemmeskærmen. Nogle gange sad fanebjælken lidt over bunden med en sort stribe under'],
+    ['Choose which part of a photo your banner shows: drag to move, pinch or slide to zoom. Edit profile › Banner › Adjust opens it again later', 'Vælg hvilken del af et billede dit banner viser: træk for at flytte, knib eller brug skyderen for at zoome. Rediger profil › Banner › Juster udsnit åbner det igen senere'],
+    ['The muscle figure in your workout has two versions: a dark one, a little lighter than before, in dark mode, and a light grey one in light mode', 'Muskelfiguren under træning har to versioner: en mørk, lidt lysere end før, i mørk tilstand og en lysegrå i lys tilstand'],
+    ['Muscle activity follows your theme too: in light mode the figure is light grey and the muscles you train most turn dark', 'Muskelaktivitet følger også dit tema: i lys tilstand er figuren lysegrå, og de muskler, du træner mest, bliver mørke']]],
   ['0.30', [
     ['Animations are always on in LØFT now, also with Reduce Motion on in your phone’s settings. To follow the phone instead, choose Follow phone under Settings › Appearance › Animations', 'Animationer er nu altid tændt i LØFT, også med Reducer bevægelse slået til i telefonens indstillinger. Vil du følge telefonen i stedet, vælg Følg telefonen under Indstillinger › Udseende › Animationer']]],
   ['0.29', [
@@ -5644,11 +5700,55 @@ function downscale(file, max = 1080) {
     img.src = url;
   });
 }
+/* ---------- banner ----------
+   You choose the part of the photo that shows (drag, pinch or slide to zoom), in the banner's own shape on this
+   phone. It is saved as a 1200 px wide JPEG, with a copy of the photo and your crop so Adjust can open it again. */
+function bannerAspect() { // the profile banner's width ÷ height on this phone held upright (148 pt plus the status bar)
+  const sc = window.screen && screen.width && screen.height ? Math.min(screen.width, screen.height) : Infinity;
+  const w = Math.min(innerWidth || 390, sc, 430), h = 148 + safeTopPx();
+  return Math.min(3.5, Math.max(1.5, w / h));
+}
+function workCanvas(img, w0, h0, max = 2560) { // a copy small enough for any phone to crop
+  const k = Math.min(1, max / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
+  const x = c.getContext('2d'); x.fillStyle = '#2A2A2C'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
 async function setBanner(file) {
   if (!file) return;
-  if (!/^image\//.test(file.type) || file.size > 25 * 1024 * 1024) { toast('Choose an image under 25 MB'); return; }
-  banner = { id: 'banner', t: Date.now(), data: await downscale(file, 1200) };
-  await PDB.put(banner); render(); toast('Banner updated');
+  if ((file.type && !/^image\//.test(file.type)) || file.size > 25 * 1024 * 1024) { toast(L('Choose an image under 25 MB', 'Vælg et billede under 25 MB')); return; }
+  const bmp = await decodeImage(file);
+  const w0 = bmp && (bmp.naturalWidth || bmp.width), h0 = bmp && (bmp.naturalHeight || bmp.height);
+  if (!bmp || !w0 || !h0 || w0 * h0 > 80e6) { if (bmp && bmp.close) bmp.close(); toast(L('Could not use that image', 'Billedet kunne ikke bruges')); return; }
+  const c = workCanvas(bmp, w0, h0); if (bmp.close) bmp.close();
+  ui.crop = { kind: 'banner', a: bannerAspect(), c, w: c.width, h: c.height, z: 1, cx: c.width / 2, cy: c.height / 2 };
+  openCropSheet();
+}
+async function adjustBanner() { // open the saved photo again at the crop you chose
+  if (!banner || !banner.src) return;
+  const img = await new Promise((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth ? i : null); i.onerror = () => res(null); i.src = banner.src; });
+  if (!img) { toast(L('Could not open the photo again. Upload it once more', 'Billedet kunne ikke åbnes igen. Upload det en gang til')); return; }
+  const c = workCanvas(img, img.naturalWidth, img.naturalHeight); const p = banner.pos || {};
+  ui.crop = { kind: 'banner', a: bannerAspect(), c, w: c.width, h: c.height, z: p.z || 1, cx: (p.x ?? 0.5) * c.width, cy: (p.y ?? 0.5) * c.height, src: banner.src };
+  openCropSheet();
+}
+async function saveBannerCrop() {
+  const C = ui.crop; if (!C) return false;
+  clampCrop(C); let [sw, sh] = cropDims(C); let src = C.c, sx = C.cx - sw / 2, sy = C.cy - sh / 2;
+  const W = 1200, H = Math.round(W / C.a);
+  if (sw > W * 2) { // halve in steps for a sharp, smooth banner
+    const mid = document.createElement('canvas'); mid.width = W * 2; mid.height = H * 2; const m = mid.getContext('2d'); m.imageSmoothingQuality = 'high';
+    m.drawImage(src, sx, sy, sw, sh, 0, 0, mid.width, mid.height); src = mid; sx = 0; sy = 0; sw = mid.width; sh = mid.height;
+  }
+  const out = document.createElement('canvas'); out.width = W; out.height = H; const x = out.getContext('2d');
+  x.fillStyle = '#2A2A2C'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
+  x.drawImage(src, sx, sy, sw, sh, 0, 0, W, H);
+  let srcData = C.src; // Adjust keeps the first copy of the photo, so cropping again never loses quality
+  if (!srcData) { const keep = workCanvas(C.c, C.w, C.h, 1600); srcData = keep.toDataURL('image/jpeg', 0.85); keep.width = 0; keep.height = 0; }
+  const rec = { id: 'banner', t: Date.now(), data: out.toDataURL('image/jpeg', 0.85), a: C.a, src: srcData, pos: { z: C.z, x: C.cx / C.w, y: C.cy / C.h } };
+  out.width = 0; out.height = 0; if (src !== C.c) { src.width = 0; src.height = 0; } // free the canvases (iOS has little canvas memory)
+  try { await PDB.put(rec); } catch (e) { toast(L('Could not save the banner on this device', 'Banneret kunne ikke gemmes på denne enhed')); return false; }
+  banner = rec; ui.crop = null; return true;
 }
 /* ---------- profile picture ----------
    Only JPEG, PNG, WebP and HEIC/HEIF, up to 15 MB. Checked three ways: the type the phone reports, the file name,
@@ -5715,39 +5815,44 @@ async function setAvatarFile(file) {
     return;
   }
   if (w0 * h0 > 80e6) { if (bmp.close) bmp.close(); avatarError(L('That photo has too many pixels to open on a phone. Choose a smaller one.', 'Billedet har for mange pixels til at åbne på en telefon. Vælg et mindre.')); return; }
-  const k = Math.min(1, 2560 / Math.max(w0, h0)); // a working copy, small enough for any phone
-  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
-  const x = c.getContext('2d'); x.fillStyle = '#2A2A2C'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, c.width, c.height);
+  const c = workCanvas(bmp, w0, h0); // a working copy, small enough for any phone
   if (bmp.close) bmp.close();
-  ui.crop = { c, w: c.width, h: c.height, z: 1, cx: c.width / 2, cy: c.height / 2 };
+  ui.crop = { kind: 'avatar', a: 1, c, w: c.width, h: c.height, z: 1, cx: c.width / 2, cy: c.height / 2 };
   openCropSheet();
 }
-function cropSide(C) { return Math.min(C.w, C.h) / C.z; }
+function cropDims(C) { // the crop's width and height in the photo: the largest of its shape that fits, ÷ zoom
+  const a = C.a || 1; let w = C.w, h = C.w / a;
+  if (h > C.h) { h = C.h; w = C.h * a; }
+  return [w / C.z, h / C.z];
+}
 function clampCrop(C) {
-  C.z = Math.min(4, Math.max(1, C.z)); const half = cropSide(C) / 2;
-  C.cx = Math.min(C.w - half, Math.max(half, C.cx)); C.cy = Math.min(C.h - half, Math.max(half, C.cy));
+  C.z = Math.min(4, Math.max(1, C.z)); const [sw, sh] = cropDims(C);
+  C.cx = Math.min(C.w - sw / 2, Math.max(sw / 2, C.cx)); C.cy = Math.min(C.h - sh / 2, Math.max(sh / 2, C.cy));
 }
 function drawCrop() {
   const C = ui.crop; const cv = document.getElementById('cropCanvas'); if (!C || !cv) return;
-  clampCrop(C); const side = cropSide(C); const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high';
-  x.drawImage(C.c, C.cx - side / 2, C.cy - side / 2, side, side, 0, 0, cv.width, cv.height);
+  clampCrop(C); const [sw, sh] = cropDims(C); const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high';
+  x.drawImage(C.c, C.cx - sw / 2, C.cy - sh / 2, sw, sh, 0, 0, cv.width, cv.height);
   const z = document.getElementById('cropZoom'); if (z && document.activeElement !== z) z.value = C.z.toFixed(2);
 }
 function openCropSheet() {
-  openSheet(`<h2 id="mt">${L('Profile picture', 'Profilbillede')}</h2>
+  const wide = ui.crop && ui.crop.kind === 'banner';
+  const useBtn = wide ? '<button class="btn" data-act="useBanner">' : '<button class="btn" data-act="useAvatar">';
+  const pickBtn = wide ? '<button class="btn-quiet" data-act="pickBanner">' : '<button class="btn-quiet" data-act="pickAvatar">';
+  openSheet(`<h2 id="mt">${wide ? L('Banner', 'Banner') : L('Profile picture', 'Profilbillede')}</h2>
     <p class="small" style="margin:0">${L('Drag to move. Pinch or use the slider to zoom.', 'Træk for at flytte. Knib eller brug skyderen for at zoome.')}</p>
-    <div class="cropbox" id="cropBox" tabindex="0" role="img" aria-label="${L('Crop preview. Use the arrow keys to move the photo', 'Beskæring. Brug piletasterne for at flytte billedet')}"><canvas id="cropCanvas"></canvas><span class="cropmask" aria-hidden="true"></span></div>
+    <div class="cropbox${wide ? ' wide' : ''}" id="cropBox"${wide ? ` style="aspect-ratio:${ui.crop.a.toFixed(4)}"` : ''} tabindex="0" role="img" aria-label="${L('Crop preview. Use the arrow keys to move the photo', 'Beskæring. Brug piletasterne for at flytte billedet')}"><canvas id="cropCanvas"></canvas><span class="cropmask${wide ? ' rect' : ''}" aria-hidden="true"></span></div>
     <label class="cropzoom"><span aria-hidden="true">${svg('<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M8.5 11h5"/>', 18, 1.6)}</span><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" data-input="cropZoom" aria-label="${L('Zoom', 'Zoom')}"><span aria-hidden="true">${svg('<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M8.5 11h5M11 8.5v5"/>', 18, 1.6)}</span></label>
-    <button class="btn" data-act="useAvatar">${L('Use photo', 'Brug billede')}</button>
-    <div class="croprow"><button class="btn-quiet" data-act="pickAvatar">${L('Choose another', 'Vælg et andet')}</button><button class="btn-quiet" data-act="modalCancel">${L('Cancel', 'Annuller')}</button></div>`, '.sheet [data-act="useAvatar"]');
+    ${useBtn}${L('Use photo', 'Brug billede')}</button>
+    <div class="croprow">${pickBtn}${L('Choose another', 'Vælg et andet')}</button><button class="btn-quiet" data-act="modalCancel">${L('Cancel', 'Annuller')}</button></div>`, '.sheet .btn');
   const box = document.getElementById('cropBox'); const cv = document.getElementById('cropCanvas');
-  const px = Math.round(box.clientWidth * Math.min(3, window.devicePixelRatio || 1)); cv.width = px; cv.height = px;
+  const dpr = Math.min(3, window.devicePixelRatio || 1); cv.width = Math.round(box.clientWidth * dpr); cv.height = Math.round(box.clientHeight * dpr);
   const C0 = ui.crop; // free the working copy as soon as the sheet goes away, however it is closed
   const mo = new MutationObserver(() => { if (document.getElementById('cropBox') === box) return; mo.disconnect(); if (ui.crop === C0) ui.crop = null; if (C0) { C0.c.width = 0; C0.c.height = 0; } });
   mo.observe($modal, { childList: true, subtree: true });
   drawCrop();
   const pts = new Map(); let pinch = null;
-  const move = (dx, dy) => { const C = ui.crop; if (!C) return; const k = cropSide(C) / box.clientWidth; C.cx -= dx * k; C.cy -= dy * k; drawCrop(); };
+  const move = (dx, dy) => { const C = ui.crop; if (!C) return; const k = cropDims(C)[0] / box.clientWidth; C.cx -= dx * k; C.cy -= dy * k; drawCrop(); };
   box.addEventListener('pointerdown', (e) => { e.preventDefault(); box.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: ui.crop.z }; } });
   box.addEventListener('pointermove', (e) => {
     const p = pts.get(e.pointerId); if (!p || !ui.crop) return;
@@ -5762,7 +5867,7 @@ function openCropSheet() {
 }
 async function saveAvatarCrop() {
   const C = ui.crop; if (!C) return false;
-  clampCrop(C); let side = cropSide(C); let src = C.c, sx = C.cx - side / 2, sy = C.cy - side / 2;
+  clampCrop(C); let side = cropDims(C)[0]; let src = C.c, sx = C.cx - side / 2, sy = C.cy - side / 2;
   if (side > 1024) { // halve in steps for a sharp, smooth 512 px picture
     const mid = document.createElement('canvas'); mid.width = mid.height = 1024; const m = mid.getContext('2d'); m.imageSmoothingQuality = 'high';
     m.drawImage(src, sx, sy, side, side, 0, 0, 1024, 1024); src = mid; sx = 0; sy = 0; side = 1024;
@@ -5982,8 +6087,13 @@ const A = {
   viewAs() { ui.viewAs = 'public'; go('publicProfile'); },
   viewAsMode(d) { ui.viewAs = d.v; render(); },
   previewRequest() { toast('This is a preview. Friend requests start with the server update'); },
-  pickBanner() { const f = document.getElementById('bannerFile'); f.value = ''; f.click(); },
-  removeBanner() { banner = null; PDB.del('banner').catch(() => {}); render(); toast('Banner removed'); },
+  pickBanner() { if (ui.modal) closeModal(); ui.crop = null; const f = document.getElementById('bannerFile'); f.value = ''; f.click(); },
+  adjustBanner() { adjustBanner().catch(() => toast(L('Could not open the photo again. Upload it once more', 'Billedet kunne ikke åbnes igen. Upload det en gang til'))); },
+  async useBanner(d, el) {
+    if (el) el.disabled = true;
+    if (await saveBannerCrop()) { closeModal(); render(); toast(L('Banner updated', 'Banner opdateret')); } else if (el) el.disabled = false;
+  },
+  removeBanner() { banner = null; PDB.del('banner').catch(() => {}); render(); toast(L('Banner removed', 'Banner fjernet')); },
   // profile picture: tap it on Profile, or use Edit profile
   avatarMenu() {
     if (!avatar) { A.pickAvatar(); return; }
@@ -6391,7 +6501,7 @@ const CHANGE = {
   dayNameDone(el) { const d = dayById(ui.dayId); if (d && !d.name.trim()) { d.name = 'Untitled day'; el.value = d.name; } save(true); },
   routineNameDone(el) { const r = routineById(ui.routineId); if (r && !r.name.trim()) { r.name = 'Untitled split'; el.value = r.name; } save(true); },
   weekday(el) { const r = routineById(ui.routineId); if (!r) return; r.week[Number(el.dataset.w)] = el.value || null; save(true); toast(el.value ? 'Saved' : 'Set to rest'); },
-  banner(el) { setBanner(el.files && el.files[0]).catch((e) => { console.warn(e); toast('Could not use that image'); }); },
+  banner(el) { setBanner(el.files && el.files[0]).catch((e) => { console.warn(e); toast(L('Could not use that image', 'Billedet kunne ikke bruges')); }); },
   avatar(el) { setAvatarFile(el.files && el.files[0]).catch(() => avatarError(L('That photo couldn’t be opened. ', 'Billedet kunne ikke åbnes. ') + AVATAR_OK())); },
   countryDraft(el) { ui.countryDraft = el.value; const f = document.getElementById('countryFlag'); if (f) f.innerHTML = flagSvg(el.value, 30); },
   profCountry(el) { ui.profCountry = el.value; const f = document.getElementById('countryFlag'); if (f) f.innerHTML = flagSvg(el.value, 30); },
@@ -6549,7 +6659,7 @@ try { if (!history.state || !history.state.g) { history.replaceState({ root: 1 }
 
 restoreNav();
 applyTheme(); applyMotion();
-try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (state.settings.theme === 'auto') applyTheme(); }); } catch (e) { /* old browsers: no live follow */ }
+try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (state.settings.theme === 'auto') { applyTheme(); render(); } }); } catch (e) { /* old browsers: no live follow */ }
 render();
 if (ui.restoreY) { window.scrollTo(0, ui.restoreY); ui.restoreY = 0; }
 loadPhotos();

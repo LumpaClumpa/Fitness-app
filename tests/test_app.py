@@ -1033,10 +1033,43 @@ with sync_playwright() as p:
     check(page.locator("#bioCount").inner_text() == "28/150", "bio character count")
     page.locator("#pcountry").select_option("SE")
     from PIL import Image as _B
-    _B.new("RGB", (2400, 800), (30, 60, 110)).save(f"{SHOTS}/banner.png")
+    _bi = _B.new("RGB", (2400, 800), (200, 30, 30)); _bi.paste((30, 60, 200), (1200, 0, 2400, 800)); _bi.save(f"{SHOTS}/banner.png")  # red left half, blue right half
     with page.expect_file_chooser() as fc:
         act(page, "pickBanner")
-    fc.value.set_files(f"{SHOTS}/banner.png"); page.wait_for_selector(".banner.preview img")
+    fc.value.set_files(f"{SHOTS}/banner.png"); page.wait_for_selector("#cropBox.wide"); page.wait_for_timeout(600)  # the sheet has slid in
+    # 0.31: you choose the part of the photo the banner shows, in the banner's own shape
+    _ba = st(page, "bannerAspect()"); _bb = page.locator("#cropBox").bounding_box()
+    check(abs(_bb["width"] / _bb["height"] - _ba) < 0.02 and page.locator(".sheet h2").inner_text() == "Banner", "banner crop frame has the profile banner's shape")
+    check(page.locator(".cropmask.rect").count() == 1 and page.locator('.sheet [data-act="useBanner"]').is_visible(), "banner crop: a rectangle, not the round picture mask")
+    shot(page, "14c_banner_crop")
+    page.locator("#cropZoom").fill("4"); page.dispatch_event("#cropZoom", "input")
+    check(abs(st(page, "ui.crop.z") - 4) < 0.01, "banner crop zooms with the slider")
+    for _ in range(4):  # drag right: the photo moves right, so its left (red) side comes into view
+        page.mouse.move(_bb["x"] + 20, _bb["y"] + _bb["height"] / 2); page.mouse.down(); page.mouse.move(_bb["x"] + _bb["width"] - 20, _bb["y"] + _bb["height"] / 2, steps=6); page.mouse.up()
+    check(st(page, "ui.crop.cx - cropDims(ui.crop)[0] / 2") < 1, "dragging moves the crop to the photo's edge and no further")
+    act(page, "useBanner"); page.wait_for_selector(".banner.preview img")
+    _px = page.evaluate("""() => new Promise((res) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const p = x.getImageData(i.width - 5, i.height / 2, 1, 1).data; res([i.width, i.height, p[0], p[2]]); }; i.src = banner.data; })""")
+    check(_px[0] == 1200 and abs(_px[1] - round(1200 / _ba)) <= 1, "saved banner is 1200 px wide in the banner's shape")
+    check(_px[2] > 150 and _px[3] < 90, "the saved banner shows the part you chose (only the red left side)")
+    _pv = page.locator(".banner.preview").bounding_box()
+    check(abs(_pv["width"] / _pv["height"] - _ba) < 0.03, "Edit profile previews the banner in its real shape")
+    check(page.locator('[data-act="adjustBanner"]').is_visible(), "Adjust shows once a photo banner is saved")
+    _before = st(page, "banner.data")
+    act(page, "adjustBanner"); page.wait_for_selector("#cropBox.wide")
+    check(abs(st(page, "ui.crop.z") - 4) < 0.01 and abs(float(page.locator("#cropZoom").input_value()) - 4) < 0.01 and st(page, "ui.crop.cx / ui.crop.w") < 0.3, "Adjust opens the photo again at the crop you chose")
+    act(page, "modalCancel"); page.wait_for_timeout(400)
+    check(st(page, "banner.data") == _before and st(page, "ui.crop") is None, "cancelling Adjust keeps the banner as it was")
+    act(page, "adjustBanner"); page.wait_for_selector("#cropBox.wide")
+    page.locator("#cropZoom").fill("1"); page.dispatch_event("#cropZoom", "input")
+    act(page, "useBanner"); page.wait_for_selector(".banner.preview img")
+    _src = st(page, "banner.src")
+    check(st(page, "banner.data") != _before and abs(st(page, "banner.pos.z") - 1) < 0.01, "Adjust saves a new crop")
+    check(_src is not None and st(page, "banner.src") == _src, "Adjust keeps the first copy of the photo (no quality lost by cropping again)")
+    act(page, "adjustBanner"); page.wait_for_selector("#cropBox.wide")
+    with page.expect_file_chooser() as fc2:
+        page.locator('.sheet [data-act="pickBanner"]').click()
+    check(page.locator("#cropBox").count() == 0, "Choose another closes the crop and opens the photo picker")
+    fc2.value.set_files(f"{SHOTS}/banner.png"); page.wait_for_selector("#cropBox.wide"); act(page, "useBanner"); page.wait_for_selector(".banner.preview img")
     shot(page, "14d_edit_profile")
     act(page, "saveProfile")
     expect(page.get_by_role("heading", name="Profile")).to_be_visible()
@@ -1447,10 +1480,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "(løft) - Træningsapp", f"app is named (løft) - Træningsapp ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.30", "Settings shows version 0.30")
+    check(page.locator("#appVersion").inner_text() == "0.31", "Settings shows version 0.31")
     act(page, "openChangelog")
-    check(page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_30").get_by_text("Current").is_visible() and page.locator("#v0_29").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
+    check(page.locator("#v0_31").get_by_text("Current").is_visible() and page.locator("#v0_30").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     shot(page, "82_changelog")
     act(page, "back")
     expect(page.locator("#appVersion")).to_be_visible(); ok("changelog back returns to Settings")
@@ -2237,6 +2270,63 @@ with sync_playwright() as p:
     # keyboard: every interactive element reachable
     focusables = page.evaluate("() => [...document.querySelectorAll('button,input,select')].filter(e=>!e.hidden && e.tabIndex>=0).length")
     check(focusables > 0, f"{focusables} focusable controls on screen")
+
+    # ---- 0.31: the muscle figure in a workout has a dark and a light version
+    fp = b.new_context(viewport={"width": 390, "height": 844}); fp.add_init_script("window.__LOEFT_NOSPLASH = true"); fpg = fp.new_page(); fpg.goto(URL)
+    act(fpg, "skipName"); act(fpg, "onbSkip"); act(fpg, "onbSkip"); act(fpg, "tourSkip")
+    fpg.evaluate("""() => { state.active = { id: 'wf', start: Date.now() - 60000, name: 'Fig', ex: [{ exId: 'bench', sets: [{ kg: 60, reps: 8 }] }] }; save(true); ui.screen = 'workout'; render(); }""")
+    figcol = """() => { const f = document.querySelector('.eximg-fig.in-card .exfig'); const g = (sel) => getComputedStyle(f.querySelector(sel)).fill;
+      return { sil: g('.bmsil'), rest: g('g[fill="#4A4A4F"]'), main: getComputedStyle(f.querySelector('.bm[data-m="Chest"]')).fill, card: getComputedStyle(f.closest('.card-s, .excard, section, div')).backgroundColor }; }"""
+    lum = lambda c: sum(int(x) for x in re.findall(r"\d+", c)[:3]) / 3
+    fpg.evaluate("() => { state.settings.theme = 'dark'; applyTheme(); }"); dk = fpg.evaluate(figcol)
+    fpg.evaluate("() => { state.settings.theme = 'light'; applyTheme(); }"); lt = fpg.evaluate(figcol)
+    check(lum(dk["rest"]) > lum("rgb(74, 74, 79)") and lum(dk["rest"]) < 110, f"dark mode: the figure is dark, a little lighter than before ({dk['rest']})")
+    check(lum(lt["rest"]) > 170 and lum(lt["sil"]) > 190 and lum(lt["sil"]) < 245, f"light mode: the figure is light grey, a little darker than the card ({lt['rest']}, {lt['sil']})")
+    check(dk["main"] == lt["main"] == "rgb(229, 72, 77)", "the worked muscle keeps its red in both versions")
+    fpg.evaluate("() => { state.settings.theme = 'auto'; applyTheme(); }"); fpg.emulate_media(color_scheme="light")
+    fpg.evaluate("() => applyTheme()"); au = fpg.evaluate(figcol)
+    check(au["rest"] == lt["rest"], "Automatic theme switches the figure without reopening the workout")
+    # Muscle activity follows the theme: light figure with dark for the most sets in light mode, the reverse in dark mode
+    fpg.evaluate("() => { A.askDemo(); A.modalOk(); }"); fpg.wait_for_timeout(800)
+    actcol = """() => { const m = document.querySelector('.actbody svg'); const fills = [...m.querySelectorAll('.bm')].map((p) => getComputedStyle(p).fill);
+      return { sil: getComputedStyle(m.querySelector('.bmsil')).fill, fills, leg: getComputedStyle(document.querySelector('.actleg i')).backgroundImage }; }"""
+    fpg.evaluate("() => { state.settings.theme = 'dark'; applyTheme(); A.openAn({ s: 'muscles' }); }"); fpg.wait_for_timeout(500); ad = fpg.evaluate(actcol)
+    fpg.evaluate("() => { state.settings.theme = 'light'; applyTheme(); render(); }"); fpg.wait_for_timeout(500); al = fpg.evaluate(actcol)
+    check(max(lum(c) for c in ad["fills"]) > 220 and lum(ad["sil"]) < 70, "Muscle activity in dark mode: dark figure, the most-trained muscle near white")
+    check(min(lum(c) for c in al["fills"]) < 50 and lum(al["sil"]) > 190, "Muscle activity in light mode: light grey figure, the most-trained muscle near black")
+    check("28, 28, 30" in al["leg"] and "244, 244, 242" in ad["leg"], "the Fewer/More sets scale matches the theme")
+    fpg.evaluate("() => { state.settings.theme = 'auto'; applyTheme(); render(); }"); fpg.emulate_media(color_scheme="dark"); fpg.wait_for_timeout(400)
+    check(max(lum(c) for c in fpg.evaluate(actcol)["fills"]) > 220, "Automatic theme redraws Muscle activity when the phone switches to dark")
+    fp.close()
+
+    # ---- 0.31: a Home Screen app that iOS opens one status bar too short still reaches the bottom of the screen
+    # (iPhone 11: 414 × 896 screen, 48 pt status bar; iOS lays the page out 848 pt tall, so the tab bar floated 48 pt up)
+    vctx = b.new_context(viewport={"width": 414, "height": 848}, device_scale_factor=2)
+    vctx.add_init_script("""window.__LOEFT_NOSPLASH = true; Object.defineProperty(navigator, 'standalone', { get: () => window.__standalone !== false });
+      Object.defineProperty(screen, 'width', { get: () => 414 }); Object.defineProperty(screen, 'height', { get: () => window.__screenH || 896 });""")
+    vp = vctx.new_page(); vp.on("pageerror", lambda e: errors.append(f"pageerror: {e}")); vp.goto(URL)
+    act(vp, "skipName"); act(vp, "onbSkip"); act(vp, "onbSkip"); act(vp, "tourSkip")
+    check(st(vp, "vfix") == 0, "no fix without a status bar to account for (a desktop browser)")
+    vp.evaluate("() => { window.safeTopPx = () => 48; fitScreen(); }")  # Chromium has no notch: stand in for the iPhone's 48 pt
+    tb = vp.locator(".tabs").bounding_box()
+    check(st(vp, "vfix") == 48 and abs(tb["y"] + tb["height"] - 896) < 0.5, f"the tab bar sits on the real bottom of the screen (bottom at {tb['y'] + tb['height']}, screen 896)")
+    check(st(vp, "getComputedStyle(document.documentElement).getPropertyValue('--vfix').trim()") == "48px", "the missing strip is shared with every bottom layer")
+    vp.evaluate("() => openSheet('<h2 id=\"mt\">Test</h2><button class=\"btn\" data-act=\"modalCancel\">OK</button>', '.sheet .btn')"); vp.wait_for_timeout(600)  # the sheet has slid in
+    bd = vp.locator(".backdrop").bounding_box(); sh = vp.locator(".sheet").bounding_box()
+    check(abs(bd["y"] + bd["height"] - 896) < 0.5 and abs(sh["y"] + sh["height"] - 896) < 1, f"sheets and their shade reach the real bottom too ({bd['y'] + bd['height']}, {sh['y'] + sh['height']})")
+    act(vp, "modalCancel"); vp.wait_for_timeout(400)
+    vp.evaluate("() => { Object.defineProperty(visualViewport, 'scale', { configurable: true, get: () => 1.5 }); window.safeTopPx = () => 0; fitScreen(); }")
+    check(st(vp, "vfix") == 48, "zoomed in with two fingers: the fix holds still")
+    vp.evaluate("() => { delete visualViewport.scale; window.safeTopPx = () => 48; fitScreen(); }")
+    vp.evaluate("() => { window.__screenH = 1150; fitScreen(); }")
+    check(st(vp, "vfix") == 0, "a gap that is not the status bar (a keyboard, a split screen) is left alone")
+    vp.evaluate("() => { window.__screenH = 896; window.__standalone = false; fitScreen(); }")
+    check(st(vp, "vfix") == 0, "Safari itself (not the Home Screen app) is left alone")
+    vp.evaluate("() => { window.__standalone = true; fitScreen(); }"); check(st(vp, "vfix") == 48, "the fix comes back in the Home Screen app")
+    vp.set_viewport_size({"width": 414, "height": 896}); vp.wait_for_timeout(500)
+    tb = vp.locator(".tabs").bounding_box()
+    check(st(vp, "vfix") == 0 and abs(tb["y"] + tb["height"] - 896) < 0.5, "once iOS gets the height right the fix steps aside by itself")
+    vctx.close()
 
     b.close()
 
