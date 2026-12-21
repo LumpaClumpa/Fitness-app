@@ -33,6 +33,7 @@ def st(page, expr): return page.evaluate(f"() => {expr}")
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, accept_downloads=True)
+    ctx.add_init_script("window.__LOEFT_NOSPLASH = true")  # the intro is tested on its own below
     page = ctx.new_page()
     page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type in ("error", "warning") else None)
     page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
@@ -1386,10 +1387,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "(løft) - Træningsapp", f"app is named (løft) - Træningsapp ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.25", "Settings shows version 0.25")
+    check(page.locator("#appVersion").inner_text() == "0.26", "Settings shows version 0.26")
     act(page, "openChangelog")
-    check(page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_25").get_by_text("Current").is_visible() and page.locator("#v0_24").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
+    check(page.locator("#v0_26").get_by_text("Current").is_visible() and page.locator("#v0_25").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     shot(page, "82_changelog")
     act(page, "back")
     expect(page.locator("#appVersion")).to_be_visible(); ok("changelog back returns to Settings")
@@ -1473,6 +1474,7 @@ with sync_playwright() as p:
 
     # Tour: welcome after setup, coach marks on the real screens, tried marks, replay
     tctx = b.new_context(viewport={"width": 440, "height": 956}, device_scale_factor=2)
+    tctx.add_init_script("window.__LOEFT_NOSPLASH = true")
     tp = tctx.new_page(); terr = []
     tp.on("pageerror", lambda e: terr.append(str(e)))
     tp.goto(URL); tp.evaluate("localStorage.clear()"); tp.reload()
@@ -1532,6 +1534,34 @@ with sync_playwright() as p:
     tp.evaluate("() => { state.settings.lang = 'en'; }"); act(tp, "tourEnd")
     check(not terr, f"no errors during the tour {terr[:2]}")
     tctx.close()
+
+    # Intro: LØFT on black every time the app opens, covering it while it loads
+    sctx = b.new_context(viewport={"width": 440, "height": 956}, device_scale_factor=2)
+    sp_ = sctx.new_page(); serr = []
+    sp_.on("pageerror", lambda e: serr.append(str(e)))
+    t0 = time.time(); sp_.goto(URL)
+    check(sp_.locator("#splash").is_visible() and sp_.locator("#splHi").get_attribute("aria-label") == "Welcome to" and "get started" in sp_.locator("#splGo").inner_text(), "the app opens on the intro: Welcome to LØFT, Let’s get started")
+    check(sp_.locator("#splash .spl-l").count() == 4 and sp_.locator("#splash .spl-s").count() == 8, "the intro draws LØFT and TRAINING like the icon")
+    check(sp_.evaluate("getComputedStyle(document.getElementById('splash')).backgroundColor") == "rgb(0, 0, 0)" and sp_.evaluate("getComputedStyle(document.querySelector('#splash .spl-mark')).fill") == "rgb(255, 255, 255)", "white on black, like the icon")
+    check(sp_.locator("#app").inner_html() != "", "the app loads underneath while the intro plays")
+    check(sp_.evaluate("document.querySelector('meta[name=theme-color]').content") == "#000000" and sp_.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(0, 0, 0)", "the status bar and edges are the icon's black too while the intro shows")
+    check(sp_.locator("#splash .spl-floor").count() == 1 and sp_.locator("#splash .spl-d").count() >= 12 and sp_.locator("#splHi span").count() == len("Welcome to"), "the intro has its floor line, chalk dust and letter-by-letter welcome")
+    time.sleep(0.6); shot(sp_, "intro_mid")
+    sp_.locator("#splash").wait_for(state="detached", timeout=5000)
+    took = time.time() - t0
+    check(sp_.evaluate("document.querySelector('meta[name=theme-color]').content") == "#0A0B0D" and not sp_.evaluate("document.documentElement.classList.contains('spl')"), "afterwards the app's own colours come back")
+    check(1.4 <= took <= 4, f"the intro plays, then gets out of the way ({took:.1f} s)")
+    sp_.reload(); time.sleep(0.1)
+    check(sp_.locator("#splash").is_visible(), "the intro plays every time the app opens")
+    sp_.wait_for_function("!!document.querySelector('#splash') && performance.now() > 300"); sp_.locator("#splash").click(force=True)
+    sp_.locator("#splash").wait_for(state="detached", timeout=1500); ok("a tap skips the intro")
+    sp_.evaluate("() => { state.settings.lang = 'da'; save(true); }"); sp_.reload()
+    check(sp_.locator("#splHi").get_attribute("aria-label") == "Velkommen til" and sp_.locator("#splGo").inner_text() == "Lad os komme i gang", "the intro is in Danish when the app is")
+    sp_.evaluate("localStorage.clear()"); sctx.close()
+    rctx = b.new_context(viewport={"width": 440, "height": 956}, reduced_motion="reduce"); rp = rctx.new_page(); t0 = time.time(); rp.goto(URL)
+    rp.locator("#splash").wait_for(state="detached", timeout=3000)
+    check(time.time() - t0 < 1.8, "with reduced motion the intro is short and nothing moves"); rctx.close()
+    check(not serr, f"no errors during the intro {serr[:2]}")
 
     # PWA: manifest, icons and offline
     man = page.evaluate("() => fetch('manifest.webmanifest').then(r => r.json())")

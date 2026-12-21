@@ -969,9 +969,55 @@ body.has-mini .ppwrap{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 .right .lnk{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .row.rule{justify-content:flex-start;align-items:baseline}
 .row.rule>.mono{width:16px;flex:none}
+/* intro on every start, on the icon's black: a floor line is drawn, LØFT is lifted off it with a puff of chalk (Ø turns like a plate),
+   TRAINING closes up, and at the end the whole mark is lifted out of the way. It covers the app while it loads. */
+html.spl,html.spl body{background:#000}
+#splash{position:fixed;inset:0;z-index:1000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease;animation:splFailsafe .3s 8s forwards}
+@keyframes splFailsafe{to{opacity:0;visibility:hidden}} /* never stuck, even if the app fails to start */
+#splash .spl-in{width:min(58vw,264px);display:flex;flex-direction:column;align-items:center;transition:transform .6s cubic-bezier(.5,0,.2,1)}
+#splash .spl-hi{font-size:15px;line-height:20px;color:#A3A3A6;margin-bottom:22px;white-space:pre}
+#splash .spl-hi span{display:inline-block;opacity:0;filter:blur(6px);transform:translateY(6px);animation:splLetter .5s cubic-bezier(.2,.8,.2,1) calc(.1s + var(--i) * .03s) forwards}
+#splash .spl-mark{display:block;width:100%;height:auto;fill:#fff;overflow:visible}
+#splash .spl-floor{transform-box:fill-box;transform-origin:center;transform:scaleX(0);animation:splFloor .5s cubic-bezier(.2,.8,.2,1) forwards,splFloorOut .5s ease 1.15s forwards}
+#splash .spl-l{transform:translateY(340px);animation:splLift .8s cubic-bezier(.3,.7,.2,1) calc(.38s + var(--i) * .08s) forwards}
+#splash .spl-l:nth-child(2){transform-box:fill-box;transform-origin:center;animation-name:splLiftTurn}
+#splash .spl-d{opacity:0;animation:splDust .9s cubic-bezier(.1,.7,.3,1) calc(.5s + var(--t)) forwards}
+#splash .spl-s{opacity:0;transform:translateX(calc((var(--i) - 3.5) * 26px));animation:splSettle .8s cubic-bezier(.2,.8,.2,1) calc(.95s + (3.5 - var(--i)) * (3.5 - var(--i)) * .006s) forwards}
+#splash .spl-foot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 56px);display:flex;flex-direction:column;align-items:center;gap:16px}
+#splash .spl-go{font-size:15px;line-height:20px;font-weight:500;color:#EDEDEB;opacity:0;transform:translateY(8px);animation:splUp .6s cubic-bezier(.2,.8,.2,1) 1.15s forwards}
+#splash .spl-bar{width:112px;height:2px;border-radius:1px;background:rgba(255,255,255,.14);overflow:hidden;opacity:0;animation:splUp .4s ease .2s forwards}
+#splash .spl-bar span{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left;animation:splLoad 1.2s cubic-bezier(.3,.7,.3,1) .3s forwards}
+#splash.ready .spl-bar span{animation:splLoadEnd .22s ease-out forwards}
+#splash.out{opacity:0;pointer-events:none}#splash.out .spl-in{transform:translateY(-28px) scale(1.04)}#splash.out .spl-foot{opacity:0;transition:opacity .25s}
+@keyframes splUp{to{opacity:1;transform:none}}@keyframes splSettle{to{opacity:1;transform:none}}
+@keyframes splLetter{to{opacity:1;filter:none;transform:none}}
+@keyframes splFloor{to{transform:none}}@keyframes splFloorOut{to{opacity:0;transform:scaleX(.6)}}
+@keyframes splLift{0%{transform:translateY(340px)}62%{transform:translateY(-16px)}82%{transform:translateY(3px)}100%{transform:none}}
+@keyframes splLiftTurn{0%{transform:translateY(340px) rotate(-150deg)}62%{transform:translateY(-16px) rotate(8deg)}82%{transform:translateY(3px) rotate(-2deg)}100%{transform:none}}
+@keyframes splDust{0%{opacity:0;transform:none}15%{opacity:.75}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+@keyframes splLoad{to{transform:scaleX(.85)}}@keyframes splLoadEnd{from{transform:scaleX(.85)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}#splash .spl-d,#splash .spl-floor{display:none}#splash .spl-in{transition:none}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="spl-in"><div class="spl-hi" id="splHi" role="text">Welcome to</div><svg class="spl-mark" viewBox="0 0 1000 443" aria-hidden="true"><clipPath id="splClip"><rect x="-20" y="-20" width="1040" height="335.3"/></clipPath><rect class="spl-floor" x="0" y="315" width="1000" height="8" rx="4"/><g class="spl-big" clip-path="url(#splClip)"><g class="spl-l" style="--i:0"><path transform="translate(-15.9 295.3) scale(0.19817 -0.19817)" d="M80 0H1138V352H496V1490H80Z"/></g><g class="spl-l" style="--i:1"><path transform="translate(209.5 295.3) scale(0.19817 -0.19817)" d="M764 -24C1169 -24 1488 247 1488 744C1488 936 1441 1094 1359 1216L1522 1401L1320 1579L1166 1405C1052 1477 914 1514 764 1514C357 1514 40 1242 40 744C40 553 87 395 169 273L7 89L209 -89L363 85C477 13 614 -24 764 -24ZM471 616C464 655 460 698 460 744C460 1002 569 1154 764 1154C821 1154 870 1141 912 1117ZM764 336C707 336 658 349 617 373L1058 873C1064 834 1068 791 1068 744C1068 487 960 336 764 336Z"/></g><g class="spl-l" style="--i:2"><path transform="translate(504.2 295.3) scale(0.19817 -0.19817)" d="M80 0H496V536H1159V874H496V1138H1199V1490H80Z"/></g><g class="spl-l" style="--i:3"><path transform="translate(741.6 295.3) scale(0.19817 -0.19817)" d="M40 1138H464V0H880V1138H1304V1490H40Z"/></g></g><g class="spl-dust"><circle class="spl-d" cx="345" cy="315" r="7.1" style="--dx:18px;--dy:-100px;--t:0.19s"/><circle class="spl-d" cx="382" cy="315" r="6.4" style="--dx:1px;--dy:-95px;--t:0.15s"/><circle class="spl-d" cx="121" cy="315" r="6.6" style="--dx:-9px;--dy:-206px;--t:0.04s"/><circle class="spl-d" cx="256" cy="315" r="10.4" style="--dx:54px;--dy:-171px;--t:0.14s"/><circle class="spl-d" cx="919" cy="315" r="6.3" style="--dx:43px;--dy:-131px;--t:0.05s"/><circle class="spl-d" cx="164" cy="315" r="8.2" style="--dx:38px;--dy:-115px;--t:0.20s"/><circle class="spl-d" cx="622" cy="315" r="8.6" style="--dx:6px;--dy:-99px;--t:0.02s"/><circle class="spl-d" cx="241" cy="315" r="10.8" style="--dx:-9px;--dy:-134px;--t:0.20s"/><circle class="spl-d" cx="459" cy="315" r="8.1" style="--dx:35px;--dy:-188px;--t:0.09s"/><circle class="spl-d" cx="565" cy="315" r="9.7" style="--dx:45px;--dy:-192px;--t:0.10s"/><circle class="spl-d" cx="923" cy="315" r="6.8" style="--dx:-10px;--dy:-196px;--t:0.05s"/><circle class="spl-d" cx="490" cy="315" r="6.3" style="--dx:20px;--dy:-197px;--t:0.20s"/><circle class="spl-d" cx="830" cy="315" r="8.2" style="--dx:23px;--dy:-173px;--t:0.20s"/><circle class="spl-d" cx="461" cy="315" r="11.9" style="--dx:53px;--dy:-156px;--t:0.23s"/><circle class="spl-d" cx="113" cy="315" r="10.9" style="--dx:18px;--dy:-229px;--t:0.29s"/><circle class="spl-d" cx="310" cy="315" r="8.7" style="--dx:20px;--dy:-93px;--t:0.16s"/></g><g class="spl-small"><g class="spl-s" style="--i:0"><path transform="translate(188.1 443.0) scale(0.04761 -0.04761)" d="M40 1138H464V0H880V1138H1304V1490H40Z"/></g><g class="spl-s" style="--i:1"><path transform="translate(273.5 443.0) scale(0.04761 -0.04761)" d="M80 0H496V466H682L905 0H1338L1065 556C1210 642 1292 785 1292 970C1292 1289 1069 1490 713 1490H80ZM496 788V1152H682C807 1152 886 1079 886 970C886 861 807 788 682 788Z"/></g><g class="spl-s" style="--i:2"><path transform="translate(359.9 443.0) scale(0.04761 -0.04761)" d="M0 0H455L528 245H1026L1097 0H1565L1060 1490H500ZM624 565 628 578C682 758 732 932 781 1113C829 932 878 758 930 578L934 565Z"/></g><g class="spl-s" style="--i:3"><path transform="translate(455.9 443.0) scale(0.04761 -0.04761)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:4"><path transform="translate(504.7 443.0) scale(0.04761 -0.04761)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:5"><path transform="translate(598.2 443.0) scale(0.04761 -0.04761)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:6"><path transform="translate(647.0 443.0) scale(0.04761 -0.04761)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:7"><path transform="translate(740.5 443.0) scale(0.04761 -0.04761)" d="M772 -24C1185 -24 1460 229 1460 617V832H784V535H1054C1050 415 956 336 787 336C572 336 460 479 460 744C460 1009 570 1154 781 1154C924 1154 1004 1087 1025 976H1449C1422 1300 1127 1514 764 1514C357 1514 40 1242 40 744C40 273 328 -24 772 -24Z"/></g></g></svg></div>
+  <div class="spl-foot"><div class="spl-go" id="splGo">Let’s get started</div><div class="spl-bar"><span></span></div></div>
+</div>
+<script>/* the intro's words in your language, read before the app itself loads */
+window.__splT = performance.now();
+(function () {
+  const sp = document.getElementById('splash');
+  if (window.__LOEFT_NOSPLASH) { sp.remove(); return; }
+  let da = false; try { da = /"lang":"da"/.test(localStorage.getItem('traeningsapp.v1') || ''); } catch (e) { /* no storage: English */ }
+  const hi = da ? 'Velkommen til' : 'Welcome to';
+  document.getElementById('splHi').innerHTML = [...hi].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+  document.getElementById('splHi').setAttribute('aria-label', hi);
+  if (da) document.getElementById('splGo').textContent = 'Lad os komme i gang';
+  document.documentElement.classList.add('spl');
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) { tc.dataset.app = tc.content; tc.content = '#000000'; }
+})();
+</script>
 <div id="app" class="app"></div>
 <div id="modal"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -3719,7 +3765,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.25';
+const FAQ_VERSION = '0.26';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -3828,6 +3874,9 @@ const FAQ = {
       'Under Overview › Goal på din profil. Vælg træninger om ugen eller om måneden.']
   ],
   settings: [
+    ['Can I skip the intro when the app opens?', 'Kan jeg springe introen over, når appen åbner?',
+      'Tap it. It covers the app only while it loads, so it is gone in about two seconds. With reduced motion turned on in your phone’s settings, it is shorter and nothing moves.',
+      'Tryk på den. Den dækker kun appen, mens den indlæses, så den er væk efter cirka to sekunder. Med reduceret bevægelse slået til i telefonens indstillinger er den kortere, og intet bevæger sig.'],
     ['How do I see the tour again?', 'Hvordan ser jeg rundvisningen igen?',
       'Tap Take the tour under Setup. It also shows how many of the important things you have tried.',
       'Tryk Tag rundvisningen under Opsætning. Den viser også, hvor mange af de vigtige ting du har prøvet.'],
@@ -4535,7 +4584,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.25' };
+const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.26' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -4572,8 +4621,11 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.25';
+const VERSION = '0.26';
 const CHANGELOG = [
+  ['0.26', [
+    ['An intro every time you open the app: Welcome to LØFT, drawn like the app icon, while the app loads', 'Et intro hver gang du åbner appen: Velkommen til LØFT, tegnet som app-ikonet, mens appen indlæses'],
+    ['Tap it to skip the wait. With reduced motion on, it is short and nothing moves', 'Tryk for at springe ventetiden over. Med reduceret bevægelse slået til er den kort, og intet bevæger sig']]],
   ['0.25', [
     ['A welcome screen as the last step of setup, with a guided tour of the app', 'En velkomstskærm som sidste trin i opsætningen med en rundvisning i appen'],
     ['The tour lights up one thing at a time on the real screens and shows what you have not tried yet', 'Rundvisningen lyser én ting op ad gangen på de rigtige skærme og viser, hvad du ikke har prøvet endnu'],
@@ -6294,6 +6346,15 @@ restoreNav();
 render();
 if (ui.restoreY) { window.scrollTo(0, ui.restoreY); ui.restoreY = 0; }
 loadPhotos();
+// the intro: it stays until the app has drawn and the animation has played, then fades away; a tap skips the wait
+(function splashEnd() {
+  const sp = document.getElementById('splash'); if (!sp) return;
+  let gone = false;
+  const done = () => { sp.remove(); document.documentElement.classList.remove('spl'); const tc = document.querySelector('meta[name="theme-color"]'); if (tc && tc.dataset.app) tc.content = tc.dataset.app; };
+  const end = () => { if (gone) return; gone = true; sp.classList.add('ready'); setTimeout(() => { sp.classList.add('out'); setTimeout(done, 520); }, calm() ? 0 : 220); };
+  setTimeout(end, Math.max(0, (calm() ? 600 : 1750) - (performance.now() - (window.__splT || 0))));
+  sp.addEventListener('click', end);
+})();
 // offline: cache the app once it has been opened (only works over http/https, not from a local file)
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Offline mode unavailable', e));
 </script>
