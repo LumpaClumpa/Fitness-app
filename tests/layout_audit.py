@@ -68,8 +68,7 @@ S = [
     # tabs
     ("today", "tab('today');"),
     ("today_splitmenu", "tab('today'); C('.splitbtn');"),
-    ("today_heroex", "tab('today'); C('[data-act=toggleHeroEx]');"),
-    ("today_streaktip", "tab('today'); C('[data-act=streakTip]');"),
+    ("today_side", "tab('today'); C('[data-act=openSide]');"),
     ("today_empty", "empty(); tab('today');"),
     ("today_minibar", f"startWorkout(state.routines[0].days[1].id); C('[data-act=minimize]');"),
     ("routines", "tab('routines');"),
