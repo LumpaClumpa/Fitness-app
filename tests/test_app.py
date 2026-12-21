@@ -129,10 +129,10 @@ with sync_playwright() as p:
     check(st(page, "getComputedStyle(document.body).backgroundColor") == "rgb(0, 0, 0)" and page.locator("#hero").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(28, 28, 30)" and page.locator("#hero .btn").evaluate("e => getComputedStyle(e).borderRadius") == "27px", "the new look: black, grey cards, round white buttons")
     # light mode, from Settings › Appearance
     page.evaluate("() => A.openSettings()")
-    check(page.locator('#appearance [data-act="setTheme"]').count() == 3 and page.locator('#appearance [aria-pressed="true"]').get_attribute("data-v") == "dark", "Settings › Appearance offers Dark, Light and Automatic, Dark by default")
+    check(page.locator('#appearance [data-act="setTheme"]').count() == 3 and page.locator('#appearance [data-act="setTheme"][aria-pressed="true"]').get_attribute("data-v") == "dark", "Settings › Appearance offers Dark, Light and Automatic, Dark by default")
     page.locator('#appearance [data-v="light"]').click()
     check(st(page, "document.documentElement.dataset.theme") == "light" and st(page, "getComputedStyle(document.body).backgroundColor") == "rgb(242, 242, 247)" and st(page, "document.querySelector('meta[name=theme-color]').content") == "#F2F2F7", "Light turns the app light grey and white")
-    check(page.locator('#appearance [aria-pressed="true"]').evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(209, 209, 214)" and page.locator('#appearance [aria-pressed="false"]').first.evaluate("e => getComputedStyle(e).backgroundColor") in ("rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"), "the chosen option is a clear grey on white")
+    check(page.locator('#appearance [data-act="setTheme"][aria-pressed="true"]').evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(209, 209, 214)" and page.locator('#appearance [data-act="setTheme"][aria-pressed="false"]').first.evaluate("e => getComputedStyle(e).backgroundColor") in ("rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"), "the chosen option is a clear grey on white")
     page.reload()
     check(st(page, "document.documentElement.dataset.theme") == "light", "and stays light after a reload")
     page.evaluate("() => { ui.stack = []; tab('today'); }")
@@ -1447,10 +1447,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "(løft) - Træningsapp", f"app is named (løft) - Træningsapp ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.29", "Settings shows version 0.29")
+    check(page.locator("#appVersion").inner_text() == "0.30", "Settings shows version 0.30")
     act(page, "openChangelog")
-    check(page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_29").get_by_text("Current").is_visible() and page.locator("#v0_28").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
+    check(page.locator("#v0_30").get_by_text("Current").is_visible() and page.locator("#v0_29").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     shot(page, "82_changelog")
     act(page, "back")
     expect(page.locator("#appVersion")).to_be_visible(); ok("changelog back returns to Settings")
@@ -1622,7 +1622,7 @@ with sync_playwright() as p:
     rctx = b.new_context(viewport={"width": 440, "height": 956}, reduced_motion="reduce"); rp = rctx.new_page(); t0 = time.time(); rp.goto(URL)
     time.sleep(0.2)
     check(rp.evaluate("getComputedStyle(document.querySelector('#splash .spl-l')).animationName") == "splLift" and rp.evaluate("getComputedStyle(document.querySelector('#splash .spl-floor')).display") != "none", "the intro plays in full even with Reduce Motion on")
-    check(rp.evaluate("getComputedStyle(document.querySelector('#app')).animationName") in ("none", "") and rp.evaluate("[...document.querySelectorAll('#app *')].every(e => getComputedStyle(e).animationName === 'none')"), "the rest of the app still follows Reduce Motion")
+    check(rp.evaluate("calm()") is False, "with Reduce Motion on in the phone, the app keeps its animations by default (Settings › Appearance › Animations › Always on)")
     shot(rp, "intro_reduce_motion")
     rp.locator("#splash").wait_for(state="detached", timeout=3000)
     check(time.time() - t0 < 3, "with Reduce Motion it is gone as quickly as always"); 
@@ -2148,11 +2148,22 @@ with sync_playwright() as p:
     check(sw == [1, "Motion two", True, 0, True], f"a sheet opened right after another closed slides up over the dim; the same sheet drawn again stays put ({sw})")
     page.locator('.sheet [data-act="modalCancel"]').click()
     check(page.locator(".sheet").count() == 0 and st(page, "ui.modal") is None, "closing it by its button works as before")
+    check(st(page, "calm()") is False, "animations are on by default, also before Reduce Motion is considered")
     page.wait_for_timeout(500); page.emulate_media(reduced_motion="reduce")
+    check(st(page, "calm()") is False, "with Reduce Motion on in the phone, animations still play by default (Always on)")
+    page.evaluate("() => A.setMotion({ v: 'system' })")
     rm = page.evaluate("""() => { tab('profile'); go('training'); const m = document.querySelector('main'), cs = getComputedStyle(m);
       const r = [cs.animationName, parseFloat(cs.animationDuration), document.querySelectorAll('.stg, .counting').length, getComputedStyle(document.querySelector('main > *')).animationName];
       confirmSheet({ title: 'Calm', text: 'x', ok: 'OK', onOk() {} }); r.push(getComputedStyle(document.querySelector('.sheet')).animationName); closeModal(); r.push(document.querySelectorAll('.mghost').length); return r; }""")
     check(rm == ["fade", 0.16, 0, "none", "none", 0], f"reduced motion: a short fade only, no slides, staggers, count-ups or sliding sheets ({rm})")
+    page.evaluate("() => A.setMotion({ v: 'on' })")
+    am = page.evaluate("""() => { tab('profile'); go('training'); const m = document.querySelector('main'); return [calm(), getComputedStyle(m).animationName, getComputedStyle(document.querySelector('button')).transitionDuration]; }""")
+    check(am[0] is False and am[1] not in ("fade", "none") and am[2] != "0s", f"Settings › Appearance › Animations › Always on brings the animations back with Reduce Motion on ({am})")
+    page.evaluate("() => { tab('profile'); A.openSettings(); }")
+    check(page.locator('#motionRow [data-act="setMotion"]').count() == 2 and page.locator('#motionRow [data-act="setMotion"]').first.get_attribute("data-v") == "on" and page.locator('#motionRow [aria-pressed="true"]').get_attribute("data-v") == "on", "the Animations choice shows in Settings › Appearance, Always on first")
+    page.evaluate("() => A.setMotion({ v: 'system' })")
+    rm2 = page.evaluate("() => { tab('profile'); go('training'); return [calm(), getComputedStyle(document.querySelector('main')).animationName]; }")
+    check(rm2 == [True, "fade"], f"and Follow phone turns them off again ({rm2})")
     page.emulate_media(reduced_motion="no-preference")
     page.evaluate("() => { ui.stack = []; tab('today'); }")
 
@@ -2203,7 +2214,7 @@ with sync_playwright() as p:
         page.set_viewport_size({"width": w, "height": h})
         bad = []
         for name, js in LAYOUT_SCREENS:
-            found = page.evaluate(f"""async () => {{ closeModal(); state = demoState(); state.settings.onboarded = true; state.settings.name = 'Tobias'; state.goal = {{ per: 'week', count: 4 }};
+            found = page.evaluate(f"""async () => {{ closeModal(); state = demoState(); state.settings.motion = 'system'; applyMotion(); state.settings.onboarded = true; state.settings.name = 'Tobias'; state.goal = {{ per: 'week', count: 4 }};
               ui.summary = null; ui.stack = []; ui.popMenu = null; tab('today'); {js};
               await new Promise((r) => setTimeout(r, 30));
               return (await window.__layout({{ tap: false }})).filter((f) => ['page-hscroll', 'past-edge', 'midword', 'btn-wrap'].includes(f.k)).map((f) => f.k + ' ' + f.el + ' ' + f.m); }}""")

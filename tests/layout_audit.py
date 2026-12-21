@@ -47,6 +47,7 @@ RESET = """
   closeModal(); if (typeof mGhost !== 'undefined' && mGhost) mGhost.done();
   for (const k of Object.keys(ui)) delete ui[k]; Object.assign(ui, JSON.parse(window.__ui0)); ui.greet = 0;
   state = demoState(); Object.assign(state.settings, { onboarded: true, name: 'Tobias', username: 'tobias', country: 'DK', lang: window.__lang });
+  state.settings.motion = 'system'; if (typeof applyMotion === 'function') applyMotion(); // screenshots and measurements without motion
   state.goal = { per: 'week', count: 4 }; state.body.sex = 'male'; state.body.height = 183; state.body.weights = [{ t: Date.now() - 200 * DAY, kg: 84 }, { t: Date.now() - 30 * DAY, kg: 82.5 }];
   photos = []; banner = null; avatar = null; ui.stack = []; ui.screen = 'today'; window.scrollTo(0, 0);
 """
