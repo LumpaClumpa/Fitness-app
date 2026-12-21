@@ -211,6 +211,7 @@ def run():
             if ONLY and key not in ONLY: continue
             os.makedirs(f"{OUT}/{key}", exist_ok=True)
             ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, has_touch=False)
+            ctx.add_init_script("window.__LOEFT_NOSPLASH = true")  # the intro is checked in test_app.py
             page = ctx.new_page()
             errs = []
             page.on("pageerror", lambda e: errs.append(str(e)))
