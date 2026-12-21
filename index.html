@@ -543,6 +543,52 @@ button.pbtn:active{transform:scale(.97)}
 .foldbody>section>.headrow:first-child{justify-content:flex-end}
 .foldbody>section>.headrow:first-child:not(:has(button)){display:none}
 .folds{gap:0}
+/* 0.31: a cleaner profile and Review, each part its own card */
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#recentWorkouts{border:0;border-radius:20px;padding:4px 16px}
+#recentWorkouts>.headrow{padding:14px 0 6px}
+#recentWorkouts>.headrow .link-muted{flex:none;white-space:nowrap}
+.ph2{margin:0;font-size:20px;line-height:26px;font-weight:600}
+.wrow{justify-content:flex-start;gap:12px;min-height:68px;padding:12px 0;text-align:left}
+.wdate{flex:none;width:44px;height:44px;border-radius:12px;background:var(--raised);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.wdate b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.wdate i{font-style:normal;font-size:11px;color:var(--muted);margin-top:3px}
+.wt{flex:1;min-width:0}
+.wn{display:block;font-size:16px;line-height:22px;font-weight:600;overflow-wrap:anywhere}
+.wm{display:block;font-size:13px;line-height:18px;color:var(--muted)}
+.wchev{flex:none;display:flex;color:var(--faint)}
+#profileData.folds{display:flex;flex-direction:column;gap:12px}
+#profileData>.fold{background:var(--surface);border:0!important;border-radius:20px;padding:0 16px}
+#profileData .foldhead{min-height:64px}
+#profileData .foldhead .ft{font-size:17px;font-weight:600}
+#profileData .foldhead .fs{font-family:inherit;font-size:14px;color:var(--muted)}
+#profileData .gbar{border-radius:6px;background:var(--raised2)}
+#profileData .gval{font-size:11px;color:var(--faint)}
+#profileData .gcol:not(:last-child) .gval{visibility:hidden} /* only this week's number; the bars show the rest */
+#profileData .gbar.hit{background:color-mix(in srgb,var(--fg) 45%,var(--surface))}
+#profileData .gbar.now{background:var(--fg);opacity:1}
+#profileData :is(.right,.big,.gval,.glab,.gline span),#review :is(.right,.gainpill){font-family:inherit}
+#profileData .big{font-weight:600;letter-spacing:0}
+#profileData :is(.stat-v,.wchart text){font-family:inherit}
+.gstats{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.gstats>div{justify-content:flex-start}
+.gstats .stat-v{margin:0 0 2px;font-weight:600;font-variant-numeric:tabular-nums}
+.btn.gset{height:44px;border-radius:22px;font-size:15px;margin-top:8px}
+.pillbtn{flex:none;display:inline-flex;align-items:center;height:34px;padding:0 16px;border-radius:17px;background:var(--fg);color:var(--on-fg);font-size:14px;font-weight:600}
+.fcount{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.fcount b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.fcount i{font-style:normal;font-size:12px;color:var(--muted)}
+.rvgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rvtile{background:var(--surface);border-radius:18px;padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rvl{font-size:13px;color:var(--muted)}
+.rvv{font-size:22px;line-height:30px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rvv .rvc{font-size:13px;font-weight:600}
+.rvs{font-size:12px;line-height:16px;color:var(--muted)}
+.rvnote{padding:4px 4px 0}
+#review>section.list{background:var(--surface);border-radius:20px;padding:4px 16px 8px}
+#review>section.list>.label{padding:14px 0 8px;font-size:15px;font-weight:600;color:var(--fg)}
+#review>section.list>.label+.row{border-top:0}
+.gainpill{display:inline-block;padding:3px 10px;border-radius:12px;background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--up);font-weight:600;font-family:inherit}
 /* last workout, widgets, metrics, profile tabs */
 .prline{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:14px}
 .prline .mono{font-size:13px;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -762,6 +808,8 @@ button.pbtn:active{transform:scale(.97)}
 @keyframes scrpush{from{transform:translate3d(44px,0,0)}}
 @keyframes scrpop{0%{opacity:0;transform:translate3d(-44px,0,0)}45%{opacity:1}}
 @keyframes scrtab{from{transform:translate3d(0,8px,0)}}
+@keyframes scrtabr{from{transform:translate3d(56px,0,0);opacity:.2}}
+@keyframes scrtabl{from{transform:translate3d(-56px,0,0);opacity:.2}}
 @keyframes scrup{from{transform:translate3d(0,64px,0)}}
 @keyframes stg{from{opacity:0;transform:translate3d(0,14px,0)}}
 @keyframes dropin{from{opacity:0;transform:translate3d(0,-6px,0)}}
@@ -777,6 +825,10 @@ html[data-theme="light"] .bodymap .bm.bmhit{animation-name:bmhitl}
 .scr-push{animation:scrpush .4s var(--glide) both}
 .scr-pop{animation:scrpop .4s var(--glide) both}
 .scr-tab{animation:scrtab .32s var(--glide) both}
+.scr-tabr{animation:scrtabr .3s var(--glide) both}.scr-tabl{animation:scrtabl .3s var(--glide) both}
+.app:has(>.scr-tabr,>.scr-tabl,>.tabdrag){overflow-x:clip}
+.tabdrag{transition:none!important;will-change:transform}
+.tabback{transition:transform .25s var(--glide),opacity .25s var(--glide)}
 .scr-up{animation:scrup .46s var(--glide) both}
 .stgon .stg.stg{animation:stg .5s var(--glide) both;animation-delay:calc(var(--i,0) * 36ms + 10ms)}
 .stgon .stgbox{animation:fade .3s ease both;animation-delay:calc(var(--i,0) * 36ms + 10ms)} /* a list's card fades in under its rising rows */
@@ -820,7 +872,7 @@ html[data-theme="light"] .bodymap .bm.bmhit{animation-name:bmhitl}
 .mitem:active,.ddopt:active{transform:none;background:var(--raised2)}
 .ddhead:active,.foldhead:active,.note:active,.rank-row:active{background:rgba(237,237,235,.03)}
 @media (prefers-reduced-motion:reduce){:where(:not(#splash):not(#splash *)),:where(:not(#splash *))::before,:where(:not(#splash *))::after{animation:none!important;transition:none!important}
-  .scr-push,.scr-pop,.scr-tab,.scr-up,.backdrop:not(.still):not(.swap):not(.closing){animation:fade .16s ease both!important}}
+  .scr-push,.scr-pop,.scr-tab,.scr-tabl,.scr-tabr,.scr-up,.backdrop:not(.still):not(.swap):not(.closing){animation:fade .16s ease both!important}}
 /* 0.17 insights: training chart, body map, recovery, targets, review */
 .recrow{gap:12px;min-height:40px}
 .seg-s button{height:28px;font-size:12px;padding:0 8px}
@@ -1550,7 +1602,14 @@ function bodyFat(b) {
   const v = navyFat(b.sex, b.height, b.waist, b.neck, b.hip);
   return v != null && v > 2 && v < 70 ? { v, est: true } : null;
 }
-function tab(screen) { ui.stack = []; ui.screen = screen; navDir = 'tab'; render(); window.scrollTo(0, 0); }
+const TAB_ORDER = ['today', 'routines', 'arena', 'profile'];
+const tabOf = (sc) => ({ progress: 'profile', ranks: 'arena', badges: 'arena', leaderboard: 'arena', friends: 'arena' }[sc] || sc);
+let tabSlide = null; // 'l' or 'r': the next tab slides in from that side
+function tab(screen) {
+  const a = TAB_ORDER.indexOf(tabOf(ui.screen)), b = TAB_ORDER.indexOf(tabOf(screen));
+  tabSlide = a >= 0 && b >= 0 && a !== b && !ui.stack.length ? (b > a ? 'r' : 'l') : null;
+  ui.stack = []; ui.screen = screen; navDir = 'tab'; render(); window.scrollTo(0, 0);
+}
 
 /* ---------- toast + modal ---------- */
 let toastTimer = null;
@@ -2280,7 +2339,7 @@ function bodySectionHtml() {
   const b = state.body; const w = latestWeight();
   if (!w && !b.height && !b.sex) {
     return `<section class="list"><div class="label">Body</div>
-      <button class="row" data-act="openBody"><span><span class="row-main" style="display:block">Add weight, height and sex</span><span class="sub">Get your BMI and body fat worked out for you</span></span><span class="pos small">Add</span></button></section>`;
+      <button class="row" data-act="openBody"><span><span class="row-main" style="display:block">Add weight, height and sex</span><span class="sub">Get your BMI and body fat worked out for you</span></span><span class="pillbtn">Add</span></button></section>`;
   }
   const bmi = w ? bmiOf(w.kg, b.height) : null; const bf = bodyFat(b);
   const first = b.weights[0];
@@ -2335,11 +2394,17 @@ function vBody() {
 }
 
 /* Profile: all your data in one place, settings behind the gear */
+// one workout in a list: a small date tile, the name, and weekday · time · sets underneath (the year too if it is not this year)
+function wRowHtml(w) {
+  const d = new Date(w.start); const other = d.getFullYear() !== new Date(Date.now()).getFullYear();
+  const sets = w.ex.reduce((t, e) => t + e.sets.length, 0);
+  return `<button class="row wrow" data-act="openWorkout" data-id="${esc(w.id)}"><span class="wdate" aria-hidden="true"><b>${d.getDate()}</b><i>${d.toLocaleDateString('en-GB', { month: 'short' })}</i></span><span class="wt"><span class="wn">${esc(w.name)}</span><span class="wm"><span class="vh">${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} · </span>${d.toLocaleDateString('en-GB', { weekday: 'short' })}${other ? ' ' + d.getFullYear() : ''} · ${fmtDur(w.end - w.start)} · ${sets} set${sets === 1 ? '' : 's'}</span></span><span class="wchev" aria-hidden="true">${svg('<path d="m9 6 6 6-6 6"/>', 16, 1.8)}</span></button>`;
+}
 function vProfile() {
   const s = state.settings; const H = state.history;
   const now = new Date(Date.now()); const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
   const hours = Math.round(H.reduce((t, w) => t + (w.end - w.start), 0) / 3600000);
-  const list = (ui.showAll ? H.slice().reverse() : H.slice(-5).reverse()).map((w) => `<button class="row" data-act="openWorkout" data-id="${esc(w.id)}"><span><span class="row-main" style="display:block">${esc(w.name)}</span><span class="sub">${new Date(w.start).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span></span><span class="right r2"><span>${fmtDur(w.end - w.start)}</span><span>${w.ex.reduce((t, e) => t + e.sets.length, 0)} sets</span></span></button>`).join('') || '<div class="empty">No workouts yet.</div>';
+  const list = (ui.showAll ? H.slice().reverse() : H.slice(-5).reverse()).map(wRowHtml).join('') || '<div class="empty">No workouts yet.</div>';
   const favs = exerciseSessions(0).slice(0, 3);
   return `<main class="screen tabbed prof" style="padding-top:0">
     ${profileHeadHtml(s, {
@@ -2355,9 +2420,9 @@ function vProfile() {
       <div><div class="stat-v cu">${hours}</div><div class="muted small">Hours</div></div>
       <button data-act="tab" data-s="friends"><div class="stat-v cu" id="friendCount">${state.friends.length}</div><div class="muted small">Friends</div></button></section>
     <div class="ptabs"><div class="seg" role="group" aria-label="${L('Profile or analysis', 'Profil eller analyse')}">${[['profile', L('Profile', 'Profil')], ['analysis', L('Analysis', 'Analyse')]].map(([v, l]) => `<button data-act="profTab" data-v="${v}" aria-pressed="${(ui.profTab || 'profile') === v}">${l}</button>`).join('')}</div></div>
-    ${ui.profTab === 'analysis' ? analysisHtml() : `<section class="list pcard" id="recentWorkouts"><div class="headrow" style="align-items:baseline"><h2 style="margin:0;font-size:15px">Recent workouts</h2>${H.length > 3 ? `<button class="link-muted" data-act="toggleAll">${ui.showAll ? 'Show fewer' : 'Show all ' + H.length}</button>` : ''}</div>
+    ${ui.profTab === 'analysis' ? analysisHtml() : `<section class="list pcard" id="recentWorkouts"><div class="headrow" style="align-items:baseline"><h2 class="ph2">Recent workouts</h2>${H.length > 3 ? `<button class="link-muted" data-act="toggleAll">${ui.showAll ? 'Show fewer' : 'Show all ' + H.length}</button>` : ''}</div>
       ${H.length ? (ui.showAll ? list : list.split('</button>').slice(0, 3).join('</button>') + '</button>') : '<div class="empty">Your workouts show up here.</div>'}</section>
-    <section class="folds pcard" id="profileData"><div class="label">Overview</div>${profileFoldsHtml(list, favs)}</section>`}
+    <section class="folds" id="profileData"><h2 class="vh">Overview</h2>${profileFoldsHtml(list, favs)}</section>`}
   </main>${tabsHtml()}`;
 }
 // the top of a profile, shared by Profile and View as so both read as one design:
@@ -2643,7 +2708,7 @@ function exerciseSessions(since) {
   state.history.forEach((w) => { if (w.start < since) return; w.ex.forEach((e) => { if (e.sets.length) by[e.exId] = (by[e.exId] || 0) + 1; }); });
   return Object.entries(by).sort((a, b) => b[1] - a[1] || exName(a[0]).localeCompare(exName(b[0])));
 }
-const sessionRow = ([id, n]) => `<button class="row" data-act="openLift" data-id="${esc(id)}"><span><span class="row-main" style="display:block">${esc(exName(id))}</span><span class="sub">${esc(eqOf(id))}</span></span><span style="font-weight:600">${n} session${n === 1 ? '' : 's'}</span></button>`;
+const sessionRow = ([id, n]) => `<button class="row" data-act="openLift" data-id="${esc(id)}"><span><span class="row-main" style="display:block">${esc(exName(id))}</span><span class="sub">${esc(eqOf(id))}</span></span><span class="fcount"><b>${n}</b> <i>session${n === 1 ? '' : 's'}</i></span></button>`;
 function weeklySetsHtml() {
   // average hard (non warm-up) sets per muscle per week over the last 4 weeks; cardio is left out
   const since = Date.now() - 28 * DAY; const by = {};
@@ -3024,8 +3089,9 @@ function vReview() {
   const p = ui.period, now = Date.now(), since = now - p * DAY, before = since - p * DAY;
   const A = periodStats(since, now + 1), B = periodStats(before, since);
   const full = state.history.length && state.history[0].start <= before;
-  const cmp = (cur, prev, f) => { const c = full && prev ? cur / prev - 1 : null;
-    return `<span class="right"><span style="color:var(--fg)">${f(cur)}</span>${c === null ? '' : ` <span class="${Math.round(c * 100) > 0 ? 'pos' : 'muted'}">${Math.round(c * 100) > 0 ? '+' : Math.round(c * 100) < 0 ? '−' : '±'}${Math.abs(Math.round(c * 100))} %</span>`}<span class="sub" style="display:block">${L('before', 'før')} ${full ? f(prev) : '—'}</span></span>`; };
+  const chg = (c) => { const r = Math.round(c * 100); return ` <span class="rvc ${r > 0 ? 'pos' : 'muted'}">${r > 0 ? '+' : r < 0 ? '−' : '±'}${Math.abs(r)} %</span>`; };
+  const tile = (lab, val, sub) => `<div class="rvtile"><div class="rvl">${lab}</div><div class="rvv">${val}</div>${sub ? `<div class="rvs">${sub}</div>` : ''}</div>`;
+  const cmp = (lab, cur, prev, f) => tile(lab, `<span>${f(cur)}</span>${full && prev ? chg(cur / prev - 1) : ''}`, full ? `${L('before', 'før')} ${f(prev)}` : '');
   const ch = liftChanges(since, now + 1); const chB = liftChanges(before, since);
   const sMed = ch.length ? median(ch.map((x) => x.pct)) : null, sMedB = chB.length ? median(chB.map((x) => x.pct)) : null;
   const gains = ch.filter((x) => x.pct > 0.001).sort((x, y) => y.pct - x.pct).slice(0, 3);
@@ -3047,15 +3113,16 @@ function vReview() {
     <header><h1 class="title">${L('Review', 'Gennemgang')}</h1><div class="muted small" style="margin-top:8px">${L('This period against', 'Denne periode mod')} ${periodWord(p)}.</div></header>
     <div class="seg">${[[30, L('Month', 'Måned')], [90, L('3 mo', '3 mdr')], [365, L('Year', 'År')]].map(([v, l]) => `<button data-act="period" data-p="${v}" aria-pressed="${p === v}">${l}</button>`).join('')}</div>
     ${!A.n ? `<div class="empty">${L('No workouts in this period yet.', 'Ingen træninger i denne periode endnu.')}</div>` : `
-    <section class="list" id="reviewCompare"><div class="label">${L('At a glance', 'Overblik')}</div>
-      <div class="row"><span>${L('Workouts', 'Træninger')}</span>${cmp(A.n, B.n, (v) => fmtNum(v))}</div>
-      <div class="row"><span>${L('Hard sets', 'Hårde sæt')}</span>${cmp(A.sets, B.sets, (v) => fmtNum(v))}</div>
-      <div class="row"><span>${L('Volume', 'Volumen')}</span>${cmp(A.vol, B.vol, (v) => fmtMetric('volume', v))}</div>
-      <div class="row"><span>${L('Time training', 'Tid i træning')}</span>${cmp(A.min, B.min, (v) => fmtMetric('time', v))}</div>
-      <div class="row"><span>${L('Average session', 'Gennemsnitlig træning')}</span>${cmp(A.avg, B.avg, (v) => Math.round(v) + ' min')}</div>
-      <div class="row"><span>${L('Estimated strength', 'Estimeret styrke')}</span><span class="right"><span style="color:var(--fg)">${sMed === null ? '—' : pctTxt(sMed)}</span><span class="sub" style="display:block">${L('median of', 'median af')} ${ch.length} ${L('lifts', 'løft')}${full && sMedB !== null ? ' · ' + L('before', 'før') + ' ' + pctTxt(sMedB) : ''}</span></span></div></section>
+    <section id="reviewCompare"><h2 class="vh">${L('At a glance', 'Overblik')}</h2><div class="rvgrid">
+      ${cmp(L('Workouts', 'Træninger'), A.n, B.n, (v) => fmtNum(v))}
+      ${cmp(L('Hard sets', 'Hårde sæt'), A.sets, B.sets, (v) => fmtNum(v))}
+      ${cmp(L('Volume', 'Volumen'), A.vol, B.vol, (v) => fmtMetric('volume', v))}
+      ${cmp(L('Time training', 'Tid i træning'), A.min, B.min, (v) => fmtMetric('time', v))}
+      ${cmp(L('Average session', 'Gennemsnitlig træning'), A.avg, B.avg, (v) => Math.round(v) + ' min')}
+      ${tile(L('Estimated strength', 'Estimeret styrke'), sMed === null ? '—' : `<span class="${sMed > 0.0005 ? 'pos' : ''}">${pctTxt(sMed)}</span>`, `${L('median of', 'median af')} ${ch.length} ${L('lifts', 'løft')}${full && sMedB !== null ? ' · ' + L('before', 'før') + ' ' + pctTxt(sMedB) : ''}`)}</div>
+      ${full ? '' : `<div class="muted small rvnote">${L('No earlier period to compare with yet', 'Ingen tidligere periode at sammenligne med endnu')}</div>`}</section>
     <section class="list" id="reviewGains"><div class="label">${L('Biggest gains', 'Største fremgang')}</div>
-      ${gains.length ? gains.map((g) => liftRow(g.id, `<span class="pos">${pctTxt(g.pct)}</span>`, esc(fmtSet(g.from) + ' → ' + fmtSet(g.to)))).join('') : `<div class="empty">${L('Train a lift twice in this period to see it here.', 'Træn et løft to gange i perioden for at se det her.')}</div>`}</section>
+      ${gains.length ? gains.map((g) => liftRow(g.id, `<span class="gainpill">${pctTxt(g.pct)}</span>`, esc(fmtSet(g.from) + ' → ' + fmtSet(g.to)))).join('') : `<div class="empty">${L('Train a lift twice in this period to see it here.', 'Træn et løft to gange i perioden for at se det her.')}</div>`}</section>
     <section class="list" id="reviewStalled"><div class="label">${L('Stalled lifts', 'Løft der står stille')}</div>
       ${stalled.length ? stalled.map((x) => { const t = nextTarget(x.id); return liftRow(x.id, `<span class="acc">${L('try', 'prøv')} ${esc(fmtTarget(t))}</span>`, L('No progress since', 'Ingen fremgang siden') + ' ' + esc(fmtDay(x.s.since))); }).join('')
         : `<div class="empty">${L('Nothing has stalled. Every lift beat its earlier best within its last 4 sessions.', 'Intet står stille. Alle løft har slået deres tidligere bedste inden for de sidste 4 træninger.')}</div>`}</section>
@@ -3537,15 +3604,16 @@ function goalChartHtml() {
   const line = g ? `<div class="gline" style="bottom:calc(16px + ${(1 / max).toFixed(3)} * 118px)"><span>Goal</span></div>` : '';
   const head = g
     ? `<div style="display:flex;align-items:baseline;gap:8px"><span class="big" style="flex:none">${st.rate === null ? '—' : Math.round(st.rate * 100) + ' %'}</span><span class="muted small">of your goal of ${g.count} per ${g.per}</span></div>`
-    : `<button class="row" data-act="openGoal"><span class="row-main">Set a training goal</span><span class="pos small">Set</span></button>`;
+    : '';
   const desc = g ? `Workouts per ${unit} as a share of your goal of ${g.count}, last ${st.P.length} ${unit}s` : `Workouts per week, last 12 weeks`;
   return `<section><div class="headrow"><span class="label">Goal · last ${st.P.length} ${unit}s</span>${g ? '<button class="link" style="min-height:32px" data-act="openGoal">Edit goal</button>' : ''}</div>
     ${head}
     <div class="gchart" role="img" aria-label="${esc(desc)}">${line}${bars}</div>
-    <div class="stats" style="margin-top:8px">
-      <div><div class="muted small">Goal hit</div><div class="stat-v">${g ? st.hit + '<span class="muted small"> of ' + st.done + '</span>' : '—'}</div></div>
-      <div><div class="muted small">Days trained</div><div class="stat-v">${st.days}</div></div>
-      <div><div class="muted small">Avg per week</div><div class="stat-v">${fmtNum(Math.round(st.avg * 10) / 10)}</div></div></div></section>`;
+    <div class="stats gstats">
+      <div><div class="stat-v">${st.days}</div><div class="muted small">Days trained</div></div>
+      <div><div class="stat-v">${fmtNum(Math.round(st.avg * 10) / 10)}</div><div class="muted small">Avg per week</div></div>
+      <div><div class="stat-v">${g ? st.hit + '<span class="muted small"> of ' + st.done + '</span>' : '—'}</div><div class="muted small">Goal hit</div></div></div>
+    ${g ? '' : '<button class="btn ghost gset" data-act="openGoal">Set a training goal</button>'}</section>`;
 }
 
 /* Custom exercises */
@@ -3956,7 +4024,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.31';
+const FAQ_VERSION = '0.32';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -4074,6 +4142,9 @@ const FAQ = {
       'Under Overview › Goal på din profil. Vælg træninger om ugen eller om måneden.']
   ],
   settings: [
+    ['Can I swipe between the tabs?', 'Kan jeg swipe mellem fanerne?',
+      'Yes. Swipe left or right on Today, Splits, Arena or Profile to go to the tab next to it. On Today a swipe to the right opens the menu instead.',
+      'Ja. Swipe til venstre eller højre på I dag, Splits, Arena eller Profil for at gå til fanen ved siden af. På I dag åbner et swipe til højre menuen i stedet.'],
     ['Can I turn the animations down?', 'Kan jeg skrue ned for animationerne?',
       'Yes. Animations are on by default. Choose Follow phone under Settings › Appearance › Animations, and LØFT turns most of them off whenever Reduce Motion is on in your phone’s settings.',
       'Ja. Animationer er tændt som standard. Vælg Følg telefonen under Indstillinger › Udseende › Animationer, så slår LØFT de fleste fra, når Reducer bevægelse er slået til i telefonens indstillinger.'],
@@ -4787,7 +4858,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.31' };
+const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.32' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -4824,8 +4895,13 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.31';
+const VERSION = '0.32';
 const CHANGELOG = [
+  ['0.32', [
+    ['Swipe left or right to move between Today, Splits, Arena and Profile. The screen follows your finger, and on Today a swipe to the right still opens the menu', 'Swipe til venstre eller højre for at skifte mellem I dag, Splits, Arena og Profil. Skærmen følger din finger, og på I dag åbner et swipe til højre stadig menuen'],
+    ['A cleaner profile: recent workouts with a small date tile, and Goal, Body and Favourite exercises each in their own card', 'En renere profil: seneste træninger med en lille datoboks, og Mål, Krop og Favoritøvelser i hvert sit kort'],
+    ['Review shows its numbers as tiles, with one line when there is no earlier period to compare with, and the biggest gains as green tags', 'Gennemgang viser tallene som felter, med én linje når der ikke er en tidligere periode at sammenligne med, og den største fremgang som grønne mærker']
+  ]],
   ['0.31', [
     ['The app now reaches the bottom of the screen on every iPhone when opened from the Home Screen. Sometimes the tab bar sat a little above the bottom with a black strip below it', 'Appen når nu helt ned til bunden af skærmen på alle iPhones, når den åbnes fra hjemmeskærmen. Nogle gange sad fanebjælken lidt over bunden med en sort stribe under'],
     ['Choose which part of a photo your banner shows: drag to move, pinch or slide to zoom. Edit profile › Banner › Adjust opens it again later', 'Vælg hvilken del af et billede dit banner viser: træk for at flytte, knib eller brug skyderen for at zoome. Rediger profil › Banner › Juster udsnit åbner det igen senere'],
@@ -5091,7 +5167,8 @@ function enterScreen(prev) {
   m.classList.add('enter');
   $app.querySelectorAll('svg.bodymap').forEach((el) => el.classList.add('bmin'));
   if (prev && prev.startsWith('recap:') && ui.screen === 'recap') { if (!calm()) countUps(m, 160); return; } // the next story slide: only its body rises
-  const dir = ui.screen === 'recap' && navDir === 'push' ? 'up' : navDir || 'tab', cls = 'scr-' + dir; // the recap is a story: it comes up
+  const dir = ui.screen === 'recap' && navDir === 'push' ? 'up' : navDir || 'tab', cls = 'scr-' + dir + (dir === 'tab' && tabSlide ? tabSlide : ''); // the recap is a story: it comes up
+  tabSlide = null;
   [...$app.children].filter((el) => !el.matches('nav.tabs,.ppwrap,.finfx')).forEach((el) => {
     el.classList.add(cls);
     el.addEventListener('animationend', function f(e) { if (e.target === el) { el.classList.remove(cls); el.removeEventListener('animationend', f); } });
@@ -6583,6 +6660,39 @@ function sideSwipeEnd() {
   if (open !== !!ui.side) setSide(open);
 }
 document.addEventListener('touchend', sideSwipeEnd, { passive: true });
+// swipe left or right on a main screen to go to the next tab; the screen follows your finger, and Today's right swipe stays the menu
+let tabSwipe = null;
+const tabEls = () => [...$app.children].filter((el) => !el.matches('nav.tabs,.ppwrap,.finfx,.sidewrap,#sideWrap'));
+document.addEventListener('touchstart', (e) => {
+  const t = e.touches[0]; tabSwipe = null;
+  const i = TAB_ORDER.indexOf(tabOf(ui.screen));
+  if (!t || e.touches.length > 1 || i < 0 || ui.modal || ui.tour || ui.side || ui.stack.length || sideNoSwipe(e.target) || (e.target.closest && e.target.closest('nav.tabs,.sidewrap,.gchart,.wchart,svg.chart,[data-chart]'))) return;
+  tabSwipe = { x: t.clientX, y: t.clientY, i, lock: null, dx: 0, lx: t.clientX, lt: Date.now(), v: 0 };
+}, { passive: true });
+document.addEventListener('touchmove', (e) => {
+  const S = tabSwipe; if (!S) return; const t = e.touches[0];
+  const dx = t.clientX - S.x, dy = t.clientY - S.y;
+  if (!S.lock) {
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+    if (Math.abs(dx) <= Math.abs(dy) * 1.2 || (ui.screen === 'today' && dx > 0) || sideSwipe) { tabSwipe = null; return; } // a scroll, or Today's menu swipe
+    S.lock = true; S.els = tabEls(); S.els.forEach((el) => el.classList.add('tabdrag'));
+  }
+  e.preventDefault();
+  const now = Date.now(); S.v = (t.clientX - S.lx) / Math.max(1, now - S.lt); S.lx = t.clientX; S.lt = now; S.dx = dx;
+  const edge = (dx < 0 && S.i === TAB_ORDER.length - 1) || (dx > 0 && S.i === 0); // nothing further that way: it only gives a little
+  const x = edge ? dx * 0.2 : dx * 0.6;
+  S.els.forEach((el) => { el.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; el.style.opacity = edge ? '' : Math.max(0.4, 1 - Math.abs(dx) / 600).toFixed(2); });
+}, { passive: false });
+function tabSwipeEnd() {
+  const S = tabSwipe; tabSwipe = null; if (!S || !S.lock) return;
+  const dir = S.dx < 0 ? 1 : -1, to = TAB_ORDER[S.i + dir];
+  const go = to && (Math.abs(S.dx) > 70 || Math.abs(S.v) > 0.4) && Math.sign(S.v || S.dx) === Math.sign(S.dx);
+  S.els.forEach((el) => { el.classList.remove('tabdrag'); el.style.transform = ''; el.style.opacity = ''; });
+  if (go) A.tab({ s: to });
+  else S.els.forEach((el) => { el.classList.add('tabback'); setTimeout(() => el.classList.remove('tabback'), 260); });
+}
+document.addEventListener('touchend', tabSwipeEnd, { passive: true });
+document.addEventListener('touchcancel', tabSwipeEnd, { passive: true });
 document.addEventListener('touchcancel', sideSwipeEnd, { passive: true });
 syncBadges(); // date the badges already earned
 checkNotes();
