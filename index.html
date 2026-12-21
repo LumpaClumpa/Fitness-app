@@ -2188,7 +2188,7 @@ function vProfile() {
       actions: `<button class="chip" data-act="viewAs" aria-label="See your profile as others see it">View as</button><button class="chip" data-act="editProfile">Edit profile</button>`,
       name: `<button class="uw" data-act="editName">${s.name ? esc(s.name) : 'Add your name'}</button>`,
       tag: privacy().private ? '<span id="privateTag" class="ptag">' + svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 12, 1.8) + ' Private</span>' : '',
-      bio: !!s.bio, tags: profileTagsHtml(s) + profileBadgesHtml(),
+      bio: !!s.bio, badges: profileBadgesHtml(), tags: profileTagsHtml(s),
       extra: !s.username || !s.bio || !(s.gym || s.style || s.city) ? `<button class="link" id="completeProfile" style="align-self:flex-start;min-height:32px" data-act="editProfile">+ Add ${[!s.username && 'a username', !(s.gym || s.style || s.city) && 'your gym', !s.bio && 'a bio'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1')}</button>` : '' })}
     <section class="statstrip" aria-label="Your numbers">
       <div><div class="stat-v cu">${H.length}</div><div class="muted small">Workouts</div></div>
@@ -2210,6 +2210,7 @@ function profileHeadHtml(s, o) {
       <div class="pavrow">${o.avatar}${o.actions ? `<span class="pacts">${o.actions}</span>` : ''}</div>
       <div class="pid"><div class="pname">${o.name}${s.country ? flagSvg(s.country, 22) : ''}${o.tag || ''}</div>
         ${s.username ? `<div class="phandle" id="handle">@${esc(s.username)}</div>` : ''}</div>
+      ${o.badges || ''}
       ${o.bio && s.bio ? `<p class="bio">${esc(s.bio)}</p>` : ''}
       ${o.tags || ''}${o.extra || ''}
     </div></header>`;
@@ -2242,7 +2243,7 @@ function vPublicProfile() {
       actions: friend ? `<span class="chip pfriend">${svg('<path d="M20 6 9 17l-5-5"/>', 14, 2)} Friends</span>` : `<button class="chip" data-act="previewRequest">Add friend</button>`,
       name: `<span class="pn">${esc(s.name || 'No name')}</span>`,
       tag: pv.private ? `<span class="ptag">${lock} Private</span>` : '',
-      bio: can('workouts'), tags: profileTagsHtml(s, can('workouts')) + (can('badges') ? profileBadgesHtml(false) : '') })}
+      bio: can('workouts'), badges: can('badges') ? profileBadgesHtml(false) : '', tags: profileTagsHtml(s, can('workouts')) })}
     <div class="ptabs"><div class="seg" role="group" aria-label="See your profile as">${[['public', 'Not a friend'], ['friend', 'A friend']].map(([v, l]) => `<button data-act="viewAsMode" data-v="${v}" aria-pressed="${mode === v}">${l}</button>`).join('')}</div></div>
     <div class="muted small pvnote" id="viewAsNote">This is how your profile looks to ${friend ? 'your friends. Friends see everything' : pv.private ? 'people who are not your friends. Your profile is private' : 'people who are not your friends'}.</div>
     ${!friend && pv.private ? `<section class="card-s ap rin" id="lockedCard" style="gap:12px;align-items:flex-start"><span class="muted">${svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 26, 1.5)}</span>
@@ -3726,7 +3727,7 @@ const badgeById = (id) => BADGES.find((b) => b.id === id);
 const BADGE_ORDER = ['rk6', 'w1000', 'v1000', 'rk5', 's52', 'w500', 'pr50', 'rk4', 'w250', 's26', 'v100', 'km100', 'rk3', 'w100', 'pr10', 's12', 'w50', 'rk2', 'v10', 'full', 'km10', 'w10', 's4', 'pr1', 'night', 'early', 'first'];
 const badgeWorth = (b) => { const i = BADGE_ORDER.indexOf(b.id); return i < 0 ? BADGE_ORDER.length : i; };
 const topBadges = () => BADGES.filter((b) => state.badges[b.id]).sort((a, b) => badgeWorth(a) - badgeWorth(b));
-// On the profile, by the tags: your overall rank, then your best achievements stacked on top of each other, best on the left.
+// On the profile, right under your name: your overall rank, then your best achievements stacked on top of each other, best on the left.
 // Tap the stack for all achievements, the rank for Ranks. tap = false draws it for View as.
 function profileBadgesHtml(tap = true) {
   syncBadges();
@@ -3767,7 +3768,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.27';
+const FAQ_VERSION = '0.28';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -3868,7 +3869,7 @@ const FAQ = {
     ['How can I fix a workout I logged wrong?', 'Hvordan retter jeg en træning, jeg har logget forkert?',
       'Open it from Recent workouts and tap Edit workout. You can change weights, reps and set types, and add or remove sets and exercises.',
       'Åbn den fra Recent workouts, og tryk Edit workout. Du kan rette vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
-    ['What are the badges by my city and gym?', 'Hvad er badgene ved min by og mit gym?',
+    ['What are the badges under my name?', 'Hvad er badgene under mit navn?',
       'Your overall rank and your best achievements, best on the left. Tap them to see all. Turn them off for others under Settings › Privacy choices.',
       'Din samlede rank og dine bedste præstationer med den bedste til venstre. Tryk på dem for at se alle. Skjul dem for andre under Settings › Privacy choices.'],
     ['Where do I change my goal?', 'Hvor ændrer jeg mit mål?',
@@ -3930,7 +3931,7 @@ const TOUR = [
   { s: 'arena', sel: '#lbCard', t: ['Leaderboard', 'Rangliste'], x: ['See where you stand, globally and among friends. The other players are examples until the server is live.', 'Se hvor du står, globalt og blandt venner. De andre spillere er eksempler, indtil serveren er klar.'], tried: ['openLeaderboard', 'openFriendsBoard'] },
   { s: 'arena', sel: '#arenaBadges', t: ['Achievements', 'Præstationer'], x: ['Unlock them by training. Tap one to see what it takes and how close you are.', 'Lås dem op ved at træne. Tryk på en for at se, hvad der skal til, og hvor tæt du er.'], tried: ['openBadges', 'badgeInfo'] },
   { s: 'friends', sel: '#inviteBtn', t: ['Friends', 'Venner'], x: ['Invite friends to train with. Finding friends by username comes with accounts.', 'Invitér venner at træne med. At finde venner via brugernavn kommer med konti.'], tried: ['invite'] },
-  { s: 'profile', sel: '#profBadges', alt: '[data-act="editProfile"]', t: ['Your profile', 'Din profil'], x: ['Your overall rank and best achievements sit by your city and gym. Edit profile adds a picture, bio and more.', 'Din samlede rank og dine bedste præstationer står ved din by og dit gym. Edit profile tilføjer billede, bio og mere.'], tried: ['editProfile', 'viewAs'] },
+  { s: 'profile', sel: '#profBadges', alt: '[data-act="editProfile"]', t: ['Your profile', 'Din profil'], x: ['Your overall rank and best achievements sit right under your name. Edit profile adds a picture, bio and more.', 'Din samlede rank og dine bedste præstationer står lige under dit navn. Edit profile tilføjer billede, bio og mere.'], tried: ['editProfile', 'viewAs'] },
   { s: 'analysis', sel: '#ovTraining', alt: '#analysisTab', t: ['Analysis', 'Analyse'], x: ['Your progress: training, strength, readiness and muscle activity, for a month, 3 months or a year.', 'Din fremgang: træning, styrke, parathed og muskelaktivitet, for en måned, 3 måneder eller et år.'], tried: ['openAn'] },
   { s: 'profile', sel: '[data-act="openSettings"]', t: ['Settings', 'Indstillinger'], x: ['Rest timer, backup to a file, privacy and notifications. Export your workouts now and then: they are only on this phone.', 'Pausetimer, backup til en fil, privatliv og notifikationer. Eksportér dine træninger en gang imellem: de ligger kun på denne telefon.'], tried: ['openSettings', 'exportCsv'] },
   { s: 'today', sel: '[data-act="openHelp"]', t: ['Questions?', 'Spørgsmål?'], x: ['Tap ? on any screen for answers about that part of the app. You can take this tour again from Settings.', 'Tryk ? på en skærm for svar om den del af appen. Du kan tage rundvisningen igen fra Indstillinger.'], tried: ['openHelp'] }
@@ -4586,7 +4587,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.27' };
+const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.28' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -4623,8 +4624,10 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.27';
+const VERSION = '0.28';
 const CHANGELOG = [
+  ['0.28', [
+    ['Your rank and achievements sit right under your name on your profile, also in View as', 'Din rank og dine præstationer står lige under dit navn på profilen, også i Vis som']]],
   ['0.27', [
     ['A new version now arrives the next time you open the app, instead of up to 10 minutes later', 'En ny version kommer nu, næste gang du åbner appen, i stedet for op til 10 minutter senere'],
     ['A faster, harder intro: LØFT is ripped off the floor and lands with a punch and a burst of chalk, in about 1.5 seconds', 'En hurtigere og hårdere intro: LØFT bliver revet op fra gulvet og lander med et slag og en sky af kridt, på cirka 1,5 sekund'],
