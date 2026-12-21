@@ -1138,7 +1138,7 @@ const DAY = 86400000;
 const $app = document.getElementById('app');
 const $modal = document.getElementById('modal');
 const $toast = document.getElementById('toast');
-const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); // reduced motion: short fades, nothing moves
+const calm = () => !(typeof state !== 'undefined' && state && state.settings && state.settings.motion !== 'system') && !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); // reduced motion: short fades, nothing moves. Settings › Appearance › Animations can keep them on
 let navDir = null; // how the next screen arrives: push (go), pop (back), tab, up (the workout)
 
 /* ---------- helpers ---------- */
@@ -3685,13 +3685,24 @@ function applyTheme() {
   const tc = document.querySelector('meta[name="theme-color"]'); const c = t === 'light' ? '#F2F2F7' : '#000000';
   if (tc) { if (document.documentElement.classList.contains('spl')) tc.dataset.app = c; else tc.content = c; } // the intro keeps its black until it is gone
 }
+// Animations: on in LØFT by default, whatever the phone says; or follow the phone's Reduce Motion.
+// "Always on" switches off every reduce-motion rule in the page's styles; "Follow phone" puts them back.
+let motionRules = null;
+function applyMotion() {
+  if (!motionRules) { motionRules = []; const walk = (rules) => { for (const r of rules) { if (r.media && /prefers-reduced-motion/.test(r.media.mediaText)) motionRules.push([r, r.media.mediaText]); else if (r.cssRules) walk(r.cssRules); } };
+    for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (e) { /* a sheet we may not read */ } } }
+  const on = state.settings.motion !== 'system';
+  motionRules.forEach(([r, txt]) => { r.media.mediaText = on ? 'not all' : txt; });
+}
 function vSettings() {
   const s = state.settings;
   return `<main class="screen">${backHtml('Profile')}
     <div class="headrow"><h1 class="title">Settings</h1>${helpBtn('settings')}</div>
     <section class="list" id="appearance"><div class="label">${L('Appearance', 'Udseende')}</div>
       <div class="row" style="display:block;padding-top:12px;padding-bottom:12px"><div class="seg" role="group" aria-label="${L('Appearance', 'Udseende')}">${[['dark', L('Dark', 'Mørk')], ['light', L('Light', 'Lys')], ['auto', L('Automatic', 'Automatisk')]].map(([v, l]) => `<button data-act="setTheme" data-v="${v}" aria-pressed="${(s.theme || 'dark') === v}">${l}</button>`).join('')}</div>
-        <div class="sub" style="margin-top:8px">${L('Automatic follows your phone’s light or dark mode', 'Automatisk følger telefonens lyse eller mørke tilstand')}</div></div></section>
+        <div class="sub" style="margin-top:8px">${L('Automatic follows your phone’s light or dark mode', 'Automatisk følger telefonens lyse eller mørke tilstand')}</div></div>
+      <div class="row" id="motionRow" style="display:block;padding-top:12px;padding-bottom:12px"><div style="margin-bottom:8px">${L('Animations', 'Animationer')}</div><div class="seg" role="group" aria-label="${L('Animations', 'Animationer')}">${[['on', L('Always on', 'Altid til')], ['system', L('Follow phone', 'Følg telefonen')]].map(([v, l]) => `<button data-act="setMotion" data-v="${v}" aria-pressed="${(s.motion || 'on') === v}">${l}</button>`).join('')}</div>
+        <div class="sub" style="margin-top:8px">${L('Follow phone turns most animations off when Reduce Motion is on in your phone’s settings', 'Følg telefonen slår de fleste animationer fra, når Reducer bevægelse er slået til i telefonens indstillinger')}</div></div></section>
     <section class="list"><div class="label">Units</div>
       <div class="row"><span>Weight</span><span class="right">kg</span></div>
       <div class="row"><span>Body</span><span class="right">cm</span></div>
@@ -3897,7 +3908,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.29';
+const FAQ_VERSION = '0.30';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -4012,6 +4023,9 @@ const FAQ = {
       'Under Overview › Goal på din profil. Vælg træninger om ugen eller om måneden.']
   ],
   settings: [
+    ['Can I turn the animations down?', 'Kan jeg skrue ned for animationerne?',
+      'Yes. Animations are on by default. Choose Follow phone under Settings › Appearance › Animations, and LØFT turns most of them off whenever Reduce Motion is on in your phone’s settings.',
+      'Ja. Animationer er tændt som standard. Vælg Følg telefonen under Indstillinger › Udseende › Animationer, så slår LØFT de fleste fra, når Reducer bevægelse er slået til i telefonens indstillinger.'],
     ['Is there a light mode?', 'Er der en lys tilstand?',
       'Yes. Settings › Appearance: Dark, Light, or Automatic, which follows your phone’s light or dark mode.',
       'Ja. Indstillinger › Udseende: Mørk, Lys eller Automatisk, som følger telefonens lyse eller mørke tilstand.'],
@@ -4261,7 +4275,7 @@ function fanfare() {
   });
 }
 function confetti() {
-  if (state.settings.fx === false || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  if (state.settings.fx === false || calm()) return;
   const c = document.createElement('canvas'); c.id = 'confetti'; c.setAttribute('aria-hidden', 'true');
   c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40';
   document.body.appendChild(c); const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -4722,7 +4736,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.29' };
+const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.30' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -4759,8 +4773,10 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.29';
+const VERSION = '0.30';
 const CHANGELOG = [
+  ['0.30', [
+    ['Animations are always on in LØFT now, also with Reduce Motion on in your phone’s settings. To follow the phone instead, choose Follow phone under Settings › Appearance › Animations', 'Animationer er nu altid tændt i LØFT, også med Reducer bevægelse slået til i telefonens indstillinger. Vil du følge telefonen i stedet, vælg Følg telefonen under Indstillinger › Udseende › Animationer']]],
   ['0.29', [
     ['A new look: pure black, soft grey cards with big round corners, and white round buttons', 'Et nyt udseende: helt sort, bløde grå kort med store runde hjørner og hvide runde knapper'],
     ['Today is calmer: your next workout and a Start button, then your week with your streak. The exercises show once you start', 'I dag er roligere: din næste træning og en Start-knap, derefter din uge med din streak. Øvelserne vises, når du starter'],
@@ -5795,6 +5811,7 @@ const A = {
     if (editing) { save(true); back(); toast(n ? 'Name saved' : 'Name removed'); } else { state.settings.onbStep = 1; ui.body = null; save(true); render(); }
   },
   setTheme(d) { state.settings.theme = d.v; save(true); applyTheme(); render(); },
+  setMotion(d) { state.settings.motion = d.v; save(true); applyMotion(); render(); },
   toggleFx() { state.settings.fx = state.settings.fx === false; save(true); render(); },
   async invite() {
     const u = state.settings.username; const data = { title: 'Train with me', text: u ? `Find me as @${u} in the app.` : 'Train with me in this app.', url: location.origin + location.pathname };
@@ -6531,7 +6548,7 @@ window.addEventListener('popstate', () => {
 try { if (!history.state || !history.state.g) { history.replaceState({ root: 1 }, ''); history.pushState({ g: 1 }, ''); } } catch (e) { /* no history here (an embedded preview): the back gesture is the browser's */ }
 
 restoreNav();
-applyTheme();
+applyTheme(); applyMotion();
 try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (state.settings.theme === 'auto') applyTheme(); }); } catch (e) { /* old browsers: no live follow */ }
 render();
 if (ui.restoreY) { window.scrollTo(0, ui.restoreY); ui.restoreY = 0; }
