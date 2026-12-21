@@ -728,7 +728,7 @@ button.pbtn:active{transform:scale(.97)}
 .navcard:active,.exfold:active{transform:scale(.985)}
 .mitem:active,.ddopt:active{transform:none;background:var(--raised2)}
 .ddhead:active,.foldhead:active,.note:active,.rank-row:active{background:rgba(237,237,235,.03)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){:where(:not(#splash):not(#splash *)),:where(:not(#splash *))::before,:where(:not(#splash *))::after{animation:none!important;transition:none!important}
   .scr-push,.scr-pop,.scr-tab,.scr-up,.backdrop:not(.still):not(.swap):not(.closing){animation:fade .16s ease both!important}}
 /* 0.17 insights: training chart, body map, recovery, targets, review */
 .recrow{gap:12px;min-height:40px}
@@ -969,52 +969,41 @@ body.has-mini .ppwrap{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 .right .lnk{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .row.rule{justify-content:flex-start;align-items:baseline}
 .row.rule>.mono{width:16px;flex:none}
-/* intro on every start, on the icon's black: a floor line is drawn, LØFT is lifted off it with a puff of chalk (Ø turns like a plate),
-   TRAINING closes up, and at the end the whole mark is lifted out of the way. It covers the app while it loads. */
+/* intro on every start, on the icon's black. Fast and heavy: LØFT is ripped off the floor (Ø spins like a plate), lands with a punch,
+   a burst of chalk and a flash of the floor line, TRAINING snaps shut, and the whole mark is thrown up and out. It covers the app while it loads.
+   It plays in full even with Reduce Motion on (Tobias wants it); everything else in the app still follows that setting. */
 html.spl,html.spl body{background:#000}
-#splash{position:fixed;inset:0;z-index:1000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease;animation:splFailsafe .3s 8s forwards}
+#splash{position:fixed;inset:0;z-index:1000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .3s ease-in;animation:splFailsafe .3s 8s forwards}
 @keyframes splFailsafe{to{opacity:0;visibility:hidden}} /* never stuck, even if the app fails to start */
-#splash .spl-in{width:min(58vw,264px);display:flex;flex-direction:column;align-items:center;transition:transform .6s cubic-bezier(.5,0,.2,1)}
-#splash .spl-hi{font-size:15px;line-height:20px;color:#A3A3A6;margin-bottom:22px;white-space:pre}
-#splash .spl-hi span{display:inline-block;opacity:0;filter:blur(6px);transform:translateY(6px);animation:splLetter .5s cubic-bezier(.2,.8,.2,1) calc(.1s + var(--i) * .03s) forwards}
+#splash .spl-in{width:min(64vw,288px);display:flex;flex-direction:column;align-items:center;animation:splPunch .34s cubic-bezier(.2,.9,.3,1) .4s both}
+#splash .spl-hi{font-size:15px;line-height:20px;font-weight:500;color:#A3A3A6;margin-bottom:22px;white-space:pre}
+#splash .spl-hi span{display:inline-block;opacity:0;transform:translateY(10px);animation:splSnap .22s cubic-bezier(.2,1.3,.4,1) calc(.02s + var(--i) * .015s) forwards}
 #splash .spl-mark{display:block;width:100%;height:auto;fill:#fff;overflow:visible}
-#splash .spl-floor{transform-box:fill-box;transform-origin:center;transform:scaleX(0);animation:splFloor .5s cubic-bezier(.2,.8,.2,1) forwards,splFloorOut .5s ease 1.15s forwards}
-#splash .spl-l{transform:translateY(340px);animation:splLift .8s cubic-bezier(.3,.7,.2,1) calc(.38s + var(--i) * .08s) forwards}
+#splash .spl-floor{transform-box:fill-box;transform-origin:center;transform:scaleX(0);animation:splFloor .18s cubic-bezier(.2,.9,.3,1) forwards,splFlash .38s ease-out .4s forwards}
+#splash .spl-l{transform:translateY(360px);animation:splLift .34s cubic-bezier(.15,1,.35,1) calc(.1s + var(--i) * .05s) forwards}
 #splash .spl-l:nth-child(2){transform-box:fill-box;transform-origin:center;animation-name:splLiftTurn}
-#splash .spl-d{opacity:0;animation:splDust .9s cubic-bezier(.1,.7,.3,1) calc(.5s + var(--t)) forwards}
-#splash .spl-s{opacity:0;transform:translateX(calc((var(--i) - 3.5) * 26px));animation:splSettle .8s cubic-bezier(.2,.8,.2,1) calc(.95s + (3.5 - var(--i)) * (3.5 - var(--i)) * .006s) forwards}
-#splash .spl-foot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 56px);display:flex;flex-direction:column;align-items:center;gap:16px}
-#splash .spl-go{font-size:15px;line-height:20px;font-weight:500;color:#EDEDEB;opacity:0;transform:translateY(8px);animation:splUp .6s cubic-bezier(.2,.8,.2,1) 1.15s forwards}
-#splash .spl-bar{width:112px;height:2px;border-radius:1px;background:rgba(255,255,255,.14);overflow:hidden;opacity:0;animation:splUp .4s ease .2s forwards}
-#splash .spl-bar span{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left;animation:splLoad 1.2s cubic-bezier(.3,.7,.3,1) .3s forwards}
-#splash.ready .spl-bar span{animation:splLoadEnd .22s ease-out forwards}
-#splash.out{opacity:0;pointer-events:none}#splash.out .spl-in{transform:translateY(-28px) scale(1.04)}#splash.out .spl-foot{opacity:0;transition:opacity .25s}
-@keyframes splUp{to{opacity:1;transform:none}}@keyframes splSettle{to{opacity:1;transform:none}}
-@keyframes splLetter{to{opacity:1;filter:none;transform:none}}
-@keyframes splFloor{to{transform:none}}@keyframes splFloorOut{to{opacity:0;transform:scaleX(.6)}}
-@keyframes splLift{0%{transform:translateY(340px)}62%{transform:translateY(-16px)}82%{transform:translateY(3px)}100%{transform:none}}
-@keyframes splLiftTurn{0%{transform:translateY(340px) rotate(-150deg)}62%{transform:translateY(-16px) rotate(8deg)}82%{transform:translateY(3px) rotate(-2deg)}100%{transform:none}}
-@keyframes splDust{0%{opacity:0;transform:none}15%{opacity:.75}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
-@keyframes splLoad{to{transform:scaleX(.85)}}@keyframes splLoadEnd{from{transform:scaleX(.85)}to{transform:scaleX(1)}}
-/* reduce motion: the same intro, told with fades only; nothing moves */
-@keyframes splFade{to{opacity:1}}
-/* (!important wins over the app-wide rule that switches every animation off) */
-@media (prefers-reduced-motion:reduce){
-  #splash{transition:opacity .5s ease!important;animation:splFailsafe .3s 8s forwards!important}
-  #splash .spl-d,#splash .spl-floor{display:none}
-  #splash .spl-hi span{filter:none;transform:none;animation:splFade .5s ease calc(.1s + var(--i) * .03s) forwards!important}
-  #splash .spl-l,#splash .spl-l:nth-child(2){opacity:0;transform:none;animation:splFade .6s ease calc(.4s + var(--i) * .12s) forwards!important}
-  #splash .spl-s{transform:none;animation:splFade .7s ease .95s forwards!important}
-  #splash .spl-go{transform:none;animation:splFade .6s ease 1.15s forwards!important}
-  #splash .spl-bar{animation:splFade .4s ease .2s forwards!important}
-  #splash .spl-bar span{transform:scaleX(.85);animation:none!important}#splash.ready .spl-bar span{transform:none}
-  #splash .spl-in,#splash.out .spl-in{transition:none!important;transform:none}
-}
+#splash .spl-d{opacity:0;animation:splDust .6s cubic-bezier(.05,.8,.3,1) calc(.4s + var(--t)) forwards}
+#splash .spl-s{opacity:0;transform:translateX(calc((var(--i) - 3.5) * 46px));animation:splSettle .3s cubic-bezier(.2,1.2,.4,1) .5s forwards}
+#splash .spl-foot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 56px);display:flex;flex-direction:column;align-items:center;gap:16px;transition:opacity .2s}
+#splash .spl-go{font-size:15px;line-height:20px;font-weight:600;color:#fff;opacity:0;transform:translateY(12px);animation:splSnap .26s cubic-bezier(.2,1.3,.4,1) .62s forwards}
+#splash .spl-bar{width:112px;height:3px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+#splash .spl-bar span{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left;animation:splLoad .9s cubic-bezier(.4,0,.2,1) .15s forwards}
+#splash.ready .spl-bar span{animation:splLoadEnd .1s linear forwards}
+#splash.out{opacity:0;pointer-events:none}#splash.out .spl-in{animation:splThrow .32s cubic-bezier(.5,0,.75,0) forwards}#splash.out .spl-foot{opacity:0}
+@keyframes splSnap{to{opacity:1;transform:none}}@keyframes splSettle{to{opacity:1;transform:none}}
+@keyframes splFloor{to{transform:none}}
+@keyframes splFlash{0%{transform:scale(1)}30%{transform:scale(1.18,2.4)}100%{opacity:0;transform:scale(1.35,.4)}}
+@keyframes splLift{0%{transform:translateY(360px)}70%{transform:translateY(-22px)}100%{transform:none}}
+@keyframes splLiftTurn{0%{transform:translateY(360px) rotate(-270deg)}70%{transform:translateY(-22px) rotate(10deg)}100%{transform:none}}
+@keyframes splPunch{0%{transform:none}30%{transform:scale(1.09) translateY(4px)}55%{transform:scale(.98) translate(-3px,-1px)}75%{transform:scale(1.01) translate(2px,0)}100%{transform:none}}
+@keyframes splDust{0%{opacity:0;transform:none}10%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+@keyframes splLoad{to{transform:scaleX(.9)}}@keyframes splLoadEnd{from{transform:scaleX(.9)}to{transform:scaleX(1)}}
+@keyframes splThrow{to{transform:translateY(-70px) scale(1.12);opacity:0}}
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
-  <div class="spl-in"><div class="spl-hi" id="splHi" role="text">Welcome to</div><svg class="spl-mark" viewBox="0 0 1000 443" aria-hidden="true"><clipPath id="splClip"><rect x="-20" y="-20" width="1040" height="335.3"/></clipPath><rect class="spl-floor" x="0" y="315" width="1000" height="8" rx="4"/><g class="spl-big" clip-path="url(#splClip)"><g class="spl-l" style="--i:0"><path transform="translate(-15.9 295.3) scale(0.19817 -0.19817)" d="M80 0H1138V352H496V1490H80Z"/></g><g class="spl-l" style="--i:1"><path transform="translate(209.5 295.3) scale(0.19817 -0.19817)" d="M764 -24C1169 -24 1488 247 1488 744C1488 936 1441 1094 1359 1216L1522 1401L1320 1579L1166 1405C1052 1477 914 1514 764 1514C357 1514 40 1242 40 744C40 553 87 395 169 273L7 89L209 -89L363 85C477 13 614 -24 764 -24ZM471 616C464 655 460 698 460 744C460 1002 569 1154 764 1154C821 1154 870 1141 912 1117ZM764 336C707 336 658 349 617 373L1058 873C1064 834 1068 791 1068 744C1068 487 960 336 764 336Z"/></g><g class="spl-l" style="--i:2"><path transform="translate(504.2 295.3) scale(0.19817 -0.19817)" d="M80 0H496V536H1159V874H496V1138H1199V1490H80Z"/></g><g class="spl-l" style="--i:3"><path transform="translate(741.6 295.3) scale(0.19817 -0.19817)" d="M40 1138H464V0H880V1138H1304V1490H40Z"/></g></g><g class="spl-dust"><circle class="spl-d" cx="345" cy="315" r="7.1" style="--dx:18px;--dy:-100px;--t:0.19s"/><circle class="spl-d" cx="382" cy="315" r="6.4" style="--dx:1px;--dy:-95px;--t:0.15s"/><circle class="spl-d" cx="121" cy="315" r="6.6" style="--dx:-9px;--dy:-206px;--t:0.04s"/><circle class="spl-d" cx="256" cy="315" r="10.4" style="--dx:54px;--dy:-171px;--t:0.14s"/><circle class="spl-d" cx="919" cy="315" r="6.3" style="--dx:43px;--dy:-131px;--t:0.05s"/><circle class="spl-d" cx="164" cy="315" r="8.2" style="--dx:38px;--dy:-115px;--t:0.20s"/><circle class="spl-d" cx="622" cy="315" r="8.6" style="--dx:6px;--dy:-99px;--t:0.02s"/><circle class="spl-d" cx="241" cy="315" r="10.8" style="--dx:-9px;--dy:-134px;--t:0.20s"/><circle class="spl-d" cx="459" cy="315" r="8.1" style="--dx:35px;--dy:-188px;--t:0.09s"/><circle class="spl-d" cx="565" cy="315" r="9.7" style="--dx:45px;--dy:-192px;--t:0.10s"/><circle class="spl-d" cx="923" cy="315" r="6.8" style="--dx:-10px;--dy:-196px;--t:0.05s"/><circle class="spl-d" cx="490" cy="315" r="6.3" style="--dx:20px;--dy:-197px;--t:0.20s"/><circle class="spl-d" cx="830" cy="315" r="8.2" style="--dx:23px;--dy:-173px;--t:0.20s"/><circle class="spl-d" cx="461" cy="315" r="11.9" style="--dx:53px;--dy:-156px;--t:0.23s"/><circle class="spl-d" cx="113" cy="315" r="10.9" style="--dx:18px;--dy:-229px;--t:0.29s"/><circle class="spl-d" cx="310" cy="315" r="8.7" style="--dx:20px;--dy:-93px;--t:0.16s"/></g><g class="spl-small"><g class="spl-s" style="--i:0"><path transform="translate(188.1 443.0) scale(0.04761 -0.04761)" d="M40 1138H464V0H880V1138H1304V1490H40Z"/></g><g class="spl-s" style="--i:1"><path transform="translate(273.5 443.0) scale(0.04761 -0.04761)" d="M80 0H496V466H682L905 0H1338L1065 556C1210 642 1292 785 1292 970C1292 1289 1069 1490 713 1490H80ZM496 788V1152H682C807 1152 886 1079 886 970C886 861 807 788 682 788Z"/></g><g class="spl-s" style="--i:2"><path transform="translate(359.9 443.0) scale(0.04761 -0.04761)" d="M0 0H455L528 245H1026L1097 0H1565L1060 1490H500ZM624 565 628 578C682 758 732 932 781 1113C829 932 878 758 930 578L934 565Z"/></g><g class="spl-s" style="--i:3"><path transform="translate(455.9 443.0) scale(0.04761 -0.04761)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:4"><path transform="translate(504.7 443.0) scale(0.04761 -0.04761)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:5"><path transform="translate(598.2 443.0) scale(0.04761 -0.04761)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:6"><path transform="translate(647.0 443.0) scale(0.04761 -0.04761)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:7"><path transform="translate(740.5 443.0) scale(0.04761 -0.04761)" d="M772 -24C1185 -24 1460 229 1460 617V832H784V535H1054C1050 415 956 336 787 336C572 336 460 479 460 744C460 1009 570 1154 781 1154C924 1154 1004 1087 1025 976H1449C1422 1300 1127 1514 764 1514C357 1514 40 1242 40 744C40 273 328 -24 772 -24Z"/></g></g></svg></div>
+  <div class="spl-in"><div class="spl-hi" id="splHi" role="text">Welcome to</div><svg class="spl-mark" viewBox="0 0 1000 443" aria-hidden="true"><clipPath id="splClip"><rect x="-20" y="-20" width="1040" height="335.3"/></clipPath><rect class="spl-floor" x="0" y="315" width="1000" height="8" rx="4"/><g class="spl-big" clip-path="url(#splClip)"><g class="spl-l" style="--i:0"><path transform="translate(-15.9 295.3) scale(0.19817 -0.19817)" d="M80 0H1138V352H496V1490H80Z"/></g><g class="spl-l" style="--i:1"><path transform="translate(209.5 295.3) scale(0.19817 -0.19817)" d="M764 -24C1169 -24 1488 247 1488 744C1488 936 1441 1094 1359 1216L1522 1401L1320 1579L1166 1405C1052 1477 914 1514 764 1514C357 1514 40 1242 40 744C40 553 87 395 169 273L7 89L209 -89L363 85C477 13 614 -24 764 -24ZM471 616C464 655 460 698 460 744C460 1002 569 1154 764 1154C821 1154 870 1141 912 1117ZM764 336C707 336 658 349 617 373L1058 873C1064 834 1068 791 1068 744C1068 487 960 336 764 336Z"/></g><g class="spl-l" style="--i:2"><path transform="translate(504.2 295.3) scale(0.19817 -0.19817)" d="M80 0H496V536H1159V874H496V1138H1199V1490H80Z"/></g><g class="spl-l" style="--i:3"><path transform="translate(741.6 295.3) scale(0.19817 -0.19817)" d="M40 1138H464V0H880V1138H1304V1490H40Z"/></g></g><g class="spl-dust"><circle class="spl-d" cx="49" cy="315" r="7.4" style="--dx:60px;--dy:-65px;--t:0.04s"/><circle class="spl-d" cx="77" cy="315" r="6.5" style="--dx:3px;--dy:-58px;--t:0.03s"/><circle class="spl-d" cx="96" cy="315" r="6.8" style="--dx:-30px;--dy:-224px;--t:0.01s"/><circle class="spl-d" cx="127" cy="315" r="11.6" style="--dx:179px;--dy:-171px;--t:0.03s"/><circle class="spl-d" cx="175" cy="315" r="6.4" style="--dx:143px;--dy:-111px;--t:0.01s"/><circle class="spl-d" cx="178" cy="315" r="8.8" style="--dx:126px;--dy:-88px;--t:0.05s"/><circle class="spl-d" cx="220" cy="315" r="9.4" style="--dx:19px;--dy:-63px;--t:0.00s"/><circle class="spl-d" cx="235" cy="315" r="12.1" style="--dx:-29px;--dy:-116px;--t:0.05s"/><circle class="spl-d" cx="269" cy="315" r="8.7" style="--dx:118px;--dy:-197px;--t:0.02s"/><circle class="spl-d" cx="299" cy="315" r="10.7" style="--dx:150px;--dy:-203px;--t:0.02s"/><circle class="spl-d" cx="337" cy="315" r="7.1" style="--dx:-33px;--dy:-209px;--t:0.01s"/><circle class="spl-d" cx="351" cy="315" r="6.4" style="--dx:67px;--dy:-211px;--t:0.05s"/><circle class="spl-d" cx="388" cy="315" r="8.8" style="--dx:78px;--dy:-175px;--t:0.05s"/><circle class="spl-d" cx="404" cy="315" r="13.6" style="--dx:178px;--dy:-150px;--t:0.05s"/><circle class="spl-d" cx="420" cy="315" r="12.3" style="--dx:59px;--dy:-259px;--t:0.07s"/><circle class="spl-d" cx="454" cy="315" r="9.5" style="--dx:67px;--dy:-55px;--t:0.04s"/><circle class="spl-d" cx="477" cy="315" r="7.1" style="--dx:-176px;--dy:-211px;--t:0.01s"/><circle class="spl-d" cx="507" cy="315" r="9.5" style="--dx:149px;--dy:-67px;--t:0.04s"/><circle class="spl-d" cx="542" cy="315" r="14.0" style="--dx:128px;--dy:-231px;--t:0.02s"/><circle class="spl-d" cx="565" cy="315" r="9.2" style="--dx:154px;--dy:-251px;--t:0.01s"/><circle class="spl-d" cx="586" cy="315" r="8.1" style="--dx:-107px;--dy:-152px;--t:0.05s"/><circle class="spl-d" cx="615" cy="315" r="6.0" style="--dx:-32px;--dy:-128px;--t:0.05s"/><circle class="spl-d" cx="661" cy="315" r="12.2" style="--dx:6px;--dy:-180px;--t:0.05s"/><circle class="spl-d" cx="664" cy="315" r="14.1" style="--dx:112px;--dy:-234px;--t:0.06s"/><circle class="spl-d" cx="700" cy="315" r="9.6" style="--dx:-159px;--dy:-183px;--t:0.00s"/><circle class="spl-d" cx="718" cy="315" r="7.9" style="--dx:-135px;--dy:-121px;--t:0.00s"/><circle class="spl-d" cx="744" cy="315" r="7.4" style="--dx:-159px;--dy:-126px;--t:0.00s"/><circle class="spl-d" cx="794" cy="315" r="11.5" style="--dx:-141px;--dy:-103px;--t:0.03s"/><circle class="spl-d" cx="808" cy="315" r="7.1" style="--dx:140px;--dy:-259px;--t:0.04s"/><circle class="spl-d" cx="838" cy="315" r="6.8" style="--dx:-159px;--dy:-122px;--t:0.02s"/><circle class="spl-d" cx="874" cy="315" r="7.5" style="--dx:-191px;--dy:-250px;--t:0.04s"/><circle class="spl-d" cx="883" cy="315" r="10.9" style="--dx:-189px;--dy:-161px;--t:0.08s"/><circle class="spl-d" cx="929" cy="315" r="12.3" style="--dx:-96px;--dy:-127px;--t:0.01s"/><circle class="spl-d" cx="954" cy="315" r="10.8" style="--dx:112px;--dy:-119px;--t:0.02s"/></g><g class="spl-small"><g class="spl-s" style="--i:0"><path transform="translate(188.1 443.0) scale(0.04761 -0.04761)" d="M40 1138H464V0H880V1138H1304V1490H40Z"/></g><g class="spl-s" style="--i:1"><path transform="translate(273.5 443.0) scale(0.04761 -0.04761)" d="M80 0H496V466H682L905 0H1338L1065 556C1210 642 1292 785 1292 970C1292 1289 1069 1490 713 1490H80ZM496 788V1152H682C807 1152 886 1079 886 970C886 861 807 788 682 788Z"/></g><g class="spl-s" style="--i:2"><path transform="translate(359.9 443.0) scale(0.04761 -0.04761)" d="M0 0H455L528 245H1026L1097 0H1565L1060 1490H500ZM624 565 628 578C682 758 732 932 781 1113C829 932 878 758 930 578L934 565Z"/></g><g class="spl-s" style="--i:3"><path transform="translate(455.9 443.0) scale(0.04761 -0.04761)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:4"><path transform="translate(504.7 443.0) scale(0.04761 -0.04761)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:5"><path transform="translate(598.2 443.0) scale(0.04761 -0.04761)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:6"><path transform="translate(647.0 443.0) scale(0.04761 -0.04761)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:7"><path transform="translate(740.5 443.0) scale(0.04761 -0.04761)" d="M772 -24C1185 -24 1460 229 1460 617V832H784V535H1054C1050 415 956 336 787 336C572 336 460 479 460 744C460 1009 570 1154 781 1154C924 1154 1004 1087 1025 976H1449C1422 1300 1127 1514 764 1514C357 1514 40 1242 40 744C40 273 328 -24 772 -24Z"/></g></g></svg></div>
   <div class="spl-foot"><div class="spl-go" id="splGo">Let’s get started</div><div class="spl-bar"><span></span></div></div>
 </div>
 <script>/* the intro's words in your language, read before the app itself loads */
@@ -3888,8 +3877,8 @@ const FAQ = {
   ],
   settings: [
     ['Can I skip the intro when the app opens?', 'Kan jeg springe introen over, når appen åbner?',
-      'Tap it. It covers the app only while it loads, so it is gone in about two seconds. With Reduce Motion turned on in your phone’s settings, it fades in and nothing moves.',
-      'Tryk på den. Den dækker kun appen, mens den indlæses, så den er væk efter cirka to sekunder. Med Reducer bevægelse slået til i telefonens indstillinger toner den frem, og intet bevæger sig.'],
+      'Tap it. It covers the app only while it loads, so it is gone in about one and a half seconds.',
+      'Tryk på den. Den dækker kun appen, mens den indlæses, så den er væk efter cirka halvandet sekund.'],
     ['How do I see the tour again?', 'Hvordan ser jeg rundvisningen igen?',
       'Tap Take the tour under Setup. It also shows how many of the important things you have tried.',
       'Tryk Tag rundvisningen under Opsætning. Den viser også, hvor mange af de vigtige ting du har prøvet.'],
@@ -4638,10 +4627,11 @@ const VERSION = '0.27';
 const CHANGELOG = [
   ['0.27', [
     ['A new version now arrives the next time you open the app, instead of up to 10 minutes later', 'En ny version kommer nu, næste gang du åbner appen, i stedet for op til 10 minutter senere'],
-    ['With Reduce Motion on, the intro now fades in calmly instead of flashing past', 'Med Reducer bevægelse slået til toner introen nu roligt frem i stedet for at blinke forbi']]],
+    ['A faster, harder intro: LØFT is ripped off the floor and lands with a punch and a burst of chalk, in about 1.5 seconds', 'En hurtigere og hårdere intro: LØFT bliver revet op fra gulvet og lander med et slag og en sky af kridt, på cirka 1,5 sekund'],
+    ['The intro now plays in full with Reduce Motion on too (it was only a black flash)', 'Introen spiller nu helt, også med Reducer bevægelse slået til (det var kun et sort glimt)']]],
   ['0.26', [
     ['An intro every time you open the app: Welcome to LØFT, drawn like the app icon, while the app loads', 'Et intro hver gang du åbner appen: Velkommen til LØFT, tegnet som app-ikonet, mens appen indlæses'],
-    ['Tap it to skip the wait. With Reduce Motion on, it fades in instead of moving', 'Tryk for at springe ventetiden over. Med Reducer bevægelse slået til toner den frem i stedet for at bevæge sig']]],
+    ['Tap it to skip the wait', 'Tryk for at springe ventetiden over']]],
   ['0.25', [
     ['A welcome screen as the last step of setup, with a guided tour of the app', 'En velkomstskærm som sidste trin i opsætningen med en rundvisning i appen'],
     ['The tour lights up one thing at a time on the real screens and shows what you have not tried yet', 'Rundvisningen lyser én ting op ad gangen på de rigtige skærme og viser, hvad du ikke har prøvet endnu'],
@@ -6367,8 +6357,8 @@ loadPhotos();
   const sp = document.getElementById('splash'); if (!sp) return;
   let gone = false;
   const done = () => { sp.remove(); document.documentElement.classList.remove('spl'); const tc = document.querySelector('meta[name="theme-color"]'); if (tc && tc.dataset.app) tc.content = tc.dataset.app; };
-  const end = () => { if (gone) return; gone = true; sp.classList.add('ready'); setTimeout(() => { sp.classList.add('out'); setTimeout(done, 520); }, 220); };
-  setTimeout(end, Math.max(0, 1750 - (performance.now() - (window.__splT || 0))));
+  const end = () => { if (gone) return; gone = true; sp.classList.add('ready'); setTimeout(() => { sp.classList.add('out'); setTimeout(done, 340); }, 100); };
+  setTimeout(end, Math.max(0, 1200 - (performance.now() - (window.__splT || 0))));
   sp.addEventListener('click', end);
 })();
 // offline: cache the app once it has been opened (only works over http/https, not from a local file)
