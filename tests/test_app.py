@@ -1266,9 +1266,11 @@ with sync_playwright() as p:
     check(st_ids == st(page, "topBadges().slice(0, 5).map(b => b.id)") and len(st_ids) == min(5, got), f"the profile stacks the {len(st_ids)} best achievements, best on the left ({st_ids})")
     z = page.locator("#profBadgeStack .bst").evaluate_all("l => l.map(x => +getComputedStyle(x).zIndex)")
     check(z == sorted(z, reverse=True) and page.locator("#profBadgeStack svg circle[stroke='#FFFFFF'], #profBadgeStack svg polygon").count() >= 1, "the best one lies on top, and the badges keep their colours")
-    order = page.evaluate("""() => { const ids = ['.pid', '#profBadges', '.phead .bio', '#trainLine']; return ids.map(q => { const e = document.querySelector(q); return e ? e.getBoundingClientRect().top : null; }); }""")
+    old_bio = st(page, "state.settings.bio || ''"); page.evaluate("() => { state.settings.bio = 'Lifting since 2019.'; render(); }")
+    order = page.evaluate("""() => { const ids = ['.pid', '.phead .bio', '#profBadges', '#trainLine']; return ids.map(q => { const e = document.querySelector(q); return e ? e.getBoundingClientRect().top : null; }); }""")
     seq = [y for y in order if y is not None]
-    check(page.locator("#profBadges").evaluate("e => !!e.closest('.phead')") and seq == sorted(seq) and order[1] is not None and order[1] < (order[3] or 1e9), f"rank and achievements sit right under the name, above bio and tags ({[round(y) if y else y for y in order]})")
+    check(page.locator("#profBadges").evaluate("e => !!e.closest('.phead')") and seq == sorted(seq) and order[1] is not None and order[2] is not None, f"bio right under the name, then rank and achievements, then tags ({[round(y) if y else y for y in order]})")
+    page.evaluate("(b) => { state.settings.bio = b; render(); }", old_bio)
     check(page.locator("#profRank").count() == 1 and st(page, "rankName(overallRank(rankAll()))") in page.locator("#profRank").inner_text(), f"the overall rank is next to it ({page.locator('#profRank').inner_text()})")
     shot(page, "74b_profile_badges")
     page.locator("#profBadgeStack").click()
