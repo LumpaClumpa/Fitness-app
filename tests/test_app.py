@@ -1875,8 +1875,10 @@ with sync_playwright() as p:
     page.locator("#pcountry").select_option("DK")
     act(page, "saveProfile")
     tl = page.locator("#trainLine").inner_text()
-    tags = page.locator("#trainLine .ptagi").all_inner_texts()
-    check(tags[:3] == ["Calisthenics", "Fitness World Nørrebro", "København"], f"profile shows style, gym and city as tags ({tags})")
+    tags = [x.replace("\u00a0–", "").strip() for x in page.locator("#trainLine .ptagi").all_inner_texts()]
+    check(tags[:3] == ["Calisthenics", "Fitness World Nørrebro", "København"] and tl.replace("\u00a0", " ").startswith("Calisthenics – Fitness World Nørrebro – København"), f"profile shows style, gym and city in one line with dashes ({tl})")
+    bub = page.locator("#trainLine .ptagi").first.evaluate("e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).borderTopWidth]")
+    check(bub[0] in ("rgba(0, 0, 0, 0)", "transparent") and bub[1] == "0px" and page.locator("#trainLine svg").count() == 0, f"no bubbles around them ({bub})")
     act(page, "editProfile"); page.locator('[data-act="profStyle"][data-v="bodybuilding"]').click()
     check(page.locator("#pstyle").count() == 0, "the free text only shows for Other")
     page.locator("#pgym").fill("Shit Gym"); act(page, "saveProfile")
