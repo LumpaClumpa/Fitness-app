@@ -55,6 +55,7 @@
     const tn = textNodes(root); const trects = [];
     for (const n of tn) {
       const p = n.parentElement, rs = rectsOf(n); if (!rs.length) continue;
+      if (p.closest('.vh')) continue; // text only for screen readers is hidden on purpose
       const fs = parseFloat(cs(p).fontSize); if (fs < 11) add('small-text', p, fs + 'px');
       // clipped by the nearest ancestor that clips
       for (let e = p; e && e !== document.body; e = e.parentElement) {
