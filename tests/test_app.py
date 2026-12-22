@@ -34,7 +34,7 @@ def setgo(page, p): page.locator(f'[data-act="openSet"][data-p="{p}"]').click() 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, accept_downloads=True)
-    ctx.add_init_script("window.__LOEFT_NOSPLASH = true")  # the intro is tested on its own below
+    ctx.add_init_script("window.__LOEFT_NOSPLASH = true; window.__noPad = true")  # the intro and the number pad are tested on their own below
     page = ctx.new_page()
     page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type in ("error", "warning") else None)
     page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
@@ -48,7 +48,36 @@ with sync_playwright() as p:
     missing = [a for a in acts if not st(page, f"typeof A['{a}'] === 'function'")]
     check(not missing, f"every data-act has a handler ({len(acts)} actions) {missing or ''}")
 
-    # ---- First run: name screen
+    # ---- First run: the sign-in screen comes first (0.37)
+    expect(page.get_by_role("heading", name="Create your account")).to_be_visible(); ok("the first screen is sign in / create account")
+    check(all(page.locator(f"#auth{x}").is_visible() for x in ("Apple", "Google", "Proton")) and page.locator("#authEmail").get_attribute("type") == "email" and page.locator("#authPw").get_attribute("type") == "password", "Apple, Google and Proton buttons, plus email and a hidden password")
+    shot(page, "00_login")
+    act(page, "authGo")
+    check(page.locator("#authEmail").evaluate("e => e.classList.contains('err')") and page.locator("#authEmailErr").is_visible() and st(page, "state.account") is None, "an empty email is not accepted")
+    page.locator("#authEmail").fill("tobias@kajzen"); act(page, "authGo")
+    check(st(page, "state.account") is None and page.locator("#authEmailErr").is_visible(), "an email without a domain end is not accepted")
+    page.locator("#authEmail").fill("Tobias@Kajzen.dk")
+    weak = {"short": "Ab1!", "no symbol": "Abcdefgh1234x", "common": "Password!2026x", "your email": "Tobias!Lift2026", "a run": "Xy!12345abcdZ", "no capital": "lifting!heavy99"}
+    res = {k: page.evaluate("([p, e]) => pwStrong(p, e)", [v, "tobias@kajzen.dk"]) for k, v in weak.items()}
+    check(not any(res.values()), f"weak passwords are refused: too short, no symbol, a common word, your email name, a run, no capital ({res})")
+    check(page.evaluate("() => pwStrong('Str0ng!Lift#Club', 'tobias@kajzen.dk')"), "a long password with small and capital letters, a number and a symbol is strong")
+    page.locator("#authPw").fill("Kajzen2026")
+    rules = page.locator("#pwRules li.ok").count()
+    check(page.locator("#pwLvl").inner_text() in ("Too weak", "Almost there") and rules < 5, f"the checklist updates as you type ({rules} of 5)")
+    act(page, "authGo")
+    check(st(page, "state.account") is None and page.locator(".sheet").count() == 0, "a weak password can't create an account")
+    page.locator("#authPw").fill("Str0ng!Lift#Club")
+    check(page.locator("#pwLvl").inner_text() == "Strong password" and page.locator("#pwRules li.ok").count() == 5, "a strong password ticks all five")
+    act(page, "authShow")
+    check(page.locator("#authPw").get_attribute("type") == "text" and page.locator("#authPw").input_value() == "Str0ng!Lift#Club", "Show shows the password without losing it")
+    act(page, "authGo")
+    expect(page.locator(".sheet h2")).to_have_text("Accounts open soon"); ok("with no server yet, the app says so instead of pretending")
+    check("tobias@kajzen.dk" in page.locator("#authOffMsg").inner_text().lower() and "not saved" in page.locator("#authOffMsg").inner_text(), "it tells you the email is kept and the password is not")
+    page.locator('.sheet [data-act="authOfflineOk"]').click(); time.sleep(0.3)
+    acc = st(page, "state.account")
+    check(acc and acc["method"] == "email" and acc["email"] == "tobias@kajzen.dk" and acc.get("pending"), f"the email is kept on the phone, lower case ({acc})")
+    check("Str0ng" not in page.evaluate("() => JSON.stringify(localStorage)") and st(page, "ui.login") is None, "the password is never saved, not even in memory afterwards")
+    # ---- name screen
     expect(page.get_by_role("heading", name="Welcome")).to_be_visible()
     shot(page, "00_welcome")
     act(page, "saveName")
@@ -66,6 +95,14 @@ with sync_playwright() as p:
     check("at least 3" in page.locator("#userHint").inner_text(), "too-short username flagged live")
     act(page, "saveName")
     check(page.get_by_role("heading", name="Welcome").is_visible(), "invalid username blocks Continue")
+    bad_u = ["sexyboy", "porn.king", "pussy_slayer", "x_x_x", "kajzen_official", "admin", "support", "mod", "hitler88", "nazi", "fuuuck", "b1tch", "big.dick", "onlyfans.me", "nudes4u", "kajzen", "milfhunter"]
+    bad_r = {u: st(page, f"userError('{u}')") for u in bad_u}
+    check(all(bad_r.values()), f"offensive, sexual and reserved usernames are refused ({[u for u, e in bad_r.items() if not e]})")
+    check(bad_r["sexyboy"].startswith("That username isn’t allowed") and bad_r["admin"] == "That username is reserved", "the message says why")
+    ok_u = ["tobias.sejer", "classic_lift", "badminton.dk", "analyst", "dickens", "essex_runner", "cucumber", "supporter", "therapist", "scunthorpe", "pikachu", "spike99", "assistant"]
+    ok_r = {u: st(page, f"userError('{u}')") for u in ok_u}
+    check(not any(ok_r.values()), f"ordinary usernames stay fine ({ {u: e for u, e in ok_r.items() if e} })")
+    check(st(page, "hasBadWords('I love porn')") and st(page, "hasBadWords('Tjek mit onlyfans')") and not st(page, "hasBadWords('Leg day, then pizza')"), "the same rule keeps names and bios free of pornographic words")
     page.locator("#username").fill("@Tobias.Sejer")
     page.locator("#firstname").press("Enter")
     # step 2: sex, height, weight
@@ -1293,7 +1330,7 @@ with sync_playwright() as p:
     check(st(page, "state.settings.name") == "Tobi", "edit first name from Profile")
     act(page, "openSettings")
     expect(page.get_by_role("heading", name="Settings")).to_be_visible(); ok("gear opens Settings")
-    check(page.locator("#setMain .setrow").count() == 5 and page.locator(".setrow").count() == 8 and page.locator('[data-act="toggleHealth"]').count() == 0, "Settings is a short list of 8 rows, each opening its own screen")
+    check(page.locator("#setMain .setrow").count() == 5 and page.locator(".setrow").count() == 9 and page.locator("#setAccRow .setrow").count() == 1 and page.locator('[data-act="toggleHealth"]').count() == 0, "Settings is a short list of 9 rows (Account on top), each opening its own screen")
     shot(page, "14c_settings")
     setgo(page, "setTraining"); expect(page.get_by_role("heading", name="Training")).to_be_visible()
     check(page.locator(".back").inner_text().strip() == "Settings", "a settings screen goes back to Settings")
@@ -1326,6 +1363,8 @@ with sync_playwright() as p:
     act(page, "askDeleteAll"); act(page, "modalOk")
     check(st(page, "state.history.length") == 0 and st(page, "state.routines.length") == 0 and st(page, "state.body.weights.length") == 0, "Delete all data")
     time.sleep(0.3); check(st(page, "photos.length") == 0 and page.evaluate("async () => (await PDB.all()).length") == 0, "Delete all also removes photos")
+    expect(page.get_by_role("heading", name="Create your account")).to_be_visible(); ok("after delete, the sign-in screen shows again")
+    act(page, "authSkip"); check(st(page, "state.account.method") == "local", "Start without an account goes on, on this phone")
     expect(page.get_by_role("heading", name="Welcome")).to_be_visible(); ok("after delete, name screen shows again")
     act(page, "skipName"); act(page, "onbSkip"); act(page, "onbSkip"); act(page, "tourSkip")
     check(st(page, "state.goal") is None, "skipping all steps leaves no goal")
@@ -1339,6 +1378,10 @@ with sync_playwright() as p:
         act(page, "importClick")
     fc.value.set_files(path); time.sleep(0.6)
     check(st(page, "state.history.length") > 100, "Import our own CSV")
+    imp = page.evaluate("() => ({ n: state.routines.length, act: !!activeRoutine(), days: state.routines[0] ? state.routines[0].days.map(d => d.name) : [], linked: state.history.filter(w => w.dayId && findDay(w.dayId)).length, all: state.history.length, sheet: !!document.querySelector('#impSplit') })")
+    check(imp["n"] == 1 and imp["act"] and len(imp["days"]) >= 2 and imp["sheet"], f"importing your old workouts brings your split along and makes it active ({imp['days']})")
+    check(imp["linked"] > imp["all"] * 0.6, f"the imported workouts count for the days of that split ({imp['linked']} of {imp['all']})")
+    page.locator('.sheet [data-act="modalCancel"]').click(); time.sleep(0.3)
     n_imp = st(page, "state.history.length")
     hevy = f"{SHOTS}/hevy.csv"
     open(hevy, "w").write('"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds"\n'
@@ -1352,6 +1395,8 @@ with sync_playwright() as p:
     check(st(page, "state.lib.some(x => x.name === 'Outdoor Run' && x.type === 'cardio') && state.history.some(w => w.name === 'Cardio day' && w.ex[0].sets[0].min === 30 && w.ex[0].sets[0].km === 5)"), "imported cardio: 30 min, 5 km")
     check(page.locator("img").count() == 0, "imported HTML is escaped (no XSS)")
     act(page, "back"); act(page, "back"); page.locator('nav [data-s="today"]').click()
+    check(page.locator(".hero-day").inner_text() != "Build your split", f"after the import Today goes on with the imported split ({page.locator('.hero-day').inner_text()})")
+    page.evaluate("() => { state.routines = []; state.activeRoutineId = null; state.history.forEach(w => { w.dayId = null; }); save(true); render(); }")  # back to no split, as the steps below expect
     act(page, "newRoutine")
     expect(page.locator("#rname")).to_be_visible(); ok("Create a split from empty home")
     act(page, "cancelSplit")
@@ -1536,11 +1581,11 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.36", "Settings shows version 0.36")
+    check(page.locator("#appVersion").inner_text() == "0.37", "Settings shows version 0.37")
     setgo(page, "setAbout"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
-    check(page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_36").get_by_text("Current").is_visible() and page.locator("#v0_35").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
-    check(page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
+    check(page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
+    check(page.locator("#v0_37").get_by_text("Current").is_visible() and page.locator("#v0_36").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.inner_text() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
     expect(page.locator("#appVersionAbout")).to_be_visible(); ok("changelog back returns to About"); act(page, "back")
@@ -1664,6 +1709,114 @@ with sync_playwright() as p:
     shot(page, "98_recap_light")
     page.evaluate("() => { state.goals = []; state.settings.theme = 'dark'; applyTheme(); ui.recap = null; ui.stack = []; tab('today'); }")
 
+    # ---- the number pad in a workout (0.37): big keys instead of the phone's keyboard
+    page.evaluate("""() => { window.__noPad = false; closeModal(); window.__padKeep = JSON.stringify(state.active); ui.stack = [];
+      state.active = { id: 'padw', start: Date.now() - 60000, restEnd: null, restDur: 0, name: 'Pad test', ex: [{ exId: 'bench', min: 8, max: 12, sets: [{ kg: '', reps: '' }, { kg: '', reps: '' }] }, { exId: 'run', sets: [{ min: '', km: '', inc: '' }] }] };
+      ui.screen = 'workout'; render(); }""")
+    check(st(page, "[...document.querySelectorAll('input[data-pad]')].every(i => i.inputMode === 'none')"), "in a workout the fields don't open the phone's keyboard")
+    page.locator('input[data-input="kg"][data-s="0"]').click()
+    check(page.locator("#numpad").is_visible() and page.locator("#padLbl").inner_text() == "Set 1 · kg" and page.locator(".pk").count() == 12, "tapping kg opens the number pad: 1–9, comma, 0 and delete, and says which field")
+    shot(page, "99_numpad")
+    for k in ["8", "2", "dec", "5"]: page.locator(f'#numpad [data-k="{k}"]').click()
+    check(page.locator('input[data-input="kg"][data-s="0"]').input_value() == "82,5" and st(page, "state.active.ex[0].sets[0].kg") == "82,5", "the keys type 82,5 and it is saved")
+    page.locator('#numpad [data-k="del"]').click(); page.locator('#numpad [data-k="7"]').click(); page.locator('#numpad [data-k="7"]').click()
+    check(page.locator('input[data-input="kg"][data-s="0"]').input_value() == "82,77", "delete takes the last digit, and at most two decimals")
+    page.locator('#numpad [data-k="7"]').click()
+    check(page.locator('input[data-input="kg"][data-s="0"]').input_value() == "82,77", "a third decimal is not taken")
+    page.locator('#numpad [data-k="next"]').click()
+    check(st(page, "document.activeElement.dataset.input") == "reps" and page.locator("#padLbl").inner_text() == "Set 1 · Reps" and page.locator('#numpad .dec').is_disabled(), "→ goes to reps, where a comma makes no sense")
+    page.locator('#numpad [data-k="1"]').click(); page.locator('#numpad [data-k="0"]').click()
+    page.locator('#numpad [data-k="next"]').click()
+    check(st(page, "document.activeElement.dataset.input + document.activeElement.dataset.s") == "kg1", "→ after reps goes on to the next set")
+    page.locator('input[data-input="kg"][data-s="0"]').click(); page.locator('#numpad [data-k="9"]').click(); page.locator('#numpad [data-k="0"]').click()
+    check(page.locator('input[data-input="kg"][data-s="0"]').input_value() == "90", "coming back to a field, the first key replaces what was there")
+    page.locator('#numpad [data-k="ok"]').click(); time.sleep(0.3)
+    check(st(page, "state.active.ex[0].sets[0].done") and st(page, "state.active.ex[0].sets[0].kg") == "90" and st(page, "state.active.ex[0].sets[0].reps") == "10" and not page.locator("#numpad").is_visible(), "✓ ticks the set and the pad goes away")
+    page.locator('input[data-input="min"]').click()
+    check(page.locator("#padLbl").inner_text() == "Set 1 · Minutes" and not page.locator('#numpad .dec').is_disabled(), "cardio minutes use the pad too, with a comma")
+    page.locator('#numpad [data-k="hide"]').click()
+    check(not page.locator("#numpad").is_visible(), "the arrow at the left hides the pad")
+    page.locator('input[data-input="reps"][data-s="1"]').click(); page.locator(".wk-head").click(position={"x": 200, "y": 10})
+    check(not page.locator("#numpad").is_visible(), "tapping somewhere else closes the pad")
+    page.evaluate("() => { ui.stack = []; go('settings'); }"); setgo(page, "setTraining")
+    check(page.locator("#numpadRow").is_visible() and page.locator('[data-act="toggleNumpad"]').get_attribute("aria-checked") == "true", "Settings › Training has the number pad, on to start with")
+    page.locator('[data-act="toggleNumpad"]').click()
+    page.evaluate("() => { ui.stack = []; ui.screen = 'workout'; render(); }")
+    check(st(page, "document.querySelector('input[data-input=reps]').inputMode") == "numeric", "with it off, the phone's own number keyboard is used")
+    page.evaluate("() => { state.settings.numpad = true; state.active = JSON.parse(window.__padKeep); window.__noPad = true; save(true); ui.stack = []; tab('today'); }")
+
+    # ---- Settings › Account: how you signed in, and the sign-in screen any time (0.37)
+    page.evaluate("() => { window.__acc = JSON.stringify(state.account); state.account = { method: 'email', email: 'tobias@kajzen.dk', pending: true }; closeModal(); ui.stack = []; tab('profile'); go('settings'); }")
+    check("tobias@kajzen.dk" in page.locator("#setAccRow").inner_text(), "Settings shows the account at the top")
+    setgo(page, "setAccount")
+    check("waiting for the server" in page.locator("#accState").inner_text() and page.locator("#authForget").is_visible(), "Account says the sign-in waits for the server")
+    act(page, "openLogin")
+    check(page.locator("#login").is_visible() and page.locator("#authEmail").input_value() == "tobias@kajzen.dk" and page.locator("#authSkip").inner_text() == "Not now", "the sign-in screen opens from Account, with your email filled in")
+    act(page, "authProvider"); expect(page.locator(".sheet h2")).to_have_text("Accounts open soon")
+    check("Apple" in page.locator("#authOffMsg").inner_text(), "Continue with Apple explains it opens with the server")
+    page.locator('.sheet [data-act="authOfflineOk"]').click(); time.sleep(0.3)
+    check(st(page, "state.account.want") == "apple" and st(page, "ui.screen") == "setAccount", "choosing Apple is remembered, and you are back on Account")
+    act(page, "authForget"); act(page, "modalOk")
+    check(st(page, "state.account.method") == "local" and not st(page, "state.account.want") and "this phone only" in page.locator("#accState").inner_text(), "Forget clears the sign-in on this phone, workouts stay")
+    page.evaluate("() => { state.account = JSON.parse(window.__acc); save(true); ui.stack = []; tab('today'); }")
+
+    # ---- import from Hevy or Strong: your split comes along, made from the workouts you came back to
+    def hevy_rows(plan, weeks=8):
+        rows = ['"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds"']
+        import datetime as _dt
+        base = _dt.datetime(2026, 9, 7, 17, 0)  # a Monday
+        k = 0
+        for wk in range(weeks):
+            for day_off, name, exs in plan(wk):
+                d = base + _dt.timedelta(days=wk * 7 + day_off)
+                ts = d.strftime("%-d %b %Y, %H:%M")
+                for ex, sets in exs:
+                    for i, (ty, kg, reps) in enumerate(sets):
+                        rows.append(f'"{name}","{ts}","","","{ex}","","","{i}","{ty}","{kg}","{reps}","",""')
+                k += 1
+        return "\n".join(rows) + "\n"
+    PUSH = [("Bench Press (Barbell)", [("warmup", 40, 10), ("normal", 80, 8), ("normal", 80, 7), ("normal", 80, 6)]), ("Bench Press (Dumbbell)", [("normal", 30, 10), ("normal", 30, 9)]), ("Lateral Raise (Dumbbell)", [("normal", 10, 15), ("normal", 10, 12), ("normal", 10, 12)])]
+    PULL = [("Lat Pulldown (Cable)", [("normal", 60, 10), ("normal", 60, 10), ("normal", 60, 9)]), ("Bicep Curl (Dumbbell)", [("normal", 14, 12), ("normal", 14, 10)]), ("Zottman Curl", [("normal", 10, 10)])]
+    LEGS = [("Squat (Barbell)", [("warmup", 60, 5), ("normal", 100, 5), ("normal", 100, 5), ("normal", 100, 5)]), ("Leg Extension (Machine)", [("normal", 50, 12), ("normal", 50, 12)])]
+    cyc = ["Push", "Pull", "Legs"]
+    def ppl(wk):  # Push, Pull, Legs in turn, 4 times a week, so the weekday moves
+        out = []
+        for j, off in enumerate([0, 2, 4, 6]):
+            nm = cyc[(wk * 4 + j) % 3]; out.append((off, nm, {"Push": PUSH, "Pull": PULL, "Legs": LEGS}[nm]))
+        if wk == 3: out.append((1, "Morning Workout", PUSH[:1]))
+        return out
+    csv1 = hevy_rows(ppl)
+    r1 = page.evaluate("""async (csv) => { window.__snap = JSON.stringify(state);
+      const keep = newRoutine('My own split', 'cycle'); keep.days = [{ id: uid(), name: 'Full body', rest: false, ex: [] }]; state.routines = [keep]; state.activeRoutineId = keep.id; state.history = [];
+      await importCsv(new File([csv], 'hevy.csv', { type: 'text/csv' }));
+      const r = state.routines.find(x => x.imported === 'Hevy'); const exn = (d) => d.ex.map(e => exName(e.exId) + (exById(e.exId).custom ? '*' : '') + ':' + e.sets + ':' + e.min + '-' + e.max);
+      return { n: state.routines.length, name: r && r.name, mode: r && r.mode, days: r && r.days.map(d => d.name), ex: r && r.days.map(exn), next: r && r.days[r.next].name,
+        last: state.history[state.history.length - 1].name, activeKept: state.activeRoutineId === keep.id, linked: state.history.filter(w => w.dayId && r.days.some(d => d.id === w.dayId)).length, hist: state.history.length,
+        sheet: !!document.querySelector('#impSplit'), use: !!document.querySelector('.sheet [data-act=useImported]'), keep: (document.querySelector('.sheet .btn-quiet') || {}).textContent }; }""", csv1)
+    check(r1["n"] == 2 and r1["days"] == ["Push", "Pull", "Legs"] and r1["mode"] == "cycle" and r1["name"] == "Push / Pull / Legs", f"a Hevy import makes your split: the names you came back to, in your order, as a cycle ({r1['name']}, {r1['mode']}, {r1['days']})")
+    nxt = cyc[(cyc.index(r1["last"]) + 1) % 3]
+    check(r1["next"] == nxt, f"the split goes on with the day after your last imported workout ({r1['last']} → {r1['next']})")
+    check(r1["ex"][0] == ["Bench Press:3:6-8", "Dumbbell Bench Press:2:9-10", "Lateral Raise:3:12-15"], f"each day gets the exercises, work sets and reps of its latest workout, warm-ups left out ({r1['ex'][0]})")
+    check(r1["ex"][1][:2] == ["Lat Pulldown:3:9-10", "Dumbbell Curl:2:10-12"] and r1["ex"][1][2].startswith("Zottman Curl*") and r1["ex"][2] == ["Back Squat:3:5-5", "Leg Extension:2:12-12"], f"Hevy names find our own exercises (Squat (Barbell) is Back Squat); an unknown one becomes your own ({r1['ex'][1]}, {r1['ex'][2]})")
+    check("Morning Workout" not in r1["days"], "a one-off or default workout name does not become a day")
+    check(r1["linked"] == r1["hist"] - 1, f"every imported workout of the split counts for its day ({r1['linked']} of {r1['hist']})")
+    check(r1["activeKept"] and r1["sheet"] and r1["use"] and r1["keep"] == "Keep my current split", "with a split already active you choose: use the imported one, or keep yours")
+    page.locator('.sheet [data-act="useImported"]').click(); time.sleep(0.2)
+    check(st(page, "activeRoutine().name") == "Push / Pull / Legs", "Use this split makes it your active split")
+    r2 = page.evaluate("""async (csv) => { const n = state.routines.length, h = state.history.length; await importCsv(new File([csv], 'hevy.csv')); return [state.routines.length - n, state.history.length - h]; }""", csv1)
+    check(r2 == [0, 0], f"importing the same file again adds no workouts and no second split ({r2})")
+    def wkplan(wk): return [(0, "Push", PUSH), (2, "Pull", PULL), (4, "Legs", LEGS)]
+    r3 = page.evaluate("""async (csv) => { state.routines = []; state.activeRoutineId = null; state.history = []; await importCsv(new File([csv.replaceAll('"Push"','"Bryst"').replaceAll('"Pull"','"Ryg"').replaceAll('"Legs"','"Ben"')], 's.csv'));
+      const r = activeRoutine(); return { mode: r.mode, week: r.week.map(id => (r.days.find(d => d.id === id) || {}).name || null), sheet: !!document.querySelector('.sheet [data-act=openRoutine]') }; }""", hevy_rows(wkplan))
+    check(r3["mode"] == "week" and r3["week"] == ["Bryst", None, "Ryg", None, "Ben", None, None], f"the same days every week make a weekday split ({r3})")
+    check(r3["sheet"], "with no split before, the imported one is active at once and the sheet offers to see it")
+    r4 = page.evaluate("""async (csv) => { closeModal(); const n = state.routines.length; state.history = []; await importCsv(new File([csv.replaceAll('"Push"','"bryst"').replaceAll('"Pull"','"Ryg"').replaceAll('"Legs"','"Ben"')], 's.csv'));
+      return { more: state.routines.length - n, linked: state.history.filter(w => findDay(w.dayId)).length, all: state.history.length, sheet: !!document.querySelector('#impSplit') }; }""", hevy_rows(wkplan))
+    check(r4["more"] == 0 and r4["linked"] == r4["all"] and not r4["sheet"], f"workouts for a split you already have count for it, with no copy and no sheet ({r4})")
+    r5 = page.evaluate("""async () => { const n = state.routines.length; await importCsv(new File(['"title","start_time","exercise_title","set_type","weight_kg","reps"\\n"Evening Workout","3 Nov 2026, 18:00","Bench Press (Barbell)","normal","60","8"\\n'], 'a.csv')); return state.routines.length - n; }""")
+    check(r5 == 0, "a single workout gives no split, just the import")
+    page.evaluate("() => { closeModal(); state = JSON.parse(window.__snap); save(true); ui.stack = []; tab('today'); }")
+
     # the recap is recommended by date: last month's from the 1st, last week's from Monday
     rc = page.evaluate("""() => { window.__now = Date.now; const t = monthKey(window.__now()) + 2 * DAY + 10 * 3600000; Date.now = () => t;
       state.recapSeen = null; state.recapSeenM = null; ui.stack = []; tab('today'); const a = document.querySelector('#recapCard [data-act=openRecap]');
@@ -1720,7 +1873,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.36%3A%20Something%20is%20wrong" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.36%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.37%3A%20Something%20is%20wrong" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.37%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
@@ -1793,7 +1946,7 @@ with sync_playwright() as p:
     tp = tctx.new_page(); terr = []
     tp.on("pageerror", lambda e: terr.append(str(e)))
     tp.goto(URL); tp.evaluate("localStorage.clear()"); tp.reload()
-    tp.fill("#firstname", "Tobias Sejer Lind"); act(tp, "saveName"); act(tp, "onbSkip"); act(tp, "onbSkip")
+    act(tp, "authSkip"); tp.fill("#firstname", "Tobias Sejer Lind"); act(tp, "saveName"); act(tp, "onbSkip"); act(tp, "onbSkip")
     expect(tp.locator("#tourIntro")).to_be_visible()
     check("Tobias" in tp.locator("#tourIntro h1").inner_text() and tp.locator("#tourList .row").count() == st(tp, "TOUR.length"), "the welcome screen greets you and lists every stop")
     act(tp, "tourStart"); time.sleep(0.5)
@@ -2125,7 +2278,7 @@ with sync_playwright() as p:
     shot(page, "93_edit_profile_banner")
     act(page, "saveProfile")
     check(page.locator(".banner svg.bart").count() == 1, "profile shows the drawn banner")
-    check(st(page, "userError('fuck_you')") == "Pick a friendlier username" and st(page, "userError('tobias.lifts')") == "", "usernames are checked too")
+    check(st(page, "userError('fuck_you')").startswith("That username isn’t allowed") and st(page, "userError('tobias.lifts')") == "", "usernames are checked too")
     # weekly goal: confetti and fanfare when this workout reaches it
     page.evaluate("""() => { const wk = weekKey(Date.now()); state.history = state.history.filter(w => w.start < wk); state.goal = { per: 'week', count: 1 }; state.settings.fx = true;
       beginWorkout({ name: 'Goal test', dayId: null, ex: [{ exId: 'bench', sets: [{ kg: '60', reps: '8', done: true, type: 'normal' }] }] }); state.active.start = Math.max(Date.now() - 30 * 60000, wk + 1000); saveWorkout(); }""")  # just after midnight on the first day, the start stays in this week
@@ -2250,7 +2403,20 @@ with sync_playwright() as p:
     check("Fitness World" in page.locator(".phead").inner_text(), "name, picture and gym still show")
     shot(page, "97_view_as_public_private")
     page.locator('[data-act="viewAsMode"][data-v="friend"]').click()
-    check(page.locator("#pubWorkouts .row").count() == min(5, st(page, "state.history.length")) and page.locator("#lockedCard").count() == 0, "friends see everything, incl. recent workouts")
+    check(page.locator("#pubWorkouts .row").count() == min(5, st(page, "state.history.length")) and page.locator("#lockedCard").count() == 0, "friends see recent workouts by default")
+    check(page.locator("#pubBody").count() == 0 and "only what you chose" in page.locator("#viewAsNote").inner_text(), "bodyweight is hidden from friends until you turn it on")
+    act(page, "back"); act(page, "editProfile")
+    check(page.locator("#friendsEdit .row").count() == 5 and page.locator('[data-act="profFriend"][data-k="body"]').get_attribute("aria-checked") == "false", "Edit profile has What friends see, item by item, with bodyweight off")
+    page.locator('[data-act="profFriend"][data-k="body"]').click(); page.locator('[data-act="profFriend"][data-k="workouts"]').click(); act(page, "saveProfile")
+    check(st(page, "privacy().friends.body") and not st(page, "privacy().friends.workouts"), "your choices for friends are saved")
+    act(page, "viewAs"); page.locator('[data-act="viewAsMode"][data-v="friend"]').click()
+    check(page.locator("#pubBody").count() == 1 and page.locator("#pubWorkouts").count() == 0, "View as a friend shows bodyweight and hides recent workouts, as chosen")
+    page.evaluate("() => { state.settings.privacy.friends = {}; ui.stack = []; go('settings'); }"); setgo(page, "setPrivacy")
+    check("Friends see 4 of 5" in page.locator("#whoSeesRow").inner_text() and "bodyweight hidden" in page.locator("#whoSeesRow").inner_text(), "Settings › Privacy says what friends see")
+    act(page, "openWhoSees"); time.sleep(0.2)
+    check(st(page, "ui.screen") == "editProfile" and page.locator("#friendsEdit").is_visible(), "and opens the choices")
+    act(page, "back"); act(page, "back"); page.evaluate("() => { ui.stack = []; tab('profile'); }"); act(page, "viewAs")
+    page.locator('[data-act="viewAsMode"][data-v="friend"]').click()
     shot(page, "98_view_as_friend")
     act(page, "back")
     act(page, "editProfile"); page.locator('[data-act="profPrivate"]').click()
@@ -2269,7 +2435,24 @@ with sync_playwright() as p:
       // a split as plain data: names, days, rest days, exercises, sets, rep ranges, (weights), and the weekday plan
       window.__sig = (r, kg) => JSON.stringify({ mode: r.mode, week: r.mode === 'week' ? r.week.map(id => id ? r.days.findIndex(d => d.id === id) : null) : null,
         days: r.days.map(d => ({ n: d.name, rest: !!d.rest, ex: d.rest ? [] : d.ex.map(e => [exName(e.exId), e.sets, e.min, e.max, kg === 'file' ? (e.kg || null) : kg === 'orig' ? splitKg(e) : null]) })) }); }""")
-    expect(page.locator("#importSplitBtn")).to_be_visible(); ok("Routines has an Import button next to + New split")
+    expect(page.locator("#shareChip")).to_be_visible(); ok("Routines has a Share button next to + New split")
+    page.locator("#shareChip").click()
+    sh = page.evaluate("() => ({ h: document.querySelector('.sheet h2').textContent, pick: document.querySelectorAll('#sharePick .row').length, on: [...document.querySelectorAll('#sharePick .row')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.id), act: activeRoutine().id, imp: !!document.querySelector('.sheet #importSplitBtn'), go: !!document.querySelector('.sheet [data-act=shareSplitGo]') })")
+    check(sh["h"] == "Share or import" and sh["pick"] == st(page, "state.routines.length") and sh["on"] == [sh["act"]] and sh["go"], f"Share asks which split, with your active one picked ({sh['pick']} splits)")
+    check(sh["imp"], "the same sheet still has Import a split for a file from a friend")
+    other = st(page, "state.routines.find(r => r.id !== activeRoutine().id).id")
+    page.locator(f'#sharePick [data-id="{other}"]').click()
+    check(st(page, "ui.share.rid") == other and page.locator(f'#sharePick [data-id="{other}"]').get_attribute("aria-pressed") == "true" and st(page, "routineById(ui.share.rid).name") in page.locator(".sheet h2 + p").inner_text(), "tapping another split picks it to share")
+    page.evaluate("() => { navigator.canShare = () => false; }")
+    with page.expect_download() as dl0:
+        page.locator('.sheet [data-act="shareSplitGo"]').click()
+    check(dl0.value.suggested_filename.endswith(".csv") and "split" in dl0.value.suggested_filename, f"Share sends that split's file ({dl0.value.suggested_filename})")
+    page.evaluate("() => { delete navigator.canShare; }")
+    page.evaluate("() => { window.__r0 = state.routines; state.routines = []; state.activeRoutineId = null; render(); }")
+    page.locator("#shareChip").click()
+    check(page.locator(".sheet #importSplitBtn").is_visible() and page.locator('.sheet [data-act="shareSplitGo"]').count() == 0, "with no split yet, Share only offers Import a split")
+    page.locator('.sheet [data-act="modalCancel"]').last.click(); time.sleep(0.3)
+    page.evaluate("() => { state.routines = window.__r0; state.activeRoutineId = state.routines[0].id; render(); }")
     page.evaluate("() => { window.__r = state.routines; state.routines = []; state.activeRoutineId = null; render(); }")
     check(page.locator("#emptyImportSplit").is_visible(), "an empty Routines offers to import a split from a friend")
     page.evaluate("() => { state.routines = window.__r; state.activeRoutineId = state.routines[0].id; render(); }")
@@ -2519,7 +2702,7 @@ with sync_playwright() as p:
       history:[], active:null})); }""")
     page.reload()
     check(st(page, "state.v") == 2 and st(page, "state.routines[0].name") == "Old split" and st(page, "activeRoutine().days.length") == 1, "old saves migrate to splits")
-    act(page, "skipName"); act(page, "onbSkip"); act(page, "onbSkip"); act(page, "tourSkip")
+    act(page, "authSkip"); act(page, "skipName"); act(page, "onbSkip"); act(page, "onbSkip"); act(page, "tourSkip")
     check(page.locator(".hero-day").inner_text() == "Push", "migrated split works on home")
 
     # keyboard: every interactive element reachable
@@ -2528,7 +2711,7 @@ with sync_playwright() as p:
 
     # ---- 0.31: the muscle figure in a workout has a dark and a light version
     fp = b.new_context(viewport={"width": 390, "height": 844}); fp.add_init_script("window.__LOEFT_NOSPLASH = true"); fpg = fp.new_page(); fpg.goto(URL)
-    act(fpg, "skipName"); act(fpg, "onbSkip"); act(fpg, "onbSkip"); act(fpg, "tourSkip")
+    act(fpg, "authSkip"); act(fpg, "skipName"); act(fpg, "onbSkip"); act(fpg, "onbSkip"); act(fpg, "tourSkip")
     fpg.evaluate("""() => { state.active = { id: 'wf', start: Date.now() - 60000, name: 'Fig', ex: [{ exId: 'bench', sets: [{ kg: 60, reps: 8 }] }] }; save(true); ui.screen = 'workout'; render(); }""")
     figcol = """() => { const f = document.querySelector('.eximg-fig.in-card .exfig'); const g = (sel) => getComputedStyle(f.querySelector(sel)).fill;
       return { sil: g('.bmsil'), rest: g('g[fill="#4A4A4F"]'), main: getComputedStyle(f.querySelector('.bm[data-m="Chest"]')).fill, card: getComputedStyle(f.closest('.card-s, .excard, section, div')).backgroundColor }; }"""
@@ -2560,7 +2743,7 @@ with sync_playwright() as p:
     vctx.add_init_script("""window.__LOEFT_NOSPLASH = true; Object.defineProperty(navigator, 'standalone', { get: () => window.__standalone !== false });
       Object.defineProperty(screen, 'width', { get: () => 414 }); Object.defineProperty(screen, 'height', { get: () => window.__screenH || 896 });""")
     vp = vctx.new_page(); vp.on("pageerror", lambda e: errors.append(f"pageerror: {e}")); vp.goto(URL)
-    act(vp, "skipName"); act(vp, "onbSkip"); act(vp, "onbSkip"); act(vp, "tourSkip")
+    act(vp, "authSkip"); act(vp, "skipName"); act(vp, "onbSkip"); act(vp, "onbSkip"); act(vp, "tourSkip")
     check(st(vp, "vfix") == 0, "no fix without a status bar to account for (a desktop browser)")
     vp.evaluate("() => { window.safeTopPx = () => 48; fitScreen(); }")  # Chromium has no notch: stand in for the iPhone's 48 pt
     tb = vp.locator(".tabs").bounding_box()

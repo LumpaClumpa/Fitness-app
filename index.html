@@ -661,6 +661,57 @@ main.onbgo>:nth-child(2){animation-delay:.05s}main.onbgo>:nth-child(3){animation
 .cexfig .bm{cursor:pointer}
 .tacts .btn-quiet{white-space:nowrap}
 .recapcard{display:flex;flex-direction:column;gap:14px}
+.numpad{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--sidebg);border-top:1px solid var(--line);padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.numpad[hidden]{display:none}
+.numpad.in{animation:padIn .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes padIn{from{transform:translateY(100%)}to{transform:none}}
+.padtop{display:flex;align-items:center;gap:8px}
+.padlbl{flex:1;font-size:13px;color:var(--muted);padding-left:4px}
+.numpad .pt{height:44px;min-width:64px;border-radius:12px;background:var(--raised);color:var(--fg);display:flex;align-items:center;justify-content:center}
+.numpad .pt.hide{min-width:44px;background:transparent;color:var(--muted)}
+.numpad .pt.ok{background:var(--fg);color:var(--on-fg)}
+.numpad .pt.ok svg{width:22px;height:22px}
+.padkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.numpad .pk{height:52px;border-radius:12px;background:var(--raised);color:var(--fg);font-size:26px;font-weight:500;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.numpad .pk:active,.numpad .pt:active{background:var(--raised2)}
+.numpad .pk:disabled{opacity:.3}
+body.padopen main.screen{padding-bottom:calc(var(--padh,300px) + 24px)!important}
+input.num.padfocus{border-color:var(--fg)!important;box-shadow:0 0 0 1px var(--fg) inset}
+.login{gap:24px}
+.loginmark{font-size:22px;font-weight:800;letter-spacing:.06em;line-height:1;margin-bottom:24px;display:flex;flex-direction:column;gap:4px}
+.loginmark span{font-size:11px;font-weight:600;letter-spacing:.28em;color:var(--muted)}
+#setAccRow .row-main{flex:none}
+#setAccRow .right{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+#setAccRow .right .uw{white-space:nowrap}
+.authbtns{display:flex;flex-direction:column;gap:10px}
+.authbtn{height:52px;width:100%;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600;background:var(--surface);color:var(--fg);border:1px solid var(--line,rgba(127,127,127,.18))}
+.authbtn.apple{background:var(--fg);color:var(--on-fg);border-color:transparent}
+.authbtn svg{flex:none}
+.author{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+.author span{flex:1;height:1px;background:currentColor;opacity:.3}
+.authform{display:flex;flex-direction:column;gap:8px}
+.authform .seg{margin-bottom:8px}
+.authform .label{margin-top:8px}
+.authform .btn{margin-top:12px}
+.fielderr{font-size:13px;color:var(--danger)}
+.authform .text.err{border-color:var(--down);box-shadow:0 0 0 1px var(--down) inset}
+.pwfield{position:relative}
+.pwfield .text{padding-right:72px}
+.pwshow{position:absolute;right:4px;top:50%;transform:translateY(-50%);height:40px;min-width:60px;padding:0 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.pwmeter{display:flex;gap:6px;margin-top:8px}
+.pwmeter i{flex:1;height:4px;border-radius:2px;background:var(--raised)}
+.pwmeter[data-l="weak"] i:nth-child(1){background:#FF453A}
+.pwmeter[data-l="ok"] i:nth-child(-n+2){background:var(--fg)}
+.pwmeter[data-l="strong"] i{background:#30D158}
+.pwlvl{font-size:13px;font-weight:600;margin-top:6px}
+.pwrules{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.pwrules li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);min-height:20px}
+.pwrules li svg{width:14px;height:14px;flex:none}
+.pwrules li .dot{width:14px;height:14px;flex:none;display:flex;align-items:center;justify-content:center}
+.pwrules li .dot::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.6}
+.pwrules li.ok{color:var(--fg)}
+.loginfoot{display:flex;flex-direction:column;gap:4px;text-align:center}
+.loginfoot p{margin:0}
 .rcrow{display:flex;align-items:center;gap:12px}
 .rcic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--raised);display:flex;align-items:center;justify-content:center;color:var(--fg)}
 .rcmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -1516,7 +1567,7 @@ const USER_RE = /^[a-z0-9._]{3,20}$/;
 // The server step makes this ask the server and stops setup and Edit profile when the name is taken ('That username is taken').
 const usernameFree = async (u) => null;
 const cleanUser = (v) => String(v || '').trim().replace(/^@/, '').toLowerCase();
-const userError = (u) => !u ? 'Choose a username' : u.length < 3 ? 'Usernames need at least 3 characters' : u.length > 20 ? 'Usernames can be at most 20 characters' : !USER_RE.test(u) ? 'Use only letters, numbers, dots and underscores' : /^[._]|[._]$/.test(u) ? 'Usernames can’t start or end with . or _' : hasBadWords(u.replace(/[._]/g, ' ')) || hasBadWords(u) ? 'Pick a friendlier username' : '';
+const userError = (u) => !u ? 'Choose a username' : u.length < 3 ? 'Usernames need at least 3 characters' : u.length > 20 ? 'Usernames can be at most 20 characters' : !USER_RE.test(u) ? 'Use only letters, numbers, dots and underscores' : /^[._]|[._]$/.test(u) ? 'Usernames can’t start or end with . or _' : hasBadWords(u.replace(/[._]/g, ' ')) || hasBadWords(u) || hasBadWords(u.replace(/[._0-9]/g, '')) ? L('That username isn’t allowed. No swear words, slurs or sexual words', 'Det brugernavn er ikke tilladt. Ingen bandeord, skældsord eller seksuelle ord') : reservedUser(u) ? L('That username is reserved', 'Det brugernavn er reserveret') : '';
 const suggestUser = (n) => String(n || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa').replace(/[^a-z0-9]/g, '').slice(0, 20);
 const countryOptions = (sel) => `<option value="">Choose country</option>` + COUNTRIES.map(([c, n]) => `<option value="${c}"${c === sel ? ' selected' : ''}>${esc(n)}</option>`).join('');
 
@@ -1693,6 +1744,7 @@ function migrate(s) {
   if (s && s.v === 2) {
     s.settings.name = s.settings.name || '';
     if (s.settings.onboarded === undefined) s.settings.onboarded = false;
+    if (s.account === undefined) s.account = null; // 0.37: how you signed in (null: not chosen yet, so setup starts at the sign-in screen)
     if (!s.body) s.body = emptyBody();
     if (s.goal === undefined) s.goal = null;
     if (s.settings.onbStep === undefined) s.settings.onbStep = 0;
@@ -1970,6 +2022,7 @@ function vOnboarding() {
     </main>`;
   }
   if (st === 2) return vGoal(false);
+  if (!state.account) return vLogin(false); // the first screen: sign in, create an account, or start without one
   return vName(false);
 }
 // what we suggest for a training goal: 3–4 a week (or 12–16 a month) for most people
@@ -2243,9 +2296,9 @@ function vWorkout() {
         const p = prev ? prev[Math.min(si, prev.length - 1)] : null;
         const ph = (k, d) => (p && p[k] != null ? fmtNum(Math.round(p[k] * 100) / 100) : d);
         h += `<div class="set-grid c${st.done ? ' isdone' : ''}"><span class="muted mono" style="text-align:center">${si + 1}</span>
-          <input class="num" inputmode="decimal" autocomplete="off" maxlength="6" data-input="min" data-e="${ei}" data-s="${si}" value="${esc(st.min ?? '')}" placeholder="${ph('min', 'min')}" aria-label="Set ${si + 1} minutes">
-          <input class="num" inputmode="decimal" autocomplete="off" maxlength="6" data-input="km" data-e="${ei}" data-s="${si}" value="${esc(st.km ?? '')}" placeholder="${ph('km', 'km')}" aria-label="Set ${si + 1} distance in km">
-          <input class="num" inputmode="decimal" autocomplete="off" maxlength="4" data-input="inc" data-e="${ei}" data-s="${si}" value="${esc(st.inc ?? '')}" placeholder="${ph('inc', '%')}" aria-label="Set ${si + 1} incline in percent">
+          <input class="num" inputmode="${padOn() ? 'none' : 'decimal'}" data-pad="decimal" autocomplete="off" maxlength="6" data-input="min" data-e="${ei}" data-s="${si}" value="${esc(st.min ?? '')}" placeholder="${ph('min', 'min')}" aria-label="Set ${si + 1} minutes">
+          <input class="num" inputmode="${padOn() ? 'none' : 'decimal'}" data-pad="decimal" autocomplete="off" maxlength="6" data-input="km" data-e="${ei}" data-s="${si}" value="${esc(st.km ?? '')}" placeholder="${ph('km', 'km')}" aria-label="Set ${si + 1} distance in km">
+          <input class="num" inputmode="${padOn() ? 'none' : 'decimal'}" data-pad="decimal" autocomplete="off" maxlength="4" data-input="inc" data-e="${ei}" data-s="${si}" value="${esc(st.inc ?? '')}" placeholder="${ph('inc', '%')}" aria-label="Set ${si + 1} incline in percent">
           <button class="check${st.done ? ' on' : ''}" id="chk-${ei}-${si}" data-act="toggleSet" data-e="${ei}" data-s="${si}" aria-pressed="${!!st.done}" aria-label="Complete set ${si + 1}">${ICON.check}</button></div>`;
         const sp = st.done ? speedOf({ min: parseNum(st.min), km: parseNum(st.km) }) : null;
         if (sp) h += `<div class="muted small mono" style="padding-left:44px">${fmtNum(Math.round(sp * 10) / 10)} km/h average</div>`;
@@ -2258,8 +2311,8 @@ function vWorkout() {
         const type = st.type || 'normal'; if (type !== 'warmup') work++;
         const kgVal = st.done && parseNum(st.kg) !== null ? fmtNum(parseNum(st.kg)) : st.kg;
         h += `<div class="set-grid${st.done ? ' isdone' : ''}"><button class="stype ${type}" data-act="setType" data-e="${ei}" data-s="${si}" aria-label="Set ${si + 1}: ${TYPE_NAME[type]}. Tap to change type">${TYPE_TAG[type] || work}</button>
-          <input class="num" inputmode="decimal" autocomplete="off" maxlength="7" data-input="kg" data-e="${ei}" data-s="${si}" value="${esc(kgVal)}" placeholder="${p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') : !prev && e.kg > 0 && type !== 'warmup' ? fmtNum(e.kg) : eqOf(e.exId) === 'Bodyweight' ? 'BW' : 'kg'}" aria-label="Set ${si + 1} ${eqOf(e.exId) === 'Bodyweight' ? 'added weight in kg, empty for bodyweight' : 'weight in kg'}">
-          <input class="num" inputmode="numeric" autocomplete="off" maxlength="3" data-input="reps" data-e="${ei}" data-s="${si}" value="${esc(st.reps)}" placeholder="${p && isWeightSet(p) ? p.reps : 'reps'}" aria-label="Set ${si + 1} reps">
+          <input class="num" inputmode="${padOn() ? 'none' : 'decimal'}" data-pad="decimal" autocomplete="off" maxlength="7" data-input="kg" data-e="${ei}" data-s="${si}" value="${esc(kgVal)}" placeholder="${p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') : !prev && e.kg > 0 && type !== 'warmup' ? fmtNum(e.kg) : eqOf(e.exId) === 'Bodyweight' ? 'BW' : 'kg'}" aria-label="Set ${si + 1} ${eqOf(e.exId) === 'Bodyweight' ? 'added weight in kg, empty for bodyweight' : 'weight in kg'}">
+          <input class="num" inputmode="${padOn() ? 'none' : 'numeric'}" data-pad="numeric" autocomplete="off" maxlength="3" data-input="reps" data-e="${ei}" data-s="${si}" value="${esc(st.reps)}" placeholder="${p && isWeightSet(p) ? p.reps : 'reps'}" aria-label="Set ${si + 1} reps">
           <button class="check${st.done ? ' on' : ''}" id="chk-${ei}-${si}" data-act="toggleSet" data-e="${ei}" data-s="${si}" aria-pressed="${!!st.done}" aria-label="Complete set ${si + 1}">${ICON.check}</button></div>`;
       });
     }
@@ -2355,7 +2408,7 @@ function vRoutines() {
       ${sel ? dayStartBtn(sel, r) : ''}
       <button class="link" style="align-self:flex-start" data-act="setActive" data-id="${r.id}">Make this my active split</button></div>`; }).join('');
   return `<main class="screen tabbed">
-    <header class="headrow"><h1 class="title">Routines</h1><div class="hdacts">${helpBtn('routines')}<button class="chip impchip" data-act="importSplitClick" id="importSplitBtn" aria-label="${L('Import a split from a CSV file', 'Importér et split fra en CSV-fil')}"><span class="ic">${ICON.importf}</span><span class="tx">${L('Import', 'Importér')}</span></button><button class="chip" data-act="newRoutine" aria-label="New split">+ New<span class="nsw"> split</span></button></div></header>
+    <header class="headrow"><h1 class="title">Routines</h1><div class="hdacts">${helpBtn('routines')}<button class="chip impchip" data-act="shareMenu" id="shareChip" aria-label="${L('Share a split, or import one from a friend', 'Del et split, eller importér et fra en ven')}"><span class="ic">${ICON.share}</span><span class="tx">${L('Share', 'Del')}</span></button><button class="chip" data-act="newRoutine" aria-label="New split">+ New<span class="nsw"> split</span></button></div></header>
     ${state.routines.length ? `${activeCard}${others.length ? `<section class="list" id="otherSplits"><div class="label">Other splits</div>${otherCards}</section>` : ''}
 `
     : `<div class="empty" style="display:flex;flex-direction:column;gap:12px;align-items:stretch">A split is the days you train, like Push, Pull and Legs.<button class="btn" data-act="newRoutine" id="emptyNewSplit">Create your first split</button><button class="btn ghost" data-act="importSplitClick" id="emptyImportSplit">${L('Import a split from a friend', 'Importér et split fra en ven')}</button></div>`}
@@ -2781,10 +2834,12 @@ function profileTagsHtml(s, withSplit = true) { // how and where you train, as o
 }
 // who sees what: a private profile shows others only your name, picture and gym; friends always see everything
 const PRIV_ITEMS = { workouts: 'Recent workouts', ranks: 'Ranks and records', badges: 'Achievements and overall rank', stats: 'Workouts and hours', body: 'Bodyweight' };
-function privacy() { const p = state.settings.privacy || {}; return { private: !!p.private, show: { workouts: true, ranks: true, badges: true, stats: true, body: false, ...(p.show || {}) } }; }
+const PRIV_DA = { workouts: 'Seneste træninger', ranks: 'Ranks og rekorder', badges: 'Præstationer og samlet rank', stats: 'Træninger og timer', body: 'Kropsvægt' };
+// what others see (show) and, since 0.37, what friends see (friends): you choose both. Bodyweight is off for both until you turn it on
+function privacy() { const p = state.settings.privacy || {}; return { private: !!p.private, show: { workouts: true, ranks: true, badges: true, stats: true, body: false, ...(p.show || {}) }, friends: { workouts: true, ranks: true, badges: true, stats: true, body: false, ...(p.friends || {}) } }; }
 function vPublicProfile() {
   const s = state.settings; const H = state.history; const mode = ui.viewAs || 'public';
-  const pv = privacy(); const friend = mode === 'friend'; const can = (k) => friend || (!pv.private && pv.show[k]);
+  const pv = privacy(); const friend = mode === 'friend'; const can = (k) => (friend ? pv.friends[k] : !pv.private && pv.show[k]);
   const hours = Math.round(H.reduce((t, w) => t + (w.end - w.start), 0) / 3600000);
   const ranked = rankReady() ? rankAll().filter((x) => !x.none).sort((a, b) => b.score - a.score).slice(0, 3) : [];
   const recent = H.slice(-5).reverse().map((w) => `<div class="row"><span><span class="row-main" style="display:block">${esc(w.name)}</span><span class="sub">${new Date(w.start).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</span></span><span class="right">${w.ex.length} exercises</span></div>`).join('');
@@ -2799,7 +2854,7 @@ function vPublicProfile() {
       tag: pv.private ? `<span class="ptag">${lock} Private</span>` : '',
       bio: can('workouts'), badges: can('badges') ? profileBadgesHtml(false) : '', tags: profileTagsHtml(s, can('workouts')) })}
     <div class="ptabs"><div class="seg" role="group" aria-label="See your profile as">${[['public', 'Not a friend'], ['friend', 'A friend']].map(([v, l]) => `<button data-act="viewAsMode" data-v="${v}" aria-pressed="${mode === v}">${l}</button>`).join('')}</div></div>
-    <div class="muted small pvnote" id="viewAsNote">This is how your profile looks to ${friend ? 'your friends. Friends see everything' : pv.private ? 'people who are not your friends. Your profile is private' : 'people who are not your friends'}.</div>
+    <div class="muted small pvnote" id="viewAsNote">This is how your profile looks to ${friend ? 'your friends. They see only what you chose under What friends see' : pv.private ? 'people who are not your friends. Your profile is private' : 'people who are not your friends'}.</div>
     ${!friend && pv.private ? `<section class="card-s ap rin" id="lockedCard" style="gap:12px;align-items:flex-start"><span class="muted">${svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 26, 1.5)}</span>
       <h2 style="margin:0;font-size:18px">This profile is private</h2><p class="muted" style="margin:0">Send a friend request. When ${esc(s.name || 'they')} accepts, you see workouts, ranks and stats.</p>
       <button class="btn" data-act="previewRequest">Send friend request</button></section>` : ''}
@@ -4111,7 +4166,10 @@ function vEditProfile() {
     <section class="list" id="privacyEdit"><div class="label">Privacy</div>
       <div class="row"><div><div>Private profile</div><div class="sub">Only friends see your workouts, ranks and stats. Others see your name, picture and gym, and can send a friend request.</div></div>${switchHtml(ui.profPriv.private, 'profPrivate', 'Private profile')}</div>
       ${ui.profPriv.private ? '' : Object.entries(PRIV_ITEMS).map(([k, l]) => `<div class="row"><div><div>${l}</div><div class="sub">Shown to everyone</div></div>${switchHtml(ui.profPriv.show[k], 'profShow" data-k="' + k, l + ' shown to everyone')}</div>`).join('')}
-      <div class="muted small" style="padding-top:8px">Friends always see everything.</div></section>
+      </section>
+    <section class="list" id="friendsEdit"><div class="label">${L('What friends see', 'Hvad venner ser')}</div>
+      ${Object.keys(PRIV_ITEMS).map((k) => `<div class="row"><div><div>${L(PRIV_ITEMS[k], PRIV_DA[k])}</div><div class="sub">${ui.profPriv.friends[k] ? L('Friends see it', 'Venner ser det') : L('Hidden from friends', 'Skjult for venner')}</div></div>${switchHtml(ui.profPriv.friends[k], 'profFriend" data-k="' + k, L(PRIV_ITEMS[k], PRIV_DA[k]) + L(' shown to friends', ' vist for venner'))}</div>`).join('')}
+      <div class="muted small" style="padding-top:8px">${L('Your friends only see what is on. Your name, picture and username they always see, so they know it is you.', 'Dine venner ser kun det, der er slået til. Dit navn, billede og brugernavn ser de altid, så de ved, det er dig.')}</div></section>
     <section><label class="label" for="pcountry">Country</label>
       <div style="display:flex;align-items:center;gap:12px"><span id="countryFlag" style="display:flex">${flagSvg(ui.profCountry, 30)}</span><select id="pcountry" class="text" style="max-width:none;flex:1" data-change="profCountry">${countryOptions(ui.profCountry)}</select></div></section>
     <section><button class="btn" data-act="saveProfile">Save</button></section></main>`;
@@ -4179,15 +4237,18 @@ const SET_IC = {
   setData: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
   setSetup: '<path d="M6 21V4h11l-2 4 2 4H6"/>',
   setPrivacy: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-  setAbout: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
+  setAbout: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  setAccount: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.6 3.7-5.5 7-5.5s6 1.9 7 5.5"/>'
 };
-const SET_NAME = { setLook: ['Appearance', 'Udseende'], setUnits: ['Units', 'Enheder'], setTraining: ['Training', 'Træning'], setNotify: ['Notifications', 'Notifikationer'], setData: ['Exercises and data', 'Øvelser og data'], setSetup: ['Tour and setup', 'Rundvisning og opsætning'], setPrivacy: ['Privacy', 'Privatliv'], setAbout: ['About', 'Om appen'] };
+const SET_NAME = { setLook: ['Appearance', 'Udseende'], setUnits: ['Units', 'Enheder'], setTraining: ['Training', 'Træning'], setNotify: ['Notifications', 'Notifikationer'], setData: ['Exercises and data', 'Øvelser og data'], setSetup: ['Tour and setup', 'Rundvisning og opsætning'], setPrivacy: ['Privacy', 'Privatliv'], setAbout: ['About', 'Om appen'], setAccount: ['Account', 'Konto'] };
 const setRow = (p, value, id) => `<button class="row setrow" data-act="openSet" data-p="${p}"${id ? ` id="${id}"` : ''}><span class="setic" aria-hidden="true">${svg(SET_IC[p], 18, 1.6)}</span><span class="row-main">${L(...SET_NAME[p])}</span><span class="right">${value}</span>${ICON.next}</button>`;
 function vSettings() {
   const s = state.settings;
   const on = Object.entries(NOTE_KINDS).filter(([k, v]) => !v.soon && notifyOn(k)).length, all = Object.values(NOTE_KINDS).filter((v) => !v.soon).length;
   return `<main class="screen">${backHtml(L('Profile', 'Profil'))}
     <div class="headrow"><h1 class="title">${L('Settings', 'Indstillinger')}</h1>${helpBtn('settings')}</div>
+    <section class="list setlist" id="setAccRow">
+      ${setRow('setAccount', state.account && state.account.method === 'email' ? `<span class="uw">${esc(state.account.email)}</span>` : state.account && (state.account.want || state.account.method !== 'local') ? esc(AUTH_NAME[state.account.want || state.account.method] || '') : L('This phone', 'Denne telefon'))}</section>
     <section class="list setlist" id="setMain">
       ${setRow('setLook', { dark: L('Dark', 'Mørk'), light: L('Light', 'Lys'), auto: L('Automatic', 'Automatisk') }[s.theme || 'dark'])}
       ${setRow('setUnits', 'kg · cm')}
@@ -4215,6 +4276,7 @@ function vSetUnits() { return setPage('setUnits', `<section class="list"><div cl
       <div class="row"><span>${L('Week starts', 'Ugen starter')}</span><span class="right">${L('Monday', 'Mandag')}</span></div></section>`); }
 function vSetTraining() { const s = state.settings; return setPage('setTraining', `<section class="list"><div class="label">Training</div>
       <button class="row" data-act="openRest"><span class="row-main">${L('Rest timer', 'Pausetimer')}</span><span class="right">${s.rest.on ? fmtTime(s.rest.secs) : L('Off', 'Fra')}</span></button>
+      <div class="row" id="numpadRow"><div><div>${L('Number pad', 'Taltastatur')}</div><div class="sub">${L('Big keys for weight and reps in a workout, instead of the phone’s keyboard', 'Store taster til vægt og reps under træningen i stedet for telefonens tastatur')}</div></div>${switchHtml(padOn(), 'toggleNumpad', L('Number pad', 'Taltastatur'))}</div>
       <div class="row"><div><div>Apple Health</div><div class="sub">${L('Works in the iPhone app', 'Virker i iPhone-appen')}</div></div>${switchHtml(s.health, 'toggleHealth', 'Apple Health')}</div></section>
     <section class="list"><div class="label">${L('Fun', 'Sjov')}</div>
       <div class="row"><div><div>${L('Celebrations', 'Fejringer')}</div><div class="sub">${L('Confetti and a short fanfare when you reach your goal', 'Konfetti og en kort fanfare, når du når dit mål')}</div></div>${switchHtml(s.fx !== false, 'toggleFx', L('Celebrations', 'Fejringer'))}</div></section>`); }
@@ -4230,6 +4292,7 @@ function vSetSetup() { return setPage('setSetup', `<section class="list"><div cl
 function vSetPrivacy() { return setPage('setPrivacy', `<section class="list"><div class="label">Privacy</div>
       <button class="row" data-act="openPrivacyPolicy"><span class="row-main">${L('Privacy policy', 'Privatlivspolitik')}</span></button>
       <button class="row" data-act="openPrivacy"><span class="row-main">${L('Privacy choices', 'Privatlivsvalg')}</span></button>
+      <button class="row" data-act="openWhoSees" id="whoSeesRow"><span><span class="row-main" style="display:block">${L('What friends and others see', 'Hvad venner og andre ser')}</span><span class="sub">${(() => { const f = privacy().friends, n = Object.values(f).filter(Boolean).length; return L(`Friends see ${n} of ${Object.keys(PRIV_ITEMS).length}`, `Venner ser ${n} af ${Object.keys(PRIV_ITEMS).length}`) + (f.body ? '' : L(' · bodyweight hidden', ' · kropsvægt skjult')); })()}</span></span>${ICON.next}</button>
       <button class="row danger" data-act="askDeleteAll">${L('Delete all data', 'Slet alle data')}</button></section>
     <section class="list"><div class="label">${L('Contact', 'Kontakt')}</div>
       <button class="row" data-act="openContact" id="contactRow"><span><span class="row-main" style="display:block">${L('Contact us', 'Kontakt os')}</span><span class="sub">${L('Feedback, a bug or an idea', 'Feedback, en fejl eller en idé')}</span></span>${ICON.next}</button></section>`); }
@@ -4436,7 +4499,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.36';
+const FAQ_VERSION = '0.37';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -4496,8 +4559,8 @@ const FAQ = {
       'Cycle runs the days in order, whatever the weekday, and starts over at the end. Weekdays ties each day to a weekday, so Monday is always the same workout.',
       'Cyklus kører dagene i rækkefølge uanset ugedag og starter forfra til sidst. Ugedage knytter hver dag til en ugedag, så mandag altid er den samme træning.'],
     ['How do I share a split with a friend?', 'Hvordan deler jeg et split med en ven?',
-      'Open the split and tap Share split. You choose whether your weights go with it. Your friend taps Import here and picks the file.',
-      'Åbn splittet, og tryk Share split. Du vælger, om dine vægte følger med. Din ven trykker Importér her og vælger filen.'],
+      'Tap Share at the top of Routines, pick the split and tap Share split (or open the split and tap Share split). You choose whether your weights go with it, and send the file by Messages, AirDrop or mail. Your friend taps Share here, then Import a split, and picks the file.',
+      'Tryk Del øverst på Routines, vælg splittet, og tryk Del split (eller åbn splittet, og tryk Del split). Du vælger, om dine vægte følger med, og sender filen med Beskeder, AirDrop eller mail. Din ven trykker Del her, så Importér et split, og vælger filen.'],
     ['How do I set the rep range?', 'Hvordan sætter jeg rep-intervallet?',
       'Edit the split and tap the range next to an exercise. The targets on Today and in the workout use it.',
       'Redigér splittet, og tryk på intervallet ved en øvelse. Målene på I dag og under træningen bruger det.'],
@@ -4530,8 +4593,8 @@ const FAQ = {
       'By username. Searching, friend requests and seeing each other’s workouts start when the server and accounts arrive.',
       'Via brugernavn. Søgning, venneanmodninger og at se hinandens træninger starter, når serveren og konti kommer.'],
     ['What do friends see?', 'Hvad kan venner se?',
-      'Friends see your workouts, ranks and stats. Others see what you allow under Settings › Privacy choices. Use View as on your profile to check.',
-      'Venner ser dine træninger, ranks og statistik. Andre ser det, du tillader under Settings › Privacy choices. Brug View as på din profil for at tjekke.'],
+      'You choose, for friends and for everyone else, item by item: recent workouts, ranks and records, achievements, workouts and hours, and bodyweight. Bodyweight is hidden until you turn it on. Find it under Settings › Privacy › What friends and others see, or Edit profile. Use View as on your profile to check.',
+      'Du vælger selv, for venner og for alle andre, punkt for punkt: seneste træninger, ranks og rekorder, præstationer, træninger og timer samt kropsvægt. Kropsvægt er skjult, indtil du slår den til. Find det under Indstillinger › Privatliv › Hvad venner og andre ser, eller Redigér profil. Brug View as på din profil for at tjekke.'],
     ['Can I change my username?', 'Kan jeg ændre mit brugernavn?',
       'Yes, under Edit profile. When accounts arrive, the app checks that no one else has it.',
       'Ja, under Edit profile. Når konti kommer, tjekker appen, at ingen andre har det.']
@@ -4591,8 +4654,11 @@ const FAQ = {
       'Export all workouts as a CSV file under Exercises and data, and import it on the new phone with Import. Do it before you delete the app from the home screen: on iPhone that deletes its data too.',
       'Eksportér alle træninger som en CSV-fil under Exercises and data, og importér den på den nye telefon med Import. Gør det, før du sletter appen fra hjemmeskærmen: på iPhone sletter det også dens data.'],
     ['Can I bring my history from Hevy or Strong?', 'Kan jeg tage min historik med fra Hevy eller Strong?',
-      'Yes. Export a CSV from that app and use Import from Hevy or Strong CSV under Exercises and data.',
-      'Ja. Eksportér en CSV fra den app, og brug Import from Hevy or Strong CSV under Exercises and data.'],
+      'Yes. Export a CSV from that app and use Import from Hevy or Strong under Settings › Exercises and data. Your split comes along: the workouts you came back to in your last 8 weeks become its days, in your order, with their exercises, sets and reps. If you have no split yet, it becomes your split; otherwise you choose.',
+      'Ja. Eksportér en CSV fra den app, og brug Importér fra Hevy eller Strong under Indstillinger › Øvelser og data. Dit split kommer med: de træninger, du kom tilbage til de sidste 8 uger, bliver dets dage, i din rækkefølge, med øvelser, sæt og reps. Har du intet split endnu, bliver det dit split; ellers vælger du selv.'],
+    ['Can I log in?', 'Kan jeg logge ind?',
+      'The sign-in screen is ready: email and a strong password, or Apple, Google or Proton. Accounts open with our server, so for now your training stays on this phone. Your password is never saved. See it under Settings › Account.',
+      'Login-skærmen er klar: e-mail og en stærk adgangskode, eller Apple, Google eller Proton. Konti åbner sammen med vores server, så indtil da bliver din træning på denne telefon. Din adgangskode gemmes aldrig. Se den under Indstillinger › Konto.'],
     ['How do I get the newest version?', 'Hvordan får jeg den nyeste version?',
       'Close the app completely and open it again. Your workouts, splits and pictures stay. Settings › Changelog shows what is new.',
       'Luk appen helt, og åbn den igen. Dine træninger, splits og billeder bliver liggende. Settings › Changelog viser, hvad der er nyt.'],
@@ -4724,17 +4790,112 @@ function tourPlace() {
 addEventListener('resize', tourPlace); addEventListener('scroll', tourPlace, { passive: true });
 function tourClose() { if (tourEl) { tourEl.remove(); tourEl = null; } ui.tour = null; }
 
+/* ---------- sign in (0.37) ----------
+   The first screen. Email and password, or Apple, Google or Proton. There is no server yet, so nothing is sent:
+   AUTH says what each way will do once it exists, and you start on this phone. Your password is never saved, not even here.
+   Server step (later):
+   · Email: POST /auth/signup { email, password } over HTTPS. The server checks the password again, stores only an Argon2id hash,
+     mails a confirmation link and answers with a session token kept in the iPhone Keychain. Log in: POST /auth/login, a few tries
+     then a pause. Forgot password: POST /auth/reset mails a one-time link, the same answer whether or not the email exists.
+   · Apple: Sign in with Apple (AuthenticationServices on iPhone). Apple gives a signed identity token, maybe a private relay email.
+   · Google: Google Sign-In with OpenID Connect (PKCE). The server checks the ID token with Google before it trusts it.
+   · Proton: Proton has no general sign-in for other apps; the nearest is Sign in with SimpleLogin by Proton (OpenID Connect).
+     Until then a Proton address works with email and password.
+   · Every way ends with the same KAJZEN account; your workouts on this phone move into it the first time. */
+const AUTH = {
+  live: false, // true once the server exists
+  async email(mode, email) { return { ok: false, offline: true, mode, email }; },
+  async provider(p) { return { ok: false, offline: true, provider: p }; }
+};
+const AUTH_NAME = { apple: 'Apple', google: 'Google', proton: 'Proton' };
+const emailOk = (e) => /^[^\s@]{1,64}@[^\s@.]+(\.[^\s@.]+)+$/.test(String(e || '').trim()) && String(e).trim().length <= 254;
+const PW_COMMON = ['password', 'passw0rd', 'qwerty', 'letmein', 'welcome', 'iloveyou', 'admin', 'abc123', '123456', '12345', 'monkey', 'dragon', 'football', 'sommer', 'vinter', 'kodeord', 'adgangskode', 'kajzen', 'traening', 'træning', 'denmark', 'danmark'];
+function pwChecks(pw, email) {
+  pw = String(pw || ''); const lo = pw.toLowerCase(), name = String(email || '').toLowerCase().split('@')[0];
+  return [
+    [pw.length >= 12, L('At least 12 characters', 'Mindst 12 tegn')],
+    [/[a-zæøå]/.test(pw) && /[A-ZÆØÅ]/.test(pw), L('Small and capital letters', 'Små og store bogstaver')],
+    [/[0-9]/.test(pw), L('At least one number', 'Mindst ét tal')],
+    [/[^A-Za-z0-9æøåÆØÅ]/.test(pw), L('At least one symbol, like ! or #', 'Mindst ét tegn, fx ! eller #')],
+    [pw.length > 0 && !PW_COMMON.some((w) => lo.includes(w)) && !(name.length >= 4 && lo.includes(name)) && !/(.)\1{3}/.test(pw) && !/(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf)/.test(lo), L('Not an easy word, a run like 1234, or your email', 'Ikke et let ord, en række som 1234 eller din e-mail')]];
+}
+const pwStrong = (pw, email) => pwChecks(pw, email).every((c) => c[0]) && String(pw).length <= 128;
+function pwRulesHtml(pw, email) {
+  const c = pwChecks(pw, email), n = c.filter((x) => x[0]).length, lvl = !String(pw || '').length ? '' : n === 5 ? 'strong' : n >= 3 ? 'ok' : 'weak';
+  return `<div class="pwmeter" data-l="${lvl}" aria-hidden="true"><i></i><i></i><i></i></div><div class="pwlvl" id="pwLvl">${lvl ? (lvl === 'strong' ? L('Strong password', 'Stærk adgangskode') : lvl === 'ok' ? L('Almost there', 'Næsten') : L('Too weak', 'For svag')) : L('Your password must have', 'Din adgangskode skal have')}</div>
+    <ul class="pwrules">${c.map(([ok, t]) => `<li class="${ok ? 'ok' : ''}">${ok ? ICON.check : '<span class="dot"></span>'}<span>${esc(t)}</span></li>`).join('')}</ul>`;
+}
+const APPLE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.19-1.73-1.36-.14-2.65.8-3.34.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.62 1.11 8.79.73 1.06 1.6 2.25 2.75 2.2 1.1-.04 1.52-.71 2.85-.71 1.33 0 1.71.71 2.88.69 1.19-.02 1.94-1.08 2.66-2.14.84-1.23 1.19-2.42 1.21-2.48-.03-.01-2.32-.89-2.34-3.54zM14.18 6.13c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.06 1.69-.93 2.69.98.08 1.98-.5 2.59-1.23z"/></svg>';
+const GOOGLE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.63h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.57-5.15 3.57-8.8z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3A7.17 7.17 0 0 1 12 19.25a7.2 7.2 0 0 1-6.76-4.97H1.25v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.24 14.28A7.2 7.2 0 0 1 4.86 12c0-.79.14-1.56.38-2.28v-3.1H1.25A12 12 0 0 0 0 12c0 1.94.46 3.77 1.25 5.38l3.99-3.1z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.43-3.43A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.25 6.62l3.99 3.1A7.2 7.2 0 0 1 12 4.75z"/></svg>';
+const PROTON_SVG = svg('<path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5-4.9 7.5-9.5V6z"/><path d="m8.5 10 3.5 2.6 3.5-2.6"/>', 18, 1.7);
+function vLogin(edit) {
+  if (!ui.login) ui.login = { mode: 'new', email: (state.account && state.account.email) || '', pw: '', show: false, tried: false };
+  const d = ui.login, isNew = d.mode === 'new', emErr = d.tried && !emailOk(d.email), pwErr = d.tried && (isNew ? !pwStrong(d.pw, d.email) : !d.pw);
+  return `<main class="screen login${edit ? '' : ' onb' + onbGo('login')}" id="login" style="${edit ? '' : 'min-height:calc(100dvh + var(--vfix,0px));justify-content:center'}">
+    ${edit ? backHtml(L('Account', 'Konto')) : ''}
+    <header class="loginhead"><div class="loginmark" aria-hidden="true">KAJZEN<span>TRAINING CLUB</span></div>
+      <h1 class="title">${isNew ? L('Create your account', 'Opret din konto') : L('Log in', 'Log ind')}</h1>
+      <div class="muted" style="margin-top:8px">${L('Keep your training safe, and take it with you to a new phone.', 'Pas på din træning, og tag den med til en ny telefon.')}</div></header>
+    <section class="authbtns">
+      <button class="authbtn apple" data-act="authProvider" data-p="apple" id="authApple">${APPLE_SVG}<span>${L('Continue with Apple', 'Fortsæt med Apple')}</span></button>
+      <button class="authbtn" data-act="authProvider" data-p="google" id="authGoogle">${GOOGLE_SVG}<span>${L('Continue with Google', 'Fortsæt med Google')}</span></button>
+      <button class="authbtn" data-act="authProvider" data-p="proton" id="authProton">${PROTON_SVG}<span>${L('Continue with Proton', 'Fortsæt med Proton')}</span></button></section>
+    <div class="author" aria-hidden="true"><span></span>${L('or with email', 'eller med e-mail')}<span></span></div>
+    <section class="authform">
+      <div class="seg" id="authMode"><button data-act="authMode" data-m="new" aria-pressed="${isNew}">${L('New account', 'Ny konto')}</button><button data-act="authMode" data-m="login" aria-pressed="${!isNew}">${L('Log in', 'Log ind')}</button></div>
+      <label class="label" for="authEmail">${L('Email', 'E-mail')}</label>
+      <input id="authEmail" class="text${emErr ? ' err' : ''}" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" data-input="authEmail" value="${esc(d.email)}" placeholder="${L('you@example.com', 'dig@eksempel.dk')}">
+      <div class="fielderr" id="authEmailErr"${emErr ? '' : ' hidden'}>${L('Write a whole email address, like you@example.com', 'Skriv en hel e-mailadresse, fx dig@eksempel.dk')}</div>
+      <label class="label" for="authPw">${L('Password', 'Adgangskode')}</label>
+      <div class="pwfield"><input id="authPw" class="text${pwErr ? ' err' : ''}" type="${d.show ? 'text' : 'password'}" maxlength="128" autocomplete="${isNew ? 'new-password' : 'current-password'}" autocapitalize="none" spellcheck="false" enterkeyhint="go" data-input="authPw" value="${esc(d.pw)}">
+        <button class="pwshow" data-act="authShow" aria-label="${d.show ? L('Hide password', 'Skjul adgangskode') : L('Show password', 'Vis adgangskode')}" aria-pressed="${d.show}">${d.show ? L('Hide', 'Skjul') : L('Show', 'Vis')}</button></div>
+      ${isNew ? `<div id="pwRules">${pwRulesHtml(d.pw, d.email)}</div>` : `<button class="link" style="align-self:flex-start;min-height:36px" data-act="authForgot" id="authForgot">${L('Forgot password?', 'Glemt adgangskode?')}</button>`}
+      <button class="btn" data-act="authGo" id="authGo">${isNew ? L('Create account', 'Opret konto') : L('Log in', 'Log ind')}</button></section>
+    <section class="loginfoot"><button class="btn-quiet" data-act="authSkip" id="authSkip">${edit ? L('Not now', 'Ikke nu') : L('Start without an account', 'Start uden konto')}</button>
+      <p class="muted small" id="authNote">${L('Accounts open with our server. Until then your training stays on this phone, and your password is never saved.', 'Konti åbner sammen med vores server. Indtil da bliver din træning på denne telefon, og din adgangskode gemmes aldrig.')}</p></section>
+  </main>`;
+}
+function authOffline(kind, email, mode) {
+  const how = kind === 'email' ? null : AUTH_NAME[kind];
+  openSheet(`<h2 id="mt">${L('Accounts open soon', 'Konti åbner snart')}</h2>
+    <p id="authOffMsg">${how ? L(`Signing in with ${how} works once our server is ready. Until then you start on this phone, and you can sign in with ${how} later under Settings › Account.`, `Log ind med ${how} virker, når vores server er klar. Indtil da starter du på denne telefon, og du kan logge ind med ${how} senere under Indstillinger › Konto.`)
+      : mode === 'login' ? L(`We have no server yet, so logging in can’t work right now. ${esc(email)} is kept on this phone, so you can log in with it later. Your password is not saved.`, `Vi har ingen server endnu, så du kan ikke logge ind lige nu. ${esc(email)} gemmes på denne telefon, så du kan logge ind med den senere. Din adgangskode gemmes ikke.`)
+      : L(`We have no server yet, so your account can’t be made right now. ${esc(email)} is kept on this phone, so you can finish with it later. Your password is not saved.`, `Vi har ingen server endnu, så din konto kan ikke oprettes lige nu. ${esc(email)} gemmes på denne telefon, så du kan gøre det færdigt senere. Din adgangskode gemmes ikke.`)}</p>
+    <button class="btn" data-act="authOfflineOk" data-k="${kind}">${L('Continue on this phone', 'Fortsæt på denne telefon')}</button>
+    <button class="btn-quiet" data-act="modalCancel">${L('Back', 'Tilbage')}</button>`, '.sheet .btn');
+}
+function authFinish(acc) {
+  state.account = { ...acc, at: Date.now() }; ui.login = null; save(true);
+  if (!state.settings.onboarded) { ui.screen = 'welcome'; render(); window.scrollTo(0, 0); return; }
+  back();
+}
+function vSetAccount() {
+  const a = state.account || { method: 'local' }, how = a.method === 'email' ? a.email : AUTH_NAME[a.method] || AUTH_NAME[a.want];
+  return setPage('setAccount', `<section class="list"><div class="label">${L('Account', 'Konto')}</div>
+      <div class="row"><span class="row-main">${L('Signed in', 'Logget ind')}</span><span class="right uw" id="accState">${a.method === 'local' && !a.want ? L('No, this phone only', 'Nej, kun denne telefon') : esc(how) + ' · ' + L('waiting for the server', 'venter på serveren')}</span></div></section>
+    <p class="muted small" style="margin:0 4px">${L('Accounts open with our server. Then you sign in once, and your workouts on this phone move into your account. Your password is never saved on the phone.', 'Konti åbner sammen med vores server. Så logger du ind én gang, og dine træninger på denne telefon flytter ind på din konto. Din adgangskode gemmes aldrig på telefonen.')}</p>
+    <section class="list"><button class="row" data-act="openLogin" id="openLogin"><span class="row-main">${a.method === 'local' && !a.want ? L('Sign in or create an account', 'Log ind eller opret en konto') : L('Change how you sign in', 'Skift hvordan du logger ind')}</span>${ICON.next}</button>
+      ${a.method !== 'local' || a.want ? `<button class="row" data-act="authForget" id="authForget"><span class="row-main danger">${L('Forget it on this phone', 'Glem det på denne telefon')}</span></button>` : ''}</section>`);
+}
+
 /* ---------- keep profiles friendly ----------
    Words are matched after undoing l33t-speak and stretched letters ("fuuuck"). Roots match inside words
    (so "motherf..." is caught); short words only match whole words, so "class" or "pistol" stay fine. */
-const BAD_ROOTS = ['fuck', 'shit', 'cunt', 'bitch', 'nigg', 'fagg', 'retard', 'whore', 'slut', 'kraftedeme', 'kraftidme', 'fisse', 'luder', 'perker', 'neger', 'kælling', 'bøsserøv', 'motherf'];
-const BAD_WORDS = ['ass', 'asshole', 'dick', 'cock', 'fag', 'pis', 'lort', 'pik', 'røv', 'fanden', 'satan', 'helvede', 'idiot', 'spasser', 'nazi'];
+const BAD_ROOTS = ['fuck', 'shit', 'cunt', 'bitch', 'nigg', 'fagg', 'retard', 'whore', 'slut', 'kraftedeme', 'kraftidme', 'fisse', 'luder', 'perker', 'neger', 'kælling', 'bøsserøv', 'motherf',
+  // 0.37: nothing pornographic, and more hate words. Long enough to never sit inside an ordinary word
+  'porn', 'pussy', 'blowjob', 'handjob', 'dildo', 'hentai', 'onlyfans', 'xxx', 'milf', 'boobs', 'titties', 'cumshot', 'penis', 'vagina', 'horny', 'incest', 'rapist', 'pedofil', 'pedophil', 'paedo', 'bdsm', 'fetish', 'nudes', 'sexy', 'analsex', 'orgasm', 'masturb', 'erotic', 'erotik', 'stripper', 'camgirl', 'kusse', 'liderlig', 'røvhul', 'knep', 'sædsprøjt', 'nazi', 'hitler', 'tranny', 'wetback', 'chink', 'mongoloid'];
+const BAD_WORDS = ['ass', 'asshole', 'dick', 'cock', 'fag', 'pis', 'lort', 'pik', 'røv', 'fanden', 'satan', 'helvede', 'idiot', 'spasser', 'nazi', 'sex', 'cum', 'tits', 'anal', 'anus', 'nude', 'naked', 'nøgen', 'rape', 'orgy', 'hore', 'heil', 'kkk', 'kike', 'spic', 'dyke', 'mongo', 'boob', 'boobs', 'jizz', 'twat'];
+// names that would look like us or like staff, so nobody can pose as KAJZEN (0.37)
+const RESERVED_USER = ['kajzen', 'admin', 'administrator', 'moderator', 'support', 'official', 'staff', 'system', 'root', 'help', 'team', 'null', 'undefined', 'everyone', 'anonymous'];
+const reservedUser = (u) => { const t = String(u || '').toLowerCase(), c = t.replace(/[._0-9]/g, ''), parts = t.split(/[._0-9]+/).filter(Boolean); // kajzen anywhere; the others as the whole name or one part of it, so badminton or supporter stay fine
+  return c.includes('kajzen') || RESERVED_USER.some((r) => c === r || parts.includes(r)) || /^mods?$/.test(c); };
 function cleanText(t) {
   return String(t || '').toLowerCase().replace(/[0@4]/g, (c) => ({ 0: 'o', '@': 'a', 4: 'a' }[c])).replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[5$]/g, 's').replace(/7/g, 't')
     .replace(/(.)\1{2,}/g, '$1$1').replace(/[^a-zæøå\s]/g, ' ');
 }
+const BAD_ALLOW = /therapist|scunthorpe|(es|sus|wes|middle)sex|shiitake|snigger|cocktail|cockpit|peacock|hancock|dickens|analys|analog|canal|assist|assum|class|bass|pass|grass|mass|psycho/g; // ordinary words with a root inside
 function hasBadWords(t) {
-  const c = cleanText(t); const squashed = c.replace(/(.)\1+/g, '$1');
+  const c = cleanText(t).replace(BAD_ALLOW, ' '); const squashed = c.replace(/(.)\1+/g, '$1');
   if (BAD_ROOTS.some((r) => c.includes(r) || squashed.includes(r.replace(/(.)\1+/g, '$1')))) return true;
   const words = c.split(/\s+/).filter(Boolean);
   return words.some((w) => BAD_WORDS.includes(w) || BAD_WORDS.includes(w.replace(/(.)\1+/g, '$1')));
@@ -5351,7 +5512,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.36' };
+const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.37' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -5362,6 +5523,7 @@ const PRIVACY = [
     ['Your name, username, country and bio; your sex, height, weight and body measurements; your goal, splits, workouts, notes and settings. They are kept in this browser’s storage on this phone.', 'Dit navn, brugernavn, land og bio; dit køn, din højde, vægt og dine kropsmål; dit mål, dine splits, træninger, noter og indstillinger. De gemmes i browserens lager på denne telefon.'],
     ['Your profile picture, banner and progress photos. They are kept in the browser’s database on this phone.', 'Dit profilbillede, banner og dine fremskridtsbilleder. De gemmes i browserens database på denne telefon.'],
     ['The screen you were on, so a refresh keeps your place. It is forgotten when the app is closed.', 'Den skærm, du var på, så en opdatering holder din plads. Den glemmes, når appen lukkes.'],
+    ['If you write your email on the sign-in screen, it is kept on this phone until accounts open. Your password is never saved. If you choose Apple, Google or Proton, only that choice is kept; nothing is sent to them.', 'Hvis du skriver din e-mail på login-skærmen, gemmes den på denne telefon, indtil konti åbner. Din adgangskode gemmes aldrig. Hvis du vælger Apple, Google eller Proton, gemmes kun det valg; der sendes intet til dem.'],
     ['A copy of the app itself so it works offline. It holds no personal data.', 'En kopi af selve appen, så den virker offline. Den indeholder ingen personlige data.']]],
   ['What the app sends', 'Hvad appen sender', [
     ['Nothing. There are no ads, no trackers and no cookies. The usage analytics switch is off by default, and nothing is sent in this version even when it is on.', 'Intet. Der er ingen reklamer, ingen sporing og ingen cookies. Kontakten for brugsstatistik er slået fra fra start, og intet bliver sendt i denne version, heller ikke når den er slået til.'],
@@ -5390,8 +5552,19 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.36';
+const VERSION = '0.37';
 const CHANGELOG = [
+  ['0.37', [
+    ['A sign-in screen first: create an account or log in with email and a strong password, or with Apple, Google or Proton. Accounts open with our server, so for now you start on this phone', 'En login-skærm først: opret en konto eller log ind med e-mail og en stærk adgangskode, eller med Apple, Google eller Proton. Konti åbner sammen med vores server, så indtil da starter du på denne telefon'],
+    ['Your password is never saved. A checklist shows what makes it strong as you type', 'Din adgangskode gemmes aldrig. En tjekliste viser, hvad der gør den stærk, mens du skriver'],
+    ['Settings › Account shows how you signed in, and opens the sign-in screen any time', 'Indstillinger › Konto viser, hvordan du er logget ind, og åbner login-skærmen når som helst'],
+    ['Usernames, names and bios can’t be sexual, offensive or pose as KAJZEN staff', 'Brugernavne, navne og bioer må ikke være seksuelle, krænkende eller ligne KAJZEN’s personale'],
+    ['Import from Hevy or Strong brings your split along: the workouts you came back to become its days, in your order, with their exercises, sets and reps', 'Import fra Hevy eller Strong tager dit split med: de træninger, du kom tilbage til, bliver dets dage, i din rækkefølge, med øvelser, sæt og reps'],
+    ['Imported workouts count for those days, so your previous weights and progress are there from the first workout', 'Importerede træninger tæller med på de dage, så dine tidligere vægte og fremskridt er der fra første træning'],
+    ['Hevy and Strong names like Bench Press (Barbell) find our own exercises, so they keep their muscles', 'Navne fra Hevy og Strong som Bench Press (Barbell) finder vores egne øvelser, så de beholder deres muskler'],
+    ['Routines has a Share button: pick a split and send it to a friend. Import a split is in the same place', 'Routines har en Del-knap: vælg et split og send det til en ven. Importér et split ligger samme sted'],
+    ['You choose what friends see, item by item, like your bodyweight. Bodyweight is hidden from friends until you turn it on', 'Du vælger selv, hvad venner ser, punkt for punkt, fx din kropsvægt. Kropsvægt er skjult for venner, indtil du slår den til'],
+    ['A number pad in workouts: big keys for weight and reps, → to the next field and ✓ to tick the set. Turn it off under Settings › Training', 'Et taltastatur under træningen: store taster til vægt og reps, → til næste felt og ✓ for at afkrydse sættet. Slå det fra under Indstillinger › Træning']]],
   ['0.36', [
     ['A new name: the app is now called KAJZEN Training Club. On the home screen it shows as KAJZEN', 'Nyt navn: appen hedder nu KAJZEN Training Club. På hjemmeskærmen står den som KAJZEN'],
     ['A new app icon: KAJZEN in bold white on black, with TRAINING CLUB under it', 'Nyt app-ikon: KAJZEN med fed hvid skrift på sort og TRAINING CLUB nedenunder'],
@@ -5663,7 +5836,7 @@ function vChangelog() {
       <ul class="cllist">${items.map(([en, da]) => `<li class="cl">${clText(L(en, da))}</li>`).join('')}</ul></section>`).join('')}</main>`;
 }
 
-const VIEWS = { contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, lift: vLift, tourIntro: vTourIntro, review: vReview, settings: vSettings, privacy: vPrivacy };
+const VIEWS = { setAccount: vSetAccount, login: () => vLogin(true), contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, lift: vLift, tourIntro: vTourIntro, review: vReview, settings: vSettings, privacy: vPrivacy };
 function translate() { /* replaced by the language layer */ }
 
 /* ---------- motion ----------
@@ -5783,6 +5956,7 @@ function render() {
   if (ui.pop) { const el = document.getElementById(ui.pop); if (el) { el.classList.add('pop'); const row = el.closest('.set-grid'); if (row && el.classList.contains('on')) row.classList.add('justdone'); } ui.pop = null; }
   updateRestBar(); updateMiniBar(); saveNav();
   if (ui.tour) tourPlace();
+  padSync();
 }
 
 /* ============================================================
@@ -5820,6 +5994,81 @@ function repeatWorkout(histId) {
 function markErr(ei, si, fields) {
   document.querySelectorAll(`[data-e="${ei}"][data-s="${si}"].num`).forEach((el) => { if (fields.includes(el.dataset.input)) el.classList.add('err'); });
 }
+/* ---------- the number pad (0.37) ----------
+   In a workout, weight, reps, minutes, km and incline are typed on big keys at the bottom, like a gym app, not the phone's keyboard.
+   The fields keep focus (inputmode none hides the keyboard), so a hardware keyboard still works. → goes to the next field,
+   ✓ ticks the set. The first key replaces what is in the field, like selecting it. Settings › Training can turn it off. */
+const padOn = () => state.settings.numpad !== false && !window.__noPad; // __noPad: the older tests type straight into the fields
+const PAD = { el: null, field: null, fresh: false, key: null };
+const PAD_ORDER = ['kg', 'reps', 'min', 'km', 'inc'];
+const padFields = () => [...document.querySelectorAll('input[data-pad]')];
+function padBuild() {
+  if (PAD.el) return PAD.el;
+  const k = (v, lbl, cls) => `<button type="button" class="pk${cls ? ' ' + cls : ''}" data-k="${v}" aria-label="${esc(lbl)}">${v === 'del' ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="m11.5 9.5 5 5M16.5 9.5l-5 5"/></svg>' : esc(v === 'dec' ? ',' : v)}</button>`;
+  const el = document.createElement('div'); el.id = 'numpad'; el.className = 'numpad'; el.setAttribute('role', 'group'); el.hidden = true;
+  el.innerHTML = `<div class="padtop"><button type="button" class="pt hide" data-k="hide" aria-label="${L('Hide number pad', 'Skjul taltastatur')}">${ICON.chev}</button><span class="padlbl" id="padLbl"></span>
+      <button type="button" class="pt" data-k="next" aria-label="${L('Next field', 'Næste felt')}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button type="button" class="pt ok" data-k="ok" aria-label="${L('Complete set', 'Færdig med sættet')}">${ICON.check}</button></div>
+    <div class="padkeys">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => k(d, d)).join('')}${k('dec', L('Decimal comma', 'Decimalkomma'), 'dec')}${k('0', '0')}${k('del', L('Delete', 'Slet'), 'del')}</div>`;
+  el.addEventListener('pointerdown', (ev) => { if (ev.target.closest('button')) ev.preventDefault(); }); // the field keeps its focus
+  el.addEventListener('mousedown', (ev) => { if (ev.target.closest('button')) ev.preventDefault(); });
+  el.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-k]'); if (b) padKey(b.dataset.k); });
+  document.body.appendChild(el); PAD.el = el; return el;
+}
+const padKeyOf = (f) => f && f.dataset.input + ':' + f.dataset.e + ':' + f.dataset.s;
+function padLabel(f) {
+  const n = { kg: 'kg', reps: L('Reps', 'Reps'), min: L('Minutes', 'Minutter'), km: 'km', inc: L('Incline %', 'Hældning %') }[f.dataset.input] || '';
+  return `${L('Set', 'Sæt')} ${Number(f.dataset.s) + 1} · ${n}`;
+}
+function padOpen(f) {
+  if (!padOn() || ui.screen !== 'workout') return;
+  const el = padBuild(), again = PAD.key === padKeyOf(f) && !el.hidden;
+  PAD.field = f; PAD.key = padKeyOf(f); if (!again) PAD.fresh = true;
+  document.querySelectorAll('input.padfocus').forEach((x) => x !== f && x.classList.remove('padfocus')); f.classList.add('padfocus');
+  el.querySelector('.dec').disabled = f.dataset.pad !== 'decimal';
+  el.querySelector('#padLbl').textContent = padLabel(f);
+  if (el.hidden) { el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
+  document.body.classList.add('padopen'); document.documentElement.style.setProperty('--padh', el.offsetHeight + 'px');
+  const r = f.getBoundingClientRect(), room = innerHeight - el.offsetHeight - 16; // keep the row you type in above the pad
+  if (r.bottom > room) window.scrollBy({ top: r.bottom - room + 12, behavior: 'smooth' }); else if (r.top < 80) window.scrollBy({ top: r.top - 96, behavior: 'smooth' });
+}
+function padClose() {
+  if (!PAD.el || PAD.el.hidden) return;
+  PAD.el.hidden = true; PAD.field = null; PAD.key = null; document.body.classList.remove('padopen');
+  document.querySelectorAll('input.padfocus').forEach((x) => x.classList.remove('padfocus'));
+}
+function padSet(f, v) { f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); }
+function padKey(k) {
+  const f = PAD.field; if (!f || !document.contains(f)) { padClose(); return; }
+  if (k === 'hide') { f.blur(); padClose(); return; }
+  if (k === 'next') { padNext(f); return; }
+  if (k === 'ok') { const ei = Number(f.dataset.e), si = Number(f.dataset.s); f.blur(); padClose(); toggleSetFromPad(ei, si); return; }
+  let v = PAD.fresh ? '' : f.value; const dec = f.dataset.pad === 'decimal', max = Number(f.getAttribute('maxlength')) || 6;
+  if (k === 'del') { v = PAD.fresh ? '' : v.slice(0, -1); }
+  else if (k === 'dec') { if (!dec || v.includes(',') || v.includes('.')) return; v = (v || '0') + ','; }
+  else {
+    const frac = v.split(/[,.]/)[1];
+    if (v.length >= max || (frac != null && frac.length >= 2)) return;
+    v = v === '0' ? k : v + k;
+  }
+  PAD.fresh = false; padSet(f, v);
+}
+function padNext(f) {
+  const all = padFields().filter((x) => !x.closest('.isdone')), i = all.indexOf(f);
+  const nx = all[i + 1] || null;
+  if (nx) nx.focus(); else { f.blur(); padClose(); }
+}
+function toggleSetFromPad(ei, si) { const s = state.active && state.active.ex[ei] && state.active.ex[ei].sets[si]; if (s && !s.done) toggleSet(ei, si); }
+function padSync() { // after a redraw the field is new: keep the pad on the same one, or close it
+  if (!PAD.el || PAD.el.hidden) return;
+  if (ui.screen !== 'workout' || !padOn()) { padClose(); return; }
+  const f = padFields().find((x) => padKeyOf(x) === PAD.key);
+  if (f && !f.closest('.isdone')) { PAD.field = f; f.classList.add('padfocus'); if (document.activeElement !== f) f.focus({ preventScroll: true }); } else padClose();
+}
+document.addEventListener('pointerdown', (ev) => { if (!PAD.el || PAD.el.hidden || PAD.el.contains(ev.target) || (ev.target.matches && ev.target.matches('input[data-pad]'))) return; const f = PAD.field; padClose(); if (f && document.activeElement === f) f.blur(); }, true); // a tap anywhere else, even on something that keeps focus
+document.addEventListener('focusin', (ev) => { const f = ev.target; if (f && f.matches && f.matches('input[data-pad]')) padOpen(f); else if (PAD.el && !PAD.el.hidden && !(PAD.el.contains(f))) padClose(); });
+document.addEventListener('focusout', (ev) => { if (!ev.target.matches || !ev.target.matches('input[data-pad]')) return; setTimeout(() => { const a = document.activeElement; if (a && a.matches && a.matches('input[data-pad]')) return; if (PAD.field && !document.contains(PAD.field)) return; padClose(); }, 0); }); // tapped somewhere else: the pad goes; a redraw keeps it (padSync)
+
 function toggleSet(ei, si) {
   const a = state.active; const e = a && a.ex[ei]; const s = e && e.sets[si];
   if (!s) return;
@@ -6013,6 +6262,86 @@ function exportCsv() {
   document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast('Exported ' + (rows.length - 1) + ' sets');
 }
+/* Hevy and Strong write "Bench Press (Barbell)": find our own exercise for it, so it keeps its muscles. Only a sure match; otherwise the name stays your own exercise */
+const IMP_BASE = { squat: { barbell: 'Back Squat' }, 'bicep curl': { dumbbell: 'Dumbbell Curl', barbell: 'Barbell Curl', cable: 'Cable Curl', 'ez bar': 'EZ-Bar Curl' }, 'biceps curl': { dumbbell: 'Dumbbell Curl', barbell: 'Barbell Curl', cable: 'Cable Curl' },
+  'shoulder press': { dumbbell: 'Seated Dumbbell Press', barbell: 'Overhead Press', machine: 'Machine Shoulder Press' }, 'overhead press': { dumbbell: 'Seated Dumbbell Press', machine: 'Machine Shoulder Press' },
+  'bent over row': { barbell: 'Barbell Row', dumbbell: 'One-Arm Dumbbell Row' }, 'chest fly': { dumbbell: 'Dumbbell Flye', cable: 'Cable Flye', machine: 'Pec Deck' }, 'seated row': { cable: 'Seated Cable Row' },
+  'triceps extension': { cable: 'Overhead Triceps Extension' }, 'skullcrusher': { barbell: 'Skull Crusher', dumbbell: 'Skull Crusher' }, 'chest press': { machine: 'Machine Chest Press' }, 'incline bench press': { dumbbell: 'Incline Dumbbell Press' },
+  'calf raise': { machine: 'Standing Calf Raise' }, 'leg curl': { machine: 'Seated Leg Curl' }, 'lying leg curl': { machine: 'Lying Leg Curl' }, 'hip thrust': { barbell: 'Hip Thrust', machine: 'Hip Thrust' } };
+const BARBELL_ONLY = new Set('bench incbench declbench deadlift ohp squat frontsquat cgbench rdl pendlay rackpull sumodl goodmorning row curl ezcurl hipthrust'.split(' '));
+function libForImport(name) {
+  const lib = state.lib.filter((l) => !l.hidden), n = name.toLowerCase();
+  const exact = lib.find((l) => l.name.toLowerCase() === n); if (exact) return exact;
+  const byName = (t) => lib.find((l) => normQ(l.name) === normQ(t)) || null;
+  const m = n.match(/^(.*?)\s*\(([^)]*)\)\s*$/); if (!m) return byName(name);
+  const base = m[1].trim(), eq = m[2].trim().replace(/-/g, ' ');
+  const known = (IMP_BASE[base] || {})[eq]; if (known) return byName(known);
+  const pre = byName(eq.replace(/\b\w/g, (c) => c.toUpperCase()) + ' ' + base); if (pre) return pre; // "Lateral Raise (Cable)" is our Cable Lateral Raise
+  const x = byName(base); if (!x) return null;
+  const e = eqOf(x.id);
+  const fits = /^(barbell|ez bar|trap bar)$/.test(eq) ? e === 'Free weight' || x.id === 'hipthrust'
+    : /^(dumbbell|kettlebell)$/.test(eq) ? e === 'Free weight' && !BARBELL_ONLY.has(x.id)
+    : eq === 'cable' ? e === 'Cable' : /machine|lever|plate/.test(eq) ? e === 'Machine' : /bodyweight|weighted|assisted/.test(eq) ? e === 'Bodyweight' : false;
+  return fits ? x : null;
+}
+/* the split you trained by: the workout names you came back to in your last 8 weeks, their order and their exercises (0.37) */
+const GENERIC_WORKOUT = /^(imported workout|workout|quick workout|new workout|(early )?(morning|midday|lunch|afternoon|evening|night|late night|weekend) workout|tr(æ|ae)ning)$/i;
+function splitFromHistory(ws) {
+  ws = ws.filter((w) => !GENERIC_WORKOUT.test(w.name.trim())).sort((a, b) => a.start - b.start); if (!ws.length) return null;
+  const last = ws[ws.length - 1].start, win = ws.filter((w) => w.start > last - 56 * DAY);
+  const cnt = new Map(); win.forEach((w) => { const k = w.name.trim().toLowerCase(); cnt.set(k, (cnt.get(k) || 0) + 1); });
+  const top = Math.max(...cnt.values());
+  let keys = [...cnt.entries()].filter(([, c]) => c >= Math.max(2, Math.ceil(top * 0.4))).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k]) => k);
+  if (!keys.length || (keys.length === 1 && top < 3)) return null;
+  const seq = win.map((w) => w.name.trim().toLowerCase()).filter((k) => keys.includes(k));
+  const seen = new Set(); let i = seq.length - 1; for (; i >= 0 && seen.size < keys.length; i--) seen.add(seq[i]); // back to where your latest round started
+  const order = []; seq.slice(i + 1).forEach((k) => { if (!order.includes(k)) order.push(k); });
+  const first = order.indexOf(seq.find((k) => order.includes(k))); keys = order.slice(first).concat(order.slice(0, first)); // your latest round, starting from the day you started with
+  const days = keys.map((k) => {
+    const occ = win.filter((w) => w.name.trim().toLowerCase() === k), w = occ[occ.length - 1];
+    const ex = w.ex.map((e) => {
+      if (isCardio(e.exId)) return { exId: e.exId, sets: 1, min: 0, max: 0 };
+      const work = e.sets.filter((x) => isWeightSet(x) && x.type !== 'warmup'), reps = work.map((x) => x.reps);
+      if (!work.length) return null;
+      const lo = Math.max(1, Math.min(50, Math.min(...reps))), hi = Math.max(lo, Math.min(50, Math.max(...reps)));
+      return { exId: e.exId, sets: Math.min(10, work.length), min: lo, max: hi };
+    }).filter(Boolean);
+    const wd = [0, 0, 0, 0, 0, 0, 0]; occ.forEach((o) => wd[(new Date(o.start).getDay() + 6) % 7]++);
+    const best = wd.indexOf(Math.max(...wd));
+    return { name: w.name.trim(), k, ex, n: occ.length, wd: best, wdShare: wd[best] / occ.length };
+  }).filter((d) => d.ex.length);
+  if (!days.length) return null;
+  const byWeek = days.length > 1 && days.every((d) => d.n >= 2 && d.wdShare >= 0.7) && new Set(days.map((d) => d.wd)).size === days.length; // the same weekday each time: a weekly split
+  const week = [null, null, null, null, null, null, null]; if (byWeek) days.forEach((d, j) => { week[d.wd] = j; });
+  const lastK = seq[seq.length - 1], next = Math.max(0, (days.findIndex((d) => d.k === lastK) + 1) % days.length);
+  return { mode: byWeek ? 'week' : 'cycle', days, week, next };
+}
+function applyImportedSplit(ws, source) {
+  const plan = splitFromHistory(ws); if (!plan) return null;
+  const sameNames = (r) => { const a = r.days.filter((d) => !d.rest).map((d) => d.name.trim().toLowerCase()).sort().join('|'); return a === plan.days.map((d) => d.k).sort().join('|'); };
+  let r = state.routines.find(sameNames), made = false;
+  if (!r) {
+    const nm = plan.days.length <= 4 && plan.days.every((d) => d.name.length <= 12) ? plan.days.map((d) => d.name).join(' / ') : L('Split from ', 'Split fra ') + source;
+    r = newRoutine(uniqueSplitName(nm.slice(0, 40)), plan.mode); r.imported = source;
+    r.days = plan.days.map((d) => ({ id: uid(), name: d.name, rest: false, ex: d.ex }));
+    r.week = plan.week.map((j) => (j === null ? null : r.days[j].id)); r.next = plan.next;
+    state.routines.push(r); made = true;
+  }
+  ws.forEach((w) => { if (w.dayId) return; const d = r.days.find((x) => !x.rest && x.name.trim().toLowerCase() === w.name.trim().toLowerCase()); if (d) w.dayId = d.id; }); // your history counts for the day: previous weights, times, progress
+  const wasActive = !!activeRoutine(); if (!wasActive) state.activeRoutineId = r.id;
+  return { r, made, active: state.activeRoutineId === r.id, linked: ws.filter((w) => r.days.some((d) => d.id === w.dayId)).length };
+}
+function importedSplitHtml(res, n, sets) {
+  const r = res.r, pl = (k, en, enP, da, daP) => k + ' ' + L(k === 1 ? en : enP, k === 1 ? da : daP);
+  const wdN = L(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn']);
+  return `<h2 id="mt">${res.made ? L('Your split came along', 'Dit split kom med') : L('Workouts imported', 'Træninger importeret')}</h2>
+    <p id="impSplitLead">${L(`${pl(n, 'workout', 'workouts', 'træning', 'træninger')} and ${sets} sets imported.`, `${pl(n, 'workout', 'workouts', 'træning', 'træninger')} og ${sets} sæt importeret.`)} ${res.made ? L('From the workouts you came back to, we made your split. Change it any time under Routines.', 'Ud fra de træninger, du kom tilbage til, har vi lavet dit split. Du kan altid ændre det under Routines.') : L(`They count for your split ${r.name}.`, `De tæller med i dit split ${r.name}.`)}</p>
+    <div class="impcard" id="impSplit"><div class="impname uw">${esc(r.name)}</div>
+      <div class="muted small" id="impSplitMode">${r.mode === 'cycle' ? L('Cycle, in the order you trained', 'Cyklus, i den rækkefølge du trænede') : L('Weekdays, the days you trained', 'Ugedage, de dage du trænede')} · ${pl(r.days.length, 'day', 'days', 'dag', 'dage')}</div>
+      <div class="impdays">${r.days.map((d) => { const w = r.mode === 'week' ? r.week.indexOf(d.id) : -1; return `<span>${esc(d.name)}${w >= 0 ? ' (' + wdN[w] + ')' : ''} · ${pl(d.ex.length, 'exercise', 'exercises', 'øvelse', 'øvelser')}</span>`; }).join('<br>')}</div></div>
+    ${res.active ? `<button class="btn" data-act="openRoutine" data-id="${r.id}">${L('See the split', 'Se splittet')}</button><button class="btn-quiet" data-act="modalCancel">${L('Done', 'Færdig')}</button>`
+      : `<button class="btn" data-act="useImported" data-id="${r.id}">${L('Use this split', 'Brug dette split')}</button><button class="btn-quiet" data-act="modalCancel">${L('Keep my current split', 'Behold mit nuværende split')}</button>`}`;
+}
 async function importCsv(file) {
   if (!file) return;
   if (file.size > 5 * 1024 * 1024) { toast('File is too large (max 5 MB)'); return; }
@@ -6041,7 +6370,8 @@ async function importCsv(file) {
     const name = ((cName >= 0 ? r[cName] : '') || 'Imported workout').trim().slice(0, 40);
     const key = t + '|' + name; if (known.has(key)) return;
     let w = byKey.get(key); if (!w) { w = { id: uid(), dayId: null, name, start: t, end: t + 3600000, ex: [] }; byKey.set(key, w); }
-    let x = state.lib.find((l) => !l.hidden && l.name.toLowerCase() === exN.toLowerCase());
+    let x = libForImport(exN);
+    if (x && (x.type === 'cardio') !== !isWeightSet(set)) x = state.lib.find((l) => !l.hidden && l.name.toLowerCase() === exN.toLowerCase() && (l.type === 'cardio') === !isWeightSet(set)) || null; // a sure match only if it is logged the same way
     if (!x) { const cardio = !isWeightSet(set); x = { id: 'c_' + uid(), name: exN, muscle: cardio ? 'Cardio' : 'Other', type: cardio ? 'cardio' : 'weight', custom: true }; state.lib.push(x); }
     if ((x.type === 'cardio') !== !isWeightSet(set)) return; // skip rows that don't match how the exercise is logged
     let e = w.ex.find((y) => y.exId === x.id); if (!e) { e = { exId: x.id, sets: [] }; w.ex.push(e); }
@@ -6049,7 +6379,11 @@ async function importCsv(file) {
   });
   if (!byKey.size) { toast('No new workouts found'); return; }
   state.history.push(...byKey.values()); state.history.sort((a, b) => a.start - b.start);
-  save(true); render(); toast('Imported ' + byKey.size + ' workouts (' + sets + ' sets)');
+  const src = head.includes('exercise_title') ? 'Hevy' : head.includes('incline') ? 'KAJZEN' : 'Strong';
+  const res = applyImportedSplit([...byKey.values()], src);
+  save(true); render();
+  if (res && (res.made || !res.active)) { $toast.classList.remove('show'); openSheet(importedSplitHtml(res, byKey.size, sets), '.sheet .btn'); }
+  else toast(L(`Imported ${byKey.size} workouts (${sets} sets)`, `${byKey.size} træninger importeret (${sets} sæt)`) + (res ? ' · ' + res.r.name : ''));
 }
 
 /* ---------- a split as a CSV file: share one with a friend, import one ----------
@@ -6117,12 +6451,16 @@ async function shareSplitFile(r, withKg) {
 }
 const shareKgSub = (on) => (on ? L('Your latest working weight goes with each exercise', 'Din seneste arbejdsvægt kommer med til hver øvelse') : L('Only exercises, sets and reps go in the file', 'Kun øvelser, sæt og reps kommer med i filen'));
 function shareSheetHtml() {
-  const r = routineById(ui.routineId); if (!r) return '';
+  const list = !!(ui.share && ui.share.list), r = routineById((ui.share && ui.share.rid) || ui.routineId);
+  const imp = `<div class="list" id="shareImport"><div class="label">${L('Got a split from a friend?', 'Har du fået et split af en ven?')}</div><button class="row" data-act="importSplitClick" id="importSplitBtn"><span class="row-main">${L('Import a split', 'Importér et split')}</span><span class="right">${ICON.importf}</span></button></div>`;
+  if (!r) return list ? `<h2 id="mt">${L('Share or import', 'Del eller importér')}</h2><p>${L('Make a split first, then you can share it here.', 'Lav et split først, så kan du dele det her.')}</p>${imp}<button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>` : '';
   const on = !!(ui.share && ui.share.kg);
-  return `<h2 id="mt">${L('Share split', 'Del split')}</h2>
-    <p>${esc(L(`Sends “${r.name}” as a CSV file. Your friend taps Import under Routines to add it.`, `Sender “${r.name}” som en CSV-fil. Din ven trykker på Importér under Routines for at tilføje det.`))}</p>
+  return `<h2 id="mt">${list ? L('Share or import', 'Del eller importér') : L('Share split', 'Del split')}</h2>
+    <p>${esc(L(`Sends “${r.name}” as a file, by Messages, AirDrop or mail. Your friend opens KAJZEN, taps Share under Routines and then Import a split.`, `Sender “${r.name}” som en fil, med Beskeder, AirDrop eller mail. Din ven åbner KAJZEN, trykker på Del under Routines og så Importér et split.`))}</p>
+    ${list && state.routines.length > 1 ? `<div class="list" id="sharePick"><div class="label">${L('Which split', 'Hvilket split')}</div>${state.routines.map((x) => `<button class="row" data-act="sharePick" data-id="${x.id}" aria-pressed="${x.id === r.id}"><span class="row-main uw">${esc(x.name)}</span><span class="right">${x.id === r.id ? ICON.check : ''}</span></button>`).join('')}</div>` : ''}
     <div class="list"><div class="row"><div><div>${L('Include weights', 'Tag vægte med')}</div><div class="sub" id="shareKgSub">${esc(shareKgSub(on))}</div></div>${switchHtml(on, 'shareKg', L('Include weights', 'Tag vægte med'))}</div></div>
     <button class="btn" data-act="shareSplitGo">${L('Share split', 'Del split')}</button>
+    ${list ? imp : ''}
     <button class="btn-quiet" data-act="modalCancel">${L('Cancel', 'Annuller')}</button>`;
 }
 
@@ -6526,6 +6864,7 @@ const A = {
   },
   setTheme(d) { state.settings.theme = d.v; save(true); applyTheme(); render(); },
   setMotion(d) { state.settings.motion = d.v; save(true); applyMotion(); render(); },
+  toggleNumpad() { state.settings.numpad = !padOn(); save(true); render(); },
   toggleFx() { state.settings.fx = state.settings.fx === false; save(true); render(); },
   async invite() {
     const u = state.settings.username; const data = { title: 'Train with me', text: u ? `Find me as @${u} in the app.` : 'Train with me in this app.', url: location.origin + location.pathname };
@@ -6644,6 +6983,23 @@ const A = {
   },
   openGoals() { ui.profTab = 'profile'; tab('profile'); requestAnimationFrame(() => { const c = document.getElementById('goalsCard'); if (c) c.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); }); },
   openSet: (d) => { if (SET_NAME[d.p]) go(d.p); },
+  openLogin() { ui.login = null; go('login'); },
+  authMode(d) { const l = ui.login; l.mode = d.m === 'login' ? 'login' : 'new'; l.tried = false; render(); },
+  authShow() { const l = ui.login; l.show = !l.show; const i = document.getElementById('authPw'), b = document.querySelector('[data-act=authShow]');
+    if (i) i.type = l.show ? 'text' : 'password'; if (b) { b.textContent = l.show ? L('Hide', 'Skjul') : L('Show', 'Vis'); b.setAttribute('aria-pressed', String(l.show)); b.setAttribute('aria-label', l.show ? L('Hide password', 'Skjul adgangskode') : L('Show password', 'Vis adgangskode')); } },
+  async authGo() {
+    const l = ui.login; l.email = l.email.trim(); l.tried = true;
+    if (!emailOk(l.email)) { render(); toast(L('Check your email address', 'Tjek din e-mailadresse')); focusInput('authEmail'); return; }
+    if (l.mode === 'new' ? !pwStrong(l.pw, l.email) : !l.pw) { render(); toast(l.mode === 'new' ? L('Choose a stronger password', 'Vælg en stærkere adgangskode') : L('Write your password', 'Skriv din adgangskode')); focusInput('authPw'); return; }
+    const r = await AUTH.email(l.mode, l.email); l.pw = ''; // the password leaves memory at once; it is never saved
+    if (r.offline) authOffline('email', l.email, l.mode);
+  },
+  async authProvider(d) { const r = await AUTH.provider(d.p); if (r.offline) authOffline(d.p); },
+  authOfflineOk(d) { closeModal(); const l = ui.login || {}; authFinish(d.k === 'email' ? { method: 'email', email: String(l.email || '').trim().toLowerCase(), pending: true } : { method: 'local', want: d.k, pending: true }); },
+  authForgot() { toast(L('Resetting your password by email comes with the server', 'Nulstilling af adgangskode via e-mail kommer med serveren')); },
+  authSkip() { if (state.settings.onboarded && state.account) { ui.login = null; back(); return; } authFinish({ method: 'local' }); },
+  authForget() { confirmSheet({ title: L('Forget your sign-in on this phone?', 'Glem dit login på denne telefon?'), text: L('Your workouts stay. Only the saved email or sign-in choice goes.', 'Dine træninger bliver. Kun den gemte e-mail eller dit valg af login forsvinder.'), ok: L('Forget', 'Glem'), danger: true,
+    onOk: () => { state.account = { method: 'local', at: Date.now() }; save(true); render(); toast(L('Forgotten on this phone', 'Glemt på denne telefon')); } }); },
   openChangelog: () => go('changelog'),
   openBadges: () => go('badges'),
   tourStart() { state.settings.tourSeen = true; ui.recoAdded = null; save(true); tourGo(0); },
@@ -6753,6 +7109,8 @@ const A = {
   profStyle(d) { ui.profStyle = ui.profStyle === d.v ? '' : d.v; render(); },
   profPrivate() { ui.profPriv.private = !ui.profPriv.private; render(); },
   profShow(d) { ui.profPriv.show[d.k] = !ui.profPriv.show[d.k]; render(); },
+  profFriend(d) { if (!(d.k in PRIV_ITEMS)) return; ui.profPriv.friends[d.k] = !ui.profPriv.friends[d.k]; render(); },
+  openWhoSees() { A.editProfile(); setTimeout(() => { const el = document.getElementById('friendsEdit'); if (el) el.scrollIntoView({ block: 'start' }); }, 50); },
   viewAs() { ui.viewAs = 'public'; go('publicProfile'); },
   viewAsMode(d) { ui.viewAs = d.v; render(); },
   previewRequest() { toast('This is a preview. Friend requests start with the server update'); },
@@ -6864,7 +7222,11 @@ const A = {
   // share a split as a CSV file, import one
   shareSplit() { if (!routineById(ui.routineId)) return; ui.share = { kg: false }; openSheet(shareSheetHtml(), '.sheet .btn'); },
   shareKg(d, el) { ui.share = ui.share || {}; ui.share.kg = !ui.share.kg; el.setAttribute('aria-checked', String(ui.share.kg)); const s = document.getElementById('shareKgSub'); if (s) s.textContent = shareKgSub(ui.share.kg); },
-  shareSplitGo() { const r = routineById(ui.routineId); if (!r) return; const kg = !!(ui.share && ui.share.kg); closeModal(); shareSplitFile(r, kg); },
+  shareMenu() { const a = activeRoutine() || state.routines[0]; ui.share = { kg: false, list: true, rid: a ? a.id : null }; openSheet(shareSheetHtml(), '.sheet .btn'); },
+  sharePick(d) { if (!ui.share) return; ui.share.rid = d.id; const r = routineById(d.id); // only the rows and the text change, so the sheet stays where it is
+    document.querySelectorAll('#sharePick .row').forEach((b) => { const on = b.dataset.id === d.id; b.setAttribute('aria-pressed', String(on)); b.querySelector('.right').innerHTML = on ? ICON.check : ''; });
+    const p = document.querySelector('.sheet h2 + p'); if (p && r) p.textContent = L(`Sends “${r.name}” as a file, by Messages, AirDrop or mail. Your friend opens KAJZEN, taps Share under Routines and then Import a split.`, `Sender “${r.name}” som en fil, med Beskeder, AirDrop eller mail. Din ven åbner KAJZEN, trykker på Del under Routines og så Importér et split.`); },
+  shareSplitGo() { const r = routineById((ui.share && ui.share.rid) || ui.routineId); if (!r) return; const kg = !!(ui.share && ui.share.kg); closeModal(); shareSplitFile(r, kg); },
   importSplitClick() { closeModal(); const f = document.getElementById('splitFile'); f.value = ''; f.click(); },
   impKg(d, el) { const p = ui.splitImport; if (!p) return; p.useKg = !p.useKg; el.setAttribute('aria-checked', String(p.useKg)); },
   importSplitGo() {
@@ -7124,6 +7486,7 @@ const A = {
   // settings
   toggleHealth() { state.settings.health = !state.settings.health; save(true); render(); },
   toggleAnalytics() { state.settings.analytics = !state.settings.analytics; save(true); render(); },
+  useImported(d) { closeModal(); state.activeRoutineId = d.id; save(true); render(); toast(L(`${(routineById(d.id) || {}).name} is now your split`, `${(routineById(d.id) || {}).name} er nu dit split`)); },
   importClick() { const f = document.getElementById('importFile'); f.value = ''; f.click(); },
   exportCsv: () => exportCsv(),
   openPrivacy: () => go('privacy'),
@@ -7137,12 +7500,14 @@ const A = {
   },
   askDemo() {
     confirmSheet({ title: 'Load demo data?', text: 'This replaces your splits and workouts with two sample splits and a year of workouts. Your name, body stats and goal are kept.', ok: 'Load demo data', onOk() {
-      const settings = state.settings; const body = state.body; const goal = state.goal; // keep username, country, bio and rest settings too
-      state = demoState(); state.settings = settings; state.body = body; state.goal = goal; save(true); ui.stack = []; ui.screen = 'today'; render(); toast('Demo data loaded');
+      const settings = state.settings; const body = state.body; const goal = state.goal, account = state.account; // keep username, country, bio, rest settings and how you signed in too
+      state = demoState(); state.settings = settings; state.body = body; state.goal = goal; state.account = account; save(true); ui.stack = []; ui.screen = 'today'; render(); toast('Demo data loaded');
     } });
   }
 };
 const INPUT = {
+  authEmail(el) { ui.login.email = el.value; const r = document.getElementById('pwRules'); if (r) r.innerHTML = pwRulesHtml(ui.login.pw, el.value); if (ui.login.tried) { const ok = emailOk(el.value); el.classList.toggle('err', !ok); const e = document.getElementById('authEmailErr'); if (e) e.hidden = ok; } },
+  authPw(el) { ui.login.pw = el.value; const r = document.getElementById('pwRules'); if (r) r.innerHTML = pwRulesHtml(el.value, ui.login.email); if (ui.login.tried) el.classList.toggle('err', ui.login.mode === 'new' ? !pwStrong(el.value, ui.login.email) : !el.value); },
   gdPct: (el) => { if (!ui.goalDraft2) return; ui.goalDraft2.pct = el.value; const line = document.getElementById('goalNowLine'); if (line) line.textContent = pctGoalLine(ui.goalDraft2); },
   contactText: (el) => { if (ui.contact) ui.contact.text = el.value; },
   gdKg: (el) => { if (ui.goalDraft2) ui.goalDraft2.kg = el.value; },
@@ -7346,7 +7711,7 @@ $modal.addEventListener('touchcancel', () => { if (sheetDrag.sheet) sheetDragEnd
    One history entry sits above the app, so the phone's back gesture steps back inside the app instead of leaving it.
    The screen you are on is kept for this session, so pulling down to refresh keeps you where you were. */
 const NAV_KEY = 'traeningsapp-nav';
-const NAV_SAFE = ['contact', 'setLook', 'setUnits', 'setTraining', 'setNotify', 'setData', 'setSetup', 'setPrivacy', 'setAbout', 'today', 'routines', 'arena', 'friends', 'profile', 'progress', 'split', 'day', 'lift', 'workoutDetail', 'settings', 'myEx', 'badges', 'ranks', 'leaderboard', 'notes', 'body', 'privacy', 'privacyPolicy', 'changelog', 'review', 'workout', 'training', 'muscles', 'readiness', 'bodyProgress'];
+const NAV_SAFE = ['setAccount', 'contact', 'setLook', 'setUnits', 'setTraining', 'setNotify', 'setData', 'setSetup', 'setPrivacy', 'setAbout', 'today', 'routines', 'arena', 'friends', 'profile', 'progress', 'split', 'day', 'lift', 'workoutDetail', 'settings', 'myEx', 'badges', 'ranks', 'leaderboard', 'notes', 'body', 'privacy', 'privacyPolicy', 'changelog', 'review', 'workout', 'training', 'muscles', 'readiness', 'bodyProgress'];
 function saveNav() {
   try { sessionStorage.setItem(NAV_KEY, JSON.stringify({ screen: ui.screen, routineId: ui.routineId, dayId: ui.dayId, liftId: ui.liftId, workoutId: ui.workoutId, profTab: ui.profTab, y: window.scrollY,
     stack: ui.stack.filter((p) => NAV_SAFE.includes(p.screen)) })); } catch (e) { /* private mode: nothing to keep */ }
