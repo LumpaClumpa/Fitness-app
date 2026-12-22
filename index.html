@@ -42,7 +42,7 @@ html[data-theme="light"] svg text[fill="#9A9AA0"]:not(.keep),html[data-theme="li
 html[data-theme="light"] svg [stroke^="rgba(237,237,235"],html[data-theme="light"] svg [stroke^="rgba(255,255,255"]{stroke:rgba(0,0,0,.12)}
 html[data-theme="light"] svg [stroke="#232325"],html[data-theme="light"] svg [stroke="#222224"]{stroke:var(--raised)}
 /* the monthly recap keeps its dark story look in light mode */
-html[data-theme="light"] .recap{--fg:#FFFFFF;--muted:#AEAEB2;--faint:#9A9AA0;--accent:#FFFFFF;--on-fg:#141415;--surface:#1C1C1E;--raised:#2C2C2E;--raised2:#3A3A3C;--line:rgba(255,255,255,.06);--line2:rgba(255,255,255,.12);color-scheme:dark}
+html[data-theme="light"] .recap .rbars span{background:rgba(0,0,0,.12)}html[data-theme="light"] .recap .rbars span.on{background:var(--fg)}
 html[data-theme="light"] .pod.p1 .n{background-image:linear-gradient(180deg,#48484E 0%,#111113 100%)}
 html[data-theme="light"] .pod.p2 .n{background-image:linear-gradient(180deg,#6E7480 0%,#3A3F48 100%)}
 html[data-theme="light"] .pod.p3 .n{background-image:linear-gradient(180deg,#B06E3E 0%,#6E3E1C 100%)}
@@ -499,6 +499,14 @@ button.pbtn:active{transform:scale(.97)}
 .rbig small{font-size:24px;font-weight:500;letter-spacing:0;margin-left:8px;color:var(--muted)}
 .rh{font-size:34px;font-weight:500;letter-spacing:-.02em;line-height:1.1;margin:0}
 .rp{font-size:17px;color:var(--muted);margin:0;line-height:1.4}
+.rlist .rup,.rgoals .rup{color:var(--up)}
+.rgoals{display:flex;flex-direction:column;gap:16px;margin-top:8px}
+.rgoal{display:flex;flex-direction:column;gap:8px}
+.rgtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:16px;font-weight:600}
+.rgtop b{flex:none;font-variant-numeric:tabular-nums}
+.rgbar{display:block;height:6px;border-radius:3px;background:var(--raised);overflow:hidden}
+.rgbar i{display:block;height:100%;border-radius:3px;background:var(--fg)}
+.rgline{font-size:13px;color:var(--muted)}
 .rlist{display:flex;flex-direction:column;margin-top:8px}
 .rlist div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid var(--line2);font-size:15px}
 .rlist div span:last-child{flex:none;color:var(--muted);text-align:right;font-family:var(--mono);font-size:14px;max-width:62%;text-wrap:balance}
@@ -565,6 +573,102 @@ button.pbtn:active{transform:scale(.97)}
 .foldbody>section>.headrow:first-child:not(:has(button)){display:none}
 .folds{gap:0}
 /* 0.31: a cleaner profile and Review, each part its own card */
+.setrow{gap:12px;justify-content:flex-start;min-height:56px}
+.setrow .row-main{flex:1}
+.setrow .right{color:var(--muted);font-family:inherit;font-size:15px}
+.setrow>svg:last-child{flex:none;color:var(--faint)}
+.setpage>section:nth-of-type(1)>.label:first-child{display:none} /* the page title already says it */
+.setpage .right{font-family:inherit;color:var(--muted)}
+.clcard{background:var(--surface);border-radius:20px;padding:16px 16px 12px}
+.clhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.clhead h2{margin:0;font-size:17px;font-weight:600}
+.clnow{font-size:12px;font-weight:600;color:var(--up);background:color-mix(in srgb,var(--up) 16%,transparent);padding:3px 10px;border-radius:12px}
+.cllist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.cllist li{position:relative;padding-left:16px;font-size:15px;line-height:21px;color:var(--muted)}
+.cllist li::before{content:'';position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:3px;background:var(--fg)}
+.cllist li b{font-weight:600;color:var(--fg)}
+/* your own goals */
+#goalsCard{border:0;border-radius:20px;padding:4px 16px 12px}
+#goalsCard>.headrow{padding:14px 0 6px}
+#goalsCard>.headrow .link-muted{flex:none;white-space:nowrap}
+.goallist{display:flex;flex-direction:column}
+.goalrow{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line);color:var(--fg);min-height:44px}
+.goallist>.goalrow:first-child{border-top:0}
+.grtop{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.grname{font-size:16px;line-height:22px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.grpct{flex:none;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;display:flex;align-items:center}
+.goalrow.hit .grpct{color:var(--up)}
+.grbar{display:block;height:6px;border-radius:3px;background:var(--raised);overflow:hidden}
+.grbar i{display:block;height:100%;border-radius:3px;background:var(--fg);transition:width .5s var(--glide)}
+.goalrow.hit .grbar i{background:var(--up)}
+.grline{font-size:13px;line-height:18px;color:var(--muted)}
+.grline .gdelta{color:var(--up);font-weight:600}
+.goalempty{margin:0 0 4px;line-height:19px}
+.goalgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.unitin{position:relative;display:flex;align-items:center}
+.seg.segsm button{font-size:13px;padding:0 4px}
+.unitin input{flex:1;min-width:0;padding-right:44px}
+.unitin span{position:absolute;right:14px;color:var(--muted);pointer-events:none}
+.sumcard{background:var(--surface);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.sumcard>.label{padding:0}
+.sumcard .bmwrap{padding:4px 0;background:none;border:0}
+#profileData .foldhead .fs{white-space:normal;text-align:right;min-width:0;overflow-wrap:anywhere}
+.setpage .headrow .title{min-width:0;overflow-wrap:anywhere}
+.setpage .headrow .helpbtn{flex:none}
+.sumcard>.list{background:none;border:0;padding:0}
+.sumcard .goallist .goalrow:first-child{border-top:0}
+.sgweek{display:flex;flex-direction:column;gap:8px;padding-bottom:4px}
+.sgsegs{display:flex;gap:4px}
+.sgsegs i{flex:1;height:6px;border-radius:3px;background:var(--raised)}
+.sgsegs i.on{background:var(--fg)}
+#sumGoals .sgweek+.goallist{border-top:1px solid var(--line)}
+.resthead{display:flex;flex-direction:column;gap:2px}
+.rhbig{font-size:34px;line-height:40px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--fg)}
+.rhtxt{font-size:14px;line-height:19px;color:var(--muted)}
+.restrow{gap:12px;align-items:center}
+.rrmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rrbar{display:block;height:4px;border-radius:2px;background:var(--raised);overflow:hidden}
+.rrbar i{display:block;height:100%;background:#FF4A3D;border-radius:2px}
+html[data-theme="light"] .rrbar i{background:#D8433A}
+.rrright{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
+.rrright b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;color:${'$'}{''}}
+.rrright span{font-size:12px;color:var(--muted)}
+/* setup: quick and snappy, like the intro */
+main.onb>*,main.onb>.stg,main.onb.stgon>.stg.stg{animation:none} /* a tap on a setup step redraws it quietly */
+main.onbgo>*,main.onbgo>.stg{animation:onbIn .34s cubic-bezier(.2,.9,.3,1.12) both;animation-delay:0s}
+main.onbgo.stgon>.stg.stg{animation-name:onbIn;animation-duration:.34s;animation-timing-function:cubic-bezier(.2,.9,.3,1.12)}
+main.onbgo>:nth-child(2){animation-delay:.05s}main.onbgo>:nth-child(3){animation-delay:.1s}main.onbgo>:nth-child(4){animation-delay:.15s}main.onbgo>:nth-child(5){animation-delay:.2s}main.onbgo>:nth-child(n+6){animation-delay:.24s}
+@keyframes onbIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.98)}}
+.onbprog{display:flex;gap:6px;margin-bottom:14px}
+.onbprog i{flex:1;height:4px;border-radius:2px;background:var(--raised);position:relative;overflow:hidden}
+.onbprog i.on::after{content:'';position:absolute;inset:0;background:var(--fg);border-radius:2px;transform-origin:left}
+.onbgo .onbprog i.now::after{animation:onbFill .45s cubic-bezier(.2,.9,.3,1) .12s both}
+@keyframes onbFill{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){main.onbgo>*,main.onbgo>.stg,main.onbgo.stgon>.stg.stg,.onbgo .onbprog i.now::after{animation:none}}
+.goalreco{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px;text-align:center;font-size:14px;line-height:19px;color:var(--muted)}
+.recotag{display:inline-block;font-size:12px;font-weight:600;color:var(--up);background:color-mix(in srgb,var(--up) 16%,transparent);padding:3px 10px;border-radius:12px}
+.recocard{border:0;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.reconame{font-size:20px;line-height:26px;font-weight:600}
+.recodays{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.recodays span{background:var(--raised);border-radius:10px;padding:6px 10px;font-size:14px;font-weight:500}
+.recodays i{font-style:normal;color:var(--muted);font-weight:400;font-size:12px;margin-left:2px}
+.btn.recobtn{height:44px;border-radius:22px;font-size:15px;margin-top:4px}
+.tchips{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px}
+.tchips .tchip{display:inline-flex;flex:0 0 auto;justify-content:flex-start;align-items:center;gap:6px;min-height:32px;padding:4px 12px 4px 6px;border:0!important;border-radius:16px;background:var(--surface);font-size:14px;width:auto;max-width:100%}
+.tchips .tchip b{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:10px;background:var(--raised);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.cexfig{margin-top:12px}
+.cexfig .bodymap{max-width:300px;width:100%}
+.cexfig .bm{cursor:pointer}
+.tacts .btn-quiet{white-space:nowrap}
+.recapcard{display:flex;flex-direction:column;gap:14px}
+.rcrow{display:flex;align-items:center;gap:12px}
+.rcic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--raised);display:flex;align-items:center;justify-content:center;color:var(--fg)}
+.rcmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rct{font-size:16px;font-weight:600;line-height:21px}
+.rcs{font-size:13px;color:var(--muted)}
+.rcx{flex:none;width:44px;height:44px;margin:-10px -10px -10px 0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.recapcard .btn{height:46px;font-size:15px;background:var(--raised);color:var(--fg)}
+.setic{flex:none;width:32px;height:32px;border-radius:9px;background:var(--raised);display:flex;align-items:center;justify-content:center;color:var(--fg)}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #recentWorkouts{border:0;border-radius:20px;padding:4px 16px}
 #recentWorkouts>.headrow{padding:14px 0 6px}
@@ -928,6 +1032,8 @@ html[data-theme="light"] :is(.exfig,.actbody,.ovmap) .bodymap .bm.bmsel{fill:#1C
 @media (prefers-reduced-motion:reduce){.tbar{animation:none}}
 /* 0.19 share a split as CSV, import one */
 .hdacts{display:flex;gap:8px;flex:none}
+.headrow:has(>.hdacts)>.title{white-space:nowrap;min-width:0} /* a one-word title never breaks inside the word */
+@media (max-width:419px){.hdacts .nsw{display:none}}
 .hdacts .chip{height:36px;padding:0 14px}
 .btn.ghost.withicon{display:flex;align-items:center;justify-content:center;gap:8px}
 .btn.ghost.withicon svg{color:var(--muted)}
@@ -1356,6 +1462,12 @@ const EQ_OF = (() => {
   set('Cable', 'flye latpd cablerow facepull cablecurl pushdown ohext crunch');
   set('Bodyweight', 'dip pushup pullup legraise abwheel');
   set('Cardio machine', 'treadmill bike rower stairs elliptical'); set('Outdoor', 'run');
+  set('Free weight', 'incbench dbbench declbench dbflye dbrow pendlay rackpull trapbar dbpress landmine frontraise uprow dbcurl ezcurl inccurl concurl cgbench kickback jmpress revwrist farmer frontsquat goblet lunge stepup goodmorning slrdl sumodl glutebridge russian');
+  set('Machine', 'chestpress smithinc assistpull chestrow shpress revpec machcurl smithsquat beltsquat standcurl lpcalf machcrunch');
+  set('Bodyweight', 'chinup invrow backext benchdip sissy nordic slcalf kneeraise situp');
+  set('Cable', 'straightpd cablelat bayesian ropepush glutekick woodchop');
+  set('Cardio machine', 'skierg airbike');
+  set('Outdoor', 'walk cycle swim');
   return m;
 })();
 /* Countries (EU first) and simple SVG flags, so they look the same on every device */
@@ -1408,12 +1520,12 @@ const userError = (u) => !u ? 'Choose a username' : u.length < 3 ? 'Usernames ne
 const suggestUser = (n) => String(n || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa').replace(/[^a-z0-9]/g, '').slice(0, 20);
 const countryOptions = (sel) => `<option value="">Choose country</option>` + COUNTRIES.map(([c, n]) => `<option value="${c}"${c === sel ? ' selected' : ''}>${esc(n)}</option>`).join('');
 
-const MUSCLES = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Forearms', 'Quads', 'Hamstrings', 'Glutes & hips', 'Calves', 'Abs', 'Cardio', 'Other'];
+const MUSCLES = ['Chest', 'Back', 'Traps', 'Shoulders', 'Biceps', 'Triceps', 'Forearms', 'Quads', 'Hamstrings', 'Inner thighs', 'Glutes & hips', 'Calves', 'Abs', 'Cardio', 'Other'];
 const LIB = [
   ['bench', 'Bench Press', 'Chest'], ['incdb', 'Incline Dumbbell Press', 'Chest'], ['flye', 'Cable Flye', 'Chest'],
   ['dip', 'Chest Dip', 'Chest'], ['pecdeck', 'Pec Deck', 'Chest'], ['pushup', 'Push-up', 'Chest'],
   ['pullup', 'Pull-up', 'Back'], ['row', 'Barbell Row', 'Back'], ['latpd', 'Lat Pulldown', 'Back'],
-  ['cablerow', 'Seated Cable Row', 'Back'], ['tbar', 'T-Bar Row', 'Back'], ['deadlift', 'Deadlift', 'Back'], ['shrug', 'Shrug', 'Back'],
+  ['cablerow', 'Seated Cable Row', 'Back'], ['tbar', 'T-Bar Row', 'Back'], ['deadlift', 'Deadlift', 'Back'], ['shrug', 'Shrug', 'Traps'],
   ['ohp', 'Overhead Press', 'Shoulders'], ['arnold', 'Arnold Press', 'Shoulders'], ['lateral', 'Lateral Raise', 'Shoulders'],
   ['rearfly', 'Rear Delt Fly', 'Shoulders'], ['facepull', 'Face Pull', 'Shoulders'],
   ['curl', 'Barbell Curl', 'Biceps'], ['preacher', 'Preacher Curl', 'Biceps'], ['hammer', 'Hammer Curl', 'Biceps'], ['cablecurl', 'Cable Curl', 'Biceps'],
@@ -1422,11 +1534,70 @@ const LIB = [
   ['squat', 'Back Squat', 'Quads'], ['pendulum', 'Pendulum Squat', 'Quads'], ['hack', 'Hack Squat', 'Quads'], ['legpress', 'Leg Press', 'Quads'],
   ['legext', 'Leg Extension', 'Quads'], ['bulgarian', 'Bulgarian Split Squat', 'Quads'],
   ['rdl', 'Romanian Deadlift', 'Hamstrings'], ['legcurl', 'Seated Leg Curl', 'Hamstrings'], ['lyingcurl', 'Lying Leg Curl', 'Hamstrings'],
-  ['hipthrust', 'Hip Thrust', 'Glutes & hips'], ['adduction', 'Seated Hip Adduction', 'Glutes & hips'], ['abduction', 'Seated Hip Abduction', 'Glutes & hips'],
+  ['hipthrust', 'Hip Thrust', 'Glutes & hips'], ['adduction', 'Seated Hip Adduction', 'Inner thighs'], ['abduction', 'Seated Hip Abduction', 'Glutes & hips'],
   ['calf', 'Standing Calf Raise', 'Calves'], ['seatedcalf', 'Seated Calf Raise', 'Calves'],
   ['crunch', 'Cable Crunch', 'Abs'], ['legraise', 'Hanging Leg Raise', 'Abs'], ['abwheel', 'Ab Wheel Rollout', 'Abs'],
   ['treadmill', 'Treadmill Incline Walk', 'Cardio', 'cardio'], ['run', 'Running', 'Cardio', 'cardio'], ['bike', 'Stationary Bike', 'Cardio', 'cardio'],
-  ['rower', 'Rowing Machine', 'Cardio', 'cardio'], ['stairs', 'Stair Climber', 'Cardio', 'cardio'], ['elliptical', 'Elliptical', 'Cardio', 'cardio']
+  ['rower', 'Rowing Machine', 'Cardio', 'cardio'], ['stairs', 'Stair Climber', 'Cardio', 'cardio'], ['elliptical', 'Elliptical', 'Cardio', 'cardio'],
+  // more exercises (0.35): common gym lifts, each with the muscles it works in EX_MUSCLES
+  ['incbench', "Incline Bench Press", 'Chest'],
+  ['dbbench', "Dumbbell Bench Press", 'Chest'],
+  ['declbench', "Decline Bench Press", 'Chest'],
+  ['chestpress', "Machine Chest Press", 'Chest'],
+  ['dbflye', "Dumbbell Flye", 'Chest'],
+  ['smithinc', "Smith Machine Incline Press", 'Chest'],
+  ['chinup', "Chin-up", 'Back'],
+  ['assistpull', "Assisted Pull-up", 'Back'],
+  ['dbrow', "One-Arm Dumbbell Row", 'Back'],
+  ['pendlay', "Pendlay Row", 'Back'],
+  ['chestrow', "Chest-Supported Row", 'Back'],
+  ['invrow', "Inverted Row", 'Back'],
+  ['straightpd', "Straight-Arm Pulldown", 'Back'],
+  ['rackpull', "Rack Pull", 'Back'],
+  ['trapbar', "Trap Bar Deadlift", 'Back'],
+  ['backext', "Back Extension", 'Back'],
+  ['dbpress', "Seated Dumbbell Press", 'Shoulders'],
+  ['shpress', "Machine Shoulder Press", 'Shoulders'],
+  ['landmine', "Landmine Press", 'Shoulders'],
+  ['cablelat', "Cable Lateral Raise", 'Shoulders'],
+  ['frontraise', "Front Raise", 'Shoulders'],
+  ['uprow', "Upright Row", 'Shoulders'],
+  ['revpec', "Reverse Pec Deck", 'Shoulders'],
+  ['dbcurl', "Dumbbell Curl", 'Biceps'],
+  ['ezcurl', "EZ-Bar Curl", 'Biceps'],
+  ['inccurl', "Incline Dumbbell Curl", 'Biceps'],
+  ['concurl', "Concentration Curl", 'Biceps'],
+  ['bayesian', "Bayesian Cable Curl", 'Biceps'],
+  ['machcurl', "Machine Preacher Curl", 'Biceps'],
+  ['cgbench', "Close-Grip Bench Press", 'Triceps'],
+  ['ropepush', "Rope Pushdown", 'Triceps'],
+  ['kickback', "Triceps Kickback", 'Triceps'],
+  ['benchdip', "Bench Dip", 'Triceps'],
+  ['jmpress', "JM Press", 'Triceps'],
+  ['revwrist', "Reverse Wrist Curl", 'Forearms'],
+  ['farmer', "Farmer’s Walk", 'Forearms'],
+  ['frontsquat', "Front Squat", 'Quads'],
+  ['goblet', "Goblet Squat", 'Quads'],
+  ['smithsquat', "Smith Machine Squat", 'Quads'],
+  ['beltsquat', "Belt Squat", 'Quads'],
+  ['lunge', "Walking Lunge", 'Quads'],
+  ['stepup', "Step-up", 'Quads'],
+  ['sissy', "Sissy Squat", 'Quads'],
+  ['goodmorning', "Good Morning", 'Hamstrings'],
+  ['slrdl', "Single-Leg Romanian Deadlift", 'Hamstrings'],
+  ['nordic', "Nordic Curl", 'Hamstrings'],
+  ['standcurl', "Standing Leg Curl", 'Hamstrings'],
+  ['sumodl', "Sumo Deadlift", 'Glutes & hips'],
+  ['glutebridge', "Glute Bridge", 'Glutes & hips'],
+  ['glutekick', "Cable Glute Kickback", 'Glutes & hips'],
+  ['lpcalf', "Leg Press Calf Raise", 'Calves'],
+  ['slcalf', "Single-Leg Calf Raise", 'Calves'],
+  ['kneeraise', "Hanging Knee Raise", 'Abs'],
+  ['situp', "Decline Sit-up", 'Abs'],
+  ['machcrunch', "Machine Crunch", 'Abs'],
+  ['russian', "Russian Twist", 'Abs'],
+  ['woodchop', "Cable Woodchop", 'Abs'],
+  ['skierg', 'SkiErg', 'Cardio', 'cardio'], ['airbike', 'Air Bike', 'Cardio', 'cardio'], ['walk', 'Walking', 'Cardio', 'cardio'], ['cycle', 'Cycling', 'Cardio', 'cardio'], ['swim', 'Swimming', 'Cardio', 'cardio'], ['jumprope', 'Jump Rope', 'Cardio', 'cardio']
 ].map(([id, name, muscle, type]) => ({ id, name, muscle, type: type || 'weight', eq: EQ_OF[id] || 'Other', custom: false }));
 
 const PPL = [
@@ -1471,7 +1642,7 @@ function baseState() {
     body: emptyBody(),
     goal: null,
     friends: [],
-    notes: [], noteKeys: {}, notesSeen: 0,
+    notes: [], noteKeys: {}, notesSeen: 0, goals: [],
     exNotes: {},
     badges: {}
   };
@@ -1531,6 +1702,7 @@ function migrate(s) {
     if (!s.friends) s.friends = [];
     if (!Array.isArray(s.notes)) s.notes = [];
     if (!s.noteKeys) s.noteKeys = {};
+    if (!Array.isArray(s.goals)) s.goals = [];
     if (s.notesSeen === undefined) s.notesSeen = 0;
     if (!s.exNotes) s.exNotes = {};
     if (!s.badges) s.badges = {};
@@ -1539,7 +1711,8 @@ function migrate(s) {
     // keep built-in exercises in sync with the current muscle groups, add new built-ins
     const have = new Set(s.lib.map((x) => x.id));
     s.lib.forEach((x) => { const b = LIB.find((l) => l.id === x.id); if (b) { x.muscle = b.muscle; x.type = b.type; x.eq = b.eq; } else { if (!MUSCLES.includes(x.muscle)) x.muscle = 'Other'; if (!x.type) x.type = 'weight'; if (!x.eq) x.eq = 'Other'; } });
-    LIB.forEach((b) => { if (!have.has(b.id)) s.lib.push({ ...b }); });
+    const nq = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9æøå]/g, ''); // "Farmer's Walk" and "Farmer’s Walk" are the same exercise
+    LIB.forEach((b) => { if (!have.has(b.id) && !s.lib.some((x) => !x.hidden && nq(x.name) === nq(b.name))) s.lib.push({ ...b }); });
   }
   return s;
 }
@@ -1569,6 +1742,12 @@ const ui = {
 
 /* ---------- lookups ---------- */
 const exById = (id) => state.lib.find((x) => x.id === id);
+// searching for exercises: case, apostrophes, hyphens and spaces don't matter ("farmers walk", "chin up"), and common short names work ("rdl", "ohp")
+const normQ = (t) => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9æøå]/g, '');
+const EX_ALIAS = { rdl: 'rdl', slrdl: 'rdl', ohp: 'ohp militarypress', dbpress: 'dumbbellshoulderpress', ezcurl: 'ezcurl', skull: 'lyingtricepsextension', pullup: 'pullups', chinup: 'chinups',
+  lateral: 'sideraise lateralraises', bench: 'flatbench benchpress', squat: 'squat', legpress: 'legpress', cgbench: 'cgbp', hipthrust: 'hipthrusts', abwheel: 'rollout', skierg: 'skierg', airbike: 'assaultbike echobike', farmer: 'farmerscarry carry', bulgarian: 'splitsquat bss' };
+const exSearchKey = (x) => normQ(x.name) + ' ' + (EX_ALIAS[x.id] || '');
+const exMatch = (x, q) => { const n = normQ(q); return !n || exSearchKey(x).includes(n); };
 const exName = (id) => (exById(id) || { name: 'Unknown exercise' }).name;
 const isCardio = (id) => (exById(id) || {}).type === 'cardio';
 const eqOf = (id) => (exById(id) || {}).eq || '';
@@ -1620,7 +1799,7 @@ function back() {
   ui.screen = p.screen; ui.routineId = p.routineId; ui.dayId = p.dayId; ui.liftId = p.liftId; ui.workoutId = p.workoutId; ui.photoId = p.photoId; render(); window.scrollTo(0, p.y || 0);
 }
 const prevScreen = () => (ui.stack.length ? ui.stack[ui.stack.length - 1].screen : '');
-const backLabel = (fallback) => ({ notes: 'Notifications', picker: 'Back', leaderboard: 'Leaderboard', ranks: 'Ranks', arena: 'Arena', badges: 'Achievements', myEx: 'Your exercises', today: 'Today', routines: 'Routines', progress: 'Progress', review: L('Review', 'Gennemgang'), training: L('Training', 'Træning'), muscles: L('Muscle activity', 'Muskelaktivitet'), readiness: L('Muscle recovery', 'Muskelrestitution'), bodyProgress: L('Body progress', 'Kropsudvikling'), profile: 'Profile', settings: 'Settings', split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
+const backLabel = (fallback) => ({ notes: 'Notifications', picker: 'Back', leaderboard: 'Leaderboard', ranks: 'Ranks', arena: 'Arena', badges: 'Achievements', myEx: 'Your exercises', today: 'Today', routines: 'Routines', progress: 'Progress', review: L('Review', 'Gennemgang'), training: L('Training', 'Træning'), muscles: L('Muscle activity', 'Muskelaktivitet'), readiness: L('Muscle recovery', 'Muskelrestitution'), bodyProgress: L('Body progress', 'Kropsudvikling'), profile: L('Profile', 'Profil'), settings: L('Settings', 'Indstillinger'), summary: L('Workout', 'Træning'), goalEdit: L('Goal', 'Mål'), setLook: L('Appearance', 'Udseende'), setTraining: L('Training', 'Træning'), setData: L('Exercises and data', 'Øvelser og data'), setPrivacy: L('Privacy', 'Privatliv'), contact: L('Contact us', 'Kontakt os'), setAbout: L('About', 'Om appen'), setNotify: L('Notifications', 'Notifikationer'), split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
 
 /* ---------- body: BMI + body fat ---------- */
 function latestWeight() { const w = state.body.weights; return w.length ? w[w.length - 1] : null; }
@@ -1774,13 +1953,15 @@ const switchHtml = (on, act, label) => `<button class="switch" role="switch" ari
 const backHtml = (label) => `<button class="back" data-act="back">${ICON.back}<span>${esc(label)}</span></button>`;
 const modeName = (m) => (m === 'cycle' ? 'Cycle' : 'Weekdays');
 
-const stepHtml = (n) => `<div class="label">Step ${n} of 4</div>`;
+let onbSeen = ''; // the setup step last shown: its entrance plays once, not on every tap
+const onbGo = (key) => { const f = key !== onbSeen; onbSeen = key; return f ? ' onbgo' : ''; };
+const stepHtml = (n) => `<div class="onbprog" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}${i === n ? ' now' : ''}"></i>`).join('')}</div><div class="label">${L(`Step ${n} of 4`, `Trin ${n} af 4`)}</div>`;
 function vOnboarding() {
   const st = state.settings.onbStep || 0;
   if (st === 1) {
     if (!ui.body) { const b = state.body; const w = latestWeight(); ui.body = { sex: b.sex, height: b.height == null ? '' : fmtNum(b.height), weight: w ? fmtNum(w.kg) : '', fatMode: b.fatMode, fatManual: '', waist: '', neck: '', hip: '' }; }
     const d = ui.body;
-    return `<main class="screen" style="min-height:calc(100dvh + var(--vfix,0px));justify-content:center">
+    return `<main class="screen onb${onbGo('body')}" style="min-height:calc(100dvh + var(--vfix,0px));justify-content:center">
       <header>${stepHtml(2)}<h1 class="title">About you</h1><div class="muted" style="margin-top:8px">Used for BMI and to follow your progress. Stored only on this device.</div></header>
       <section><div class="label">Sex</div>
         <div class="seg">${[['male', 'Male'], ['female', 'Female'], ['', 'Not set']].map(([v, l]) => `<button data-act="bodySex" data-v="${v}" aria-pressed="${(d.sex || '') === v}">${l}</button>`).join('')}</div></section>
@@ -1791,23 +1972,32 @@ function vOnboarding() {
   if (st === 2) return vGoal(false);
   return vName(false);
 }
+// what we suggest for a training goal: 3–4 a week (or 12–16 a month) for most people
+function goalRecoHtml(g) {
+  const w = g.per === 'week' ? g.count : g.count / 4, sweet = w >= 2.8 && w <= 4.2;
+  const t = sweet ? L('Recommended for most people: enough to get stronger, with time to rest', 'Anbefalet til de fleste: nok til at blive stærkere, med tid til at hvile')
+    : w < 2.8 ? L('A good start. 3–4 a week is what we recommend to get stronger faster', 'En god start. Vi anbefaler 3–4 om ugen for at blive stærkere hurtigere')
+      : L('For experienced lifters. Keep at least one or two rest days a week', 'Til øvede. Hold mindst en eller to hviledage om ugen');
+  return `<div class="goalreco" id="goalReco">${sweet ? `<span class="recotag">${L('Recommended', 'Anbefalet')}</span>` : ''}<span>${t}</span></div>`;
+}
 function vGoal(edit) {
   if (!ui.goalDraft) ui.goalDraft = state.goal ? { ...state.goal } : { per: 'week', count: 4 };
   const g = ui.goalDraft;
-  return `<main class="screen" style="${edit ? '' : 'min-height:calc(100dvh + var(--vfix,0px));justify-content:center'}">
+  return `<main class="screen${edit ? '' : ' onb' + onbGo('goal')}" style="${edit ? '' : 'min-height:calc(100dvh + var(--vfix,0px));justify-content:center'}">
     ${edit ? backHtml(backLabel('Profile')) : ''}
-    <header>${edit ? '' : stepHtml(3)}<h1 class="title">${edit ? 'Training goal' : 'Your goal'}</h1><div class="muted" style="margin-top:8px">How often do you want to train? You can change it any time.</div></header>
-    <section><div class="seg"><button data-act="goalPer" data-p="week" aria-pressed="${g.per === 'week'}">Per week</button><button data-act="goalPer" data-p="month" aria-pressed="${g.per === 'month'}">Per month</button></div></section>
+    <header>${edit ? '' : stepHtml(3)}<h1 class="title">${edit ? L('Training goal', 'Træningsmål') : L('Your goal', 'Dit mål')}</h1><div class="muted" style="margin-top:8px">${L('How often do you want to train? You can change it any time.', 'Hvor ofte vil du træne? Du kan ændre det når som helst.')}</div></header>
+    <section><div class="seg"><button data-act="goalPer" data-p="week" aria-pressed="${g.per === 'week'}">${L('Per week', 'Om ugen')}</button><button data-act="goalPer" data-p="month" aria-pressed="${g.per === 'month'}">${L('Per month', 'Om måneden')}</button></div></section>
     <section><div class="headrow" style="align-items:center">
       <button class="chip" style="width:48px;height:48px;font-size:20px" data-act="goalStep" data-d="-1" aria-label="One fewer">−</button>
-      <div style="text-align:center"><div class="big tnum" id="goalCount">${g.count}</div><div class="muted small">workouts per ${g.per}</div></div>
-      <button class="chip" style="width:48px;height:48px;font-size:20px" data-act="goalStep" data-d="1" aria-label="One more">+</button></div></section>
-    <section><button class="btn" data-act="saveGoal">${edit ? 'Save goal' : 'Start training'}</button>
-      ${edit ? (state.goal ? '<button class="btn-quiet danger" data-act="clearGoal">Remove goal</button>' : '') : '<button class="btn-quiet" data-act="onbSkip">Skip for now</button>'}</section>
+      <div style="text-align:center"><div class="big tnum" id="goalCount">${g.count}</div><div class="muted small">${g.per === 'week' ? L('workouts per week', 'træninger om ugen') : L('workouts per month', 'træninger om måneden')}</div></div>
+      <button class="chip" style="width:48px;height:48px;font-size:20px" data-act="goalStep" data-d="1" aria-label="One more">+</button></div>
+      ${goalRecoHtml(g)}</section>
+    <section><button class="btn" data-act="saveGoal">${edit ? L('Save goal', 'Gem mål') : L('Start training', 'Start med at træne')}</button>
+      ${edit ? (state.goal ? `<button class="btn-quiet danger" data-act="clearGoal">${L('Remove goal', 'Fjern mål')}</button>` : '') : `<button class="btn-quiet" data-act="onbSkip">${L('Skip for now', 'Spring over')}</button>`}</section>
   </main>`;
 }
 function vName(edit) {
-  return `<main class="screen" style="min-height:calc(100dvh + var(--vfix,0px));justify-content:center">
+  return `<main class="screen${edit ? '' : ' onb' + onbGo('name')}" style="min-height:calc(100dvh + var(--vfix,0px));justify-content:center">
     ${edit ? backHtml(backLabel('Profile')) : ''}
     <header>${edit ? '' : stepHtml(1)}<h1 class="title">${edit ? 'Your name' : 'Welcome'}</h1><div class="muted" style="margin-top:8px">${edit ? 'Shown on the home screen and in your recaps.' : 'What should we call you?'}</div></header>
     <section><label class="label" for="firstname">Name</label>
@@ -1850,10 +2040,22 @@ function weekBlockHtml() { // the week as segments toward your goal, with the st
     ${segHtml}
     <div class="wk-foot"><span id="weekCount">${g ? L(`${cur.n} of ${g.count} workouts`, `${cur.n} af ${g.count} træninger`) : L(`${cur.n} workout${cur.n === 1 ? '' : 's'}`, `${cur.n} træning${cur.n === 1 ? '' : 'er'}`)}${left ? ` · ${left}` : ''}</span>${more}</div></section>`;
 }
-function recapPromptHtml() {
-  const r = periodRange('week', 1);
-  if (state.recapSeen === r.s || !state.history.some((w) => w.start >= r.s && w.start < r.e)) return '';
-  return `<button class="link" id="recapHome" data-act="openRecap" data-p="week">${L('Last week', 'Sidste uge')}${ICON.next}</button>`;
+// the recap to recommend today, going by the phone's date: last month's from the 1st (for a week), last week's from Monday; until you open or close it
+function recapDue() {
+  const has = (r) => state.history.some((w) => w.start >= r.s && w.start < r.e);
+  const m = periodRange('month', 1), w = periodRange('week', 1);
+  if (state.recapSeenM !== m.s && Date.now() - m.e < 7 * DAY && has(m)) return { per: 'month', r: m };
+  if (state.recapSeen !== w.s && has(w)) return { per: 'week', r: w };
+  return null;
+}
+function recapPromptHtml() { return ''; } // the recap is recommended on its own card now (recapCardHtml)
+function recapCardHtml() {
+  const d = recapDue(); if (!d) return '';
+  const n = state.history.filter((w) => w.start >= d.r.s && w.start < d.r.e).length, wk = d.per === 'week';
+  return `<section class="card-s recapcard" id="recapCard"><div class="rcrow"><span class="rcic" aria-hidden="true">${svg('<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/>', 20, 1.6)}</span>
+      <span class="rcmain"><span class="rct">${wk ? L('Your week in review is ready', 'Din uge i tal er klar') : L('Your month in review is ready', 'Din måned i tal er klar')}</span><span class="rcs">${esc(rangeLabel(d.per, d.r))} · ${n} ${L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger')}</span></span>
+      <button class="rcx" data-act="recapDismiss" data-p="${d.per}" aria-label="${L('Not now', 'Ikke nu')}">${ICON.x}</button></div>
+    <button class="btn" id="recapHome" data-act="openRecap" data-p="${d.per}">${wk ? L('See your week', 'Se din uge') : L('See your month', 'Se din måned')}</button></section>`;
 }
 function personalLine() {
   const a = state.active; const H = state.history; const g = state.goal; const st = streakInfo();
@@ -1915,6 +2117,7 @@ function vToday() {
     <header class="homehead"><div class="home-bar">${sideBtnHtml(n)}<span class="grow"></span>${helpBtn('today')}${streakPillHtml()}</div>
       <div class="todayhead"><p class="date" id="todayName">${date}</p><h1 id="greeting">${L('Today', 'I dag')}</h1><p id="personalLine">${esc(personalLine())}</p></div></header>
     <section class="hero card-s" id="hero">${card}</section>
+    ${recapCardHtml()}
     ${weekBlockHtml()}
   </main>${sideHtml()}${tabsHtml()}`;
 }
@@ -2240,8 +2443,8 @@ function pickListHtml() {
   const target = ui.pickFor === 'workout' ? (state.active ? state.active.ex : []) : ((dayById(ui.dayId) || { ex: [] }).ex);
   const added = new Set(target.map((e) => e.exId));
   const groupOf = (x) => (MUSCLES.includes(x.muscle) ? x.muscle : 'Other');
-  const hits = state.lib.filter((x) => !x.hidden && (ui.muscle === 'All' || groupOf(x) === ui.muscle) && (!q || x.name.toLowerCase().includes(q) || groupOf(x).toLowerCase().includes(q)));
-  const exact = state.lib.some((x) => !x.hidden && x.name.toLowerCase() === q);
+  const hits = state.lib.filter((x) => !x.hidden && (ui.muscle === 'All' || groupOf(x) === ui.muscle) && (!q || exMatch(x, q) || groupOf(x).toLowerCase().includes(q)));
+  const exact = state.lib.some((x) => !x.hidden && normQ(x.name) === normQ(q));
   const newGroup = ui.muscle === 'All' ? 'Other' : ui.muscle;
   let h = `<section class="list"><button class="row" data-act="newCustom"><span class="pos">+ ${q && !exact ? 'Create “' + esc(ui.q.trim().slice(0, 40)) + '”' : 'Create your own exercise'}</span><span class="right">${q && !exact ? 'in ' + esc(newGroup) : ''}</span></button></section>`;
   MUSCLES.forEach((m) => {
@@ -2437,6 +2640,95 @@ function wRowHtml(w) {
   const sets = w.ex.reduce((t, e) => t + e.sets.length, 0);
   return `<button class="row wrow" data-act="openWorkout" data-id="${esc(w.id)}"><span class="wdate" aria-hidden="true"><b>${d.getDate()}</b><i>${d.toLocaleDateString('en-GB', { month: 'short' })}</i></span><span class="wt"><span class="wn">${esc(w.name)}</span><span class="wm"><span class="vh">${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} · </span>${d.toLocaleDateString('en-GB', { weekday: 'short' })}${other ? ' ' + d.getFullYear() : ''} · ${fmtDur(w.end - w.start)} · ${sets} set${sets === 1 ? '' : 's'}</span></span><span class="wchev" aria-hidden="true">${svg('<path d="m9 6 6 6-6 6"/>', 16, 1.8)}</span></button>`;
 }
+/* ---------- your own goals ----------
+   Two kinds: a lift (a weight in an exercise, for a number of reps) and a body weight (down or up).
+   Kept in state.goals. Reached goals stay in the list with their date. A note each Monday says how close you are. */
+// your best estimated one-rep max in an exercise (Epley), from sets with weight; between from and until
+function liftE1(exId, until = Infinity, from = -Infinity) {
+  let b = 0;
+  state.history.forEach((w) => { if (w.start >= until || w.start < from) return; w.ex.forEach((e) => { if (e.exId !== exId) return; e.sets.forEach((x) => { if (isWeightSet(x) && !isWarm(x) && x.kg > 0 && x.reps > 0) b = Math.max(b, e1(x)); }); }); });
+  return b;
+}
+const GOAL_SPANS = { month: [30, ['in a month', 'på en måned'], ['Month', 'Måned']], quarter: [91, ['in 3 months', 'på 3 måneder'], ['Quarter', 'Kvartal']], year: [365, ['in a year', 'på et år'], ['Year', 'År']] };
+function liftBest(exId, reps = 1, until = Infinity) {
+  let b = 0;
+  state.history.forEach((w) => { if (w.start >= until) return; w.ex.forEach((e) => { if (e.exId !== exId) return; e.sets.forEach((x) => { if (isWeightSet(x) && !isWarm(x) && x.kg > b && x.reps >= reps) b = x.kg; }); }); });
+  return b;
+}
+function goalVal(g, until = Infinity) {
+  if (g.kind === 'lift' && g.mode === 'pct') return liftE1(g.exId, until);
+  if (g.kind === 'lift') return liftBest(g.exId, g.reps || 1, until);
+  const ws = state.body.weights.filter((x) => x.t < until); return ws.length ? ws[ws.length - 1].kg : null;
+}
+const goalDown = (g) => g.kind === 'body' && g.kg < g.from;
+const goalDone = (g, v = goalVal(g)) => v != null && v > 0 && (g.kind === 'lift' ? v >= g.kg : goalDown(g) ? v <= g.kg : v >= g.kg);
+function goalPct(g, v = goalVal(g)) {
+  if (v == null) return 0;
+  if (goalDone(g, v)) return 1;
+  if (g.kind === 'lift' && g.mode === 'pct') return Math.max(0, Math.min(1, (v - g.from) / Math.max(0.01, g.kg - g.from)));
+  if (g.kind === 'lift') return Math.max(0, Math.min(1, v / g.kg));
+  const span = Math.abs(g.from - g.kg); return span ? Math.max(0, Math.min(1, 1 - Math.abs(v - g.kg) / span)) : 1;
+}
+const fmtDayY = (t) => fmtDM(t) + (new Date(t).getFullYear() !== new Date(Date.now()).getFullYear() ? ' ' + new Date(t).getFullYear() : '');
+const goalTitle = (g) => (g.kind === 'lift' && g.mode === 'pct' ? `${exName(g.exId)} +${fmtNum(g.pct)} % ${L(...GOAL_SPANS[g.span][1])}` : g.kind === 'lift' ? `${exName(g.exId)} ${fmtNum(g.kg)} kg${(g.reps || 1) > 1 ? ' × ' + g.reps : ''}` : L(`Body weight ${fmtNum(g.kg)} kg`, `Kropsvægt ${fmtNum(g.kg)} kg`));
+function goalLine(g, v = goalVal(g)) {
+  if (g.hit) return startOfDay(g.hit) === startOfDay(Date.now()) ? L('Reached today', 'Nået i dag') : L('Reached ', 'Nået ') + fmtDayY(g.hit);
+  if (v == null || (g.kind === 'lift' && !v)) return g.kind === 'lift' ? L('Not lifted yet', 'Ikke løftet endnu') : L('Log your weight', 'Registrér din vægt');
+  const left = Math.round(Math.abs(g.kg - v) * 10) / 10;
+  if (g.mode === 'pct') return `${L('Now', 'Nu')} +${fmtNum(Math.max(0, Math.round((v / g.from - 1) * 1000) / 10))} % · ${L('estimated 1RM', 'estimeret 1RM')} ${fmtNum(Math.round(v))} → ${fmtNum(Math.round(g.kg))} kg${g.due ? ' · ' + (g.due < startOfDay(Date.now()) ? L('was due ', 'skulle være nået ') : L('by ', 'inden ')) + fmtDayY(g.due) : ''}`;
+  return `${L('Now', 'Nu')} ${fmtNum(v)} kg · ${fmtNum(left)} kg ${L('to go', 'tilbage')}${g.due ? ' · ' + (g.due < startOfDay(Date.now()) ? L('was due ', 'skulle være nået ') : L('by ', 'inden ')) + fmtDayY(g.due) : ''}`;
+}
+const goalsList = () => (state.goals || []).slice().sort((a, b) => (!!a.hit - !!b.hit) || (b.hit || 0) - (a.hit || 0) || goalPct(b) - goalPct(a));
+function goalRowHtml(g, extra = '') {
+  const v = goalVal(g), pc = goalPct(g, v);
+  return `<button class="goalrow${g.hit ? ' hit' : ''}" data-act="editGoal2" data-id="${esc(g.id)}"><span class="grtop"><span class="grname">${esc(goalTitle(g))}</span><span class="grpct">${g.hit ? svg('<path d="M20 6 9 17l-5-5"/>', 16, 2.2) : Math.round(pc * 100) + ' %'}</span></span>
+    <span class="grbar" aria-hidden="true"><i style="width:${(pc * 100).toFixed(1)}%"></i></span><span class="grline">${esc(goalLine(g, v))}${extra}</span></button>`;
+}
+function goalsCardHtml() {
+  const gs = goalsList();
+  return `<section class="pcard" id="goalsCard"><div class="headrow"><h2 class="ph2">${L('Goals', 'Mål')}</h2><button class="link-muted" data-act="newGoal">${L('Add goal', 'Tilføj mål')}</button></div>
+    ${gs.length ? `<div class="goallist">${gs.map((g) => goalRowHtml(g)).join('')}</div>` : `<p class="muted small goalempty">${L('Set your own goal, like 100 kg in bench press or a body weight. You get a note every week on how close you are.', 'Sæt dit eget mål, fx 100 kg i bænkpres eller en kropsvægt. Du får en besked hver uge om, hvor tæt du er.')}</p>`}</section>`;
+}
+// marks goals you have just reached, with a note; called after a workout, after logging your weight and when the day turns over
+function checkGoals() {
+  const now = [];
+  (state.goals || []).forEach((g) => { if (!g.hit && goalDone(g)) { g.hit = Date.now(); now.push(g); } });
+  if (now.length) pushNote({ kind: 'goals', title: now.length === 1 ? L('Goal reached', 'Mål nået') : L(`${now.length} goals reached`, `${now.length} mål nået`), body: now.map(goalTitle).join(' · '), act: 'openGoals', key: 'goalhit:' + now.map((g) => `${g.id}:${g.kind}:${g.mode || ''}:${g.exId || ''}:${g.kg}:${g.reps || 1}`).join(',') });
+  return now;
+}
+function pctGoalLine(d) {
+  if (!d.exId) return '';
+  const e1now = liftE1(d.exId), pc = parseNum(d.pct), sp = GOAL_SPANS[d.span] || GOAL_SPANS.quarter;
+  if (!e1now) return L('Lift it once first, so the goal knows where you start', 'Løft den én gang først, så målet ved, hvor du starter');
+  return L(`Your estimated 1RM now: ${fmtNum(Math.round(e1now))} kg`, `Dit estimerede 1RM nu: ${fmtNum(Math.round(e1now))} kg`) + (pc > 0 && pc <= 100 ? ` · ${L('goal', 'mål')} ${fmtNum(Math.round(e1now * (1 + pc / 100)))} kg ${L('by', 'inden')} ${fmtDayY(Date.now() + sp[0] * DAY)}` : '');
+}
+function vGoalEdit() {
+  const d = ui.goalDraft2; if (!d) { ui.screen = 'profile'; return vProfile(); }
+  const done = {}; state.history.forEach((w) => w.ex.forEach((e) => { done[e.exId] = (done[e.exId] || 0) + 1; }));
+  const lifts = state.lib.filter((x) => !x.hidden && !isCardio(x.id));
+  const mine = lifts.filter((x) => done[x.id]).sort((a, b) => done[b.id] - done[a.id]), rest = lifts.filter((x) => !done[x.id]).sort((a, b) => a.name.localeCompare(b.name));
+  const opt = (x) => `<option value="${esc(x.id)}"${x.id === d.exId ? ' selected' : ''}>${esc(x.name)}</option>`;
+  const best = d.kind === 'lift' && d.exId ? liftBest(d.exId, parseNum(d.reps) || 1) : 0;
+  const lw = latestWeight();
+  return `<main class="screen" id="goalEdit">${backHtml(backLabel(L('Profile', 'Profil')))}
+    <header><h1 class="title">${d.id ? L('Edit goal', 'Rediger mål') : L('New goal', 'Nyt mål')}</h1><div class="muted" style="margin-top:8px">${L('A weight to lift or a body weight to reach. You get a note every week on how close you are.', 'En vægt du vil løfte eller en kropsvægt du vil nå. Du får en besked hver uge om, hvor tæt du er.')}</div></header>
+    <section><div class="seg" role="group" aria-label="${L('Kind of goal', 'Slags mål')}"><button data-act="goalKind2" data-k="lift" aria-pressed="${d.kind === 'lift'}">${L('Lift', 'Løft')}</button><button data-act="goalKind2" data-k="body" aria-pressed="${d.kind === 'body'}">${L('Body weight', 'Kropsvægt')}</button></div></section>
+    ${d.kind === 'lift' ? `<section><label class="label" for="goalEx">${L('Exercise', 'Øvelse')}</label><select id="goalEx" class="text" style="max-width:none" data-change="gdEx"><option value="">${L('Choose an exercise', 'Vælg en øvelse')}</option>
+        ${mine.length ? `<optgroup label="${L('You have trained', 'Du har trænet')}">${mine.map(opt).join('')}</optgroup>` : ''}<optgroup label="${L('All exercises', 'Alle øvelser')}">${rest.map(opt).join('')}</optgroup></select></section>
+      <section><div class="seg" role="group" aria-label="${L('Kind of lift goal', 'Slags løftemål')}"><button data-act="goalMode" data-m="fixed" aria-pressed="${d.mode !== 'pct'}">${L('Weight and reps', 'Vægt og reps')}</button><button data-act="goalMode" data-m="pct" aria-pressed="${d.mode === 'pct'}">${L('Percent stronger', 'Procent stærkere')}</button></div></section>
+      ${d.mode === 'pct' ? `<section><label class="label" for="goalPct">${L('Stronger by', 'Stærkere med')}</label><div class="unitin"><input id="goalPct" class="text" inputmode="decimal" enterkeyhint="done" data-input="gdPct" value="${esc(d.pct)}" placeholder="10"><span>%</span></div></section>
+      <section><div class="label">${L('Within', 'Inden for')}</div><div class="seg" role="group" aria-label="${L('Within', 'Inden for')}">${Object.entries(GOAL_SPANS).map(([k, v]) => `<button data-act="goalSpan" data-s="${k}" aria-pressed="${(d.span || 'quarter') === k}">${L(...v[2])}</button>`).join('')}</div></section>
+      <p class="muted small" id="goalNowLine" style="margin:0">${pctGoalLine(d)}</p>` : `
+      <section class="goalgrid"><div><label class="label" for="goalKg">${L('Weight', 'Vægt')}</label><div class="unitin"><input id="goalKg" class="text" inputmode="decimal" enterkeyhint="next" data-input="gdKg" value="${esc(d.kg)}" placeholder="100"><span>kg</span></div></div>
+        <div><label class="label" for="goalReps">${L('Reps', 'Reps')}</label><input id="goalReps" class="text" inputmode="numeric" enterkeyhint="done" data-input="gdReps" value="${esc(d.reps)}" placeholder="1"></div></section>
+      <p class="muted small" id="goalNowLine" style="margin:0">${d.exId ? (best ? L(`Your best now: ${fmtNum(best)} kg × ${parseNum(d.reps) || 1}`, `Dit bedste nu: ${fmtNum(best)} kg × ${parseNum(d.reps) || 1}`) : L('You have not lifted this for that many reps yet', 'Du har ikke løftet den for så mange reps endnu')) : ''}</p>`}`
+    : `${lw ? '' : `<section><label class="label" for="goalNowKg">${L('Your weight now', 'Din vægt nu')}</label><div class="unitin"><input id="goalNowKg" class="text" inputmode="decimal" data-input="gdNow" value="${esc(d.now)}" placeholder="80"><span>kg</span></div></section>`}
+      <section><label class="label" for="goalKg">${L('Goal weight', 'Målvægt')}</label><div class="unitin"><input id="goalKg" class="text" inputmode="decimal" enterkeyhint="done" data-input="gdKg" value="${esc(d.kg)}" placeholder="${lw ? fmtNum(Math.round(lw.kg - 3)) : '75'}"><span>kg</span></div></section>
+      ${lw ? `<p class="muted small" id="goalNowLine" style="margin:0">${L('Your weight now', 'Din vægt nu')}: ${fmtNum(lw.kg)} kg</p>` : ''}`}
+    ${d.kind === 'lift' && d.mode === 'pct' ? '' : `<section><label class="label" for="goalDue">${L('By (optional)', 'Inden (valgfrit)')}</label><input id="goalDue" class="text" type="date" data-change="gdDue" value="${d.due ? new Date(d.due - new Date(d.due).getTimezoneOffset() * 60000).toISOString().slice(0, 10) : ''}"></section>`}
+    <section><button class="btn" data-act="saveGoal2">${L('Save goal', 'Gem mål')}</button>${d.id ? `<button class="btn-quiet danger" data-act="delGoal2">${L('Delete goal', 'Slet mål')}</button>` : ''}</section>
+  </main>`;
+}
 function vProfile() {
   const s = state.settings; const H = state.history;
   const now = new Date(Date.now()); const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
@@ -2457,7 +2749,7 @@ function vProfile() {
       <div><div class="stat-v cu">${hours}</div><div class="muted small">Hours</div></div>
       <button data-act="tab" data-s="friends"><div class="stat-v cu" id="friendCount">${state.friends.length}</div><div class="muted small">Friends</div></button></section>
     <div class="ptabs"><div class="seg" role="group" aria-label="${L('Profile or analysis', 'Profil eller analyse')}">${[['profile', L('Profile', 'Profil')], ['analysis', L('Analysis', 'Analyse')]].map(([v, l]) => `<button data-act="profTab" data-v="${v}" aria-pressed="${(ui.profTab || 'profile') === v}">${l}</button>`).join('')}</div></div>
-    ${ui.profTab === 'analysis' ? analysisHtml() : `<section class="list pcard" id="recentWorkouts"><div class="headrow" style="align-items:baseline"><h2 class="ph2">Recent workouts</h2>${H.length > 3 ? `<button class="link-muted" data-act="toggleAll">${ui.showAll ? 'Show fewer' : 'Show all ' + H.length}</button>` : ''}</div>
+    ${ui.profTab === 'analysis' ? analysisHtml() : `${goalsCardHtml()}<section class="list pcard" id="recentWorkouts"><div class="headrow" style="align-items:baseline"><h2 class="ph2">Recent workouts</h2>${H.length > 3 ? `<button class="link-muted" data-act="toggleAll">${ui.showAll ? 'Show fewer' : 'Show all ' + H.length}</button>` : ''}</div>
       ${H.length ? (ui.showAll ? list : list.split('</button>').slice(0, 3).join('</button>') + '</button>') : '<div class="empty">Your workouts show up here.</div>'}</section>
     <section class="folds" id="profileData"><h2 class="vh">Overview</h2>${profileFoldsHtml(list, favs)}</section>`}
   </main>${tabsHtml()}`;
@@ -2650,8 +2942,8 @@ function vLeaderboard() {
       <div class="lbchips">${LB_LIFTS().map(([id, l]) => `<button class="chip${lift === id ? ' on' : ''}" data-act="lbLift" data-v="${esc(id)}" aria-pressed="${lift === id}">${esc(l)}</button>`).join('')}</div>
       ${lb.preview ? `<span class="lbnote" id="lbPreview">${ICON.info || ''}Preview · example ${scope === 'friends' ? 'friends' : 'players'} until the server is live</span>` : ''}</section>
     ${podiumHtml(E.slice(0, 3))}
-    <section class="lbfade" id="lbList" aria-label="Places 4 and below">${rest.map((e, i) => lbRowHtml(e).replace('<div class="lbrow', `<div style="${lbFade(i, rest.length, e.you)}" class="lbrow`)).join('')}
-      <div class="lbgap" aria-hidden="true">···</div></section>
+    <section class="lbfade" id="lbList" aria-label="Places 4 and below">${rest.map((e, i) => lbRowHtml(e).replace('<div class="lbrow', `<div style="${scope === 'global' ? lbFade(i, rest.length, e.you) : 'opacity:1'}" class="lbrow`)).join('')}
+      ${scope === 'global' ? '<div class="lbgap" aria-hidden="true">···</div>' : ''}</section>
     ${myStatsHtml(lb, scope, lift)}
   </main>`;
 }
@@ -2956,20 +3248,25 @@ const BODY = {
   ],
 };
 /* BODY-DATA:END */
-const BODY_MUSCLES = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Forearms', 'Abs', 'Quads', 'Hamstrings', 'Glutes & hips', 'Calves'];
-const MUSCLE_DA = { Chest: 'Bryst', Back: 'Ryg', Shoulders: 'Skuldre', Biceps: 'Biceps', Triceps: 'Triceps', Forearms: 'Underarme', Abs: 'Mave', Quads: 'Forlår', Hamstrings: 'Baglår', 'Glutes & hips': 'Balder og hofter', Calves: 'Lægge' };
+// traps and inner thighs (adductors) are their own groups: these shapes of the figure are theirs
+[['front', [2], 'Back', 'Traps'], ['back', [11], 'Back', 'Traps'], ['front', [52, 53, 54], 'Glutes & hips', 'Inner thighs'], ['back', [37, 38], 'Glutes & hips', 'Inner thighs']]
+  .forEach(([v, is, was, m]) => is.forEach((i) => { if (BODY[v][i][0] === was) BODY[v][i][0] = m; }));
+const BODY_MUSCLES = ['Chest', 'Back', 'Traps', 'Shoulders', 'Biceps', 'Triceps', 'Forearms', 'Abs', 'Quads', 'Hamstrings', 'Inner thighs', 'Glutes & hips', 'Calves'];
+const MUSCLE_DA = { Traps: 'Trapezius', 'Inner thighs': 'Inderlår', Chest: 'Bryst', Back: 'Ryg', Shoulders: 'Skuldre', Biceps: 'Biceps', Triceps: 'Triceps', Forearms: 'Underarme', Abs: 'Mave', Quads: 'Forlår', Hamstrings: 'Baglår', 'Glutes & hips': 'Balder og hofter', Calves: 'Lægge' };
 const mName = (m) => (DA() && MUSCLE_DA[m]) || m;
 const mixHex = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 // where each muscle group's line starts on the figure: front groups point left, back groups right
 const BM_ANCHOR = { Shoulders: [18.6, 45, 'f'], Chest: [37.4, 47, 'f'], Biceps: [21.2, 60, 'f'], Abs: [45.7, 65.5, 'f'], Forearms: [16.4, 79, 'f'], Quads: [37.2, 112, 'f'],
-  Back: [163, 62, 'b'], Triceps: [174.8, 56, 'b'], 'Glutes & hips': [158.4, 99, 'b'], Hamstrings: [162.8, 118, 'b'], Calves: [161.6, 150, 'b'] };
+  'Inner thighs': [45.5, 108, 'f'], Traps: [166, 30, 'b'], Back: [163, 62, 'b'], Triceps: [174.8, 56, 'b'], 'Glutes & hips': [158.4, 99, 'b'], Hamstrings: [162.8, 118, 'b'], Calves: [161.6, 150, 'b'] };
 const fmtPct = (v) => (v === null || v === undefined ? '—' : Math.abs(v) < 0.0005 ? '±0 %' : (v > 0 ? '+' : '−') + fmtNum(Math.round(Math.abs(v) * 1000) / 10) + ' %');
 function bmTagsSvg(pct) {
   const out = [];
   ['f', 'b'].forEach((side) => {
     const ms = Object.keys(BM_ANCHOR).filter((m) => BM_ANCHOR[m][2] === side).sort((a, b) => BM_ANCHOR[a][1] - BM_ANCHOR[b][1]);
-    const ys = []; ms.forEach((m, i) => { ys[i] = Math.max(BM_ANCHOR[m][1], i ? ys[i - 1] + 25 : 14); });
-    const over = ys[ys.length - 1] - 178; if (over > 0) for (let i = ys.length - 1; i >= 0; i--) { ys[i] -= over; if (i && ys[i - 1] > ys[i] - 25) ys[i - 1] = ys[i] - 25; else break; }
+    // labels stay in order, at least `gap` apart, between 14 and 178: down from each anchor, then pushed back up from the bottom
+    const gap = Math.min(25, (178 - 14) / Math.max(1, ms.length - 1)), ys = [];
+    ms.forEach((m, i) => { ys[i] = Math.max(BM_ANCHOR[m][1], i ? ys[i - 1] + gap : 14); });
+    for (let i = ys.length - 1; i >= 0; i--) ys[i] = Math.min(ys[i], i === ys.length - 1 ? 178 : ys[i + 1] - gap);
     ms.forEach((m, i) => {
       const [ax, ay] = BM_ANCHOR[m], y = ys[i], v = pct[m];
       const ex = side === 'f' ? 6 : 194, tx = side === 'f' ? 2 : 198, an = side === 'f' ? 'end' : 'start';
@@ -2992,7 +3289,7 @@ function bodyMapHtml(fill, label, id, tags, tap, side) { // side: 'f' or 'b' sho
   const view = (n, x) => `<g transform="translate(${x} 0)" fill="url(#${id}-sh)"><path class="bmsil" d="${BODY_SIL[n]}"/><g class="bmm">` + BODY[n].map(([m, d, fb, w], i) => {
     const k = `${id}-${n[0]}${i}`;
     if (m === 'd' || m === 'k') return `<path class="bm${m}" id="${k}" d="${d}"/>` + (w ? '' : `<use class="bm${m}" href="#${k}"${MX}/>`);
-    const mus = m.length > 1, a = mus ? ` class="bm" data-m="${esc(m)}"${tap ? ' data-act="bmGroup"' : ''}` : '';
+    const mus = m.length > 1, a = mus ? ` class="bm" data-m="${esc(m)}"${tap ? ' data-act="' + (tap === true ? 'bmGroup' : tap) + '"' : ''}` : '';
     const ov = `<use class="bmo" href="#${k}"${m === 's' || m === 'h' ? ` fill="url(#${id}-sk)"` : ''}`;
     return `<g fill="${mus ? fill(m) : BM_COL[m]}"><path id="${k}" d="${d}"${a}/>${w ? '' : mus ? `<path d="${d}"${a}${MX}/>` : `<use href="#${k}"${MX}/>`}</g>`
       + (fb ? `<path class="bmf" id="${k}f" d="${fb}"/>` + (w ? '' : `<use class="bmf" href="#${k}f"${MX}/>`) : '')
@@ -3450,7 +3747,7 @@ function graphPaneHtml(p, since, W) {
 const EX_SORTS = () => [['recent', L('Recent', 'Senest')], ['improved', L('Most improved', 'Mest fremgang')], ['az', L('A–Z', 'A–Å')]];
 function exListHtml() {
   const { items, st } = EXL, q = (ui.exQ || '').trim().toLowerCase(), sort = ui.exSort || 'recent';
-  const list = items.filter((x) => !q || exName(x.id).toLowerCase().includes(q) || mName((exById(x.id) || {}).muscle || '').toLowerCase().includes(q));
+  const list = items.filter((x) => !q || exMatch(exById(x.id) || { name: exName(x.id) }, q) || mName((exById(x.id) || {}).muscle || '').toLowerCase().includes(q));
   const pv = (x) => (x.pct === undefined ? -Infinity : x.pct);
   list.sort(sort === 'az' ? (a, b) => exName(a.id).localeCompare(exName(b.id), LOC()) : sort === 'improved' ? (a, b) => pv(b) - pv(a) || b.t - a.t : (a, b) => b.t - a.t);
   const cap = q || ui.exAll ? list.length : 6;
@@ -3553,7 +3850,7 @@ function vReadiness() {
     <section class="rdcard" id="readyCard"><span class="rdk">${L('Muscle readiness', 'Muskelparathed')}</span><span class="rdv"><span class="cu" id="readyPct">${rd.pct}</span><small>%</small></span>
       <span class="rds">${esc(sub)}</span><span class="rdbar dark"><span style="width:${rd.pct}%"></span></span></section>
     ${recoveryHtml()}
-    <p class="muted small" style="margin:0">${L('Readiness is the average recovery of your 11 muscle groups. Each hard set adds rest: about 36 hours for 2 sets and up to 72 hours for 8 or more.', 'Parathed er gennemsnittet af restitutionen i dine 11 muskelgrupper. Hvert hårdt sæt giver mere hvile: cirka 36 timer for 2 sæt og op til 72 timer for 8 eller flere.')}</p>
+    <p class="muted small" style="margin:0">${L(`Readiness is the average recovery of your ${BODY_MUSCLES.length} muscle groups. Each hard set adds rest: about 36 hours for 2 sets and up to 72 hours for 8 or more.`, `Parathed er gennemsnittet af restitutionen i dine ${BODY_MUSCLES.length} muskelgrupper. Hvert hårdt sæt giver mere hvile: cirka 36 timer for 2 sæt og op til 72 timer for 8 eller flere.`)}</p>
   </main>`;
 }
 
@@ -3665,13 +3962,15 @@ function vCustomEx() {
     <section><div class="label">Equipment</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Equipment">${EQUIPMENT.map((q) => `<button class="chip${d.eq === q ? ' on' : ''}" data-act="exEq" data-q="${esc(q)}" aria-pressed="${d.eq === q}">${esc(q)}</button>`).join('')}</div></section>
     <section><div class="label">Muscle group</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Muscle group">${MUSCLES.map((m) => `<button class="chip${d.muscle === m ? ' on' : ''}" data-act="exMuscle" data-m="${esc(m)}" aria-pressed="${d.muscle === m}">${esc(m)}</button>`).join('')}</div></section>
+      <div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Muscle group">${MUSCLES.map((m) => `<button class="chip${d.muscle === m ? ' on' : ''}" data-act="exMuscle" data-m="${esc(m)}" aria-pressed="${d.muscle === m}">${esc(m)}</button>`).join('')}</div>
+      ${d.type === 'cardio' ? '' : `<div class="bmwrap actbody cexfig" id="cexFig">${bodyMapHtml((m) => (m === d.muscle ? EXM_COL.main : '#4A4A4F'), L('Muscle group: ', 'Muskelgruppe: ') + (BODY_MUSCLES.includes(d.muscle) ? mName(d.muscle) : L('not on the figure', 'ikke på figuren')), 'cexMap', null, 'exMuscle')}
+        <div class="muted small" id="cexCap">${BODY_MUSCLES.includes(d.muscle) ? `<b style="color:var(--fg);font-weight:600">${esc(mName(d.muscle))}</b> · ${L('tap another muscle to change it', 'tryk på en anden muskel for at skifte')}` : L('Tap a muscle on the figure to choose it', 'Tryk på en muskel på figuren for at vælge den')}</div></div>`}</section>
     <section><button class="btn" data-act="saveCustom">${editing ? 'Save changes' : ui.pickFor && prevScreen() === 'picker' ? 'Create and add' : 'Create exercise'}</button>
       ${editing ? '<button class="btn-quiet danger" data-act="askHideEx">Delete exercise</button>' : ''}</section></main>`;
 }
 function vMyEx() {
   const xs = state.lib.filter((x) => x.custom && !x.hidden).sort((a, b) => a.name.localeCompare(b.name));
-  return `<main class="screen">${backHtml('Profile')}
+  return `<main class="screen">${backHtml(backLabel('Profile'))}
     <header class="headrow"><h1 class="title">Your exercises</h1><button class="iconbtn" data-act="newCustom" aria-label="New exercise">${ICON.plus}</button></header>
     <section class="list">${xs.length ? xs.map((x) => `<button class="row" data-act="editCustom" data-id="${esc(x.id)}"><span class="row-main">${esc(x.name)}</span><span class="right r2"><span>${esc(x.muscle)}</span><span>${esc(x.eq || 'Other')}</span></span></button>`).join('') : '<div class="empty">No custom exercises yet. Tap + to make one.</div>'}</section></main>`;
 }
@@ -3707,15 +4006,39 @@ function barFigureHtml(kg) {
     <figcaption class="figcap">20 kg bar · per side ${side}${Math.abs(loaded - kg) > 0.01 ? ` · ≈ ${fmtNum(loaded)} kg` : ''}</figcaption></figure>`;
 }
 // the body after a workout: what you trained lights up, with how long each muscle should rest
+// after a workout: how long each muscle you trained needs before you train it hard again
+const fmtRestFor = (ms) => { const h = Math.max(1, Math.round(ms / 3600000)); if (h < 48) return h + ' ' + L('h', 't'); const d = Math.floor(h / 24), r = h % 24; return d + ' ' + L('d', 'd') + (r ? ' ' + r + ' ' + L('h', 't') : ''); }; // 2 d 12 h, so two times that differ never read the same
+const fmtWhen = (t) => new Date(t).toLocaleString(LOC(), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 function sumMusclesHtml(w) {
   const by = {}; w.ex.forEach((e) => { if (isCardio(e.exId)) return; const m = (exById(e.exId) || {}).muscle; if (BODY_MUSCLES.includes(m)) by[m] = (by[m] || 0) + e.sets.filter((x) => !isWarm(x)).length; });
   const ms = BODY_MUSCLES.filter((m) => by[m]); if (!ms.length) return '';
   const R = recovery(), now = Date.now();
   ms.sort((x, y) => R[y].readyAt - R[x].readyAt);
-  const fill = (m) => (by[m] ? '#EDEDEB' : '#3A3A3E');
-  return `<section id="sumMuscles" style="gap:12px"><div class="label">${L('Trained today', 'Trænet i dag')}</div>
+  const last = Math.max(...ms.map((m) => R[m].readyAt));
+  const fill = (m) => (!by[m] ? '#3A3A3E' : R[m].rec < 1 ? mixHex('#8E4A42', REST_COL, Math.min(1, (1 - R[m].rec) * 1.4)) : '#6E6E72'); // only what you trained today
+  const most = Math.max(1, last - now); // the bars compare the rest each muscle needs: the longest is full
+  const row = (m) => { const r = R[m], left = r.readyAt - now;
+    return `<div class="row restrow"><span class="rrmain"><span class="rrname">${esc(mName(m))} <span class="muted small">· ${by[m]} ${by[m] === 1 ? L('set', 'sæt') : L('sets', 'sæt')}</span></span><span class="rrbar" aria-hidden="true"><i style="width:${(Math.max(0, Math.min(1, left / most)) * 100).toFixed(1)}%"></i></span></span>
+      <span class="rrright">${left > 0 ? `<b>${esc(fmtRestFor(left))}</b><span>${esc(fmtWhen(r.readyAt))}</span>` : `<b class="pos">${L('Ready', 'Klar')}</b>`}</span></div>`; };
+  return `<section id="sumMuscles" class="sumcard"><div class="label">${L('Rest before next time', 'Hvile før næste gang')}</div>
+    <div class="resthead" id="restHead">${last > now ? `<span class="rhbig">${esc(fmtRestFor(last - now))}</span><span class="rhtxt">${L('until everything you trained today is recovered', 'til alt, du trænede i dag, er restitueret')} · ${esc(fmtWhen(last))}</span>` : `<span class="rhbig">${L('Ready', 'Klar')}</span><span class="rhtxt">${L('The muscles you trained are already recovered', 'Musklerne du trænede, er allerede restitueret')}</span>`}</div>
     <div class="bmwrap">${bodyMapHtml(fill, L('Trained today: ', 'Trænet i dag: ') + ms.map(mName).join(', '), 'sumMap')}</div>
-    <div class="list">${ms.map((m) => `<div class="row"><span style="flex:1;min-width:0">${esc(mName(m))} <span class="muted small">· ${by[m]} ${by[m] === 1 ? 'set' : 'sets'}</span></span><span class="tnum" style="flex:none;color:var(--accent)">${R[m].readyAt > now ? esc(L('rest ', 'hvil ') + fmtIn(R[m].readyAt - now).replace(/^(ready in|klar om) /, '')) : esc(L('ready', 'klar'))}</span></div>`).join('')}</div></section>`;
+    <div class="list">${ms.map(row).join('')}</div>
+    <p class="muted small" style="margin:0">${L('Other muscles are free to train. Times are an estimate from how many hard sets you did.', 'Andre muskler kan du træne frit. Tiderne er et skøn ud fra, hvor mange hårde sæt du tog.')}</p></section>`;
+}
+// after a workout: your weekly goal and your own goals, with what this workout added
+function sumGoalsHtml(S, w) {
+  const g = state.goal; const gs = goalsList().filter((x) => !x.hit || (w && x.hit >= w.start));
+  if (!g && !gs.length) return `<section class="sumcard" id="sumGoals"><div class="label">${L('Goals', 'Mål')}</div><button class="row" data-act="newGoal"><span class="row-main">${L('Set your own goal, like a weight in bench press', 'Sæt dit eget mål, fx en vægt i bænkpres')}</span>${ICON.next}</button></section>`;
+  const week = g ? (() => { const hit = S.goalNow >= g.count;
+    return `<div class="sgweek" id="sumWeek"><div class="grtop"><span class="grname">${g.per === 'week' ? L('This week', 'Denne uge') : L('This month', 'Denne måned')}</span><span class="grpct${hit ? ' pos' : ''}">${Math.min(S.goalNow, g.count)} ${L('of', 'af')} ${g.count}</span></div>
+      <div class="sgsegs" aria-hidden="true">${Array.from({ length: g.count }, (_, i) => `<i class="${i < S.goalNow ? 'on' : ''}"></i>`).join('')}</div>
+      <span class="grline">${hit ? `<span class="gdelta">${L('Goal reached', 'Mål nået')}</span>${S.goalNow > g.count ? ` · ${S.goalNow - g.count} ${L('extra', 'ekstra')}` : ''}` : L(`${g.count - S.goalNow} more to reach your goal`, `${g.count - S.goalNow} mere for at nå dit mål`)}</span></div>`; })() : '';
+  const own = gs.map((x) => { let extra = '';
+    if (w && x.kind === 'lift' && !x.hit && w.ex.some((e) => e.exId === x.exId)) { const b = goalVal(x, w.start), v = goalVal(x);
+      if (v > b) extra = b > 0 ? ` · <span class="gdelta">+${x.mode === 'pct' ? fmtNum(Math.round((v / b - 1) * 1000) / 10) + ' %' : fmtNum(Math.round((v - b) * 10) / 10) + ' kg'} ${L('today', 'i dag')}</span>` : ` · <span class="gdelta">${L('first time', 'første gang')}</span>`; }
+    return goalRowHtml(x, extra); }).join('');
+  return `<section class="sumcard" id="sumGoals"><div class="label">${L('Goals', 'Mål')}</div>${week}${own ? `<div class="goallist">${own}</div>` : `<button class="row" data-act="newGoal"><span class="row-main">${L('Add your own goal', 'Tilføj dit eget mål')}</span>${ICON.next}</button>`}</section>`;
 }
 function vSummary() {
   const S = ui.summary; if (!S) { ui.screen = 'today'; return vToday(); }
@@ -3734,7 +4057,6 @@ function vSummary() {
   rows.push(['Personal records', S.prs.length ? S.prs.length + ' new' : 'None this time']);
   rows.push(['Weight', S.upLifts ? `+${fmtNum(Math.round(S.upKg * 10) / 10)} kg on ${S.upLifts} lift${S.upLifts > 1 ? 's' : ''}` : 'Same as last time']);
   if (S.cMin && S.volume > 0) rows.push(['Cardio', fmtCardio({ min: S.cMin, km: S.cKm })]);
-  if (g) rows.push([g.per === 'week' ? 'This week' : 'This month', `${S.goalNow} of ${g.count} workouts${goalHitNow ? ' · goal reached' : ''}`]);
   const unit = S.streak.per + (S.streak.n === 1 ? '' : 's');
   const exList = w ? w.ex.map((e) => {
     const best = bestSet(e.sets);
@@ -3746,7 +4068,6 @@ function vSummary() {
   return `${intro ? `<div class="finfx" aria-hidden="true"><svg viewBox="0 0 64 64" width="88" height="88"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M20 33l8 8 16-17" fill="none" stroke="var(--fg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Workout complete</span></div>` : ''}
   <main class="screen${intro ? ' sumin' : ''}" style="gap:24px">
     <div class="sumtop"><span style="font-weight:500">Workout complete</span><span class="mono">${esc(S.name)} · ${fmtDur(S.dur)} · ${S.sets} sets</span></div>
-    ${top ? barFigureHtml(top.set.kg) : ''}
     ${S.celebrate && head !== (g.per === 'week' ? 'Weekly goal reached' : 'Monthly goal reached') ? `<div class="prline" id="goalHit" style="font-size:15px"><span class="acc" style="font-weight:500">${g.per === 'week' ? 'Weekly' : 'Monthly'} goal reached</span><span class="mono">${g.count} of ${g.count}</span></div>` : ''}
     <div class="recordhead">${top ? `<span class="k">${S.prs.length > 1 ? `Record day · ${S.prs.length} new records` : 'New record'}</span>` : ''}
       <h1 class="title" id="sumHead" style="margin:0">${esc(top ? top.name : head)}</h1>
@@ -3754,11 +4075,12 @@ function vSummary() {
     <div style="display:flex;align-items:center;gap:12px">${flameHtml(S.streak.n, S.streak.n + ' ' + unit + ' streak', 40)}<div><div id="streakLabel" style="font-weight:500">${S.streak.n} ${unit} in a row</div><div class="muted small">${S.streak.n ? 'Keep the bar loaded' : 'Your next streak starts now'}</div></div></div>
     <div class="sumstats">${stats.map(([v, k]) => `<div><span class="mono${intro ? ' cu' : ''}">${esc(v)}</span><span>${k}</span></div>`).join('')}</div>
     <section class="list">${rows.map(([k, v]) => `<div class="row"><span class="muted">${k}</span><span class="right${/^\+|new|reached/.test(v) ? ' pos' : ''}" style="color:${/^\+|reached/.test(v) ? 'var(--up)' : 'var(--fg)'}">${esc(v)}</span></div>`).join('')}</section>
+    ${sumGoalsHtml(S, w)}
+    ${w ? sumMusclesHtml(w) : ''}
     ${S.prs.length > 1 ? `<section class="list"><div class="label">Your records</div>${S.prs.map((q) => `<div class="row"><span>${esc(q.name)}</span><span class="right r2"><span style="color:var(--fg)">${fmtSet(q.set)}</span><span class="pos">${esc(q.diff)}</span></span></div>`).join('')}</section>` : ''}
     ${S.rankUps && S.rankUps.length ? `<section class="list" id="rankUps"><div class="label">${S.rankUps.length === 1 ? L('Rank up', 'Ny rank') : L(`${S.rankUps.length} rank ups`, `${S.rankUps.length} nye ranks`)}</div>${S.rankUps.map(rankUpRowHtml).join('')}</section>` : ''}
     ${S.quests && S.quests.length ? `<section class="list" id="questDone"><div class="label">${S.quests.length === 1 ? 'Quest complete' : S.quests.length + ' quests complete'}</div>${S.quests.map((q) => `<div class="quest done"><span class="qmark on">${svg('<path d="M20 6 9 17l-5-5"/>', 14, 2)}</span><span class="qmain"><span class="qtop"><span>${esc(q.title)}</span></span></span></div>`).join('')}</section>` : ''}
     ${S.badges && S.badges.length ? `<section id="newBadges"><div class="label">${S.badges.length === 1 ? L('New achievement', 'Ny præstation') : L('New achievements', 'Nye præstationer')}</div><div class="bgrid">${S.badges.map((id) => badgeCell(badgeById(id))).join('')}</div></section>` : ''}
-    ${w ? sumMusclesHtml(w) : ''}
     ${w ? `<section class="fold${ui.sumEx ? ' open' : ''}" id="sumExercises" data-glide><button class="foldhead" data-act="sumEx" aria-expanded="${!!ui.sumEx}"><span class="ft">Exercises</span><span class="fs">${w.ex.length}</span><span class="chev" aria-hidden="true">${svg('<path d="m6 9 6 6 6-6"/>', 18, 1.5)}</span></button>
       ${ui.sumEx ? `<div class="foldbody ap list" id="sumExBody">${exList}</div>` : ''}</section>` : ''}
     <section><button class="btn" data-act="summaryDone">Done</button></section></main>`;
@@ -3848,44 +4170,96 @@ function applyMotion() {
   const on = state.settings.motion !== 'system';
   motionRules.forEach(([r, txt]) => { r.media.mediaText = on ? 'not all' : txt; });
 }
+// Settings: a short list; each row opens its own screen
+const SET_IC = {
+  setLook: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+  setUnits: '<rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3"/>',
+  setTraining: '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
+  setNotify: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  setData: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+  setSetup: '<path d="M6 21V4h11l-2 4 2 4H6"/>',
+  setPrivacy: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  setAbout: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
+};
+const SET_NAME = { setLook: ['Appearance', 'Udseende'], setUnits: ['Units', 'Enheder'], setTraining: ['Training', 'Træning'], setNotify: ['Notifications', 'Notifikationer'], setData: ['Exercises and data', 'Øvelser og data'], setSetup: ['Tour and setup', 'Rundvisning og opsætning'], setPrivacy: ['Privacy', 'Privatliv'], setAbout: ['About', 'Om appen'] };
+const setRow = (p, value, id) => `<button class="row setrow" data-act="openSet" data-p="${p}"${id ? ` id="${id}"` : ''}><span class="setic" aria-hidden="true">${svg(SET_IC[p], 18, 1.6)}</span><span class="row-main">${L(...SET_NAME[p])}</span><span class="right">${value}</span>${ICON.next}</button>`;
 function vSettings() {
   const s = state.settings;
-  return `<main class="screen">${backHtml('Profile')}
-    <div class="headrow"><h1 class="title">Settings</h1>${helpBtn('settings')}</div>
-    <section class="list" id="appearance"><div class="label">${L('Appearance', 'Udseende')}</div>
+  const on = Object.entries(NOTE_KINDS).filter(([k, v]) => !v.soon && notifyOn(k)).length, all = Object.values(NOTE_KINDS).filter((v) => !v.soon).length;
+  return `<main class="screen">${backHtml(L('Profile', 'Profil'))}
+    <div class="headrow"><h1 class="title">${L('Settings', 'Indstillinger')}</h1>${helpBtn('settings')}</div>
+    <section class="list setlist" id="setMain">
+      ${setRow('setLook', { dark: L('Dark', 'Mørk'), light: L('Light', 'Lys'), auto: L('Automatic', 'Automatisk') }[s.theme || 'dark'])}
+      ${setRow('setUnits', 'kg · cm')}
+      ${setRow('setTraining', `${L('Rest', 'Pause')} ${s.rest.on ? fmtTime(s.rest.secs) : L('off', 'fra')}`)}
+      ${setRow('setNotify', `${on} ${L('of', 'af')} ${all} ${L('on', 'til')}`)}
+      ${setRow('setData', 'CSV')}</section>
+    <section class="list setlist">
+      ${setRow('setSetup', `${TOUR.filter(tourTried).length}/${TOUR.length}`)}
+      ${setRow('setPrivacy', '')}
+      ${setRow('setAbout', `<span id="appVersion">${VERSION}</span>`)}</section>
+  </main>`;
+}
+const setPage = (p, inner) => `<main class="screen setpage">${backHtml(L('Settings', 'Indstillinger'))}
+    <div class="headrow"><h1 class="title">${L(...SET_NAME[p])}</h1>${helpBtn('settings')}</div>
+    ${inner}
+  </main>`;
+function vSetLook() { const s = state.settings; return setPage('setLook', `<section class="list" id="appearance"><div class="label">${L('Appearance', 'Udseende')}</div>
       <div class="row" style="display:block;padding-top:12px;padding-bottom:12px"><div class="seg" role="group" aria-label="${L('Appearance', 'Udseende')}">${[['dark', L('Dark', 'Mørk')], ['light', L('Light', 'Lys')], ['auto', L('Automatic', 'Automatisk')]].map(([v, l]) => `<button data-act="setTheme" data-v="${v}" aria-pressed="${(s.theme || 'dark') === v}">${l}</button>`).join('')}</div>
         <div class="sub" style="margin-top:8px">${L('Automatic follows your phone’s light or dark mode', 'Automatisk følger telefonens lyse eller mørke tilstand')}</div></div>
       <div class="row" id="motionRow" style="display:block;padding-top:12px;padding-bottom:12px"><div style="margin-bottom:8px">${L('Animations', 'Animationer')}</div><div class="seg" role="group" aria-label="${L('Animations', 'Animationer')}">${[['on', L('Always on', 'Altid til')], ['system', L('Follow phone', 'Følg telefonen')]].map(([v, l]) => `<button data-act="setMotion" data-v="${v}" aria-pressed="${(s.motion || 'on') === v}">${l}</button>`).join('')}</div>
-        <div class="sub" style="margin-top:8px">${L('Follow phone turns most animations off when Reduce Motion is on in your phone’s settings', 'Følg telefonen slår de fleste animationer fra, når Reducer bevægelse er slået til i telefonens indstillinger')}</div></div></section>
-    <section class="list"><div class="label">Units</div>
-      <div class="row"><span>Weight</span><span class="right">kg</span></div>
-      <div class="row"><span>Body</span><span class="right">cm</span></div>
-      <div class="row"><span>Week starts</span><span class="right">Monday</span></div></section>
-    <section class="list"><div class="label">Training</div>
-      <button class="row" data-act="openRest"><span class="row-main">Rest timer</span><span class="right">${s.rest.on ? fmtTime(s.rest.secs) : 'Off'}</span></button>
-      <div class="row"><div><div>Apple Health</div><div class="sub">Works in the iPhone app</div></div>${switchHtml(s.health, 'toggleHealth', 'Apple Health')}</div></section>
-    <section class="list" id="dataSettings"><div class="label">Exercises and data</div>
-      <button class="row" data-act="openMyEx"><span class="row-main">Your custom exercises</span><span class="right">${state.lib.filter((x) => x.custom && !x.hidden).length}</span></button>
-      <button class="row" data-act="exportCsv"><span class="row-main">Export all workouts</span><span class="right">CSV</span></button>
-      <button class="row" data-act="importClick"><span class="row-main">Import from Hevy or Strong</span><span class="right">CSV</span></button></section>
-    <section class="list" id="notifySettings"><div class="label">Notifications</div>
-      ${Object.entries(NOTE_KINDS).map(([k, v]) => `<div class="row"><div><div>${v.name}</div><div class="sub">${v.desc}</div></div>${v.soon ? '<span class="muted small">Soon</span>' : switchHtml(notifyOn(k), 'toggleNotify" data-k="' + k, v.name)}</div>`).join('')}</section>
-    <section class="list"><div class="label">Fun</div>
-      <div class="row"><div><div>Celebrations</div><div class="sub">Confetti and a short fanfare when you reach your goal</div></div>${switchHtml(s.fx !== false, 'toggleFx', 'Celebrations')}</div></section>
-    <section class="list"><div class="label">Setup</div>
+        <div class="sub" style="margin-top:8px">${L('Follow phone turns most animations off when Reduce Motion is on in your phone’s settings', 'Følg telefonen slår de fleste animationer fra, når Reducer bevægelse er slået til i telefonens indstillinger')}</div></div></section>`); }
+function vSetUnits() { return setPage('setUnits', `<section class="list"><div class="label">Units</div>
+      <div class="row"><span>${L('Weight', 'Vægt')}</span><span class="right">kg</span></div>
+      <div class="row"><span>${L('Body', 'Krop')}</span><span class="right">cm</span></div>
+      <div class="row"><span>${L('Week starts', 'Ugen starter')}</span><span class="right">${L('Monday', 'Mandag')}</span></div></section>`); }
+function vSetTraining() { const s = state.settings; return setPage('setTraining', `<section class="list"><div class="label">Training</div>
+      <button class="row" data-act="openRest"><span class="row-main">${L('Rest timer', 'Pausetimer')}</span><span class="right">${s.rest.on ? fmtTime(s.rest.secs) : L('Off', 'Fra')}</span></button>
+      <div class="row"><div><div>Apple Health</div><div class="sub">${L('Works in the iPhone app', 'Virker i iPhone-appen')}</div></div>${switchHtml(s.health, 'toggleHealth', 'Apple Health')}</div></section>
+    <section class="list"><div class="label">${L('Fun', 'Sjov')}</div>
+      <div class="row"><div><div>${L('Celebrations', 'Fejringer')}</div><div class="sub">${L('Confetti and a short fanfare when you reach your goal', 'Konfetti og en kort fanfare, når du når dit mål')}</div></div>${switchHtml(s.fx !== false, 'toggleFx', L('Celebrations', 'Fejringer'))}</div></section>`); }
+function vSetNotify() { return setPage('setNotify', `<section class="list" id="notifySettings"><div class="label">Notifications</div>
+      ${Object.entries(NOTE_KINDS).map(([k, v]) => `<div class="row"><div><div>${DA() && v.da ? v.da[0] : v.name}</div><div class="sub">${DA() && v.da ? v.da[1] : v.desc}</div></div>${v.soon ? `<span class="muted small">${L('Soon', 'Snart')}</span>` : switchHtml(notifyOn(k), 'toggleNotify" data-k="' + k, DA() && v.da ? v.da[0] : v.name)}</div>`).join('')}</section>`); }
+function vSetData() { return setPage('setData', `<section class="list" id="dataSettings"><div class="label">Exercises and data</div>
+      <button class="row" data-act="openMyEx"><span class="row-main">${L('Your custom exercises', 'Dine egne øvelser')}</span><span class="right">${state.lib.filter((x) => x.custom && !x.hidden).length}</span></button>
+      <button class="row" data-act="exportCsv"><span class="row-main">${L('Export all workouts', 'Eksportér alle træninger')}</span><span class="right">CSV</span></button>
+      <button class="row" data-act="importClick"><span class="row-main">${L('Import from Hevy or Strong', 'Importér fra Hevy eller Strong')}</span><span class="right">CSV</span></button></section>`); }
+function vSetSetup() { return setPage('setSetup', `<section class="list"><div class="label">Setup</div>
       <button class="row" data-act="tourReplay" id="tourReplay"><span><span class="row-main" style="display:block">${L('Take the tour', 'Tag rundvisningen')}</span><span class="sub">${L(`${TOUR.filter(tourTried).length} of ${TOUR.length} things tried`, `${TOUR.filter(tourTried).length} af ${TOUR.length} ting prøvet`)}</span></span>${ICON.next}</button>
-      <button class="row" data-act="askRedoSetup"><span><span class="row-main" style="display:block">Go through setup again</span><span class="sub">Name, username, country, body and goal</span></span></button></section>
-    <section class="list"><div class="label">About</div>
-      <div class="row"><span>Version</span><span class="right" id="appVersion">${VERSION}</span></div>
-      <button class="row" data-act="openChangelog"><span class="row-main">Changelog</span><span class="right">${L('What’s new', 'Nyheder')}</span></button></section>
-    <section class="list"><div class="label">Privacy</div>
+      <button class="row" data-act="askRedoSetup"><span><span class="row-main" style="display:block">${L('Go through setup again', 'Gennemgå opsætningen igen')}</span><span class="sub">${L('Name, username, country, body and goal', 'Navn, brugernavn, land, krop og mål')}</span></span></button></section>`); }
+function vSetPrivacy() { return setPage('setPrivacy', `<section class="list"><div class="label">Privacy</div>
       <button class="row" data-act="openPrivacyPolicy"><span class="row-main">${L('Privacy policy', 'Privatlivspolitik')}</span></button>
-      <button class="row" data-act="openPrivacy"><span class="row-main">Privacy choices</span></button>
-      <button class="row danger" data-act="askDeleteAll">Delete all data</button></section>
+      <button class="row" data-act="openPrivacy"><span class="row-main">${L('Privacy choices', 'Privatlivsvalg')}</span></button>
+      <button class="row danger" data-act="askDeleteAll">${L('Delete all data', 'Slet alle data')}</button></section>
+    <section class="list"><div class="label">${L('Contact', 'Kontakt')}</div>
+      <button class="row" data-act="openContact" id="contactRow"><span><span class="row-main" style="display:block">${L('Contact us', 'Kontakt os')}</span><span class="sub">${L('Feedback, a bug or an idea', 'Feedback, en fejl eller en idé')}</span></span>${ICON.next}</button></section>`); }
+// Contact us: writes an email in your own mail app. The app itself sends nothing; you send it, or not.
+const contactEmail = () => (PRIVACY_CONTACT.startsWith('[') ? '' : PRIVACY_CONTACT); // the same address as in the privacy policy
+const CONTACT_KINDS = { feedback: ['Feedback', 'Feedback'], bug: ['Something is wrong', 'Noget virker ikke'], idea: ['An idea', 'En idé'] };
+function contactMailto() {
+  const c = ui.contact, k = CONTACT_KINDS[c.kind] || CONTACT_KINDS.feedback;
+  const info = c.info ? `\n\n---\nLØFT ${VERSION} · ${state.settings.lang === 'da' ? 'da' : 'en'} · ${themeNow()} · ${innerWidth}×${innerHeight} · ${navigator.userAgent}` : '';
+  return `mailto:${contactEmail()}?subject=${encodeURIComponent(`LØFT ${VERSION}: ${k[0]}`)}&body=${encodeURIComponent(c.text.trim() + info)}`;
+}
+function vContact() {
+  if (!ui.contact) ui.contact = { kind: 'feedback', text: '', info: true };
+  const c = ui.contact;
+  return `<main class="screen" id="contact">${backHtml(backLabel(L('Privacy', 'Privatliv')))}
+    <header><h1 class="title">${L('Contact us', 'Kontakt os')}</h1><div class="muted" style="margin-top:8px">${L('Tell us what you think, what is wrong or what you would like. It opens your mail app with the message ready, and nothing is sent until you send it.', 'Fortæl os hvad du synes, hvad der er galt, eller hvad du ønsker dig. Din mail-app åbner med beskeden klar, og intet bliver sendt, før du sender den.')}</div></header>
+    <section><div class="seg" role="group" aria-label="${L('What is it about', 'Hvad drejer det sig om')}">${Object.entries(CONTACT_KINDS).map(([k, l]) => `<button data-act="contactKind" data-k="${k}" aria-pressed="${c.kind === k}">${L(...l)}</button>`).join('')}</div></section>
+    <section><label class="label" for="contactText">${L('Your message', 'Din besked')}</label>
+      <textarea id="contactText" class="text" style="height:160px;padding:12px;resize:none" maxlength="2000" data-input="contactText" placeholder="${c.kind === 'bug' ? L('What happened, and what did you expect?', 'Hvad skete der, og hvad forventede du?') : c.kind === 'idea' ? L('What would make LØFT better for you?', 'Hvad ville gøre LØFT bedre for dig?') : L('What do you think of LØFT?', 'Hvad synes du om LØFT?')}">${esc(c.text)}</textarea></section>
+    <section class="list"><div class="row"><div><div>${L('Add app version and phone', 'Tilføj appversion og telefon')}</div><div class="sub">${L('Helps us find a bug. No workouts or personal data', 'Hjælper os med at finde en fejl. Ingen træninger eller personlige data')}</div></div>${switchHtml(c.info, 'contactInfo', L('Add app version and phone', 'Tilføj appversion og telefon'))}</div></section>
+    <section><button class="btn" data-act="sendContact">${L('Write the email', 'Skriv mailen')}</button>
+      ${contactEmail() ? `<p class="muted small" id="contactAddr" style="margin:0;text-align:center">${L('Or write to us at', 'Eller skriv til os på')} <a class="lnk" href="mailto:${esc(contactEmail())}">${esc(contactEmail())}</a></p>` : ''}</section>
   </main>`;
 }
+function vSetAbout() { return setPage('setAbout', `<section class="list"><div class="label">About</div>
+      <div class="row" id="madeBy"><span>${L('Made by', 'Lavet af')}</span><span class="right">Tobias Sejer Lind &amp; Victor Aaby Aaes</span></div>
+      <div class="row"><span>${L('Version', 'Version')}</span><span class="right" id="appVersionAbout">${VERSION}</span></div>
+      <button class="row" data-act="openChangelog"><span class="row-main">${L('Changelog', 'Ændringslog')}</span><span class="right">${L('What’s new', 'Nyheder')}</span></button></section>`); }
 function vPrivacy() {
-  return `<main class="screen">${backHtml('Settings')}
+  return `<main class="screen">${backHtml(backLabel('Settings'))}
     <header><h1 class="title">Privacy</h1></header>
     <section class="list">
       <div class="row"><div><div>Usage analytics</div><div class="sub">Off by default. Nothing is sent in this version.</div></div>${switchHtml(state.settings.analytics, 'toggleAnalytics', 'Usage analytics')}</div>
@@ -3939,7 +4313,7 @@ function badgeDesc(b) {
     default: return L('Train chest, back, shoulders, arms, legs and abs in the same week', 'Træn bryst, ryg, skuldre, arme, ben og mave i samme uge');
   }
 }
-const GROUP_OF = { Chest: 'chest', Back: 'back', Shoulders: 'shoulders', Biceps: 'arms', Triceps: 'arms', Forearms: 'arms', Quads: 'legs', Hamstrings: 'legs', 'Glutes & hips': 'legs', Calves: 'legs', Abs: 'abs' };
+const GROUP_OF = { Traps: 'back', 'Inner thighs': 'legs', Chest: 'chest', Back: 'back', Shoulders: 'shoulders', Biceps: 'arms', Triceps: 'arms', Forearms: 'arms', Quads: 'legs', Hamstrings: 'legs', 'Glutes & hips': 'legs', Calves: 'legs', Abs: 'abs' };
 const weekKey = (t) => startOfDay(t - ((new Date(t).getDay() + 6) % 7) * DAY);
 const monthKey = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); };
 // one pass over the history in time order: running totals, every PR, and when each badge was earned
@@ -4062,13 +4436,13 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.34';
+const FAQ_VERSION = '0.35';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
     ['Is there a tour of the app?', 'Er der en rundvisning i appen?',
-      'Yes. It comes after setup, and you can take it again from Settings or with the button below. It lights up each important part of the app on the real screens and marks what you have not tried yet.',
-      'Ja. Den kommer efter opsætningen, og du kan tage den igen fra Indstillinger eller med knappen nedenfor. Den lyser hver vigtig del af appen op på de rigtige skærme og markerer, hvad du ikke har prøvet endnu.'],
+      'Yes. It comes after setup, and you can take it again from Settings or with the button below. Seven short stops light up the essentials on the real screens and mark what you have not tried yet.',
+      'Ja. Den kommer efter opsætningen, og du kan tage den igen fra Indstillinger eller med knappen nedenfor. Syv korte stop lyser det vigtigste op på de rigtige skærme og markerer, hvad du ikke har prøvet endnu.'],
     ['What is on Today?', 'Hvad er der på I dag?',
       'Your next workout from your active split with a Start button, and your week so far against your goal with your streak. The exercises and today’s targets show once you start.',
       'Din næste træning fra dit aktive split med en Start-knap og din uge indtil nu mod dit mål med din streak. Øvelserne og dagens mål vises, når du starter.'],
@@ -4089,6 +4463,9 @@ const FAQ = {
       'Ja. Tryk Choose another day. For at skifte split, tryk på splittets navn på kortet.']
   ],
   workout: [
+    ['How long should I rest after a workout?', 'Hvor længe skal jeg hvile efter en træning?',
+      'When you finish, Rest before next time shows how long each muscle you trained needs and when it is ready. It is an estimate from how many hard sets you did. Muscles you did not train are free to train.',
+      'Når du er færdig, viser Hvile før næste gang, hvor længe hver muskel du trænede skal hvile, og hvornår den er klar. Det er et skøn ud fra, hvor mange hårde sæt du tog. Muskler du ikke trænede, kan du træne frit.'],
     ['How do I log a set?', 'Hvordan logger jeg et sæt?',
       'Type the weight and reps and tap the tick. Empty fields use the faded numbers from last time, so you can tick straight away when you did the same.',
       'Skriv vægt og reps, og tryk på fluebenet. Tomme felter bruger de svage tal fra sidst, så du kan trykke med det samme, hvis du lavede det samme.'],
@@ -4142,8 +4519,8 @@ const FAQ = {
       'By training: workouts, streaks, records, tonnes lifted, cardio, early and late sessions, and ranks. Tap a badge to see what it takes and how close you are. The best ones show on your profile.',
       'Ved at træne: træninger, streaks, rekorder, tons løftet, cardio, tidlige og sene træninger samt ranks. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. De bedste vises på din profil.'],
     ['What is the recap?', 'Hvad er opsummeringen?',
-      'A short story of your last week or month: workouts, time, total weight, top exercise, records and new achievements. On Mondays Today reminds you until you have seen it.',
-      'En kort historie om din sidste uge eller måned: træninger, tid, samlet vægt, topøvelse, rekorder og nye præstationer. Om mandagen minder I dag dig om den, indtil du har set den.']
+      'A short story of your last week or month: workouts, time, total weight, top exercise, how much stronger you got, your goals, records and new achievements. The app goes by the date: from Monday Today recommends last week’s recap, and from the 1st last month’s, until you open it or tap ×.',
+      'En kort historie om din sidste uge eller måned: træninger, tid, samlet vægt, topøvelse, hvor meget stærkere du er blevet, dine mål, rekorder og nye præstationer. Appen går efter datoen: fra mandag anbefaler I dag sidste uges opsummering, og fra den 1. sidste måneds, indtil du åbner den eller trykker ×.']
   ],
   friends: [
     ['Where did the Friends tab go?', 'Hvor blev Venner-fanen af?',
@@ -4160,6 +4537,9 @@ const FAQ = {
       'Ja, under Edit profile. Når konti kommer, tjekker appen, at ingen andre har det.']
   ],
   profile: [
+    ['How do I set my own goal?', 'Hvordan sætter jeg mit eget mål?',
+      'On your profile, tap Add goal under Goals. Pick a lift with a weight and reps, a lift to get a percent stronger in within a month, a quarter or a year, or a body weight to reach. Tap a goal to change or delete it. Every Monday you get a note on how close you are, and one when you reach it.',
+      'På din profil trykker du Tilføj mål under Mål. Vælg et løft med en vægt og reps, et løft du vil blive en procent stærkere i inden for en måned, et kvartal eller et år, eller en kropsvægt du vil nå. Tryk på et mål for at ændre eller slette det. Hver mandag får du en besked om, hvor tæt du er, og en når du når det.'],
     ['What is under Analysis?', 'Hvad er der under Analyse?',
       'Your progress: estimated strength, training volume, reps and time per week, muscle recovery, muscle activity on the body and a review that compares periods.',
       'Din fremgang: estimeret styrke, træningsvolumen, reps og tid per uge, muskelrestitution, muskelaktivitet på kroppen og en gennemgang, der sammenligner perioder.'],
@@ -4180,6 +4560,12 @@ const FAQ = {
       'Under Overview › Goal på din profil. Vælg træninger om ugen eller om måneden.']
   ],
   settings: [
+    ['How do I give feedback?', 'Hvordan giver jeg feedback?',
+      'Settings › Privacy › Contact us. Write your message and tap Write the email: your mail app opens with it ready, and you send it.',
+      'Indstillinger › Privatliv › Kontakt os. Skriv din besked og tryk Skriv mailen: din mail-app åbner med beskeden klar, og du sender den.'],
+    ['Where are my settings?', 'Hvor er mine indstillinger?',
+      'Settings is a short list. Tap a row, like Notifications or Exercises and data, to open its own screen. Everything is still there.',
+      'Indstillinger er en kort liste. Tryk på en række, fx Notifikationer eller Øvelser og data, for at åbne dens egen skærm. Alt er der stadig.'],
     ['Can I swipe between the tabs?', 'Kan jeg swipe mellem fanerne?',
       'Yes. Swipe left or right on Today, Splits, Arena or Profile to go to the tab next to it. On Today a swipe to the right opens the menu instead.',
       'Ja. Swipe til venstre eller højre på I dag, Splits, Arena eller Profil for at gå til fanen ved siden af. På I dag åbner et swipe til højre menuen i stedet.'],
@@ -4214,7 +4600,7 @@ const FAQ = {
 };
 // which FAQ section a screen belongs to
 const FAQ_OF = { today: 'today', workout: 'workout', routines: 'routines', split: 'routines', day: 'routines', arena: 'arena', ranks: 'arena', leaderboard: 'arena', badges: 'arena', recap: 'arena',
-  friends: 'friends', profile: 'profile', lift: 'profile', review: 'profile', publicProfile: 'profile', settings: 'settings', privacy: 'settings', changelog: 'settings' };
+  friends: 'friends', profile: 'profile', lift: 'profile', review: 'profile', publicProfile: 'profile', settings: 'settings', privacy: 'settings', changelog: 'settings', setLook: 'settings', setUnits: 'settings', setTraining: 'settings', setNotify: 'settings', setData: 'settings', setSetup: 'settings', setPrivacy: 'settings', setAbout: 'settings', contact: 'settings' };
 const helpBtn = (sec, round) => `<button class="iconbtn${round ? ' round' : ''} helpbtn" data-act="openHelp" data-s="${sec}" aria-label="${L('Help and questions', 'Hjælp og spørgsmål')}">${svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.2h.01"/>', 20, 1.8)}</button>`;
 function helpSheetHtml(sec) {
   const qs = FAQ[sec] || FAQ.today;
@@ -4231,32 +4617,46 @@ function helpSheetHtml(sec) {
    The tour dims the app and lights up one thing at a time on the real screens, with a card that explains it.
    Each stop says whether you have tried it yet (taps are remembered in state.tried); the last card lists what is left.
    Take it again from Settings or from the ? on any screen. Keep TOUR in step with the app, like the FAQ. */
-const TOUR = [
-  { s: 'today', sel: '#hero', t: ['Your next workout', 'Din næste træning'], empty: ['Start here: build your split, the days you train. Then this card always shows your next workout and a Start button.', 'Start her: byg dit split, de dage du træner. Så viser kortet her altid din næste træning og en Start-knap.'], x: ['Today shows the next day of your split. Tap Start workout when you are at the gym, or Choose another day.', 'I dag viser den næste dag i dit split. Tryk Start workout, når du er i fitness, eller Choose another day.'], tried: ['start', 'chooseDay'] },
-  { s: 'today', sel: '#sideBtn', t: ['Your menu', 'Din menu'], x: ['Tap the menu button, or swipe right anywhere on Today, for your streak, rank and notifications. A dot means something new.', 'Tryk på menuknappen, eller swipe til højre et sted på I dag, for din streak, rank og notifikationer. En prik betyder noget nyt.'], tried: ['openSide', 'sideGo'] },
-  { s: 'today', sel: '#weekBlock', t: ['Your week', 'Din uge'], x: ['Your workouts this week against your goal. Reach the goal every week to keep your streak going.', 'Dine træninger i denne uge mod dit mål. Nå målet hver uge for at holde din streak i gang.'], tried: ['openRecap'] },
-  { s: 'today', sel: '#streakHome', t: ['Your streak', 'Din streak'], x: ['The flame counts the weeks in a row you reached your goal. Tap it for your best streak.', 'Flammen tæller de uger i træk, hvor du nåede dit mål. Tryk for at se din bedste streak.'], tried: ['openSide'] },
-  { s: 'today', sel: '[data-act="start"]', alt: '#hero', t: ['In a workout', 'Under træningen'], x: ['Type the weight and reps and tick each set. The rest timer starts by itself, the bar on each exercise shows how far you are, and ⋯ holds superset, notes and the plate calculator.', 'Skriv vægt og reps, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv, baren på hver øvelse viser, hvor langt du er, og ⋯ har superset, noter og pladeberegneren.'], tried: ['toggleSet'] },
-  { s: 'routines', sel: '#activeSplit', alt: '[data-act="newRoutine"]', t: ['Your splits', 'Dine splits'], x: ['A split is the days you train. Tap Edit to change the days, exercises and rep ranges.', 'Et split er de dage, du træner. Tryk Edit for at ændre dage, øvelser og rep-intervaller.'], tried: ['openRoutine', 'newRoutine'] },
-  { s: 'routines', sel: '#importSplitBtn', t: ['Share a split', 'Del et split'], x: ['Got a split from a friend? Import it here. Open one of yours to share it.', 'Har du fået et split fra en ven? Importér det her. Åbn et af dine for at dele det.'], tried: ['importSplitClick', 'shareSplit'] },
-  { s: 'arena', sel: '#rankSection', t: ['Ranks', 'Ranks'], x: ['Every lift gets a rank from Iron to Master, compared with your bodyweight. Division 3 is the best in each rank.', 'Hvert løft får en rank fra Iron til Master sammenlignet med din kropsvægt. Division 3 er den bedste i hver rank.'], tried: ['openRanks', 'openLift'] },
-  { s: 'arena', sel: '#lbCard', t: ['Leaderboard', 'Rangliste'], x: ['See where you stand, globally and among friends. The other players are examples until the server is live.', 'Se hvor du står, globalt og blandt venner. De andre spillere er eksempler, indtil serveren er klar.'], tried: ['openLeaderboard', 'openFriendsBoard'] },
-  { s: 'arena', sel: '#arenaBadges', t: ['Achievements', 'Præstationer'], x: ['Unlock them by training. Tap one to see what it takes and how close you are.', 'Lås dem op ved at træne. Tryk på en for at se, hvad der skal til, og hvor tæt du er.'], tried: ['openBadges', 'badgeInfo'] },
-  { s: 'friends', sel: '#inviteBtn', t: ['Friends', 'Venner'], x: ['Invite friends to train with. Finding friends by username comes with accounts.', 'Invitér venner at træne med. At finde venner via brugernavn kommer med konti.'], tried: ['invite'] },
-  { s: 'profile', sel: '#profBadges', alt: '[data-act="editProfile"]', t: ['Your profile', 'Din profil'], x: ['Your overall rank and best achievements sit right under your name and bio. Edit profile adds a picture, bio and more.', 'Din samlede rank og dine bedste præstationer står lige under dit navn og din bio. Edit profile tilføjer billede, bio og mere.'], tried: ['editProfile', 'viewAs'] },
-  { s: 'analysis', sel: '#ovTraining', alt: '#analysisTab', t: ['Analysis', 'Analyse'], x: ['Your progress: training, strength, readiness and muscle activity, for a month, 3 months or a year.', 'Din fremgang: træning, styrke, parathed og muskelaktivitet, for en måned, 3 måneder eller et år.'], tried: ['openAn'] },
-  { s: 'profile', sel: '[data-act="openSettings"]', t: ['Settings', 'Indstillinger'], x: ['Rest timer, backup to a file, privacy and notifications. Export your workouts now and then: they are only on this phone.', 'Pausetimer, backup til en fil, privatliv og notifikationer. Eksportér dine træninger en gang imellem: de ligger kun på denne telefon.'], tried: ['openSettings', 'exportCsv'] },
-  { s: 'today', sel: '[data-act="openHelp"]', t: ['Questions?', 'Spørgsmål?'], x: ['Tap ? on any screen for answers about that part of the app. You can take this tour again from Settings.', 'Tryk ? på en skærm for svar om den del af appen. Du kan tage rundvisningen igen fra Indstillinger.'], tried: ['openHelp'] }
+const TOUR = [ // seven short stops: the essentials, nothing more
+  { s: 'today', sel: '#hero', t: ['Your next workout', 'Din næste træning'], empty: ['Start here: build your split, the days you train. Then this card shows your next workout.', 'Start her: byg dit split, de dage du træner. Så viser kortet her din næste træning.'], x: ['Tap Start when you are at the gym, or pick another day.', 'Tryk Start, når du er i fitness, eller vælg en anden dag.'], live: ['Your workout is running. Tap here to go back to it.', 'Din træning kører. Tryk her for at gå tilbage til den.'], tried: ['start', 'chooseDay'] },
+  { s: 'today', sel: '#sideBtn', t: ['Your menu', 'Din menu'], x: ['Streak, rank and notifications. Tap here or swipe right.', 'Streak, rank og notifikationer. Tryk her eller swipe til højre.'], tried: ['openSide', 'sideGo'] },
+  { s: 'today', sel: '#weekBlock', t: ['Your week', 'Din uge'], x: ['Reach your weekly goal to keep your streak going.', 'Nå dit ugemål for at holde din streak i gang.'], tried: ['openRecap'] },
+  { s: 'today', sel: '[data-act="start"]', alt: '#hero', t: ['In a workout', 'Under træningen'], x: ['Type weight and reps and tick each set. The rest timer starts by itself.', 'Skriv vægt og reps, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv.'], live: ['In your workout, type weight and reps and tick each set. The rest timer starts by itself.', 'I din træning skriver du vægt og reps og sætter flueben ved hvert sæt. Pausetimeren starter af sig selv.'], tried: ['toggleSet'] },
+  { s: 'routines', sel: '#activeSplit', alt: '[data-act="newRoutine"]', t: ['Your splits', 'Dine splits'], x: ['The days you train. Tap Edit to change them. Swipe left or right to switch tabs.', 'De dage du træner. Tryk Edit for at ændre dem. Swipe til venstre eller højre for at skifte fane.'], noSplit: ['A split is the days you train. Make your first one here. Swipe left or right to switch tabs.', 'Et split er de dage, du træner. Lav dit første her. Swipe til venstre eller højre for at skifte fane.'], tried: ['openRoutine', 'newRoutine'] },
+  { s: 'arena', sel: '#rankSection', t: ['Arena', 'Arena'], x: ['A rank for every lift, the leaderboard and your achievements.', 'En rank for hvert løft, ranglisten og dine præstationer.'], tried: ['openRanks', 'openLift', 'openBadges'] },
+  { s: 'profile', sel: '#goalsCard', alt: '[data-act="editProfile"]', t: ['Your goals', 'Dine mål'], x: ['Set your own goals, like a weight in bench press. Tap ? on any screen for help.', 'Sæt dine egne mål, fx en vægt i bænkpres. Tryk ? på en skærm for hjælp.'], tried: ['newGoal', 'openHelp'] }
 ];
 const tourTried = (st) => st.tried.some((a) => state.tried && state.tried[a]) || (st.tried.includes('start') && state.history.length > 0) || (st.tried.includes('toggleSet') && state.history.length > 0);
 const markTried = (act) => { if (!state.tried) state.tried = {}; if (!state.tried[act] && TOUR.some((st) => st.tried.includes(act))) { state.tried[act] = Date.now(); save(true); } };
+// a first split that fits your goal: up to 3 a week full body, 4 upper/lower, 5 or more push/pull/legs
+const FULL_BODY = [
+  ['Full body A', ['squat', 3, 5, 8], ['bench', 3, 6, 10], ['row', 3, 6, 10], ['ohp', 2, 8, 12], ['curl', 2, 8, 12]],
+  ['Rest'],
+  ['Full body B', ['rdl', 3, 6, 10], ['incdb', 3, 8, 12], ['latpd', 3, 8, 12], ['legpress', 2, 10, 15], ['lateral', 2, 12, 15]],
+  ['Rest']
+];
+function recoSplit() {
+  const g = state.goal, w = !g ? 3 : g.per === 'week' ? g.count : g.count / 4;
+  if (w <= 3.2) return { name: L('Full body', 'Hele kroppen'), mode: 'cycle', spec: DA() ? FULL_BODY.map(([n, ...e]) => [n.replace('Full body', 'Hele kroppen'), ...e]) : FULL_BODY, why: L('Two full body workouts with a rest day between them: every muscle twice a week', 'To træninger for hele kroppen med en hviledag imellem: hver muskel to gange om ugen') };
+  if (w <= 4.4) return { name: L('Upper / Lower', 'Overkrop / Underkrop'), mode: 'week', spec: DA() ? [['Overkrop', ...UPPER_LOWER[0].slice(1)], ['Underkrop', ...UPPER_LOWER[1].slice(1)]] : UPPER_LOWER, week: (d) => [d[0].id, d[1].id, null, d[0].id, d[1].id, null, null], why: L('Upper body and legs on separate days, four times a week', 'Overkrop og ben på hver sin dag, fire gange om ugen') };
+  return { name: L('Push / Pull / Legs', 'Skub / Træk / Ben'), mode: 'cycle', spec: DA() ? [['Skub A', ...PPL[0].slice(1)], ['Træk A', ...PPL[1].slice(1)], ['Ben A', ...PPL[2].slice(1)], ['Rest']] : [...PPL.slice(0, 3), ['Rest']], why: L('Push, pull and legs, then a rest day. Each muscle about twice a week', 'Skub, træk og ben, så en hviledag. Hver muskel cirka to gange om ugen') };
+}
+function recoCardHtml() {
+  if (state.routines.length && !ui.recoAdded) return '';
+  if (ui.recoAdded) return `<section class="pcard recocard" id="recoCard"><div class="recotop"><span class="recotag">${L('Added', 'Tilføjet')}</span></div><div class="reconame">${esc(ui.recoAdded)}</div><p class="muted small" style="margin:0">${L('It is your split now. Change it any time under Splits.', 'Det er dit split nu. Ret det når som helst under Splits.')}</p></section>`;
+  const r = recoSplit(), days = r.spec.filter((d) => d[0] !== 'Rest');
+  return `<section class="pcard recocard" id="recoCard"><div class="recotop"><span class="recotag">${L('Recommended for you', 'Anbefalet til dig')}</span></div>
+    <div class="reconame">${esc(r.name)}</div><p class="muted small" style="margin:0">${r.why}</p>
+    <div class="recodays">${days.map((d) => `<span>${esc(d[0])} <i>${d.length - 1} ${L('exercises', 'øvelser')}</i></span>`).join('')}</div>
+    <button class="btn ghost recobtn" data-act="useReco">${L('Use this split', 'Brug dette split')}</button></section>`;
+}
 function vTourIntro() {
   const n = firstName(state.settings.name);
-  return `<main class="screen" id="tourIntro" style="min-height:calc(100dvh + var(--vfix,0px));justify-content:center">
+  return `<main class="screen onb${onbGo('intro')}" id="tourIntro" style="min-height:calc(100dvh + var(--vfix,0px));justify-content:center">
     <header>${stepHtml(4)}<h1 class="title">${n ? L(`You’re set, ${esc(n)}`, `Du er klar, ${esc(n)}`) : L('You’re set', 'Du er klar')}</h1>
-      <div class="muted" style="margin-top:8px">${L(`Take a short tour of LØFT: ${TOUR.length} stops on the real screens, about two minutes. You can take it again from Settings.`, `Tag en kort rundvisning i LØFT: ${TOUR.length} stop på de rigtige skærme, cirka to minutter. Du kan tage den igen fra Indstillinger.`)}</div></header>
-    <section class="list" id="tourList">${TOUR.slice(0, 5).map((st, i) => `<div class="row" style="justify-content:flex-start"><span class="tnum muted" style="width:24px;flex:none">${i + 1}</span><span>${esc(L(...st.t))}</span></div>`).join('')}
-      <div class="row" style="justify-content:flex-start"><span class="tnum muted" style="width:24px;flex:none">…</span><span class="muted">${L(`and ${TOUR.length - 5} more`, `og ${TOUR.length - 5} mere`)}</span></div></section>
+      <div class="muted" style="margin-top:8px">${L(`Take a short tour of LØFT: ${TOUR.length} stops on the real screens, under a minute. You can take it again from Settings.`, `Tag en kort rundvisning i LØFT: ${TOUR.length} stop på de rigtige skærme, under et minut. Du kan tage den igen fra Indstillinger.`)}</div></header>
+    ${recoCardHtml()}
+    <section class="tchips" id="tourList" aria-label="${L('Stops on the tour', 'Stop på rundvisningen')}">${TOUR.map((st, i) => `<span class="row tchip"><b>${i + 1}</b>${esc(L(...st.t))}</span>`).join('')}</section>
     <section><button class="btn" data-act="tourStart">${L('Take the tour', 'Tag rundvisningen')}</button><button class="btn-quiet" data-act="tourSkip">${L('Skip for now', 'Spring over')}</button></section>
   </main>`;
 }
@@ -4291,10 +4691,10 @@ function tourCard(st) {
   const el = tourTarget(st);
   if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' });
   const tried = tourTried(st);
-  tourEl.className = 'tour';
+  tourEl.className = 'tour'; delete tourEl.dataset.moved;
   tourEl.innerHTML = `<div class="tspot"></div><div class="tcard">
       <div class="thead"><span class="label">${i + 1} ${L('of', 'af')} ${n}</span><span class="tstate${tried ? ' done' : ''}">${tried ? ICON.check + L('Tried', 'Prøvet') : L('Not tried yet', 'Ikke prøvet endnu')}</span></div>
-      <h2 id="tourT">${esc(L(...st.t))}</h2><p>${esc(L(...(st.empty && !nextDay() ? st.empty : st.x)))}</p>
+      <h2 id="tourT">${esc(L(...st.t))}</h2><p>${esc(L(...(state.active && st.live ? st.live : st.empty && !nextDay() ? st.empty : st.noSplit && !state.routines.length ? st.noSplit : st.x)))}</p>
       <div class="tbar" aria-hidden="true"><span style="width:${((i + 1) / n * 100).toFixed(1)}%"></span></div>
       <div class="tacts"><button class="btn-quiet" data-act="tourEnd">${L('End tour', 'Afslut')}</button><span style="flex:1"></span>
         ${i ? `<button class="chip" data-act="tourPrev">${L('Back', 'Tilbage')}</button>` : ''}<button class="btn tnext" data-act="tourNext">${i === n - 1 ? L('Finish', 'Færdig') : L('Next', 'Næste')}</button></div></div>`;
@@ -4313,6 +4713,10 @@ function tourPlace() {
   const below = vh - r.bottom - pad - 16, above = r.top - pad - 16;
   const top = below >= ch + 8 ? r.bottom + pad + 12 : above >= ch + 8 ? r.top - pad - 12 - ch : vh - ch - 16;
   Object.assign(card.style, { top: Math.max(12, top) + 'px', bottom: 'auto' });
+  if (below < ch + 8 && above < ch + 8) { // small screen: the card sits at the bottom, so light only the part of the element above it
+    if (!tourEl.dataset.moved && r.top > 80) { tourEl.dataset.moved = '1'; window.scrollBy(0, r.top - 72); return requestAnimationFrame(tourPlace); }
+    spot.style.height = Math.max(40, Math.min(r.height + pad * 2, top - 12 - (r.top - pad))) + 'px';
+  }
 }
 addEventListener('resize', tourPlace); addEventListener('scroll', tourPlace, { passive: true });
 function tourClose() { if (tourEl) { tourEl.remove(); tourEl = null; } ui.tour = null; }
@@ -4455,13 +4859,14 @@ function confetti() {
    and when the day turns over (streak at risk, last week's recap, new quests, a long break).
    Friends' workouts arrive here once the server is live; the kind is already in place. */
 const NOTE_KINDS = {
-  records: { name: 'Records', desc: 'New personal records' },
-  ranks: { name: 'Rank ups', desc: 'When a lift reaches a new rank' },
-  quests: { name: 'Quests', desc: 'New quests on Monday and finished ones' },
-  streak: { name: 'Streak', desc: 'Reached goals, and a nudge when a streak is at risk' },
-  recaps: { name: 'Recaps', desc: 'When last week’s recap is ready' },
-  badges: { name: 'Achievements', desc: 'New achievements' },
-  friends: { name: 'Friends’ workouts', desc: 'Starts with the server update', soon: true }
+  records: { name: 'Records', desc: 'New personal records', da: ['Rekorder', 'Nye personlige rekorder'] },
+  ranks: { name: 'Rank ups', desc: 'When a lift reaches a new rank', da: ['Nye ranks', 'Når et løft når en ny rank'] },
+  quests: { name: 'Quests', desc: 'New quests on Monday and finished ones', da: ['Quests', 'Nye quests om mandagen og færdige quests'] },
+  streak: { name: 'Streak', desc: 'Reached goals, and a nudge when a streak is at risk', da: ['Streak', 'Nåede mål og en påmindelse, når en streak er i fare'] },
+  recaps: { name: 'Recaps', desc: 'When last week’s or last month’s recap is ready', da: ['Opsummeringer', 'Når sidste uges eller måneds opsummering er klar'] },
+  badges: { name: 'Achievements', desc: 'New achievements', da: ['Præstationer', 'Nye præstationer'] },
+  goals: { name: 'Goals', desc: 'Every week, how close you are to your own goals, and when you reach one', da: ['Mål', 'Hver uge hvor tæt du er på dine egne mål, og når du når et'] },
+  friends: { name: 'Friends’ workouts', desc: 'Starts with the server update', da: ['Venners træninger', 'Starter med serveropdateringen'], soon: true }
 };
 const notifyOn = (kind) => (state.settings.notify || {})[kind] !== false;
 function pushNote(n) {
@@ -4475,18 +4880,28 @@ function notesAfterWorkout(w, S) { // called once a workout is saved
   if (S.rankUps && S.rankUps.length) pushNote({ kind: 'ranks', title: S.rankUps.length === 1 ? `${exName(S.rankUps[0].exId)}: ${rankName(S.rankUps[0].to)}` : `${S.rankUps.length} rank ups`, body: S.rankUps.slice(0, 3).map((u) => `${exName(u.exId)} ${u.from ? rankName(u.from) + ' → ' : ''}${rankName(u.to)}`).join(' · '), act: 'openRanks' });
   if (S.quests && S.quests.length) pushNote({ kind: 'quests', title: S.quests.length === 1 ? 'Quest complete' : `${S.quests.length} quests complete`, body: S.quests.map((q) => q.title).join(' · '), act: 'openArena' });
   const g = state.goal; if (g && S.goalNow === g.count) pushNote({ kind: 'streak', title: `${g.per === 'week' ? 'Weekly' : 'Monthly'} goal reached`, body: `${g.count} workouts this ${g.per}. Streak: ${fmtStreak(S.streak)}.`, act: 'tabToday', key: 'goal:' + goalPeriods().slice(-1)[0].s });
+  checkGoals();
   if (S.badges && S.badges.length) pushNote({ kind: 'badges', title: S.badges.length === 1 ? 'New achievement' : `${S.badges.length} new achievements`, body: S.badges.map((id) => { const b = badgeById(id); return b ? L(b.en, b.da) : id; }).join(' · '), act: 'openBadges' });
 }
 function checkNotes() { // the day-based ones; safe to call often, every note has a key
   if (!state.settings.onboarded) return;
   const wk = weekKey(Date.now()); const H = state.history;
   if (H.some((w) => w.start >= wk - 7 * DAY && w.start < wk)) pushNote({ kind: 'recaps', title: 'Your week in review is ready', body: 'See what last week added up to.', act: 'openRecap', p: 'week', key: 'recap:' + wk });
+  const lm = periodRange('month', 1); // on the 1st: last month's recap
+  if (Date.now() - lm.e < 7 * DAY && H.some((w) => w.start >= lm.s && w.start < lm.e)) pushNote({ kind: 'recaps', title: L('Your month in review is ready', 'Din måned i tal er klar'), body: L('See what last month added up to.', 'Se hvad sidste måned blev til.'), act: 'openRecap', p: 'month', key: 'recapm:' + lm.e });
   if (H.length || state.routines.length) pushNote({ kind: 'quests', title: 'New quests this week', body: weekQuests().map((q) => q.title).join(' · '), act: 'openArena', key: 'quests:' + wk });
   const g = state.goal; const st = streakInfo();
   if (g && g.per === 'week' && st.n > 0) {
     const need = g.count - goalPeriods().slice(-1)[0].n; const daysLeft = 7 - todayIndex();
     if (need > 0 && daysLeft <= need + 1) pushNote({ kind: 'streak', title: `Your ${fmtStreak(st)} streak is at risk`, body: `${need} more workout${need === 1 ? '' : 's'} by Sunday keeps it going.`, act: 'tabToday', key: 'risk:' + wk });
   }
+  checkGoals();
+  // every Monday: how close you are to each goal you set before this week, and what last week added
+  const open = (state.goals || []).filter((g) => !g.hit && g.t < wk);
+  if (open.length) pushNote({ kind: 'goals', title: open.length === 1 ? L('Your goal this week', 'Dit mål denne uge') : L('Your goals this week', 'Dine mål denne uge'), act: 'openGoals', key: 'goalswk:' + wk,
+    body: open.map((g) => { const v = goalVal(g), b = goalVal(g, wk - 7 * DAY), dv = v != null && b != null ? Math.round((g.kind === 'lift' || !goalDown(g) ? v - b : b - v) * 10) / 10 : 0;
+      const dp = g.mode === 'pct' && v && b ? Math.round((v / b - 1) * 1000) / 10 : 0;
+      return `${goalTitle(g)}: ${Math.round(goalPct(g, v) * 100)} %${g.mode === 'pct' ? (dp > 0 ? ` (+${fmtNum(dp)} % ${L('last week', 'sidste uge')})` : '') : dv > 0 ? ` (${g.kind === 'lift' || !goalDown(g) ? '+' : '−'}${fmtNum(dv)} kg ${L('last week', 'sidste uge')})` : ''}`; }).join(' · ') });
   const last = H[H.length - 1];
   if (last && !state.active) { const gap = Math.floor((startOfDay(Date.now()) - startOfDay(last.start)) / DAY); const nd = nextDay();
     if (gap >= 5) pushNote({ kind: 'streak', title: `${gap} days since your last workout`, body: nd && nd.day && !nd.day.rest ? `${nd.day.name} is up next when you are ready.` : 'Your next workout is waiting.', act: 'tabToday', key: 'break:' + last.id }); }
@@ -4497,6 +4912,7 @@ const NOTE_ICON = {
   quests: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EDEDEB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4 10-10"/></svg>',
   streak: '<svg width="18" height="18" viewBox="0 0 64 80"><path d="M32 3C35 15 50 24 52 42C54 62 44 77 32 77C20 77 10 63 12 44C13 34 19 27 23 21C23 30 26 35 30 36C27 24 28 12 32 3Z" fill="#E8742A"/><path d="M32 44C35 50 40 54 40 61C40 68 36 72 32 72C28 72 24 68 24 62C24 56 29 52 32 44Z" fill="#FFE7A0"/></svg>',
   recaps: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EDEDEB" stroke-width="1.5" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+  goals: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EDEDEB" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="#EDEDEB"/></svg>',
   badges: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EDEDEB" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="m9 12 2 2 4-4" stroke-linecap="round"/></svg>',
   friends: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3A3A6" stroke-width="1.5"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/></svg>'
 };
@@ -4759,14 +5175,19 @@ function recapData(per) {
     longest: W.reduce((m, w) => (!m || w.end - w.start > m.end - m.start ? w : m), null),
     badges: BADGES.filter((b) => state.badges[b.id] >= r.s && state.badges[b.id] < r.e),
     rankUps: rankReady() ? rankUpsBetween(rankAll(r.s - 1), rankAll(Math.min(r.e - 1, Date.now()))) : [],
-    split: muscleSplit(W)
+    split: muscleSplit(W),
+    // your most trained lifts this period: best estimated 1RM now against everything before it
+    stronger: Object.entries(exSets).filter(([id]) => !isCardio(id)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => { const now = liftE1(id, r.e, r.s), was = liftE1(id, r.s); return { id, now, first: !was, pct: was ? now / was - 1 : 0 }; }).filter((x) => x.now > 0),
+    goals: (state.goals || []).filter((g) => g.t < r.e && (!g.hit || g.hit >= r.s)).map((g) => { const end = Math.min(r.e, Date.now() + 1), v = goalVal(g, end), b = goalVal(g, r.s), pct = goalPct(g, v);
+      return { g, pct: g.hit && g.hit < end ? 1 : pct, moved: pct - (b == null ? 0 : goalPct(g, b)), hitNow: !!g.hit && g.hit >= r.s && g.hit < r.e }; })
   };
 }
 const RECAP_BG = ['#141415', '#1A1A1C', '#0F0F10', '#18181A', '#121213'];
+const RECAP_BG_LIGHT = ['#F2F2F7', '#ECECF1', '#F6F6F9', '#EEEEF3', '#F4F4F8']; // the recap in light mode: the same calm steps, in white and grey
 function recapSlides(d) {
   const wk = d.per === 'week'; const name = state.settings.name;
   const before = wk ? L('the week before', 'ugen før') : L('the month before', 'måneden før');
-  const out = []; const add = (id, html) => out.push({ id, html, bg: RECAP_BG[out.length % RECAP_BG.length] });
+  const BG = themeNow() === 'light' ? RECAP_BG_LIGHT : RECAP_BG; const out = []; const add = (id, html) => out.push({ id, html, bg: BG[out.length % BG.length] });
   const n = d.W.length;
   if (!n) {
     add('empty', `<div class="rk">${wk ? L('Your week', 'Din uge') : L('Your month', 'Din måned')} · ${esc(rangeLabel(d.per, d.r))}</div>
@@ -4802,6 +5223,12 @@ function recapSlides(d) {
       <p class="rp">${sets} ${L(sets === 1 ? 'set' : 'sets', 'sæt')}${best ? ' · ' + L('best', 'bedst') + ' ' + esc(fmtSet(best)) : ''}</p>
       ${d.topEx.length > 1 ? `<div class="rlist">${d.topEx.slice(1).map(([x, k], i) => `<div><span>${i + 2}. ${esc(exName(x))}</span><span>${k} ${L(k === 1 ? 'set' : 'sets', 'sæt')}</span></div>`).join('')}</div>` : ''}`);
   }
+  if (d.stronger.length) {
+    const up = d.stronger.filter((x) => x.pct > 0.0005);
+    add('stronger', `<div class="rk">${L('Your top lifts', 'Dine topløft')}</div><h2 class="rh">${up.length ? L(up.length === 1 ? 'Stronger in 1 lift' : `Stronger in ${up.length} lifts`, up.length === 1 ? 'Stærkere i 1 løft' : `Stærkere i ${up.length} løft`) : L('Holding your strength', 'Du holder din styrke')}</h2>
+      <p class="rp">${L('Your best estimated one-rep max, against everything before', 'Dit bedste estimerede 1RM mod alt før')}</p>
+      <div class="rlist">${d.stronger.map((x) => `<div><span>${esc(exName(x.id))}</span><span class="${x.pct > 0.0005 ? 'rup' : ''}">${x.first ? L('first time', 'første gang') : (x.pct > 0.0005 ? '+' : x.pct < -0.0005 ? '−' : '±') + fmtNum(Math.abs(Math.round(x.pct * 1000) / 10)) + ' %'} · ${fmtNum(Math.round(x.now))} kg</span></div>`).join('')}</div>`);
+  }
   if (d.split.total) {
     const top = d.split.parts[0];
     add('muscle', `<div class="rk">${L('Most trained', 'Mest trænet')}</div><h2 class="rh">${esc(top.label)}</h2>
@@ -4816,7 +5243,13 @@ function recapSlides(d) {
       <div class="rlist">${d.rankUps.slice(0, 5).map((u) => `<div><span>${esc(exName(u.exId))}</span><span>${u.from ? esc(rankName(u.from)) + ' &rarr; ' : ''}${esc(rankName(u.to))}</span></div>`).join('')}</div>`);
   }
   const st = streakInfo(); const g = state.goal;
-  const goalLine = g && g.per === d.per ? (n >= g.count ? L(`Goal reached: ${n} of ${g.count} workouts`, `Mål nået: ${n} af ${g.count} træninger`) : L(`${n} of ${g.count} workouts. Next one’s yours.`, `${n} af ${g.count} træninger. Den næste er din.`)) : '';
+  const goalLine = g && g.per === d.per ? (n >= g.count ? L(`Goal reached: ${n} workouts, your goal was ${g.count}`, `Mål nået: ${n} træninger, dit mål var ${g.count}`) : L(`${n} of ${g.count} workouts. Next one’s yours.`, `${n} af ${g.count} træninger. Den næste er din.`)) : '';
+  if (d.goals.length || goalLine) {
+    add('goals', `<div class="rk">${L('Your goals', 'Dine mål')}</div><h2 class="rh">${d.goals.filter((x) => x.hitNow).length ? L('Goal reached', 'Mål nået') : L('How close you are', 'Så tæt er du')}</h2>
+      ${goalLine ? `<p class="rp">${goalLine}</p>` : ''}
+      <div class="rgoals">${d.goals.map((x) => `<div class="rgoal"><div class="rgtop"><span>${esc(goalTitle(x.g))}</span><b>${x.g.hit ? (x.hitNow ? L('Reached', 'Nået') : '✓') : Math.round(x.pct * 100) + ' %'}</b></div>
+        <span class="rgbar"><i style="width:${(x.pct * 100).toFixed(1)}%"></i></span><span class="rgline">${x.moved > 0.0005 ? `<span class="rup">${Math.round(x.moved * 100)} % ${L('closer', 'tættere')}</span> ${wk ? L('this week', 'denne uge') : L('this month', 'denne måned')}` : wk ? L('No change this week', 'Ingen ændring denne uge') : L('No change this month', 'Ingen ændring denne måned')}</span></div>`).join('')}</div>`);
+  }
   add('streak', `<div class="rk">${L('Consistency', 'Stabilitet')}</div>${flameHtml(st.n, st.n + ' ' + perWord(st.per, st.n), 96)}
     <h2 class="rh">${st.n ? `${st.n} ${perWord(st.per, st.n)} ${L('in a row', 'i træk')}` : L('Your next streak starts now', 'Din næste streak starter nu')}</h2>
     ${goalLine ? `<p class="rp">${goalLine}</p>` : ''}`);
@@ -4858,18 +5291,37 @@ const EX_MUSCLES = {
   bench: [['Chest'], ['Shoulders', 'Triceps']], incdb: [['Chest'], ['Shoulders', 'Triceps']], flye: [['Chest'], ['Shoulders']],
   dip: [['Chest'], ['Triceps', 'Shoulders']], pecdeck: [['Chest'], ['Shoulders']], pushup: [['Chest'], ['Triceps', 'Shoulders', 'Abs']],
   pullup: [['Back'], ['Biceps', 'Forearms']], row: [['Back'], ['Biceps', 'Shoulders']], latpd: [['Back'], ['Biceps']],
-  cablerow: [['Back'], ['Biceps']], tbar: [['Back'], ['Biceps']], deadlift: [['Back', 'Glutes & hips', 'Hamstrings'], ['Quads', 'Forearms']],
-  shrug: [['Back'], ['Forearms']], ohp: [['Shoulders'], ['Triceps', 'Chest']], arnold: [['Shoulders'], ['Triceps']], lateral: [['Shoulders'], []],
-  rearfly: [['Shoulders'], ['Back'], 'back'], facepull: [['Shoulders'], ['Back'], 'back'],
+  cablerow: [['Back'], ['Biceps']], tbar: [['Back'], ['Biceps']], deadlift: [['Back', 'Glutes & hips', 'Hamstrings'], ['Quads', 'Forearms', 'Traps']],
+  shrug: [['Traps'], ['Forearms']], ohp: [['Shoulders'], ['Triceps', 'Chest']], arnold: [['Shoulders'], ['Triceps']], lateral: [['Shoulders'], []],
+  rearfly: [['Shoulders'], ['Back'], 'back'], facepull: [['Shoulders'], ['Back', 'Traps'], 'back'], adduction: [['Inner thighs'], []], abduction: [['Glutes & hips'], []],
   curl: [['Biceps'], ['Forearms']], preacher: [['Biceps'], ['Forearms']], hammer: [['Biceps', 'Forearms'], []], cablecurl: [['Biceps'], ['Forearms']],
   pushdown: [['Triceps'], []], skull: [['Triceps'], []], ohext: [['Triceps'], []], wristcurl: [['Forearms'], []], revcurl: [['Forearms'], ['Biceps']],
   squat: [['Quads', 'Glutes & hips'], ['Hamstrings', 'Back']], pendulum: [['Quads'], ['Glutes & hips']], hack: [['Quads'], ['Glutes & hips']],
   legpress: [['Quads'], ['Glutes & hips', 'Hamstrings']], legext: [['Quads'], []], bulgarian: [['Quads', 'Glutes & hips'], ['Hamstrings']],
   rdl: [['Hamstrings', 'Glutes & hips'], ['Back']], legcurl: [['Hamstrings'], ['Calves']], lyingcurl: [['Hamstrings'], ['Calves']],
   hipthrust: [['Glutes & hips'], ['Hamstrings']], calf: [['Calves'], []], seatedcalf: [['Calves'], []],
-  crunch: [['Abs'], []], legraise: [['Abs'], ['Forearms']], abwheel: [['Abs'], ['Shoulders']]
+  crunch: [['Abs'], []], legraise: [['Abs'], ['Forearms']], abwheel: [['Abs'], ['Shoulders']],
+  incbench: [['Chest'], ['Shoulders', 'Triceps']], dbbench: [['Chest'], ['Shoulders', 'Triceps']], declbench: [['Chest'], ['Triceps', 'Shoulders']],
+  chestpress: [['Chest'], ['Shoulders', 'Triceps']], dbflye: [['Chest'], ['Shoulders']], smithinc: [['Chest'], ['Shoulders', 'Triceps']],
+  chinup: [['Back'], ['Biceps', 'Forearms']], assistpull: [['Back'], ['Biceps']], dbrow: [['Back'], ['Biceps', 'Shoulders']],
+  pendlay: [['Back'], ['Biceps', 'Shoulders']], chestrow: [['Back'], ['Biceps', 'Shoulders']], invrow: [['Back'], ['Biceps', 'Shoulders']],
+  straightpd: [['Back'], ['Triceps']], rackpull: [['Back', 'Glutes & hips'], ['Hamstrings', 'Forearms', 'Traps']], trapbar: [['Quads', 'Glutes & hips', 'Back'], ['Hamstrings', 'Forearms', 'Traps']],
+  backext: [['Back', 'Glutes & hips'], ['Hamstrings']], dbpress: [['Shoulders'], ['Triceps']], shpress: [['Shoulders'], ['Triceps']],
+  landmine: [['Shoulders', 'Chest'], ['Triceps']], cablelat: [['Shoulders'], []], frontraise: [['Shoulders'], ['Chest']],
+  uprow: [['Shoulders', 'Traps'], ['Biceps']], revpec: [['Shoulders'], ['Back'], 'back'], dbcurl: [['Biceps'], ['Forearms']],
+  ezcurl: [['Biceps'], ['Forearms']], inccurl: [['Biceps'], ['Forearms']], concurl: [['Biceps'], []],
+  bayesian: [['Biceps'], []], machcurl: [['Biceps'], []], cgbench: [['Triceps', 'Chest'], ['Shoulders']],
+  ropepush: [['Triceps'], []], kickback: [['Triceps'], []], benchdip: [['Triceps'], ['Chest', 'Shoulders']],
+  jmpress: [['Triceps'], ['Chest']], revwrist: [['Forearms'], []], farmer: [['Forearms', 'Traps'], ['Abs', 'Calves']],
+  frontsquat: [['Quads'], ['Glutes & hips', 'Abs']], goblet: [['Quads', 'Glutes & hips'], ['Inner thighs', 'Abs']], smithsquat: [['Quads'], ['Glutes & hips']],
+  beltsquat: [['Quads', 'Glutes & hips'], []], lunge: [['Quads', 'Glutes & hips'], ['Hamstrings']], stepup: [['Quads', 'Glutes & hips'], ['Hamstrings']],
+  sissy: [['Quads'], []], goodmorning: [['Hamstrings', 'Glutes & hips'], ['Back']], slrdl: [['Hamstrings', 'Glutes & hips'], ['Back']],
+  nordic: [['Hamstrings'], ['Calves']], standcurl: [['Hamstrings'], ['Calves']], sumodl: [['Glutes & hips', 'Quads', 'Back'], ['Hamstrings', 'Inner thighs', 'Forearms']],
+  glutebridge: [['Glutes & hips'], ['Hamstrings']], glutekick: [['Glutes & hips'], ['Hamstrings']], lpcalf: [['Calves'], []],
+  slcalf: [['Calves'], []], kneeraise: [['Abs'], ['Forearms']], situp: [['Abs'], []],
+  machcrunch: [['Abs'], []], russian: [['Abs'], []], woodchop: [['Abs'], ['Shoulders']]
 };
-const BACK_SIDE = new Set(['Back', 'Triceps', 'Glutes & hips', 'Hamstrings', 'Calves']);
+const BACK_SIDE = new Set(['Back', 'Traps', 'Triceps', 'Glutes & hips', 'Hamstrings', 'Calves']);
 // main and helping muscles for an exercise: the table above, else the exercise's own muscle group (custom exercises too)
 function exMuscles(id) {
   const t = EX_MUSCLES[id]; if (t) return { main: t[0], help: t[1], view: t[2] };
@@ -4896,13 +5348,13 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.34' };
+const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.35' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
-    ['(løft) has no server and no account. Everything you enter stays on this phone. The app sends nothing to the developer or to anyone else.', '(løft) har ingen server og ingen konto. Alt, hvad du skriver, bliver på denne telefon. Appen sender intet til udvikleren eller til andre.']]],
+    ['(løft) has no server and no account. Everything you enter stays on this phone. The app sends nothing to the developers or to anyone else.', '(løft) har ingen server og ingen konto. Alt, hvad du skriver, bliver på denne telefon. Appen sender intet til udviklerne eller til andre.']]],
   ['Who is responsible', 'Hvem er ansvarlig', [
-    [`(løft) is made by Tobias Sejer Lind. Contact: ${PRIVACY_CONTACT}`, `(løft) er lavet af Tobias Sejer Lind. Kontakt: ${PRIVACY_CONTACT}`]]],
+    [`(løft) is made by Tobias Sejer Lind and Victor Aaby Aaes. Contact: ${PRIVACY_CONTACT}`, `(løft) er lavet af Tobias Sejer Lind og Victor Aaby Aaes. Kontakt: ${PRIVACY_CONTACT}`]]],
   ['What the app keeps, and where', 'Hvad appen gemmer, og hvor', [
     ['Your name, username, country and bio; your sex, height, weight and body measurements; your goal, splits, workouts, notes and settings. They are kept in this browser’s storage on this phone.', 'Dit navn, brugernavn, land og bio; dit køn, din højde, vægt og dine kropsmål; dit mål, dine splits, træninger, noter og indstillinger. De gemmes i browserens lager på denne telefon.'],
     ['Your profile picture, banner and progress photos. They are kept in the browser’s database on this phone.', 'Dit profilbillede, banner og dine fremskridtsbilleder. De gemmes i browserens database på denne telefon.'],
@@ -4916,16 +5368,18 @@ const PRIVACY = [
     ['Features with friends need a server and are not live yet. This policy will be updated before any of them sends data.', 'Funktioner med venner kræver en server og er ikke slået til endnu. Politikken bliver opdateret, før nogen af dem sender data.']]],
   ['Files you share', 'Filer, du deler', [
     ['When you export your workouts or share a split, you get a CSV file and decide yourself where it goes. When you import a file, it is read on the phone.', 'Når du eksporterer dine træninger eller deler et split, får du en CSV-fil og bestemmer selv, hvor den skal hen. Når du importerer en fil, bliver den læst på telefonen.']]],
+  ['Contact us', 'Kontakt os', [
+    ['Contact us writes an email in your own mail app. Nothing is sent unless you send it. If you tick it, the email also holds the app version and your phone and browser model, never your workouts. Your address and message are used only to answer you.', 'Kontakt os skriver en mail i din egen mail-app. Intet bliver sendt, medmindre du sender den. Hvis du slår det til, indeholder mailen også appversionen og din telefon- og browsermodel, aldrig dine træninger. Din adresse og besked bruges kun til at svare dig.']]],
   ['Hosting', 'Hosting', [
-    ['The app is hosted on GitHub Pages. GitHub logs the IP address of everyone who visits a GitHub Pages site and keeps it for security purposes. The developer does not see these logs.', 'Appen ligger på GitHub Pages. GitHub logger IP-adressen på alle, der besøger en GitHub Pages-side, og gemmer den af sikkerhedshensyn. Udvikleren kan ikke se de logs.', 'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages', ['About GitHub Pages', 'Om GitHub Pages (på engelsk)']]]],
+    ['The app is hosted on GitHub Pages. GitHub logs the IP address of everyone who visits a GitHub Pages site and keeps it for security purposes. The developers do not see these logs.', 'Appen ligger på GitHub Pages. GitHub logger IP-adressen på alle, der besøger en GitHub Pages-side, og gemmer den af sikkerhedshensyn. Udviklerne kan ikke se de logs.', 'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages', ['About GitHub Pages', 'Om GitHub Pages (på engelsk)']]]],
   ['Your control', 'Din kontrol', [
     ['Settings → Delete all data removes your data and photos from this phone. Deleting the app or clearing the website data in your browser does the same.', 'Indstillinger → Slet alle data fjerner dine data og billeder fra denne telefon. Det samme sker, hvis du sletter appen eller rydder hjemmesidens data i browseren.'],
-    ['The developer has none of your data, so he cannot see, send or delete it for you. You can still ask him anything about your privacy, and you can complain to the Danish Data Protection Agency (Datatilsynet).', 'Udvikleren har ingen af dine data, så han kan ikke se, sende eller slette dem for dig. Du kan stadig spørge ham om alt om dit privatliv, og du kan klage til Datatilsynet.', 'https://www.datatilsynet.dk', ['datatilsynet.dk', 'datatilsynet.dk']]]],
+    ['The developers have none of your data, so they cannot see, send or delete it for you. You can still ask them anything about your privacy, and you can complain to the Danish Data Protection Agency (Datatilsynet).', 'Udviklerne har ingen af dine data, så de kan ikke se, sende eller slette dem for dig. Du kan stadig spørge dem om alt om dit privatliv, og du kan klage til Datatilsynet.', 'https://www.datatilsynet.dk', ['datatilsynet.dk', 'datatilsynet.dk']]]],
   ['Changes', 'Ændringer', [
     ['When the app changes what it keeps or sends, this policy is updated, and the change is written in the changelog.', 'Når appen ændrer, hvad den gemmer eller sender, bliver politikken opdateret, og ændringen står i ændringsloggen.']]]
 ];
 function vPrivacyPolicy() {
-  return `<main class="screen">${backHtml(ui.stack.length && ui.stack[ui.stack.length - 1].screen === 'privacy' ? L('Privacy choices', 'Privatlivsvalg') : L('Settings', 'Indstillinger'))}
+  return `<main class="screen">${backHtml(ui.stack.length && ui.stack[ui.stack.length - 1].screen === 'privacy' ? L('Privacy choices', 'Privatlivsvalg') : backLabel(L('Settings', 'Indstillinger')))}
     <header><h1 class="title">${L('Privacy policy', 'Privatlivspolitik')}</h1><div class="muted small">${L('Last updated ' + PRIVACY_UPDATED.en, 'Senest opdateret ' + PRIVACY_UPDATED.da)} · Version ${PRIVACY_UPDATED.v}</div></header>
     ${PRIVACY.map(([en, da, ps], i) => `<section class="list pp" id="pp${i}"><div class="label">${esc(L(en, da))}</div>
       ${ps.map(([pen, pda, url, txt]) => `<div class="row cl"><span>${esc(L(pen, pda))}${url ? '<span class="lnkline">' + extLink(url, L(txt[0], txt[1])) + '</span>' : ''}</span></div>`).join('')}</section>`).join('')}
@@ -4933,8 +5387,26 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.34';
+const VERSION = '0.35';
 const CHANGELOG = [
+  ['0.35', [
+    ['Your own goals: set a weight to lift in any exercise, or a body weight to reach. They sit on your profile with a progress bar', 'Dine egne mål: sæt en vægt du vil løfte i en øvelse, eller en kropsvægt du vil nå. De står på din profil med en fremgangsbjælke'],
+    ['Goals in percent: get a set percent stronger in a lift within a month, a quarter or a year, measured on your estimated one-rep max', 'Mål i procent: bliv en bestemt procent stærkere i et løft inden for en måned, et kvartal eller et år, målt på dit estimerede 1RM'],
+    ['The app checks the date: from Monday Today recommends last week’s recap, and from the 1st last month’s, with a note when it is ready', 'Appen tjekker datoen: fra mandag anbefaler I dag sidste uges opsummering, og fra den 1. sidste måneds, med en notifikation når den er klar'],
+    ['The weekly and monthly recap follows light mode, and now goes through your goals and how much stronger you got in your top lifts', 'Den ugentlige og månedlige opsummering følger lys tilstand og gennemgår nu dine mål, og hvor meget stærkere du er blevet i dine topløft'],
+    ['A note every Monday: how close you are to each of your goals and what last week added, and a note when you reach one', 'En besked hver mandag: hvor tæt du er på hvert af dine mål, og hvad sidste uge gav, og en besked når du når et'],
+    ['A new screen after a workout: your weekly goal and your own goals with what the workout added, and how long each muscle needs to rest and when it is ready', 'En ny skærm efter træningen: dit ugemål og dine egne mål med hvad træningen gav, og hvor længe hver muskel skal hvile, og hvornår den er klar'],
+    ['Rest times show days and hours, like 2 d 12 h, so two times that differ never look the same. The loaded bar after a record is gone', 'Hviletider viser dage og timer, fx 2 d 12 t, så to forskellige tider aldrig ser ens ud. Den læssede stang efter en rekord er væk'],
+    ['Settings in sections: Appearance, Units, Training, Notifications, Exercises and data, Tour and setup, Privacy and About each have their own screen', 'Indstillinger i afsnit: Udseende, Enheder, Træning, Notifikationer, Øvelser og data, Rundvisning og opsætning, Privatliv og Om appen har hver sin skærm'],
+    ['A quicker setup: snappy steps with a progress bar, a recommended number of workouts a week and a recommended first split. A step animates once, not again when you tap something on it', 'En hurtigere opsætning: kvikke trin med en fremgangsbjælke, et anbefalet antal træninger om ugen og et anbefalet første split. Et trin animeres én gang, ikke igen når du trykker på noget'],
+    ['Traps and inner thighs are their own muscle groups: on the figure, in recovery and muscle activity, and for exercises like Shrug and Seated Hip Adduction', 'Trapezius og inderlår er deres egne muskelgrupper: på figuren, i restitution og muskelaktivitet og i øvelser som Shrug og Seated Hip Adduction'],
+    ['More exercises: 63 new ones, from Incline Bench Press to Nordic Curl, each with the muscles it works', 'Flere øvelser: 63 nye, fra Incline Bench Press til Nordic Curl, hver med de muskler den træner'],
+    ['New exercise: a figure lights up the muscle group you pick, and you can tap a muscle on it to choose it', 'Ny øvelse: en figur lyser den muskelgruppe op, du vælger, og du kan trykke på en muskel på den for at vælge den'],
+    ['Contact us: under Settings › Privacy, write feedback, a bug or an idea, and your mail app opens with it ready', 'Kontakt os: under Indstillinger › Privatliv skriver du feedback, en fejl eller en idé, og din mail-app åbner med den klar'],
+    ['A shorter tour: seven quick stops with the essentials', 'En kortere rundvisning: syv hurtige stop med det vigtigste'],
+    ['Made by Tobias Sejer Lind and Victor Aaby Aaes: both names under Settings › About and in the privacy policy', 'Lavet af Tobias Sejer Lind og Victor Aaby Aaes: begge navne under Indstillinger › Om appen og i privatlivspolitikken'],
+    ['An easier changelog: one bullet for each change', 'En lettere ændringslog: ét punkt for hver ændring']
+  ]],
   ['0.34', [
     ['In light mode the app no longer flashes black when it opens: your theme is set before anything is drawn, and the intro is black letters on white', 'I lys tilstand blinker appen ikke længere sort, når den åbner: dit tema sættes, før noget bliver tegnet, og introen er sorte bogstaver på hvid'],
     ['The intro now stays until everything is loaded: your data, photos, profile picture, banner and the first screen. A tap skips the animation, not the loading', 'Introen bliver nu, indtil alt er indlæst: dine data, billeder, profilbillede, banner og den første skærm. Et tryk springer animationen over, ikke indlæsningen'],
@@ -5174,14 +5646,16 @@ const CHANGELOG = [
   ['0.1', [
     ['First web version: splits, sets, reps, weight, rest timer, history and CSV export', 'Første webversion: splits, sæt, reps, vægt, pausetimer, historik og CSV-eksport']]]
 ];
+// one change as a bullet: a short lead before a colon is set in bold, so the list can be skimmed
+function clText(t) { const i = t.indexOf(': '); return i > 0 && i < 60 ? `<b>${esc(t.slice(0, i))}</b>: ${esc(t.slice(i + 2))}` : esc(t); }
 function vChangelog() {
-  return `<main class="screen">${backHtml(L('Settings', 'Indstillinger'))}
+  return `<main class="screen">${backHtml(backLabel(L('Settings', 'Indstillinger')))}
     <header><h1 class="title">${L('Changelog', 'Ændringslog')}</h1><div class="muted small">${L('What changed in each version', 'Hvad der er ændret i hver version')}</div></header>
-    ${CHANGELOG.map(([v, items]) => `<section class="list" id="v${v.replace('.', '_')}"><div class="headrow"><span class="label" style="color:var(--fg)">Version ${v}</span>${v === VERSION ? `<span class="small pos">${L('Current', 'Nuværende')}</span>` : ''}</div>
-      ${items.map(([en, da]) => `<div class="row cl"><span>${esc(L(en, da))}</span></div>`).join('')}</section>`).join('')}</main>`;
+    ${CHANGELOG.map(([v, items]) => `<section class="clcard" id="v${v.replace('.', '_')}"><div class="clhead"><h2>Version ${v}</h2>${v === VERSION ? `<span class="clnow">${L('Current', 'Nuværende')}</span>` : ''}</div>
+      <ul class="cllist">${items.map(([en, da]) => `<li class="cl">${clText(L(en, da))}</li>`).join('')}</ul></section>`).join('')}</main>`;
 }
 
-const VIEWS = { publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, lift: vLift, tourIntro: vTourIntro, review: vReview, settings: vSettings, privacy: vPrivacy };
+const VIEWS = { contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, lift: vLift, tourIntro: vTourIntro, review: vReview, settings: vSettings, privacy: vPrivacy };
 function translate() { /* replaced by the language layer */ }
 
 /* ---------- motion ----------
@@ -6065,14 +6539,14 @@ const A = {
     });
     if (bad.length) { bad.forEach((k) => document.getElementById(k).classList.add('err')); toast(bad.includes('height') ? 'Height must be 100–250 cm' : 'Weight must be 25–400 kg'); return; }
     const b = state.body; b.sex = d.sex || null; if (out.height != null) b.height = out.height;
-    if (out.weight != null) { const last = latestWeight(); if (last && startOfDay(last.t) === startOfDay(Date.now())) last.kg = out.weight; else b.weights.push({ t: Date.now(), kg: out.weight }); }
+    if (out.weight != null) { const last = latestWeight(); if (last && startOfDay(last.t) === startOfDay(Date.now())) last.kg = out.weight; else b.weights.push({ t: Date.now(), kg: out.weight }); checkGoals(); }
     state.settings.onbStep = 2; ui.body = null; ui.goalDraft = null; save(true); render();
   },
   goalPer(d) { const g = ui.goalDraft; if (g.per !== d.p) { g.per = d.p; g.count = d.p === 'week' ? Math.min(14, Math.max(1, Math.round(g.count / 4.3))) : Math.min(31, Math.round(g.count * 4.3)); } render(); },
   goalStep(d) { const g = ui.goalDraft; g.count = Math.min(g.per === 'week' ? 14 : 31, Math.max(1, g.count + Number(d.d))); render(); },
   saveGoal() {
     state.goal = { ...ui.goalDraft }; ui.goalDraft = null;
-    if (!state.settings.onboarded) { state.settings.onboarded = true; save(true); ui.stack = []; ui.screen = 'tourIntro'; render(); window.scrollTo(0, 0); toast('Goal set: ' + state.goal.count + ' per ' + state.goal.per); return; }
+    if (!state.settings.onboarded) { state.settings.onboarded = true; save(true); ui.stack = []; ui.screen = 'tourIntro'; render(); window.scrollTo(0, 0); return; }
     save(true); back(); toast('Goal saved');
   },
   clearGoal() { state.goal = null; ui.goalDraft = null; save(true); back(); toast('Goal removed'); },
@@ -6088,7 +6562,7 @@ const A = {
   editCustom(d) { const x = exById(d.id); if (!x) return; ui.editExId = x.id; ui.pickFor = null; ui.exDraft = { name: x.name, muscle: x.muscle, type: x.type || 'weight', eq: x.eq || 'Other' }; go('customEx'); },
   exEq(d) { ui.exDraft.eq = d.q; render(); },
   exType(d) { ui.exDraft.type = d.t; if (d.t === 'cardio') { ui.exDraft.muscle = 'Cardio'; if (!['Cardio machine', 'Outdoor'].includes(ui.exDraft.eq)) ui.exDraft.eq = 'Cardio machine'; } else if (ui.exDraft.muscle === 'Cardio') ui.exDraft.muscle = 'Other'; render(); },
-  exMuscle(d) { ui.exDraft.muscle = d.m; render(); },
+  exMuscle(d) { if (!MUSCLES.includes(d.m)) return; ui.exDraft.muscle = d.m; if (ui.exDraft.type === 'cardio' && d.m !== 'Cardio') ui.exDraft.type = 'weight'; render(); },
   saveCustom() {
     const name = ui.exDraft.name.replace(/[<>]/g, '').trim().slice(0, 40);
     if (!name) { toast('Give the exercise a name'); focusInput('exname'); return; }
@@ -6108,10 +6582,69 @@ const A = {
   editName() { ui.nameDraft = state.settings.name; go('name'); focusInput('firstname'); },
   // profile + settings
   openSettings: () => go('settings'),
+  openContact() { go('contact'); focusInput('contactText'); }, // a message you started is kept until it is written
+  contactKind(d) { ui.contact.kind = d.k; ui.contact.text = (document.getElementById('contactText') || {}).value ?? ui.contact.text; render(); },
+  contactInfo() { ui.contact.info = !ui.contact.info; render(); },
+  sendContact() {
+    const c = ui.contact; c.text = (document.getElementById('contactText') || {}).value ?? c.text;
+    if (!c.text.trim()) { toast(L('Write a few words first', 'Skriv et par ord først')); focusInput('contactText'); return; }
+    location.href = contactMailto(); toast(L('Opening your mail app', 'Åbner din mail-app')); setTimeout(() => { ui.contact = null; }, 0);
+  },
+  newGoal() { markTried('newGoal'); ui.goalDraft2 = { kind: 'lift', mode: 'fixed', exId: '', kg: '', reps: '1', pct: '', span: 'quarter', now: '', due: null }; go('goalEdit'); },
+  goalMode(d) { ui.goalDraft2.mode = d.m; render(); },
+  goalSpan(d) { ui.goalDraft2.span = d.s; render(); },
+  editGoal2(d) { const g = (state.goals || []).find((x) => x.id === d.id); if (!g) return; ui.goalDraft2 = { id: g.id, kind: g.kind, mode: g.mode || 'fixed', exId: g.exId || '', kg: g.mode === 'pct' ? '' : fmtNum(g.kg), reps: String(g.reps || 1), pct: g.pct ? fmtNum(g.pct) : '', span: g.span || 'quarter', now: '', due: g.due || null }; go('goalEdit'); },
+  goalKind2(d) { ui.goalDraft2.kind = d.k; render(); },
+  saveGoal2() {
+    const d = ui.goalDraft2, kg = parseNum(d.kg);
+    if (d.kind === 'lift' && !d.exId) { toast(L('Choose an exercise', 'Vælg en øvelse')); return; }
+    if (d.kind === 'lift' && d.mode === 'pct') { // +x % on your estimated 1RM, within a month, a quarter or a year
+      const pc = parseNum(d.pct), base = liftE1(d.exId), sp = GOAL_SPANS[d.span] ? d.span : 'quarter';
+      if (!(pc > 0 && pc <= 100)) { toast(L('Type a percent from 1 to 100', 'Skriv en procent fra 1 til 100')); focusInput('goalPct'); return; }
+      if (!base) { toast(L('Lift it once first, so the goal knows where you start', 'Løft den én gang først, så målet ved, hvor du starter')); return; }
+      if (!state.goals) state.goals = [];
+      let g = d.id && state.goals.find((x) => x.id === d.id);
+      if (!g) { g = { id: 'g_' + uid(), t: Date.now() }; state.goals.push(g); }
+      const same = g.mode === 'pct' && g.exId === d.exId && g.pct === pc && g.span === sp;
+      if (!same) { Object.assign(g, { kind: 'lift', mode: 'pct', exId: d.exId, pct: pc, span: sp, from: base, kg: Math.round(base * (1 + pc / 100) * 10) / 10, due: startOfDay(Date.now() + GOAL_SPANS[sp][0] * DAY) + DAY - 1 }); delete g.reps; delete g.hit; }
+      ui.goalDraft2 = null; save(true); back(); toast(L('Goal saved', 'Mål gemt')); return;
+    }
+    if (!(kg > 0) || kg > 1000) { toast(L('Type the weight you want to reach', 'Skriv den vægt, du vil nå')); focusInput('goalKg'); return; }
+    const rr = d.reps === '' || d.reps == null ? 1 : parseNum(d.reps);
+    if (d.kind === 'lift' && !(rr >= 1 && rr <= 50 && Math.round(rr) === rr)) { toast(L('Reps: a whole number from 1 to 50', 'Reps: et helt tal fra 1 til 50')); focusInput('goalReps'); return; }
+    const reps = d.kind === 'lift' ? rr : 1;
+    if (d.due && d.due < startOfDay(Date.now())) { toast(L('Pick a date that has not passed', 'Vælg en dato, der ikke er passeret')); return; }
+    const lw0 = latestWeight(), nw = lw0 ? null : parseNum(d.now), cur = lw0 ? lw0.kg : nw;
+    if (d.kind === 'body' && !lw0 && !(nw > 20 && nw < 400)) { toast(L('Type your weight now', 'Skriv din vægt nu')); focusInput('goalNowKg'); return; }
+    if (d.kind === 'body' && Math.abs(kg - cur) < 0.05) { toast(L('That is your weight now. Pick a goal above or below it', 'Det er din vægt nu. Vælg et mål over eller under den')); return; }
+    if (d.kind === 'body' && !lw0) state.body.weights.push({ t: Date.now(), kg: nw }); // everything checks out: now your weight is logged
+    if (!state.goals) state.goals = [];
+    let g = d.id && state.goals.find((x) => x.id === d.id);
+    const from = d.kind === 'lift' ? liftBest(d.exId, reps) : latestWeight().kg;
+    if (!g) { g = { id: 'g_' + uid(), t: Date.now() }; state.goals.push(g); }
+    const changed = g.kind !== d.kind || g.mode === 'pct' || g.kg !== kg || g.exId !== (d.kind === 'lift' ? d.exId : undefined) || (g.reps || 1) !== reps;
+    Object.assign(g, { kind: d.kind, kg, due: d.due || null, from: changed || g.from == null ? from : g.from });
+    if (d.kind === 'lift') Object.assign(g, { exId: d.exId, reps }); else { delete g.exId; delete g.reps; }
+    delete g.mode; delete g.pct; delete g.span;
+    if (changed) delete g.hit;
+    if (goalDone(g)) g.hit = g.hit || Date.now();
+    ui.goalDraft2 = null; save(true); back(); toast(g.hit ? L('Goal saved. You have already reached it', 'Mål gemt. Du har allerede nået det') : L('Goal saved', 'Mål gemt'));
+  },
+  delGoal2() {
+    const d = ui.goalDraft2; confirmSheet({ title: L('Delete this goal?', 'Slet dette mål?'), text: L('Your workouts and weights are kept.', 'Dine træninger og vægte bliver gemt.'), ok: L('Delete goal', 'Slet mål'), danger: true, onOk() {
+      state.goals = (state.goals || []).filter((x) => x.id !== d.id); ui.goalDraft2 = null; save(true); back(); toast(L('Goal deleted', 'Mål slettet')); } });
+  },
+  openGoals() { ui.profTab = 'profile'; tab('profile'); requestAnimationFrame(() => { const c = document.getElementById('goalsCard'); if (c) c.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); }); },
+  openSet: (d) => { if (SET_NAME[d.p]) go(d.p); },
   openChangelog: () => go('changelog'),
   openBadges: () => go('badges'),
-  tourStart() { state.settings.tourSeen = true; save(true); tourGo(0); },
-  tourSkip() { state.settings.tourSeen = true; save(true); ui.stack = []; ui.screen = 'today'; render(); window.scrollTo(0, 0); toast(L('Take the tour any time from Settings', 'Tag rundvisningen når som helst fra Indstillinger')); },
+  tourStart() { state.settings.tourSeen = true; ui.recoAdded = null; save(true); tourGo(0); },
+  useReco() {
+    if (state.routines.length) return;
+    const r = recoSplit(), R = newRoutine(r.name, r.mode); R.days = makeDays(r.spec); if (r.week) R.week = r.week(R.days);
+    state.routines.push(R); state.activeRoutineId = R.id; ui.recoAdded = r.name; save(true); render(); toast(L(`${r.name} added`, `${r.name} tilføjet`));
+  },
+  tourSkip() { state.settings.tourSeen = true; ui.recoAdded = null; save(true); ui.stack = []; ui.screen = 'today'; render(); window.scrollTo(0, 0); toast(L('Take the tour any time from Settings', 'Tag rundvisningen når som helst fra Indstillinger')); },
   tourNext: () => tourGo(ui.tour.i + 1),
   tourPrev: () => tourGo(Math.max(0, ui.tour.i - 1)),
   tourJump: (d) => tourGo(+d.i),
@@ -6159,10 +6692,11 @@ const A = {
   },
   openRecap(d) {
     const per = d.p === 'month' ? 'month' : 'week';
-    if (per === 'week') { state.recapSeen = periodRange('week', 1).s; save(); }
+    if (per === 'week') { state.recapSeen = periodRange('week', 1).s; save(); } else { state.recapSeenM = periodRange('month', 1).s; save(); }
     ui.recap = { per, i: 0 }; go('recap'); window.scrollTo(0, 0);
   },
   recapNext() { if (!ui.recap) return; if (ui.recap.i < ui.recap.n - 1) { ui.recap.i++; render(); } else A.closeRecap(); },
+  recapDismiss(d) { if (d.p === 'month') state.recapSeenM = periodRange('month', 1).s; else state.recapSeen = periodRange('week', 1).s; save(true); render(); },
   recapPrev() { if (ui.recap && ui.recap.i > 0) { ui.recap.i--; render(); } },
   closeRecap() { ui.recap = null; back(); },
   editWorkout() {
@@ -6285,6 +6819,7 @@ const A = {
       const last = latestWeight(); const today = startOfDay(Date.now());
       if (last && startOfDay(last.t) === today) last.kg = out.weight;          // one entry per day
       else if (!last || last.kg !== out.weight) b.weights.push({ t: Date.now(), kg: out.weight });
+      checkGoals();
     }
     save(true); back(); toast('Body stats saved');
   },
@@ -6600,6 +7135,11 @@ const A = {
   }
 };
 const INPUT = {
+  gdPct: (el) => { if (!ui.goalDraft2) return; ui.goalDraft2.pct = el.value; const line = document.getElementById('goalNowLine'); if (line) line.textContent = pctGoalLine(ui.goalDraft2); },
+  contactText: (el) => { if (ui.contact) ui.contact.text = el.value; },
+  gdKg: (el) => { if (ui.goalDraft2) ui.goalDraft2.kg = el.value; },
+  gdNow: (el) => { if (ui.goalDraft2) ui.goalDraft2.now = el.value; },
+  gdReps: (el) => { const d = ui.goalDraft2; if (!d) return; d.reps = el.value; const line = document.getElementById('goalNowLine'); if (line && d.exId) { const r = parseNum(d.reps) || 1, b = liftBest(d.exId, r); line.textContent = b ? L(`Your best now: ${fmtNum(b)} kg × ${r}`, `Dit bedste nu: ${fmtNum(b)} kg × ${r}`) : L('You have not lifted this for that many reps yet', 'Du har ikke løftet den for så mange reps endnu'); } },
   kg(el) { const s = state.active && state.active.ex[el.dataset.e].sets[el.dataset.s]; if (!s) return; s.kg = el.value; el.classList.remove('err'); save(); },
   min(el) { const s = state.active && state.active.ex[el.dataset.e].sets[el.dataset.s]; if (!s) return; s.min = el.value; el.classList.remove('err'); save(); },
   km(el) { const s = state.active && state.active.ex[el.dataset.e].sets[el.dataset.s]; if (!s) return; s.km = el.value; el.classList.remove('err'); save(); },
@@ -6629,6 +7169,8 @@ const INPUT = {
   exSearch(el) { ui.exQ = el.value; const l = document.getElementById('exList'); if (l) l.innerHTML = exListHtml(); }
 };
 const CHANGE = {
+  gdEx: (el) => { const d = ui.goalDraft2; if (!d) return; d.exId = el.value; const v = (id) => (document.getElementById(id) || {}).value; if (v('goalKg') != null) d.kg = v('goalKg'); if (v('goalReps') != null) d.reps = v('goalReps'); if (v('goalPct') != null) d.pct = v('goalPct'); render(); },
+  gdDue: (el) => { if (!ui.goalDraft2) return; const v = el.value; ui.goalDraft2.due = v ? new Date(v + 'T12:00').getTime() : null; },
   dayNameDone(el) { const d = dayById(ui.dayId); if (d && !d.name.trim()) { d.name = 'Untitled day'; el.value = d.name; } save(true); },
   routineNameDone(el) { const r = routineById(ui.routineId); if (r && !r.name.trim()) { r.name = 'Untitled split'; el.value = r.name; } save(true); },
   weekday(el) { const r = routineById(ui.routineId); if (!r) return; r.week[Number(el.dataset.w)] = el.value || null; save(true); toast(el.value ? 'Saved' : 'Set to rest'); },
@@ -6796,7 +7338,7 @@ $modal.addEventListener('touchcancel', () => { if (sheetDrag.sheet) sheetDragEnd
    One history entry sits above the app, so the phone's back gesture steps back inside the app instead of leaving it.
    The screen you are on is kept for this session, so pulling down to refresh keeps you where you were. */
 const NAV_KEY = 'traeningsapp-nav';
-const NAV_SAFE = ['today', 'routines', 'arena', 'friends', 'profile', 'progress', 'split', 'day', 'lift', 'workoutDetail', 'settings', 'myEx', 'badges', 'ranks', 'leaderboard', 'notes', 'body', 'privacy', 'privacyPolicy', 'changelog', 'review', 'workout', 'training', 'muscles', 'readiness', 'bodyProgress'];
+const NAV_SAFE = ['contact', 'setLook', 'setUnits', 'setTraining', 'setNotify', 'setData', 'setSetup', 'setPrivacy', 'setAbout', 'today', 'routines', 'arena', 'friends', 'profile', 'progress', 'split', 'day', 'lift', 'workoutDetail', 'settings', 'myEx', 'badges', 'ranks', 'leaderboard', 'notes', 'body', 'privacy', 'privacyPolicy', 'changelog', 'review', 'workout', 'training', 'muscles', 'readiness', 'bodyProgress'];
 function saveNav() {
   try { sessionStorage.setItem(NAV_KEY, JSON.stringify({ screen: ui.screen, routineId: ui.routineId, dayId: ui.dayId, liftId: ui.liftId, workoutId: ui.workoutId, profTab: ui.profTab, y: window.scrollY,
     stack: ui.stack.filter((p) => NAV_SAFE.includes(p.screen)) })); } catch (e) { /* private mode: nothing to keep */ }
