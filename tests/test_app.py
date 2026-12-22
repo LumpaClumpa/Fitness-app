@@ -1535,12 +1535,12 @@ with sync_playwright() as p:
 
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
-    check(page.title() == "(løft) - Træningsapp", f"app is named (løft) - Træningsapp ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.35", "Settings shows version 0.35")
+    check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
+    check(page.locator("#appVersion").inner_text() == "0.36", "Settings shows version 0.36")
     setgo(page, "setAbout"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
-    check(page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_35").get_by_text("Current").is_visible() and page.locator("#v0_34").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
-    check(page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_35 li.cl b").first.inner_text() == "Your own goals" and page.locator("#v0_35 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
+    check(page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
+    check(page.locator("#v0_36").get_by_text("Current").is_visible() and page.locator("#v0_35").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
     expect(page.locator("#appVersionAbout")).to_be_visible(); ok("changelog back returns to About"); act(page, "back")
@@ -1720,7 +1720,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=L%C3%98FT%200.35%3A%20Something%20is%20wrong" in mt and "The%20timer%20stops" in mt and "L%C3%98FT%200.35%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.36%3A%20Something%20is%20wrong" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.36%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
@@ -1850,13 +1850,13 @@ with sync_playwright() as p:
     check(not terr, f"no errors during the tour {terr[:2]}")
     tctx.close()
 
-    # Intro: LØFT on black every time the app opens, covering it while it loads
+    # Intro: KAJZEN on black every time the app opens, covering it while it loads
     sctx = b.new_context(viewport={"width": 440, "height": 956}, device_scale_factor=2)
     sp_ = sctx.new_page(); serr = []
     sp_.on("pageerror", lambda e: serr.append(str(e)))
     t0 = time.time(); sp_.goto(URL)
-    check(sp_.locator("#splash").is_visible() and sp_.locator("#splHi").get_attribute("aria-label") == "Welcome to" and "get started" in sp_.locator("#splGo").inner_text(), "the app opens on the intro: Welcome to LØFT, Let’s get started")
-    check(sp_.locator("#splash .spl-l").count() == 4 and sp_.locator("#splash .spl-s").count() == 8, "the intro draws LØFT and TRAINING like the icon")
+    check(sp_.locator("#splash").is_visible() and sp_.locator("#splHi").get_attribute("aria-label") == "Welcome to" and "get started" in sp_.locator("#splGo").inner_text(), "the app opens on the intro: Welcome to KAJZEN, Let’s get started")
+    check(sp_.locator("#splash .spl-l").count() == 6 and sp_.locator("#splash .spl-s").count() == 12, "the intro draws KAJZEN and TRAINING CLUB like the icon")
     check(sp_.evaluate("getComputedStyle(document.getElementById('splash')).backgroundColor") == "rgb(0, 0, 0)" and sp_.evaluate("getComputedStyle(document.querySelector('#splash .spl-mark')).fill") == "rgb(255, 255, 255)", "white on black, like the icon")
     check(sp_.locator("#app").inner_html() != "", "the app loads underneath while the intro plays")
     check(sp_.evaluate("document.querySelector('meta[name=theme-color]').content") == "#000000" and sp_.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(0, 0, 0)", "the status bar and edges are the icon's black too while the intro shows")
