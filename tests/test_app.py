@@ -8,7 +8,11 @@ os.makedirs(SHOTS, exist_ok=True)
 
 handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=APP_DIR)
 class Quiet(http.server.SimpleHTTPRequestHandler):
+    down = False  # True: the site is gone and every address answers with an error page, as when GitHub Pages is switched off
     def log_message(self, *a): pass
+    def do_GET(self):
+        if Quiet.down: self.send_error(404)
+        else: super().do_GET()
 handler = functools.partial(Quiet, directory=APP_DIR)
 PORT = int(os.environ.get("TEST_PORT", "8765"))  # set TEST_PORT to run several test runs side by side
 BM_PATHS = 114  # tappable muscle shapes in one body map: 30 front + 27 back, each drawn on both sides
@@ -1581,10 +1585,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.38", "Settings shows version 0.38")
+    check(page.locator("#appVersion").inner_text() == "0.38.1", "Settings shows version 0.38.1")
     setgo(page, "setAbout"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
-    check(page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_38").get_by_text("Current").is_visible() and page.locator("#v0_37").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
+    check(page.locator("#v0_38_1").get_by_text("Current").is_visible() and page.locator("#v0_38").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.inner_text() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
@@ -1928,7 +1932,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.38%3A%20Something%20is%20wrong" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.38%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.38.1%3A%20Something%20is%20wrong" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.38.1%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
@@ -2135,6 +2139,13 @@ with sync_playwright() as p:
     expect(page.locator("#app main")).to_be_visible(); ok("app loads with no network (offline)")
     shot(page, "83_offline")
     ctx.set_offline(False)
+    # the website is down: the server answers 404 (0.38.1)
+    errs0 = len(errors); Quiet.down = True
+    for i in (1, 2):  # the second time shows that the error page was not saved over the app
+        page.reload(); check(page.locator("#app main").count() == 1, f"the website answers 404: the saved app opens (time {i})")
+    ctx.set_offline(True); page.reload(); check(page.locator("#app main").count() == 1, "and the saved app is still there offline afterwards"); ctx.set_offline(False)
+    Quiet.down = False; page.reload(); check(page.locator("#app main").count() == 1, "the website is back: the app opens from it again")
+    del errors[errs0:]  # the browser logs the 404s themselves
     page.reload()
 
     # ---- strength ranks

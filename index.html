@@ -4693,7 +4693,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.38';
+const FAQ_VERSION = '0.38.1';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -5715,7 +5715,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.38' };
+const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.38.1' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -5756,8 +5756,10 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.38';
+const VERSION = '0.38.1';
 const CHANGELOG = [
+  ['0.38.1', [
+    ['The app keeps working when our website is down. Before, it could save the error page over its own copy', 'Appen virker videre, når vores hjemmeside er nede. Før kunne den gemme fejlsiden oven i sin egen kopi']]],
   ['0.38', [
     ['Training pattern: the app sees which days and what time you usually train and how often. Open it from Profile › Analysis or Training › Insights', 'Træningsmønster: appen ser, hvilke dage og hvornår du plejer at træne, og hvor ofte. Åbn det fra Profil › Analyse eller Træning › Indsigt'],
     ['It also shows if you are stronger or weaker at certain times of day, on certain weekdays or in weeks with more workouts. Each lift is only compared with itself, and only clear differences are pointed out', 'Det viser også, om du er stærkere eller svagere på bestemte tidspunkter, bestemte ugedage eller i uger med flere træninger. Hvert løft sammenlignes kun med sig selv, og kun tydelige forskelle bliver fremhævet'],
@@ -6041,7 +6043,7 @@ function clText(t) { const i = t.indexOf(': '); return i > 0 && i < 60 ? `<b>${e
 function vChangelog() {
   return `<main class="screen">${backHtml(backLabel(L('Settings', 'Indstillinger')))}
     <header><h1 class="title">${L('Changelog', 'Ændringslog')}</h1><div class="muted small">${L('What changed in each version', 'Hvad der er ændret i hver version')}</div></header>
-    ${CHANGELOG.map(([v, items]) => `<section class="clcard" id="v${v.replace('.', '_')}"><div class="clhead"><h2>Version ${v}</h2>${v === VERSION ? `<span class="clnow">${L('Current', 'Nuværende')}</span>` : ''}</div>
+    ${CHANGELOG.map(([v, items]) => `<section class="clcard" id="v${v.replace(/\./g, '_')}"><div class="clhead"><h2>Version ${v}</h2>${v === VERSION ? `<span class="clnow">${L('Current', 'Nuværende')}</span>` : ''}</div>
       <ul class="cllist">${items.map(([en, da]) => `<li class="cl">${clText(L(en, da))}</li>`).join('')}</ul></section>`).join('')}</main>`;
 }
 
