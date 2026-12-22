@@ -1529,10 +1529,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "(løft) - Træningsapp", f"app is named (løft) - Træningsapp ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.33", "Settings shows version 0.33")
+    check(page.locator("#appVersion").inner_text() == "0.34", "Settings shows version 0.34")
     act(page, "openChangelog")
-    check(page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_33").get_by_text("Current").is_visible() and page.locator("#v0_32").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
+    check(page.locator("#v0_34").get_by_text("Current").is_visible() and page.locator("#v0_33").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     shot(page, "82_changelog")
     act(page, "back")
     expect(page.locator("#appVersion")).to_be_visible(); ok("changelog back returns to Settings")
@@ -1700,6 +1700,33 @@ with sync_playwright() as p:
     sp_.locator("#splash").wait_for(state="detached", timeout=1500); ok("a tap skips the intro")
     sp_.evaluate("() => { state.settings.lang = 'da'; save(true); }"); sp_.reload()
     check(sp_.locator("#splHi").get_attribute("aria-label") == "Velkommen til" and sp_.locator("#splGo").inner_text() == "Lad os komme i gang", "the intro is in Danish when the app is")
+    # light mode: no black frame when the app opens, from the very first frame to the app
+    sp_.evaluate("() => { state.settings.lang = 'en'; state.settings.theme = 'light'; save(true); }")
+    sp_.add_init_script("""(() => { const seen = []; const tick = () => { const sp = document.getElementById('splash');
+      seen.push(sp && sp.isConnected ? getComputedStyle(sp).backgroundColor : getComputedStyle(document.body || document.documentElement).backgroundColor);
+      if (performance.now() < 3500) requestAnimationFrame(tick); }; requestAnimationFrame(tick); window.__seen = seen; })();""")
+    sp_.reload(); time.sleep(0.15)
+    lt = sp_.evaluate("[document.documentElement.dataset.theme, document.querySelector('meta[name=theme-color]').content, getComputedStyle(document.querySelector('#splash .spl-mark')).fill]")
+    check(lt == ["light", "#FFFFFF", "rgb(17, 17, 19)"], f"in light mode the intro is black letters on white, and the status bar is white ({lt})")
+    sp_.locator("#splash").wait_for(state="detached", timeout=7000); time.sleep(0.4)
+    seen = set(sp_.evaluate("window.__seen"))
+    check(seen <= {"rgb(255, 255, 255)", "rgb(242, 242, 247)"} and "rgb(255, 255, 255)" in seen, f"opening in light mode is white, then the app: never a black frame ({seen})")
+    sp_.evaluate("() => { state.settings.theme = 'dark'; save(true); }")
+    # the intro stays until everything is loaded: here the photo store answers slowly, and a profile picture is waiting in it
+    sp_.evaluate("""async () => { const c = document.createElement('canvas'); c.width = c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#4C9AFF'; g.fillRect(0, 0, 400, 400);
+      await PDB.put({ id: 'avatar', data: c.toDataURL('image/jpeg', 0.9), t: Date.now() }); state.settings.onboarded = true; save(true); tab('profile'); }""")
+    sp_.add_init_script("""(() => { const d = Object.getOwnPropertyDescriptor(IDBRequest.prototype, 'onsuccess');
+      Object.defineProperty(IDBRequest.prototype, 'onsuccess', { configurable: true, get() { return d.get.call(this); },
+        set(fn) { d.set.call(this, fn && function (e) { setTimeout(() => fn.call(this, e), 2200); }); } }); })();""")
+    t1 = time.time(); sp_.reload()
+    sp_.locator("#splash").wait_for(state="attached", timeout=3000); sp_.wait_for_function("performance.now() > 1500")
+    check(sp_.locator("#splash").count() == 1 and not sp_.evaluate("appReady"), "while the photos are still loading, the intro stays")
+    sp_.wait_for_function("performance.now() > 600"); sp_.locator("#splash").click(force=True); time.sleep(0.3)
+    check(sp_.locator("#splash").count() == 1, "a tap does not skip the loading")
+    sp_.locator("#splash").wait_for(state="detached", timeout=7000); took = time.time() - t1
+    av = sp_.evaluate("() => { const i = document.querySelector('#app img'); return [!!avatar, !!i, i && i.complete && i.naturalWidth > 0]; }")
+    check(took >= 2.0 and av == [True, True, True] and sp_.evaluate("appReady"), f"the intro only opens the app once the profile picture is loaded and shown ({took:.1f} s, {av})")
+    sp_.evaluate("async () => { await PDB.del('avatar'); ui.screen = 'today'; save(true); }")
     sp_.evaluate("localStorage.clear()"); sctx.close()
     rctx = b.new_context(viewport={"width": 440, "height": 956}, reduced_motion="reduce"); rp = rctx.new_page(); t0 = time.time(); rp.goto(URL)
     time.sleep(0.2)
@@ -1763,7 +1790,12 @@ with sync_playwright() as p:
     check(short[0] == 3 and short[1] == "Open spot" and not short[2], f"podium keeps three places when the board has fewer players ({short})")
     check(page.locator("#lbList .lbrow").count() <= 7 and page.locator("#lbList .lbgap").count() == 1, "not everyone is listed: the list is cut with a gap")
     ops = page.evaluate("() => [...document.querySelectorAll('#lbList .lbrow')].map(r => [parseFloat(getComputedStyle(r).opacity), getComputedStyle(r).filter])")
-    check(all(o[0] == 1 and o[1] in ("none", "") for o in ops), f"every row in the list is fully readable: no fade, no blur ({ops[0]} … {ops[-1]})")
+    check(ops[0][0] == 1 and ops[-1][0] < 0.3 and "blur" in ops[-1][1] and all(a[0] >= b[0] for a, b in zip(ops, ops[1:])), f"the list fades and blurs on its way down to your place ({ops[0]} … {ops[-1]})")
+    page.evaluate("() => { state.settings.theme = 'light'; applyTheme(); render(); }"); page.wait_for_timeout(200)
+    opl = page.evaluate("() => [...document.querySelectorAll('#lbList .lbrow')].map(r => [parseFloat(getComputedStyle(r).opacity), getComputedStyle(r).filter])")
+    mb = page.evaluate("() => getComputedStyle(document.querySelector('#lbMe')).borderTopColor")
+    check(opl == ops and mb == "rgba(0, 0, 0, 0.22)", f"light mode fades the same way and your card has a visible border ({opl[-1]}, {mb})")
+    page.evaluate("() => { state.settings.theme = 'dark'; applyTheme(); render(); }"); page.wait_for_timeout(200)
     lm = page.locator("#lbList").bounding_box(); mc = page.locator("#lbMe").bounding_box()
     check(mc["y"] > lm["y"] + lm["height"] - 2, "your stats come after the faded list")
     check(all(x in page.locator("#lbMe").inner_text() for x in ("Lifts ranked", "Best lift", "Next")), "your card shows your stats")
