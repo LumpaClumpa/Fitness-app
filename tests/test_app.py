@@ -1581,10 +1581,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.37", "Settings shows version 0.37")
+    check(page.locator("#appVersion").inner_text() == "0.38", "Settings shows version 0.38")
     setgo(page, "setAbout"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
-    check(page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_37").get_by_text("Current").is_visible() and page.locator("#v0_36").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
+    check(page.locator("#v0_38").get_by_text("Current").is_visible() and page.locator("#v0_37").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.inner_text() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
@@ -1708,6 +1708,61 @@ with sync_playwright() as p:
     check(page.locator("#recapSlide .rlist > div").count() >= 1 and "%" in page.locator("#recapSlide .rlist").inner_text(), "the top lifts slide shows how much stronger you got")
     shot(page, "98_recap_light")
     page.evaluate("() => { state.goals = []; state.settings.theme = 'dark'; applyTheme(); ui.recap = null; ui.stack = []; tab('today'); }")
+
+    # ---- training pattern and the workout counter (0.38)
+    page.evaluate("() => { window.__keepPt = JSON.stringify(state); window.__keepUi = [ui.profTab, ui.trTab]; }")
+    # 26 weeks, Mon/Wed/Fri/Sat, mornings and evenings in turn, steady progress; `eve` is how much stronger the evenings are
+    PT = """(eve, mode) => { const T0 = startOfDay(Date.now()), H = []; let r = 7; const rnd = () => ((r = r * 16807 % 2147483647) / 2147483647 - 0.5);
+      for (let b = 182; b >= 1; b--) { const d = new Date(T0); d.setDate(d.getDate() - b); if (![1, 3, 5, 6].includes(d.getDay())) continue; const pm = (H.length + Math.floor(b / 7)) % 2 === 1; // the times move between the days, so no day is always in the evening
+        d.setHours(mode === 'one' ? 17 : mode === 'late' ? (pm ? 23 : 0) : pm ? 18 : 7, 30, 0, 0); if (mode === 'late' && !pm) d.setDate(d.getDate() + 1);
+        const f = (1 + 0.15 * (182 - b) / 182) * (pm ? 1 + eve : 1) * (1 + rnd() * 0.03);
+        H.push({ id: 'pt' + b, dayId: null, name: 'Full', start: d.getTime() + 1, end: d.getTime() + 3600000, ex: ['bench', 'squat', 'row'].map((id, i) => ({ exId: id, sets: [{ kg: (60 + i * 20) * f, reps: 6 }] })) }); }
+      state.history = H; }"""
+    page.evaluate(f"() => {{ ({PT})(0.05); ui.stack = []; ui.profTab = 'analysis'; tab('profile'); }}")
+    check("Monday, Wednesday, Friday and Saturday" in page.locator("#ovPattern").inner_text() and "Strongest at 18:00–21:00" in page.locator("#ovPattern").inner_text(), "Analysis has a Training pattern card with your days and strongest time")
+    act_ov = page.locator("#ovPattern"); act_ov.click()
+    check(page.locator("#patternsPage").is_visible() and "4 workouts a week" in page.locator("#ptHabit").inner_text(), f"the pattern page shows how often you train ({page.locator('#ptHabit .ak').first.inner_text()})")
+    ev = st(page, "ptData().time"); check(abs(ev["4"]["eff"] - 0.05) < 0.01 and ev["4"]["clear"] and abs(ev["0"]["eff"]) < 0.01, f"evenings 5 % stronger are found through 15 % of progress ({ev['4']['eff']:.3f})")
+    check(page.locator("#ptTime .ptrow.clear").count() == 1 and page.locator("#ptTime .ptv.pos").count() == 1 and st(page, "ptFinds(ptData()).length") == 1, "the clear difference is marked once: mornings are not also called weak")
+    page.evaluate(f"() => {{ ({PT})(0); state.history.forEach((w) => {{ if (new Date(w.start).getDay() === 1) w.ex.forEach((e) => {{ e.sets[0].kg *= 0.93; }}); }}); render(); }}")
+    check("Weakest on Mondays" in page.locator("#ptBest").inner_text() and page.locator(".ptrow.clear").count() == 1, f"one weak weekday is named, the others are not called strong ({page.locator('#ptBest').inner_text()!r})")
+    page.evaluate(f"() => {{ ({PT})(0); state.history.forEach((w) => {{ const s = w.ex[0].sets[0]; w.ex.forEach((e) => {{ e.sets = new Date(w.start).getHours() > 12 ? [{{ kg: 60, reps: 13 }}, {{ kg: 60, reps: 10 }}] : [{{ kg: 60, reps: 12 }}, {{ kg: 60, reps: 9 }}]; }}); }}); render(); }}")
+    check("Strongest at 18:00" in page.locator("#ptBest").inner_text(), "a 13th rep counts as better, not worse")
+    page.evaluate(f"() => {{ ({PT})(0, 'one'); const T0 = startOfDay(Date.now()); state.history = state.history.slice(0, 60).map((w, i) => {{ const d = new Date(T0); d.setDate(d.getDate() - i * 2 - 1); d.setHours(18, 0, 1); return {{ ...w, start: d.getTime(), end: d.getTime() + 3600000 }}; }}).reverse(); render(); }}")
+    check("on different days around 18:00" in page.locator("#ptHabit").inner_text(), "every other day is not called every day")
+    page.evaluate(f"() => {{ ({PT})(0.05); render(); }}")
+    check(st(page, "Object.values(ptData().day).every((o) => !o.clear)"), "no weekday is called better when none is")
+    shot(page, "88_patterns")
+    page.evaluate(f"() => {{ ({PT})(0); render(); }}")
+    check(page.locator(".ptrow.clear").count() == 0 and "No clear difference" in page.locator("#ptBest").inner_text(), "the same strength all day: the app says no time stands out")
+    page.evaluate(f"() => {{ ({PT})(0.05, 'one'); render(); }}")
+    check("always start at 15:00–18:00" in page.locator("#ptTime").inner_text() and "around 17:30" in page.locator("#ptHabit").inner_text(), "always the same time: nothing to compare with, and the time is named")
+    page.evaluate(f"() => {{ ({PT})(0, 'late'); render(); }}")
+    check(re.search(r"around (23:[34]|00:[0-3])", page.locator("#ptHabit").inner_text()) and "Monday, Wednesday, Friday and Saturday" in page.locator("#ptHabit").inner_text() and st(page, "Object.keys(ptData().time).join()") == "5", f"23:30 and 00:30 are the same habit across midnight ({page.locator('#ptHabit h2').inner_text()})")
+    page.evaluate("() => { state.history.forEach((w) => { w.start = startOfDay(w.start); }); render(); }")
+    check(page.locator("#ptTime").count() == 0 and page.locator("#ptDay").is_visible(), "imported workouts without a time only count for the weekday")
+    page.evaluate("() => { state.history = []; render(); }"); check(page.locator("#patternsPage .empty").is_visible(), "no workouts: the pattern page says what it needs")
+    page.evaluate(f"() => {{ ({PT})(0.05); state.settings.lang = 'da'; render(); }}")
+    check("mandag, onsdag, fredag og lørdag" in page.locator("#ptHabit").inner_text() and "Stærkest kl. 18:00–21:00" in page.locator("#ptBest").inner_text(), "the pattern page in Danish")
+    page.evaluate("() => { state.settings.lang = 'en'; render(); }"); act(page, "back"); check(page.locator("#ovPattern").is_visible(), "back returns to Analysis")
+    # the counter
+    FIN = """(n) => { state.history = Array.from({ length: n }, (_, i) => ({ id: 'n' + i, dayId: null, name: 'x', start: Date.now() - (n - i) * 3 * DAY, end: Date.now() - (n - i) * 3 * DAY + 3600000, ex: [{ exId: 'bench', sets: [{ kg: 60, reps: 6 }] }] }));
+      state.goal = null; ui.finish = null; startWorkout(state.routines[0].days.find((d) => !d.rest).id); const s = state.active.ex[0].sets[0]; Object.assign(s, { kg: '60', reps: '6', min: '10', done: true }); saveWorkout(); }"""
+    for n, num, sub in ((0, "1", "Your first one"), (1, "2", "3 more to 5"), (9, "10", "Milestone reached"), (46, "47", "3 more to 50"), (99, "100", "Milestone reached"), (999, "1.000", "Milestone reached"), (1000, "1.001", "499 more to 1.500")):
+        page.evaluate(f"() => ({FIN})({n})")
+        got = page.locator("#sumCount .scn").evaluate("e => e.textContent"), page.locator("#countNext").inner_text()
+        check(got == (num, sub) and page.locator("#sumCount .scn").get_attribute("aria-label") == num, f"workout {n + 1}: the counter shows {got}")
+    page.evaluate(f"() => ({FIN})(47)"); page.wait_for_timeout(2900); shot(page, "89_counter")
+    act(page, "summaryDone"); check(page.locator("#sumCount").count() == 0, "Done leaves the counter")
+    for mo in ("on", "system"):  # with and without motion
+        page.emulate_media(reduced_motion="reduce")
+        page.evaluate(f"() => {{ state.settings.motion = '{mo}'; applyMotion(); state.goal = null; ui.finish = null; startWorkout(state.routines[0].days.find((d) => !d.rest).id); const s = state.active.ex[0].sets[0]; Object.assign(s, {{ kg: '60', reps: '6', min: '10', done: true }}); saveWorkout(); }}")
+        hit = page.evaluate("() => { const o = []; for (let y = 60; y < 840; y += 20) { const e = document.elementFromPoint(195, y); if (e.closest('[data-act]')) o.push(e.closest('[data-act]').dataset.act); } return o; }")
+        page.wait_for_timeout(1700); after = page.evaluate("() => !document.elementFromPoint(195, 400).closest('.finfx')")
+        check(hit == [] and after, f"a second tap on Finish presses nothing on the summary, and the page takes taps after the check (motion {mo}) {hit}")
+        act(page, "summaryDone")
+    page.emulate_media(reduced_motion="no-preference")
+    page.evaluate("() => { state = JSON.parse(window.__keepPt); [ui.profTab, ui.trTab] = window.__keepUi; ui.summary = null; ui.finish = null; ui.stack = []; save(true); tab('today'); }")
 
     # ---- the number pad in a workout (0.37): big keys instead of the phone's keyboard
     page.evaluate("""() => { window.__noPad = false; closeModal(); window.__padKeep = JSON.stringify(state.active); ui.stack = [];
@@ -1873,7 +1928,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.37%3A%20Something%20is%20wrong" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.37%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.38%3A%20Something%20is%20wrong" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.38%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
@@ -2672,7 +2727,7 @@ with sync_playwright() as p:
         ("profile", "ui.profTab = 'profile'; state.settings.profOpen = { favs: true, body: true, goal: true }; tab('profile')"),
         ("analysis", "ui.profTab = 'analysis'; tab('profile')"),
         ("training", "ui.trTab = 'graph'; go('training')"), ("training history", "ui.trTab = 'history'; go('training')"), ("training insights", "ui.trTab = 'insights'; go('training')"),
-        ("muscles", "go('muscles')"), ("readiness", "go('readiness')"), ("body progress", "go('bodyProgress')"), ("review", "go('review')"),
+        ("muscles", "go('muscles')"), ("readiness", "go('readiness')"), ("body progress", "go('bodyProgress')"), ("review", "go('review')"), ("patterns", "go('patterns')"),
         ("split", "go('split', { routineId: state.routines[0].id })"), ("day", "go('day', { dayId: state.routines[0].days[0].id })"),
         ("rep range sheet", "go('day', { dayId: state.routines[0].days[0].id }); A.repRange({ k: '0' })"),
         ("share sheet", "go('split', { routineId: state.routines[0].id }); A.shareSplit()"),
