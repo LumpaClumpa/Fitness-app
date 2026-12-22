@@ -203,6 +203,13 @@ with sync_playwright() as p:
     act(page, "splitMenu"); page.mouse.click(380, 600)
     check(page.locator(".menu").count() == 0, "click outside closes the split menu")
     shot(page, "01_today")
+    # text can't be marked or copied, but fields still can
+    sel = page.evaluate("""() => { const h = document.querySelector('#hero'); const r = document.createRange(); r.selectNodeContents(h);
+      const ev = new Event('selectstart', { bubbles: true, cancelable: true }); h.dispatchEvent(ev);
+      const c = new Event('copy', { bubbles: true, cancelable: true }); h.dispatchEvent(c);
+      const i = document.createElement('input'); document.body.appendChild(i); const us = getComputedStyle(i).userSelect; const ev2 = new Event('selectstart', { bubbles: true, cancelable: true }); i.dispatchEvent(ev2); i.remove();
+      return [getComputedStyle(h).userSelect, ev.defaultPrevented, c.defaultPrevented, us, ev2.defaultPrevented]; }""")
+    check(sel == ["none", True, True, "text", False], f"text in the app can't be marked or copied, but a field can ({sel})")
     # swipe between the tabs
     tswipe = """async ([sel, pts, hold]) => { const T = (x, y) => new Touch({ identifier: 1, target: document.body, clientX: x, clientY: y, cancelable: true });
       const tgt = document.querySelector(sel) || document.querySelector('main');
@@ -899,7 +906,15 @@ with sync_playwright() as p:
     check(re.search(r"(All muscles are ready|need rest)", page.locator("#recHead").inner_text()) is not None, f"recovery says it in one line ({page.locator('#recHead').inner_text()})")
     page.locator('#recMap .bm[data-m="Quads"]').first.click()
     check("Quads" in page.locator(".sheet h2").inner_text() and page.locator("#bmGroupList [data-act=sheetLift]").count() >= 1 and page.locator(".mgstat > div").count() == 2, "tapping a muscle shows its exercises, change and recovery")
+    page.wait_for_timeout(900)
+    sel = page.evaluate("() => [...document.querySelectorAll('#recMap .bm.bmsel')].map(p => [p.dataset.m, getComputedStyle(p).fill])")
+    check(len(sel) >= 2 and all(m == "Quads" and f == "rgb(255, 255, 255)" for m, f in sel), f"the tapped muscle stays lit while its sheet is open ({sel})")
     page.locator('.sheet [data-act="modalCancel"]').click()
+    check(page.locator("#recMap .bmsel").count() == 0, "and goes back once the sheet is closed")
+    rest = page.evaluate("""() => { const R = recovery(); const m = BODY_MUSCLES.find((k) => R[k].rec < 0.5); if (!m) return null;
+      const g = document.querySelector('#recMap .bm[data-m="' + m + '"]').parentElement.getAttribute('fill'); const n = parseInt(g.slice(1), 16);
+      return [m, g, (n >> 16) - (n & 255), document.querySelector('#recovery .bmlegend i').style.background]; }""")
+    check(rest is None or (rest[2] > 80 and "255, 74, 61" in rest[3]), f"a muscle that needs rest is red, and so is the legend ({rest})")
     page.locator('#recovery [data-act="bmView"][data-v="up"]').click()
     check(page.locator("#recMap .bmtag").count() == 11 and "stronger" in page.locator("#recHead").inner_text(), f"Stronger % shows 11 muscle tags with % ({page.locator('#recHead').inner_text()})")
     shot(page, "16b_readiness_stronger")
@@ -1514,10 +1529,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "(løft) - Træningsapp", f"app is named (løft) - Træningsapp ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.32", "Settings shows version 0.32")
+    check(page.locator("#appVersion").inner_text() == "0.33", "Settings shows version 0.33")
     act(page, "openChangelog")
-    check(page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_32").get_by_text("Current").is_visible() and page.locator("#v0_31").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
+    check(page.locator("#v0_33").get_by_text("Current").is_visible() and page.locator("#v0_32").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     shot(page, "82_changelog")
     act(page, "back")
     expect(page.locator("#appVersion")).to_be_visible(); ok("changelog back returns to Settings")
