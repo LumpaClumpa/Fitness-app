@@ -24,6 +24,7 @@ SIZES = [
     ("390", 390, 844, 47, 34, "en"),   # iPhone 13/14
     ("393", 393, 852, 59, 34, "en"),   # iPhone 15/16
     ("430", 430, 932, 59, 34, "en"),   # iPhone Pro Max
+    ("320da", 320, 568, 20, 0, "da"),
     ("375da", 375, 667, 20, 0, "da"),
     ("430da", 430, 932, 59, 34, "da"),
     ("440da", 440, 956, 62, 34, "da"),  # iPhone 16 Pro Max
@@ -130,6 +131,9 @@ S = [
     ("bodyProgress_menu", "tab('profile'); go('bodyProgress'); C('#bpRange');"),
     ("bodyProgress_empty", "empty(); tab('profile'); go('bodyProgress');"),
     ("review", "tab('profile'); go('review');"),
+    ("patterns", "state.history.forEach((w, i) => { w.start += (i % 3 - 1) * 4 * 3600e3 + 1; w.ex.forEach((e) => e.sets.forEach((x) => { if (x.kg) x.kg *= i % 3 === 2 ? 1.05 : 1; })); }); tab('profile'); go('patterns');"),
+    ("patterns_one", "tab('profile'); go('patterns');"),
+    ("patterns_empty", "empty(); tab('profile'); go('patterns');"),
     ("lift", "tab('profile'); go('lift', { liftId: 'bench' });"),
     ("lift_cardio", "tab('profile'); go('lift', { liftId: 'treadmill' });"),
     ("lift_long", "longEx(); state.history[state.history.length - 1].ex.push({ exId: 'longx', sets: [{ kg: 27.5, reps: 12 }, { kg: 27.5, reps: 11 }] }); tab('profile'); go('lift', { liftId: 'longx' });"),

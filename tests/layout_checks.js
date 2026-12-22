@@ -67,7 +67,7 @@
         if (out_) {
           let ell = false; for (let f = p; f && f !== e.parentElement; f = f.parentElement) { const s2 = cs(f); if (s2.textOverflow === 'ellipsis' || (s2.webkitLineClamp && s2.webkitLineClamp !== 'none')) ell = true; }
           if (ell) add('ellipsis', p, '“' + n.textContent.trim().slice(0, 60) + '”');
-          else if (!e.matches('.cu.counting,.barfig,.banner,.avatar,.cropbox')) add('text-clipped', p, `by ${desc(e).slice(0, 50)}`);
+          else if (!e.matches('.cu.counting,.dg,.barfig,.banner,.avatar,.cropbox')) add('text-clipped', p, `by ${desc(e).slice(0, 50)}`);
         }
         break;
       }
