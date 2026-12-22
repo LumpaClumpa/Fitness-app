@@ -887,8 +887,14 @@ html[data-theme="light"] .bodymap .bm.bmhit{animation-name:bmhitl}
 .bodymap .bmf{fill:none;stroke:#0B0B0C;stroke-opacity:.3;stroke-width:.22;stroke-linecap:round;pointer-events:none}
 .bodymap .bmd{fill:none;stroke:#0B0B0C;stroke-opacity:.55;stroke-width:.32;stroke-linecap:round;pointer-events:none}
 .bodymap .bmk{fill:#000;fill-opacity:.22;stroke:none;pointer-events:none}
+/* text in the app can't be marked or copied, like a native app; what you type in a field still can */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable]:not([contenteditable="false"]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .bmlegend{display:flex;gap:16px;font-size:12px;color:var(--muted)}.bmlegend span{display:inline-flex;align-items:center;gap:6px}
-.bmlegend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.bmlegend i{width:10px;height:10px;border-radius:3px;display:inline-block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+html[data-theme="light"] .bmlegend i{box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.bodymap .bm.bmsel{fill:#FFFFFF;stroke:#FFFFFF;stroke-width:.6px;paint-order:stroke}
+html[data-theme="light"] :is(.exfig,.actbody,.ovmap) .bodymap .bm.bmsel{fill:#1C1C1E;stroke:#1C1C1E}
 .rechead{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500}
 .rechead .recdot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
 .rechead.ok .recdot{background:var(--up)}
@@ -1655,6 +1661,7 @@ function ghostOut(bd, top, h) {
 }
 function closeModal() {
   ui.modal = null;
+  document.querySelectorAll('.bodymap .bmsel').forEach((p) => p.classList.remove('bmsel')); // a muscle you tapped stays lit until its sheet closes
   const bd = $modal.firstElementChild;
   if (bd && bd.classList.contains('backdrop') && !calm()) ghostOut(bd);
   $modal.innerHTML = '';
@@ -2982,12 +2989,13 @@ function recovery(now = Date.now()) {
 }
 const fmtIn = (ms) => { const h = Math.max(1, Math.round(ms / 3600000)); return h < 24 ? L('ready in ' + h + ' h', 'klar om ' + h + ' t') : L('ready in ' + Math.round(h / 24) + ' d', 'klar om ' + Math.round(h / 24) + ' d'); };
 const bmSeg = () => `<div class="seg" role="group" aria-label="${L('Body view', 'Visning af kroppen')}"><button data-act="bmView" data-v="rest" aria-pressed="${!ui.bmTags}">${L('Rest', 'Hvile')}</button><button data-act="bmView" data-v="up" aria-pressed="${!!ui.bmTags}">${L('Stronger %', 'Stærkere %')}</button></div>`;
+const REST_COL = '#FF4A3D'; // needs rest: red, the same family as the muscles an exercise hits
 function recoveryHtml() {
   if (!state.history.length) return '';
   const R = recovery(), now = Date.now();
   const tired = BODY_MUSCLES.filter((m) => R[m].rec < 1).sort((a, b) => R[a].readyAt - R[b].readyAt);
   const ready = BODY_MUSCLES.filter((m) => R[m].rec >= 1);
-  const fill = (m) => (R[m].rec >= 1 ? '#4A4A4F' : mixHex('#8A8A8F', '#FFFFFF', Math.min(1, (1 - R[m].rec) * 1.4)));
+  const fill = (m) => (R[m].rec >= 1 ? '#4A4A4F' : mixHex('#8E4A42', REST_COL, Math.min(1, (1 - R[m].rec) * 1.4)));
   const label = L('Recovery map. Recovering: ', 'Restitutionskort. Restituerer: ') + (tired.length ? tired.map(mName).join(', ') : L('none', 'ingen')) + '. ' + L('Ready: ', 'Klar: ') + ready.map(mName).join(', ');
   const head = tired.length ? L(tired.length === 1 ? '1 muscle needs rest' : tired.length + ' muscles need rest', tired.length === 1 ? '1 muskel skal hvile' : tired.length + ' muskler skal hvile') : L('All muscles are ready', 'Alle muskler er klar');
   if (ui.bmTags) {
@@ -3003,7 +3011,7 @@ function recoveryHtml() {
   return `<section id="recovery" class="recblock">${bmSeg()}
     <div class="rechead${tired.length ? '' : ' ok'}" id="recHead"><span class="recdot"></span>${esc(head)}</div>
     <div class="bmwrap">${bodyMapHtml(fill, label, 'recMap', null, true)}
-      <div class="bmlegend"><span><i style="background:#FFFFFF"></i>${L('Needs rest', 'Skal hvile')}</span><span><i style="background:#4A4A4F"></i>${L('Ready', 'Klar')}</span></div>
+      <div class="bmlegend"><span><i style="background:${REST_COL}"></i>${L('Needs rest', 'Skal hvile')}</span><span><i style="background:#4A4A4F"></i>${L('Ready', 'Klar')}</span></div>
       <div class="bmhint">${L('Tap a muscle to see its exercises', 'Tryk på en muskel for at se øvelserne')}</div></div>
     ${tired.length ? `<div class="list ap rin" id="recList">${tired.map((m) => `<div class="row recrow"><span style="flex:1;min-width:0">${esc(mName(m))}</span><span class="tnum" style="flex:none;color:var(--accent)">${esc(fmtIn(R[m].readyAt - now))}</span></div>`).join('')}
       <div class="row"><span class="muted">${L('Everything else is ready', 'Alt andet er klar')}</span></div></div>` : ''}
@@ -4024,7 +4032,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.32';
+const FAQ_VERSION = '0.33';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -4858,7 +4866,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.32' };
+const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.33' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -4895,8 +4903,13 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.32';
+const VERSION = '0.33';
 const CHANGELOG = [
+  ['0.33', [
+    ['Muscles that need rest are red on the recovery map, brighter the more rest they need, so you can see them at a glance', 'Muskler der skal hvile er røde på restitutionskortet, stærkere jo mere hvile de skal have, så du kan se dem med det samme'],
+    ['A muscle you tap stays lit until you close its sheet, and the map moves so you can see it above the sheet', 'En muskel du trykker på forbliver lyst op, indtil du lukker dens ark, og kortet flytter sig, så du kan se den over arket'],
+    ['Text in the app can no longer be marked or copied. What you type in a field still can', 'Tekst i appen kan ikke længere markeres eller kopieres. Det du skriver i et felt kan stadig']
+  ]],
   ['0.32', [
     ['Swipe left or right to move between Today, Splits, Arena and Profile. The screen follows your finger, and on Today a swipe to the right still opens the menu', 'Swipe til venstre eller højre for at skifte mellem I dag, Splits, Arena og Profil. Skærmen følger din finger, og på I dag åbner et swipe til højre stadig menuen'],
     ['A cleaner profile: recent workouts with a small date tile, and Goal, Body and Favourite exercises each in their own card', 'En renere profil: seneste træninger med en lille datoboks, og Mål, Krop og Favoritøvelser i hvert sit kort'],
@@ -6294,7 +6307,7 @@ const A = {
   bmView(d) { ui.bmTags = d.v === 'up'; render(); },
   bmGroup(d, el) { const m = d.m, a = (PG.groups[m] || []).slice().sort((x, y) => (y.t || 0) - (x.t || 0)), v = PG.pct[m];
     const map = el && el.closest && el.closest('svg.bodymap'); // the tapped muscle lights up for a moment as its sheet comes up
-    if (map && !calm()) map.querySelectorAll('.bm').forEach((p) => { if (p.dataset.m !== m) return; p.classList.remove('bmhit'); void p.getBoundingClientRect(); p.classList.add('bmhit'); setTimeout(() => p.classList.remove('bmhit'), 700); });
+    if (map) map.querySelectorAll('.bm').forEach((p) => { if (p.dataset.m !== m) return; p.classList.add('bmsel'); if (calm()) return; p.classList.remove('bmhit'); void p.getBoundingClientRect(); p.classList.add('bmhit'); setTimeout(() => p.classList.remove('bmhit'), 700); });
     const per = { 30: L('this month', 'denne måned'), 90: L('last 3 months', 'sidste 3 måneder'), 365: L('this year', 'i år') }[ui.period] || '';
     const R = BODY_MUSCLES.includes(m) ? recovery()[m] : null, now = Date.now();
     const val = v === null || v === undefined ? L('Not enough sessions to compare yet', 'Ikke nok træninger at sammenligne endnu') : Math.abs(v) < 0.0005 ? L('No change in strength', 'Ingen ændring i styrke') + ' · ' + per : fmtPct(v) + ' ' + L(v > 0 ? 'stronger' : 'weaker', v > 0 ? 'stærkere' : 'svagere') + ' · ' + per;
@@ -6303,7 +6316,11 @@ const A = {
       <div class="mgstat"><div><span class="mono">${esc(v === null || v === undefined ? '—' : fmtPct(v))}</span><span>${esc(per)}</span></div>${R ? `<div><span class="mono">${esc(R.rec >= 1 ? L('Ready', 'Klar') : fmtIn(R.readyAt - now).replace(/^(ready in|klar om) /, ''))}</span><span>${R.rec >= 1 ? L('to train', 'til træning') : L('until ready', 'til klar')}</span></div>` : ''}</div>
       ${v === null || v === undefined ? `<p class="muted small" style="margin:0">${esc(val)}</p>` : ''}
       <div class="list" id="bmGroupList">${a.length ? a.map((x) => `<button class="row" data-act="sheetLift" data-id="${esc(x.id)}"><span style="min-width:0"><span class="row-main" style="display:block">${esc(exName(x.id))}</span><span class="sub">${esc(x.last)}${x.t ? ' · ' + esc(when(x.t)) : ''}</span></span><span class="tnum" style="flex:none;font-size:14px;color:${x.up ? 'var(--fg)' : 'var(--faint)'}">${esc(x.d)}</span></button>`).join('') : `<div class="empty">${L('No exercises for this muscle in this period.', 'Ingen øvelser for denne muskel i perioden.')}</div>`}</div>
-      <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`, '.sheet [data-act="modalCancel"]'); },
+      <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`, '.sheet [data-act="modalCancel"]');
+    // bring the lit muscle into view above the sheet, so you can see which one it is
+    const hit = map && map.querySelector('.bm.bmsel'), sh = document.querySelector('#modal .sheet');
+    if (hit && sh) requestAnimationFrame(() => { const room = innerHeight - sh.offsetHeight, r = hit.getBoundingClientRect(), y = r.top + r.height / 2 - room / 2;
+      if (room > 80 && (r.top < 8 || r.bottom > room - 8)) window.scrollBy({ top: y, behavior: calm() ? 'auto' : 'smooth' }); }); },
   sheetLift(d) { closeModal(); go('lift', { liftId: d.id }); },
   exGroup(d) { ui.exGroups = ui.exGroups || {}; if (ui.exGroups[d.m]) delete ui.exGroups[d.m]; else ui.exGroups[d.m] = true; render(); },
   dayMenu(d) { const o = !(ui.dayMenu || {})[d.r]; ui.dayMenu = {}; if (o) ui.dayMenu[d.r] = true; render(); },
@@ -6692,6 +6709,10 @@ function tabSwipeEnd() {
   else S.els.forEach((el) => { el.classList.add('tabback'); setTimeout(() => el.classList.remove('tabback'), 260); });
 }
 document.addEventListener('touchend', tabSwipeEnd, { passive: true });
+// no copying text out of the app (Ctrl/Cmd + C or the menu); fields you type in keep copy and paste
+const isField = (el) => !!(el && el.closest && el.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])'));
+['copy', 'cut'].forEach((ev) => document.addEventListener(ev, (e) => { if (!isField(document.activeElement) && !isField(e.target)) e.preventDefault(); }));
+document.addEventListener('selectstart', (e) => { if (!isField(e.target)) e.preventDefault(); });
 document.addEventListener('touchcancel', tabSwipeEnd, { passive: true });
 document.addEventListener('touchcancel', sideSwipeEnd, { passive: true });
 syncBadges(); // date the badges already earned
