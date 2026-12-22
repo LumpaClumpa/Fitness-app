@@ -13,14 +13,14 @@
   if (t === 'light') document.querySelector('meta[name="theme-color"]').content = '#FFFFFF';
 })();
 </script>
-<title>(løft) - Træningsapp</title>
+<title>KAJZEN Training Club</title>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="(løft)">
+<meta name="apple-mobile-web-app-title" content="KAJZEN">
 <!-- System fonts only: no requests to Google Fonts (keeps the app GDPR-clean, EU first). -->
 <style>
 /* Kridt og jern: graphite surfaces, chalk text, one yellow accent (a finished set, today, a record). Numbers in mono like a logbook. */
@@ -1259,8 +1259,8 @@ html[data-theme="light"] :is(.exfig,.actbody,.ovmap) .bodymap .bmk{fill-opacity:
 .right .lnk{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .row.rule{justify-content:flex-start;align-items:baseline}
 .row.rule>.mono{width:16px;flex:none}
-/* intro on every start, on the icon's black. Fast and heavy: LØFT is ripped off the floor (Ø spins like a plate), lands with a punch,
-   a burst of chalk and a flash of the floor line, TRAINING snaps shut, and the whole mark is thrown up and out. It covers the app while it loads.
+/* intro on every start, on the icon's black. Fast and heavy: KAJZEN is ripped off the floor (the Z spins into place), lands with a punch,
+   a burst of chalk and a flash of the floor line, TRAINING CLUB snaps shut, and the whole mark is thrown up and out. It covers the app while it loads.
    It plays in full even with Reduce Motion on (Tobias wants it); everything else in the app still follows that setting. */
 html.spl,html.spl body{background:#000}
 html:not([data-theme="light"]){background:#000}html[data-theme="light"]{background:#F2F2F7}html[data-theme="light"]:has(#splash){background:#FFFFFF}
@@ -1274,15 +1274,15 @@ html[data-theme="light"] #splash .spl-bar{background:rgba(0,0,0,.12)}
 html[data-theme="light"] #splash .spl-bar span{background:#111113}
 #splash{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));z-index:1000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .3s ease-in;animation:splFailsafe .3s 8s forwards}
 @keyframes splFailsafe{to{opacity:0;visibility:hidden}} /* never stuck, even if the app fails to start */
-#splash .spl-in{width:min(64vw,288px);display:flex;flex-direction:column;align-items:center;animation:splPunch .34s cubic-bezier(.2,.9,.3,1) .4s both}
+#splash .spl-in{width:min(74vw,330px);display:flex;flex-direction:column;align-items:center;animation:splPunch .34s cubic-bezier(.2,.9,.3,1) .4s both}
 #splash .spl-hi{font-size:15px;line-height:20px;font-weight:500;color:#A3A3A6;margin-bottom:22px;white-space:pre}
 #splash .spl-hi span{display:inline-block;opacity:0;transform:translateY(10px);animation:splSnap .22s cubic-bezier(.2,1.3,.4,1) calc(.02s + var(--i) * .015s) forwards}
 #splash .spl-mark{display:block;width:100%;height:auto;fill:#fff;overflow:visible}
 #splash .spl-floor{transform-box:fill-box;transform-origin:center;transform:scaleX(0);animation:splFloor .18s cubic-bezier(.2,.9,.3,1) forwards,splFlash .38s ease-out .4s forwards}
-#splash .spl-l{transform:translateY(360px);animation:splLift .34s cubic-bezier(.15,1,.35,1) calc(.1s + var(--i) * .05s) forwards}
-#splash .spl-l:nth-child(2){transform-box:fill-box;transform-origin:center;animation-name:splLiftTurn}
+#splash .spl-l{transform:translateY(360px);animation:splLift .34s cubic-bezier(.15,1,.35,1) calc(.1s + var(--i) * .03s) forwards}
+#splash .spl-l:nth-child(4){transform-box:fill-box;transform-origin:center;animation-name:splLiftTurn}
 #splash .spl-d{opacity:0;animation:splDust .6s cubic-bezier(.05,.8,.3,1) calc(.4s + var(--t)) forwards}
-#splash .spl-s{opacity:0;transform:translateX(calc((var(--i) - 3.5) * 46px));animation:splSettle .3s cubic-bezier(.2,1.2,.4,1) .5s forwards}
+#splash .spl-s{opacity:0;transform:translateX(calc((var(--i) - 5.5) * 30px));animation:splSettle .3s cubic-bezier(.2,1.2,.4,1) .5s forwards}
 #splash .spl-foot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 56px);display:flex;flex-direction:column;align-items:center;gap:16px;transition:opacity .2s}
 #splash .spl-go{font-size:15px;line-height:20px;font-weight:600;color:#fff;opacity:0;transform:translateY(12px);animation:splSnap .26s cubic-bezier(.2,1.3,.4,1) .62s forwards}
 #splash .spl-bar{width:112px;height:3px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
@@ -1302,7 +1302,7 @@ html[data-theme="light"] #splash .spl-bar span{background:#111113}
 </head>
 <body>
 <div id="splash" aria-hidden="true">
-  <div class="spl-in"><div class="spl-hi" id="splHi" role="text">Welcome to</div><svg class="spl-mark" viewBox="0 0 1000 443" aria-hidden="true"><clipPath id="splClip"><rect x="-20" y="-20" width="1040" height="335.3"/></clipPath><rect class="spl-floor" x="0" y="315" width="1000" height="8" rx="4"/><g class="spl-big" clip-path="url(#splClip)"><g class="spl-l" style="--i:0"><path transform="translate(-15.9 295.3) scale(0.19817 -0.19817)" d="M80 0H1138V352H496V1490H80Z"/></g><g class="spl-l" style="--i:1"><path transform="translate(209.5 295.3) scale(0.19817 -0.19817)" d="M764 -24C1169 -24 1488 247 1488 744C1488 936 1441 1094 1359 1216L1522 1401L1320 1579L1166 1405C1052 1477 914 1514 764 1514C357 1514 40 1242 40 744C40 553 87 395 169 273L7 89L209 -89L363 85C477 13 614 -24 764 -24ZM471 616C464 655 460 698 460 744C460 1002 569 1154 764 1154C821 1154 870 1141 912 1117ZM764 336C707 336 658 349 617 373L1058 873C1064 834 1068 791 1068 744C1068 487 960 336 764 336Z"/></g><g class="spl-l" style="--i:2"><path transform="translate(504.2 295.3) scale(0.19817 -0.19817)" d="M80 0H496V536H1159V874H496V1138H1199V1490H80Z"/></g><g class="spl-l" style="--i:3"><path transform="translate(741.6 295.3) scale(0.19817 -0.19817)" d="M40 1138H464V0H880V1138H1304V1490H40Z"/></g></g><g class="spl-dust"><circle class="spl-d" cx="49" cy="315" r="7.4" style="--dx:60px;--dy:-65px;--t:0.04s"/><circle class="spl-d" cx="77" cy="315" r="6.5" style="--dx:3px;--dy:-58px;--t:0.03s"/><circle class="spl-d" cx="96" cy="315" r="6.8" style="--dx:-30px;--dy:-224px;--t:0.01s"/><circle class="spl-d" cx="127" cy="315" r="11.6" style="--dx:179px;--dy:-171px;--t:0.03s"/><circle class="spl-d" cx="175" cy="315" r="6.4" style="--dx:143px;--dy:-111px;--t:0.01s"/><circle class="spl-d" cx="178" cy="315" r="8.8" style="--dx:126px;--dy:-88px;--t:0.05s"/><circle class="spl-d" cx="220" cy="315" r="9.4" style="--dx:19px;--dy:-63px;--t:0.00s"/><circle class="spl-d" cx="235" cy="315" r="12.1" style="--dx:-29px;--dy:-116px;--t:0.05s"/><circle class="spl-d" cx="269" cy="315" r="8.7" style="--dx:118px;--dy:-197px;--t:0.02s"/><circle class="spl-d" cx="299" cy="315" r="10.7" style="--dx:150px;--dy:-203px;--t:0.02s"/><circle class="spl-d" cx="337" cy="315" r="7.1" style="--dx:-33px;--dy:-209px;--t:0.01s"/><circle class="spl-d" cx="351" cy="315" r="6.4" style="--dx:67px;--dy:-211px;--t:0.05s"/><circle class="spl-d" cx="388" cy="315" r="8.8" style="--dx:78px;--dy:-175px;--t:0.05s"/><circle class="spl-d" cx="404" cy="315" r="13.6" style="--dx:178px;--dy:-150px;--t:0.05s"/><circle class="spl-d" cx="420" cy="315" r="12.3" style="--dx:59px;--dy:-259px;--t:0.07s"/><circle class="spl-d" cx="454" cy="315" r="9.5" style="--dx:67px;--dy:-55px;--t:0.04s"/><circle class="spl-d" cx="477" cy="315" r="7.1" style="--dx:-176px;--dy:-211px;--t:0.01s"/><circle class="spl-d" cx="507" cy="315" r="9.5" style="--dx:149px;--dy:-67px;--t:0.04s"/><circle class="spl-d" cx="542" cy="315" r="14.0" style="--dx:128px;--dy:-231px;--t:0.02s"/><circle class="spl-d" cx="565" cy="315" r="9.2" style="--dx:154px;--dy:-251px;--t:0.01s"/><circle class="spl-d" cx="586" cy="315" r="8.1" style="--dx:-107px;--dy:-152px;--t:0.05s"/><circle class="spl-d" cx="615" cy="315" r="6.0" style="--dx:-32px;--dy:-128px;--t:0.05s"/><circle class="spl-d" cx="661" cy="315" r="12.2" style="--dx:6px;--dy:-180px;--t:0.05s"/><circle class="spl-d" cx="664" cy="315" r="14.1" style="--dx:112px;--dy:-234px;--t:0.06s"/><circle class="spl-d" cx="700" cy="315" r="9.6" style="--dx:-159px;--dy:-183px;--t:0.00s"/><circle class="spl-d" cx="718" cy="315" r="7.9" style="--dx:-135px;--dy:-121px;--t:0.00s"/><circle class="spl-d" cx="744" cy="315" r="7.4" style="--dx:-159px;--dy:-126px;--t:0.00s"/><circle class="spl-d" cx="794" cy="315" r="11.5" style="--dx:-141px;--dy:-103px;--t:0.03s"/><circle class="spl-d" cx="808" cy="315" r="7.1" style="--dx:140px;--dy:-259px;--t:0.04s"/><circle class="spl-d" cx="838" cy="315" r="6.8" style="--dx:-159px;--dy:-122px;--t:0.02s"/><circle class="spl-d" cx="874" cy="315" r="7.5" style="--dx:-191px;--dy:-250px;--t:0.04s"/><circle class="spl-d" cx="883" cy="315" r="10.9" style="--dx:-189px;--dy:-161px;--t:0.08s"/><circle class="spl-d" cx="929" cy="315" r="12.3" style="--dx:-96px;--dy:-127px;--t:0.01s"/><circle class="spl-d" cx="954" cy="315" r="10.8" style="--dx:112px;--dy:-119px;--t:0.02s"/></g><g class="spl-small"><g class="spl-s" style="--i:0"><path transform="translate(188.1 443.0) scale(0.04761 -0.04761)" d="M40 1138H464V0H880V1138H1304V1490H40Z"/></g><g class="spl-s" style="--i:1"><path transform="translate(273.5 443.0) scale(0.04761 -0.04761)" d="M80 0H496V466H682L905 0H1338L1065 556C1210 642 1292 785 1292 970C1292 1289 1069 1490 713 1490H80ZM496 788V1152H682C807 1152 886 1079 886 970C886 861 807 788 682 788Z"/></g><g class="spl-s" style="--i:2"><path transform="translate(359.9 443.0) scale(0.04761 -0.04761)" d="M0 0H455L528 245H1026L1097 0H1565L1060 1490H500ZM624 565 628 578C682 758 732 932 781 1113C829 932 878 758 930 578L934 565Z"/></g><g class="spl-s" style="--i:3"><path transform="translate(455.9 443.0) scale(0.04761 -0.04761)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:4"><path transform="translate(504.7 443.0) scale(0.04761 -0.04761)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:5"><path transform="translate(598.2 443.0) scale(0.04761 -0.04761)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:6"><path transform="translate(647.0 443.0) scale(0.04761 -0.04761)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:7"><path transform="translate(740.5 443.0) scale(0.04761 -0.04761)" d="M772 -24C1185 -24 1460 229 1460 617V832H784V535H1054C1050 415 956 336 787 336C572 336 460 479 460 744C460 1009 570 1154 781 1154C924 1154 1004 1087 1025 976H1449C1422 1300 1127 1514 764 1514C357 1514 40 1242 40 744C40 273 328 -24 772 -24Z"/></g></g></svg></div>
+  <div class="spl-in"><div class="spl-hi" id="splHi" role="text">Welcome to</div><svg class="spl-mark" viewBox="0 0 1000 337" aria-hidden="true"><clipPath id="splClip"><rect x="-20" y="-60" width="1040" height="260.8"/></clipPath><rect class="spl-floor" x="0" y="201" width="1000" height="8" rx="4"/><g class="spl-big" clip-path="url(#splClip)"><g class="spl-l" style="--i:0"><path transform="translate(-9.7 180.8) scale(0.12137 -0.12137)" d="M80 0H496V346L677 568L1017 0H1493L945 850L1465 1490H984L688 1107C624 1024 560 942 496 859V1490H80Z"/></g><g class="spl-l" style="--i:1"><path transform="translate(171.5 180.8) scale(0.12137 -0.12137)" d="M0 0H455L528 245H1026L1097 0H1565L1060 1490H500ZM624 565 628 578C682 758 732 932 781 1113C829 932 878 758 930 578L934 565Z"/></g><g class="spl-l" style="--i:2"><path transform="translate(361.5 180.8) scale(0.12137 -0.12137)" d="M573 -24C924 -24 1119 150 1119 462V1490H703V470C703 374 654 320 566 320C478 320 429 374 429 470V592H45V474C45 154 234 -24 573 -24Z"/></g><g class="spl-l" style="--i:3"><path transform="translate(507.0 180.8) scale(0.12137 -0.12137)" d="M50 0H1286V352H575C628 411 680 469 730 528L1280 1178V1490H64V1138H767C712 1078 659 1019 607 959L50 312Z"/></g><g class="spl-l" style="--i:4"><path transform="translate(669.1 180.8) scale(0.12137 -0.12137)" d="M80 0H1234V352H496V574H1177V914H496V1138H1234V1490H80Z"/></g><g class="spl-l" style="--i:5"><path transform="translate(826.2 180.8) scale(0.12137 -0.12137)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g></g><g class="spl-dust"><circle class="spl-d" cx="35" cy="201" r="7.2" style="--dx:143px;--dy:-67px;--t:0.01s"/><circle class="spl-d" cx="67" cy="201" r="8.9" style="--dx:-161px;--dy:-184px;--t:0.02s"/><circle class="spl-d" cx="82" cy="201" r="9.3" style="--dx:-67px;--dy:-78px;--t:0.04s"/><circle class="spl-d" cx="108" cy="201" r="10.5" style="--dx:-76px;--dy:-216px;--t:0.05s"/><circle class="spl-d" cx="155" cy="201" r="10.6" style="--dx:13px;--dy:-67px;--t:0.08s"/><circle class="spl-d" cx="160" cy="201" r="12.9" style="--dx:-42px;--dy:-162px;--t:0.01s"/><circle class="spl-d" cx="188" cy="201" r="8.5" style="--dx:159px;--dy:-101px;--t:0.01s"/><circle class="spl-d" cx="225" cy="201" r="7.5" style="--dx:-141px;--dy:-195px;--t:0.06s"/><circle class="spl-d" cx="251" cy="201" r="11.0" style="--dx:64px;--dy:-229px;--t:0.04s"/><circle class="spl-d" cx="283" cy="201" r="9.7" style="--dx:42px;--dy:-147px;--t:0.02s"/><circle class="spl-d" cx="309" cy="201" r="11.6" style="--dx:-66px;--dy:-75px;--t:0.05s"/><circle class="spl-d" cx="329" cy="201" r="13.0" style="--dx:183px;--dy:-169px;--t:0.02s"/><circle class="spl-d" cx="366" cy="201" r="6.9" style="--dx:24px;--dy:-97px;--t:0.06s"/><circle class="spl-d" cx="373" cy="201" r="9.9" style="--dx:-170px;--dy:-226px;--t:0.01s"/><circle class="spl-d" cx="409" cy="201" r="12.3" style="--dx:-30px;--dy:-142px;--t:0.06s"/><circle class="spl-d" cx="436" cy="201" r="10.6" style="--dx:43px;--dy:-72px;--t:0.07s"/><circle class="spl-d" cx="471" cy="201" r="9.8" style="--dx:150px;--dy:-71px;--t:0.00s"/><circle class="spl-d" cx="491" cy="201" r="11.2" style="--dx:158px;--dy:-169px;--t:0.02s"/><circle class="spl-d" cx="510" cy="201" r="11.3" style="--dx:-179px;--dy:-173px;--t:0.03s"/><circle class="spl-d" cx="542" cy="201" r="9.9" style="--dx:-79px;--dy:-251px;--t:0.02s"/><circle class="spl-d" cx="571" cy="201" r="9.2" style="--dx:64px;--dy:-75px;--t:0.01s"/><circle class="spl-d" cx="589" cy="201" r="8.2" style="--dx:-120px;--dy:-165px;--t:0.07s"/><circle class="spl-d" cx="612" cy="201" r="9.3" style="--dx:-7px;--dy:-229px;--t:0.07s"/><circle class="spl-d" cx="655" cy="201" r="7.2" style="--dx:-100px;--dy:-93px;--t:0.02s"/><circle class="spl-d" cx="664" cy="201" r="9.9" style="--dx:111px;--dy:-101px;--t:0.02s"/><circle class="spl-d" cx="685" cy="201" r="9.4" style="--dx:-1px;--dy:-211px;--t:0.05s"/><circle class="spl-d" cx="734" cy="201" r="11.5" style="--dx:73px;--dy:-213px;--t:0.05s"/><circle class="spl-d" cx="755" cy="201" r="9.7" style="--dx:158px;--dy:-259px;--t:0.04s"/><circle class="spl-d" cx="773" cy="201" r="9.2" style="--dx:56px;--dy:-217px;--t:0.03s"/><circle class="spl-d" cx="794" cy="201" r="13.9" style="--dx:35px;--dy:-96px;--t:0.01s"/><circle class="spl-d" cx="830" cy="201" r="6.8" style="--dx:100px;--dy:-93px;--t:0.04s"/><circle class="spl-d" cx="865" cy="201" r="10.9" style="--dx:-154px;--dy:-108px;--t:0.05s"/><circle class="spl-d" cx="872" cy="201" r="8.0" style="--dx:-13px;--dy:-209px;--t:0.03s"/><circle class="spl-d" cx="898" cy="201" r="12.8" style="--dx:48px;--dy:-177px;--t:0.04s"/><circle class="spl-d" cx="923" cy="201" r="6.8" style="--dx:-15px;--dy:-244px;--t:0.02s"/><circle class="spl-d" cx="967" cy="201" r="7.3" style="--dx:-179px;--dy:-107px;--t:0.08s"/></g><g class="spl-small"><g class="spl-s" style="--i:0"><path transform="translate(98.5 336.8) scale(0.03789 -0.03789)" d="M40 1138H464V0H880V1138H1304V1490H40Z"/></g><g class="spl-s" style="--i:1"><path transform="translate(166.5 336.8) scale(0.03789 -0.03789)" d="M80 0H496V466H682L905 0H1338L1065 556C1210 642 1292 785 1292 970C1292 1289 1069 1490 713 1490H80ZM496 788V1152H682C807 1152 886 1079 886 970C886 861 807 788 682 788Z"/></g><g class="spl-s" style="--i:2"><path transform="translate(235.2 336.8) scale(0.03789 -0.03789)" d="M0 0H455L528 245H1026L1097 0H1565L1060 1490H500ZM624 565 628 578C682 758 732 932 781 1113C829 932 878 758 930 578L934 565Z"/></g><g class="spl-s" style="--i:3"><path transform="translate(311.5 336.8) scale(0.03789 -0.03789)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:4"><path transform="translate(350.4 336.8) scale(0.03789 -0.03789)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:5"><path transform="translate(424.7 336.8) scale(0.03789 -0.03789)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:6"><path transform="translate(463.6 336.8) scale(0.03789 -0.03789)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:7"><path transform="translate(538.0 336.8) scale(0.03789 -0.03789)" d="M772 -24C1185 -24 1460 229 1460 617V832H784V535H1054C1050 415 956 336 787 336C572 336 460 479 460 744C460 1009 570 1154 781 1154C924 1154 1004 1087 1025 976H1449C1422 1300 1127 1514 764 1514C357 1514 40 1242 40 744C40 273 328 -24 772 -24Z"/></g><g class="spl-s" style="--i:8"><path transform="translate(643.8 336.8) scale(0.03789 -0.03789)" d="M764 -24C1145 -24 1414 208 1456 560H1037C1011 420 915 336 772 336C569 336 460 484 460 744C460 1005 570 1154 772 1154C915 1154 1012 1069 1037 928H1456C1415 1280 1145 1514 764 1514C357 1514 40 1242 40 744C40 250 357 -24 764 -24Z"/></g><g class="spl-s" style="--i:9"><path transform="translate(717.4 336.8) scale(0.03789 -0.03789)" d="M80 0H1138V352H496V1490H80Z"/></g><g class="spl-s" style="--i:10"><path transform="translate(779.1 336.8) scale(0.03789 -0.03789)" d="M722 -24C1111 -24 1364 194 1364 530V1490H960V564C960 425 862 326 722 326C584 326 484 426 484 564V1490H80V530C80 193 332 -24 722 -24Z"/></g><g class="spl-s" style="--i:11"><path transform="translate(850.9 336.8) scale(0.03789 -0.03789)" d="M80 0H782C1105 0 1296 178 1296 422C1296 632 1150 776 958 783V785C1131 818 1246 945 1246 1118C1246 1335 1066 1490 726 1490H80ZM484 312V606H704C805 606 870 548 870 459C870 370 805 312 704 312ZM484 900V1178H679C771 1178 830 1123 830 1039C830 955 771 900 679 900Z"/></g></g></svg></div>
   <div class="spl-foot"><div class="spl-go" id="splGo">Let’s get started</div><div class="spl-bar"><span></span></div></div>
 </div>
 <script>/* the intro's words in your language, read before the app itself loads */
@@ -1340,7 +1340,7 @@ window.__splT = performance.now();
 <script>
 'use strict';
 /* ============================================================
-   (løft) - Træningsapp – web prototype (v1, no social yet)
+   KAJZEN Training Club – web prototype (v1, no social yet)
    Everything lives in one state object that is saved to
    localStorage after every change, so a crash or reload never
    loses an active workout.
@@ -4161,7 +4161,7 @@ function applyTheme() {
   const tc = document.querySelector('meta[name="theme-color"]'); const c = t === 'light' ? '#F2F2F7' : '#000000';
   if (tc) { if (document.documentElement.classList.contains('spl')) tc.dataset.app = c; else tc.content = c; } // the intro keeps its black until it is gone
 }
-// Animations: on in LØFT by default, whatever the phone says; or follow the phone's Reduce Motion.
+// Animations: on in KAJZEN by default, whatever the phone says; or follow the phone's Reduce Motion.
 // "Always on" switches off every reduce-motion rule in the page's styles; "Follow phone" puts them back.
 let motionRules = null;
 function applyMotion() {
@@ -4238,8 +4238,8 @@ const contactEmail = () => (PRIVACY_CONTACT.startsWith('[') ? '' : PRIVACY_CONTA
 const CONTACT_KINDS = { feedback: ['Feedback', 'Feedback'], bug: ['Something is wrong', 'Noget virker ikke'], idea: ['An idea', 'En idé'] };
 function contactMailto() {
   const c = ui.contact, k = CONTACT_KINDS[c.kind] || CONTACT_KINDS.feedback;
-  const info = c.info ? `\n\n---\nLØFT ${VERSION} · ${state.settings.lang === 'da' ? 'da' : 'en'} · ${themeNow()} · ${innerWidth}×${innerHeight} · ${navigator.userAgent}` : '';
-  return `mailto:${contactEmail()}?subject=${encodeURIComponent(`LØFT ${VERSION}: ${k[0]}`)}&body=${encodeURIComponent(c.text.trim() + info)}`;
+  const info = c.info ? `\n\n---\nKAJZEN ${VERSION} · ${state.settings.lang === 'da' ? 'da' : 'en'} · ${themeNow()} · ${innerWidth}×${innerHeight} · ${navigator.userAgent}` : '';
+  return `mailto:${contactEmail()}?subject=${encodeURIComponent(`KAJZEN ${VERSION}: ${k[0]}`)}&body=${encodeURIComponent(c.text.trim() + info)}`;
 }
 function vContact() {
   if (!ui.contact) ui.contact = { kind: 'feedback', text: '', info: true };
@@ -4248,7 +4248,7 @@ function vContact() {
     <header><h1 class="title">${L('Contact us', 'Kontakt os')}</h1><div class="muted" style="margin-top:8px">${L('Tell us what you think, what is wrong or what you would like. It opens your mail app with the message ready, and nothing is sent until you send it.', 'Fortæl os hvad du synes, hvad der er galt, eller hvad du ønsker dig. Din mail-app åbner med beskeden klar, og intet bliver sendt, før du sender den.')}</div></header>
     <section><div class="seg" role="group" aria-label="${L('What is it about', 'Hvad drejer det sig om')}">${Object.entries(CONTACT_KINDS).map(([k, l]) => `<button data-act="contactKind" data-k="${k}" aria-pressed="${c.kind === k}">${L(...l)}</button>`).join('')}</div></section>
     <section><label class="label" for="contactText">${L('Your message', 'Din besked')}</label>
-      <textarea id="contactText" class="text" style="height:160px;padding:12px;resize:none" maxlength="2000" data-input="contactText" placeholder="${c.kind === 'bug' ? L('What happened, and what did you expect?', 'Hvad skete der, og hvad forventede du?') : c.kind === 'idea' ? L('What would make LØFT better for you?', 'Hvad ville gøre LØFT bedre for dig?') : L('What do you think of LØFT?', 'Hvad synes du om LØFT?')}">${esc(c.text)}</textarea></section>
+      <textarea id="contactText" class="text" style="height:160px;padding:12px;resize:none" maxlength="2000" data-input="contactText" placeholder="${c.kind === 'bug' ? L('What happened, and what did you expect?', 'Hvad skete der, og hvad forventede du?') : c.kind === 'idea' ? L('What would make KAJZEN better for you?', 'Hvad ville gøre KAJZEN bedre for dig?') : L('What do you think of KAJZEN?', 'Hvad synes du om KAJZEN?')}">${esc(c.text)}</textarea></section>
     <section class="list"><div class="row"><div><div>${L('Add app version and phone', 'Tilføj appversion og telefon')}</div><div class="sub">${L('Helps us find a bug. No workouts or personal data', 'Hjælper os med at finde en fejl. Ingen træninger eller personlige data')}</div></div>${switchHtml(c.info, 'contactInfo', L('Add app version and phone', 'Tilføj appversion og telefon'))}</div></section>
     <section><button class="btn" data-act="sendContact">${L('Write the email', 'Skriv mailen')}</button>
       ${contactEmail() ? `<p class="muted small" id="contactAddr" style="margin:0;text-align:center">${L('Or write to us at', 'Eller skriv til os på')} <a class="lnk" href="mailto:${esc(contactEmail())}">${esc(contactEmail())}</a></p>` : ''}</section>
@@ -4436,7 +4436,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.35';
+const FAQ_VERSION = '0.36';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -4560,6 +4560,9 @@ const FAQ = {
       'Under Overview › Goal på din profil. Vælg træninger om ugen eller om måneden.']
   ],
   settings: [
+    ['Why does my home screen still say (løft)?', 'Hvorfor står der stadig (løft) på min hjemmeskærm?',
+      'The app is now called KAJZEN Training Club, but an iPhone keeps the name and icon from the day you added it. The app inside is the new one. Do not delete it to get the new icon without exporting first: on iPhone that deletes your data too.',
+      'Appen hedder nu KAJZEN Training Club, men en iPhone beholder navnet og ikonet fra den dag, du tilføjede den. Selve appen er den nye. Slet den ikke for at få det nye ikon uden at eksportere først: på iPhone sletter det også dine data.'],
     ['How do I give feedback?', 'Hvordan giver jeg feedback?',
       'Settings › Privacy › Contact us. Write your message and tap Write the email: your mail app opens with it ready, and you send it.',
       'Indstillinger › Privatliv › Kontakt os. Skriv din besked og tryk Skriv mailen: din mail-app åbner med beskeden klar, og du sender den.'],
@@ -4570,8 +4573,8 @@ const FAQ = {
       'Yes. Swipe left or right on Today, Splits, Arena or Profile to go to the tab next to it. On Today a swipe to the right opens the menu instead.',
       'Ja. Swipe til venstre eller højre på I dag, Splits, Arena eller Profil for at gå til fanen ved siden af. På I dag åbner et swipe til højre menuen i stedet.'],
     ['Can I turn the animations down?', 'Kan jeg skrue ned for animationerne?',
-      'Yes. Animations are on by default. Choose Follow phone under Settings › Appearance › Animations, and LØFT turns most of them off whenever Reduce Motion is on in your phone’s settings.',
-      'Ja. Animationer er tændt som standard. Vælg Følg telefonen under Indstillinger › Udseende › Animationer, så slår LØFT de fleste fra, når Reducer bevægelse er slået til i telefonens indstillinger.'],
+      'Yes. Animations are on by default. Choose Follow phone under Settings › Appearance › Animations, and KAJZEN turns most of them off whenever Reduce Motion is on in your phone’s settings.',
+      'Ja. Animationer er tændt som standard. Vælg Følg telefonen under Indstillinger › Udseende › Animationer, så slår KAJZEN de fleste fra, når Reducer bevægelse er slået til i telefonens indstillinger.'],
     ['Is there a light mode?', 'Er der en lys tilstand?',
       'Yes. Settings › Appearance: Dark, Light, or Automatic, which follows your phone’s light or dark mode.',
       'Ja. Indstillinger › Udseende: Mørk, Lys eller Automatisk, som følger telefonens lyse eller mørke tilstand.'],
@@ -4654,7 +4657,7 @@ function vTourIntro() {
   const n = firstName(state.settings.name);
   return `<main class="screen onb${onbGo('intro')}" id="tourIntro" style="min-height:calc(100dvh + var(--vfix,0px));justify-content:center">
     <header>${stepHtml(4)}<h1 class="title">${n ? L(`You’re set, ${esc(n)}`, `Du er klar, ${esc(n)}`) : L('You’re set', 'Du er klar')}</h1>
-      <div class="muted" style="margin-top:8px">${L(`Take a short tour of LØFT: ${TOUR.length} stops on the real screens, under a minute. You can take it again from Settings.`, `Tag en kort rundvisning i LØFT: ${TOUR.length} stop på de rigtige skærme, under et minut. Du kan tage den igen fra Indstillinger.`)}</div></header>
+      <div class="muted" style="margin-top:8px">${L(`Take a short tour of KAJZEN: ${TOUR.length} stops on the real screens, under a minute. You can take it again from Settings.`, `Tag en kort rundvisning i KAJZEN: ${TOUR.length} stop på de rigtige skærme, under et minut. Du kan tage den igen fra Indstillinger.`)}</div></header>
     ${recoCardHtml()}
     <section class="tchips" id="tourList" aria-label="${L('Stops on the tour', 'Stop på rundvisningen')}">${TOUR.map((st, i) => `<span class="row tchip"><b>${i + 1}</b>${esc(L(...st.t))}</span>`).join('')}</section>
     <section><button class="btn" data-act="tourStart">${L('Take the tour', 'Tag rundvisningen')}</button><button class="btn-quiet" data-act="tourSkip">${L('Skip for now', 'Spring over')}</button></section>
@@ -4684,7 +4687,7 @@ function tourCard(st) {
     tourEl.innerHTML = `<div class="tspot" style="opacity:0"></div><div class="tcard" style="left:16px;right:16px;top:50%;transform:translateY(-50%)">
       <div class="label">${L('Tour done', 'Rundvisning færdig')}</div><h2 id="tourT">${left ? L(`${left} things left to try`, `${left} ting tilbage at prøve`) : L('You have tried it all', 'Du har prøvet det hele')}</h2>
       <div class="tlist" id="tourChecklist">${TOUR.map((x, k) => `<button class="trow${tourTried(x) ? ' done' : ''}" data-act="tourJump" data-i="${k}"><span class="tdot" aria-hidden="true">${tourTried(x) ? ICON.check : ''}</span><span>${esc(L(...x.t))}</span><span class="muted small">${tourTried(x) ? L('Tried', 'Prøvet') : L('Not tried yet', 'Ikke prøvet endnu')}</span></button>`).join('')}</div>
-      <div class="tacts"><button class="btn" data-act="tourEnd" style="flex:1">${L('Start using LØFT', 'Begynd at bruge LØFT')}</button></div></div>`;
+      <div class="tacts"><button class="btn" data-act="tourEnd" style="flex:1">${L('Start using KAJZEN', 'Begynd at bruge KAJZEN')}</button></div></div>`;
     tourEl.querySelector('[data-act="tourEnd"]').focus({ preventScroll: true });
     return;
   }
@@ -5348,13 +5351,13 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.35' };
+const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.36' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
-    ['(løft) has no server and no account. Everything you enter stays on this phone. The app sends nothing to the developers or to anyone else.', '(løft) har ingen server og ingen konto. Alt, hvad du skriver, bliver på denne telefon. Appen sender intet til udviklerne eller til andre.']]],
+    ['KAJZEN Training Club has no server and no account. Everything you enter stays on this phone. The app sends nothing to the developers or to anyone else.', 'KAJZEN Training Club har ingen server og ingen konto. Alt, hvad du skriver, bliver på denne telefon. Appen sender intet til udviklerne eller til andre.']]],
   ['Who is responsible', 'Hvem er ansvarlig', [
-    [`(løft) is made by Tobias Sejer Lind and Victor Aaby Aaes. Contact: ${PRIVACY_CONTACT}`, `(løft) er lavet af Tobias Sejer Lind og Victor Aaby Aaes. Kontakt: ${PRIVACY_CONTACT}`]]],
+    [`KAJZEN Training Club is made by Tobias Sejer Lind and Victor Aaby Aaes. Contact: ${PRIVACY_CONTACT}`, `KAJZEN Training Club er lavet af Tobias Sejer Lind og Victor Aaby Aaes. Kontakt: ${PRIVACY_CONTACT}`]]],
   ['What the app keeps, and where', 'Hvad appen gemmer, og hvor', [
     ['Your name, username, country and bio; your sex, height, weight and body measurements; your goal, splits, workouts, notes and settings. They are kept in this browser’s storage on this phone.', 'Dit navn, brugernavn, land og bio; dit køn, din højde, vægt og dine kropsmål; dit mål, dine splits, træninger, noter og indstillinger. De gemmes i browserens lager på denne telefon.'],
     ['Your profile picture, banner and progress photos. They are kept in the browser’s database on this phone.', 'Dit profilbillede, banner og dine fremskridtsbilleder. De gemmes i browserens database på denne telefon.'],
@@ -5387,8 +5390,13 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.35';
+const VERSION = '0.36';
 const CHANGELOG = [
+  ['0.36', [
+    ['A new name: the app is now called KAJZEN Training Club. On the home screen it shows as KAJZEN', 'Nyt navn: appen hedder nu KAJZEN Training Club. På hjemmeskærmen står den som KAJZEN'],
+    ['A new app icon: KAJZEN in bold white on black, with TRAINING CLUB under it', 'Nyt app-ikon: KAJZEN med fed hvid skrift på sort og TRAINING CLUB nedenunder'],
+    ['A new intro: KAJZEN is ripped off the floor, the Z spins into place, and TRAINING CLUB snaps shut under it', 'Ny intro: KAJZEN bliver revet op fra gulvet, Z’et drejer på plads, og TRAINING CLUB klapper sammen nedenunder'],
+    ['Your data is untouched: workouts, splits, goals and pictures are where you left them', 'Dine data er urørte: træninger, splits, mål og billeder er, hvor du efterlod dem']]],
   ['0.35', [
     ['Your own goals: set a weight to lift in any exercise, or a body weight to reach. They sit on your profile with a progress bar', 'Dine egne mål: sæt en vægt du vil løfte i en øvelse, eller en kropsvægt du vil nå. De står på din profil med en fremgangsbjælke'],
     ['Goals in percent: get a set percent stronger in a lift within a month, a quarter or a year, measured on your estimated one-rep max', 'Mål i procent: bliv en bestemt procent stærkere i et løft inden for en måned, et kvartal eller et år, målt på dit estimerede 1RM'],
@@ -6001,7 +6009,7 @@ function exportCsv() {
   if (rows.length === 1) { toast('Nothing to export yet'); return; }
   const blob = new Blob([rows.map((r) => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob); const link = document.createElement('a');
-  link.href = url; link.download = 'traeningsapp-' + new Date(Date.now()).toISOString().slice(0, 10) + '.csv';
+  link.href = url; link.download = 'kajzen-' + new Date(Date.now()).toISOString().slice(0, 10) + '.csv';
   document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast('Exported ' + (rows.length - 1) + ' sets');
 }
