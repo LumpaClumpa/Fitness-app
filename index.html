@@ -1910,7 +1910,7 @@ function bodyFat(b) {
   return v != null && v > 2 && v < 70 ? { v, est: true } : null;
 }
 const TAB_ORDER = ['today', 'routines', 'arena', 'profile'];
-const tabOf = (sc) => ({ progress: 'profile', ranks: 'arena', badges: 'arena', leaderboard: 'arena', friends: 'arena' }[sc] || sc);
+const tabOf = (sc) => ({ progress: 'profile', ranks: 'arena', badges: 'profile', leaderboard: 'arena', friends: 'arena' }[sc] || sc);
 let tabSlide = null; // 'l' or 'r': the next tab slides in from that side
 function tab(screen) {
   const a = TAB_ORDER.indexOf(tabOf(ui.screen)), b = TAB_ORDER.indexOf(tabOf(screen));
@@ -2038,7 +2038,7 @@ function restDoneAlert() {
    ============================================================ */
 function tabsHtml() {
   const t = [['today', L('Today', 'I dag'), ICON.home], ['routines', L('Splits', 'Splits'), ICON.list], ['arena', 'Arena', ICON.arena], ['profile', L('Profile', 'Profil'), ICON.profile]];
-  const cur = { progress: 'profile', ranks: 'arena', badges: 'arena', leaderboard: 'arena', friends: 'arena' }[ui.screen] || ui.screen; // Friends sits in Arena
+  const cur = { progress: 'profile', ranks: 'arena', badges: 'profile', leaderboard: 'arena', friends: 'arena' }[ui.screen] || ui.screen; // Friends sits in Arena
   return `<nav class="tabs" aria-label="Main">${t.map(([s, l, i]) => `<button data-act="tab" data-s="${s}" aria-label="${l}" ${cur === s ? 'aria-current="page"' : ''}>${i}</button>`).join('')}</nav>`;
 }
 const switchHtml = (on, act, label) => `<button class="switch" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-act="${act}"></button>`;
@@ -3051,18 +3051,13 @@ function leaderboardCardHtml() { // in the Arena
     <button class="link" style="align-self:flex-start" data-act="openLeaderboard">See leaderboard</button></section>`;
 }
 /* Arena: everything that turns training into a game, in one place */
-function vArena() {
-  const st = streakInfo(); const g = state.goal; const unit = st.per + (st.n === 1 ? '' : 's');
+function vArena() { // the streak is in the menu and on Today, achievements on your profile: not here too
   return `<main class="screen tabbed">
-    <header><div class="headrow"><h1 class="title">Arena</h1>${helpBtn('arena')}</div><div class="muted small">Ranks, quests, streaks and achievements</div></header>
+    <header><div class="headrow"><h1 class="title">Arena</h1>${helpBtn('arena')}</div><div class="muted small">${L('Ranks, leaderboard and quests', 'Ranks, rangliste og quests')}</div></header>
     ${rankSectionHtml()}
     ${leaderboardCardHtml()}
     <section class="list" id="arenaFriends"><button class="row" data-act="tab" data-s="friends"><span><span class="row-main" style="display:block">${L('Friends', 'Venner')}</span><span class="sub">${L('Invite friends and train together', 'Invitér venner og træn sammen')}</span></span>${ICON.next}</button></section>
     ${questsHtml() || `<section class="list" id="quests"><h2 style="margin:0;font-size:15px">This week's quests</h2><div class="empty">Your first quests appear once you have a split or a workout.</div></section>`}
-    <section id="arenaStreak"><div class="label">Streak</div>
-      <div style="display:flex;align-items:center;gap:16px">${flameHtml(st.n, st.n + ' ' + unit + ' streak', 56)}<div><div class="rank-name" id="arenaStreakN">${st.n} ${unit} in a row</div>
-      <div class="muted small">${g ? `Goal: ${g.count} workouts a ${g.per}` : 'Counting weeks with at least one workout. Set a goal to raise the bar'}</div></div></div></section>
-    ${achievementsHtml()}
     ${recapRowsHtml()}
   </main>${tabsHtml()}`;
 }
@@ -4675,17 +4670,10 @@ function badgeProgress(b, S) {
   if (b.k === 'rank') return rankReady() ? L('Best so far', 'Bedst indtil nu') + ': ' + TIERS[cur].name : L('Add your weight and sex to unlock ranks', 'Tilføj vægt og køn for at låse ranks op');
   return Math.min(cur, b.n) + ' / ' + fmtNum(b.n);
 }
-function achievementsHtml() {
-  syncBadges();
-  const got = BADGES.filter((b) => state.badges[b.id]).sort((a, b) => state.badges[b.id] - state.badges[a.id]);
-  return `<section id="arenaBadges"><div class="headrow"><span class="label">${L('Achievements', 'Præstationer')}</span><span class="small muted" id="badgeCount">${got.length} ${L('of', 'af')} ${BADGES.length}</span></div>
-    ${got.length ? `<div class="bgrid">${got.slice(0, 4).map((b) => badgeCell(b)).join('')}</div>` : `<div class="empty">${L('Finish your first workout to unlock your first achievement.', 'Gennemfør din første træning for at låse op for din første præstation.')}</div>`}
-    <button class="link" style="align-self:flex-start" data-act="openBadges">${L('See all achievements', 'Se alle præstationer')}</button></section>`;
-}
 function vBadges() {
   syncBadges();
   const n = BADGES.filter((b) => state.badges[b.id]).length;
-  return `<main class="screen">${backHtml(backLabel('Arena'))}
+  return `<main class="screen">${backHtml(backLabel(L('Profile', 'Profil')))}
     <header><h1 class="title">${L('Achievements', 'Præstationer')}</h1><div class="muted small">${n} ${L('of', 'af')} ${BADGES.length} ${L('unlocked', 'låst op')}</div></header>
     <section><div class="bgrid" id="allBadges">${[...topBadges(), ...BADGES.filter((b) => !state.badges[b.id])].map((b) => badgeCell(b)).join('')}</div></section></main>`;
 }
@@ -4693,7 +4681,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.38.1';
+const FAQ_VERSION = '0.39';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -4775,9 +4763,6 @@ const FAQ = {
     ['Are the other players on the leaderboard real?', 'Er de andre spillere på ranglisten rigtige?',
       'Not yet. They are example players until the server is live. Your own position is worked out from your real lifts.',
       'Ikke endnu. Det er eksempelspillere, indtil serveren er klar. Din egen placering er regnet ud fra dine rigtige løft.'],
-    ['How do I unlock achievements?', 'Hvordan låser jeg præstationer op?',
-      'By training: workouts, streaks, records, tonnes lifted, cardio, early and late sessions, and ranks. Tap a badge to see what it takes and how close you are. The best ones show on your profile.',
-      'Ved at træne: træninger, streaks, rekorder, tons løftet, cardio, tidlige og sene træninger samt ranks. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. De bedste vises på din profil.'],
     ['What is the recap?', 'Hvad er opsummeringen?',
       'A short story of your last week or month: workouts, time, total weight, top exercise, how much stronger you got, your goals, records and new achievements. The app goes by the date: from Monday Today recommends last week’s recap, and from the 1st last month’s, until you open it or tap ×.',
       'En kort historie om din sidste uge eller måned: træninger, tid, samlet vægt, topøvelse, hvor meget stærkere du er blevet, dine mål, rekorder og nye præstationer. Appen går efter datoen: fra mandag anbefaler I dag sidste uges opsummering, og fra den 1. sidste måneds, indtil du åbner den eller trykker ×.']
@@ -4815,6 +4800,9 @@ const FAQ = {
     ['How can I fix a workout I logged wrong?', 'Hvordan retter jeg en træning, jeg har logget forkert?',
       'Open it from Recent workouts and tap Edit workout. You can change weights, reps and set types, and add or remove sets and exercises.',
       'Åbn den fra Recent workouts, og tryk Edit workout. Du kan rette vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
+    ['How do I unlock achievements?', 'Hvordan låser jeg præstationer op?',
+      'By training: workouts, streaks, records, tonnes lifted, cardio, early and late sessions, and ranks. Tap a badge to see what it takes and how close you are. The best ones show at the top of your profile. Tap them there to see all.',
+      'Ved at træne: træninger, streaks, rekorder, tons løftet, cardio, tidlige og sene træninger samt ranks. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. De bedste vises øverst på din profil. Tryk på dem der for at se alle.'],
     ['What are the badges under my bio?', 'Hvad er badgene under min bio?',
       'Your overall rank and your best achievements, best on the left. Tap them to see all. Turn them off for others under Settings › Privacy choices.',
       'Din samlede rank og dine bedste præstationer med den bedste til venstre. Tryk på dem for at se alle. Skjul dem for andre under Settings › Privacy choices.'],
@@ -4871,7 +4859,7 @@ const FAQ = {
   ]
 };
 // which FAQ section a screen belongs to
-const FAQ_OF = { today: 'today', workout: 'workout', routines: 'routines', split: 'routines', day: 'routines', arena: 'arena', ranks: 'arena', leaderboard: 'arena', badges: 'arena', recap: 'arena',
+const FAQ_OF = { today: 'today', workout: 'workout', routines: 'routines', split: 'routines', day: 'routines', arena: 'arena', ranks: 'arena', leaderboard: 'arena', badges: 'profile', recap: 'arena',
   friends: 'friends', profile: 'profile', lift: 'profile', review: 'profile', patterns: 'profile', publicProfile: 'profile', settings: 'settings', privacy: 'settings', changelog: 'settings', setLook: 'settings', setUnits: 'settings', setTraining: 'settings', setNotify: 'settings', setData: 'settings', setSetup: 'settings', setPrivacy: 'settings', setAbout: 'settings', contact: 'settings' };
 const helpBtn = (sec, round) => `<button class="iconbtn${round ? ' round' : ''} helpbtn" data-act="openHelp" data-s="${sec}" aria-label="${L('Help and questions', 'Hjælp og spørgsmål')}">${svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.2h.01"/>', 20, 1.8)}</button>`;
 function helpSheetHtml(sec) {
@@ -4895,7 +4883,7 @@ const TOUR = [ // seven short stops: the essentials, nothing more
   { s: 'today', sel: '#weekBlock', t: ['Your week', 'Din uge'], x: ['Reach your weekly goal to keep your streak going.', 'Nå dit ugemål for at holde din streak i gang.'], tried: ['openRecap'] },
   { s: 'today', sel: '[data-act="start"]', alt: '#hero', t: ['In a workout', 'Under træningen'], x: ['Type weight and reps and tick each set. The rest timer starts by itself.', 'Skriv vægt og reps, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv.'], live: ['In your workout, type weight and reps and tick each set. The rest timer starts by itself.', 'I din træning skriver du vægt og reps og sætter flueben ved hvert sæt. Pausetimeren starter af sig selv.'], tried: ['toggleSet'] },
   { s: 'routines', sel: '#activeSplit', alt: '[data-act="newRoutine"]', t: ['Your splits', 'Dine splits'], x: ['The days you train. Tap Edit to change them. Swipe left or right to switch tabs.', 'De dage du træner. Tryk Edit for at ændre dem. Swipe til venstre eller højre for at skifte fane.'], noSplit: ['A split is the days you train. Make your first one here. Swipe left or right to switch tabs.', 'Et split er de dage, du træner. Lav dit første her. Swipe til venstre eller højre for at skifte fane.'], tried: ['openRoutine', 'newRoutine'] },
-  { s: 'arena', sel: '#rankSection', t: ['Arena', 'Arena'], x: ['A rank for every lift, the leaderboard and your achievements.', 'En rank for hvert løft, ranglisten og dine præstationer.'], tried: ['openRanks', 'openLift', 'openBadges'] },
+  { s: 'arena', sel: '#rankSection', t: ['Arena', 'Arena'], x: ['A rank for every lift, the leaderboard and this week’s quests.', 'En rank for hvert løft, ranglisten og ugens quests.'], tried: ['openRanks', 'openLift'] },
   { s: 'profile', sel: '#goalsCard', alt: '[data-act="editProfile"]', t: ['Your goals', 'Dine mål'], x: ['Set your own goals, like a weight in bench press. Tap ? on any screen for help.', 'Sæt dine egne mål, fx en vægt i bænkpres. Tryk ? på en skærm for hjælp.'], tried: ['newGoal', 'openHelp'] }
 ];
 const tourTried = (st) => st.tried.some((a) => state.tried && state.tried[a]) || (st.tried.includes('start') && state.history.length > 0) || (st.tried.includes('toggleSet') && state.history.length > 0);
@@ -5715,7 +5703,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.38.1' };
+const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.39' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -5756,8 +5744,10 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.38.1';
+const VERSION = '0.39';
 const CHANGELOG = [
+  ['0.39', [
+    ['A shorter Arena: the streak and achievements are gone from it, as you already have them elsewhere. The streak is on Today and in the menu, achievements are at the top of your profile', 'Et kortere Arena: streak og præstationer er fjernet derfra, da du allerede har dem andre steder. Din streak står på I dag og i menuen, og dine præstationer øverst på din profil']]],
   ['0.38.1', [
     ['The app keeps working when our website is down. Before, it could save the error page over its own copy', 'Appen virker videre, når vores hjemmeside er nede. Før kunne den gemme fejlsiden oven i sin egen kopi']]],
   ['0.38', [
