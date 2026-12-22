@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<script>/* the theme you picked is set before anything is drawn, so a light app never shows a black frame first */
+(function () {
+  let t = 'dark';
+  try { const m = (localStorage.getItem('traeningsapp.v1') || '').match(/"theme":"(dark|light|auto)"/); if (m) t = m[1]; } catch (e) { /* no storage: dark */ }
+  if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  if (t === 'light') document.querySelector('meta[name="theme-color"]').content = '#FFFFFF';
+})();
+</script>
 <title>(løft) - Træningsapp</title>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,7 +30,7 @@
   /* motion: glide = quick start, soft landing (screens, sheets); spring = a 3 % overshoot for small things; exit = leaves fast */
   --glide:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.3,1.3,.5,1);--exit:cubic-bezier(.4,0,1,1)}
 html[data-theme="light"]{--bg:#F2F2F7;--deep:#F2F2F7;--surface:#FFFFFF;--raised:#E9E9EE;--raised2:#D8D8DE;--fg:#111113;--muted:#48484E;--faint:#5E5E64;--line:rgba(0,0,0,.07);--line2:rgba(0,0,0,.13);
-  --field:#EFEFF4;--seg:#E3E3E8;--accent:#111113;--accent-hi:#111113;--focus:#56565C;--on-fg:#FFFFFF;--tabbg:rgba(242,242,247,.94);--sidebg:#F7F7FA;--btnhover:#2C2C2E;--tabdim:#A0A0A6;--up:#1B6E43;--down:#C4262E;--danger:#C4262E;--accent-text:#1B6E43;color-scheme:light}
+  --field:#E0E0E5;--seg:#E3E3E8;--accent:#111113;--accent-hi:#111113;--focus:#56565C;--on-fg:#FFFFFF;--tabbg:rgba(242,242,247,.94);--sidebg:#F7F7FA;--btnhover:#2C2C2E;--tabdim:#A0A0A6;--up:#1B6E43;--down:#C4262E;--danger:#C4262E;--accent-text:#1B6E43;color-scheme:light}
 html[data-theme="light"] .switch::after{background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 html[data-theme="light"] .switch[aria-checked="true"]{background:#34C759}
 html[data-theme="light"] .seg,html[data-theme="light"] .pseg{background:#FFFFFF;border-color:var(--line2)}
@@ -46,6 +55,16 @@ html[data-theme="light"] .restbtns .chip,html[data-theme="light"] .pchip,html[da
 html[data-theme="light"] .rdbar,html[data-theme="light"] .cmpbar{background:var(--raised2)}
 html[data-theme="light"] .rback{background:linear-gradient(180deg,#FFFFFF,#ECECF1);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 html[data-theme="light"] .acard{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+/* light mode, made to match dark: hairlines that were white turn into dark hairlines, and white chart lines, bars and dots turn dark */
+html[data-theme="light"] :is(.rback,.acard,.pchip,.sfield,.fbtn){border-color:rgba(0,0,0,.08)}
+html[data-theme="light"] .ppill{background:rgba(255,255,255,.72);border-color:rgba(0,0,0,.1);box-shadow:0 10px 30px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.6)}
+html[data-theme="light"] :is(.mecard,.lbrow.me){background:var(--surface);border-color:rgba(0,0,0,.22)}
+html[data-theme="light"] :is(.achart,.wchart,.note .ic svg) :is([stroke="#F4F4F2"],[stroke="#EDEDEB"],[stroke="#FFFFFF"]){stroke:var(--fg)}
+html[data-theme="light"] :is(.achart,.wchart) :is(path,circle,rect,polygon):is([fill="#F4F4F2"],[fill="#EDEDEB"],[fill="#DCDCDA"]){fill:var(--fg)}
+html[data-theme="light"] :is(.achart,.wchart) .abar[fill="#5C5C61"]{fill:#C7C7CC}
+html[data-theme="light"] :is(.achart,.wchart) [stroke="#141415"]{stroke:var(--surface)}
+html[data-theme="light"] .achart stop[stop-color="#fff"]{stop-color:#111113}
+html[data-theme="light"] .mvmleg i[style*="#F4F4F2"]{background:var(--fg)!important}
 html[data-theme="light"] .pod .step{background:linear-gradient(180deg,#FFFFFF 0%,#E6E6EB 100%);color:var(--fg)}
 html[data-theme="light"] .podium::after{background:rgba(0,0,0,.12)}
 html[data-theme="light"] .backdrop::before,html[data-theme="light"] .mdim{background:rgba(0,0,0,.32)}
@@ -221,7 +240,7 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .rcard .n{font-size:15px;font-weight:500}
 /* quests */
 .quest{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0;border-top:1px solid var(--line)}
-.qmark{width:24px;height:24px;border-radius:7px;border:1px solid var(--line2);flex:none;display:flex;align-items:center;justify-content:center;color:#141415}
+.qmark{width:24px;height:24px;border-radius:7px;border:1px solid var(--line2);flex:none;display:flex;align-items:center;justify-content:center;color:var(--on-fg)}
 .qmark.on{background:var(--accent);border-color:var(--accent)}
 .qmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .qtop{display:flex;justify-content:space-between;gap:8px;font-size:14px}
@@ -299,6 +318,8 @@ body.has-mini .toast{bottom:calc(env(safe-area-inset-bottom) + 180px - var(--vfi
 .num{height:40px;width:100%;border:1px solid transparent;border-radius:8px;background:var(--field);font-size:17px;padding:0 12px;outline:none}
 .set-grid.isdone .num{background:transparent}
 .num::placeholder{color:#5C5C61}
+html[data-theme="light"] .num::placeholder{color:#9A9AA0} /* a hint, not a value: as quiet on the light field as on the dark one */
+html[data-theme="light"] .sfield input::placeholder{color:#8E8E93}
 .num.err{border-color:var(--down);animation:shake .3s}
 .check{width:40px;height:36px;border-radius:8px;border:1px solid var(--line2);color:var(--faint);display:flex;align-items:center;justify-content:center;justify-self:end}
 .check.on{background:var(--accent);border-color:var(--accent);color:var(--on-fg)}
@@ -1051,7 +1072,7 @@ body.has-mini .ppwrap{bottom:calc(env(safe-area-inset-bottom) + 100px - var(--vf
 .cmphead .muted{font-size:13px;font-variant-numeric:tabular-nums}
 .cmpbar{display:block;height:6px;border-radius:3px;background:#262628;overflow:hidden}
 .cmpbar span{display:block;height:100%;border-radius:3px;background:#5C5C61;transform-origin:left}
-.cmpbar .now{background:#EDEDEB}
+.cmpbar .now{background:var(--fg)}
 .enter .cmpbar span,.trpane.anim .cmpbar span{animation:grow .8s .2s var(--ease) both}
 /* muscle activity */
 .actbody{display:flex;flex-direction:column;align-items:center;gap:14px}
@@ -1136,6 +1157,15 @@ html[data-theme="light"] :is(.exfig,.actbody,.ovmap) .bodymap .bmk{fill-opacity:
    a burst of chalk and a flash of the floor line, TRAINING snaps shut, and the whole mark is thrown up and out. It covers the app while it loads.
    It plays in full even with Reduce Motion on (Tobias wants it); everything else in the app still follows that setting. */
 html.spl,html.spl body{background:#000}
+html:not([data-theme="light"]){background:#000}html[data-theme="light"]{background:#F2F2F7}html[data-theme="light"]:has(#splash){background:#FFFFFF}
+/* in light mode the intro is the icon turned around: black letters on white, so opening never flashes black */
+html[data-theme="light"].spl,html[data-theme="light"].spl body,html[data-theme="light"] #splash{background:#FFFFFF}
+html[data-theme="light"] #splash{color:#111113}
+html[data-theme="light"] #splash .spl-mark{fill:#111113}
+html[data-theme="light"] #splash .spl-hi{color:#5E5E64}
+html[data-theme="light"] #splash .spl-go{color:#111113}
+html[data-theme="light"] #splash .spl-bar{background:rgba(0,0,0,.12)}
+html[data-theme="light"] #splash .spl-bar span{background:#111113}
 #splash{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));z-index:1000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .3s ease-in;animation:splFailsafe .3s 8s forwards}
 @keyframes splFailsafe{to{opacity:0;visibility:hidden}} /* never stuck, even if the app fails to start */
 #splash .spl-in{width:min(64vw,288px);display:flex;flex-direction:column;align-items:center;animation:splPunch .34s cubic-bezier(.2,.9,.3,1) .4s both}
@@ -1180,7 +1210,7 @@ window.__splT = performance.now();
   document.getElementById('splHi').setAttribute('aria-label', hi);
   if (da) document.getElementById('splGo').textContent = 'Lad os komme i gang';
   document.documentElement.classList.add('spl');
-  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) { tc.dataset.app = tc.content; tc.content = '#000000'; }
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) { tc.dataset.app = tc.content; tc.content = document.documentElement.dataset.theme === 'light' ? '#FFFFFF' : '#000000'; }
 })();
 </script>
 <div id="app" class="app"></div>
@@ -1923,7 +1953,7 @@ function sideHtml() {
       <div class="slabel"><span>${L('Rank', 'Rank')}</span></div>
       <button class="sbox" id="rankCorner" data-act="sideGo" data-to="openRanks" aria-label="${r ? L('Your rank: ', 'Din rank: ') + esc(rankName(r)) : L('Strength ranks', 'Styrke-ranks')}">
         <span class="srank">${rankEmblem(r, 32)}<span style="flex:1"><span style="display:block;font-size:16px;font-weight:600">${r ? esc(rankName(r)) : L('Unranked', 'Ingen rank endnu')}</span><span style="display:block;font-size:13px;color:var(--faint)">${r ? L('Overall rank', 'Samlet rank') : L('Rank three lifts to get one', 'Få rank i tre løft for at få en')}</span></span>${ICON.next}</span>
-        ${r ? `<span class="sbar" style="display:block"><i style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(0)}%;background:${TIERS[r.t].ring}"></i></span><span style="display:block;margin-top:8px;font-size:13px;color:var(--faint)">${r.nextRank ? L(`${Math.round(r.p * 100)}% to ${rankName(r.nextRank)}`, `${Math.round(r.p * 100)}% til ${rankName(r.nextRank)}`) : L('Top rank', 'Højeste rank')}</span>` : ''}
+        ${r ? `<span class="sbar" style="display:block"><i style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(0)}%;background:${tierInk(r.t)}"></i></span><span style="display:block;margin-top:8px;font-size:13px;color:var(--faint)">${r.nextRank ? L(`${Math.round(r.p * 100)}% to ${rankName(r.nextRank)}`, `${Math.round(r.p * 100)}% til ${rankName(r.nextRank)}`) : L('Top rank', 'Højeste rank')}</span>` : ''}
       </button>
       <div class="slabel"><span>${L('Notifications', 'Notifikationer')}</span><span>${n ? L(`${n} new`, `${n} nye`) : ''}</span></div>
       <div class="snotes" id="sideNotes">${notes.length ? notes.map((x) => `<button class="snote${x.t > seen ? ' new' : ' old'}" data-act="sideGo" data-to="openNotes"><span class="nd" aria-hidden="true"></span><span style="flex:1">${esc(x.title)}</span><span class="tm">${timeAgo(x.t)}</span></button>`).join('')
@@ -2238,7 +2268,7 @@ function chartSvg(values, label) {
   const w = 350, h = 96, pad = 6;
   const min = Math.min(...values), max = Math.max(...values), span = (max - min) || 1;
   const pts = values.map((v, i) => (i / (values.length - 1) * w).toFixed(1) + ',' + (h - pad - (v - min) / span * (h - 2 * pad)).toFixed(1)).join(' ');
-  return `<svg width="100%" height="96" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}"><line x1="0" y1="${h - 1}" x2="${w}" y2="${h - 1}" stroke="rgba(237,237,235,.12)"/><polyline fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${pts}"/></svg>`;
+  return `<svg width="100%" height="96" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}"><line x1="0" y1="${h - 1}" x2="${w}" y2="${h - 1}" stroke="rgba(237,237,235,.12)"/><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${pts}"/></svg>`; // the line takes the text colour: white in dark, near-black in light
 }
 const cardioTotal = (sets) => ({ min: sets.reduce((t, s) => t + (s.min || 0), 0), km: sets.reduce((t, s) => t + (s.km || 0), 0) || null });
 /* Estimated strength over time. Each lift counts with its best e1RM over its last 3 sessions, so one off day does not pull it down,
@@ -2604,7 +2634,7 @@ function myStatsHtml(lb, scope, lift) { // your own card at the end of the list
     <div class="stats">${cells.map(([k, v]) => `<div><div class="muted small">${k}</div><div class="stat-v">${esc(v)}</div></div>`).join('')}</div></section>`;
 }
 // the list fades and blurs a little more with every row, until your own card
-const lbFade = (i, n, you) => { if (you) return 'opacity:1'; const k = n > 1 ? i / (n - 1) : 0; return ''; };
+const lbFade = (i, n, you) => { if (you) return 'opacity:1'; const k = n > 1 ? i / (n - 1) : 0; return `opacity:${(1 - 0.85 * k).toFixed(2)};filter:blur(${(k * 3.2).toFixed(1)}px)`; }; // the list fades and blurs on its way down to your own place, the same in dark and light
 const LB_LIFTS = () => [['overall', 'Overall'], ...RANKED.map((id) => [id, exName(id)])];
 function vLeaderboard() {
   const scope = ui.lbScope || 'global', lift = ui.lbLift || 'overall';
@@ -4032,7 +4062,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.33';
+const FAQ_VERSION = '0.34';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -4625,7 +4655,7 @@ function rankEmblem(r, size = 48) { // hexagon in the tier's colour with the div
     <polygon points="${hex(20)}" fill="none" stroke="${ring}" stroke-width="1" stroke-linejoin="round"${r && r.t === 6 ? '' : ' stroke-dasharray="2 3" opacity=".7"'}/>
     <text x="28" y="${(28 + fs * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${r ? '#F2F3F5' : '#4A4E57'}">${r ? r.div : '–'}</text></svg>`;
 }
-const rankBarHtml = (r) => `<div class="rank-bar" aria-hidden="true"><div class="rank-fill" style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(1)}%;background:${TIERS[r.t].ring}"></div></div>`;
+const rankBarHtml = (r) => `<div class="rank-bar" aria-hidden="true"><div class="rank-fill" style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(1)}%;background:${tierInk(r.t)}"></div></div>`;
 function rankGapText(r) {
   if (!r.nextRank) return L('Top rank', 'Højeste rank');
   const to = rankName(r.nextRank);
@@ -4866,7 +4896,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.33' };
+const PRIVACY_UPDATED = { en: '21 December 2026', da: '21. december 2026', v: '0.34' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -4903,8 +4933,15 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.33';
+const VERSION = '0.34';
 const CHANGELOG = [
+  ['0.34', [
+    ['In light mode the app no longer flashes black when it opens: your theme is set before anything is drawn, and the intro is black letters on white', 'I lys tilstand blinker appen ikke længere sort, når den åbner: dit tema sættes, før noget bliver tegnet, og introen er sorte bogstaver på hvid'],
+    ['The intro now stays until everything is loaded: your data, photos, profile picture, banner and the first screen. A tap skips the animation, not the loading', 'Introen bliver nu, indtil alt er indlæst: dine data, billeder, profilbillede, banner og den første skærm. Et tryk springer animationen over, ikke indlæsningen'],
+    ['The leaderboard fades and blurs on its way down to your place again, the same in dark and light mode', 'Ranglisten toner og slører igen ud på vej ned til din plads, ens i mørk og lys tilstand'],
+    ['Light mode now matches dark: charts, lines and bars are dark instead of white, your own place on the leaderboard has a border, and rank bars use a colour you can see on white', 'Lys tilstand passer nu til mørk: grafer, linjer og søjler er mørke i stedet for hvide, din egen plads på ranglisten har en kant, og rank-bjælker har en farve der kan ses på hvid'],
+    ['In light mode the fields you type in, the hints in them, card edges and the ticked quest box are as clear as in dark mode', 'I lys tilstand er felter, hjælpetekst i dem, kanter på kort og den afkrydsede quest-boks lige så tydelige som i mørk tilstand']
+  ]],
   ['0.33', [
     ['Muscles that need rest are red on the recovery map, brighter the more rest they need, so you can see them at a glance', 'Muskler der skal hvile er røde på restitutionskortet, stærkere jo mere hvile de skal have, så du kan se dem med det samme'],
     ['A muscle you tap stays lit until you close its sheet, and the map moves so you can see it above the sheet', 'En muskel du trykker på forbliver lyst op, indtil du lukker dens ark, og kortet flytter sig, så du kan se den over arket'],
@@ -6793,15 +6830,27 @@ applyTheme(); applyMotion();
 try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (state.settings.theme === 'auto') { applyTheme(); render(); } }); } catch (e) { /* old browsers: no live follow */ }
 render();
 if (ui.restoreY) { window.scrollTo(0, ui.restoreY); ui.restoreY = 0; }
-loadPhotos();
-// the intro: it stays until the app has drawn and the animation has played, then fades away; a tap skips the wait
+const photosReady = loadPhotos();
+// the intro: it stays until everything is loaded (your data, photos, profile picture and banner, fonts, every image on the first
+// screen, and that screen drawn), and the animation has played; then it fades away. A tap skips the animation, never the loading.
+let appReady = false;
 (function splashEnd() {
-  const sp = document.getElementById('splash'); if (!sp) return;
+  const sp = document.getElementById('splash'); if (!sp) { appReady = true; return; }
   let gone = false;
+  const pics = () => { const urls = new Set();
+    document.querySelectorAll('#app [style*="url("]').forEach((el) => { const m = (el.getAttribute('style') || '').match(/url\((['"]?)(.*?)\1\)/); if (m) urls.add(m[2]); });
+    const imgs = [...document.querySelectorAll('#app img')].map((i) => (i.complete ? (i.decode ? i.decode().catch(() => {}) : 0) : new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); })));
+    return Promise.all([...imgs, ...[...urls].map((u) => { const im = new Image(); im.src = u; return im.decode ? im.decode().catch(() => {}) : 0; })]); };
+  const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const loaded = Promise.race([
+    Promise.all([photosReady, document.fonts ? document.fonts.ready : 0]).then(pics).then(frames),
+    new Promise((r) => setTimeout(r, 6000)) // never stuck: a slow phone still gets in
+  ]).then(() => { appReady = true; });
   const done = () => { sp.remove(); document.documentElement.classList.remove('spl'); const tc = document.querySelector('meta[name="theme-color"]'); if (tc && tc.dataset.app) tc.content = tc.dataset.app; };
   const end = () => { if (gone) return; gone = true; sp.classList.add('ready'); setTimeout(() => { sp.classList.add('out'); setTimeout(done, 340); }, 100); };
-  setTimeout(end, Math.max(0, 1200 - (performance.now() - (window.__splT || 0))));
-  sp.addEventListener('click', end);
+  const played = new Promise((r) => setTimeout(r, Math.max(0, 1200 - (performance.now() - (window.__splT || 0)))));
+  Promise.all([loaded, played]).then(end);
+  sp.addEventListener('click', () => loaded.then(end));
 })();
 // offline: cache the app once it has been opened (only works over http/https, not from a local file)
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Offline mode unavailable', e));
