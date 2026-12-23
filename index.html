@@ -23,11 +23,12 @@
 <meta name="apple-mobile-web-app-title" content="KAJZEN">
 <!-- System fonts only: no requests to Google Fonts (keeps the app GDPR-clean, EU first). -->
 <style>
-/* Kridt og jern: graphite surfaces, chalk text, one yellow accent (a finished set, today, a record). Numbers in mono like a logbook. */
+/* Kridt og jern: graphite surfaces, chalk text, one accent (a finished set, today, a record). Numbers with equal-width digits. */
 :root{--bg:#000000;--deep:#000000;--surface:#1C1C1E;--raised:#2C2C2E;--raised2:#3A3A3C;--fg:#FFFFFF;--muted:#AEAEB2;--faint:#9A9AA0;--line:rgba(255,255,255,.06);--line2:rgba(255,255,255,.12);
   --field:#2C2C2E;--seg:#2C2C2E;--accent:#FFFFFF;--accent-text:#4CC38A;--streak:#FF8A3D;--on-fg:#141415;--tabbg:rgba(0,0,0,.92);--sidebg:#111112;--btnhover:#E8E8EA;--up:#4CC38A;--down:#E5484D;--focus:#A3A3A6;--danger:#F07174;--accent-hi:#FFFFFF;
-  --mono:"SF Mono",ui-monospace,"Geist Mono",Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:dark;
-  /* motion: glide = quick start, soft landing (screens, sheets); spring = a 3 % overshoot for small things; exit = leaves fast */
+  /* --mono: figures use the text font with equal-width digits. A true mono font gives the dot in 55.180 and the space in 21 kg a whole digit's width */
+  --mono:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;--ease:cubic-bezier(.2,.8,.2,1);color-scheme:dark;
+  /* motion: glide = quick start, soft landing (screens, sheets); spring = a 3% overshoot for small things; exit = leaves fast */
   --glide:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.3,1.3,.5,1);--exit:cubic-bezier(.4,0,1,1)}
 html[data-theme="light"]{--bg:#F2F2F7;--deep:#F2F2F7;--surface:#FFFFFF;--raised:#E9E9EE;--raised2:#D8D8DE;--fg:#111113;--muted:#48484E;--faint:#5E5E64;--line:rgba(0,0,0,.07);--line2:rgba(0,0,0,.13);
   --field:#E0E0E5;--seg:#E3E3E8;--accent:#111113;--accent-hi:#111113;--focus:#56565C;--on-fg:#FFFFFF;--tabbg:rgba(242,242,247,.94);--sidebg:#F7F7FA;--btnhover:#2C2C2E;--tabdim:#A0A0A6;--up:#1B6E43;--down:#C4262E;--danger:#C4262E;--accent-text:#1B6E43;color-scheme:light}
@@ -333,7 +334,7 @@ html[data-theme="light"] .sfield input::placeholder{color:#8E8E93}
 /* the dim is its own layer, so only the dim fades: the sheet is solid from its first frame */
 .backdrop{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .backdrop::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6);animation:fade .26s ease both}
-/* the sheet springs up (a 2 % overshoot, its shadow fills the gap underneath) and slides away before it is removed */
+/* the sheet springs up (a 2% overshoot, its shadow fills the gap underneath) and slides away before it is removed */
 .sheet{width:100%;max-width:430px;max-height:88dvh;overflow:auto;background:var(--raised);border:1px solid var(--line2);border-bottom:0;border-radius:24px 24px 0 0;padding:12px 20px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:12px;box-shadow:0 48px 0 var(--raised);position:relative;animation:sheet .5s cubic-bezier(.2,1.12,.32,1) both}
 .backdrop.still::before,.backdrop.still .sheet,.backdrop.swap::before{animation:none}
 /* a closed sheet: its copy (in .mghost) slides down by its own height while a plain dim (.mdim) fades */
@@ -410,6 +411,12 @@ html[data-theme="light"] .sfield input::placeholder{color:#8E8E93}
 .faqi[open] summary .chev{transform:rotate(180deg)}
 .faqi p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
 .helpsecs{margin:0 -20px}
+/* the muscle group over each part of the exercise list */
+.list>.mgh{margin:0;padding-bottom:12px;font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.015em;color:var(--fg)}
+/* more than one muscle on an exercise: which one is the main one */
+.mainpick{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.chipwrap{display:flex;flex-wrap:wrap;gap:8px}
+.daymus{align-items:stretch}.daymus .exmleg{justify-content:center;text-align:left}
 /* Help is always the same size: the title, the row of parts and the buttons stay put, only the questions scroll */
 .sheet.helpsheet{height:88dvh}
 @media (min-height:600px){
@@ -1590,7 +1597,7 @@ function bestSet(sets) {
 const lowConf = (s) => !!s && s.kg > 0 && s.reps > E1_MAX;
 const fmtE1 = (s) => (lowConf(s) ? '≈ ' : '') + Math.round(e1(s)) + ' kg';
 const volOf = (sets) => sets.reduce((t, s) => t + (isWeightSet(s) && !isWarm(s) ? s.kg * s.reps : 0), 0);
-const fmtCardio = (s) => [s.min != null ? fmtNum(Math.round(s.min * 10) / 10) + ' min' : '', s.km ? fmtNum(s.km) + ' km' : '', s.inc ? fmtNum(s.inc) + ' % incline' : ''].filter(Boolean).join(' · ') || '—';
+const fmtCardio = (s) => [s.min != null ? fmtNum(Math.round(s.min * 10) / 10) + ' min' : '', s.km ? fmtNum(s.km) + ' km' : '', s.inc ? fmtNum(s.inc) + '% incline' : ''].filter(Boolean).join(' · ') || '—';
 const speedOf = (s) => (s.km && s.min ? s.km / (s.min / 60) : null);
 const fmtSet = (s) => !isWeightSet(s) ? fmtCardio(s) : (isWarm(s) ? 'Warm-up ' : '') + (s.kg > 0 ? fmtNum(s.kg) + ' kg' : 'BW') + ' × ' + s.reps;
 const SET_TYPES = ['normal', 'warmup', 'drop', 'failure'];
@@ -1636,6 +1643,8 @@ const ICON = {
 };
 
 /* ---------- seed data ---------- */
+// what an exercise can use: cardio has no free weights, machines with weight stacks or cables, and weight and reps no cardio machine
+const eqFor = (type) => EQUIPMENT.filter((q) => (type === 'cardio' ? ['Cardio machine', 'Outdoor', 'Bodyweight', 'Other'].includes(q) : q !== 'Cardio machine'));
 const EQUIPMENT = ['Machine', 'Free weight', 'Cable', 'Bodyweight', 'Cardio machine', 'Outdoor', 'Other'];
 const EQ_OF = (() => {
   const m = {}; const set = (eq, ids) => ids.split(' ').forEach((id) => { m[id] = eq; });
@@ -1703,6 +1712,10 @@ const suggestUser = (n) => String(n || '').toLowerCase().normalize('NFKD').repla
 const countryOptions = (sel) => `<option value="">Choose country</option>` + COUNTRIES.map(([c, n]) => `<option value="${c}"${c === sel ? ' selected' : ''}>${esc(n)}</option>`).join('');
 
 const MUSCLES = ['Chest', 'Back', 'Traps', 'Shoulders', 'Biceps', 'Triceps', 'Forearms', 'Quads', 'Hamstrings', 'Inner thighs', 'Glutes & hips', 'Calves', 'Abs', 'Cardio', 'Other'];
+// up here because load() uses them to check saved exercises
+const BODY_MUSCLES = ['Chest', 'Back', 'Traps', 'Shoulders', 'Biceps', 'Triceps', 'Forearms', 'Abs', 'Quads', 'Hamstrings', 'Inner thighs', 'Glutes & hips', 'Calves'];
+// the other muscles an exercise of your own works: real muscle groups, each once, never the main one
+const cleanHelp = (main, help) => (BODY_MUSCLES.includes(main) && Array.isArray(help) ? BODY_MUSCLES.filter((m) => m !== main && help.includes(m)) : []);
 const LIB = [
   ['bench', 'Bench Press', 'Chest'], ['incdb', 'Incline Dumbbell Press', 'Chest'], ['flye', 'Cable Flye', 'Chest'],
   ['dip', 'Chest Dip', 'Chest'], ['pecdeck', 'Pec Deck', 'Chest'], ['pushup', 'Push-up', 'Chest'],
@@ -1893,7 +1906,7 @@ function migrate(s) {
     if (!s.settings.bar && s.settings.bar !== 0) s.settings.bar = 20;
     // keep built-in exercises in sync with the current muscle groups, add new built-ins
     const have = new Set(s.lib.map((x) => x.id));
-    s.lib.forEach((x) => { const b = LIB.find((l) => l.id === x.id); if (b) { x.muscle = b.muscle; x.type = b.type; x.eq = b.eq; } else { if (!MUSCLES.includes(x.muscle)) x.muscle = 'Other'; if (!x.type) x.type = 'weight'; if (!x.eq) x.eq = 'Other'; } });
+    s.lib.forEach((x) => { const b = LIB.find((l) => l.id === x.id); if (b) { x.muscle = b.muscle; x.type = b.type; x.eq = b.eq; } else { if (!MUSCLES.includes(x.muscle)) x.muscle = 'Other'; if (!x.type) x.type = 'weight'; if (!x.eq) x.eq = 'Other'; if (x.help) { x.help = cleanHelp(x.muscle, x.help); if (!x.help.length) delete x.help; } } });
     const nq = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9æøå]/g, ''); // "Farmer's Walk" and "Farmer’s Walk" are the same exercise
     LIB.forEach((b) => { if (!have.has(b.id) && !s.lib.some((x) => !x.hidden && nq(x.name) === nq(b.name))) s.lib.push({ ...b }); });
   }
@@ -2090,7 +2103,7 @@ function platesFor(total, bar) {
   return { out, loaded, short: Math.round((total - loaded) * 100) / 100 };
 }
 function warmupsFor(work, bar) {
-  // bar x 10, then about 40 / 60 / 80 % of the working weight, rounded to 2,5 kg and always below it
+  // bar x 10, then about 40 / 60 / 80% of the working weight, rounded to 2,5 kg and always below it
   const r = (x) => Math.max(bar, Math.round(x / 2.5) * 2.5);
   const list = [];
   if (work > bar * 1.5) list.push({ kg: bar, reps: 10 });
@@ -2614,7 +2627,7 @@ function vDay() {
     ${backHtml(r.name)}
     <section><label class="label" for="dayname">${r.mode === 'cycle' ? 'Day ' + (i + 1) + ' name' : 'Day name'}</label><input id="dayname" class="text" maxlength="40" data-input="dayName" data-change="dayNameDone" value="${esc(d.name)}"></section>
     <section class="list"><div class="row"><span>Rest day</span>${switchHtml(d.rest, 'toggleRestDay', 'Rest day')}</div></section>
-    ${d.rest ? '' : `<section class="list"><div class="label">Exercises</div>${exRows}<button class="link" style="align-self:flex-start" data-act="pickForDay">+ Add exercise</button></section>`}
+    ${d.rest ? '' : `<section class="list"><div class="label">Exercises</div>${exRows}<button class="link" style="align-self:flex-start" data-act="pickForDay">+ Add exercise</button></section>${dayMusclesHtml(d)}`}
     <section>
       <button class="btn" data-act="start" data-id="${d.id}" ${canStart ? '' : 'disabled'}>${canStart ? 'Start this day' : d.rest ? 'Rest day' : 'Add exercises to start'}</button>
       ${r.mode === 'cycle' ? `<button class="btn-quiet" data-act="setNext" data-i="${i}">${r.next === i ? 'This is the next day' : 'Make this the next day'}</button>` : ''}
@@ -2634,7 +2647,7 @@ function pickListHtml() {
   MUSCLES.forEach((m) => {
     const xs = hits.filter((x) => groupOf(x) === m).sort((a, b) => a.name.localeCompare(b.name));
     if (!xs.length) return;
-    h += `<section class="list" aria-label="${esc(m)}"><div class="label">${esc(m)}</div>` + xs.map((x) => added.has(x.id)
+    h += `<section class="list" aria-label="${esc(m)}"><h2 class="mgh">${esc(m)}</h2>` + xs.map((x) => added.has(x.id)
       ? `<div class="row"><span class="muted">${esc(x.name)}</span><span class="right">Added</span></div>`
       : `<button class="row" data-act="pick" data-id="${esc(x.id)}"><span style="min-width:0"><span class="row-main" style="display:block">${esc(x.name)}</span><span class="sub">${esc(x.eq || '')}${x.custom ? ' · Custom' : ''}</span></span><span class="right" aria-hidden="true">+</span></button>`).join('') + '</section>';
   });
@@ -2652,10 +2665,12 @@ function vPicker() {
 
 function chartSvg(values, label) {
   if (values.length < 2) return '';
-  const w = 350, h = 96, pad = 6;
+  const w = 350, h = 96, pad = 8, px = 5;
   const min = Math.min(...values), max = Math.max(...values), span = (max - min) || 1;
-  const pts = values.map((v, i) => (i / (values.length - 1) * w).toFixed(1) + ',' + (h - pad - (v - min) / span * (h - 2 * pad)).toFixed(1)).join(' ');
-  return `<svg width="100%" height="96" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}"><line x1="0" y1="${h - 1}" x2="${w}" y2="${h - 1}" stroke="rgba(237,237,235,.12)"/><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${pts}"/></svg>`; // the line takes the text colour: white in dark, near-black in light
+  const P = values.map((v, i) => [(px + i / (values.length - 1) * (w - 2 * px)).toFixed(1), (h - pad - (v - min) / span * (h - 2 * pad)).toFixed(1)]), pts = P.map((q) => q.join(',')).join(' ');
+  // the svg stretches to the page's width, so a <circle> would turn oval: each dot is a zero-length line with round ends, which keeps its shape
+  const dots = P.map(([x, y]) => `M${x} ${y}h0`).join('');
+  return `<svg width="100%" height="96" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}"><line x1="0" y1="${h - 1}" x2="${w}" y2="${h - 1}" stroke="rgba(237,237,235,.12)"/><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${pts}"/><path class="cdots" d="${dots}" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`; // the line takes the text colour: white in dark, near-black in light
 }
 const cardioTotal = (sets) => ({ min: sets.reduce((t, s) => t + (s.min || 0), 0), km: sets.reduce((t, s) => t + (s.km || 0), 0) || null });
 /* Estimated strength over time. Each lift counts with its best e1RM over its last 3 sessions, so one off day does not pull it down,
@@ -2708,7 +2723,7 @@ function metricsHtml(since, p) { // ten honest numbers for the chosen period
     ['Average reps', sets ? fmtNum(Math.round(reps / sets * 10) / 10) : '—', 'Per working set'],
     ['Heaviest lift', heavy ? fmtNum(heavy.kg) + ' kg' : '—', heavy ? exName(heavy.id) : ''],
     ['Most trained', topM ? topM[0] : '—', topM ? topM[1] + ' sets' : ''],
-    ['Consistency', cons === null ? '—' : cons + ' %', cons === null ? 'Set a weekly goal' : 'Weeks on goal']);
+    ['Consistency', cons === null ? '—' : cons + '%', cons === null ? 'Set a weekly goal' : 'Weeks on goal']);
   return `<section id="metrics" class="secg"><h2 class="sh">${L('In numbers', 'I tal')}</h2><div class="mgrid">${m.map(([k, v, sub]) => `<div class="metric"><span class="k">${k}</span><span class="v">${esc(v)}</span><span class="s">${esc(sub)}</span></div>`).join('')}</div></section>`;
 }
 function vLift() {
@@ -2754,6 +2769,7 @@ function weightChartHtml() {
   return `<div class="row" style="display:block;padding:8px 0" id="weightChart"><svg class="wchart" viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Bodyweight from ${fmtNum(ws[0].kg)} kg on ${d(t0)} to ${fmtNum(last.kg)} kg on ${d(t1)}">
     <line x1="0" y1="${H - bot + 4}" x2="${W}" y2="${H - bot + 4}" stroke="rgba(237,237,235,.12)"/>
     <polyline points="${pts}" fill="none" stroke="#EDEDEB" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>
+    ${ws.slice(0, -1).map((w) => `<circle class="cdot" cx="${x(w.t).toFixed(1)}" cy="${y(w.kg).toFixed(1)}" r="2.5" fill="#EDEDEB"/>`).join('')}
     <circle cx="${x(last.t).toFixed(1)}" cy="${y(last.kg).toFixed(1)}" r="4" fill="#EDEDEB" stroke="#141415" stroke-width="2"/>
     <text x="0" y="${H - 4}" font-size="11" fill="#9A9AA0">${esc(d(t0))}</text><text x="${W}" y="${H - 4}" text-anchor="end" font-size="11" fill="#9A9AA0">${esc(d(t1))}</text>
     <text x="${W}" y="10" text-anchor="end" font-size="11" fill="#9A9AA0">${fmtNum(hi)} kg</text></svg></div>`;
@@ -2772,7 +2788,7 @@ function bodySectionHtml() {
     <div class="row"><span>Weight</span><span class="right">${w ? fmtNum(w.kg) + ' kg' : '—'}${delta !== null && delta !== 0 ? ` · ${delta > 0 ? '+' : '−'}${fmtNum(Math.abs(delta))} kg since ${new Date(first.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}</span></div>
     ${weightChartHtml()}
     <div class="row"><span>BMI</span><span class="right">${bmi ? fmtNum(Math.round(bmi * 10) / 10) + ' · ' + bmiClass(bmi) : 'Add height and weight'}</span></div>
-    <div class="row"><span>Body fat</span><span class="right">${bf ? (bf.est ? '≈ ' : '') + fmtNum(Math.round(bf.v * 10) / 10) + ' %' + (bf.est ? ' (estimate)' : '') : 'Not set'}</span></div></section>`;
+    <div class="row"><span>Body fat</span><span class="right">${bf ? (bf.est ? '≈ ' : '') + fmtNum(Math.round(bf.v * 10) / 10) + '%' + (bf.est ? ' (estimate)' : '') : 'Not set'}</span></div></section>`;
 }
 function bodyResultsHtml() {
   const d = ui.body;
@@ -2781,7 +2797,7 @@ function bodyResultsHtml() {
   let fat = null;
   if (d.fatMode === 'manual') fat = parseNum(d.fatManual);
   else fat = navyFat(d.sex, cm, parseNum(d.waist), parseNum(d.neck), parseNum(d.hip));
-  const fatTxt = fat != null && fat > 2 && fat < 70 ? (d.fatMode === 'navy' ? '≈ ' : '') + fmtNum(Math.round(fat * 10) / 10) + ' %'
+  const fatTxt = fat != null && fat > 2 && fat < 70 ? (d.fatMode === 'navy' ? '≈ ' : '') + fmtNum(Math.round(fat * 10) / 10) + '%'
     : d.fatMode === 'navy' ? (d.sex ? 'Fill in the measurements' : 'Choose male or female to estimate') : 'Enter your %';
   return `<div class="row"><span>BMI</span><span class="right" id="bmiOut">${bmi ? fmtNum(Math.round(bmi * 10) / 10) + ' · ' + bmiClass(bmi) : 'Needs height and weight'}</span></div>
     <div class="row"><span>Body fat</span><span class="right" id="fatOut">${fatTxt}</span></div>`;
@@ -2854,18 +2870,18 @@ function goalPct(g, v = goalVal(g)) {
   const span = Math.abs(g.from - g.kg); return span ? Math.max(0, Math.min(1, 1 - Math.abs(v - g.kg) / span)) : 1;
 }
 const fmtDayY = (t) => fmtDM(t) + (new Date(t).getFullYear() !== new Date(Date.now()).getFullYear() ? ' ' + new Date(t).getFullYear() : '');
-const goalTitle = (g) => (g.kind === 'lift' && g.mode === 'pct' ? `${exName(g.exId)} +${fmtNum(g.pct)} % ${L(...GOAL_SPANS[g.span][1])}` : g.kind === 'lift' ? `${exName(g.exId)} ${fmtNum(g.kg)} kg${(g.reps || 1) > 1 ? ' × ' + g.reps : ''}` : L(`Body weight ${fmtNum(g.kg)} kg`, `Kropsvægt ${fmtNum(g.kg)} kg`));
+const goalTitle = (g) => (g.kind === 'lift' && g.mode === 'pct' ? `${exName(g.exId)} +${fmtNum(g.pct)}% ${L(...GOAL_SPANS[g.span][1])}` : g.kind === 'lift' ? `${exName(g.exId)} ${fmtNum(g.kg)} kg${(g.reps || 1) > 1 ? ' × ' + g.reps : ''}` : L(`Body weight ${fmtNum(g.kg)} kg`, `Kropsvægt ${fmtNum(g.kg)} kg`));
 function goalLine(g, v = goalVal(g)) {
   if (g.hit) return startOfDay(g.hit) === startOfDay(Date.now()) ? L('Reached today', 'Nået i dag') : L('Reached ', 'Nået ') + fmtDayY(g.hit);
   if (v == null || (g.kind === 'lift' && !v)) return g.kind === 'lift' ? L('Not lifted yet', 'Ikke løftet endnu') : L('Log your weight', 'Registrér din vægt');
   const left = Math.round(Math.abs(g.kg - v) * 10) / 10;
-  if (g.mode === 'pct') return `${L('Now', 'Nu')} +${fmtNum(Math.max(0, Math.round((v / g.from - 1) * 1000) / 10))} % · ${L('estimated 1RM', 'estimeret 1RM')} ${fmtNum(Math.round(v))} → ${fmtNum(Math.round(g.kg))} kg${g.due ? ' · ' + (g.due < startOfDay(Date.now()) ? L('was due ', 'skulle være nået ') : L('by ', 'inden ')) + fmtDayY(g.due) : ''}`;
+  if (g.mode === 'pct') return `${L('Now', 'Nu')} +${fmtNum(Math.max(0, Math.round((v / g.from - 1) * 1000) / 10))}% · ${L('estimated 1RM', 'estimeret 1RM')} ${fmtNum(Math.round(v))} → ${fmtNum(Math.round(g.kg))} kg${g.due ? ' · ' + (g.due < startOfDay(Date.now()) ? L('was due ', 'skulle være nået ') : L('by ', 'inden ')) + fmtDayY(g.due) : ''}`;
   return `${L('Now', 'Nu')} ${fmtNum(v)} kg · ${fmtNum(left)} kg ${L('to go', 'tilbage')}${g.due ? ' · ' + (g.due < startOfDay(Date.now()) ? L('was due ', 'skulle være nået ') : L('by ', 'inden ')) + fmtDayY(g.due) : ''}`;
 }
 const goalsList = () => (state.goals || []).slice().sort((a, b) => (!!a.hit - !!b.hit) || (b.hit || 0) - (a.hit || 0) || goalPct(b) - goalPct(a));
 function goalRowHtml(g, extra = '') {
   const v = goalVal(g), pc = goalPct(g, v);
-  return `<button class="goalrow${g.hit ? ' hit' : ''}" data-act="editGoal2" data-id="${esc(g.id)}"><span class="grtop"><span class="grname">${esc(goalTitle(g))}</span><span class="grpct">${g.hit ? svg('<path d="M20 6 9 17l-5-5"/>', 16, 2.2) : Math.round(pc * 100) + ' %'}</span></span>
+  return `<button class="goalrow${g.hit ? ' hit' : ''}" data-act="editGoal2" data-id="${esc(g.id)}"><span class="grtop"><span class="grname">${esc(goalTitle(g))}</span><span class="grpct">${g.hit ? svg('<path d="M20 6 9 17l-5-5"/>', 16, 2.2) : Math.round(pc * 100) + '%'}</span></span>
     <span class="grbar" aria-hidden="true"><i style="width:${(pc * 100).toFixed(1)}%"></i></span><span class="grline">${esc(goalLine(g, v))}${extra}</span></button>`;
 }
 function goalsCardHtml() {
@@ -3107,7 +3123,7 @@ function myStatsHtml(lb, scope, lift) { // your own card at the end of the list
     cells = [['Best set', fmtSet(x.best.set)], ['Est. 1RM', fmtNum(Math.round(x.best.e1 * 2) / 2) + ' kg'], ['To next', x.gap ? (x.gap.reps ? `+${x.gap.reps} reps` : `+${fmtNum(x.gap.kg)} kg`) : 'Top']];
   }
   return `<section class="mecard" id="lbMe" aria-label="Your position"><div class="top"><span class="pos">#${fmtNum(me.pos)}</span>
-      <span style="flex:1;min-width:0"><span class="muted small" style="display:block">${scope === 'global' ? `of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))} %` : `of ${lb.total} friends`}</span>
+      <span style="flex:1;min-width:0"><span class="muted small" style="display:block">${scope === 'global' ? `of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%` : `of ${lb.total} friends`}</span>
       <span style="font-weight:500;color:${tierInk(r.t)}">${esc(rankName(r))}</span></span>${rankEmblem(r, 44)}</div>
     <div class="stats">${cells.map(([k, v]) => `<div><div class="muted small">${k}</div><div class="stat-v">${esc(v)}</div></div>`).join('')}</div></section>`;
 }
@@ -3120,7 +3136,7 @@ function vLeaderboard() {
   const me = lb.me;
   const youLine = !rankReady() ? 'Add your weight and sex to get on the board'
     : !me ? (lift === 'overall' ? 'Train three ranked lifts to get an overall rank' : `Log a working set of ${exName(lift)} to get on the board`)
-    : scope === 'global' ? `You are #${fmtNum(me.pos)} of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))} %` : `You are #${me.pos} of ${lb.total} friends`;
+    : scope === 'global' ? `You are #${fmtNum(me.pos)} of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%` : `You are #${me.pos} of ${lb.total} friends`;
   const rest = (scope === 'friends' ? E.slice(3) : E.slice(3, 10)).filter((e) => !e.you || scope === 'global');
   return `<main class="screen">${backHtml(backLabel('Arena'))}
     <header><h1 class="title">Leaderboard</h1><div class="muted small" id="lbYou">${esc(youLine)}</div></header>
@@ -3190,10 +3206,10 @@ function donutHtml(split, label) {
   const r = 52, C = 2 * Math.PI * r; let off = 0;
   const arcs = parts.map((p, i) => { const len = p.n / total * C; const gap = parts.length > 1 ? Math.min(2, len / 3) : 0;
     const el = `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${splitCol()[i % splitCol().length]}" stroke-width="18" stroke-dasharray="${Math.max(0, len - gap).toFixed(2)} ${(C - Math.max(0, len - gap)).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 70 70)"/>`; off += len; return el; }).join('');
-  const legend = parts.map((p, i) => `<div class="leg"><span class="ldot" style="background:${splitCol()[i % splitCol().length]}"></span><span>${esc(p.label)}</span><span class="muted tnum">${Math.round(p.n / total * 100)} %</span></div>`).join('');
+  const legend = parts.map((p, i) => `<div class="leg"><span class="ldot" style="background:${splitCol()[i % splitCol().length]}"></span><span>${esc(p.label)}</span><span class="muted tnum">${Math.round(p.n / total * 100)}%</span></div>`).join('');
   return `<div class="donut"><svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="${esc(label)}: ${parts.map((p) => p.label + ' ' + Math.round(p.n / total * 100) + '%').join(', ')}">
     <circle cx="70" cy="70" r="${r}" fill="none" stroke="#232325" stroke-width="18"/>${arcs}
-    <text x="70" y="72" text-anchor="middle" font-family="SF Mono,ui-monospace,Menlo,monospace" font-size="${String(total).length > 4 ? 20 : 26}" font-weight="500" fill="#EDEDEB">${fmtNum(total)}</text>
+    <text x="70" y="72" text-anchor="middle" font-size="${String(total).length > 4 ? 20 : 26}" font-weight="500" fill="#EDEDEB">${fmtNum(total)}</text>
     <text x="70" y="91" text-anchor="middle" font-size="12" fill="#9A9AA0">sets</text></svg><div class="legend">${legend}</div></div>`;
 }
 // streak: one clean flame (outer flame + a lighter inner flame) with the count in its belly.
@@ -3432,14 +3448,13 @@ const BODY = {
 // traps and inner thighs (adductors) are their own groups: these shapes of the figure are theirs
 [['front', [2], 'Back', 'Traps'], ['back', [11], 'Back', 'Traps'], ['front', [52, 53, 54], 'Glutes & hips', 'Inner thighs'], ['back', [37, 38], 'Glutes & hips', 'Inner thighs']]
   .forEach(([v, is, was, m]) => is.forEach((i) => { if (BODY[v][i][0] === was) BODY[v][i][0] = m; }));
-const BODY_MUSCLES = ['Chest', 'Back', 'Traps', 'Shoulders', 'Biceps', 'Triceps', 'Forearms', 'Abs', 'Quads', 'Hamstrings', 'Inner thighs', 'Glutes & hips', 'Calves'];
 const MUSCLE_DA = { Traps: 'Trapezius', 'Inner thighs': 'Inderlår', Chest: 'Bryst', Back: 'Ryg', Shoulders: 'Skuldre', Biceps: 'Biceps', Triceps: 'Triceps', Forearms: 'Underarme', Abs: 'Mave', Quads: 'Forlår', Hamstrings: 'Baglår', 'Glutes & hips': 'Balder og hofter', Calves: 'Lægge' };
 const mName = (m) => (DA() && MUSCLE_DA[m]) || m;
 const mixHex = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 // where each muscle group's line starts on the figure: front groups point left, back groups right
 const BM_ANCHOR = { Shoulders: [18.6, 45, 'f'], Chest: [37.4, 47, 'f'], Biceps: [21.2, 60, 'f'], Abs: [45.7, 65.5, 'f'], Forearms: [16.4, 79, 'f'], Quads: [37.2, 112, 'f'],
   'Inner thighs': [45.5, 108, 'f'], Traps: [166, 30, 'b'], Back: [163, 62, 'b'], Triceps: [174.8, 56, 'b'], 'Glutes & hips': [158.4, 99, 'b'], Hamstrings: [162.8, 118, 'b'], Calves: [161.6, 150, 'b'] };
-const fmtPct = (v) => (v === null || v === undefined ? '—' : Math.abs(v) < 0.0005 ? '±0 %' : (v > 0 ? '+' : '−') + fmtNum(Math.round(Math.abs(v) * 1000) / 10) + ' %');
+const fmtPct = (v) => (v === null || v === undefined ? '—' : Math.abs(v) < 0.0005 ? '±0%' : (v > 0 ? '+' : '−') + fmtNum(Math.round(Math.abs(v) * 1000) / 10) + '%');
 function bmTagsSvg(pct) {
   const out = [];
   ['f', 'b'].forEach((side) => {
@@ -3476,14 +3491,14 @@ function bodyMapHtml(fill, label, id, tags, tap, side) { // side: 'f' or 'b' sho
       + (fb ? `<path class="bmf" id="${k}f" d="${fb}"/>` + (w ? '' : `<use class="bmf" href="#${k}f"${MX}/>`) : '')
       + ov + '/>' + (w ? '' : ov + MX + '/>');
   }).join('') + '</g></g>';
-  return `<svg class="bodymap${tags ? ' tagged' : ''}" id="${id}" data-k="${id}${tags ? ':up' : ''}" viewBox="${tags ? '-58 0 316 200' : side === 'f' ? '6 0 88 200' : side === 'b' ? '106 0 88 200' : '6 0 188 200'}" width="100%" role="img" aria-label="${esc(label)}">
+  return `<svg class="bodymap${tags ? ' tagged' : ''}" id="${id}" data-k="${id}${tags ? ':up' : ''}" viewBox="${tags ? '-58 0 316 202' : side === 'f' ? '6 0 88 200' : side === 'b' ? '106 0 88 200' : '6 0 188 202'}" width="100%" role="img" aria-label="${esc(label)}">
     <defs><radialGradient id="${id}-sh" cx=".5" cy=".42" r=".62" fx=".44" fy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".42" stop-color="#fff" stop-opacity=".02"/><stop offset=".76" stop-color="#000" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".52"/></radialGradient><radialGradient id="${id}-sk" cx=".5" cy=".4" r=".66" fx=".45" fy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient></defs>
     ${view('front', 0)}${view('back', 100)}
     <text x="50" y="199" text-anchor="middle" font-size="8.5" fill="#9A9AA0">${L('Front', 'Forside')}</text><text x="150" y="199" text-anchor="middle" font-size="8.5" fill="#9A9AA0">${L('Back', 'Bagside')}</text>${tags ? bmTagsSvg(tags) : ''}</svg>`;
 }
 
 /* ---- Recovery (0.40): how many hours each muscle needs, from three things ----
-   1. Hard sets today. A warm-up counts 0, a set to failure 1.25, a set far lighter than your top set in that exercise (under 60 %) 0.5,
+   1. Hard sets today. A warm-up counts 0, a set to failure 1.25, a set far lighter than your top set in that exercise (under 60%) 0.5,
       any other set 1. Need = 24 h + 6 h per hard set.
    2. What you are used to: today's hard sets against your usual for that muscle (median of your sessions the 6 weeks before).
       Less than usual → down to ×0.85, the same → ×1, double → ×1.3. First time, or after 3 weeks off → ×1.15.
@@ -3591,8 +3606,8 @@ function nextTarget(exId, range) {
   const stall = stallInfo(exId, S); const step = top >= 20 ? 2.5 : 1; const kg = (v) => fmtNum(v) + ' kg';
   if (top === 0) return { kg: 0, reps: hi + 1, stall, why: L('One more rep than your best set last time.', 'Én rep mere end dit bedste sæt sidst.') };
   if (stall) return { kg: Math.min(roundKg(top * 0.9), top - step), reps: hi, stall, deload: true,
-    why: L(`No progress in ${stall.n} sessions since ${fmtDay(stall.since)}. Take about 10 % off at the same reps for a week, then build back up. Or try a new rep range.`,
-      `Ingen fremgang i ${stall.n} træninger siden ${fmtDay(stall.since)}. Tag cirka 10 % af med samme reps i en uge, og byg så op igen. Eller prøv et nyt rep-interval.`) };
+    why: L(`No progress in ${stall.n} sessions since ${fmtDay(stall.since)}. Take about 10% off at the same reps for a week, then build back up. Or try a new rep range.`,
+      `Ingen fremgang i ${stall.n} træninger siden ${fmtDay(stall.since)}. Tag cirka 10% af med samme reps i en uge, og byg så op igen. Eller prøv et nyt rep-interval.`) };
   if (r && lo >= r.max) return { kg: top + step, reps: r.min, up: true,
     why: L(`You hit ${r.max} reps on every set at ${kg(top)}. Add ${kg(step)} and start at ${r.min} reps.`, `Du ramte ${r.max} reps i alle sæt med ${kg(top)}. Læg ${kg(step)} på og start på ${r.min} reps.`) };
   if (r) return { kg: top, reps: Math.min(r.max, lo + 1),
@@ -3614,7 +3629,7 @@ function nextSessionHtml(id) {
       <div class="big">${esc(fmtTarget(t))}</div><div class="muted small">${esc(t.why)}</div></section>
     <section class="list" id="liftInsights"><div class="label">${L('Insights', 'Indsigt')}</div>
       <div class="row"><span>${L('Status', 'Status')}</span><span class="right">${status}</span></div>
-      <div class="row"><span>${L('Last 8 weeks', 'Sidste 8 uger')}</span><span class="right">${trend === null ? '—' : (trend >= 0 ? '+' : '−') + fmtNum(Math.round(Math.abs(trend) * 1000) / 10) + ' % e1RM'}</span></div>
+      <div class="row"><span>${L('Last 8 weeks', 'Sidste 8 uger')}</span><span class="right">${trend === null ? '—' : (trend >= 0 ? '+' : '−') + fmtNum(Math.round(Math.abs(trend) * 1000) / 10) + '% e1RM'}</span></div>
       <div class="row"><span>${L('Rep range', 'Rep-interval')}</span><span class="right">${r ? r.min + '–' + r.max + ' reps' : L('Not in a split', 'Ikke i et split')}</span></div>
       <div class="row"><span>${L('Sessions', 'Træninger')}</span><span class="right">${S.length}</span></div></section>`;
 }
@@ -3635,7 +3650,7 @@ function vReview() {
   const p = ui.period, now = Date.now(), since = now - p * DAY, before = since - p * DAY;
   const A = periodStats(since, now + 1), B = periodStats(before, since);
   const full = state.history.length && state.history[0].start <= before;
-  const chg = (c) => { const r = Math.round(c * 100); return ` <span class="rvc ${r > 0 ? 'pos' : 'muted'}">${r > 0 ? '+' : r < 0 ? '−' : '±'}${Math.abs(r)} %</span>`; };
+  const chg = (c) => { const r = Math.round(c * 100); return ` <span class="rvc ${r > 0 ? 'pos' : 'muted'}">${r > 0 ? '+' : r < 0 ? '−' : '±'}${Math.abs(r)}%</span>`; };
   const tile = (lab, val, sub) => `<div class="rvtile"><div class="rvl">${lab}</div><div class="rvv">${val}</div>${sub ? `<div class="rvs">${sub}</div>` : ''}</div>`;
   const cmp = (lab, cur, prev, f) => tile(lab, `<span>${f(cur)}</span>${full && prev ? chg(cur / prev - 1) : ''}`, full ? `${L('before', 'før')} ${f(prev)}` : '');
   const ch = liftChanges(since, now + 1); const chB = liftChanges(before, since);
@@ -3653,7 +3668,7 @@ function vReview() {
   const DAYS_DA = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'];
   const bestDay = dayN.indexOf(Math.max(...dayN)); const todK = Object.keys(tod).sort((x, y) => tod[y] - tod[x])[0];
   let gap = 0; for (let i = 1; i < W.length; i++) gap = Math.max(gap, startOfDay(W[i].start) - startOfDay(W[i - 1].start));
-  const pctTxt = (v) => (v >= 0 ? '+' : '−') + fmtNum(Math.round(Math.abs(v) * 1000) / 10) + ' %';
+  const pctTxt = (v) => (v >= 0 ? '+' : '−') + fmtNum(Math.round(Math.abs(v) * 1000) / 10) + '%';
   const liftRow = (id, right, sub) => `<button class="row" data-act="openLift" data-id="${esc(id)}"><span><span class="row-main" style="display:block">${esc(exName(id))}</span><span class="sub">${sub}</span></span><span class="right">${right}</span></button>`;
   return `<main class="screen" id="review">${backHtml(backLabel(L('Progress', 'Progress')))}
     <header><h1 class="title">${L('Review', 'Gennemgang')}</h1><div class="muted small" style="margin-top:8px">${L('This period against', 'Denne periode mod')} ${periodWord(p)}.</div></header>
@@ -3745,7 +3760,7 @@ function changeLine(c, p) {
   if (c === null) return `<span>${L('Nothing earlier to compare with yet', 'Intet tidligere at sammenligne med endnu')}</span>`;
   const r = Math.round(c * 100);
   if (!r) return `<span>${L('The same as', 'Det samme som')} ${esc(periodWord(p))}</span>`;
-  return `<span class="chg">${r > 0 ? ICON.up : ICON.down}${Math.abs(r)} %</span> <span>${r > 0 ? L('more than', 'mere end') : L('less than', 'mindre end')} ${esc(periodWord(p))}</span>`;
+  return `<span class="chg">${r > 0 ? ICON.up : ICON.down}${Math.abs(r)}%</span> <span>${r > 0 ? L('more than', 'mere end') : L('less than', 'mindre end')} ${esc(periodWord(p))}</span>`;
 }
 // every exercise trained in the period: its latest best set and how it changed; also the groups for the body map
 function liftGroups(p) {
@@ -3835,7 +3850,7 @@ function barChartSvg(B, m, p, W, H, anim) {
   return `<svg class="achart${anim}" id="trBars" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(TMETRIC[m].name() + ' ' + L('per', 'pr.') + ' ' + (p > 120 ? L('month', 'måned') : L('week', 'uge')) + ': ' + B.map((b) => (p > 120 ? monS(b.s) : fmtDM(b.s)) + ' ' + fmtTotal(m, b.v)).join(', '))}">${grid}${bars}${tk}</svg>`;
 }
 // a line over time: pts [[t, v]], y labels on the left, dates under it; zero = dashed 0 line for changes
-function lineChartSvg({ pts, t0, t1, W, H, fmt, zero, anim, id, label, minSpan }) {
+function lineChartSvg({ pts, t0, t1, W, H, fmt, zero, anim, id, label, minSpan, dots }) { // dots: every point is a real measurement, so show each one
   const vs = pts.map((q) => q[1]); const lo0 = Math.min(...vs, zero ? 0 : Infinity), hi0 = Math.max(...vs, zero ? 0 : -Infinity);
   const step = niceStep(Math.max(hi0 - lo0, minSpan || 0) / 3);
   let lo = Math.floor(lo0 / step + 1e-9) * step, hi = Math.ceil(hi0 / step - 1e-9) * step; if (hi - lo < step) hi = lo + step;
@@ -3850,6 +3865,7 @@ function lineChartSvg({ pts, t0, t1, W, H, fmt, zero, anim, id, label, minSpan }
     <defs><linearGradient id="${id}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
     ${grid}<path class="sarea" d="${d}L${f1(L0[0])} ${f1(base)}L${f1(P[0][0])} ${f1(base)}Z" fill="url(#${id}-g)"/>
     <path class="sline" d="${d}" pathLength="1" fill="none" stroke="#F4F4F2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots ? P.slice(0, -1).map((q) => `<circle class="cdot" cx="${f1(q[0])}" cy="${f1(q[1])}" r="3.4" fill="#F4F4F2"/>`).join('') : ''}
     <circle class="sdot" cx="${f1(L0[0])}" cy="${f1(L0[1])}" r="5" fill="#F4F4F2" stroke="#141415" stroke-width="2"/>${dates}</svg>`;
 }
 function sparkSvg(vals, W, H, anim) {
@@ -3874,7 +3890,7 @@ function splitDonutHtml(split, anim) {
       <circle cx="80" cy="80" r="${r}" fill="none" stroke="#222224" stroke-width="22"/>${arcs}
       <text x="80" y="84" text-anchor="middle" font-size="${fmtNum(total).length > 4 ? 26 : 30}" font-weight="600" fill="#F4F4F2">${fmtNum(total)}</text>
       <text x="80" y="106" text-anchor="middle" font-size="15" fill="#8E8E93">${L('sets', 'sæt')}</text></svg>
-    <div class="slegend">${parts.map((x, i) => `<div class="sleg"><i style="background:${col(i)}"></i><span>${esc(name(x.label))}</span><span class="pc">${pc[i]} %</span></div>`).join('')}</div></div>`;
+    <div class="slegend">${parts.map((x, i) => `<div class="sleg"><i style="background:${col(i)}"></i><span>${esc(name(x.label))}</span><span class="pc">${pc[i]}%</span></div>`).join('')}</div></div>`;
 }
 
 /* ---- the overview in Profile → Analysis ---- */
@@ -3894,7 +3910,7 @@ function analysisHtml() {
       <div class="seg" role="group" aria-label="${L('Period', 'Periode')}">${[[30, L('Month', 'Måned')], [90, L('3 mo', '3 mdr')], [365, L('Year', 'År')]].map(([v, l]) => `<button data-act="period" data-p="${v}" aria-pressed="${p === v}">${l}</button>`).join('')}</div></header>
     <button class="acard" data-act="openAn" data-s="training" id="ovTraining">
       <span class="ah"><span class="at">${L('Training', 'Træning')}</span>${chev}</span>
-      <span class="av"><span class="hnum3 cu" id="ovVolume">${esc(fmtTotal('volume', T.cur))}</span><span class="ak">${L('Volume', 'Volumen')} · ${esc(perLast(p))}${cr ? ` · <span class="fg">${cr > 0 ? '↑' : '↓'} ${Math.abs(cr)} %</span>` : ''}</span></span>
+      <span class="av"><span class="hnum3 cu" id="ovVolume">${esc(fmtTotal('volume', T.cur))}</span><span class="ak">${L('Volume', 'Volumen')} · ${esc(perLast(p))}${cr ? ` · <span class="fg">${cr > 0 ? '↑' : '↓'} ${Math.abs(cr)}%</span>` : ''}</span></span>
       ${has ? miniBarsSvg(T.B, W - 40, 56, animIf('ovBars', p)) : `<span class="ak">${L('Log a workout to see your training here.', 'Log en træning for at se din træning her.')}</span>`}
       <span class="ovstats"><span><b class="cu">${fmtNum(P.n)}</b>${L('workouts', 'træninger')}</span><span><b class="cu">${fmtNum(P.sets)}</b>${L('hard sets', 'hårde sæt')}</span><span><b class="cu">${fmtNum(Math.round(P.min / 60))} ${L('h', 't')}</b>${L('trained', 'trænet')}</span></span></button>
     <div class="agrid">
@@ -3905,13 +3921,13 @@ function analysisHtml() {
         ${st.pct === null ? '' : sparkSvg(st.series, half, 40, animIf('ovStr', p))}</button>
       <button class="acard half" data-act="openAn" data-s="readiness" id="ovReady">
         <span class="ah"><span class="ak">${L('Readiness', 'Parathed')}</span>${chev}</span>
-        <span class="hnum3 cu">${rd.pct} %</span>
+        <span class="hnum3 cu">${rd.pct}%</span>
         <span class="ak">${rd.tired.length ? L(rd.tired.length === 1 ? '1 muscle needs rest' : rd.tired.length + ' muscles need rest', rd.tired.length === 1 ? '1 muskel skal hvile' : rd.tired.length + ' muskler skal hvile') : L('Every muscle is ready', 'Alle muskler er klar')}</span>
         <span class="rdbar"><span style="width:${rd.pct}%"></span></span></button></div>
     <button class="acard" data-act="openAn" data-s="muscles" id="ovMuscles">
       <span class="ah"><span class="at">${L('Muscle activity', 'Muskelaktivitet')}</span>${chev}</span>
       <span class="ovmus"><span class="ovml"><span class="hnum3"><span class="cu i">${fmtNum(sets)}</span> <small>${L('sets', 'sæt')}</small></span>
-        ${split.total ? `<span class="ovtop">${split.parts.slice(0, 3).map((x, i) => `<span><i style="background:${splitCol()[i]}"></i><em>${esc(name(x.label))}</em><b>${pc[i]} %</b></span>`).join('')}</span>` : `<span class="ak">${L('No sets in this period', 'Ingen sæt i perioden')}</span>`}</span>
+        ${split.total ? `<span class="ovtop">${split.parts.slice(0, 3).map((x, i) => `<span><i style="background:${splitCol()[i]}"></i><em>${esc(name(x.label))}</em><b>${pc[i]}%</b></span>`).join('')}</span>` : `<span class="ak">${L('No sets in this period', 'Ingen sæt i perioden')}</span>`}</span>
         <span class="ovmap">${bodyMapHtml(actFill(by), L('Sets per muscle', 'Sæt per muskel'), 'ovMap')}</span></span></button>
     <button class="acard" data-act="openAn" data-s="bodyProgress" id="ovBody">
       <span class="ah"><span class="at">${L('Body progress', 'Kropsudvikling')}</span>${chev}</span>
@@ -3950,7 +3966,7 @@ function graphPaneHtml(p, since, W) {
   const st = strength(p, Math.min(p, 120)), now = Date.now(); // a point a day (every third day on Year): flat between sessions, a step when a lift moves
   const chart = st.pct === null ? `<div class="empty">${L('Needs at least two sessions of a lift in this period.', 'Kræver mindst to træninger af et løft i perioden.')}</div>`
     : lineChartSvg({ pts: st.series.map((v, i) => [since + (now - since) * i / (st.series.length - 1), v]), t0: since, t1: now, W, H: 240, zero: true, minSpan: 0.03, id: 'strChart',
-      fmt: (v) => (v < 0 ? '−' : '') + fmtNum(Math.abs(Math.round(v * 1000) / 10)) + ' %', anim: animIf('line', 'g' + p), label: L('Estimated strength, median change since the start of the period', 'Estimeret styrke, medianændring siden periodens start') });
+      fmt: (v) => (v < 0 ? '−' : '') + fmtNum(Math.abs(Math.round(v * 1000) / 10)) + '%', anim: animIf('line', 'g' + p), label: L('Estimated strength, median change since the start of the period', 'Estimeret styrke, medianændring siden periodens start') });
   return `${chart}
     <div class="exsearch"><label class="sfield">${ICO_SEARCH}<input id="exQ" type="search" placeholder="${L('Search exercises', 'Søg i øvelser')}" value="${esc(ui.exQ || '')}" data-input="exSearch" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="${L('Search exercises', 'Søg i øvelser')}"></label>
       <button class="fbtn" data-act="exFilter" aria-label="${L('Sort exercises', 'Sortér øvelser')}">${ICO_SORT}</button></div>
@@ -3987,7 +4003,7 @@ function insightsPaneHtml(p, since, W) {
     const cw = W - 40, H = 190, days = Math.max(a.days, b ? b.days : 0), all = [...a.pts, ...(b ? b.pts : []), 0];
     const lo0 = Math.min(...all), hi0 = Math.max(...all), step = niceStep(Math.max(hi0 - lo0, 0.01) / 2);
     const lo = Math.floor(lo0 / step + 1e-9) * step; let hi = Math.ceil(hi0 / step - 1e-9) * step; if (hi - lo < step) hi = lo + step;
-    const fmt = (v) => (v < 0 ? '−' : '') + fmtNum(Math.abs(Math.round(v * 1000) / 10)) + ' %'; // like every other percentage: a space before %
+    const fmt = (v) => (v < 0 ? '−' : '') + fmtNum(Math.abs(Math.round(v * 1000) / 10)) + '%'; // like every other percentage: no space before %
     const lw = Math.max(fmt(lo).length, fmt(hi).length) * 7 + 10, pw = cw - lw - 6, top = 8, base = H - 28;
     const x = (i) => lw + i / days * pw, y = (v) => base - (v - lo) / (hi - lo) * (base - top);
     let g = ''; for (let v = lo, i = 0; v <= hi + step / 2 && i < 8; v += step, i++) g += `<line x1="${f1(lw)}" x2="${f1(lw + pw)}" y1="${f1(y(v))}" y2="${f1(y(v))}" stroke="rgba(237,237,235,${Math.abs(v) < step / 100 ? '.22' : '.08'})"/><text x="${f1(lw - 8)}" y="${f1(y(v) + 4)}" text-anchor="end" font-size="12" fill="#8E8E93">${esc(fmt(Math.abs(v) < step / 100 ? 0 : v))}</text>`;
@@ -4029,7 +4045,7 @@ function insightsPaneHtml(p, since, W) {
    TRAINING PATTERN (0.38): when you train, and whether the time of day, the weekday or how often you train
    shows in your lifts. A workout is only ever compared with the same lifts at OTHER times shortly before AND after it,
    on the line between them, so getting stronger over the year never looks like a good weekday, and a leg day never
-   competes with a chest day. A difference counts as clear only when it is at least 1 % and well outside the normal
+   competes with a chest day. A difference counts as clear only when it is at least 1% and well outside the normal
    swing between your workouts (PT_T is set by simulation: training with no pattern at all gives a false find on the page about 1 time in 20).
    Worked out when the page opens; nothing is stored.
    ============================================================ */
@@ -4067,7 +4083,7 @@ function ptEffect(key, lifts, adj) { // key -> { n: workouts there, m: workouts 
     o.raw = mean; o.eff = Math.exp(mean) - 1; o.t = mean / (sd / Math.sqrt(n)); o.ok = o.m >= PT_MIN && n >= 4 && Math.abs(o.eff) >= PT_EFFECT && Math.abs(o.t) >= PT_T(n); });
   return out;
 }
-function ptLight(H, lifts) { // planned light workouts: at least 7 % under what the same lifts usually give around then
+function ptLight(H, lifts) { // planned light workouts: at least 7% under what the same lifts usually give around then
   const d = H.map(() => []); lifts.forEach((a) => a.forEach((x, j) => { const near = a.slice(Math.max(0, j - 4), j + 5).filter((y) => y !== x && Math.abs(y.t - x.t) <= PT_NEAR); if (near.length > 2) d[x.i].push(x.v - median(near.map((y) => y.v))); }));
   return d.map((a) => a.length > 0 && median(a) <= -0.07);
 }
@@ -4121,7 +4137,7 @@ function ptFinds(D) { // the clear differences in words, the clearest first
 }
 const ptCompared = (D) => ['time', 'day', 'often'].some((g) => Object.values(D[g]).filter((o) => o.m >= PT_MIN).length >= 2);
 function ptVerdict(D, F = ptFinds(D)) { // [headline, one line under it]
-  const f = F[0], p = (v) => fmtNum(Math.round(Math.abs(v) * 1000) / 10) + ' %';
+  const f = F[0], p = (v) => fmtNum(Math.round(Math.abs(v) * 1000) / 10) + '%';
   if (f) return [(f.eff > 0 ? L('Strongest ', 'Stærkest ') : L('Weakest ', 'Svagest ')) + f.name, `${p(f.eff)} ${f.eff > 0 ? L('above', 'over') : L('below', 'under')} ${L('the same lifts at your other workouts', 'de samme løft i dine andre træninger')}`];
   if (ptCompared(D)) return [L('No clear difference', 'Ingen tydelig forskel'), L('Nothing stands out from your normal ups and downs yet', 'Intet skiller sig ud fra dine normale udsving endnu')];
   return [L('Too early to compare', 'For tidligt at sammenligne'), L('Train the same lifts at different times or days to see where you are strongest', 'Træn de samme løft på forskellige tidspunkter eller dage for at se, hvor du er stærkest')];
@@ -4146,7 +4162,7 @@ function vPatterns() {
   freshView();
   const B = ptHabit(), wk = fmtNum(Math.round(B.week * 10) / 10), D = ptData(), F = ptFinds(D), v = ptVerdict(D, F), more = F.slice(1), top = Math.max(0.03, ...['time', 'day', 'often'].flatMap((g) => Object.values(D[g]).map((o) => Math.abs(o.eff || 0))));
   if (!D.n) return `<main class="screen apage" id="patternsPage">${pageHead(L('Training pattern', 'Træningsmønster'))}<div class="empty">${L('Log a few workouts to see when you train and when you are strongest.', 'Log et par træninger for at se, hvornår du træner, og hvornår du er stærkest.')}</div></main>`;
-  const strip = `<div class="ptweek" role="img" aria-label="${esc(B.share.map((x, i) => ptDayName(i) + ' ' + Math.round(x * 100) + ' %' + (x && B.times[i] && B.times[i].steady ? ' ' + B.times[i].at : '')).join(', '))}">${B.share.map((x, i) => `<span class="${B.usual.includes(i) ? 'on' : ''}"><i><b style="height:${Math.round(x * 100)}%"></b></i><em>${L(WEEKDAYS[i].slice(0, 3), PT_DAY_DA[i].slice(0, 3))}</em><small>${x && B.times[i] && B.times[i].steady ? B.times[i].at : ''}</small></span>`).join('')}</div>`;
+  const strip = `<div class="ptweek" role="img" aria-label="${esc(B.share.map((x, i) => ptDayName(i) + ' ' + Math.round(x * 100) + '%' + (x && B.times[i] && B.times[i].steady ? ' ' + B.times[i].at : '')).join(', '))}">${B.share.map((x, i) => `<span class="${B.usual.includes(i) ? 'on' : ''}"><i><b style="height:${Math.round(x * 100)}%"></b></i><em>${L(WEEKDAYS[i].slice(0, 3), PT_DAY_DA[i].slice(0, 3))}</em><small>${x && B.times[i] && B.times[i].steady ? B.times[i].at : ''}</small></span>`).join('')}</div>`;
   return `<main class="screen apage" id="patternsPage">${pageHead(L('Training pattern', 'Træningsmønster'))}
     <section class="acard static" id="ptHabit"><div><h2 class="at">${esc(ptHabitText(B))}</h2><div class="ak" style="margin-top:6px">${B.ready ? `${wk} ${wk === '1' ? L('workout', 'træning') : L('workouts', 'træninger')} ${L(`a week, last ${B.weeks} weeks`, `om ugen, sidste ${B.weeks} uger`)}`
       : L('Your habits show after 6 workouts over 2 weeks, and start over after a break of 3 weeks', 'Dine vaner vises efter 6 træninger over 2 uger og begynder forfra efter en pause på 3 uger')}</div></div>${B.n ? strip + `<span class="ak">${L('How often you train each day, and your usual start time', 'Hvor ofte du træner hver dag, og hvornår du plejer at starte')}</span>` : ''}</section>
@@ -4173,7 +4189,7 @@ function vMuscles() {
       <div class="bmhint">${L('Tap a muscle to see its exercises', 'Tryk på en muskel for at se øvelserne')}</div></section>
     <section id="trainSplit" class="secg"><h2 class="sh">${L('Training split', 'Træningsfordeling')}</h2>${splitDonutHtml(split, animIf('donut', p))}</section>
     <button class="acard" data-act="openAn" data-s="readiness" id="recCard">
-      <span class="ah"><span class="at">${L('Muscle recovery', 'Muskelrestitution')}</span><span class="ah2"><span class="rdmini">${rd.pct} %</span><span class="chev" aria-hidden="true">${ICON.next}</span></span></span>
+      <span class="ah"><span class="at">${L('Muscle recovery', 'Muskelrestitution')}</span><span class="ah2"><span class="rdmini">${rd.pct}%</span><span class="chev" aria-hidden="true">${ICON.next}</span></span></span>
       <span class="ak">${L('See how ready each muscle is, estimated from your logged sets, with a breakdown by muscle group.', 'Se hvor klar hver muskel er, skønnet ud fra dine sæt, opdelt på muskelgrupper.')}</span></button>
     ${weeklySetsHtml()}
     ${exGroupsHtml(G.groups)}
@@ -4227,10 +4243,10 @@ function vBodyProgress() {
       : `<div class="bpempty" id="bpNoPhotos">${ICO_PICS}<span>${L('No photos in this range', 'Ingen billeder i perioden')}</span></div>`}
       <button class="btn bigbtn" data-act="addPhoto" id="takePhoto">${ICO_CAM}${L('Take progress photo', 'Tag et billede')}</button></section>
     ${inW.length > 1 ? `<section class="secg" id="bpWeight"><div class="headrow"><h2 class="sh">${L('Body weight', 'Kropsvægt')}</h2><span class="muted small">${dW ? (dW > 0 ? '+' : '−') + fmtNum(Math.abs(dW)) + ' kg' : '±0 kg'}</span></div>
-      ${lineChartSvg({ pts: inW.map((w) => [w.t, w.kg]), t0: Math.min(from, inW[0].t), t1: now, W, H: 200, fmt: (v) => fmtNum(Math.round(v * 10) / 10), minSpan: 2, id: 'bpChart', anim: animIf('bpw', r), label: L('Body weight from', 'Kropsvægt fra') + ' ' + fmtNum(inW[0].kg) + ' kg ' + L('to', 'til') + ' ' + fmtNum(inW[inW.length - 1].kg) + ' kg' })}</section>` : ''}
+      ${lineChartSvg({ pts: inW.map((w) => [w.t, w.kg]), t0: Math.min(from, inW[0].t), t1: now, W, H: 200, fmt: (v) => fmtNum(Math.round(v * 10) / 10), minSpan: 2, dots: true, id: 'bpChart', anim: animIf('bpw', r), label: L('Body weight from', 'Kropsvægt fra') + ' ' + fmtNum(inW[0].kg) + ' kg ' + L('to', 'til') + ' ' + fmtNum(inW[inW.length - 1].kg) + ' kg' })}</section>` : ''}
     <section class="llist" id="bpMeasure"><div class="headrow lhead"><h2 class="sh">${L('Measurements', 'Målinger')}</h2><button class="link-muted" data-act="openBody">${L('Update', 'Opdatér')}</button></div>
       ${meas('bpW', L('Body weight', 'Kropsvægt'), lw ? fmtDate(lw.t) : none, lw ? fmtNum(lw.kg) + ' kg' : '—')}
-      ${meas('bpFat', L('Body fat', 'Fedtprocent'), bf ? (bf.est ? L('Estimated, U.S. Navy method', 'Skønnet, U.S. Navy-metoden') : mt || L('Entered by you', 'Indtastet af dig')) : none, bf ? (bf.est ? '≈ ' : '') + fmtNum(Math.round(bf.v * 10) / 10) + ' %' : '—')}
+      ${meas('bpFat', L('Body fat', 'Fedtprocent'), bf ? (bf.est ? L('Estimated, U.S. Navy method', 'Skønnet, U.S. Navy-metoden') : mt || L('Entered by you', 'Indtastet af dig')) : none, bf ? (bf.est ? '≈ ' : '') + fmtNum(Math.round(bf.v * 10) / 10) + '%' : '—')}
       ${meas('bpWaist', L('Waist', 'Talje'), b.waist ? mt || L('At the belly button', 'Ved navlen') : none, b.waist ? fmtNum(b.waist) + ' cm' : '—')}
       ${meas('bpBmi', 'BMI', bmi ? L(bmiClass(bmi), { Underweight: 'Undervægt', 'Healthy weight': 'Normalvægt', Overweight: 'Overvægt', Obesity: 'Svær overvægt' }[bmiClass(bmi)]) : L('Needs height and weight', 'Kræver højde og vægt'), bmi ? fmtNum(Math.round(bmi * 10) / 10) : '—')}</section>
   </main>`;
@@ -4287,7 +4303,7 @@ function goalChartHtml() {
   }).join('');
   const line = g ? `<div class="gline" style="bottom:calc(16px + ${(1 / max).toFixed(3)} * 118px)"><span>Goal</span></div>` : '';
   const head = g
-    ? `<div style="display:flex;align-items:baseline;gap:8px"><span class="big" style="flex:none">${st.rate === null ? '—' : Math.round(st.rate * 100) + ' %'}</span><span class="muted small">of your goal of ${g.count} per ${g.per}</span></div>`
+    ? `<div style="display:flex;align-items:baseline;gap:8px"><span class="big" style="flex:none">${st.rate === null ? '—' : Math.round(st.rate * 100) + '%'}</span><span class="muted small">of your goal of ${g.count} per ${g.per}</span></div>`
     : '';
   const desc = g ? `Workouts per ${unit} as a share of your goal of ${g.count}, last ${st.P.length} ${unit}s` : `Workouts per week, last 12 weeks`;
   return `<section><div class="headrow"><span class="label">Goal · last ${st.P.length} ${unit}s</span>${g ? '<button class="link" style="min-height:32px" data-act="openGoal">Edit goal</button>' : ''}</div>
@@ -4309,11 +4325,13 @@ function vCustomEx() {
       <div class="seg"><button data-act="exType" data-t="weight" aria-pressed="${d.type !== 'cardio'}">Weight &amp; reps</button><button data-act="exType" data-t="cardio" aria-pressed="${d.type === 'cardio'}">Cardio (time, km)</button></div></section>
     <section><label class="label" for="exname">Name</label><input id="exname" class="text" maxlength="40" autocomplete="off" data-input="exName" value="${esc(d.name)}" placeholder="e.g. Sam Sulek forearm curl"></section>
     <section><div class="label">Equipment</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Equipment">${EQUIPMENT.map((q) => `<button class="chip${d.eq === q ? ' on' : ''}" data-act="exEq" data-q="${esc(q)}" aria-pressed="${d.eq === q}">${esc(q)}</button>`).join('')}</div></section>
-    <section><div class="label">Muscle group</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Muscle group">${MUSCLES.map((m) => `<button class="chip${d.muscle === m ? ' on' : ''}" data-act="exMuscle" data-m="${esc(m)}" aria-pressed="${d.muscle === m}">${esc(m)}</button>`).join('')}</div>
-      ${d.type === 'cardio' ? '' : `<div class="bmwrap actbody cexfig" id="cexFig">${bodyMapHtml((m) => (m === d.muscle ? EXM_COL.main : '#4A4A4F'), L('Muscle group: ', 'Muskelgruppe: ') + (BODY_MUSCLES.includes(d.muscle) ? mName(d.muscle) : L('not on the figure', 'ikke på figuren')), 'cexMap', null, 'exMuscle')}
-        <div class="muted small" id="cexCap">${BODY_MUSCLES.includes(d.muscle) ? `<b style="color:var(--fg);font-weight:600">${esc(mName(d.muscle))}</b> · ${L('tap another muscle to change it', 'tryk på en anden muskel for at skifte')}` : L('Tap a muscle on the figure to choose it', 'Tryk på en muskel på figuren for at vælge den')}</div></div>`}</section>
+      <div class="chipwrap" role="group" aria-label="Equipment">${eqFor(d.type).map((q) => `<button class="chip${d.eq === q ? ' on' : ''}" data-act="exEq" data-q="${esc(q)}" aria-pressed="${d.eq === q}">${esc(q)}</button>`).join('')}</div></section>
+    ${d.type === 'cardio' ? '' : `<section><div class="label">${L('Muscle groups · pick all it works', 'Muskelgrupper · vælg alle, den rammer')}</div>
+      <div class="chipwrap" role="group" aria-label="Muscle groups">${MUSCLES.filter((m) => m !== 'Cardio').map((m) => { const on = d.muscle === m || d.help.includes(m); return `<button class="chip${on ? ' on' : ''}" data-act="exMuscle" data-m="${esc(m)}" aria-pressed="${on}">${esc(mName(m))}</button>`; }).join('')}</div>
+      ${d.help.length ? `<div class="mainpick" id="mainPick"><div class="label">${L('Main muscle · its sets count here', 'Primær muskel · sættene tæller her')}</div>
+        <div class="chipwrap" role="group" aria-label="${L('Main muscle', 'Primær muskel')}">${BODY_MUSCLES.filter((m) => m === d.muscle || d.help.includes(m)).map((m) => `<button class="chip${d.muscle === m ? ' on' : ''}" data-act="exMain" data-m="${esc(m)}" aria-pressed="${d.muscle === m}">${esc(mName(m))}</button>`).join('')}</div></div>` : ''}
+      <div class="bmwrap actbody cexfig" id="cexFig">${bodyMapHtml((m) => (m === d.muscle ? EXM_COL.main : d.help.includes(m) ? EXM_COL.help : EXM_COL.rest), L('Muscle groups: ', 'Muskelgrupper: ') + (BODY_MUSCLES.includes(d.muscle) ? [d.muscle, ...d.help].map(mName).join(', ') : L('not on the figure', 'ikke på figuren')), 'cexMap', null, 'exMuscle')}
+        <div id="cexCap">${BODY_MUSCLES.includes(d.muscle) ? muscleLegend([d.muscle], d.help) : `<div class="muted small">${L('Tap the muscles on the figure to choose them', 'Tryk på musklerne på figuren for at vælge dem')}</div>`}</div></div></section>`}
     <section><button class="btn" data-act="saveCustom">${editing ? 'Save changes' : ui.pickFor && prevScreen() === 'picker' ? 'Create and add' : 'Create exercise'}</button>
       ${editing ? '<button class="btn-quiet danger" data-act="askHideEx">Delete exercise</button>' : ''}</section></main>`;
 }
@@ -4321,7 +4339,7 @@ function vMyEx() {
   const xs = state.lib.filter((x) => x.custom && !x.hidden).sort((a, b) => a.name.localeCompare(b.name));
   return `<main class="screen">${backHtml(backLabel('Profile'))}
     <header class="headrow"><h1 class="title">Your exercises</h1><button class="iconbtn" data-act="newCustom" aria-label="New exercise">${ICON.plus}</button></header>
-    <section class="list">${xs.length ? xs.map((x) => `<button class="row" data-act="editCustom" data-id="${esc(x.id)}"><span class="row-main">${esc(x.name)}</span><span class="right r2"><span>${esc(x.muscle)}</span><span>${esc(x.eq || 'Other')}</span></span></button>`).join('') : '<div class="empty">No custom exercises yet. Tap + to make one.</div>'}</section></main>`;
+    <section class="list">${xs.length ? xs.map((x) => `<button class="row" data-act="editCustom" data-id="${esc(x.id)}"><span class="row-main">${esc(x.name)}</span><span class="right r2"><span>${esc(x.muscle)}${x.help && x.help.length ? ' +' + x.help.length : ''}</span><span>${esc(x.eq || 'Other')}</span></span></button>`).join('') : '<div class="empty">No custom exercises yet. Tap + to make one.</div>'}</section></main>`;
 }
 function vPhoto() {
   const ph = photos.find((x) => x.id === ui.photoId); if (!ph) { ui.screen = 'body'; return vBody(); }
@@ -4386,7 +4404,7 @@ function sumGoalsHtml(S, w) {
       <span class="grline">${hit ? `<span class="gdelta">${L('Goal reached', 'Mål nået')}</span>${S.goalNow > g.count ? ` · ${S.goalNow - g.count} ${L('extra', 'ekstra')}` : ''}` : L(`${g.count - S.goalNow} more to reach your goal`, `${g.count - S.goalNow} mere for at nå dit mål`)}</span></div>`; })() : '';
   const own = gs.map((x) => { let extra = '';
     if (w && x.kind === 'lift' && !x.hit && w.ex.some((e) => e.exId === x.exId)) { const b = goalVal(x, w.start), v = goalVal(x);
-      if (v > b) extra = b > 0 ? ` · <span class="gdelta">+${x.mode === 'pct' ? fmtNum(Math.round((v / b - 1) * 1000) / 10) + ' %' : fmtNum(Math.round((v - b) * 10) / 10) + ' kg'} ${L('today', 'i dag')}</span>` : ` · <span class="gdelta">${L('first time', 'første gang')}</span>`; }
+      if (v > b) extra = b > 0 ? ` · <span class="gdelta">+${x.mode === 'pct' ? fmtNum(Math.round((v / b - 1) * 1000) / 10) + '%' : fmtNum(Math.round((v - b) * 10) / 10) + ' kg'} ${L('today', 'i dag')}</span>` : ` · <span class="gdelta">${L('first time', 'første gang')}</span>`; }
     return goalRowHtml(x, extra); }).join('');
   return `<section class="sumcard" id="sumGoals"><div class="label">${L('Goals', 'Mål')}</div>${week}${own ? `<div class="goallist">${own}</div>` : `<button class="row" data-act="newGoal"><span class="row-main">${L('Add your own goal', 'Tilføj dit eget mål')}</span>${ICON.next}</button>`}</section>`;
 }
@@ -4802,7 +4820,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.41';
+const FAQ_VERSION = '0.42';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -4819,8 +4837,8 @@ const FAQ = {
       'From your last sets of that exercise and the rep range in your split. Until every set reaches the top of the range, the target is one more rep. When they all do, the weight goes up.',
       'Ud fra dine sidste sæt i øvelsen og rep-intervallet i dit split. Indtil alle sæt når toppen af intervallet, er målet én rep mere. Når de alle gør, går vægten op.'],
     ['Why is a target lighter than last time?', 'Hvorfor er et mål lettere end sidst?',
-      'The lift has stalled: 4 sessions over at least 2 weeks without beating your earlier best. A week at about 10 % less, with the same reps, usually gets it moving again.',
-      'Løftet står stille: 4 træninger over mindst 2 uger uden at slå dit tidligere bedste. En uge med cirka 10 % mindre og de samme reps får det som regel i gang igen.'],
+      'The lift has stalled: 4 sessions over at least 2 weeks without beating your earlier best. A week at about 10% less, with the same reps, usually gets it moving again.',
+      'Løftet står stille: 4 træninger over mindst 2 uger uden at slå dit tidligere bedste. En uge med cirka 10% mindre og de samme reps får det som regel i gang igen.'],
     ['How does the streak work?', 'Hvordan virker streaken?',
       'The flame at the top counts how many weeks (or months) in a row you have reached your goal. Tap it for your best streak. Change the goal under Profile › Overview › Goal.',
       'Flammen øverst tæller, hvor mange uger (eller måneder) i træk du har nået dit mål. Tryk på den for at se din bedste streak. Du ændrer målet under Profile › Overview › Goal.'],
@@ -4873,6 +4891,12 @@ const FAQ = {
     ['How do I set the rep range?', 'Hvordan sætter jeg rep-intervallet?',
       'Edit the split and tap the range next to an exercise. The targets on Today and in the workout use it.',
       'Redigér splittet, og tryk på intervallet ved en øvelse. Målene på I dag og under træningen bruger det.'],
+    ['Which muscles does a day work?', 'Hvilke muskler rammer en dag?',
+      'Open the day in your split. The figure under the exercises lights up every muscle they work: red for the main ones, a softer red for the ones that help. It changes as you add and remove exercises.',
+      'Åbn dagen i dit split. Figuren under øvelserne lyser alle de muskler op, de rammer: rød for de primære og en svagere rød for dem, der hjælper til. Den ændrer sig, når du tilføjer og fjerner øvelser.'],
+    ['Can my own exercise work more than one muscle?', 'Kan min egen øvelse ramme flere muskler?',
+      'Yes. Tap every muscle it works when you create it, on the buttons or on the figure, then choose the main one. Your sets count for the main muscle, like in the exercises that come with the app. Change it under Settings › Exercises and data › Your custom exercises.',
+      'Ja. Tryk på alle de muskler, den rammer, når du opretter den, på knapperne eller på figuren, og vælg så den primære. Dine sæt tæller for den primære muskel, som i appens egne øvelser. Ret det under Indstillinger › Øvelser og data › Dine egne øvelser.'],
     ['Can I have more than one split?', 'Kan jeg have mere end ét split?',
       'Yes. One is active, the others wait under Other splits. Tap Make this my active split to switch.',
       'Ja. Ét er aktivt, de andre venter under Other splits. Tryk Make this my active split for at skifte.']
@@ -4919,8 +4943,8 @@ const FAQ = {
       'Your progress: estimated strength, training volume, reps and time per week, muscle recovery, muscle activity on the body, your training pattern and a review that compares periods.',
       'Din fremgang: estimeret styrke, træningsvolumen, reps og tid per uge, muskelrestitution, muskelaktivitet på kroppen, dit træningsmønster og en gennemgang, der sammenligner perioder.'],
     ['How is recovery estimated?', 'Hvordan bliver restitution skønnet?',
-      'In whole hours, for each muscle: 24 hours plus 6 per hard set. A warm-up counts 0, a set to failure 1.25 and a set under 60 % of your top weight in that exercise 0.5. Then it compares with what you are used to (your usual hard sets for that muscle the 6 weeks before): less than usual takes it down to ×0.85, double up to ×1.3, and a first time or the first in 3 weeks ×1.15. Half of any rest the muscle still needed from earlier workouts is added. The result is between 24 and 96 hours. Sleep, food and stress count too, so treat it as a guide.',
-      'I hele timer, for hver muskel: 24 timer plus 6 pr. hårdt sæt. Et opvarmningssæt tæller 0, et sæt til failure 1,25 og et sæt under 60 % af din tungeste vægt i øvelsen 0,5. Så sammenlignes med, hvad du er vant til (dine normale hårde sæt for musklen de 6 uger før): mindre end normalt trækker ned til ×0,85, det dobbelte op til ×1,3, og første gang eller første gang i 3 uger ×1,15. Halvdelen af den hvile, musklen stadig manglede fra tidligere træninger, lægges til. Resultatet ligger mellem 24 og 96 timer. Søvn, mad og stress tæller også, så brug det som en rettesnor.'],
+      'In whole hours, for each muscle: 24 hours plus 6 per hard set. A warm-up counts 0, a set to failure 1.25 and a set under 60% of your top weight in that exercise 0.5. Then it compares with what you are used to (your usual hard sets for that muscle the 6 weeks before): less than usual takes it down to ×0.85, double up to ×1.3, and a first time or the first in 3 weeks ×1.15. Half of any rest the muscle still needed from earlier workouts is added. The result is between 24 and 96 hours. Sleep, food and stress count too, so treat it as a guide.',
+      'I hele timer, for hver muskel: 24 timer plus 6 pr. hårdt sæt. Et opvarmningssæt tæller 0, et sæt til failure 1,25 og et sæt under 60% af din tungeste vægt i øvelsen 0,5. Så sammenlignes med, hvad du er vant til (dine normale hårde sæt for musklen de 6 uger før): mindre end normalt trækker ned til ×0,85, det dobbelte op til ×1,3, og første gang eller første gang i 3 uger ×1,15. Halvdelen af den hvile, musklen stadig manglede fra tidligere træninger, lægges til. Resultatet ligger mellem 24 og 96 timer. Søvn, mad og stress tæller også, så brug det som en rettesnor.'],
     ['How can I fix a workout I logged wrong?', 'Hvordan retter jeg en træning, jeg har logget forkert?',
       'Open it from Recent workouts and tap Edit workout. You can change weights, reps and set types, and add or remove sets and exercises.',
       'Åbn den fra Recent workouts, og tryk Edit workout. Du kan rette vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
@@ -5236,7 +5260,7 @@ function workoutCallouts(w) {
   if (same.length >= 2 && vol > 0) {
     const v0 = avg(same.map((x) => x.ex.reduce((t, e) => t + volOf(e.sets), 0)));
     const d = v0 > 0 ? (vol - v0) / v0 : 0;
-    if (Math.abs(d) >= 0.25) out.push({ up: d > 0, p: 4, text: `Volume ${Math.round(Math.abs(d) * 100)} % ${d > 0 ? 'above' : 'below'} your usual ${w.name}` });
+    if (Math.abs(d) >= 0.25) out.push({ up: d > 0, p: 4, text: `Volume ${Math.round(Math.abs(d) * 100)}% ${d > 0 ? 'above' : 'below'} your usual ${w.name}` });
     const t0 = avg(same.map((x) => x.end - x.start));
     if (t0 > 0 && Math.abs(dur - t0) / t0 >= 0.35 && dur > 5 * 60000) out.push({ up: null, p: 6, text: `${dur > t0 ? 'Longer' : 'Shorter'} than usual: ${fmtDur(dur)} against about ${fmtDur(t0)}` });
   }
@@ -5250,8 +5274,8 @@ function workoutCallouts(w) {
     const d = (e1(cur) - e1(pb)) / e1(pb);
     if (d <= -0.1) lighter.push([e.exId, Math.round(-d * 100)]);
   });
-  if (lighter.length === 1) out.push({ up: false, p: 3, text: `${exName(lighter[0][0])} was ${lighter[0][1]} % lighter than last time. Tired, or a deload?` });
-  else if (lighter.length > 1) out.push({ up: false, p: 3, text: `${lighter.length} lifts were about ${Math.round(lighter.reduce((t, x) => t + x[1], 0) / lighter.length)} % lighter than last time. Tired, or a deload?` });
+  if (lighter.length === 1) out.push({ up: false, p: 3, text: `${exName(lighter[0][0])} was ${lighter[0][1]}% lighter than last time. Tired, or a deload?` });
+  else if (lighter.length > 1) out.push({ up: false, p: 3, text: `${lighter.length} lifts were about ${Math.round(lighter.reduce((t, x) => t + x[1], 0) / lighter.length)}% lighter than last time. Tired, or a deload?` });
   const day = w.dayId && dayById(w.dayId);
   if (day && !day.rest) { const miss = day.ex.filter((x) => !w.ex.some((y) => y.exId === x.exId)).length; if (miss) out.push({ up: false, p: 2, text: `Skipped ${miss} planned exercise${miss === 1 ? '' : 's'} from ${day.name}` }); }
   const hr = new Date(w.start).getHours(); if (hr >= 22 || hr < 5) out.push({ up: null, p: 8, text: 'A late session. Sleep counts as training too' });
@@ -5295,9 +5319,9 @@ const WIDGETS = {
   quests: { name: 'Weekly quests', html() { const q = weekQuests(); const n = q.filter((x) => x.done).length; return ['Quests', `${n} of 3`, n === 3 ? 'All done this week' : q.find((x) => !x.done).title]; }, act: 'openArena' },
   volume: { name: 'Volume this week', html() {
     const wk = weekKey(Date.now()); const v = (a, b) => state.history.filter((w) => w.start >= a && w.start < b).reduce((t, w) => t + w.ex.reduce((u, e) => u + volOf(e.sets), 0), 0);
-    const into = Date.now() - wk; const now = v(wk, Infinity), last = v(wk - 7 * DAY, wk - 7 * DAY + into); // same point in last week, so Monday morning is no −100 %
+    const into = Date.now() - wk; const now = v(wk, Infinity), last = v(wk - 7 * DAY, wk - 7 * DAY + into); // same point in last week, so Monday morning is no −100%
     const pct = last > 0 && now > 0 ? Math.round((now / last - 1) * 100) : null;
-    return ['Volume', fmtNum(Math.round(now)) + ' kg', pct === null ? (now ? 'This week' : 'Nothing lifted yet this week') : `${pct >= 0 ? '+' : '−'}${Math.abs(pct)} % vs this time last week`]; }, act: 'openArena' },
+    return ['Volume', fmtNum(Math.round(now)) + ' kg', pct === null ? (now ? 'This week' : 'Nothing lifted yet this week') : `${pct >= 0 ? '+' : '−'}${Math.abs(pct)}% vs this time last week`]; }, act: 'openArena' },
   weight: { name: 'Bodyweight', html() { const ws = state.body.weights; if (!ws.length) return ['Weight', '—', 'Log your weight']; const l = ws[ws.length - 1]; const f = ws.find((x) => x.t >= l.t - 30 * DAY) || ws[0]; const d = Math.round((l.kg - f.kg) * 10) / 10; return ['Weight', fmtNum(l.kg) + ' kg', d ? `${d > 0 ? '+' : '−'}${fmtNum(Math.abs(d))} kg in 30 days` : 'Steady']; }, act: 'openBody' },
   prs: { name: 'Records this month', html() { const m = new Date(Date.now()); m.setDate(1); m.setHours(0, 0, 0, 0); const n = state.history.filter((w) => w.start >= m.getTime()).reduce((t, w) => t + workoutPrs(w).length, 0); return ['Records', String(n), 'This month']; }, act: 'openProgress' },
   hours: { name: 'Time trained', html() { const wk = weekKey(Date.now()); const ms = state.history.filter((w) => w.start >= wk).reduce((t, w) => t + (w.end - w.start), 0); return ['Time', fmtDur(ms) || '0 min', 'This week']; }, act: 'openProgress' }
@@ -5390,7 +5414,7 @@ function checkNotes() { // the day-based ones; safe to call often, every note ha
   if (open.length) pushNote({ kind: 'goals', title: open.length === 1 ? L('Your goal this week', 'Dit mål denne uge') : L('Your goals this week', 'Dine mål denne uge'), act: 'openGoals', key: 'goalswk:' + wk,
     body: open.map((g) => { const v = goalVal(g), b = goalVal(g, wk - 7 * DAY), dv = v != null && b != null ? Math.round((g.kind === 'lift' || !goalDown(g) ? v - b : b - v) * 10) / 10 : 0;
       const dp = g.mode === 'pct' && v && b ? Math.round((v / b - 1) * 1000) / 10 : 0;
-      return `${goalTitle(g)}: ${Math.round(goalPct(g, v) * 100)} %${g.mode === 'pct' ? (dp > 0 ? ` (+${fmtNum(dp)} % ${L('last week', 'sidste uge')})` : '') : dv > 0 ? ` (${g.kind === 'lift' || !goalDown(g) ? '+' : '−'}${fmtNum(dv)} kg ${L('last week', 'sidste uge')})` : ''}`; }).join(' · ') });
+      return `${goalTitle(g)}: ${Math.round(goalPct(g, v) * 100)}%${g.mode === 'pct' ? (dp > 0 ? ` (+${fmtNum(dp)}% ${L('last week', 'sidste uge')})` : '') : dv > 0 ? ` (${g.kind === 'lift' || !goalDown(g) ? '+' : '−'}${fmtNum(dv)} kg ${L('last week', 'sidste uge')})` : ''}`; }).join(' · ') });
   const last = H[H.length - 1];
   if (last && !state.active) { const gap = Math.floor((startOfDay(Date.now()) - startOfDay(last.start)) / DAY); const nd = nextDay();
     if (gap >= 5) pushNote({ kind: 'streak', title: `${gap} days since your last workout`, body: nd && nd.day && !nd.day.rest ? `${nd.day.name} is up next when you are ready.` : 'Your next workout is waiting.', act: 'tabToday', key: 'break:' + last.id }); }
@@ -5450,7 +5474,7 @@ function weekQuests(wk = weekKey(Date.now()), until = Infinity) {
     const vol = (ws) => ws.reduce((t, w) => t + w.ex.reduce((u, x) => u + volOf(x.sets), 0), 0);
     const last = vol(H.filter((w) => w.start >= wk - 7 * DAY && w.start < wk));
     const target = last > 0 ? Math.ceil(last * 1.05 / 100) * 100 : 5000;
-    q.push({ id: 'volume', title: last > 0 ? 'Lift 5 % more than last week' : 'Lift 5 000 kg this week', cur: Math.round(vol(inWeek)), target, unit: ' kg' });
+    q.push({ id: 'volume', title: last > 0 ? 'Lift 5% more than last week' : 'Lift 5 000 kg this week', cur: Math.round(vol(inWeek)), target, unit: ' kg' });
   }
   return q.map((x) => ({ ...x, done: x.cur >= x.target }));
 }
@@ -5701,7 +5725,7 @@ function recapSlides(d) {
     const pct = d.pvol > 0 ? Math.round((d.vol / d.pvol - 1) * 100) : null;
     add('volume', `<div class="rk">${L('Volume', 'Volumen')}</div><div class="rbig vol"><span class="cu i">${fmtNum(Math.round(d.vol))}</span><small>kg</small></div>
       <p class="rp">${heavyLike(d.vol)}</p>
-      <div class="rlist">${pct !== null ? `<div><span>${L('Compared with', 'Sammenlignet med')} ${before}</span><span>${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct)} %</span></div>` : ''}
+      <div class="rlist">${pct !== null ? `<div><span>${L('Compared with', 'Sammenlignet med')} ${before}</span><span>${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct)}%</span></div>` : ''}
       ${d.km > 0 ? `<div><span>Cardio</span><span>${fmtNum(Math.round(d.km * 10) / 10)} km</span></div>` : ''}</div>`);
   }
   if (d.topEx.length) {
@@ -5716,12 +5740,12 @@ function recapSlides(d) {
     const up = d.stronger.filter((x) => x.pct > 0.0005);
     add('stronger', `<div class="rk">${L('Your top lifts', 'Dine topløft')}</div><h2 class="rh">${up.length ? L(up.length === 1 ? 'Stronger in 1 lift' : `Stronger in ${up.length} lifts`, up.length === 1 ? 'Stærkere i 1 løft' : `Stærkere i ${up.length} løft`) : L('Holding your strength', 'Du holder din styrke')}</h2>
       <p class="rp">${L('Your best estimated one-rep max, against everything before', 'Dit bedste estimerede 1RM mod alt før')}</p>
-      <div class="rlist">${d.stronger.map((x) => `<div><span>${esc(exName(x.id))}</span><span class="${x.pct > 0.0005 ? 'rup' : ''}">${x.first ? L('first time', 'første gang') : (x.pct > 0.0005 ? '+' : x.pct < -0.0005 ? '−' : '±') + fmtNum(Math.abs(Math.round(x.pct * 1000) / 10)) + ' %'} · ${fmtNum(Math.round(x.now))} kg</span></div>`).join('')}</div>`);
+      <div class="rlist">${d.stronger.map((x) => `<div><span>${esc(exName(x.id))}</span><span class="${x.pct > 0.0005 ? 'rup' : ''}">${x.first ? L('first time', 'første gang') : (x.pct > 0.0005 ? '+' : x.pct < -0.0005 ? '−' : '±') + fmtNum(Math.abs(Math.round(x.pct * 1000) / 10)) + '%'} · ${fmtNum(Math.round(x.now))} kg</span></div>`).join('')}</div>`);
   }
   if (d.split.total) {
     const top = d.split.parts[0];
     add('muscle', `<div class="rk">${L('Most trained', 'Mest trænet')}</div><h2 class="rh">${esc(top.label)}</h2>
-      <p class="rp">${Math.round(top.n / d.split.total * 100)} % ${L('of your sets', 'af dine sæt')}</p>${donutHtml(d.split, L('Training split', 'Træningsfordeling'))}`);
+      <p class="rp">${Math.round(top.n / d.split.total * 100)}% ${L('of your sets', 'af dine sæt')}</p>${donutHtml(d.split, L('Training split', 'Træningsfordeling'))}`);
   }
   if (d.prs.length) {
     add('prs', `<div class="rk">${L('Personal records', 'Personlige rekorder')}</div><div class="rbig cu">${d.prs.length}</div>
@@ -5736,8 +5760,8 @@ function recapSlides(d) {
   if (d.goals.length || goalLine) {
     add('goals', `<div class="rk">${L('Your goals', 'Dine mål')}</div><h2 class="rh">${d.goals.filter((x) => x.hitNow).length ? L('Goal reached', 'Mål nået') : L('How close you are', 'Så tæt er du')}</h2>
       ${goalLine ? `<p class="rp">${goalLine}</p>` : ''}
-      <div class="rgoals">${d.goals.map((x) => `<div class="rgoal"><div class="rgtop"><span>${esc(goalTitle(x.g))}</span><b>${x.g.hit ? (x.hitNow ? L('Reached', 'Nået') : '✓') : Math.round(x.pct * 100) + ' %'}</b></div>
-        <span class="rgbar"><i style="width:${(x.pct * 100).toFixed(1)}%"></i></span><span class="rgline">${x.moved > 0.0005 ? `<span class="rup">${Math.round(x.moved * 100)} % ${L('closer', 'tættere')}</span> ${wk ? L('this week', 'denne uge') : L('this month', 'denne måned')}` : wk ? L('No change this week', 'Ingen ændring denne uge') : L('No change this month', 'Ingen ændring denne måned')}</span></div>`).join('')}</div>`);
+      <div class="rgoals">${d.goals.map((x) => `<div class="rgoal"><div class="rgtop"><span>${esc(goalTitle(x.g))}</span><b>${x.g.hit ? (x.hitNow ? L('Reached', 'Nået') : '✓') : Math.round(x.pct * 100) + '%'}</b></div>
+        <span class="rgbar"><i style="width:${(x.pct * 100).toFixed(1)}%"></i></span><span class="rgline">${x.moved > 0.0005 ? `<span class="rup">${Math.round(x.moved * 100)}% ${L('closer', 'tættere')}</span> ${wk ? L('this week', 'denne uge') : L('this month', 'denne måned')}` : wk ? L('No change this week', 'Ingen ændring denne uge') : L('No change this month', 'Ingen ændring denne måned')}</span></div>`).join('')}</div>`);
   }
   add('streak', `<div class="rk">${L('Consistency', 'Stabilitet')}</div>${flameHtml(st.n, st.n + ' ' + perWord(st.per, st.n), 96)}
     <h2 class="rh">${st.n ? `${st.n} ${perWord(st.per, st.n)} ${L('in a row', 'i træk')}` : L('Your next streak starts now', 'Din næste streak starter nu')}</h2>
@@ -5814,7 +5838,7 @@ const BACK_SIDE = new Set(['Back', 'Traps', 'Triceps', 'Glutes & hips', 'Hamstri
 // main and helping muscles for an exercise: the table above, else the exercise's own muscle group (custom exercises too)
 function exMuscles(id) {
   const t = EX_MUSCLES[id]; if (t) return { main: t[0], help: t[1], view: t[2] };
-  const x = exById(id); return x && BODY_MUSCLES.includes(x.muscle) ? { main: [x.muscle], help: [] } : null;
+  const x = exById(id); return x && BODY_MUSCLES.includes(x.muscle) ? { main: [x.muscle], help: cleanHelp(x.muscle, x.help) } : null;
 }
 // The figure with the worked muscles in blue. Both sides on the exercise page; in a workout card only the side where the main muscles are.
 function exMuscleFig(id, two) {
@@ -5826,9 +5850,20 @@ function exMuscleFig(id, two) {
   const side = two ? null : back ? 'b' : 'f';
   return `<div class="exfig${two ? ' two' : ''}${back ? ' bk' : ''}" data-main="${esc(mm.main.join(','))}" data-help="${esc(help.join(','))}">${bodyMapHtml(fill, label, 'exf-' + id.replace(/[^a-z0-9_-]/gi, '') + '-' + (side || 'fb'), null, false, side)}</div>`;
 }
-const exMuscleLegend = (id) => { const mm = exMuscles(id); if (!mm) return '';
-  const help = mm.help.filter((m) => !mm.main.includes(m));
-  return `<div class="exmleg"><span><i class="m"></i>${esc(mm.main.map(mName).join(', '))}</span>${help.length ? `<span><i class="h"></i>${esc(help.map(mName).join(', '))}</span>` : ''}</div>`; };
+const muscleLegend = (main, help) => `<div class="exmleg"><span><i class="m"></i>${esc(main.map(mName).join(', '))}</span>${help.length ? `<span><i class="h"></i>${esc(help.map(mName).join(', '))}</span>` : ''}</div>`;
+const exMuscleLegend = (id) => { const mm = exMuscles(id); return mm ? muscleLegend(mm.main, mm.help.filter((m) => !mm.main.includes(m))) : ''; };
+// every muscle a split day works, from all its exercises: red if it is the main one in any of them, a softer red if it only helps
+function dayMuscles(d) {
+  const all = d.ex.filter((e) => !isCardio(e.exId)).map((e) => exMuscles(e.exId)).filter(Boolean);
+  const main = BODY_MUSCLES.filter((m) => all.some((x) => x.main.includes(m)));
+  return { main, help: BODY_MUSCLES.filter((m) => !main.includes(m) && all.some((x) => x.help.includes(m))) };
+}
+function dayMusclesHtml(d) {
+  const { main, help } = dayMuscles(d); if (!main.length) return '';
+  const label = L('Muscles this day works', 'Muskler, dagen rammer') + ': ' + main.map(mName).join(', ') + (help.length ? '. ' + L('Helping', 'Hjælpemuskler') + ': ' + help.map(mName).join(', ') : '');
+  return `<section class="daymus" id="dayMus"><div class="label">${L('Muscles this day works', 'Muskler, dagen rammer')}</div>
+    <div class="bmwrap actbody">${bodyMapHtml((m) => (main.includes(m) ? EXM_COL.main : help.includes(m) ? EXM_COL.help : EXM_COL.rest), label, 'dayMap')}${muscleLegend(main, help)}</div></section>`;
+}
 function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
   const fig = exMuscleFig(id, cls === 'on-page'); if (!fig) return '';
   return `<figure class="eximg-fig ${cls || ''}" data-exmus="${esc(id)}">${fig}<div class="exmcap">${exMuscleLegend(id)}</div></figure>`;
@@ -5837,7 +5872,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.41' };
+const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.42' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -5878,8 +5913,15 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.41';
+const VERSION = '0.42';
 const CHANGELOG = [
+  ['0.42', [
+    ['Your own exercises can work more than one muscle: tap them all, then choose the main one. They follow along when you share a split', 'Dine egne øvelser kan ramme flere muskler: tryk på dem alle, og vælg så den primære. De følger med, når du deler et split'],
+    ['Each day in a split shows a figure with every muscle its exercises work', 'Hver dag i et split viser en figur med alle de muskler, øvelserne rammer'],
+    ['A new cardio exercise only offers equipment that makes sense for cardio, and no muscle groups', 'En ny cardio-øvelse tilbyder kun udstyr, der giver mening til cardio, og ingen muskelgrupper'],
+    ['The muscle groups in the exercise list have big, bold headings', 'Muskelgrupperne i øvelseslisten har store, fede overskrifter'],
+    ['A dot on every data point in the 1RM and body weight graphs', 'En prik på hvert datapunkt i graferne for 1RM og kropsvægt'],
+    ['Numbers read as 55.180 kg and 23%, with no gaps around the dot or before the percent sign', 'Tal står som 55.180 kg og 23%, uden mellemrum om punktummet eller før procenttegnet']]],
   ['0.41', [
     ['Help stays the same size when you switch between its parts or open an answer. Only the questions scroll', 'Hjælp har altid samme størrelse, når du skifter mellem delene eller åbner et svar. Kun spørgsmålene ruller']]],
   ['0.40', [
@@ -6052,7 +6094,7 @@ const CHANGELOG = [
     ['Muscle recovery: a body map, front and back, shows which muscles are still recovering and which are ready to train, with a rough time until each is ready', 'Muskelrestitution: et kropskort, for og bag, viser hvilke muskler der stadig restituerer, og hvilke der er klar til træning, med et groft skøn over hvornår'],
     ['Muscle activity under More stats is now drawn on the body too, brighter where you did more sets', 'Muskelaktivitet under Flere stats er nu også tegnet på kroppen, lysere hvor du har lavet flere sæt'],
     ['A target for every lift, worked out from your own sets and the rep range in your split: one more rep, or more weight once every set reaches the top of the range. It shows on each exercise in a workout, and Use fills your open sets with it', 'Et mål for hvert løft, regnet ud fra dine egne sæt og rep-intervallet i dit split: én rep mere, eller mere vægt når alle sæt når toppen af intervallet. Det står på hver øvelse under træningen, og Brug udfylder dine åbne sæt med det'],
-    ['A heads-up when a lift stalls: no progress in 4 sessions over 2 weeks or more. The target then suggests about 10 % less for a week', 'Besked når et løft står stille: ingen fremgang i 4 træninger over 2 uger eller mere. Målet foreslår så cirka 10 % mindre i en uge'],
+    ['A heads-up when a lift stalls: no progress in 4 sessions over 2 weeks or more. The target then suggests about 10% less for a week', 'Besked når et løft står stille: ingen fremgang i 4 træninger over 2 uger eller mere. Målet foreslår så cirka 10% mindre i en uge'],
     ['Today’s exercise list shows today’s target for each lift instead of last time', 'Øvelseslisten på I dag viser dagens mål for hvert løft i stedet for sidste gang'],
     ['Each exercise page has Next session and Insights: status, the last 8 weeks, your rep range and sessions', 'Hver øvelsesside har Næste træning og Indsigt: status, de sidste 8 uger, dit rep-interval og antal træninger'],
     ['Review: compare this month, 3 months or year with the one before, see your biggest gains, stalled lifts, the muscles to work on next and your training patterns', 'Gennemgang: sammenlign denne måned, 3 måneder eller år med perioden før, og se din største fremgang, løft der står stille, de muskler du skal arbejde videre med og dine træningsmønstre']]],
@@ -6427,7 +6469,7 @@ function toggleSet(ei, si) {
     if (min === null || min <= 0 || min > 600) bad.push('min');
     if (kmRaw !== '' && (km === null || km > 200)) bad.push('km');
     if (incRaw !== '' && (inc === null || inc > 40)) bad.push('inc');
-    if (bad.length) { markErr(ei, si, bad); toast(bad.includes('min') ? 'Enter the time in minutes (up to 600)' : bad.includes('km') ? 'Distance must be 0–200 km' : 'Incline must be 0–40 %'); return; }
+    if (bad.length) { markErr(ei, si, bad); toast(bad.includes('min') ? 'Enter the time in minutes (up to 600)' : bad.includes('km') ? 'Distance must be 0–200 km' : 'Incline must be 0–40%'); return; }
     s.min = String(min); s.km = km === null ? '' : String(km); s.inc = inc === null ? '' : String(inc); s.done = true; markDone();
     save(true); render(); ui.justDone = null; advanceIfDone(ei); return; // no rest timer after cardio
   }
@@ -6598,7 +6640,7 @@ function finFxHtml(S) {
   const reps = w ? w.ex.reduce((t, e) => t + (isCardio(e.exId) ? 0 : e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).reduce((u, x) => u + (Number(x.reps) || 0), 0)), 0) : 0;
   H.nums = `<h1 class="ffbig">${L('Your workout in numbers', 'Din træning i tal')}</h1>
       <div class="ffnums">${[[String(S.sets), L('Sets', 'Sæt')], vol, [fmtNum(reps), L('Reps', 'Reps')], [fmtDur(S.dur), L('Time', 'Tid')], S.cMin ? [fmtCardio({ min: S.cMin }), 'Cardio'] : null].filter(Boolean).map(([v, k], i) => `<div class="ffn" style="--k:${i}"><b class="cu">${esc(v)}</b><span>${k}</span></div>`).join('')}</div>
-      ${vp != null ? `<p class="ffline" id="ffVolPct">${vp >= 0 ? `<b class="pos">+${fmtNum(vp)} %</b> ` + L('volume compared with last time', 'volumen i forhold til sidst') : `${fmtNum(vp)} % ` + L('volume compared with last time', 'volumen i forhold til sidst')}</p>` : ''}`;
+      ${vp != null ? `<p class="ffline" id="ffVolPct">${vp >= 0 ? `<b class="pos">+${fmtNum(vp)}%</b> ` + L('volume compared with last time', 'volumen i forhold til sidst') : `${fmtNum(vp)}% ` + L('volume compared with last time', 'volumen i forhold til sidst')}</p>` : ''}`;
   if (slides.includes('goals')) {
     const g = state.goal, rows = [];
     if (g) { const now = Math.min(S.goalNow, g.count), was = Math.max(0, Math.min(g.count, S.goalNow - 1));
@@ -6607,8 +6649,8 @@ function finFxHtml(S) {
         <span class="ffgl">${S.goalNow >= g.count ? L('Goal reached', 'Mål nået') : L(`One workout closer. ${g.count - S.goalNow} more to go`, `Én træning tættere på. ${g.count - S.goalNow} mere tilbage`)}</span></div>`); }
     finOwnGoals(w).slice(0, 2).forEach((x) => {
       const b = goalVal(x, w.start), v = goalVal(x), pb = b ? goalPct(x, b) : 0, pn = goalPct(x, v);
-      const gain = v > (b || 0) ? (b > 0 ? (x.mode === 'pct' ? `+${fmtNum(Math.round((v / b - 1) * 1000) / 10)} %` : `+${fmtNum(Math.round((v - b) * 10) / 10)} kg`) : '') : '';
-      rows.push(`<div class="ffg ffown"><div class="ffgt"><span class="uw">${esc(goalTitle(x))}</span><b class="mono">${Math.round(pn * 100)} %</b></div>
+      const gain = v > (b || 0) ? (b > 0 ? (x.mode === 'pct' ? `+${fmtNum(Math.round((v / b - 1) * 1000) / 10)}%` : `+${fmtNum(Math.round((v - b) * 10) / 10)} kg`) : '') : '';
+      rows.push(`<div class="ffg ffown"><div class="ffgt"><span class="uw">${esc(goalTitle(x))}</span><b class="mono">${Math.round(pn * 100)}%</b></div>
         <div class="ffbar"><i style="--a:${(pb * 100).toFixed(1)}%;--b:${(pn * 100).toFixed(1)}%"></i></div>
         <span class="ffgl">${goalDone(x, v) ? L('Goal reached', 'Mål nået') : gain ? L(`${gain} closer to your goal today`, `${gain} tættere på dit mål i dag`) : !b && v ? L('Your first lift towards it', 'Dit første løft mod det') : L('Same as before. Next time', 'Det samme som før. Næste gang')}</span></div>`); });
     H.goals = `<h1 class="ffbig">${L('Closer to your goals', 'Tættere på dine mål')}</h1><div class="ffgoals">${rows.join('')}</div>`;
@@ -6818,7 +6860,7 @@ async function importCsv(file) {
    One row per exercise. A rest day (or a day without exercises) is one row with no exercise.
    Comma separated, quoted as RFC 4180, a BOM so Excel shows æøå, dot decimals. The import also reads
    semicolon files from Danish Excel, Windows-1252, and column names in any case. */
-const SPLIT_COLS = ['split', 'schedule', 'day_number', 'day_name', 'weekdays', 'rest', 'exercise', 'muscle', 'equipment', 'sets', 'rep_min', 'rep_max', 'weight_kg', 'notes'];
+const SPLIT_COLS = ['split', 'schedule', 'day_number', 'day_name', 'weekdays', 'rest', 'exercise', 'muscle', 'equipment', 'sets', 'rep_min', 'rep_max', 'weight_kg', 'notes', 'also_works'];
 const WD_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const WD_ALIAS = [['mon', 'monday', 'man', 'mandag'], ['tue', 'tues', 'tuesday', 'tir', 'tirsdag'], ['wed', 'wednesday', 'ons', 'onsdag'], ['thu', 'thur', 'thurs', 'thursday', 'tor', 'torsdag'],
   ['fri', 'friday', 'fre', 'fredag'], ['sat', 'saturday', 'lør', 'lor', 'lørdag', 'lordag'], ['sun', 'sunday', 'søn', 'son', 'søndag', 'sondag']];
@@ -6830,7 +6872,7 @@ const SPLIT_HEAD = { // accepted column names, after lower-casing and turning sp
   equipment: ['equipment', 'udstyr'], sets: ['sets', 'sæt', 'saet'],
   rep_min: ['rep_min', 'reps_min', 'min_reps', 'rep_low', 'reps_from'], rep_max: ['rep_max', 'reps_max', 'max_reps', 'rep_high', 'reps_to'],
   reps: ['reps', 'rep_range', 'reps_range', 'gentagelser'], weight_kg: ['weight_kg', 'weight', 'kg', 'vægt', 'vaegt', 'vægt_kg', 'load_kg'],
-  notes: ['notes', 'note', 'noter', 'comment', 'comments']
+  notes: ['notes', 'note', 'noter', 'comment', 'comments'], also_works: ['also_works', 'helping_muscles', 'hjælpemuskler']
 };
 const SPLIT_MAX = { bytes: 1024 * 1024, days: 60, ex: 40 };
 function splitCell(v) {
@@ -6849,10 +6891,10 @@ function splitCsv(r, withKg) {
   const week = r.mode === 'week'; const rows = [SPLIT_COLS];
   r.days.forEach((d, i) => {
     const base = [r.name, week ? 'weekdays' : 'cycle', i + 1, d.name, week ? WD_SHORT.filter((_, w) => r.week[w] === d.id).join(' ') : ''];
-    if (d.rest || !d.ex.length) { rows.push([...base, d.rest ? 'yes' : 'no', '', '', '', '', '', '', '', '']); return; }
+    if (d.rest || !d.ex.length) { rows.push([...base, d.rest ? 'yes' : 'no', '', '', '', '', '', '', '', '', '']); return; }
     d.ex.forEach((e) => {
       const x = exById(e.exId) || { name: exName(e.exId) }; const c = isCardio(e.exId); const kg = withKg ? splitKg(e) : null;
-      rows.push([...base, 'no', x.name, x.muscle || '', x.eq || '', e.sets, c ? '' : e.min || 8, c ? '' : e.max || 12, kg === null ? '' : String(kg), '']);
+      rows.push([...base, 'no', x.name, x.muscle || '', x.eq || '', e.sets, c ? '' : e.min || 8, c ? '' : e.max || 12, kg === null ? '' : String(kg), '', x.custom ? cleanHelp(x.muscle, x.help).join(' + ') : '']);
     });
   });
   return '\uFEFF' + rows.map((row) => row.map(splitCell).join(',')).join('\r\n') + '\r\n';
@@ -6954,7 +6996,8 @@ function parseSplitCsv(text, fileName) {
     }
     let kg = null; const kS = cell(r, 'weight_kg').replace(/\s*kg$/i, '');
     if (!cardio && !blank(kS) && !/^bw$/i.test(kS)) { kg = parseNum(kS); if (kg === null || kg > 1000) { skipped++; return; } if (kg === 0) kg = null; }
-    if (!known) newEx.set(k, { name: exN, muscle: mus || (cardio ? 'Cardio' : 'Other'), type: cardio ? 'cardio' : 'weight', eq: eq || (cardio ? 'Cardio machine' : 'Other') });
+    if (!known) { const type = cardio ? 'cardio' : 'weight', muscle = mus || (cardio ? 'Cardio' : 'Other'), also = cell(r, 'also_works').toLowerCase().split(/\s*[+;,]\s*/);
+      newEx.set(k, { name: exN, muscle, help: cleanHelp(muscle, BODY_MUSCLES.filter((m) => also.includes(m.toLowerCase()))), type, eq: !eq ? (cardio ? 'Cardio machine' : 'Other') : eqFor(type).includes(eq) ? eq : 'Other' }); }
     d.seen.add(k);
     d.ex.push({ k, sets, min: mn, max: mx, kg, note: cell(r, 'notes').replace(/[<>]/g, '').trim().slice(0, 200) });
   });
@@ -7027,7 +7070,7 @@ function importSplitPlan(p) {
   const idOf = new Map();
   p.newEx.forEach((nx) => { // created now, not at preview: Cancel leaves your exercise list alone
     const k = nx.name.toLowerCase(); let x = state.lib.find((l) => !l.hidden && l.name.toLowerCase() === k);
-    if (!x) { x = { id: 'c_' + uid(), name: nx.name, muscle: nx.muscle, type: nx.type, eq: nx.eq, custom: true }; state.lib.push(x); }
+    if (!x) { x = { id: 'c_' + uid(), name: nx.name, muscle: nx.muscle, type: nx.type, eq: nx.eq, custom: true, ...(nx.help && nx.help.length ? { help: nx.help } : {}) }; state.lib.push(x); }
     idOf.set(k, x.id);
   });
   const id = (k) => idOf.get(k) || (state.lib.find((l) => !l.hidden && l.name.toLowerCase() === k) || {}).id || null;
@@ -7330,20 +7373,41 @@ const A = {
   newCustom() {
     const fromPicker = ui.screen === 'picker';
     ui.editExId = null;
-    ui.exDraft = { name: fromPicker ? ui.q.trim().slice(0, 40) : '', muscle: fromPicker && ui.muscle !== 'All' ? ui.muscle : 'Other', type: fromPicker && ui.muscle === 'Cardio' ? 'cardio' : 'weight', eq: fromPicker && ui.muscle === 'Cardio' ? 'Cardio machine' : 'Other' };
+    ui.exDraft = { name: fromPicker ? ui.q.trim().slice(0, 40) : '', muscle: fromPicker && ui.muscle !== 'All' ? ui.muscle : 'Other', help: [], type: fromPicker && ui.muscle === 'Cardio' ? 'cardio' : 'weight', eq: fromPicker && ui.muscle === 'Cardio' ? 'Cardio machine' : 'Other' };
     if (!fromPicker) ui.pickFor = null;
     go('customEx'); focusInput('exname');
   },
-  editCustom(d) { const x = exById(d.id); if (!x) return; ui.editExId = x.id; ui.pickFor = null; ui.exDraft = { name: x.name, muscle: x.muscle, type: x.type || 'weight', eq: x.eq || 'Other' }; go('customEx'); },
-  exEq(d) { ui.exDraft.eq = d.q; render(); },
-  exType(d) { ui.exDraft.type = d.t; if (d.t === 'cardio') { ui.exDraft.muscle = 'Cardio'; if (!['Cardio machine', 'Outdoor'].includes(ui.exDraft.eq)) ui.exDraft.eq = 'Cardio machine'; } else if (ui.exDraft.muscle === 'Cardio') ui.exDraft.muscle = 'Other'; render(); },
-  exMuscle(d) { if (!MUSCLES.includes(d.m)) return; ui.exDraft.muscle = d.m; if (ui.exDraft.type === 'cardio' && d.m !== 'Cardio') ui.exDraft.type = 'weight'; render(); },
+  editCustom(d) {
+    const x = exById(d.id); if (!x) return; const type = x.type || 'weight';
+    ui.editExId = x.id; ui.pickFor = null; ui.exDraft = { name: x.name, muscle: x.muscle, help: cleanHelp(x.muscle, x.help), type, eq: eqFor(type).includes(x.eq) ? x.eq : 'Other' }; go('customEx');
+  },
+  exEq(d) { if (!eqFor(ui.exDraft.type).includes(d.q)) return; ui.exDraft.eq = d.q; render(); },
+  exType(d) {
+    const x = ui.exDraft; if (d.t === x.type) return;
+    if (ui.editExId && state.history.some((w) => w.ex.some((e) => e.exId === ui.editExId))) { toast(L('You have logged this exercise, so how you log it can’t change', 'Du har logget øvelsen, så måden, du logger den på, kan ikke ændres')); return; }
+    x.type = d.t;
+    if (d.t === 'cardio') { x.muscle = 'Cardio'; x.help = []; } else if (x.muscle === 'Cardio') x.muscle = 'Other';
+    if (!eqFor(d.t).includes(x.eq) || (d.t === 'cardio' && x.eq === 'Other')) x.eq = d.t === 'cardio' ? 'Cardio machine' : 'Other';
+    render();
+  },
+  // tap to add a muscle, tap again to take it off; the first one is the main muscle until you choose another
+  exMuscle(d) {
+    const x = ui.exDraft, m = d.m; if (!MUSCLES.includes(m) || m === 'Cardio' || x.type === 'cardio') return;
+    if (m === 'Other') { x.muscle = 'Other'; x.help = []; }
+    else if (m === x.muscle) x.muscle = x.help.shift() || 'Other';
+    else if (x.help.includes(m)) x.help = x.help.filter((y) => y !== m);
+    else if (BODY_MUSCLES.includes(x.muscle)) x.help.push(m);
+    else x.muscle = m;
+    render();
+  },
+  exMain(d) { const x = ui.exDraft; if (!x.help.includes(d.m)) return; x.help = [x.muscle, ...x.help.filter((m) => m !== d.m)]; x.muscle = d.m; render(); },
   saveCustom() {
     const name = ui.exDraft.name.replace(/[<>]/g, '').trim().slice(0, 40);
     if (!name) { toast('Give the exercise a name'); focusInput('exname'); return; }
     if (state.lib.some((x) => !x.hidden && x.id !== ui.editExId && x.name.toLowerCase() === name.toLowerCase())) { toast('You already have an exercise called ' + name); focusInput('exname'); return; }
-    if (ui.editExId) { const x = exById(ui.editExId); x.name = name; x.muscle = ui.exDraft.muscle; x.eq = ui.exDraft.eq; if (!state.history.some((w) => w.ex.some((e) => e.exId === x.id))) x.type = ui.exDraft.type; ui.editExId = null; save(true); back(); toast('Exercise updated'); return; }
-    const x = { id: 'c_' + uid(), name, muscle: ui.exDraft.muscle, type: ui.exDraft.type === 'cardio' ? 'cardio' : 'weight', eq: ui.exDraft.eq || 'Other', custom: true }; state.lib.push(x);
+    const help = cleanHelp(ui.exDraft.muscle, ui.exDraft.help);
+    if (ui.editExId) { const x = exById(ui.editExId); x.name = name; x.muscle = ui.exDraft.muscle; x.eq = ui.exDraft.eq; if (help.length) x.help = help; else delete x.help; if (!state.history.some((w) => w.ex.some((e) => e.exId === x.id))) x.type = ui.exDraft.type; ui.editExId = null; save(true); back(); toast('Exercise updated'); return; }
+    const x = { id: 'c_' + uid(), name, muscle: ui.exDraft.muscle, type: ui.exDraft.type === 'cardio' ? 'cardio' : 'weight', eq: ui.exDraft.eq || 'Other', custom: true, ...(help.length ? { help } : {}) }; state.lib.push(x);
     if (prevScreen() === 'picker' && ui.pickFor) { ui.stack.pop(); addExercise(x.id); return; } // back past the picker to the day/workout
     save(true); back(); toast(name + ' created');
   },
@@ -7603,7 +7667,7 @@ const A = {
     });
     if (bad.length) {
       bad.forEach((k) => { const el = document.getElementById(k); if (el) el.classList.add('err'); });
-      const names = { height: 'height (100–250 cm)', weight: 'weight (25–400 kg)', fatManual: 'body fat (3–70 %)', waist: 'waist (40–250 cm)', neck: 'neck (20–80 cm)', hip: 'hips (50–250 cm)' };
+      const names = { height: 'height (100–250 cm)', weight: 'weight (25–400 kg)', fatManual: 'body fat (3–70%)', waist: 'waist (40–250 cm)', neck: 'neck (20–80 cm)', hip: 'hips (50–250 cm)' };
       toast('Check ' + bad.map((k) => names[k]).join(', ')); return;
     }
     const b = state.body; const was = [b.fatMode, b.fatManual, b.waist, b.neck, b.hip].join();
