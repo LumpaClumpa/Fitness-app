@@ -410,6 +410,13 @@ html[data-theme="light"] .sfield input::placeholder{color:#8E8E93}
 .faqi[open] summary .chev{transform:rotate(180deg)}
 .faqi p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
 .helpsecs{margin:0 -20px}
+/* Help is always the same size: the title, the row of parts and the buttons stay put, only the questions scroll */
+.sheet.helpsheet{height:88dvh}
+@media (min-height:600px){
+  .sheet.helpsheet{overflow:hidden}
+  .helpsheet .faq{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .helpsheet .faqi{flex:none}
+}
 .ex.card{position:relative}
 .exprog{position:absolute;left:16px;right:16px;top:-2px;height:3px;border-radius:2px;background:var(--raised2);overflow:hidden;pointer-events:none}
 .exprog span{display:block;height:100%;border-radius:2px;background:var(--fg);transition:width .3s linear,background-color .3s ease}
@@ -2068,9 +2075,9 @@ function mountModal(html) {
   }
   pillSegs($modal, same ? segs : null);
 }
-function openSheet(inner, focusSel) {
+function openSheet(inner, focusSel, cls) {
   ui.modal = { onOk: null };
-  mountModal(`<div class="backdrop" data-act="modalCancel"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt" data-act="noop">${inner}</div></div>`);
+  mountModal(`<div class="backdrop" data-act="modalCancel"><div class="sheet${cls ? ' ' + cls : ''}" role="dialog" aria-modal="true" aria-labelledby="mt" data-act="noop">${inner}</div></div>`);
   translate($modal);
   const f = $modal.querySelector(focusSel || 'button, textarea, input'); if (f) f.focus();
 }
@@ -4795,7 +4802,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.40';
+const FAQ_VERSION = '0.41';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -4979,6 +4986,16 @@ const FAQ = {
 const FAQ_OF = { today: 'today', workout: 'workout', routines: 'routines', split: 'routines', day: 'routines', arena: 'arena', ranks: 'arena', leaderboard: 'arena', badges: 'profile', recap: 'arena',
   friends: 'friends', profile: 'profile', lift: 'profile', review: 'profile', patterns: 'profile', publicProfile: 'profile', settings: 'settings', privacy: 'settings', changelog: 'settings', setLook: 'settings', setUnits: 'settings', setTraining: 'settings', setNotify: 'settings', setData: 'settings', setSetup: 'settings', setPrivacy: 'settings', setAbout: 'settings', contact: 'settings' };
 const helpBtn = (sec, round) => `<button class="iconbtn${round ? ' round' : ''} helpbtn" data-act="openHelp" data-s="${sec}" aria-label="${L('Help and questions', 'Hjælp og spørgsmål')}">${svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.2h.01"/>', 20, 1.8)}</button>`;
+// the row of parts stays where you left it, and only moves if the chosen part is cut off
+function showHelp(sec) {
+  const old = $modal.querySelector('.helpsecs'), x = old ? old.scrollLeft : 0;
+  openSheet(helpSheetHtml(sec), '.helpsecs .on', 'helpsheet');
+  const row = $modal.querySelector('.helpsecs'), c = row && row.querySelector('.on'); if (!c) return;
+  row.scrollLeft = x;
+  const a = row.getBoundingClientRect(), b = c.getBoundingClientRect();
+  if (b.left < a.left + 20) row.scrollLeft += b.left - a.left - 20;
+  else if (b.right > a.right - 20) row.scrollLeft += b.right - a.right + 20;
+}
 function helpSheetHtml(sec) {
   const qs = FAQ[sec] || FAQ.today;
   return `<h2 id="mt">${L('Help', 'Hjælp')}</h2>
@@ -5820,7 +5837,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.40' };
+const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.41' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -5861,8 +5878,10 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.40';
+const VERSION = '0.41';
 const CHANGELOG = [
+  ['0.41', [
+    ['Help stays the same size when you switch between its parts or open an answer. Only the questions scroll', 'Hjælp har altid samme størrelse, når du skifter mellem delene eller åbner et svar. Kun spørgsmålene ruller']]],
   ['0.40', [
     ['A finish you tap through: Training finished, then your streak with the flame lighting up and this week’s days filling in, then any new records, your workout in numbers counting up, and how much closer you got to your goals', 'En afslutning, du trykker dig igennem: Træning færdig, så din streak, hvor flammen tænder og ugens dage fyldes ud, så nye rekorder, din træning i tal, der tæller op, og hvor meget tættere du kom på dine mål'],
     ['Rest is shown in whole hours, like 66 h, never days. The bars all run from 0 to 96 hours, so they mean the same every time', 'Hvile vises i hele timer, fx 66 t, aldrig dage. Bjælkerne går alle fra 0 til 96 timer, så de betyder det samme hver gang'],
@@ -7423,8 +7442,8 @@ const A = {
   tourJump: (d) => tourGo(+d.i),
   tourEnd() { tourClose(); ui.stack = []; tab('today'); window.scrollTo(0, 0); },
   tourReplay() { if (ui.modal) closeModal(); state.settings.tourSeen = true; save(true); tourGo(0); },
-  openHelp: (d) => openSheet(helpSheetHtml(FAQ[d.s] ? d.s : FAQ_OF[ui.screen] || 'today')),
-  helpSec: (d) => { openSheet(helpSheetHtml(d.s)); const c = $modal.querySelector('.helpsecs .on'); if (c) c.parentElement.scrollLeft = Math.max(0, c.offsetLeft - 20); },
+  openHelp: (d) => showHelp(FAQ[d.s] ? d.s : FAQ_OF[ui.screen] || 'today'),
+  helpSec: (d) => showHelp(d.s),
   faqToggle: (d, el) => { const det = el.parentElement; det.open = !det.open; },
   openProgress() { ui.profTab = 'analysis'; tab('profile'); },
   profTab(d) { ui.profTab = d.v; ANIM = {}; render(); },
@@ -8096,8 +8115,8 @@ function sheetDragEnd(close) {
 $modal.addEventListener('touchstart', (e) => {
   const sh = e.target.closest && e.target.closest('.sheet'); if (!sh || e.touches.length !== 1) return;
   if (e.target.closest('input, textarea, select, .seg, .lbchips, .hscroll, [data-nodrag]')) return;
-  const t = e.touches[0];
-  Object.assign(sheetDrag, { sheet: sh, x0: t.clientX, y0: t.clientY, t0: Date.now(), dy: 0, on: false, top: sh.scrollTop <= 0, last: t.clientY, tl: Date.now(), v: 0 });
+  const t = e.touches[0], list = e.target.closest('.helpsheet .faq'); // the questions scroll on their own: only follow the finger when they are at the top
+  Object.assign(sheetDrag, { sheet: sh, x0: t.clientX, y0: t.clientY, t0: Date.now(), dy: 0, on: false, top: sh.scrollTop <= 0 && !(list && list.scrollTop > 0), last: t.clientY, tl: Date.now(), v: 0 });
 }, { passive: true });
 $modal.addEventListener('touchmove', (e) => {
   const d = sheetDrag; if (!d.sheet) return;
