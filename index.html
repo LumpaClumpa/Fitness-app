@@ -529,8 +529,10 @@ button.pbtn:active{transform:scale(.97)}
 .recordhead .v .mono:first-child{font-size:40px;line-height:1.1;font-weight:500;letter-spacing:-.02em}
 .recordhead .v .mono:last-child{font-size:13px;color:var(--up)}
 .sumtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.sumtop{flex-direction:column;align-items:flex-start;gap:4px}
 .sumtop>:first-child{white-space:nowrap}
-.sumtop .mono{font-size:12px;color:var(--faint);text-align:right}
+.sumdone{font-size:24px;line-height:30px;font-weight:700}
+.sumtop .mono{font-size:15px;color:var(--muted);text-align:left}
 .scmain{display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap}
 .scn{display:inline-flex;font-size:52px;font-weight:600;letter-spacing:-.03em;line-height:1.25;font-variant-numeric:tabular-nums}
 .scl{font-size:15px;color:var(--muted)}
@@ -548,18 +550,100 @@ button.pbtn:active{transform:scale(.97)}
 .sumstats div{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
 .sumstats .mono{font-size:clamp(17px,5.4vw,20px);font-weight:500;white-space:nowrap}
 .sumstats div span:last-child{font-size:12px;color:var(--faint)}
-.finfx{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);font-size:20px;font-weight:500;animation:finout .45s 1.1s var(--ease) both}
+.sumstats.sum4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sumstats.sum4>div{padding:14px 12px;align-items:center;text-align:center}
+.sumstats.sum4 .mono{font-size:20px}
+.sumstreak{justify-content:center}
+.sumstreak .mono{display:inline-flex;align-items:center;gap:4px}
+.sumstreak .ficon{color:var(--streak);flex:none}
+.sumstreak #streakLabel{font-size:12px;color:var(--faint);line-height:15px}
+.finfx{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);padding:24px 24px calc(24px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none;transition:opacity .3s var(--ease)}
 /* it takes the taps while it shows: a double tap on Finish must not press what is under it */
-.finfx svg{animation:pop .5s var(--ease) both}
-.finfx circle{stroke-dasharray:176;stroke-dashoffset:176;animation:draw .6s .1s var(--ease) forwards}
-.finfx path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .35s .55s var(--ease) forwards}
-.finfx span{animation:rise .4s .5s var(--ease) both}
+.finfx.out{opacity:0;pointer-events:none}
+.ffs{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:72px 24px calc(104px + env(safe-area-inset-bottom))}
+.ffs.cur{display:flex;animation:ffSlide .35s var(--ease) both}
+@keyframes ffSlide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.ffs-done.cur{animation:none}
+.ffbig{margin:0;font-size:32px;line-height:38px;font-weight:700;letter-spacing:-.01em;animation:ffPop .55s .15s cubic-bezier(.3,1.6,.5,1) both}
+.ffs-done .ffbig{animation-delay:.35s}
+.ffline{margin:0;font-size:15px;color:var(--muted);animation:rise .4s .45s var(--ease) both}
+.ffs-done .ffline{animation-delay:.6s}
+.ffcheck svg{animation:pop .5s var(--ease) both}
+.ffcheck circle{stroke-dasharray:176;stroke-dashoffset:176;animation:draw .6s .1s var(--ease) forwards}
+.ffcheck path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .35s .5s var(--ease) forwards}
+@keyframes ffPop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
+.fflame{position:relative;width:132px;height:165px;animation:ffFlame .6s cubic-bezier(.3,1.5,.5,1) both}
+.fflame svg{position:absolute;inset:0;width:100%;height:100%}
+.ffon{transform-origin:50% 100%;animation:ffLight .5s .1s cubic-bezier(.3,1.5,.5,1) both,ffFlick 1.6s .7s ease-in-out infinite}
+.fflame.up .ffon{animation-delay:.55s,1.1s}
+.fflame::after{content:'';position:absolute;left:50%;bottom:8%;width:160px;height:160px;margin-left:-80px;border-radius:50%;background:radial-gradient(circle,var(--streak) 0,transparent 65%);opacity:0;animation:ffGlow 1.1s .55s ease-out both;z-index:-1}
+@keyframes ffFlame{from{opacity:0;transform:scale(.3) translateY(30px)}to{opacity:1;transform:none}}
+@keyframes ffLight{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes ffFlick{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+@keyframes ffGlow{0%{opacity:0;transform:scale(.4)}40%{opacity:.45}100%{opacity:0;transform:scale(1.4)}}
+.ffcount{display:flex;flex-direction:column;align-items:center;gap:2px;animation:rise .4s .2s var(--ease) both}
+.ffnum{display:inline-grid;overflow:hidden;height:72px;font-size:64px;line-height:72px;font-weight:800;color:var(--streak);font-variant-numeric:tabular-nums}
+.ffnum>span{grid-area:1/1}
+.ffnum:not(.roll) .o{visibility:hidden}
+.ffnum.roll .o{animation:ffOld .45s .6s cubic-bezier(.5,0,.3,1) both}
+.ffnum.roll .n{animation:ffNew .55s .6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes ffOld{to{transform:translateY(-100%);opacity:0}}
+@keyframes ffNew{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+.ffunit{font-size:18px;font-weight:600}
+.ffsub{font-size:15px;color:var(--muted);max-width:300px;animation:rise .4s .85s var(--ease) both}
+.ffsub.up{color:var(--fg);font-weight:600}
+.ffweek{display:flex;gap:8px;margin-top:8px}
+.ffd{display:flex;flex-direction:column;align-items:center;gap:6px;animation:rise .35s calc(.95s + var(--d,0) * .05s) var(--ease) both}
+.ffd:nth-child(2){--d:1}.ffd:nth-child(3){--d:2}.ffd:nth-child(4){--d:3}.ffd:nth-child(5){--d:4}.ffd:nth-child(6){--d:5}.ffd:nth-child(7){--d:6}
+.ffd i{width:36px;height:36px;border-radius:50%;background:var(--raised);display:flex;align-items:center;justify-content:center;color:#fff}
+.ffd i svg{width:18px;height:18px}
+.ffd.on i{background:var(--streak)}
+.ffd.today i{background:var(--streak);animation:ffDay .5s 1.5s cubic-bezier(.3,1.6,.5,1) both}
+.ffd.today i svg{animation:ffDayIn .01s 1.5s both}
+@keyframes ffDay{0%{background:var(--raised);transform:scale(1)}50%{transform:scale(1.25)}100%{background:var(--streak);transform:none}}
+@keyframes ffDayIn{from{visibility:hidden}to{visibility:visible}}
+.ffd b{font-size:12px;font-weight:600;color:var(--muted)}
+.ffd.today b{color:var(--fg)}
+.ffmedal{width:96px;height:96px;border-radius:50%;background:var(--accent-text);color:#fff;display:flex;align-items:center;justify-content:center;animation:ffMedal .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes ffMedal{0%{opacity:0;transform:scale(.2) rotate(-30deg)}60%{opacity:1;transform:scale(1.12) rotate(6deg)}100%{transform:none}}
+.ffprs{display:flex;flex-direction:column;gap:8px;width:100%;max-width:360px}
+.ffpr{display:flex;align-items:baseline;gap:8px 12px;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-align:left;animation:ffRow .45s calc(.45s + var(--k) * .12s) cubic-bezier(.3,1.4,.5,1) both}
+.ffprn{flex:1;min-width:0;font-weight:600}
+.ffprv{font-size:15px}
+.ffprd{font-size:13px;color:var(--accent-text)}
+@keyframes ffRow{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+.ffnums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:360px}
+.ffn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-align:center;animation:ffRow .45s calc(.3s + var(--k) * .1s) cubic-bezier(.3,1.4,.5,1) both}
+.ffn b{font-size:32px;line-height:38px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ffn span{font-size:13px;color:var(--muted)}
+.ffn:nth-child(odd):last-child{grid-column:1/-1}
+.ffgoals{display:flex;flex-direction:column;gap:14px;width:100%;max-width:360px;text-align:left}
+.ffg{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);animation:ffRow .45s .35s cubic-bezier(.3,1.4,.5,1) both}
+.ffg+.ffg{animation-delay:.5s}
+.ffgt{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.ffgt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ffgl{font-size:13px;color:var(--muted)}
+.ffseg{display:flex;gap:4px}
+.ffseg i{flex:1;height:8px;border-radius:4px;background:var(--raised2);position:relative;overflow:hidden}
+.ffseg i.on{background:var(--fg)}
+.ffseg i.new::after{content:'';position:absolute;inset:0;background:var(--fg);transform-origin:0 50%;animation:ffFill .6s .9s cubic-bezier(.3,1.2,.5,1) both}
+@keyframes ffFill{from{transform:scaleX(0)}to{transform:none}}
+.ffbar{height:8px;border-radius:4px;background:var(--raised2);overflow:hidden}
+.ffbar i{display:block;height:100%;border-radius:4px;background:var(--fg);width:var(--b);animation:ffBar .9s .9s cubic-bezier(.3,1.1,.5,1) both}
+@keyframes ffBar{from{width:var(--a)}to{width:var(--b)}}
+.ffdots{position:absolute;top:calc(20px + env(safe-area-inset-top));left:24px;right:112px;display:flex;gap:6px;z-index:1}
+.ffdots i{flex:1;height:4px;border-radius:2px;background:var(--raised2);transition:background .3s}
+.ffdots i.on{background:var(--fg)}
+.finfx[data-k="done"] .ffdots,.finfx[data-k="done"] .ffskip,.finfx[data-k="done"] .ffgo{visibility:hidden}
+.ffskip{position:absolute;top:calc(2px + env(safe-area-inset-top));right:12px;height:44px;padding:0 12px;font-size:15px;color:var(--muted);z-index:1}
+.ffgo{position:absolute;left:24px;right:24px;bottom:calc(24px + env(safe-area-inset-bottom));width:auto;z-index:1}
+.sumhold>*{opacity:0}
+.sumin.sumquick>*{animation-delay:0s}.sumin.sumquick>*:nth-child(2){animation-delay:.06s}.sumin.sumquick>*:nth-child(3){animation-delay:.12s}.sumin.sumquick>*:nth-child(4){animation-delay:.18s}.sumin.sumquick>*:nth-child(5){animation-delay:.24s}.sumin.sumquick>*:nth-child(n+6){animation-delay:.3s}
+.sumin.sumquick .dg i[data-o]{animation-delay:.6s}
 @keyframes draw{to{stroke-dashoffset:0}}
-@keyframes finout{to{opacity:0;visibility:hidden}}
 .sumin>*{animation:rise .5s var(--ease) both}
 .sumin>*:nth-child(1){animation-delay:1.25s}.sumin>*:nth-child(2){animation-delay:1.32s}.sumin>*:nth-child(3){animation-delay:1.39s}.sumin>*:nth-child(4){animation-delay:1.46s}.sumin>*:nth-child(5){animation-delay:1.53s}.sumin>*:nth-child(n+6){animation-delay:1.6s}
-@keyframes finhold{to{visibility:hidden}}
-@media (prefers-reduced-motion:reduce){.finfx{background:none;animation:finhold .6s both!important}.finfx>*{display:none}.sumin>*{animation:none}}
+@media (prefers-reduced-motion:reduce){.finfx *,.finfx *::before,.finfx *::after{animation:none!important}.finfx{transition:none}.sumin>*{animation:none}}
 /* strength ranks */
 .rank-hero{display:flex;align-items:center;gap:16px;padding-top:4px}
 .rank-hero svg{flex:none}
@@ -3176,7 +3260,7 @@ const TMETRIC = {
   reps: { name: () => L('Reps', 'Reps'), of: (w) => w.ex.reduce((t, e) => t + e.sets.reduce((u, s) => u + (isWeightSet(s) && !isWarm(s) ? s.reps : 0), 0), 0) },
   time: { name: () => L('Time', 'Tid'), of: (w) => Math.max(0, (w.end || w.start) - w.start) / 60000 }
 };
-const fmtMetric = (m, v) => m === 'volume' ? (v >= 10000 ? fmtNum(Math.round(v / 100) / 10) + ' t' : fmtNum(Math.round(v)) + ' kg')
+const fmtMetric = (m, v) => m === 'volume' ? fmtNum(Math.round(v)) + ' kg' // volume always in kg, never tonnes (0.40)
   : m === 'reps' ? fmtNum(Math.round(v)) + ' reps' : (v >= 120 ? fmtNum(Math.round(v / 6) / 10) + ' h' : Math.round(v) + ' min');
 const workoutsIn = (a, b) => state.history.filter((w) => w.start >= a && w.start < b);
 function trainBuckets(p) {
@@ -3391,20 +3475,50 @@ function bodyMapHtml(fill, label, id, tags, tap, side) { // side: 'f' or 'b' sho
     <text x="50" y="199" text-anchor="middle" font-size="8.5" fill="#9A9AA0">${L('Front', 'Forside')}</text><text x="150" y="199" text-anchor="middle" font-size="8.5" fill="#9A9AA0">${L('Back', 'Bagside')}</text>${tags ? bmTagsSvg(tags) : ''}</svg>`;
 }
 
-/* ---- Recovery: a rough estimate from your hard sets and the time since ---- */
-const recHours = (n) => Math.min(72, Math.max(36, 24 + 6 * n)); // 2 sets ≈ 36 h, 6 sets ≈ 60 h, 8+ sets 72 h
-function recovery(now = Date.now()) {
-  const out = {}; BODY_MUSCLES.forEach((m) => { out[m] = { rec: 1, readyAt: 0, last: 0 }; });
-  state.history.forEach((w) => {
-    const t = w.end || w.start; if (t < now - 4 * DAY || t > now) return;
-    const by = {};
-    w.ex.forEach((e) => { if (isCardio(e.exId)) return; const m = (exById(e.exId) || {}).muscle; if (out[m]) by[m] = (by[m] || 0) + e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).length; });
-    Object.entries(by).forEach(([m, n]) => { if (!n) return; const T = recHours(n) * 3600000; const r = Math.min(1, Math.max(0, (now - t) / T)); const o = out[m];
-      if (r < o.rec) { o.rec = r; o.readyAt = t + T; } o.last = Math.max(o.last, t); });
+/* ---- Recovery (0.40): how many hours each muscle needs, from three things ----
+   1. Hard sets today. A warm-up counts 0, a set to failure 1.25, a set far lighter than your top set in that exercise (under 60 %) 0.5,
+      any other set 1. Need = 24 h + 6 h per hard set.
+   2. What you are used to: today's hard sets against your usual for that muscle (median of your sessions the 6 weeks before).
+      Less than usual → down to ×0.85, the same → ×1, double → ×1.3. First time, or after 3 weeks off → ×1.15.
+   3. Rest still left from earlier workouts: half of the hours that muscle still needed when you trained it again is added.
+   The result is kept between 24 and 96 hours, in whole hours. Sleep, food and stress count too, so it is a guide. */
+const REC_MIN = 24, REC_MAX = 96;
+const setLoad = (s, top) => (!isWeightSet(s) || isWarm(s) ? 0 : s.type === 'failure' ? 1.25 : top > 0 && Number(s.kg) > 0 && Number(s.kg) < top * 0.6 ? 0.5 : 1);
+function hardByMuscle(w) { // hard sets per muscle in one workout
+  const by = {};
+  w.ex.forEach((e) => { if (isCardio(e.exId)) return; const m = (exById(e.exId) || {}).muscle; if (!BODY_MUSCLES.includes(m)) return;
+    const top = Math.max(0, ...e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).map((x) => Number(x.kg) || 0));
+    const n = e.sets.reduce((t, x) => t + setLoad(x, top), 0); if (n) by[m] = (by[m] || 0) + n; });
+  return by;
+}
+let recCache = null;
+function recSessions(now) { // every session per muscle in the last 9 weeks, with its rest need worked out in order
+  const key = state.history.length + ':' + (state.history.length ? state.history[state.history.length - 1].end || state.history[state.history.length - 1].start : 0) + ':' + Math.floor(now / 60000);
+  if (recCache && recCache.key === key) return recCache.v;
+  const from = now - 63 * DAY, S = {}; BODY_MUSCLES.forEach((m) => { S[m] = []; });
+  state.history.filter((w) => { const t = w.end || w.start; return t >= from && t <= now; }).sort((a, b) => (a.end || a.start) - (b.end || b.start)).forEach((w) => {
+    const t = w.end || w.start;
+    Object.entries(hardByMuscle(w)).forEach(([m, n]) => {
+      const prev = S[m], before = prev.filter((x) => x.t >= t - 42 * DAY && x.t < t), lastT = prev.length ? prev[prev.length - 1].t : 0;
+      let factor = 1, why = '';
+      if (!before.length) { factor = 1.15; why = lastT ? 'back' : 'new'; }
+      else { const usual = Math.max(1, median(before.map((x) => x.n))), ratio = n / usual; factor = Math.min(1.3, Math.max(0.85, 0.7 + 0.3 * ratio)); why = ratio >= 1.25 ? 'more' : ratio <= 0.75 ? 'less' : '';
+        if (t - lastT > 21 * DAY) { factor *= 1.15; why = 'back'; } }
+      const left = Math.max(0, ...prev.map((x) => x.readyAt - t)) / 3600000; // hours that muscle still needed from earlier workouts
+      const h = Math.round(Math.min(REC_MAX, Math.max(REC_MIN, (24 + 6 * n) * factor + 0.5 * left)));
+      prev.push({ t, n, h, readyAt: t + h * 3600000, carry: Math.round(0.5 * left), why });
+    });
   });
+  recCache = { key, v: S }; return S;
+}
+function recovery(now = Date.now()) {
+  const out = {}, S = recSessions(now);
+  BODY_MUSCLES.forEach((m) => { const o = out[m] = { rec: 1, readyAt: 0, last: 0, need: 0, hard: 0, why: '', carry: 0 };
+    S[m].forEach((x) => { if (x.readyAt <= now - 0) { o.last = Math.max(o.last, x.t); return; } const r = Math.min(1, Math.max(0, (now - x.t) / (x.h * 3600000)));
+      if (x.readyAt > o.readyAt) { o.readyAt = x.readyAt; o.need = x.h; o.hard = x.n; o.why = x.why; o.carry = x.carry; } o.rec = Math.min(o.rec, r); o.last = Math.max(o.last, x.t); }); });
   return out;
 }
-const fmtIn = (ms) => { const h = Math.max(1, Math.round(ms / 3600000)); return h < 24 ? L('ready in ' + h + ' h', 'klar om ' + h + ' t') : L('ready in ' + Math.round(h / 24) + ' d', 'klar om ' + Math.round(h / 24) + ' d'); };
+const fmtIn = (ms) => { const h = Math.max(1, Math.round(ms / 3600000)); return L('ready in ' + h + ' h', 'klar om ' + h + ' t'); }; // always hours, never days
 const bmSeg = () => `<div class="seg" role="group" aria-label="${L('Body view', 'Visning af kroppen')}"><button data-act="bmView" data-v="rest" aria-pressed="${!ui.bmTags}">${L('Rest', 'Hvile')}</button><button data-act="bmView" data-v="up" aria-pressed="${!!ui.bmTags}">${L('Stronger %', 'Stærkere %')}</button></div>`;
 const REST_COL = '#FF4A3D'; // needs rest: red, the same family as the muscles an exercise hits
 function recoveryHtml() {
@@ -3887,7 +4001,7 @@ function insightsPaneHtml(p, since, W) {
   const stalled = ids.map((id) => ({ id, s: stallInfo(id) })).filter((x) => x.s).sort((x, y) => x.s.since - y.s.since);
   const row = (id, right, sub, cls) => `<button class="lrow" data-act="openLift" data-id="${esc(id)}"><span class="lmain"><span class="lname">${esc(exName(id))}</span><span class="lsub">${sub}</span></span><span class="ld${cls ? ' ' + cls : ''}">${right}</span></button>`;
   const A = periodStats(since, now + 1), B = periodStats(since - p * DAY, since), full = state.history.length && state.history[0].start <= since - p * DAY;
-  const cmp = [[L('Workouts', 'Træninger'), A.n, B.n, (v) => fmtNum(v)], [L('Hard sets', 'Hårde sæt'), A.sets, B.sets, (v) => fmtNum(v)], [L('Volume', 'Volumen'), A.vol, B.vol, (v) => fmtNum(Math.round(v / 100) / 10) + ' t'], [L('Time', 'Tid'), A.min, B.min, (v) => fmtHM(v)]];
+  const cmp = [[L('Workouts', 'Træninger'), A.n, B.n, (v) => fmtNum(v)], [L('Hard sets', 'Hårde sæt'), A.sets, B.sets, (v) => fmtNum(v)], [L('Volume', 'Volumen'), A.vol, B.vol, (v) => fmtNum(Math.round(v)) + ' kg'], [L('Time', 'Tid'), A.min, B.min, (v) => fmtHM(v)]];
   return `<div class="insintro"><h2>${L('Find your training patterns', 'Find dine træningsmønstre')}</h2><p>${L('Your biggest gains, your plateaus and how your training compares over time.', 'Din største fremgang, hvor du står stille, og hvordan din træning udvikler sig over tid.')}</p></div>
     ${patternCardHtml('insPattern')}
     <section class="acard static" id="mvm"><span><span class="at">${L('Month against month', 'Måned mod måned')}</span><span class="ak" style="display:block">${L('Average estimated strength', 'Gennemsnitlig estimeret styrke')}</span></span>${mvm}</section>
@@ -4078,7 +4192,7 @@ function vReadiness() {
     <section class="rdcard" id="readyCard"><span class="rdk">${L('Muscle readiness', 'Muskelparathed')}</span><span class="rdv"><span class="cu" id="readyPct">${rd.pct}</span><small>%</small></span>
       <span class="rds">${esc(sub)}</span><span class="rdbar dark"><span style="width:${rd.pct}%"></span></span></section>
     ${recoveryHtml()}
-    <p class="muted small" style="margin:0">${L(`Readiness is the average recovery of your ${BODY_MUSCLES.length} muscle groups. Each hard set adds rest: about 36 hours for 2 sets and up to 72 hours for 8 or more.`, `Parathed er gennemsnittet af restitutionen i dine ${BODY_MUSCLES.length} muskelgrupper. Hvert hårdt sæt giver mere hvile: cirka 36 timer for 2 sæt og op til 72 timer for 8 eller flere.`)}</p>
+    <p class="muted small" style="margin:0">${L(`Readiness is the average recovery of your ${BODY_MUSCLES.length} muscle groups. Each muscle needs 24 hours plus 6 per hard set, more if it was more than you are used to, plus half of any rest still left from before: between 24 and 96 hours.`, `Parathed er gennemsnittet af restitutionen i dine ${BODY_MUSCLES.length} muskelgrupper. Hver muskel skal bruge 24 timer plus 6 pr. hårdt sæt, mere hvis det var mere, end du er vant til, plus halvdelen af den hvile, der stadig mangler fra før: mellem 24 og 96 timer.`)}</p>
   </main>`;
 }
 
@@ -4235,24 +4349,25 @@ function barFigureHtml(kg) {
 }
 // the body after a workout: what you trained lights up, with how long each muscle should rest
 // after a workout: how long each muscle you trained needs before you train it hard again
-const fmtRestFor = (ms) => { const h = Math.max(1, Math.round(ms / 3600000)); if (h < 48) return h + ' ' + L('h', 't'); const d = Math.floor(h / 24), r = h % 24; return d + ' ' + L('d', 'd') + (r ? ' ' + r + ' ' + L('h', 't') : ''); }; // 2 d 12 h, so two times that differ never read the same
+const fmtRestFor = (ms, long) => { const h = Math.max(1, Math.round(ms / 3600000)); return h + ' ' + (long ? L(h === 1 ? 'hour' : 'hours', h === 1 ? 'time' : 'timer') : L('h', 't')); }; // always whole hours, never days: 66 h, not 2 d 18 h
 const fmtWhen = (t) => new Date(t).toLocaleString(LOC(), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+const REC_WHY = { more: ['more than usual', 'mere end normalt'], less: ['less than usual', 'mindre end normalt'], new: ['new for you', 'nyt for dig'], back: ['first in a while', 'første gang i et stykke tid'] };
 function sumMusclesHtml(w) {
-  const by = {}; w.ex.forEach((e) => { if (isCardio(e.exId)) return; const m = (exById(e.exId) || {}).muscle; if (BODY_MUSCLES.includes(m)) by[m] = (by[m] || 0) + e.sets.filter((x) => !isWarm(x)).length; });
+  const by = hardByMuscle(w);
   const ms = BODY_MUSCLES.filter((m) => by[m]); if (!ms.length) return '';
   const R = recovery(), now = Date.now();
   ms.sort((x, y) => R[y].readyAt - R[x].readyAt);
   const last = Math.max(...ms.map((m) => R[m].readyAt));
   const fill = (m) => (!by[m] ? '#3A3A3E' : R[m].rec < 1 ? mixHex('#8E4A42', REST_COL, Math.min(1, (1 - R[m].rec) * 1.4)) : '#6E6E72'); // only what you trained today
-  const most = Math.max(1, last - now); // the bars compare the rest each muscle needs: the longest is full
+  const most = REC_MAX * 3600000; // every bar on the same scale, 0 to 96 hours, so a bar means the same after every workout
   const row = (m) => { const r = R[m], left = r.readyAt - now;
-    return `<div class="row restrow"><span class="rrmain"><span class="rrname">${esc(mName(m))} <span class="muted small">· ${by[m]} ${by[m] === 1 ? L('set', 'sæt') : L('sets', 'sæt')}</span></span><span class="rrbar" aria-hidden="true"><i style="width:${(Math.max(0, Math.min(1, left / most)) * 100).toFixed(1)}%"></i></span></span>
+    return `<div class="row restrow"><span class="rrmain"><span class="rrname">${esc(mName(m))} <span class="muted small">· ${fmtNum(Math.round(by[m] * 10) / 10)} ${L(by[m] === 1 ? 'hard set' : 'hard sets', 'hårde sæt')}${r.why && REC_WHY[r.why] ? ' · ' + L(...REC_WHY[r.why]) : ''}${r.carry ? ' · ' + L(`+${r.carry} h from before`, `+${r.carry} t fra før`) : ''}</span></span><span class="rrbar" aria-hidden="true"><i style="width:${(Math.max(0, Math.min(1, left / most)) * 100).toFixed(1)}%"></i></span></span>
       <span class="rrright">${left > 0 ? `<b>${esc(fmtRestFor(left))}</b><span>${esc(fmtWhen(r.readyAt))}</span>` : `<b class="pos">${L('Ready', 'Klar')}</b>`}</span></div>`; };
   return `<section id="sumMuscles" class="sumcard"><div class="label">${L('Rest before next time', 'Hvile før næste gang')}</div>
-    <div class="resthead" id="restHead">${last > now ? `<span class="rhbig">${esc(fmtRestFor(last - now))}</span><span class="rhtxt">${L('until everything you trained today is recovered', 'til alt, du trænede i dag, er restitueret')} · ${esc(fmtWhen(last))}</span>` : `<span class="rhbig">${L('Ready', 'Klar')}</span><span class="rhtxt">${L('The muscles you trained are already recovered', 'Musklerne du trænede, er allerede restitueret')}</span>`}</div>
+    <div class="resthead" id="restHead">${last > now ? `<span class="rhbig">${esc(fmtRestFor(last - now, true))}</span><span class="rhtxt">${L('until everything you trained today is recovered', 'til alt, du trænede i dag, er restitueret')} · ${esc(fmtWhen(last))}</span>` : `<span class="rhbig">${L('Ready', 'Klar')}</span><span class="rhtxt">${L('The muscles you trained are already recovered', 'Musklerne du trænede, er allerede restitueret')}</span>`}</div>
     <div class="bmwrap">${bodyMapHtml(fill, L('Trained today: ', 'Trænet i dag: ') + ms.map(mName).join(', '), 'sumMap')}</div>
     <div class="list">${ms.map(row).join('')}</div>
-    <p class="muted small" style="margin:0">${L('Other muscles are free to train. Times are an estimate from how many hard sets you did.', 'Andre muskler kan du træne frit. Tiderne er et skøn ud fra, hvor mange hårde sæt du tog.')}</p></section>`;
+    <p class="muted small" style="margin:0">${L('Other muscles are free to train. Each time comes from your hard sets today, what you are used to, and rest still left from earlier workouts. Bars run from 0 to 96 hours.', 'Andre muskler kan du træne frit. Hver tid kommer fra dine hårde sæt i dag, hvad du er vant til, og hvile, der stadig mangler fra tidligere træninger. Bjælkerne går fra 0 til 96 timer.')}</p></section>`;
 }
 // after a workout: your weekly goal and your own goals, with what this workout added
 function sumGoalsHtml(S, w) {
@@ -4295,9 +4410,9 @@ function vSummary() {
   else if (goalHitNow && S.goalNow === g.count) head = g.per === 'week' ? 'Weekly goal reached' : 'Monthly goal reached';
   else head = ['Good session', 'Solid workout', 'Well done', 'Nice work'][S.pick];
   const top = S.prs.length ? S.prs.reduce((m, q) => (!m || (q.set.kg || 0) > (m.set.kg || 0) ? q : m), null) : null;
-  const rows = [];
-  rows.push(['Personal records', S.prs.length ? S.prs.length + ' new' : 'None this time']);
-  rows.push(['Weight', S.upLifts ? `+${fmtNum(Math.round(S.upKg * 10) / 10)} kg on ${S.upLifts} lift${S.upLifts > 1 ? 's' : ''}` : 'Same as last time']);
+  const rows = []; // only what is news: nothing to say, no row (0.40, less clutter)
+  // records: the headline above already says how many
+  if (S.upLifts) rows.push(['Weight', `+${fmtNum(Math.round(S.upKg * 10) / 10)} kg on ${S.upLifts} lift${S.upLifts > 1 ? 's' : ''}`]);
   if (S.cMin && S.volume > 0) rows.push(['Cardio', fmtCardio({ min: S.cMin, km: S.cKm })]);
   const unit = S.streak.per + (S.streak.n === 1 ? '' : 's');
   const exList = w ? w.ex.map((e) => {
@@ -4305,20 +4420,19 @@ function vSummary() {
     const right = isCardio(e.exId) ? fmtCardio(cardioTotal(e.sets)) : e.sets.length + ' set' + (e.sets.length === 1 ? '' : 's') + (best ? ' · best ' + fmtSet(best) : '');
     return `<div class="row"><span>${esc(exName(e.exId))}</span><span class="right">${esc(right)}</span></div>`;
   }).join('') : '';
-  const stats = [[fmtDur(S.dur), 'Time'], [String(S.sets), 'Sets'], S.volume > 0 ? [fmtNum(Math.round(S.volume / 100) / 10) + ' t', 'Volume'] : S.cMin ? [fmtCardio({ min: S.cMin }), 'Cardio'] : null].filter(Boolean);
-  const intro = S.intro; S.intro = false;
-  if (intro) setTimeout(() => document.querySelectorAll('.finfx').forEach((el) => el.remove()), 1650); // whatever the motion settings, the page never stays covered
-  return `${intro ? `<div class="finfx" aria-hidden="true"><svg viewBox="0 0 64 64" width="88" height="88"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M20 33l8 8 16-17" fill="none" stroke="var(--fg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Workout complete</span></div>` : ''}
-  <main class="screen${intro ? ' sumin' : ''}" style="gap:24px">
-    <div class="sumtop"><span style="font-weight:500">Workout complete</span><span class="mono">${esc(S.name)} · ${fmtDur(S.dur)} · ${S.sets} sets</span></div>
+  const stats = [[fmtDur(S.dur), 'Time'], [String(S.sets), 'Sets'], S.volume > 0 ? [fmtNum(Math.round(S.volume)) + ' kg', 'Volume'] : S.cMin ? [fmtCardio({ min: S.cMin }), 'Cardio'] : null].filter(Boolean);
+  const intro = S.intro && !window.__noFinFx; S.intro = false;
+  if (intro) finStart();
+  return `${intro ? finFxHtml(S) : ''}
+  <main class="screen${intro ? ' sumhold' : ''}" style="gap:24px">
+    <div class="sumtop" id="sumTop"><span class="sumdone">${L('Workout complete', 'Træning færdig')}</span><span class="mono">${esc(S.name)} · ${fmtDur(S.dur)} · ${S.sets} ${L('sets', 'sæt')}</span></div>
     ${S.celebrate && head !== (g.per === 'week' ? 'Weekly goal reached' : 'Monthly goal reached') ? `<div class="prline" id="goalHit" style="font-size:15px"><span class="acc" style="font-weight:500">${g.per === 'week' ? 'Weekly' : 'Monthly'} goal reached</span><span class="mono">${g.count} of ${g.count}</span></div>` : ''}
     <div class="recordhead">${top ? `<span class="k">${S.prs.length > 1 ? `Record day · ${S.prs.length} new records` : 'New record'}</span>` : ''}
       <h1 class="title" id="sumHead" style="margin:0">${esc(top ? top.name : head)}</h1>
       ${top ? `<div class="v"><span class="mono">${esc(fmtSet(top.set).replace(' kg', ''))}</span><span class="mono">${esc(top.diff)}</span></div>` : ''}</div>
     ${sumCountHtml(S, w)}
-    <div style="display:flex;align-items:center;gap:12px">${flameHtml(S.streak.n, S.streak.n + ' ' + unit + ' streak', 40)}<div><div id="streakLabel" style="font-weight:500">${S.streak.n} ${unit} in a row</div><div class="muted small">${S.streak.n ? 'Keep the bar loaded' : 'Your next streak starts now'}</div></div></div>
-    <div class="sumstats">${stats.map(([v, k]) => `<div><span class="mono${intro ? ' cu' : ''}">${esc(v)}</span><span>${k}</span></div>`).join('')}</div>
-    <section class="list">${rows.map(([k, v]) => `<div class="row"><span class="muted">${k}</span><span class="right${/^\+|new|reached/.test(v) ? ' pos' : ''}" style="color:${/^\+|reached/.test(v) ? 'var(--up)' : 'var(--fg)'}">${esc(v)}</span></div>`).join('')}</section>
+    <div class="sumstats sum4">${stats.map(([v, k]) => `<div><span class="mono${intro ? ' cu' : ''}">${esc(v)}</span><span>${k}</span></div>`).join('')}<div class="sumstreak"><span class="mono" id="sumStreakN">${flameIcon(15, S.streak.n > 0)}${S.streak.n}</span><span id="streakLabel"><b class="vh">${S.streak.n} </b>${unit} in a row</span></div></div>
+    ${rows.length ? `<section class="list">${rows.map(([k, v]) => `<div class="row"><span class="muted">${k}</span><span class="right${/^\+|new|reached/.test(v) ? ' pos' : ''}" style="color:${/^\+|reached/.test(v) ? 'var(--up)' : 'var(--fg)'}">${esc(v)}</span></div>`).join('')}</section>` : ''}
     ${sumGoalsHtml(S, w)}
     ${w ? sumMusclesHtml(w) : ''}
     ${S.prs.length > 1 ? `<section class="list"><div class="label">Your records</div>${S.prs.map((q) => `<div class="row"><span>${esc(q.name)}</span><span class="right r2"><span style="color:var(--fg)">${fmtSet(q.set)}</span><span class="pos">${esc(q.diff)}</span></span></div>`).join('')}</section>` : ''}
@@ -4327,7 +4441,7 @@ function vSummary() {
     ${S.badges && S.badges.length ? `<section id="newBadges"><div class="label">${S.badges.length === 1 ? L('New achievement', 'Ny præstation') : L('New achievements', 'Nye præstationer')}</div><div class="bgrid">${S.badges.map((id) => badgeCell(badgeById(id))).join('')}</div></section>` : ''}
     ${w ? `<section class="fold${ui.sumEx ? ' open' : ''}" id="sumExercises" data-glide><button class="foldhead" data-act="sumEx" aria-expanded="${!!ui.sumEx}"><span class="ft">Exercises</span><span class="fs">${w.ex.length}</span><span class="chev" aria-hidden="true">${svg('<path d="m6 9 6 6 6-6"/>', 18, 1.5)}</span></button>
       ${ui.sumEx ? `<div class="foldbody ap list" id="sumExBody">${exList}</div>` : ''}</section>` : ''}
-    <section><button class="btn" data-act="summaryDone">Done</button></section></main>`;
+    <section style="display:flex;flex-direction:column;gap:4px"><button class="btn" data-act="summaryDone">Done</button><button class="btn-quiet" data-act="finReplay" id="finReplay">${L('See the highlights again', 'Se højdepunkterne igen')}</button></section></main>`;
 }
 function vEditProfile() {
   const s = state.settings;
@@ -4681,7 +4795,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.39';
+const FAQ_VERSION = '0.40';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -4711,9 +4825,12 @@ const FAQ = {
     ['What does the number after a workout count?', 'Hvad tæller tallet efter en træning?',
       'Every workout in your history, also the ones you imported. The bar shows how far you are to the next milestone. Delete a workout and it no longer counts.',
       'Alle træninger i din historik, også dem du har importeret. Bjælken viser, hvor langt du er mod næste milepæl. Sletter du en træning, tæller den ikke med længere.'],
+    ['What happens when I finish a workout?', 'Hvad sker der, når jeg afslutter en træning?',
+      'A few screens you tap through: Training finished, your streak, any new records, the workout in numbers and how much closer you got to your goals. Tap anywhere or Continue for the next one, or Skip to go straight to the summary.',
+      'Et par skærme, du trykker dig igennem: Træning færdig, din streak, eventuelle nye rekorder, træningen i tal og hvor meget tættere du kom på dine mål. Tryk hvor som helst eller på Fortsæt for den næste, eller Spring over for at gå direkte til opsummeringen.'],
     ['How long should I rest after a workout?', 'Hvor længe skal jeg hvile efter en træning?',
-      'When you finish, Rest before next time shows how long each muscle you trained needs and when it is ready. It is an estimate from how many hard sets you did. Muscles you did not train are free to train.',
-      'Når du er færdig, viser Hvile før næste gang, hvor længe hver muskel du trænede skal hvile, og hvornår den er klar. Det er et skøn ud fra, hvor mange hårde sæt du tog. Muskler du ikke trænede, kan du træne frit.'],
+      'When you finish, Rest before next time shows in hours how long each muscle you trained needs and when it is ready. It comes from your hard sets, what you are used to and rest left from earlier workouts. Muscles you did not train are free to train.',
+      'Når du er færdig, viser Hvile før næste gang i timer, hvor længe hver muskel du trænede skal hvile, og hvornår den er klar. Det kommer fra dine hårde sæt, hvad du er vant til, og hvile der mangler fra tidligere træninger. Muskler du ikke trænede, kan du træne frit.'],
     ['How do I log a set?', 'Hvordan logger jeg et sæt?',
       'Type the weight and reps and tap the tick. Empty fields use the faded numbers from last time, so you can tick straight away when you did the same.',
       'Skriv vægt og reps, og tryk på fluebenet. Tomme felter bruger de svage tal fra sidst, så du kan trykke med det samme, hvis du lavede det samme.'],
@@ -4795,8 +4912,8 @@ const FAQ = {
       'Your progress: estimated strength, training volume, reps and time per week, muscle recovery, muscle activity on the body, your training pattern and a review that compares periods.',
       'Din fremgang: estimeret styrke, træningsvolumen, reps og tid per uge, muskelrestitution, muskelaktivitet på kroppen, dit træningsmønster og en gennemgang, der sammenligner perioder.'],
     ['How is recovery estimated?', 'Hvordan bliver restitution skønnet?',
-      'From your hard sets for each muscle and the time since: 2 sets take about 36 hours, 8 or more about 72. Sleep, food and stress count too, so treat it as a guide.',
-      'Ud fra dine hårde sæt for hver muskel og tiden siden: 2 sæt tager cirka 36 timer, 8 eller flere cirka 72. Søvn, mad og stress tæller også, så brug det som en rettesnor.'],
+      'In whole hours, for each muscle: 24 hours plus 6 per hard set. A warm-up counts 0, a set to failure 1.25 and a set under 60 % of your top weight in that exercise 0.5. Then it compares with what you are used to (your usual hard sets for that muscle the 6 weeks before): less than usual takes it down to ×0.85, double up to ×1.3, and a first time or the first in 3 weeks ×1.15. Half of any rest the muscle still needed from earlier workouts is added. The result is between 24 and 96 hours. Sleep, food and stress count too, so treat it as a guide.',
+      'I hele timer, for hver muskel: 24 timer plus 6 pr. hårdt sæt. Et opvarmningssæt tæller 0, et sæt til failure 1,25 og et sæt under 60 % af din tungeste vægt i øvelsen 0,5. Så sammenlignes med, hvad du er vant til (dine normale hårde sæt for musklen de 6 uger før): mindre end normalt trækker ned til ×0,85, det dobbelte op til ×1,3, og første gang eller første gang i 3 uger ×1,15. Halvdelen af den hvile, musklen stadig manglede fra tidligere træninger, lægges til. Resultatet ligger mellem 24 og 96 timer. Søvn, mad og stress tæller også, så brug det som en rettesnor.'],
     ['How can I fix a workout I logged wrong?', 'Hvordan retter jeg en træning, jeg har logget forkert?',
       'Open it from Recent workouts and tap Edit workout. You can change weights, reps and set types, and add or remove sets and exercises.',
       'Åbn den fra Recent workouts, og tryk Edit workout. Du kan rette vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
@@ -5163,7 +5280,7 @@ const WIDGETS = {
     const wk = weekKey(Date.now()); const v = (a, b) => state.history.filter((w) => w.start >= a && w.start < b).reduce((t, w) => t + w.ex.reduce((u, e) => u + volOf(e.sets), 0), 0);
     const into = Date.now() - wk; const now = v(wk, Infinity), last = v(wk - 7 * DAY, wk - 7 * DAY + into); // same point in last week, so Monday morning is no −100 %
     const pct = last > 0 && now > 0 ? Math.round((now / last - 1) * 100) : null;
-    return ['Volume', fmtNum(Math.round(now / 100) / 10) + ' t', pct === null ? (now ? 'This week' : 'Nothing lifted yet this week') : `${pct >= 0 ? '+' : '−'}${Math.abs(pct)} % vs this time last week`]; }, act: 'openArena' },
+    return ['Volume', fmtNum(Math.round(now)) + ' kg', pct === null ? (now ? 'This week' : 'Nothing lifted yet this week') : `${pct >= 0 ? '+' : '−'}${Math.abs(pct)} % vs this time last week`]; }, act: 'openArena' },
   weight: { name: 'Bodyweight', html() { const ws = state.body.weights; if (!ws.length) return ['Weight', '—', 'Log your weight']; const l = ws[ws.length - 1]; const f = ws.find((x) => x.t >= l.t - 30 * DAY) || ws[0]; const d = Math.round((l.kg - f.kg) * 10) / 10; return ['Weight', fmtNum(l.kg) + ' kg', d ? `${d > 0 ? '+' : '−'}${fmtNum(Math.abs(d))} kg in 30 days` : 'Steady']; }, act: 'openBody' },
   prs: { name: 'Records this month', html() { const m = new Date(Date.now()); m.setDate(1); m.setHours(0, 0, 0, 0); const n = state.history.filter((w) => w.start >= m.getTime()).reduce((t, w) => t + workoutPrs(w).length, 0); return ['Records', String(n), 'This month']; }, act: 'openProgress' },
   hours: { name: 'Time trained', html() { const wk = weekKey(Date.now()); const ms = state.history.filter((w) => w.start >= wk).reduce((t, w) => t + (w.end - w.start), 0); return ['Time', fmtDur(ms) || '0 min', 'This week']; }, act: 'openProgress' }
@@ -5703,7 +5820,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.39' };
+const PRIVACY_UPDATED = { en: '22 December 2026', da: '22. december 2026', v: '0.40' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -5744,8 +5861,14 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.39';
+const VERSION = '0.40';
 const CHANGELOG = [
+  ['0.40', [
+    ['A finish you tap through: Training finished, then your streak with the flame lighting up and this week’s days filling in, then any new records, your workout in numbers counting up, and how much closer you got to your goals', 'En afslutning, du trykker dig igennem: Træning færdig, så din streak, hvor flammen tænder og ugens dage fyldes ud, så nye rekorder, din træning i tal, der tæller op, og hvor meget tættere du kom på dine mål'],
+    ['Rest is shown in whole hours, like 66 h, never days. The bars all run from 0 to 96 hours, so they mean the same every time', 'Hvile vises i hele timer, fx 66 t, aldrig dage. Bjælkerne går alle fra 0 til 96 timer, så de betyder det samme hver gang'],
+    ['Rest now depends on your hard sets (warm-ups 0, to failure 1.25, light back-off sets 0.5), on what you are used to, and on rest still left from earlier workouts. Each muscle says why', 'Hvile afhænger nu af dine hårde sæt (opvarmning 0, til failure 1,25, lette nedtrapningssæt 0,5), af hvad du er vant til, og af hvile, der stadig mangler fra tidligere træninger. Hver muskel siger hvorfor'],
+    ['Workout complete is bigger at the top of the summary', 'Træning færdig står større øverst i opsummeringen'],
+    ['Volume is shown in kg everywhere, like 7.500 kg, not in tonnes', 'Volumen vises i kg overalt, fx 7.500 kg, ikke i ton']]],
   ['0.39', [
     ['A shorter Arena: the streak and achievements are gone from it, as you already have them elsewhere. The streak is on Today and in the menu, achievements are at the top of your profile', 'Et kortere Arena: streak og præstationer er fjernet derfra, da du allerede har dem andre steder. Din streak står på I dag og i menuen, og dine præstationer øverst på din profil']]],
   ['0.38.1', [
@@ -6085,7 +6208,7 @@ function enterScreen(prev) {
   }
   if (calm()) return;
   if (!m.classList.contains('sumin')) stagger(m); // the summary has its own entrance after the check
-  countUps(m, m.classList.contains('sumin') ? 1300 : 60);
+  if (!m.classList.contains('sumhold')) countUps(m, m.classList.contains('sumin') ? 1300 : 60); // the summary counts up after the finish screen
   if (dir === 'tab') { const t = $app.querySelector('nav.tabs [aria-current="page"]'); if (t) t.classList.add('tbump'); }
   clearTimeout(enterT); enterT = setTimeout(() => m.classList.remove('enter', 'stgon'), 1700); // done: drop the layers
 }
@@ -6396,7 +6519,7 @@ function saveWorkout() {
   const prevVol = prevSame ? prevSame.ex.reduce((t, e) => t + volOf(e.sets), 0) : 0;
   const end = Date.now();
   const ranksBefore = rankReady() ? rankAll(end) : null;
-  const questsBefore = weekQuests();
+  const questsBefore = weekQuests(), streakBefore = streakInfo().n;
   state.history.push({ id: a.id, dayId: a.dayId, name: a.name, start: a.start, end, ex });
   const rankUps = ranksBefore ? rankUpsBetween(ranksBefore, rankAll(end)).filter((u) => ex.some((e) => e.exId === u.exId)) : [];
   const f = findDay(a.dayId);
@@ -6408,11 +6531,96 @@ function saveWorkout() {
   const newBadges = syncBadges();
   save(true);
   ui.finish = null;
-  ui.summary = { id: a.id, name: a.name, count: state.history.length, dur: end - a.start, ...sum, volPct: prevVol > 0 && sum.volume > 0 ? (sum.volume / prevVol - 1) : null, streak: streakInfo(), goalNow: state.goal ? goalPeriods().slice(-1)[0].n : null, pick: Math.floor(Math.random() * 4), badges: newBadges, rankUps, quests: weekQuests().filter((q) => q.done && !(questsBefore.find((x) => x.id === q.id) || {}).done) };
+  ui.summary = { id: a.id, name: a.name, count: state.history.length, dur: end - a.start, ...sum, volPct: prevVol > 0 && sum.volume > 0 ? (sum.volume / prevVol - 1) : null, streak: streakInfo(), streakBefore, goalNow: state.goal ? goalPeriods().slice(-1)[0].n : null, pick: Math.floor(Math.random() * 4), badges: newBadges, rankUps, quests: weekQuests().filter((q) => q.done && !(questsBefore.find((x) => x.id === q.id) || {}).done) };
   notesAfterWorkout(state.history[state.history.length - 1], ui.summary);
   ui.summary.intro = true; ui.sumEx = false;
   ui.stack = []; ui.screen = 'summary'; render(); window.scrollTo(0, 0);
 }
+/* ---- the finish (0.40): screens you tap through, like a streak screen in a language app ----
+   1 Training finished (goes on by itself) · 2 your streak: the flame lights, the number rolls, this week's days fill in ·
+   3 new records, only if you set one · 4 the workout in numbers, counting up like Analytics · 5 your goals, the bars filling to
+   where this workout took them · then the summary. Taps count from the start, so a double tap on Finish presses nothing;
+   from 1.2 s a tap anywhere (or Continue) goes to the next screen, Skip goes to the summary. */
+let finT = [], finI = 0;
+const finOwnGoals = (w) => goalsList().filter((x) => w && x.kind === 'lift' && w.ex.some((e) => e.exId === x.exId) && (!x.hit || x.hit >= w.start));
+function finSlides(S) {
+  const w = state.history.find((x) => x.id === S.id), out = ['done', 'streak'];
+  if (S.prs.length) out.push('prs');
+  out.push('nums');
+  if (state.goal || finOwnGoals(w).length) out.push('goals');
+  return out;
+}
+function finFxHtml(S) {
+  const st = S.streak, before = S.streakBefore == null ? st.n : S.streakBefore, up = st.n > before, per = st.per;
+  const w = state.history.find((x) => x.id === S.id), slides = finSlides(S);
+  const unitN = (n) => (per === 'week' ? L(n === 1 ? 'week in a row' : 'weeks in a row', n === 1 ? 'uge i træk' : 'uger i træk') : L(n === 1 ? 'month in a row' : 'months in a row', n === 1 ? 'måned i træk' : 'måneder i træk'));
+  const mon = startOfDay(Date.now() - todayIndex() * DAY), ti = todayIndex();
+  const days = Array.from({ length: 7 }, (_, d) => state.history.some((x) => x.start >= mon + d * DAY && x.start < mon + (d + 1) * DAY && x.id !== S.id));
+  const names = L(['M', 'T', 'W', 'T', 'F', 'S', 'S'], ['M', 'T', 'O', 'T', 'F', 'L', 'S']);
+  const perStart = per === 'week' ? mon : new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
+  const inPer = state.history.filter((x) => x.start >= perStart).length, need = st.need || 1;
+  const sub = up ? (before ? L('Streak extended', 'Streaken er forlænget') : L('A new streak starts', 'En ny streak starter'))
+    : inPer >= need ? L(per === 'week' ? 'This week is done' : 'This month is done', per === 'week' ? 'Denne uge er klaret' : 'Denne måned er klaret')
+    : L(`${inPer} of ${need} this ${per}. ${need - inPer} more keeps it going`, `${inPer} af ${need} denne ${per === 'week' ? 'uge' : 'måned'}. ${need - inPer} mere holder den i gang`);
+  const roll = (a, b) => `<span class="ffnum${a !== b ? ' roll' : ''}" aria-label="${b}"><span class="o">${a}</span><span class="n">${b}</span></span>`;
+  const H = {};
+  H.done = `<div class="ffcheck"><svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--fg)" stroke-width="3"/><path d="M20 33l8 8 16-17" fill="none" stroke="var(--fg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h1 class="ffbig">${L('Training finished', 'Træning færdig')}</h1><p class="ffline mono">${esc(S.name)} · ${fmtDur(S.dur)} · ${S.sets} ${L('sets', 'sæt')}</p>`;
+  H.streak = `<div class="fflame${up ? ' up' : ''}" aria-hidden="true"><svg class="ffoff" viewBox="0 0 64 80"><path d="${FLAME_OUT}" fill="var(--raised2)"/></svg>
+        <svg class="ffon" viewBox="0 0 64 80"><path d="${FLAME_OUT}" fill="var(--streak)"/><path d="${FLAME_IN}" fill="#FFF" fill-opacity=".42"/></svg></div>
+      <div class="ffcount">${roll(up ? before : st.n, st.n)}<span class="ffunit">${esc(unitN(st.n))}</span></div>
+      <div class="ffsub${up ? ' up' : ''}" id="ffSub">${esc(sub)}</div>
+      <div class="ffweek" aria-label="${L('This week', 'Denne uge')}">${days.map((on, d) => `<span class="ffd${on ? ' on' : ''}${d === ti ? ' today' : ''}"><i>${on || d === ti ? ICON.check : ''}</i><b>${names[d]}</b></span>`).join('')}</div>`;
+  if (S.prs.length) H.prs = `<div class="ffmedal" aria-hidden="true">${svg(BADGE_GLYPH.prs, 46, 1.6)}</div>
+      <h1 class="ffbig">${S.prs.length > 1 ? L(`${S.prs.length} new records`, `${S.prs.length} nye rekorder`) : L('New record', 'Ny rekord')}</h1>
+      <div class="ffprs">${S.prs.slice(0, 4).map((q, k) => `<div class="ffpr" style="--k:${k}"><span class="ffprn">${esc(q.name)}</span><span class="mono ffprv">${esc(fmtSet(q.set))}</span>${q.diff ? `<span class="mono ffprd">${esc(q.diff)}</span>` : ''}</div>`).join('')}</div>`;
+  const vol = S.volume > 0 ? [fmtNum(Math.round(S.volume)) + ' kg', L('Volume', 'Volumen')] : null; // in kg: 7.500 kg says more than 7,5 t
+  const vp = S.volPct != null && isFinite(S.volPct) ? Math.round(S.volPct * 100) : null;
+  const reps = w ? w.ex.reduce((t, e) => t + (isCardio(e.exId) ? 0 : e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).reduce((u, x) => u + (Number(x.reps) || 0), 0)), 0) : 0;
+  H.nums = `<h1 class="ffbig">${L('Your workout in numbers', 'Din træning i tal')}</h1>
+      <div class="ffnums">${[[String(S.sets), L('Sets', 'Sæt')], vol, [fmtNum(reps), L('Reps', 'Reps')], [fmtDur(S.dur), L('Time', 'Tid')], S.cMin ? [fmtCardio({ min: S.cMin }), 'Cardio'] : null].filter(Boolean).map(([v, k], i) => `<div class="ffn" style="--k:${i}"><b class="cu">${esc(v)}</b><span>${k}</span></div>`).join('')}</div>
+      ${vp != null ? `<p class="ffline" id="ffVolPct">${vp >= 0 ? `<b class="pos">+${fmtNum(vp)} %</b> ` + L('volume compared with last time', 'volumen i forhold til sidst') : `${fmtNum(vp)} % ` + L('volume compared with last time', 'volumen i forhold til sidst')}</p>` : ''}`;
+  if (slides.includes('goals')) {
+    const g = state.goal, rows = [];
+    if (g) { const now = Math.min(S.goalNow, g.count), was = Math.max(0, Math.min(g.count, S.goalNow - 1));
+      rows.push(`<div class="ffg" id="ffWeek"><div class="ffgt"><span>${g.per === 'week' ? L('This week', 'Denne uge') : L('This month', 'Denne måned')}</span><b class="mono">${now} ${L('of', 'af')} ${g.count}</b></div>
+        <div class="ffseg">${Array.from({ length: g.count }, (_, i) => `<i class="${i < was ? 'on' : i < now ? 'new' : ''}"></i>`).join('')}</div>
+        <span class="ffgl">${S.goalNow >= g.count ? L('Goal reached', 'Mål nået') : L(`One workout closer. ${g.count - S.goalNow} more to go`, `Én træning tættere på. ${g.count - S.goalNow} mere tilbage`)}</span></div>`); }
+    finOwnGoals(w).slice(0, 2).forEach((x) => {
+      const b = goalVal(x, w.start), v = goalVal(x), pb = b ? goalPct(x, b) : 0, pn = goalPct(x, v);
+      const gain = v > (b || 0) ? (b > 0 ? (x.mode === 'pct' ? `+${fmtNum(Math.round((v / b - 1) * 1000) / 10)} %` : `+${fmtNum(Math.round((v - b) * 10) / 10)} kg`) : '') : '';
+      rows.push(`<div class="ffg ffown"><div class="ffgt"><span class="uw">${esc(goalTitle(x))}</span><b class="mono">${Math.round(pn * 100)} %</b></div>
+        <div class="ffbar"><i style="--a:${(pb * 100).toFixed(1)}%;--b:${(pn * 100).toFixed(1)}%"></i></div>
+        <span class="ffgl">${goalDone(x, v) ? L('Goal reached', 'Mål nået') : gain ? L(`${gain} closer to your goal today`, `${gain} tættere på dit mål i dag`) : !b && v ? L('Your first lift towards it', 'Dit første løft mod det') : L('Same as before. Next time', 'Det samme som før. Næste gang')}</span></div>`); });
+    H.goals = `<h1 class="ffbig">${L('Closer to your goals', 'Tættere på dine mål')}</h1><div class="ffgoals">${rows.join('')}</div>`;
+  }
+  return `<div class="finfx" id="finFx" role="dialog" aria-label="${L('Training finished', 'Træning færdig')}" data-act="finNext" data-k="done">
+    <div class="ffdots" aria-hidden="true">${slides.slice(1).map(() => '<i></i>').join('')}</div>
+    <button class="ffskip" data-act="finSkip">${L('Skip', 'Spring over')}</button>
+    ${slides.map((k) => `<section class="ffs ffs-${k}${k === 'done' ? ' cur' : ''}" data-k="${k}">${H[k]}</section>`).join('')}
+    <button class="btn ffgo" data-act="finNext">${L('Continue', 'Fortsæt')}</button></div>`;
+}
+function finShow(i) {
+  const fx = document.getElementById('finFx'); if (!fx) return;
+  const sl = [...fx.querySelectorAll('.ffs')]; if (i >= sl.length) { finEnd(); return; }
+  finI = i; sl.forEach((x, k) => x.classList.toggle('cur', k === i));
+  fx.dataset.k = sl[i].dataset.k;
+  fx.querySelectorAll('.ffdots i').forEach((d, k) => d.classList.toggle('on', k < i));
+  if (sl[i].dataset.k === 'nums' && !calm()) countUps(sl[i], 250);
+  window.__finAt = Date.now();
+}
+function finStart() {
+  finT.forEach(clearTimeout); finT = []; finI = 0; window.__finT0 = Date.now(); window.__finAt = Date.now();
+  finT.push(setTimeout(() => { if (finI === 0) finShow(1); }, calm() ? 900 : 1500)); // Training finished goes on to the streak by itself
+}
+function finEnd() {
+  finT.forEach(clearTimeout); finT = [];
+  const fx = document.getElementById('finFx'), m = document.querySelector('main.sumhold');
+  if (m) { m.classList.remove('sumhold'); m.classList.add('sumin', 'sumquick'); if (!calm()) countUps(m, 250); }
+  if (!fx) return;
+  fx.classList.add('out'); setTimeout(() => fx.remove(), calm() ? 0 : 320);
+}
+
 function discardWorkout() {
   state.active = null; // split pointer does NOT move
   save(true); ui.stack = []; ui.screen = 'today'; render(); window.scrollTo(0, 0);
@@ -7638,6 +7846,9 @@ const A = {
   finUpdate(d) { ui.finish.updateRoutine = d.v === '1'; A.askFinish(); },
   saveWorkout() { closeModal(); saveWorkout(); },
   sumEx() { ui.sumEx = !ui.sumEx; render(); },
+  finNext() { if (Date.now() - (window.__finT0 || 0) < 1200 || Date.now() - (window.__finAt || 0) < 250) return; finShow(finI + 1); }, // the first 1.2 s keep a double tap on Finish from pressing anything
+  finReplay() { if (!ui.summary) return; ui.summary.intro = true; window.scrollTo(0, 0); render(); },
+  finSkip() { if (Date.now() - (window.__finT0 || 0) < 1200) return; finEnd(); },
   summaryDone() { ui.sumEx = false; ui.summary = null; ui.stack = []; ui.screen = 'today'; navDir = 'tab'; render(); window.scrollTo(0, 0); },
   // progress
   period(d) { ui.period = Number(d.p); ui.popMenu = null; render(); },
