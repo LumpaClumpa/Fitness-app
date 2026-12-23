@@ -1909,7 +1909,28 @@ html[data-theme="light"] :is(.mecard,.lbrow.me){background:var(--fill)}
 @media (prefers-reduced-motion:reduce){#restfull,.rfarc{transition:none}}
 
 /* ==== SECTION card (0.42 drafts) ==== */
-/* keep this line */
+/* colours as in C6Colours / C1Card: Copper starts lighter and its streak is #FFB35C */
+.kc7{--cbg:linear-gradient(135deg,#9c5530,#5a2a12 58%,#6f3619);--csub:#F3D2BF;--cstr:#FFB35C}
+/* Today: your streak sits under "N of 45", in the card's streak colour */
+.ktoday .kof{position:relative}
+.ktst{position:absolute;right:0;top:100%;margin-top:calc(5 * var(--u));display:flex;align-items:center;justify-content:flex-end;gap:calc(4 * var(--u));font-size:calc(15 * var(--u));line-height:calc(18 * var(--u));font-weight:700;color:var(--cstr);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ktst .kfl{width:calc(11 * var(--u));height:calc(14 * var(--u))}
+/* "N to <next>": right of the holes, on two lines when it is long, never into the edge */
+.ktoday .kbot{gap:0}
+.ktoday .kbot>.kholes{margin-right:calc(2 * var(--u))}
+.ktoday .knext{min-width:0;white-space:normal;text-align:right;line-height:calc(16 * var(--u));text-wrap:balance}
+/* the big holes (summary): the count 10 below them, as drawn */
+.kpunch:has(.kholes.big){gap:calc(10 * var(--u))}
+/* the small cards: the ring line grows with the card, as in the fan */
+.kmini{container-type:inline-size}
+.kmini b{border-width:max(2px,5cqw)}
+.kmini.fan{border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+html:not([data-theme="light"]) .kmini.fan{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+/* the value under Streak can hold a counter (summary): its spans are part of the number, not labels */
+.kstats b span{display:inline;font-size:inherit;color:inherit}
+.kstats b .kcnt3{display:inline-grid}
+/* the upgrade: the card sits 56 below the headline, as in C7Upgrade */
+.kup{margin-top:56px}
 /* ==== END card ==== */
 /* - */
 /* ==== SECTION start (0.42 drafts) ==== */
@@ -2272,8 +2293,8 @@ function cardTodayHtml(c) {
   const pop = !!(state.history.length && state.history[state.history.length - 1].start >= startOfDay(Date.now()) && ui.todayPop !== state.history.length);
   if (pop) ui.todayPop = state.history.length;
   const cnt = pop && c.done > 0 ? `<b class="kcnt"><span class="o">${c.done - 1}</span><span class="n">${c.done}</span></b>` : `<b class="kcnt"><span>${c.done}</span></b>`;
-  return `<button class="kc kc${c.n} ktoday${pop ? ' pop' : ''}" id="todayCard" data-act="todayCard" aria-label="${esc(L(`Your card: card ${c.n}, ${cardName(c.n)}, ${c.done} of ${PER_CARD} punches. ${nextCardText(c)}. Tap to see the last punch again`, `Dit kort: kort ${c.n}, ${cardName(c.n)}, ${c.done} af ${PER_CARD} klip. ${nextCardText(c)}. Tryk for at se det sidste klip igen`))}"><span class="kin">${KRING}
-    <span class="ktop">${kword(L(`CARD ${c.n}, ${CARDS[c.n - 1][1].toUpperCase()}`, `KORT ${c.n}, ${CARDS[c.n - 1][2].toUpperCase()}`) + kstars(c.stars))}<span class="kof">${cnt}<span> ${L('of', 'af')} ${PER_CARD}</span></span></span>
+  return `<button class="kc kc${c.n} ktoday${pop ? ' pop' : ''}" id="todayCard" data-act="todayCard" aria-label="${esc(L(`Your card: card ${c.n}, ${cardName(c.n)}, ${c.done} of ${PER_CARD} punches, streak ${fmtStreak(c.st)}. ${nextCardText(c)}. Tap to see the last punch again`, `Dit kort: kort ${c.n}, ${cardName(c.n)}, ${c.done} af ${PER_CARD} klip, streak ${fmtStreakL(c.st)}. ${nextCardText(c)}. Tryk for at se det sidste klip igen`))}"><span class="kin">${KRING}
+    <span class="ktop">${kword(L(`CARD ${c.n}, ${CARDS[c.n - 1][1].toUpperCase()}`, `KORT ${c.n}, ${CARDS[c.n - 1][2].toUpperCase()}`) + kstars(c.stars))}<span class="kof">${cnt}<span> ${L('of', 'af')} ${PER_CARD}</span><span class="ktst" id="todayCardStreak">${KFLAME}${esc(streakShort(c.st))}</span></span></span>
     <span class="kname"${nameFit(c.name)}>${esc(c.name)}</span>
     <span class="kbot">${holesHtml(c, { pop: true })}<span class="knext">${esc(nextCardText(c))}</span></span></span></button>`;
 }
