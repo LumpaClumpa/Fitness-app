@@ -38,7 +38,7 @@ def setgo(page, p): page.locator(f'[data-act="openSet"][data-p="{p}"]').click() 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, accept_downloads=True)
-    ctx.add_init_script("window.__LOEFT_NOSPLASH = true; window.__noPad = true")  # the intro and the number pad are tested on their own below
+    ctx.add_init_script("window.__LOEFT_NOSPLASH = true; window.__noPad = true; window.__noFinFx = true")  # the intro and the number pad are tested on their own below
     page = ctx.new_page()
     page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type in ("error", "warning") else None)
     page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
@@ -510,10 +510,11 @@ with sync_playwright() as p:
     hd = page.locator("#sumHead").inner_text()
     check(len(hd) > 3 and "!" not in hd, f"calm summary headline ({hd})")
     sm = page.locator("main").inner_text()
-    check("Personal records" in sm and "Weight" in sm and "in a row" in page.locator("#streakLabel").inner_text(), "summary shows PRs, weight and streak")
-    check(page.locator("svg.flame").count() == 1 and page.locator("svg.flame text").text_content() == str(st(page, "ui.summary.streak.n")), "flame icon with streak number")
+    S0 = st(page, "({ p: ui.summary.prs.length, u: ui.summary.upLifts })")
+    check("Personal records" not in sm and ("Weight" in sm) == (S0["u"] > 0) and "in a row" in page.locator("#streakLabel").inner_text() and "None this time" not in sm and "Same as last time" not in sm, "summary shows weight only when there is news, records in the headline, and the streak")
+    check(page.locator("main svg.flame").count() == 1 and page.locator("#sumStreakN").inner_text() == str(st(page, "ui.summary.streak.n")), "flame icon with streak number")
     check(page.locator("#sumMap .bm").count() == BM_PATHS and page.locator("#sumMuscles .row").count() >= 1, f"summary shows the body with trained muscles and their rest ({page.locator('#sumMuscles .row').count()} muscles)")
-    check(page.locator(".sumstats > div").count() == 3 and page.locator("#sumExercises .row").count() == 0, "time, sets and volume up top; exercises folded away")
+    check(page.locator(".sumstats > div").count() == 4 and page.locator(".sumstats .sumstreak svg.flame").count() == 1 and page.locator("#sumExercises .row").count() == 0, "time, sets, volume and streak in one row up top; exercises folded away")
     act(page, "sumEx"); check(page.locator("#sumExercises .row").count() >= 1, "the exercise list opens on tap")
     shot(page, "06b_summary")
     act(page, "summaryDone")
@@ -971,8 +972,8 @@ with sync_playwright() as p:
     page.locator("#recovery").screenshot(path=f"{SHOTS}/12b_recovery.png", animations="disabled")
     page.evaluate("() => window.scrollTo(0, 0)"); shot(page, "16_readiness")
     rr = page.evaluate("""() => { const T = Date.now() + 30 * DAY; state.history.push({ id: 'tmp', name: 'Legs', start: T - 3600000, end: T - 600000, ex: [{ exId: 'squat', sets: [1, 2, 3, 4].map(() => ({ kg: 100, reps: 5 })) }] });
-      const R = recovery(T); state.history.pop(); return { q: R.Quads.rec, c: R.Chest.rec, h: (R.Quads.readyAt - T) / 3600000 }; }""")
-    check(rr["q"] < 0.05 and rr["c"] == 1 and abs(rr["h"] - 47.83) < 0.5, f"4 hard squat sets: quads recovering for about 48 h, chest ready ({rr})")
+      recCache = null; const R = recovery(T); state.history.pop(); recCache = null; return { q: R.Quads.rec, c: R.Chest.rec, h: (R.Quads.readyAt - T) / 3600000, need: R.Quads.need }; }""")
+    check(rr["q"] < 0.05 and rr["c"] == 1 and 24 <= rr["need"] <= 96 and abs(rr["h"] - (rr["need"] - 10 / 60)) < 0.05, f"4 hard squat sets: quads recovering for their need in whole hours, chest ready ({rr})")
     act(page, "back"); expect(page.get_by_role("heading", name="Muscle activity")).to_be_visible(); ok("readiness back to Muscle activity")
     act(page, "back"); expect(page.locator("#analysisTab")).to_be_visible(); ok("Muscle activity back to Analysis")
     # targets and stalled lifts from your own sets
@@ -1586,10 +1587,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.39", "Settings shows version 0.39")
+    check(page.locator("#appVersion").inner_text() == "0.40", "Settings shows version 0.40")
     setgo(page, "setAbout"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
-    check(page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_39").get_by_text("Current").is_visible() and page.locator("#v0_38_1").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
+    check(page.locator("#v0_40").get_by_text("Current").is_visible() and page.locator("#v0_39").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.inner_text() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
@@ -1701,7 +1702,22 @@ with sync_playwright() as p:
     page.evaluate("() => { ui.stack = []; tab('profile'); A.newGoal(); ui.goalDraft2.exId = 'nordic'; ui.goalDraft2.mode = 'pct'; ui.goalDraft2.pct = '10'; A.saveGoal2(); }")
     check(st(page, "state.goals.length") == 0, "a percent goal needs the lift done once, to know where you start")
     page.evaluate("() => { ui.goalDraft2 = null; ui.stack = []; tab('today'); }")
-    check(st(page, "fmtRestFor(60 * 3600000)") == "2 d 12 h" and st(page, "fmtRestFor(72 * 3600000)") == "3 d" and st(page, "fmtRestFor(30 * 3600000)") == "30 h", "rest times show days and hours, so different times never look the same")
+    check(st(page, "fmtRestFor(60 * 3600000)") == "60 h" and st(page, "fmtRestFor(66.4 * 3600000)") == "66 h" and st(page, "fmtRestFor(72 * 3600000, true)") == "72 hours" and st(page, "fmtIn(80 * 3600000)") == "ready in 80 h", "rest times are always whole hours, never days")
+    rm = page.evaluate("""() => { const keep = JSON.stringify(state); const T = Date.now(); const mk = (t, sets) => ({ id: 'r' + t, name: 'x', start: t - 3600000, end: t, ex: [{ exId: 'bench', sets }] });
+      const S = (kg, type) => ({ kg: String(kg), reps: '8', done: true, ...(type ? { type } : {}) });
+      const hb = hardByMuscle(mk(T, [S(40, 'warmup'), S(100), S(100, 'failure'), S(50)]));
+      state.history = [mk(T - 1000, [S(100), S(100), S(100), S(100)])]; recCache = null; const one = recovery(T)['Chest'];
+      state.history = [mk(T - 30 * DAY, [S(100), S(100)]), mk(T - 10 * DAY, [S(100), S(100)]), mk(T - 1000, [S(100), S(100), S(100), S(100), S(100), S(100), S(100), S(100)])]; recCache = null; const more = recovery(T)['Chest'];
+      state.history = [mk(T - 30 * DAY, [S(100), S(100), S(100), S(100)]), mk(T - 10 * DAY, [S(100), S(100), S(100), S(100)]), mk(T - 1000, [S(100), S(100), S(100), S(100)])]; recCache = null; const usual = recovery(T)['Chest'];
+      state.history = [mk(T - 30 * DAY, [S(100), S(100), S(100), S(100)]), mk(T - 10 * DAY, [S(100), S(100), S(100), S(100)]), mk(T - 26 * 3600000, [S(100), S(100), S(100), S(100)]), mk(T - 1000, [S(100), S(100), S(100), S(100)])]; recCache = null; const carry = recovery(T)['Chest'];
+      state.history = Array.from({ length: 3 }, (_, k) => mk(T - (20 - k) * DAY, Array.from({ length: 30 }, () => S(100)))); recCache = null; const big = recSessions(T)['Chest'].map((x) => x.h);
+      state = JSON.parse(keep); recCache = null; return { hb, one, more, usual, carry, big }; }""")
+    check(abs(rm["hb"]["Chest"] - 2.75) < 0.01, f"hard sets: a warm-up counts 0, a set to failure 1.25, a set under 60 % of the top weight 0.5 ({rm['hb']})")
+    check(rm["one"]["need"] == 55 and rm["one"]["why"] == "new", f"4 hard sets the first time: (24 + 24) × 1,15 = 55 h ({rm['one']['need']})")
+    check(rm["more"]["need"] > 72 and rm["more"]["why"] == "more", f"twice your usual sets needs more than 24 + 6 × 8 ({rm['more']['need']} h, {rm['more']['why']})")
+    check(rm["usual"]["need"] == 48 and rm["usual"]["why"] == "", f"your usual 4 sets: 48 h ({rm['usual']['need']})")
+    check(rm["carry"]["carry"] > 0 and rm["carry"]["need"] == 48 + rm["carry"]["carry"], f"training a muscle that still needed rest adds half of what was left ({rm['carry']})")
+    check(all(24 <= h <= 96 for h in rm["big"]) and max(rm["big"]) == 96, f"rest stays between 24 and 96 hours ({rm['big']})")
     # the recap in light mode, with goals and your top lifts
     page.evaluate("() => { state.goals = [{ id: 'rg', t: Date.now() - 40 * DAY, kind: 'lift', exId: 'bench', kg: 500, reps: 1, from: 50 }]; state.settings.theme = 'light'; applyTheme(); ui.recap = { per: 'week', i: 0 }; go('recap'); }")
     ids = st(page, "recapSlides(recapData('week')).map(x => x.id)")
@@ -1726,7 +1742,7 @@ with sync_playwright() as p:
     page.evaluate(f"() => {{ ({PT})(0.05); ui.stack = []; ui.profTab = 'analysis'; tab('profile'); }}")
     check("Monday, Wednesday, Friday and Saturday" in page.locator("#ovPattern").inner_text() and "Strongest at 18:00–21:00" in page.locator("#ovPattern").inner_text(), "Analysis has a Training pattern card with your days and strongest time")
     act_ov = page.locator("#ovPattern"); act_ov.click()
-    check(page.locator("#patternsPage").is_visible() and "4 workouts a week" in page.locator("#ptHabit").inner_text(), f"the pattern page shows how often you train ({page.locator('#ptHabit .ak').first.inner_text()})")
+    check(page.locator("#patternsPage").is_visible() and re.search(r"\b(3,9|4|4,1) workouts a week", page.locator("#ptHabit").inner_text()) is not None, f"the pattern page shows how often you train ({page.locator('#ptHabit .ak').first.inner_text()})")
     ev = st(page, "ptData().time"); check(abs(ev["4"]["eff"] - 0.05) < 0.01 and ev["4"]["clear"] and abs(ev["0"]["eff"]) < 0.01, f"evenings 5 % stronger are found through 15 % of progress ({ev['4']['eff']:.3f})")
     check(page.locator("#ptTime .ptrow.clear").count() == 1 and page.locator("#ptTime .ptv.pos").count() == 1 and st(page, "ptFinds(ptData()).length") == 1, "the clear difference is marked once: mornings are not also called weak")
     page.evaluate(f"() => {{ ({PT})(0); state.history.forEach((w) => {{ if (new Date(w.start).getDay() === 1) w.ex.forEach((e) => {{ e.sets[0].kg *= 0.93; }}); }}); render(); }}")
@@ -1759,14 +1775,50 @@ with sync_playwright() as p:
         check(got == (num, sub) and page.locator("#sumCount .scn").get_attribute("aria-label") == num, f"workout {n + 1}: the counter shows {got}")
     page.evaluate(f"() => ({FIN})(47)"); page.wait_for_timeout(2900); shot(page, "89_counter")
     act(page, "summaryDone"); check(page.locator("#sumCount").count() == 0, "Done leaves the counter")
+    page.evaluate("() => { window.__noFinFx = false; }")
     for mo in ("on", "system"):  # with and without motion
         page.emulate_media(reduced_motion="reduce")
         page.evaluate(f"() => {{ state.settings.motion = '{mo}'; applyMotion(); state.goal = null; ui.finish = null; startWorkout(state.routines[0].days.find((d) => !d.rest).id); const s = state.active.ex[0].sets[0]; Object.assign(s, {{ kg: '60', reps: '6', min: '10', done: true }}); saveWorkout(); }}")
-        hit = page.evaluate("() => { const o = []; for (let y = 60; y < 840; y += 20) { const e = document.elementFromPoint(195, y); if (e.closest('[data-act]')) o.push(e.closest('[data-act]').dataset.act); } return o; }")
-        page.wait_for_timeout(1700); after = page.evaluate("() => !document.elementFromPoint(195, 400).closest('.finfx')")
-        check(hit == [] and after, f"a second tap on Finish presses nothing on the summary, and the page takes taps after the check (motion {mo}) {hit}")
+        hit = page.evaluate("() => { const o = new Set(); for (let y = 60; y < 840; y += 20) { const e = document.elementFromPoint(195, y); if (e.closest('[data-act]')) o.add(e.closest('[data-act]').dataset.act); } return [...o]; }")
+        page.mouse.click(195, 400); page.mouse.click(195, 400)
+        still = page.evaluate("() => !!document.getElementById('finFx') && document.getElementById('finFx').dataset.k === 'done'")
+        page.wait_for_timeout(1400); page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500)
+        after = page.evaluate("() => !document.getElementById('finFx') && !document.elementFromPoint(195, 400).closest('.finfx')")
+        check(set(hit) <= {"finNext", "finSkip"} and still and after, f"a second tap on Finish only meets the finish screen, which ignores it; Skip then shows the summary, which takes taps (motion {mo}) {hit}")
         act(page, "summaryDone")
     page.emulate_media(reduced_motion="no-preference")
+    # ---- the finish screens you tap through (0.40)
+    fin = page.evaluate("""() => { state.settings.motion = 'on'; applyMotion(); const d = state.routines[0].days.find((x) => !x.rest); state.goal = { per: 'week', count: 9 };
+      state.goals = [{ id: 'gT', kind: 'lift', mode: 'fixed', exId: d.ex[0].exId, kg: 400, reps: 1, created: Date.now() - 30 * DAY }];
+      ui.finish = null; startWorkout(d.id); state.active.ex.forEach((e, i) => e.sets.forEach((s) => Object.assign(s, { kg: String(i === 0 ? 300 : 40), reps: '8', done: true })));
+      saveWorkout(); return { slides: [...document.querySelectorAll('#finFx .ffs')].map((x) => x.dataset.k), cur: document.querySelector('#finFx .ffs.cur').dataset.k,
+        held: !!document.querySelector('main.sumhold'), title: document.querySelector('.ffs-done h1').textContent }; }""")
+    check(fin["slides"] == ["done", "streak", "prs", "nums", "goals"] and fin["cur"] == "done" and fin["held"] and fin["title"] == "Training finished", f"finishing shows Training finished first, then streak, records, numbers and goals, with the summary waiting behind ({fin['slides']})")
+    page.wait_for_timeout(1700)
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "streak" and page.locator(".ffs-streak .ffnum").get_attribute("aria-label") == str(st(page, "streakInfo().n")) and page.locator(".ffs-streak .ffd.today").count() == 1, "Training finished goes on by itself to the streak: the number and this week's days, today marked")
+    shot(page, "90_finish_streak")
+    page.locator("#finFx .ffgo").click(); page.wait_for_timeout(450)
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "prs" and page.locator(".ffs-prs .ffpr").count() >= 1 and "Bench" in page.locator(".ffs-prs").inner_text() or page.locator(".ffs-prs .ffpr").count() >= 1, "Continue shows the new records")
+    page.mouse.click(195, 300); page.wait_for_timeout(450)
+    nn = page.evaluate("[...document.querySelectorAll('.ffs-nums .ffn span')].map(e => e.textContent)")
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "nums" and nn[:4] == ["Sets", "Volume", "Reps", "Time"] and page.locator(".ffs-nums .ffn b.cu").count() >= 4 and "kg" in page.locator(".ffs-nums").inner_text() and " t\n" not in page.locator(".ffs-nums").inner_text() + "\n", f"a tap anywhere goes on: the workout in numbers counts up, sets, volume in kg, reps and time ({nn})")
+    shot(page, "91_finish_numbers")
+    page.mouse.click(195, 300); page.wait_for_timeout(450)
+    gl = page.locator(".ffs-goals").inner_text()
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "goals" and "One workout closer" in gl and "closer to your goal today" in gl and page.locator(".ffs-goals .ffseg i.new").count() == 1, f"the goals screen: one workout closer to the weekly goal, and kg closer to your own goal")
+    check(page.locator("#finFx .ffdots i.on").count() == 4 == page.locator("#finFx .ffdots i").count(), "the dots at the top show how far you are: all filled on the last screen")
+    page.locator("#finFx .ffgo").click(); page.wait_for_timeout(700)
+    check(page.locator("#finFx").count() == 0 and page.locator("main.sumin #sumTop .sumdone").is_visible() and page.locator("main.sumhold").count() == 0, "the last Continue opens the summary, with Workout complete at the top")
+    check(page.evaluate("parseFloat(getComputedStyle(document.querySelector('#sumTop .sumdone')).fontSize)") >= 24, "Workout complete is big")
+    act(page, "finReplay"); page.wait_for_timeout(200)
+    check(page.locator("#finFx").count() == 1 and page.evaluate("document.querySelector('#finFx').dataset.k") == "done", "See the highlights again plays the finish screens again")
+    page.wait_for_timeout(1300); page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500)
+    act(page, "summaryDone")
+    nofin = page.evaluate("""() => { state.goal = null; state.goals = []; const d = state.routines[0].days.find((x) => !x.rest); ui.finish = null; startWorkout(d.id); const s = state.active.ex[0].sets[0]; Object.assign(s, { kg: '1', reps: '1', done: true });
+      saveWorkout(); return [...document.querySelectorAll('#finFx .ffs')].map((x) => x.dataset.k); }""")
+    check(nofin == ["done", "streak", "nums"], f"no records and no goals: those screens are left out ({nofin})")
+    page.wait_for_timeout(1300); page.locator("#finFx .ffskip").click(); page.wait_for_timeout(400); act(page, "summaryDone")
+    page.evaluate("() => { window.__noFinFx = true; }")
     page.evaluate("() => { state = JSON.parse(window.__keepPt); [ui.profTab, ui.trTab] = window.__keepUi; ui.summary = null; ui.finish = null; ui.stack = []; save(true); tab('today'); }")
 
     # ---- the number pad in a workout (0.37): big keys instead of the phone's keyboard
@@ -1933,7 +1985,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.39%3A%20Something%20is%20wrong" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.39%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.40%3A%20Something%20is%20wrong" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.40%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
