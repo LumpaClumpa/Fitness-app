@@ -1942,6 +1942,113 @@ html[data-theme="light"] :is(.mecard,.lbrow.me){background:var(--fill)}
 /* - */
 /* ==== SECTION settings (0.42 drafts) ==== */
 /* keep this line */
+/* settings and its screens, as the drafts AppH1-H7: a 44 px top row, the title, grouped rows on grey */
+.screen.sx{--sxm:var(--muted);--sxred:var(--danger);gap:0;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 40px)}
+html[data-theme="light"] .screen.sx{--sxm:#6E6E73;--sxred:#B3261E}
+.sx .sxnav{display:flex;align-items:center;justify-content:space-between;height:44px;flex:none;gap:8px;min-width:0}
+.sx .sxnav .back{height:44px;min-height:44px;margin:0 0 0 -6px;gap:2px;font-size:17px;color:var(--fg);align-self:auto;min-width:0}
+.sx .sxnav .back svg{width:22px;height:22px;stroke-width:1.8}
+.sx .sxact{display:flex;align-items:center;gap:8px;flex:none}
+.sx .sxact .helpbtn{margin-right:-10px;color:var(--fg)}
+.sx .sxt{margin:4px 0 0;font-size:32px;line-height:36px;font-weight:800;letter-spacing:0;overflow-wrap:anywhere}
+.sx .sxlead{margin:2px 0 0;font-size:15px;line-height:normal;color:var(--ink2)}
+.sx .sxh{margin:16px 0 6px;font-size:13px;line-height:normal;font-weight:600;color:var(--sxm)}
+.sx .sxt+.sxh{margin-top:14px}
+.sx .sxt+.sxg{margin-top:14px}
+.sx .sxg{padding:0 16px;border-radius:18px;background:var(--fill)}
+.sx .sxr{box-sizing:content-box;display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:52px;padding:0;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;color:var(--fg);font-size:16px}
+.sx .sxr:last-child{border-bottom:0}
+.sx .sxr.two{min-height:52px;padding:4px 0}
+.sx .sxl{flex:1 1 auto;display:flex;flex-direction:column}
+.sx .sxl>b{font-size:16px;line-height:normal;font-weight:600;overflow-wrap:break-word}
+.sx .sxl>.sub{margin-top:1px;font-size:13px;line-height:normal;color:var(--sxm)}
+.sx .sxv{font-size:15px;color:var(--sxm);white-space:nowrap;flex:0 1 auto;min-width:0;font-family:inherit;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+.sx .sxv.wrap{white-space:normal;text-align:right;flex:0 1 auto;line-height:19px;padding:6px 0;overflow-wrap:anywhere}
+.sx .sxr>svg:last-child{flex:none;color:var(--sxm)}
+.sx .sxr>.switch{flex:none}
+.sx .sxi{width:32px;height:32px;border-radius:9px;background:var(--fill);display:flex;align-items:center;justify-content:center;flex:none;color:var(--fg)}
+.sx .switch::after{box-shadow:0 1px 3px rgba(0,0,0,.25)}
+html:not([data-theme="light"]) .sx .switch:not([aria-checked="true"]){background:var(--fill2)}
+html:not([data-theme="light"]) .sx .sxg .switch:not([aria-checked="true"]){background:#3A3A3C}
+.sx .sxnote{margin:10px 0 0;font-size:13px;line-height:normal;color:var(--sxm)}
+.sx .sxnote.lh{line-height:18px}
+.sx .sxdel{display:flex;align-items:center;height:52px;width:100%;font-size:16px;font-weight:600;color:var(--sxred);text-align:left}
+.sx .sxquiet{margin-top:24px;height:44px;width:100%;font-size:15px;font-weight:600;color:var(--sxm);text-align:center}
+.sx button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+/* settings: the card on top */
+#settings .kset{margin-top:12px}
+#settings .kset .kin2{padding:14px 16px;gap:14px}
+#settings .kset .ksett b{font-size:16px;line-height:normal;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#settings .kset .ksett>span{font-size:13px;line-height:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#settings .kset svg{flex:none;color:var(--cfg)}
+.sx .kmini.big{width:56px;height:34px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sx .kmini.big i{left:7px;top:7px;width:20px;height:3px;min-height:0;border-radius:2px}
+.sx .kmini.big b{right:-10px;bottom:-10px;width:31px;height:31px;border-width:3px;box-sizing:border-box}
+/* membership: the fan, the account, sign-in and forget */
+#membership{min-height:100svh;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom)}
+#membership .kfan{margin-top:10px;height:150px}
+#membership .kmini.fan{width:120px;height:73px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+#membership .kmini.fan i{left:14px;top:15px;width:43px;height:7px;border-radius:2px}
+#membership .kmini.fan b{right:-22px;bottom:-22px;width:66px;height:66px;border-width:6px;box-sizing:border-box}
+#membership .kfantxt{margin:0;gap:0}#membership .kfantxt b{font-size:17px;line-height:normal;font-weight:700}#membership .kfantxt span{font-size:14px;line-height:normal;color:var(--sxm)}
+#membership .kfantxt+.sxh{margin-top:18px}
+.sx .sxbtns{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.sx .sxbtn{height:50px;border-radius:25px;background:var(--fg);color:var(--on-fg);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 18px;width:100%}
+.sx .sxbtn.line{background:none;color:var(--fg);border:1.5px solid var(--line)}
+html:not([data-theme="light"]) .sx .sxbtn.line{border-color:var(--line2)}
+.sx .sxforget{margin-top:auto;margin-bottom:24px;height:44px;flex:none;font-size:15px;font-weight:600;color:var(--sxred);align-self:center;padding:0 12px}
+html:not([data-theme="light"]) :is(#membership .kmini.fan,.sx .kmini.big){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+/* what friends see */
+#whoSees .sxwcard{margin:14px 0 0;display:flex;justify-content:center}
+#whoSees .sxwcard .kc{width:252px;max-width:100%}
+#whoSees .sxwcard+.sxh{margin-top:16px}
+/* data: the import ticket */
+.sx .sxtk{position:relative;display:block;width:100%;margin-top:14px;padding:16px 18px;border-radius:18px;background:var(--fill);color:var(--fg);text-align:left}
+.sx .sxtkcut{display:block;position:relative;height:0;margin:12px -18px 0}
+.sx .sxtkn{position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.sx .sxtkn.l{left:-9px}.sx .sxtkn.r{right:-9px}
+.sx .sxtkl{position:absolute;left:16px;right:16px;top:-1px;border-top:2px dashed var(--bg)}
+.sx .sxtkh{display:flex;align-items:center;gap:12px}
+.sx .sxtki{width:44px;height:44px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none}
+.sx .sxtkt{flex:1;min-width:0;display:flex;flex-direction:column}.sx .sxtkt b{font-size:17px;line-height:normal;font-weight:700}.sx .sxtkt span{font-size:13px;line-height:normal;color:var(--sxm)}
+.sx .sxtkp{display:block;padding-top:20px;font-size:14px;line-height:19px;color:var(--ink2)}
+/* appearance: the choices */
+.sx #appearance .seg,.sx #motionRow .seg{margin:0}
+/* contact */
+.sx.sxfull{min-height:100svh;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom)}
+.sx .sxchips{display:flex;flex-wrap:wrap;gap:8px}
+.sx .sxchips .chip{height:36px;padding:0 14px;border-radius:18px;font-size:14px;font-weight:600;white-space:nowrap;flex:none;background:var(--fill);color:var(--fg)}
+.sx .sxchips .chip.on{background:var(--fg);color:var(--on-fg)}
+.sx .sxh label{font:inherit;color:inherit}
+.sx .sxtext{display:block;width:100%;height:180px;border:0;border-radius:14px;background:var(--fill);padding:12px 14px;box-sizing:border-box;font:16px/22px var(--kfont);color:var(--fg);resize:none;outline:0}
+.sx .sxtext::placeholder{color:var(--sxm);opacity:1}
+.sx .sxtext:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.sx .sxinfo{margin-top:12px}
+.sx .sxbot{margin-top:auto;padding:24px 0 24px;display:flex;flex-direction:column;gap:8px}
+.sx .sxbot .btn{height:56px;border-radius:28px;font-size:17px;font-weight:700}
+.sx .sxsmall{margin:0;font-size:13px;line-height:normal;color:var(--sxm);text-align:center;overflow-wrap:anywhere}
+.sx .sxsmall .lnk{color:var(--fg)}
+/* rest timer settings */
+.sx .sxstep{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+.sx .sxstep .chip{width:44px;height:44px;padding:0;border-radius:22px;font-size:20px;font-weight:600;background:var(--bg);color:var(--fg);display:flex;align-items:center;justify-content:center}
+.sx .sxstep #restdefault{font-size:34px;line-height:40px;font-weight:800}
+.sx .sxpre{margin-top:8px}
+/* changelog: a version, then what changed */
+.sx .sxcl{margin-top:8px}
+.sx .clrow{display:flex;flex-direction:row;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.sx .clv{min-width:54px;flex:none;display:flex;flex-direction:column;align-items:flex-start}
+.sx .clv h2{margin:0;font-size:17px;line-height:normal;font-weight:800}
+.sx .clv .clnow{padding:0;background:none;border-radius:0;font-size:12px;line-height:normal;font-weight:700;color:var(--fg);white-space:nowrap}
+.sx .clrow .cllist{flex:1;min-width:0;gap:6px}
+.sx .clrow .cllist li{padding-left:12px;font-size:15px;line-height:21px;color:var(--ink2);overflow-wrap:anywhere}
+.sx .clrow .cllist li::before{left:0;top:9px;width:4px;height:4px;border-radius:2px;background:var(--ink2)}
+.sx .clrow .cllist li b{font-weight:700;color:var(--fg)}
+/* privacy policy: the same top */
+.screen.sx.sxdoc{gap:24px}
+.sxdoc>header .sxlead{font-size:13px;color:var(--sxm)}
+/* Settings › Training › Punch on the card off: the card's punch is shown without its animation */
+html.nopunch :is(.kc.pop *,.sumturn,.sumturn *,.kpunchin,.kp,.kp *,.ffcard *){animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.sx .switch,.sx .switch::after{transition:none}}
 /* ==== END settings ==== */
 /* - */
 </style>
@@ -2653,7 +2760,7 @@ function back() {
   ui.screen = p.screen; ui.routineId = p.routineId; ui.dayId = p.dayId; ui.liftId = p.liftId; ui.workoutId = p.workoutId; ui.photoId = p.photoId; render(); window.scrollTo(0, p.y || 0);
 }
 const prevScreen = () => (ui.stack.length ? ui.stack[ui.stack.length - 1].screen : '');
-const backLabel = (fallback) => ({ notes: 'Notifications', picker: 'Back', leaderboard: 'Leaderboard', ranks: 'Ranks', arena: 'Arena', badges: 'Achievements', myEx: 'Your exercises', today: 'Today', routines: 'Routines', progress: 'Progress', review: L('Review', 'Gennemgang'), training: L('Training', 'Træning'), muscles: L('Muscle activity', 'Muskelaktivitet'), readiness: L('Muscle recovery', 'Muskelrestitution'), bodyProgress: L('Body progress', 'Kropsudvikling'), profile: L('Profile', 'Profil'), settings: L('Settings', 'Indstillinger'), summary: L('Workout', 'Træning'), goalEdit: L('Goal', 'Mål'), setLook: L('Appearance', 'Udseende'), setTraining: L('Training', 'Træning'), setData: L('Exercises and data', 'Øvelser og data'), setPrivacy: L('Privacy', 'Privatliv'), contact: L('Contact us', 'Kontakt os'), setAbout: L('About', 'Om appen'), setNotify: L('Notifications', 'Notifikationer'), split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
+const backLabel = (fallback) => ({ notes: 'Notifications', picker: 'Back', leaderboard: 'Leaderboard', ranks: 'Ranks', arena: 'Arena', badges: 'Achievements', myEx: 'Your exercises', today: 'Today', routines: 'Routines', progress: 'Progress', review: L('Review', 'Gennemgang'), training: L('Training', 'Træning'), muscles: L('Muscle activity', 'Muskelaktivitet'), readiness: L('Muscle recovery', 'Muskelrestitution'), bodyProgress: L('Body progress', 'Kropsudvikling'), profile: L('Profile', 'Profil'), settings: L('Settings', 'Indstillinger'), summary: L('Workout', 'Træning'), goalEdit: L('Goal', 'Mål'), setLook: L('Appearance', 'Udseende'), setTraining: L('Training', 'Træning'), setData: L('Data', 'Data'), setPrivacy: L('Privacy', 'Privatliv'), contact: L('Contact us', 'Kontakt os'), setAbout: L('About', 'Om appen'), setNotify: L('Notifications', 'Notifikationer'), split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
 
 /* ---------- body: BMI + body fat ---------- */
 function latestWeight() { const w = state.body.weights; return w.length ? w[w.length - 1] : null; }
@@ -3175,20 +3282,17 @@ function vRest() {
   const R = state.settings.rest;
   const src = state.active ? state.active.ex.map((e) => e.exId) : (((nextDay() || {}).day) || { ex: [] }).ex.map((e) => e.exId);
   const ids = [...new Set(src)];
-  const per = ids.length ? ids.map((id) => `<button class="row" data-act="cycleRest" data-id="${esc(id)}"><span>${esc(exName(id))}</span><span class="right">${R.per[id] != null ? fmtTime(R.per[id]) : 'Default'}</span></button>`).join('')
-    : '<div class="empty">Add exercises to a day to set custom rest times.</div>';
-  return `<main class="screen">
-    <header class="headrow"><h1 class="title">Rest timer</h1><button class="link" style="font-size:16px;font-weight:600;min-height:44px" data-act="back">Done</button></header>
-    <section class="list">
-      <div class="row"><div><div>Start after each set</div><div class="sub">Turn off to never show a timer</div></div>${switchHtml(R.on, 'restOn', 'Start rest timer after each set')}</div>
-      ${R.on ? `<div class="row"><span>Sound and vibration</span>${switchHtml(R.sound, 'restSound', 'Sound and vibration')}</div>` : ''}
-    </section>
-    ${R.on ? `<section><div class="label">Default</div>
-      <div class="headrow" style="align-items:center"><button class="chip" style="width:44px;height:44px;font-size:18px" data-act="restDefault" data-d="-15" aria-label="15 seconds less">−</button>
-      <span class="big tnum" id="restdefault">${fmtTime(R.secs)}</span>
-      <button class="chip" style="width:44px;height:44px;font-size:18px" data-act="restDefault" data-d="15" aria-label="15 seconds more">+</button></div>
-      <div class="seg" style="margin-top:4px">${[60, 90, 120, 180, 300].map((v) => `<button data-act="restPreset" data-v="${v}" aria-pressed="${R.secs === v}">${fmtTime(v)}</button>`).join('')}</div></section>
-    <section class="list"><div class="label">Per exercise · tap to change</div>${per}</section>` : ''}
+  const per = ids.length ? sxG(ids.map((id) => sxRow({ act: 'cycleRest', attrs: ` data-id="${esc(id)}"`, t: esc(exName(id)), v: R.per[id] != null ? restTxt(R.per[id]) : L('Default', 'Standard'), chev: false })).join(''))
+    : `<p class="sxnote">${L('Add exercises to a day to set custom rest times.', 'Tilføj øvelser til en dag for at vælge egne pauser.')}</p>`;
+  return `<main class="screen sx" id="restSet">${sxTop(backLabel(L('Workout', 'Træning')))}
+    <h1 class="title sxt">${L('Rest timer', 'Pausetimer')}</h1>
+    ${sxH('Timer', 'Timer')}${sxG(`${sxRow({ t: L('Start after each set', 'Start efter hvert sæt'), s: L('Turn off to never show a timer', 'Slå fra for aldrig at vise en timer'), sw: switchHtml(R.on, 'restOn', L('Start rest timer after each set', 'Start pausetimer efter hvert sæt')) })}
+      ${R.on ? sxRow({ t: L('Sound and vibration', 'Lyd og vibration'), sw: switchHtml(R.sound, 'restSound', L('Sound and vibration', 'Lyd og vibration')) }) : ''}`)}
+    ${R.on ? `${sxH('Default', 'Standard')}<div class="sxg sxstep"><button class="chip" data-act="restDefault" data-d="-15" aria-label="${L('15 seconds less', '15 sekunder mindre')}">−</button>
+      <span class="tnum" id="restdefault">${fmtTime(R.secs)}</span>
+      <button class="chip" data-act="restDefault" data-d="15" aria-label="${L('15 seconds more', '15 sekunder mere')}">+</button></div>
+      <div class="seg sxpre">${[60, 90, 120, 180, 300].map((v) => `<button data-act="restPreset" data-v="${v}" aria-pressed="${R.secs === v}">${fmtTime(v)}</button>`).join('')}</div>
+    ${sxH('Per exercise · tap to change', 'Pr. øvelse · tryk for at ændre')}${per}` : ''}
   </main>`;
 }
 
@@ -5247,110 +5351,136 @@ function applyMotion() {
   if (!motionRules) { motionRules = []; const walk = (rules) => { for (const r of rules) { if (r.media && /prefers-reduced-motion/.test(r.media.mediaText)) motionRules.push([r, r.media.mediaText]); else if (r.cssRules) walk(r.cssRules); } };
     for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (e) { /* a sheet we may not read */ } } }
   const on = state.settings.motion !== 'system';
+  document.documentElement.classList.toggle('nopunch', state.settings.punch === false); // Settings › Training › Punch on the card
   motionRules.forEach(([r, txt]) => { r.media.mediaText = on ? 'not all' : txt; });
 }
-// Settings: a short list; each row opens its own screen
+// Settings (0.42, as the draft): grouped rows on grey under a 44 px top row; each row opens its own screen
 const SET_IC = {
-  setLook: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
-  setUnits: '<rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3"/>',
-  setTraining: '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
-  setNotify: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  setLook: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',
+  setUnits: '<path d="M4 16 16 4l4 4L8 20zM8 12l2 2M11 9l2 2M14 6l2 2"/>',
+  setTraining: '<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>',
+  setNotify: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/>',
   setData: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
-  setSetup: '<path d="M6 21V4h11l-2 4 2 4H6"/>',
-  setPrivacy: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  setSetup: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+  setPrivacy: '<path d="M12 3 5 6v6c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6z"/>',
+  contact: '<path d="M4 5h16v11H9l-5 4z"/>',
   setAbout: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   setAccount: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.6 3.7-5.5 7-5.5s6 1.9 7 5.5"/>'
 };
-const SET_NAME = { setLook: ['Appearance', 'Udseende'], setUnits: ['Units', 'Enheder'], setTraining: ['Training', 'Træning'], setNotify: ['Notifications', 'Notifikationer'], setData: ['Exercises and data', 'Øvelser og data'], setSetup: ['Tour and setup', 'Rundvisning og opsætning'], setPrivacy: ['Privacy', 'Privatliv'], setAbout: ['About', 'Om appen'], setAccount: ['Account', 'Konto'] };
-const setRow = (p, value, id) => `<button class="row setrow" data-act="openSet" data-p="${p}"${id ? ` id="${id}"` : ''}><span class="setic" aria-hidden="true">${svg(SET_IC[p], 18, 1.6)}</span><span class="row-main">${L(...SET_NAME[p])}</span><span class="right">${value}</span>${ICON.next}</button>`;
+const SET_NAME = { setLook: ['Appearance', 'Udseende'], setUnits: ['Units', 'Enheder'], setTraining: ['Training', 'Træning'], setNotify: ['Notifications', 'Notifikationer'], setData: ['Data', 'Data'], setSetup: ['Setup', 'Opsætning'], setPrivacy: ['Privacy', 'Privatliv'], setAbout: ['About', 'Om appen'], setAccount: ['Membership', 'Medlemskab'] };
+const SX_CH = svg('<path d="M9 5l7 7-7 7"/>', 16, 1.8);
+const sxTop = (label, right = '') => `<div class="sxnav">${backHtml(label)}<div class="sxact">${right}</div></div>`;
+const sxH = (en, da) => `<h2 class="sxh">${L(en, da)}</h2>`;
+const sxG = (rows, id) => `<div class="sxg"${id ? ` id="${id}"` : ''}>${rows}</div>`;
+// one row: t title, s second line, v value on the right, ic icon, act (a button with a chevron), sw a switch, id, cls
+function sxRow(o) {
+  const tag = o.act ? 'button' : 'div';
+  const inner = `${o.ic ? `<span class="sxi" aria-hidden="true">${svg(o.ic, 18, 1.8)}</span>` : ''}<span class="sxl"><b>${o.t}</b>${o.s ? `<span class="sub">${o.s}</span>` : ''}</span>${o.v != null ? `<span class="sxv${o.vcls ? ' ' + o.vcls : ''}"${o.vid ? ` id="${o.vid}"` : ''}>${o.v}</span>` : ''}${o.act && !o.sw && o.chev !== false ? SX_CH : ''}${o.sw || ''}`;
+  return `<${tag} class="sxr${o.s ? ' two' : ''}${o.cls ? ' ' + o.cls : ''}"${o.id ? ` id="${o.id}"` : ''}${o.act ? ` data-act="${o.act}"` : ''}${o.attrs || ''}>${inner}</${tag}>`;
+}
+const setRow = (p, value, id) => sxRow({ act: 'openSet', attrs: ` data-p="${p}"`, cls: 'setrow', id, ic: SET_IC[p], t: L(...SET_NAME[p]), v: value });
+const restTxt = (s) => (s % 60 === 0 ? `${s / 60} min` : s < 60 ? `${s} s` : fmtTime(s));
+const andList = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + L(' and ', ' og ') + a[a.length - 1] : a.join(''));
 function vSettings() {
-  const s = state.settings;
+  const s = state.settings, a = state.account || { method: 'local' }, f = privacy().friends;
   const on = Object.entries(NOTE_KINDS).filter(([k, v]) => !v.soon && notifyOn(k)).length, all = Object.values(NOTE_KINDS).filter((v) => !v.soon).length;
-  return `<main class="screen">${backHtml(L('Profile', 'Profil'))}
-    <div class="headrow"><h1 class="title">${L('Settings', 'Indstillinger')}</h1>${helpBtn('settings')}</div>
-    ${(() => { const c = cardInfo(); return `<button class="kset kc${c.n}" id="setCard" data-act="openMembership"><span class="kin2">${miniCard(c.n, 'big')}<span class="ksett"><b>${esc(c.name)}</b><span>${esc(L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`))}. ${state.account && state.account.method !== 'local' ? L('Signed in', 'Logget ind') : L('This phone only', 'Kun denne telefon')}</span></span>${ICON.next}</span></button>`; })()}
-    <section class="list setlist" id="setAccRow">
-      ${setRow('setAccount', state.account && state.account.method === 'email' ? `<span class="uw">${esc(state.account.email)}</span>` : state.account && (state.account.want || state.account.method !== 'local') ? esc(AUTH_NAME[state.account.want || state.account.method] || '') : L('This phone', 'Denne telefon'))}</section>
-    <section class="list setlist" id="setMain">
-      ${setRow('setLook', { dark: L('Dark', 'Mørk'), light: L('Light', 'Lys'), auto: L('Automatic', 'Automatisk') }[s.theme || 'dark'])}
-      ${setRow('setUnits', 'kg · cm')}
-      ${setRow('setTraining', `${L('Rest', 'Pause')} ${s.rest.on ? fmtTime(s.rest.secs) : L('off', 'fra')}`)}
-      ${setRow('setNotify', `${on} ${L('of', 'af')} ${all} ${L('on', 'til')}`)}
-      ${setRow('setData', 'CSV')}</section>
-    <section class="list setlist">
-      ${setRow('setSetup', `${TOUR.filter(tourTried).length}/${TOUR.length}`)}
-      ${setRow('setPrivacy', '')}
-      ${setRow('setAbout', `<span id="appVersion">${VERSION}</span>`)}</section>
+  const acc = a.method === 'email' && a.email ? `<span class="uw">${esc(a.email)}</span>` : a.method !== 'local' || a.want ? esc(AUTH_NAME[a.want || a.method] || L('Signed in', 'Logget ind')) : L('This phone only', 'Kun denne telefon');
+  const c = cardInfo();
+  return `<main class="screen sx" id="settings">${sxTop(L('Profile', 'Profil'), helpBtn('settings'))}
+    <h1 class="title sxt">${L('Settings', 'Indstillinger')}</h1>
+    <div id="setAccRow"><button class="kset kc${c.n}" id="setCard" data-act="openMembership"><span class="kin2">${miniCard(c.n, 'big')}<span class="ksett"><b>${esc(c.name)}</b><span>${esc(L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`))}. ${acc}</span></span>${SX_CH}</span></button></div>
+    ${sxH('This phone', 'Denne telefon')}${sxG(`${setRow('setLook', { dark: L('Dark', 'Mørk'), light: L('Light', 'Lys'), auto: L('Automatic', 'Automatisk') }[s.theme || 'dark'])}
+      ${setRow('setUnits', 'kg, cm')}
+      ${setRow('setTraining', s.rest.on ? `${L('Rest', 'Pause')} ${restTxt(s.rest.secs)}` : L('Rest off', 'Pause fra'))}
+      ${setRow('setNotify', `${on} ${L('of', 'af')} ${all} ${L('on', 'til')}`)}`, 'setMain')}
+    ${sxH('Your data', 'Dine data')}${sxG(`${setRow('setData', L('Import, export', 'Import, eksport'))}
+      ${setRow('setSetup', '')}
+      ${setRow('setPrivacy', f.body ? '' : L('Body weight hidden', 'Kropsvægt skjult'))}`)}
+    ${sxH('KAJZEN', 'KAJZEN')}${sxG(`${sxRow({ act: 'openContact', cls: 'setrow', id: 'setContact', ic: SET_IC.contact, t: L('Contact us', 'Kontakt os'), v: '' })}
+      ${setRow('setAbout', `<span id="appVersion">${VERSION}</span>`)}`)}
   </main>`;
 }
-const setPage = (p, inner) => `<main class="screen setpage">${backHtml(L('Settings', 'Indstillinger'))}
-    <div class="headrow"><h1 class="title">${L(...SET_NAME[p])}</h1>${helpBtn('settings')}</div>
+const setPage = (p, inner, id) => `<main class="screen setpage sx"${id ? ` id="${id}"` : ''}>${sxTop(backLabel(L('Settings', 'Indstillinger')), helpBtn('settings'))}
+    <h1 class="title sxt">${L(...SET_NAME[p])}</h1>
     ${inner}
   </main>`;
-function vSetLook() { const s = state.settings; return setPage('setLook', `<section class="list" id="appearance"><div class="label">${L('Appearance', 'Udseende')}</div>
-      <div class="row" style="display:block;padding-top:12px;padding-bottom:12px"><div class="seg" role="group" aria-label="${L('Appearance', 'Udseende')}">${[['dark', L('Dark', 'Mørk')], ['light', L('Light', 'Lys')], ['auto', L('Automatic', 'Automatisk')]].map(([v, l]) => `<button data-act="setTheme" data-v="${v}" aria-pressed="${(s.theme || 'dark') === v}">${l}</button>`).join('')}</div>
-        <div class="sub" style="margin-top:8px">${L('Automatic follows your phone’s light or dark mode', 'Automatisk følger telefonens lyse eller mørke tilstand')}</div></div>
-      <div class="row" id="motionRow" style="display:block;padding-top:12px;padding-bottom:12px"><div style="margin-bottom:8px">${L('Animations', 'Animationer')}</div><div class="seg" role="group" aria-label="${L('Animations', 'Animationer')}">${[['on', L('Always on', 'Altid til')], ['system', L('Follow phone', 'Følg telefonen')]].map(([v, l]) => `<button data-act="setMotion" data-v="${v}" aria-pressed="${(s.motion || 'on') === v}">${l}</button>`).join('')}</div>
-        <div class="sub" style="margin-top:8px">${L('Follow phone turns most animations off when Reduce Motion is on in your phone’s settings', 'Følg telefonen slår de fleste animationer fra, når Reducer bevægelse er slået til i telefonens indstillinger')}</div></div></section>`); }
-function vSetUnits() { return setPage('setUnits', `<section class="list"><div class="label">Units</div>
-      <div class="row"><span>${L('Weight', 'Vægt')}</span><span class="right">kg</span></div>
-      <div class="row"><span>${L('Body', 'Krop')}</span><span class="right">cm</span></div>
-      <div class="row"><span>${L('Week starts', 'Ugen starter')}</span><span class="right">${L('Monday', 'Mandag')}</span></div></section>`); }
-function vSetTraining() { const s = state.settings; return setPage('setTraining', `<section class="list"><div class="label">Training</div>
-      <button class="row" data-act="openRest"><span class="row-main">${L('Rest timer', 'Pausetimer')}</span><span class="right">${s.rest.on ? fmtTime(s.rest.secs) : L('Off', 'Fra')}</span></button>
-      <div class="row" id="numpadRow"><div><div>${L('Number pad', 'Taltastatur')}</div><div class="sub">${L('Big keys for weight and reps in a workout, instead of the phone’s keyboard', 'Store taster til vægt og reps under træningen i stedet for telefonens tastatur')}</div></div>${switchHtml(padOn(), 'toggleNumpad', L('Number pad', 'Taltastatur'))}</div>
-      <div class="row"><div><div>Apple Health</div><div class="sub">${L('Works in the iPhone app', 'Virker i iPhone-appen')}</div></div>${switchHtml(s.health, 'toggleHealth', 'Apple Health')}</div></section>
-    <section class="list"><div class="label">${L('Fun', 'Sjov')}</div>
-      <div class="row"><div><div>${L('Celebrations', 'Fejringer')}</div><div class="sub">${L('Confetti and a short fanfare when you reach your goal', 'Konfetti og en kort fanfare, når du når dit mål')}</div></div>${switchHtml(s.fx !== false, 'toggleFx', L('Celebrations', 'Fejringer'))}</div></section>`); }
-function vSetNotify() { return setPage('setNotify', `<section class="list" id="notifySettings"><div class="label">Notifications</div>
-      ${Object.entries(NOTE_KINDS).map(([k, v]) => `<div class="row"><div><div>${DA() && v.da ? v.da[0] : v.name}</div><div class="sub">${DA() && v.da ? v.da[1] : v.desc}</div></div>${v.soon ? `<span class="muted small">${L('Soon', 'Snart')}</span>` : switchHtml(notifyOn(k), 'toggleNotify" data-k="' + k, DA() && v.da ? v.da[0] : v.name)}</div>`).join('')}</section>`); }
-function vSetData() { return setPage('setData', `<section class="list" id="dataSettings"><div class="label">Exercises and data</div>
-      <button class="row" data-act="openMyEx"><span class="row-main">${L('Your custom exercises', 'Dine egne øvelser')}</span><span class="right">${state.lib.filter((x) => x.custom && !x.hidden).length}</span></button>
-      <button class="row" data-act="exportCsv"><span class="row-main">${L('Export all workouts', 'Eksportér alle træninger')}</span><span class="right">CSV</span></button>
-      <button class="row" data-act="importClick"><span class="row-main">${L('Import from Hevy or Strong', 'Importér fra Hevy eller Strong')}</span><span class="right">CSV</span></button></section>`); }
-function vSetSetup() { return setPage('setSetup', `<section class="list"><div class="label">Setup</div>
-      <button class="row" data-act="tourReplay" id="tourReplay"><span><span class="row-main" style="display:block">${L('Take the tour', 'Tag rundvisningen')}</span><span class="sub">${L(`${TOUR.filter(tourTried).length} of ${TOUR.length} things tried`, `${TOUR.filter(tourTried).length} af ${TOUR.length} ting prøvet`)}</span></span>${ICON.next}</button>
-      <button class="row" data-act="askRedoSetup"><span><span class="row-main" style="display:block">${L('Go through setup again', 'Gennemgå opsætningen igen')}</span><span class="sub">${L('Name, username, country, body and goal', 'Navn, brugernavn, land, krop og mål')}</span></span></button></section>`); }
-function vSetPrivacy() { return setPage('setPrivacy', `<div class="kpriv">${(() => { const f = privacy().friends; return cardFront(cardInfo(), { cls: 'small', noRank: !f.ranks, workoutsHtml: f.workouts ? null : '–', streakHtml: f.workouts ? null : '–', label: L('Your card, as friends see it', 'Dit kort, som venner ser det') }); })()}<span class="muted small">${L('Friends see your card. You choose what is on it below, in What friends and others see.', 'Venner ser dit kort. Hvad der står på det, vælger du nedenfor under Hvad venner og andre ser.')}</span></div><section class="list"><div class="label">Privacy</div>
-      <button class="row" data-act="openPrivacyPolicy"><span class="row-main">${L('Privacy policy', 'Privatlivspolitik')}</span></button>
-      <button class="row" data-act="openPrivacy"><span class="row-main">${L('Privacy choices', 'Privatlivsvalg')}</span></button>
-      <button class="row" data-act="openWhoSees" id="whoSeesRow"><span><span class="row-main" style="display:block">${L('What friends and others see', 'Hvad venner og andre ser')}</span><span class="sub">${(() => { const f = privacy().friends, n = Object.values(f).filter(Boolean).length; return L(`Friends see ${n} of ${Object.keys(PRIV_ITEMS).length}`, `Venner ser ${n} af ${Object.keys(PRIV_ITEMS).length}`) + (f.body ? '' : L(' · bodyweight hidden', ' · kropsvægt skjult')); })()}</span></span>${ICON.next}</button>
-      <button class="row danger" data-act="askDeleteAll">${L('Delete all data', 'Slet alle data')}</button></section>
-    <section class="list"><div class="label">${L('Contact', 'Kontakt')}</div>
-      <button class="row" data-act="openContact" id="contactRow"><span><span class="row-main" style="display:block">${L('Contact us', 'Kontakt os')}</span><span class="sub">${L('Feedback, a bug or an idea', 'Feedback, en fejl eller en idé')}</span></span>${ICON.next}</button></section>`); }
+function vSetLook() { const s = state.settings; return setPage('setLook', `${sxH('Light or dark', 'Lys eller mørk')}<div id="appearance"><div class="seg" role="group" aria-label="${L('Appearance', 'Udseende')}">${[['dark', L('Dark', 'Mørk')], ['light', L('Light', 'Lys')], ['auto', L('Automatic', 'Automatisk')]].map(([v, l]) => `<button data-act="setTheme" data-v="${v}" aria-pressed="${(s.theme || 'dark') === v}">${l}</button>`).join('')}</div>
+      <p class="sxnote">${L('Automatic follows your phone’s light or dark mode', 'Automatisk følger telefonens lyse eller mørke tilstand')}</p></div>
+    ${sxH('Animations', 'Animationer')}<div id="motionRow"><div class="seg" role="group" aria-label="${L('Animations', 'Animationer')}">${[['on', L('Always on', 'Altid til')], ['system', L('Follow phone', 'Følg telefonen')]].map(([v, l]) => `<button data-act="setMotion" data-v="${v}" aria-pressed="${(s.motion || 'on') === v}">${l}</button>`).join('')}</div>
+      <p class="sxnote">${L('Follow phone turns most animations off when Reduce Motion is on in your phone’s settings', 'Følg telefonen slår de fleste animationer fra, når Reducer bevægelse er slået til i telefonens indstillinger')}</p></div>`); }
+function vSetUnits() { return setPage('setUnits', `${sxG(`${sxRow({ t: L('Weight', 'Vægt'), v: 'kg' })}${sxRow({ t: L('Body', 'Krop'), v: 'cm' })}${sxRow({ t: L('Week starts', 'Ugen starter'), v: L('Monday', 'Mandag') })}`)}`); }
+function vSetTraining() {
+  const s = state.settings, R = s.rest;
+  return setPage('setTraining', `${sxH('Rest timer', 'Pausetimer')}${sxG(`${sxRow({ t: L('Start after each set', 'Start efter hvert sæt'), sw: switchHtml(R.on, 'restOn', L('Start after each set', 'Start efter hvert sæt')) })}
+      ${sxRow({ act: 'openRest', id: 'restDefaultRow', t: L('Default', 'Standard'), v: restTxt(R.secs) })}
+      ${sxRow({ t: L('Sound and vibration', 'Lyd og vibration'), sw: switchHtml(R.sound, 'restSound', L('Sound and vibration', 'Lyd og vibration')) })}`)}
+    ${sxH('Logging', 'Logning')}${sxG(`${sxRow({ id: 'numpadRow', t: L('Number pad', 'Taltastatur'), s: L('In place of the keyboard in a workout', 'I stedet for tastaturet under træningen'), sw: switchHtml(padOn(), 'toggleNumpad', L('Number pad', 'Taltastatur')) })}
+      ${sxRow({ t: 'Apple Health', s: L('Works in the iPhone app', 'Virker i iPhone-appen'), sw: switchHtml(s.health, 'toggleHealth', 'Apple Health') })}`)}
+    ${sxH('Fun', 'Sjov')}${sxG(`${sxRow({ t: L('Celebrations', 'Fejringer'), s: L('Confetti and a short fanfare at a goal', 'Konfetti og en kort fanfare ved et mål'), sw: switchHtml(s.fx !== false, 'toggleFx', L('Celebrations', 'Fejringer')) })}
+      ${sxRow({ id: 'punchRow', t: L('Punch on the card', 'Klip i kortet'), s: L('The card animation after each workout', 'Kortets animation efter hver træning'), sw: switchHtml(s.punch !== false, 'togglePunch', L('Punch on the card', 'Klip i kortet')) })}
+      ${sxRow({ act: 'openSet', attrs: ' data-p="setLook"', t: L('Animations', 'Animationer'), v: (s.motion || 'on') === 'on' ? L('Always on', 'Altid til') : L('Follow phone', 'Følg telefonen') })}`)}`);
+}
+function vSetNotify() { return setPage('setNotify', `${sxG(Object.entries(NOTE_KINDS).map(([k, v]) => sxRow({ t: DA() && v.da ? v.da[0] : v.name, s: DA() && v.da ? v.da[1] : v.desc, v: v.soon ? L('Soon', 'Snart') : null, sw: v.soon ? '' : switchHtml(notifyOn(k), 'toggleNotify" data-k="' + k, DA() && v.da ? v.da[0] : v.name) })).join(''), 'notifySettings')}`); }
+function vSetData() {
+  const n = state.lib.filter((x) => x.custom && !x.hidden).length;
+  return setPage('setData', `<div id="dataSettings"><button class="sxtk" data-act="importClick" id="importTicket">      <span class="sxtkh"><span class="sxtki">${svg('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>', 22, 1.8)}</span><span class="sxtkt"><b>${L('Import from Hevy or Strong', 'Importér fra Hevy eller Strong')}</b><span>${L('Your history, your split and your punches', 'Din historik, dit split og dine klip')}</span></span></span>
+      <span class="sxtkcut" aria-hidden="true"><span class="sxtkn l"></span><span class="sxtkn r"></span><span class="sxtkl"></span></span><span class="sxtkp">${L('Every imported workout is a punch on your card, and 45 punches fill a card.', 'Hver importeret træning er et klip i dit kort, og 45 klip fylder et kort.')}</span></button>
+    ${sxH('Your exercises', 'Dine øvelser')}${sxG(`${sxRow({ act: 'openMyEx', t: L('Your custom exercises', 'Dine egne øvelser'), v: n })}${sxRow({ act: 'newCustom', t: L('Make an exercise', 'Lav en øvelse'), v: '' })}`)}
+    ${sxH('Export', 'Eksport')}${sxG(sxRow({ act: 'exportCsv', t: L('Export all workouts', 'Eksportér alle træninger'), v: 'CSV' }))}
+    ${sxH('Delete', 'Slet')}${sxG(`<button class="sxdel" data-act="askDeleteAll">${L('Delete all data', 'Slet alle data')}</button>`)}</div>`);
+}
+function vSetSetup() { const t = TOUR.filter(tourTried).length; return setPage('setSetup', `${sxG(`${sxRow({ act: 'tourReplay', id: 'tourReplay', t: L('Take the tour', 'Tag rundvisningen'), s: L(`${t} of ${TOUR.length} things tried`, `${t} af ${TOUR.length} ting prøvet`) })}
+      ${sxRow({ act: 'askRedoSetup', t: L('Go through setup again', 'Gennemgå opsætningen igen'), s: L('Name, username, country, body and goal', 'Navn, brugernavn, land, krop og mål') })}`)}`); }
+function vSetPrivacy() {
+  const f = privacy().friends, n = Object.values(f).filter(Boolean).length, all = Object.keys(PRIV_ITEMS).length;
+  return setPage('setPrivacy', `${sxH('Friends', 'Venner')}${sxG(sxRow({ act: 'openWhoSees', id: 'whoSeesRow', t: L('What friends see', 'Hvad venner ser'), s: L(`Friends see ${n} of ${all}`, `Venner ser ${n} af ${all}`) + (f.body ? '' : L(' · bodyweight hidden', ' · kropsvægt skjult')) }))}
+    ${sxH('Your privacy', 'Dit privatliv')}${sxG(`${sxRow({ act: 'openPrivacy', t: L('Privacy choices', 'Privatlivsvalg'), v: '' })}${sxRow({ act: 'openPrivacyPolicy', t: L('Privacy policy', 'Privatlivspolitik'), v: '' })}`)}
+    ${sxH('Contact', 'Kontakt')}${sxG(sxRow({ act: 'openContact', id: 'contactRow', t: L('Contact us', 'Kontakt os'), s: L('Feedback, a bug or an idea', 'Feedback, en fejl eller en idé') }))}
+    ${sxH('Delete', 'Slet')}${sxG(`<button class="sxdel" data-act="askDeleteAll">${L('Delete all data', 'Slet alle data')}</button>`)}`);
+}
+// What friends see: your card as they see it, and a switch for each part
+function vWhoSees() {
+  const f = privacy().friends;
+  return `<main class="screen sx" id="whoSees">${sxTop(backLabel(L('Privacy', 'Privatliv')), helpBtn('settings'))}
+    <h1 class="title sxt">${L('What friends see', 'Hvad venner ser')}</h1>
+    <p class="sxlead">${L('You choose. Your card front is always shown to friends', 'Du vælger. Forsiden af dit kort vises altid for venner')}</p>
+    <div class="sxwcard kpriv">${cardFront(cardInfo(), { cls: 'small', noRank: !f.ranks, workoutsHtml: f.workouts ? null : '–', streakHtml: f.workouts ? null : '–', label: L('Your card, as friends see it', 'Dit kort, som venner ser det') })}</div>
+    ${sxH('Shown to friends', 'Vist for venner')}${sxG(Object.keys(PRIV_ITEMS).map((k) => sxRow({ t: L(PRIV_ITEMS[k], PRIV_DA[k]), sw: switchHtml(f[k], 'whoFriend" data-k="' + k, L(PRIV_ITEMS[k], PRIV_DA[k]) + L(' shown to friends', ' vist for venner')) })).join(''), 'friendsSee')}
+    <p class="sxnote">${L('Body weight is off from the start', 'Kropsvægt er slået fra fra start')}</p>
+  </main>`;
+}
 // Contact us: writes an email in your own mail app. The app itself sends nothing; you send it, or not.
 const contactEmail = () => (PRIVACY_CONTACT.startsWith('[') ? '' : PRIVACY_CONTACT); // the same address as in the privacy policy
-const CONTACT_KINDS = { feedback: ['Feedback', 'Feedback'], bug: ['Something is wrong', 'Noget virker ikke'], idea: ['An idea', 'En idé'] };
+const CONTACT_KINDS = { bug: ['A bug', 'En fejl'], idea: ['An idea', 'En idé'], privacy: ['Privacy', 'Privatliv'], feedback: ['Something else', 'Noget andet'] };
+const phoneName = () => { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : L('this browser', 'denne browser'); };
 function contactMailto() {
   const c = ui.contact, k = CONTACT_KINDS[c.kind] || CONTACT_KINDS.feedback;
   const info = c.info ? `\n\n---\nKAJZEN ${VERSION} · ${state.settings.lang === 'da' ? 'da' : 'en'} · ${themeNow()} · ${innerWidth}×${innerHeight} · ${navigator.userAgent}` : '';
   return `mailto:${contactEmail()}?subject=${encodeURIComponent(`KAJZEN ${VERSION}: ${k[0]}`)}&body=${encodeURIComponent(c.text.trim() + info)}`;
 }
 function vContact() {
-  if (!ui.contact) ui.contact = { kind: 'feedback', text: '', info: true };
-  const c = ui.contact;
-  return `<main class="screen" id="contact">${backHtml(backLabel(L('Privacy', 'Privatliv')))}
-    <header><h1 class="title">${L('Contact us', 'Kontakt os')}</h1><div class="muted" style="margin-top:8px">${L('Tell us what you think, what is wrong or what you would like. It opens your mail app with the message ready, and nothing is sent until you send it.', 'Fortæl os hvad du synes, hvad der er galt, eller hvad du ønsker dig. Din mail-app åbner med beskeden klar, og intet bliver sendt, før du sender den.')}</div></header>
-    <section><div class="seg" role="group" aria-label="${L('What is it about', 'Hvad drejer det sig om')}">${Object.entries(CONTACT_KINDS).map(([k, l]) => `<button data-act="contactKind" data-k="${k}" aria-pressed="${c.kind === k}">${L(...l)}</button>`).join('')}</div></section>
-    <section><label class="label" for="contactText">${L('Your message', 'Din besked')}</label>
-      <textarea id="contactText" class="text" style="height:160px;padding:12px;resize:none" maxlength="2000" data-input="contactText" placeholder="${c.kind === 'bug' ? L('What happened, and what did you expect?', 'Hvad skete der, og hvad forventede du?') : c.kind === 'idea' ? L('What would make KAJZEN better for you?', 'Hvad ville gøre KAJZEN bedre for dig?') : L('What do you think of KAJZEN?', 'Hvad synes du om KAJZEN?')}">${esc(c.text)}</textarea></section>
-    <section class="list"><div class="row"><div><div>${L('Add app version and phone', 'Tilføj appversion og telefon')}</div><div class="sub">${L('Helps us find a bug. No workouts or personal data', 'Hjælper os med at finde en fejl. Ingen træninger eller personlige data')}</div></div>${switchHtml(c.info, 'contactInfo', L('Add app version and phone', 'Tilføj appversion og telefon'))}</div></section>
-    <section><button class="btn" data-act="sendContact">${L('Write the email', 'Skriv mailen')}</button>
-      ${contactEmail() ? `<p class="muted small" id="contactAddr" style="margin:0;text-align:center">${L('Or write to us at', 'Eller skriv til os på')} <a class="lnk" href="mailto:${esc(contactEmail())}">${esc(contactEmail())}</a></p>` : ''}</section>
+  if (!ui.contact) ui.contact = { kind: 'bug', text: '', info: true };
+  const c = ui.contact; if (!CONTACT_KINDS[c.kind]) c.kind = 'feedback';
+  return `<main class="screen sx sxfull" id="contact">${sxTop(backLabel(L('Settings', 'Indstillinger')))}
+    <h1 class="title sxt">${L('Contact us', 'Kontakt os')}</h1>
+    ${sxH('What is it about', 'Hvad drejer det sig om')}<div class="sxchips" role="group" aria-label="${L('What is it about', 'Hvad drejer det sig om')}">${Object.entries(CONTACT_KINDS).map(([k, l]) => `<button class="chip${c.kind === k ? ' on' : ''}" data-act="contactKind" data-k="${k}" aria-pressed="${c.kind === k}">${L(...l)}</button>`).join('')}</div>
+    <h2 class="sxh"><label for="contactText">${L('Your message', 'Din besked')}</label></h2>
+    <textarea id="contactText" class="sxtext" maxlength="2000" data-input="contactText" placeholder="${c.kind === 'bug' ? L('What happened, and what did you expect?', 'Hvad skete der, og hvad forventede du?') : c.kind === 'idea' ? L('What would make KAJZEN better for you?', 'Hvad ville gøre KAJZEN bedre for dig?') : c.kind === 'privacy' ? L('What would you like to know or change?', 'Hvad vil du gerne vide eller ændre?') : L('What do you think of KAJZEN?', 'Hvad synes du om KAJZEN?')}">${esc(c.text)}</textarea>
+    <div class="sxg sxinfo">${sxRow({ t: L('Add app version and phone', 'Tilføj appversion og telefon'), s: `KAJZEN ${VERSION}, ${phoneName()}`, sw: switchHtml(c.info, 'contactInfo', L('Add app version and phone', 'Tilføj appversion og telefon')) })}</div>
+    <div class="sxbot"><button class="btn" data-act="sendContact">${L('Write the email', 'Skriv mailen')}</button>
+      <p class="sxsmall" id="contactAddr">${contactEmail() ? `${L('Or write to us at', 'Eller skriv til os på')} <a class="lnk" href="mailto:${esc(contactEmail())}">${esc(contactEmail())}</a>` : L('Or write to us at the address in Privacy', 'Eller skriv til os på adressen under Privatliv')}</p></div>
   </main>`;
 }
-function vSetAbout() { return setPage('setAbout', `<section class="list"><div class="label">About</div>
-      <div class="row" id="madeBy"><span>${L('Made by', 'Lavet af')}</span><span class="right">Tobias Sejer Lind &amp; Victor Aaby Aaes</span></div>
-      <div class="row"><span>${L('Version', 'Version')}</span><span class="right" id="appVersionAbout">${VERSION}</span></div>
-      <button class="row" data-act="openChangelog"><span class="row-main">${L('Changelog', 'Ændringslog')}</span><span class="right">${L('What’s new', 'Nyheder')}</span></button></section>`); }
+function vSetAbout() { return setPage('setAbout', `${sxG(`${sxRow({ id: 'madeBy', t: L('Made by', 'Lavet af'), v: 'Tobias Sejer Lind &amp; Victor Aaby Aaes', vcls: 'wrap' })}
+      ${sxRow({ t: L('Version', 'Version'), v: VERSION, vid: 'appVersionAbout' })}
+      ${sxRow({ act: 'openChangelog', t: L('Changelog', 'Ændringslog'), v: L('What’s new', 'Nyheder') })}`)}`); }
 function vPrivacy() {
-  return `<main class="screen">${backHtml(backLabel('Settings'))}
-    <header><h1 class="title">Privacy</h1></header>
-    <section class="list">
-      <div class="row"><div><div>Usage analytics</div><div class="sub">Off by default. Nothing is sent in this version.</div></div>${switchHtml(state.settings.analytics, 'toggleAnalytics', 'Usage analytics')}</div>
-      <div class="row"><span>Where your data is stored</span><span class="right">This device only</span></div>
-      <button class="row" data-act="openPrivacyPolicy"><span class="row-main">${L('Read the privacy policy', 'Læs privatlivspolitikken')}</span></button></section>
-    <section><button class="btn-quiet" data-act="askDemo">Load demo data</button></section></main>`;
+  return `<main class="screen sx" id="privacyChoices">${sxTop(backLabel(L('Settings', 'Indstillinger')))}
+    <h1 class="title sxt">${L('Privacy choices', 'Privatlivsvalg')}</h1>
+    ${sxH('Your data', 'Dine data')}${sxG(`${sxRow({ t: L('Usage analytics', 'Brugsstatistik'), s: L('Off by default. Nothing is sent in this version.', 'Slået fra fra start. Intet sendes i denne version.'), sw: switchHtml(state.settings.analytics, 'toggleAnalytics', L('Usage analytics', 'Brugsstatistik')) })}
+      ${sxRow({ t: L('Where your data is stored', 'Hvor dine data gemmes'), v: L('This device only', 'Kun denne enhed') })}
+      ${sxRow({ act: 'openPrivacyPolicy', t: L('Read the privacy policy', 'Læs privatlivspolitikken'), v: '' })}`)}
+    <button class="sxquiet" data-act="askDemo">${L('Load demo data', 'Indlæs demodata')}</button></main>`;
 }
 
 /* ---------- achievements ---------- */
@@ -5921,12 +6051,12 @@ function vSetAccount() {
   const a = state.account || { method: 'local' }, how = a.method === 'email' ? a.email : AUTH_NAME[a.method] || AUTH_NAME[a.want];
   const c = cardInfo();
   return setPage('setAccount', `<button class="kfan" id="cardFan" data-act="fanAgain" aria-label="${esc(L(`Your ${c.n} cards. Tap to fan them again`, `Dine ${c.n} kort. Tryk for at folde dem ud igen`))}">${Array.from({ length: c.n }, (_, i) => `<span class="kfc" style="--r:${((i - (c.n - 1) / 2) * Math.min(9, 54 / Math.max(1, c.n - 1))).toFixed(1)}deg;--d:${(i * 0.06).toFixed(2)}s;z-index:${i}">${miniCard(i + 1, 'fan')}</span>`).join('')}</button>
-    <div class="kfantxt"><b>${L(`${c.n} ${c.n === 1 ? 'card' : 'cards'} since ${c.since}`, `${c.n} kort siden ${c.since}`)}</b><span>${esc(Array.from({ length: c.n }, (_, i) => cardName(i + 1)).join(', '))}</span></div>
-    <section class="list"><div class="label">${L('Account', 'Konto')}</div>
-      <div class="row"><span class="row-main">${L('Signed in', 'Logget ind')}</span><span class="right uw" id="accState">${a.method === 'local' && !a.want ? L('No, this phone only', 'Nej, kun denne telefon') : esc(how) + ' · ' + L('waiting for the server', 'venter på serveren')}</span></div></section>
-    <p class="muted small" style="margin:0 4px">${L('Accounts open with our server. Then you sign in once, and your workouts on this phone move into your account. Your password is never saved on the phone.', 'Konti åbner sammen med vores server. Så logger du ind én gang, og dine træninger på denne telefon flytter ind på din konto. Din adgangskode gemmes aldrig på telefonen.')}</p>
-    <section class="list"><button class="row" data-act="openLogin" id="openLogin"><span class="row-main">${a.method === 'local' && !a.want ? L('Sign in or create an account', 'Log ind eller opret en konto') : L('Change how you sign in', 'Skift hvordan du logger ind')}</span>${ICON.next}</button>
-      ${a.method !== 'local' || a.want ? `<button class="row" data-act="authForget" id="authForget"><span class="row-main danger">${L('Forget it on this phone', 'Glem det på denne telefon')}</span></button>` : ''}</section>`);
+    <div class="kfantxt"><b>${L(`${c.n} ${c.n === 1 ? 'card' : 'cards'} since ${c.since}`, `${c.n} kort siden ${c.since}`)}</b><span>${esc(andList(Array.from({ length: c.n }, (_, i) => cardName(i + 1))))}</span></div>
+    ${sxH('Account', 'Konto')}${sxG(`${sxRow({ t: L('Signed in', 'Logget ind'), v: a.method === 'local' && !a.want ? L('No, this phone only', 'Nej, kun denne telefon') : esc(how) + ' · ' + L('waiting for the server', 'venter på serveren'), vid: 'accState', vcls: 'wrap uw' })}
+      ${sxRow({ t: L('Email', 'E-mail'), v: a.email ? `<span class="uw">${esc(a.email)}</span>` : L('None yet', 'Ingen endnu'), vcls: 'wrap' })}`)}
+    <div class="sxbtns"><button class="sxbtn" data-act="openLogin" id="openLogin">${L('Sign in or create an account', 'Log ind eller opret en konto')}</button><button class="sxbtn line" data-act="openLogin" id="changeLogin">${L('Change how you sign in', 'Skift hvordan du logger ind')}</button></div>
+    <p class="sxnote lh">${L('Sign-in comes with the server. Until then your workouts and cards live on this phone. Your password is never saved here.', 'Login kommer med serveren. Indtil da bor dine træninger og kort på denne telefon. Din adgangskode gemmes aldrig her.')}</p>
+    <button class="sxforget" data-act="authForget" id="authForget">${L('Forget it on this phone', 'Glem det på denne telefon')}</button>`, 'membership');
 }
 
 /* ---------- keep profiles friendly ----------
@@ -6597,8 +6727,8 @@ const PRIVACY = [
     ['When the app changes what it keeps or sends, this policy is updated, and the change is written in the changelog.', 'Når appen ændrer, hvad den gemmer eller sender, bliver politikken opdateret, og ændringen står i ændringsloggen.']]]
 ];
 function vPrivacyPolicy() {
-  return `<main class="screen">${backHtml(ui.stack.length && ui.stack[ui.stack.length - 1].screen === 'privacy' ? L('Privacy choices', 'Privatlivsvalg') : backLabel(L('Settings', 'Indstillinger')))}
-    <header><h1 class="title">${L('Privacy policy', 'Privatlivspolitik')}</h1><div class="muted small">${L('Last updated ' + PRIVACY_UPDATED.en, 'Senest opdateret ' + PRIVACY_UPDATED.da)} · Version ${PRIVACY_UPDATED.v}</div></header>
+  return `<main class="screen sx sxdoc" id="privacyPolicy"><header>${sxTop(ui.stack.length && ui.stack[ui.stack.length - 1].screen === 'privacy' ? L('Privacy choices', 'Privatlivsvalg') : backLabel(L('Settings', 'Indstillinger')))}
+    <h1 class="title sxt">${L('Privacy policy', 'Privatlivspolitik')}</h1><div class="sxlead">${L('Last updated ' + PRIVACY_UPDATED.en, 'Senest opdateret ' + PRIVACY_UPDATED.da)} · Version ${PRIVACY_UPDATED.v}</div></header>
     ${PRIVACY.map(([en, da, ps], i) => `<section class="list pp" id="pp${i}"><div class="label">${esc(L(en, da))}</div>
       ${ps.map(([pen, pda, url, txt]) => `<div class="row cl"><span>${esc(L(pen, pda))}${url ? '<span class="lnkline">' + extLink(url, L(txt[0], txt[1])) + '</span>' : ''}</span></div>`).join('')}</section>`).join('')}
   </main>`;
@@ -6908,13 +7038,14 @@ const CHANGELOG = [
 // one change as a bullet: a short lead before a colon is set in bold, so the list can be skimmed
 function clText(t) { const i = t.indexOf(': '); return i > 0 && i < 60 ? `<b>${esc(t.slice(0, i))}</b>: ${esc(t.slice(i + 2))}` : esc(t); }
 function vChangelog() {
-  return `<main class="screen">${backHtml(backLabel(L('Settings', 'Indstillinger')))}
-    <header><h1 class="title">${L('Changelog', 'Ændringslog')}</h1><div class="muted small">${L('What changed in each version', 'Hvad der er ændret i hver version')}</div></header>
-    ${CHANGELOG.map(([v, items]) => `<section class="clcard" id="v${v.replace(/\./g, '_')}"><div class="clhead"><h2>Version ${v}</h2>${v === VERSION ? `<span class="clnow">${L('Current', 'Nuværende')}</span>` : ''}</div>
-      <ul class="cllist">${items.map(([en, da]) => `<li class="cl">${clText(L(en, da))}</li>`).join('')}</ul></section>`).join('')}</main>`;
+  return `<main class="screen sx" id="changelog">${sxTop(backLabel(L('Settings', 'Indstillinger')))}
+    <h1 class="title sxt">${L('Changelog', 'Ændringslog')}</h1><p class="sxlead">${L('What changed in each version', 'Hvad der er ændret i hver version')}</p>
+    <div class="sxcl">${CHANGELOG.map(([v, items]) => `<section class="clrow" id="v${v.replace(/\./g, '_')}"><div class="clv"><h2>${v}</h2>${v === VERSION ? `<span class="clnow">${L('Current', 'Nuværende')}</span>` : ''}</div>
+      <ul class="cllist">${items.map(([en, da]) => `<li class="cl">${clText(L(en, da))}</li>`).join('')}</ul></section>`).join('')}</div></main>`;
 }
 
 const VIEWS = { setAccount: vSetAccount, login: () => vLogin(true), contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, patterns: vPatterns, lift: vLift, tourIntro: vTourIntro, review: vReview, settings: vSettings, privacy: vPrivacy };
+Object.assign(VIEWS, { whoSees: vWhoSees }); FAQ_OF.whoSees = 'settings'; FAQ_OF.setAccount = FAQ_OF.setAccount || 'settings';
 function translate() { /* replaced by the language layer */ }
 
 /* ---------- motion ----------
@@ -8076,6 +8207,7 @@ const A = {
   setMotion(d) { state.settings.motion = d.v; save(true); applyMotion(); render(); },
   toggleNumpad() { state.settings.numpad = !padOn(); save(true); render(); },
   toggleFx() { state.settings.fx = state.settings.fx === false; save(true); render(); },
+  togglePunch() { state.settings.punch = state.settings.punch === false; save(true); applyMotion(); render(); }, // the punch animation on the card after a workout
   async invite() {
     const u = state.settings.username; const data = { title: 'Train with me', text: u ? `Find me as @${u} in the app.` : 'Train with me in this app.', url: location.origin + location.pathname };
     try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -8320,7 +8452,8 @@ const A = {
   profPrivate() { ui.profPriv.private = !ui.profPriv.private; render(); },
   profShow(d) { ui.profPriv.show[d.k] = !ui.profPriv.show[d.k]; render(); },
   profFriend(d) { if (!(d.k in PRIV_ITEMS)) return; ui.profPriv.friends[d.k] = !ui.profPriv.friends[d.k]; render(); },
-  openWhoSees() { A.editProfile(); setTimeout(() => { const el = document.getElementById('friendsEdit'); if (el) el.scrollIntoView({ block: 'start' }); }, 50); },
+  openWhoSees: () => go('whoSees'), // Settings › Privacy › What friends see: the card as friends see it, and a switch for each part
+  whoFriend(d) { if (!(d.k in PRIV_ITEMS)) return; const p = privacy(); p.friends[d.k] = !p.friends[d.k]; state.settings.privacy = p; save(true); render(); },
   viewAs() { ui.viewAs = 'public'; go('publicProfile'); },
   viewAsMode(d) { ui.viewAs = d.v; render(); },
   previewRequest() { toast('This is a preview. Friend requests start with the server update'); },
