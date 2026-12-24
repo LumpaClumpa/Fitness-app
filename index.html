@@ -2801,7 +2801,7 @@ html[data-theme="light"] :is(.k42,.kp42){--kpm:#6e6e73;--kpl:#e5e5ea;--kpi:#3a3a
 @keyframes kabUp{from{transform:scaleY(0)}}
 .kagrid{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .katile{display:block;text-align:left;padding:14px 16px;border-radius:16px;background:var(--kpf);color:var(--fg);min-width:0}
-.kav{display:block;font-size:22px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kav{display:block;font-size:22px;font-weight:800;margin-top:2px;overflow-wrap:anywhere}
 .kah{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--kpm)}
 .kainsl{display:flex;flex-direction:column;gap:8px}
 .kains{display:block;text-align:left;padding:12px 14px;border-radius:14px;background:var(--kpf);color:var(--fg);width:100%}
@@ -2830,24 +2830,24 @@ html[data-theme="light"] :is(.k42,.kp42){--kpm:#6e6e73;--kpl:#e5e5ea;--kpi:#3a3a
 .krvsub{margin-top:8px;font-size:14px;color:var(--kpm)}
 .krv .kah{margin:14px 0 6px}
 .krv section+section .kah{margin-top:16px}
-.krvrow{display:flex;align-items:center;height:46px;border-bottom:1px solid var(--kpl);font-size:15px;font-variant-numeric:tabular-nums;gap:0}
-.krvrow.krvhd{height:auto;border:0;font-size:12px;color:var(--kpm)}
-.krvl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.krvrow{display:flex;align-items:center;min-height:46px;box-sizing:content-box;border-bottom:1px solid var(--kpl);font-size:15px;font-variant-numeric:tabular-nums;gap:0}
+.krvrow.krvhd{min-height:0;border:0;font-size:12px;color:var(--kpm)}
+.krvl{flex:1;min-width:0;padding:4px 6px 4px 0;line-height:1.2}
 .krvc{width:84px;text-align:right;font-weight:700;white-space:nowrap}
 .krvp{width:84px;text-align:right;color:var(--kpm);white-space:nowrap}
 .krvd{width:60px;text-align:right;font-weight:600;white-space:nowrap}
 .krvhd .krvc,.krvhd .krvd{font-weight:400}
 .krvd.krvn{font-weight:400;color:var(--kpm);font-size:13px}
 .krvnote{font-size:12px;color:var(--kpm);margin-top:6px}
-.krvg{display:flex;align-items:center;gap:10px;height:42px;width:100%;text-align:left;color:var(--fg)}
-.krvgn{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.krvgs{font-size:14px;color:var(--kpm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.krvg{display:flex;align-items:center;gap:10px;min-height:42px;width:100%;text-align:left;color:var(--fg)}
+.krvgn{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.2;padding:3px 0}
+.krvgs{font-size:14px;color:var(--kpm);min-width:0;flex:0 1 auto;text-align:right;line-height:1.2}
 .krvgp{width:56px;flex:none;text-align:right;font-size:15px;font-weight:700}
 .krvst{display:flex;flex-direction:column;gap:8px}
 .krvbox{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:var(--kpf);font-size:14px;line-height:19px;color:var(--fg)}
 .krvr2{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid var(--kpl);font-size:15px}
 .krvr2>span:first-child{flex:none}.krvr2>span:last-child{font-weight:600;text-align:right}
-@media (max-width:359px){.krvc,.krvp{width:72px}.krvd{width:52px}.krvrow{font-size:14px}}
+@media (max-width:359px){.krvc{width:76px}.krvp{width:70px}.krvd{width:46px}.krvrow{font-size:13px}.krvrow.krvhd{font-size:11px}}
 /* Muscle recovery (AppF3Recovery) */
 .krc .krcg{margin-top:12px}
 .krcl{margin-top:8px}
@@ -2894,7 +2894,7 @@ html[data-theme="light"] :is(.k42,.kp42){--kpm:#6e6e73;--kpl:#e5e5ea;--kpi:#3a3a
 .kbtake{aspect-ratio:3/4;border-radius:14px;border:1.5px dashed var(--kpd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;color:var(--fg)}
 .kblock{display:flex;gap:6px;align-items:center}
 /* Achievements (AppF6Badges, Tobias's live copy) */
-.kbgchips{margin:12px -20px 0;padding:0 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.kbgchips{margin-top:12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .kbgchips::-webkit-scrollbar{display:none}
 .kbg .kstgrid{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px}
 .kbst{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--fg);background:none;padding:0;border:0;min-width:0}
@@ -2912,7 +2912,9 @@ html[data-theme="light"] :is(.k42,.kp42){--kpm:#6e6e73;--kpl:#e5e5ea;--kpi:#3a3a
 html:not([data-theme="light"]) .kbcc:not(.off) .kbcard:is(.kc1,.kc10,.kc11){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .kbcc.off .kbcard{background:var(--kpf);border:1.5px dashed var(--kpd);color:var(--kpm)}
 .kbcc.cur .kbcard{outline:2px solid var(--fg);outline-offset:2px}
-.kbcn{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kbcn{font-size:12px;font-weight:600;white-space:nowrap}
+.kbgmore{margin:18px auto 0;display:flex;height:40px;padding:0 18px;border-radius:20px;border:1.5px solid var(--kpl);font-size:14px;font-weight:700;color:var(--fg);align-items:center}
+@media (max-width:359px){.kbcgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .kbcc.cur .kbcn{font-weight:700}.kbcc.off .kbcn{font-weight:400;color:var(--kpm)}
 .kbg .kbst,.kbg .kbcc{animation:kstIn .45s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--i) * 50ms)}
 .kbg .kbcc{animation-delay:calc(600ms + var(--i) * 50ms)}
@@ -2922,14 +2924,14 @@ html:not([data-theme="light"]) .kbcc:not(.off) .kbcard:is(.kc1,.kc10,.kc11){box-
 .kgoal .kah{margin:16px 0 6px;display:block}
 .kgoal>header+.kah{margin-top:14px}
 .kgex{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;border-radius:18px;background:var(--kpf)}
-.kgexn{flex:1;min-width:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kgexn{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.2;padding:4px 0}
 .kgexv{font-size:15px;color:var(--kpm);white-space:nowrap}
 .kgex .chev{color:var(--kpm);display:inline-flex}
 .kgex select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .kgex:focus-within{outline:2px solid var(--fg);outline-offset:2px}
 .kgpct{margin-top:14px;padding:16px;border-radius:18px;background:var(--kpf)}
 .kgbig{display:flex;align-items:baseline;gap:6px;margin-top:2px;flex-wrap:wrap}
-.kgpw{display:inline-flex;align-items:baseline;font-size:40px;font-weight:800;line-height:1.15}
+.kgpw{display:inline-flex;align-items:baseline;font-size:40px;font-weight:800;line-height:normal}
 .kgpw input{font:inherit;color:var(--fg);background:none;border:0;padding:0;width:2ch;min-width:1ch;text-align:left;outline:none}
 @supports (field-sizing:content){.kgpw input{field-sizing:content;width:auto}}
 .kgpw input:focus-visible{text-decoration:underline;text-decoration-thickness:2px}
@@ -4101,7 +4103,7 @@ function save(now) {
 
 let state = load();
 const ui = {
-  screen: state.active ? 'workout' : 'today', stack: [], routineId: null, dayId: null, liftId: null, period: 365,
+  screen: state.active ? 'workout' : 'today', stack: [], routineId: null, dayId: null, liftId: null, period: 90,
   q: '', pickFor: null, modal: null, finish: null, nameDraft: '',
   goalDraft: null, editExId: null, exDraft: null,
   countryDraft: guessCountry(), bioDraft: '', userDraft: '', profUser: '', profCountry: '',
@@ -5261,7 +5263,7 @@ function liftE1(exId, until = Infinity, from = -Infinity) {
   state.history.forEach((w) => { if (w.start >= until || w.start < from) return; w.ex.forEach((e) => { if (e.exId !== exId) return; e.sets.forEach((x) => { if (isWeightSet(x) && !isWarm(x) && x.kg > 0 && x.reps > 0) b = Math.max(b, e1(x)); }); }); });
   return b;
 }
-const GOAL_SPANS = { month: [30, ['in a month', 'på en måned'], ['Month', 'Måned']], quarter: [91, ['in 3 months', 'på 3 måneder'], ['Quarter', 'Kvartal']], year: [365, ['in a year', 'på et år'], ['Year', 'År']] };
+const GOAL_SPANS = { month: [30, ['in a month', 'på en måned'], ['Month', 'Måned']], quarter: [91, ['in 3 months', 'på 3 måneder'], ['Quarter', 'Kvartal']], half: [182, ['in 6 months', 'på 6 måneder'], ['6 months', '6 måneder']], year: [365, ['in a year', 'på et år'], ['Year', 'År']] };
 function liftBest(exId, reps = 1, until = Infinity) {
   let b = 0;
   state.history.forEach((w) => { if (w.start >= until) return; w.ex.forEach((e) => { if (e.exId !== exId) return; e.sets.forEach((x) => { if (isWeightSet(x) && !isWarm(x) && x.kg > b && x.reps >= reps) b = x.kg; }); }); });
@@ -5337,8 +5339,8 @@ function vGoalEdit() {
       <div class="seg kseg2" role="group" aria-label="${L('Kind of lift goal', 'Slags løftemål')}"><button data-act="goalMode" data-m="fixed" aria-pressed="${d.mode !== 'pct'}">${L('Weight and reps', 'Vægt og reps')}</button><button data-act="goalMode" data-m="pct" aria-pressed="${d.mode === 'pct'}">${L('Percent stronger', 'Procent stærkere')}</button></div>
       ${d.mode === 'pct' ? `<section class="kgpct"><label class="kak" for="goalPct">${L('Stronger by', 'Stærkere med')}</label><div class="kgbig"><span class="kgpw"><input id="goalPct" inputmode="decimal" enterkeyhint="done" data-input="gdPct" value="${esc(d.pct)}" placeholder="10" size="3"><span>%</span></span><span class="kgso" id="goalSo">${esc(goalSoTxt(d, lb))}</span></div>
         <div class="kgchips">${[5, 10, 15, 20].map((v) => `<button class="kachip" data-act="goalPctPick" data-v="${v}" aria-pressed="${parseNum(d.pct) === v}">${v} %</button>`).join('')}</div></section>
-      <h2 class="kah">${L('Within', 'Inden for')}</h2><div class="kgchips2" role="group" aria-label="${L('Within', 'Inden for')}">${Object.keys(GOAL_SPANS).map((k) => `<button class="kachip" data-act="goalSpan" data-s="${k}" aria-pressed="${(d.span || 'quarter') === k}">${{ month: L('1 month', '1 måned'), quarter: L('3 months', '3 måneder'), year: L('1 year', '1 år') }[k]}</button>`).join('')}</div>
-      <p class="krvnote" id="goalNowLine">${pctGoalLine(d)}</p>` : `
+      <h2 class="kah">${L('Within', 'Inden for')}</h2><div class="kgchips2" role="group" aria-label="${L('Within', 'Inden for')}">${['month', 'quarter', 'half', ...(d.span === 'year' ? ['year'] : [])].map((k) => `<button class="kachip" data-act="goalSpan" data-s="${k}" aria-pressed="${(d.span || 'quarter') === k}">${{ month: L('1 month', '1 måned'), quarter: L('3 months', '3 måneder'), half: L('6 months', '6 måneder'), year: L('1 year', '1 år') }[k]}</button>`).join('')}</div>
+` : `
       <section class="goalgrid kggrid"><div><label class="kah" for="goalKg">${L('Weight', 'Vægt')}</label>${unit('goalKg', '100', d.kg, 'gdKg', 'kg', 'decimal', 'next')}</div>
         <div><label class="kah" for="goalReps">${L('Reps', 'Reps')}</label><input id="goalReps" class="text kgfield" inputmode="numeric" enterkeyhint="done" data-input="gdReps" value="${esc(d.reps)}" placeholder="1"></div></section>
       <p class="krvnote" id="goalNowLine">${d.exId ? (best ? L(`Your best now: ${fmtNum(best)} kg × ${parseNum(d.reps) || 1}`, `Dit bedste nu: ${fmtNum(best)} kg × ${parseNum(d.reps) || 1}`) : L('You have not lifted this for that many reps yet', 'Du har ikke løftet den for så mange reps endnu')) : ''}</p>`}`
@@ -5346,7 +5348,9 @@ function vGoalEdit() {
       <label class="kah" for="goalKg">${L('Goal weight', 'Målvægt')}</label>${unit('goalKg', lw ? fmtNum(Math.round(lw.kg - 3)) : '75', d.kg, 'gdKg', 'kg')}
       ${lw ? `<p class="krvnote" id="goalNowLine">${L('Your weight now', 'Din vægt nu')}: ${fmtNum(lw.kg)} kg</p>` : ''}`}
     ${d.kind === 'lift' && d.mode === 'pct' ? '' : `<label class="kah" for="goalDue">${L('By (optional)', 'Inden (valgfrit)')}</label><input id="goalDue" class="text kgfield" type="date" data-change="gdDue" value="${d.due ? new Date(d.due - new Date(d.due).getTimezoneOffset() * 60000).toISOString().slice(0, 10) : ''}">`}
-    <section class="kgoalc"><div class="kak">${L('Every week', 'Hver uge')}</div><div class="kgct">${L('You get a note on how close you are', 'Du får en besked om, hvor tæt du er')}</div></section>
+    <section class="kgoalc"><div class="kak">${L('On your card', 'På dit kort')}</div><div class="kgct">${L('A reached goal is an achievement stamp', 'Et nået mål er et præstationsstempel')}</div></section>
+    ${d.kind === 'lift' && d.mode === 'pct' ? `<p class="krvnote" id="goalNowLine">${pctGoalLine(d)}</p>` : ''}
+    <p class="krvnote">${L('You get a note every week on how close you are.', 'Du får en besked hver uge om, hvor tæt du er.')}</p>
     <div class="kgsave"><button class="btn" data-act="saveGoal2">${L('Save goal', 'Gem mål')}</button>${d.id ? `<button class="btn-quiet danger" data-act="delGoal2">${L('Delete goal', 'Slet mål')}</button>` : ''}</div>
   </main>`;
 }
@@ -6176,11 +6180,13 @@ function liftChanges(a, b) { // e1RM change from first to last session inside [a
   state.history.forEach((w) => { if (w.start < a || w.start >= b) return; w.ex.forEach((e) => { const s = bestSet(e.sets); if (s && s.kg > 0) (per[e.exId] = per[e.exId] || []).push({ t: w.start, s }); }); });
   return Object.entries(per).filter(([, v]) => v.length >= 2).map(([id, v]) => ({ id, pct: e1(v[v.length - 1].s) / e1(v[0].s) - 1, from: v[0].s, to: v[v.length - 1].s }));
 }
-function vReview() {
-  const p = ui.period, now = Date.now(), since = now - p * DAY, before = since - p * DAY;
-  const A = periodStats(since, now + 1), B = periodStats(before, since);
+function vReview() { // Month is the calendar month against the one before (as far into it as this one has come); 3 mo and Year are rolling
+  const p = ui.rvPeriod || 30, now = Date.now(), cal = p === 30;
+  const since = cal ? monthKey(now) : now - p * DAY, before = cal ? monthKey(since - DAY) : since - p * DAY, bEnd = cal ? Math.min(since, before + (now - since) + 1) : since;
+  const A = periodStats(since, now + 1), B = periodStats(before, bEnd);
+  const monthName = (t) => { const x = new Date(t).toLocaleDateString(LOC(), { month: 'long' }); return DA() ? x : x[0].toUpperCase() + x.slice(1); };
   const full = state.history.length && state.history[0].start <= before;
-  const ch = liftChanges(since, now + 1); const chB = liftChanges(before, since);
+  const ch = liftChanges(since, now + 1); const chB = liftChanges(before, bEnd);
   const sMed = ch.length ? median(ch.map((x) => x.pct)) : null, sMedB = chB.length ? median(chB.map((x) => x.pct)) : null;
   const gains = ch.filter((x) => x.pct > 0.001).sort((x, y) => y.pct - x.pct).slice(0, 3);
   const ids = [...new Set(state.history.filter((w) => w.start >= since).flatMap((w) => w.ex.map((e) => e.exId)))].filter((id) => !isCardio(id));
@@ -6200,22 +6206,24 @@ function vReview() {
   const chgAbs = (c, q) => { if (!full) return '—'; const d = Math.round(c - q); return d > 0 ? '+' + fmtNum(d) : d < 0 ? '−' + fmtNum(-d) : '0'; };
   const chgPct = (c, q) => { if (!full || !q) return '—'; const r = Math.round((c / q - 1) * 100); return r > 0 ? `+${r} %` : r < 0 ? `−${-r} %` : '0'; };
   const row = (lab, c, q, f, ch) => `<div class="krvrow"><span class="krvl">${lab}</span><span class="krvc">${f(c)}</span><span class="krvp">${full ? f(q) : '—'}</span><span class="krvd">${ch}</span></div>`;
-  const pName = { 30: [L('Last 30 days against the 30 before', 'Sidste 30 dage mod de 30 før')], 90: [L('Last 3 months against the 3 before', 'Sidste 3 måneder mod de 3 før')], 365: [L('Last 12 months against the 12 before', 'Sidste 12 måneder mod de 12 før')] }[p] || [''];
+  const pName = cal ? [L(`${monthName(now)} against ${monthName(before)}`, `${monthName(now)} mod ${monthName(before)}`)] : { 90: [L('Last 3 months against the 3 before', 'Sidste 3 måneder mod de 3 før')], 365: [L('Last 12 months against the 12 before', 'Sidste 12 måneder mod de 12 før')] }[p] || [''];
+  const colA = cal ? monS(now).replace('.', '') : L('Now', 'Nu'), colB = cal ? monS(before).replace('.', '') : L('Before', 'Før');
+  const partNote = cal && bEnd < since - DAY ? L(`${monthName(before)} is counted up to ${fmtDM(bEnd - 1)}, as far as ${monthName(now)} has come`, `${monthName(before)} er talt med til og med ${fmtDM(bEnd - 1)}, så langt som ${monthName(now)} er nået`) : '';
   const topSet = (id) => { const S = liftSessions(id), l = S[S.length - 1]; if (!l) return null; return l.sets.slice().sort((x, y) => (y.kg - x.kg) || (y.reps - x.reps))[0]; };
   return `<main class="screen k42 krv" id="review">${kBack(backLabel(L('Progress', 'Progress')))}
     <header><h1 class="title">${L('Review', 'Gennemgang')}</h1></header>
-    <div class="seg kseg3">${[[30, L('Month', 'Måned')], [90, L('3 mo', '3 mdr')], [365, L('Year', 'År')]].map(([v, l]) => `<button data-act="period" data-p="${v}" aria-pressed="${p === v}">${l}</button>`).join('')}</div>
+    <div class="seg kseg3">${[[30, L('Month', 'Måned')], [90, L('3 mo', '3 mdr')], [365, L('Year', 'År')]].map(([v, l]) => `<button data-act="rvPeriod" data-p="${v}" aria-pressed="${p === v}">${l}</button>`).join('')}</div>
     <div class="krvsub">${pName[0]}</div>
     ${!A.n ? `<div class="empty">${L('No workouts in this period yet.', 'Ingen træninger i denne periode endnu.')}</div>` : `
     <section id="reviewCompare"><h2 class="kah">${L('At a glance', 'Overblik')}</h2>
-      <div class="krvrow krvhd" aria-hidden="true"><span class="krvl"></span><span class="krvc">${L('Now', 'Nu')}</span><span class="krvp">${L('Before', 'Før')}</span><span class="krvd">${L('Change', 'Ændring')}</span></div>
+      <div class="krvrow krvhd" aria-hidden="true"><span class="krvl"></span><span class="krvc">${colA}</span><span class="krvp">${colB}</span><span class="krvd">${L('Change', 'Ændring')}</span></div>
       ${row(L('Workouts', 'Træninger'), A.n, B.n, (v) => fmtNum(v), chgAbs(A.n, B.n))}
       ${row(L('Hard sets', 'Hårde sæt'), A.sets, B.sets, (v) => fmtNum(v), chgPct(A.sets, B.sets))}
       ${row(L('Volume', 'Volumen'), A.vol, B.vol, (v) => fmtMetric('volume', v), chgPct(A.vol, B.vol))}
       ${row(L('Time training', 'Tid i træning'), A.min, B.min, fmtHm, chgPct(A.min, B.min))}
       ${row(L('Average session', 'Gennemsnitlig træning'), A.avg, B.avg, (v) => Math.round(v) + ' min', chgPct(A.avg, B.avg))}
       <div class="krvrow"><span class="krvl">${L('Strength', 'Styrke')}</span><span class="krvc">${sMed === null ? '—' : pctTxt(sMed)}</span><span class="krvp">${full && sMedB !== null ? pctTxt(sMedB) : '—'}</span><span class="krvd krvn">${ch.length} ${L('lifts', 'løft')}</span></div>
-      ${full ? '' : `<div class="krvnote rvnote">${L('No earlier period to compare with yet', 'Ingen tidligere periode at sammenligne med endnu')}</div>`}</section>
+      ${full ? (partNote ? `<div class="krvnote">${esc(partNote)}</div>` : '') : `<div class="krvnote rvnote">${L('No earlier period to compare with yet', 'Ingen tidligere periode at sammenligne med endnu')}</div>`}</section>
     <section id="reviewGains"><h2 class="kah">${L('Biggest gains', 'Største fremgang')}</h2>
       ${gains.length ? gains.map((g) => `<button class="krvg" data-act="openLift" data-id="${esc(g.id)}"><span class="krvgn">${esc(exName(g.id))}</span><span class="krvgs">${esc(fmtSet(g.from) + ' → ' + fmtSet(g.to))}</span><span class="krvgp">${(g.pct >= 0 ? '+' : '−') + Math.round(Math.abs(g.pct) * 100)} %</span></button>`).join('') : `<div class="krvbox">${L('Train a lift twice in this period to see it here.', 'Træn et løft to gange i perioden for at se det her.')}</div>`}</section>
     <section id="reviewStalled"><h2 class="kah">${L('Stalled lifts', 'Løft der står stille')}</h2>
@@ -7261,35 +7269,39 @@ function vPrivacy() {
 }
 
 /* ---------- achievements ---------- */
-const BADGES = [
-  { id: 'first', k: 'workouts', n: 1, lbl: '1', en: 'First workout', da: 'Første træning' },
-  { id: 'w10', k: 'workouts', n: 10, lbl: '10', en: '10 workouts', da: '10 træninger' },
-  { id: 'w50', k: 'workouts', n: 50, lbl: '50', en: '50 workouts', da: '50 træninger' },
-  { id: 'w100', k: 'workouts', n: 100, lbl: '100', en: '100 workouts', da: '100 træninger' },
-  { id: 'w250', k: 'workouts', n: 250, lbl: '250', en: '250 workouts', da: '250 træninger' },
-  { id: 'w500', k: 'workouts', n: 500, lbl: '500', en: '500 workouts', da: '500 træninger' },
-  { id: 'w1000', k: 'workouts', n: 1000, lbl: '1K', en: '1000 workouts', da: '1000 træninger' },
-  { id: 's4', k: 'streak', n: 4, lbl: '4', en: '4 in a row', da: '4 i træk' },
-  { id: 's12', k: 'streak', n: 12, lbl: '12', en: '12 in a row', da: '12 i træk' },
-  { id: 's26', k: 'streak', n: 26, lbl: '26', en: '26 in a row', da: '26 i træk' },
-  { id: 's52', k: 'streak', n: 52, lbl: '52', en: '52 in a row', da: '52 i træk' },
-  { id: 'pr1', k: 'prs', n: 1, lbl: 'PR', en: 'First record', da: 'Første rekord' },
-  { id: 'pr10', k: 'prs', n: 10, lbl: '10', en: '10 records', da: '10 rekorder' },
-  { id: 'pr50', k: 'prs', n: 50, lbl: '50', en: '50 records', da: '50 rekorder' },
-  { id: 'v10', k: 'volume', n: 10000, lbl: '10t', en: '10 tonnes', da: '10 tons' },
-  { id: 'v100', k: 'volume', n: 100000, lbl: '100t', en: '100 tonnes', da: '100 tons' },
-  { id: 'v1000', k: 'volume', n: 1000000, lbl: '1Kt', en: '1000 tonnes', da: '1000 tons' },
-  { id: 'km10', k: 'km', n: 10, lbl: '10k', en: '10 km cardio', da: '10 km cardio' },
-  { id: 'km100', k: 'km', n: 100, lbl: '100k', en: '100 km cardio', da: '100 km cardio' },
-  { id: 'early', k: 'early', n: 1, lbl: 'AM', en: 'Early bird', da: 'Morgenfrisk' },
-  { id: 'night', k: 'night', n: 1, lbl: 'PM', en: 'Night owl', da: 'Natugle' },
-  { id: 'full', k: 'full', n: 1, lbl: 'ALL', en: 'Full body week', da: 'Hele kroppen' },
-  { id: 'rk2', k: 'rank', n: 2, lbl: 'S', en: 'Silver lift', da: 'Sølv-løft' },
-  { id: 'rk3', k: 'rank', n: 3, lbl: 'G', en: 'Gold lift', da: 'Guld-løft' },
-  { id: 'rk4', k: 'rank', n: 4, lbl: 'P', en: 'Platinum lift', da: 'Platin-løft' },
-  { id: 'rk5', k: 'rank', n: 5, lbl: 'D', en: 'Diamond lift', da: 'Diamant-løft' },
-  { id: 'rk6', k: 'rank', n: 6, lbl: 'M', en: 'Master lift', da: 'Master-løft' }
-];
+// 0.42 the catalogue from Tobias's copy of the Achievements draft: 64 stamps in series (s), each with a mark on the stamp (m),
+// a chip group (g), a worth for the order (w), and a short name for a locked one (sh)
+const BADGES = (() => {
+  const B = [], add = (o) => B.push(o);
+  [[1, 'first', 4], [10, 'w10', 10], [25, 'w25', 14], [50, 'w50', 20], [100, 'w100', 30], [200, 'w200', 40], [300, 'w300', 50], [400, 'w400', 56], [500, 'w500', 62], [1000, 'w1000', 90]].forEach(([n, id, w]) =>
+    add({ id, k: 'workouts', s: 'workouts', g: 'workout', n, w, lbl: String(n), m: String(n), en: n === 1 ? 'First workout' : 'Workouts', da: n === 1 ? 'Første træning' : 'Træninger', sh: ['Workouts', 'Træninger'] }));
+  [[1, 'pr1', 6, 'First record', 'Første rekord'], [10, 'pr10', 24, '10 records', '10 rekorder'], [50, 'pr50', 52, '50 records', '50 rekorder'], [100, 'pr100', 70, '100 records', '100 rekorder']].forEach(([n, id, w, en, da]) =>
+    add({ id, k: 'prs', s: 'prs', g: 'workout', n, w, lbl: 'PR', m: n === 1 ? 'PR' : n === 10 ? 'PR' : String(n), en, da, sh: ['Records', 'Rekorder'] }));
+  [[1000, 'v1', 8, 'Volume, a tonne', 'Volumen, et ton', '1 t'], [10000, 'v10', 18, 'Volume, 10 tonnes', 'Volumen, 10 tons', '10 t'], [100000, 'v100', 42, 'Volume, 100 tonnes', 'Volumen, 100 tons', '100 t'], [1000000, 'v1000', 88, 'Volume, 1000 tonnes', 'Volumen, 1000 tons', '1000 t']].forEach(([n, id, w, en, da, m]) =>
+    add({ id, k: 'volume', s: 'volume', g: 'workout', n, w, lbl: m, m, en, da, sh: ['Volume', 'Volumen'] }));
+  [[10, 'km10', 16], [100, 'km100', 46]].forEach(([n, id, w]) => add({ id, k: 'km', s: 'km', g: 'workout', n, w, lbl: n + 'k', m: n + ' km', en: `Cardio, ${n} km`, da: `Cardio, ${n} km`, sh: ['Cardio', 'Cardio'] }));
+  [[2, 'rk2', 22, 'S'], [3, 'rk3', 36, 'G'], [4, 'rk4', 58, 'P'], [5, 'rk5', 80, 'D'], [6, 'rk6', 99, 'M']].forEach(([n, id, w, l]) =>
+    add({ id, k: 'rank', s: 'rank', g: 'workout', n, w, lbl: l, m: l, en: ['', '', 'Silver lift', 'Gold lift', 'Platinum lift', 'Diamond lift', 'Master lift'][n], da: ['', '', 'Sølv-løft', 'Guld-løft', 'Platin-løft', 'Diamant-løft', 'Master-løft'][n] }));
+  [[4, 's4', 12], [12, 's12', 28], [26, 's26', 48], [52, 's52', 76], [104, 's104', 95]].forEach(([n, id, w]) => add({ id, k: 'streak', s: 'streak', g: 'streak', n, w, lbl: String(n), en: '', da: '', sh: ['Streak', 'Streak'] }));
+  [[4, 'gw4', 11], [12, 'gw12', 26], [26, 'gw26', 44], [52, 'gw52', 66]].forEach(([n, id, w]) => add({ id, k: 'goalw', s: 'goalw', g: 'goals', n, w, lbl: n + '×', m: n + '×', en: '', da: '', sh: ['Goal', 'Mål'] }));
+  [[1, 'og1', 9], [3, 'og3', 27], [10, 'og10', 60]].forEach(([n, id, w]) => add({ id, k: 'og', s: 'og', g: 'goals', n, w, lbl: String(n), m: n === 1 ? '✓' : n + ' ✓', en: n === 1 ? 'Own goal reached' : `${n} own goals`, da: n === 1 ? 'Eget mål nået' : `${n} egne mål`, sh: ['Own goals', 'Egne mål'] }));
+  for (let n = 2; n <= 11; n++) add({ id: 'c' + n, k: 'card', s: 'card', g: 'cards', n, w: 20 + n * 7, lbl: String(n), m: String(n), en: `Card ${n}`, da: `Kort ${n}` });
+  [['early', 'early', 1, 13, '6:00', 'Early bird', 'Morgenfrisk'], ['night', 'night', 1, 13, '21:00', 'Night owl', 'Natugle'], ['long', 'long', 1, 15, '2 h', 'Long session', 'Lang træning'],
+    ['bigday', 'bigday', 1, 21, '10 t', 'Big day', 'Stor dag'], ['prday', 'prday', 1, 25, '3 PR', 'Record day', 'Rekorddag'], ['weekend', 'weekend', 1, 17, '2/2', 'Whole weekend', 'Hele weekenden'],
+    ['newyear', 'newyear', 1, 23, '1/1', 'New Year', 'Nytår'], ['xmas', 'xmas', 1, 23, '24/12', 'Christmas Eve', 'Juleaften']].forEach(([id, k, n, w, m, en, da]) =>
+    add({ id, k, s: k, g: 'today', n, w, lbl: m, m, en, da }));
+  [[1, 'f1', 7, 'First friend', 'Første ven'], [3, 'f3', 15, 'Friends', 'Venner'], [5, 'f5', 25, 'Friends', 'Venner'], [10, 'f10', 41, 'Friends', 'Venner'], [25, 'f25', 64, 'Friends', 'Venner']].forEach(([n, id, w, en, da]) =>
+    add({ id, k: 'friends', s: 'friends', g: 'friends', n, w, lbl: String(n), m: String(n), en, da, sh: ['Friends', 'Venner'] }));
+  [[1, 'fs1', 14, 'Full split', 'Hele splittet', 'Ø'], [4, 'fs4', 34, 'Full split, 4 weeks', 'Hele splittet, 4 uger', '4 Ø'], [12, 'fs12', 54, 'Full split, 12 weeks', 'Hele splittet, 12 uger', '12 Ø']].forEach(([n, id, w, en, da, m]) =>
+    add({ id, k: 'fsplit', s: 'fsplit', g: 'routines', n, w, lbl: m, m, en, da, sh: ['Full split', 'Hele splittet'] }));
+  add({ id: 'full', k: 'full', s: 'full', g: 'routines', n: 1, w: 19, lbl: 'ALL', m: 'ALL', en: 'Full body week', da: 'Hele kroppen' });
+  return B;
+})();
+// streak and goal names follow your goal: weeks or months
+const streakBadgeName = (b) => { const per = (state.goal || {}).per || 'week', n = b.n;
+  if (per === 'month') return L(`Streak, ${n} months`, `Streak, ${n} måneder`);
+  return { 4: L('Streak, a month', 'Streak, en måned'), 12: L('Streak, 3 months', 'Streak, 3 måneder'), 26: L('Streak, half a year', 'Streak, et halvt år'), 52: L('Streak, a year', 'Streak, et år'), 104: L('Streak, 2 years', 'Streak, 2 år') }[n] || L(`Streak, ${n} weeks`, `Streak, ${n} uger`); };
+const badgeName = (b) => (b.k === 'streak' ? streakBadgeName(b) : b.k === 'goalw' ? L(`Goal, ${b.n} ${perWord((state.goal || {}).per || 'week', b.n)}`, `Mål, ${b.n} ${perWord((state.goal || {}).per || 'week', b.n)}`) : L(b.en, b.da));
 const perWord = (per, n) => (per === 'week' ? (n === 1 ? L('week', 'uge') : L('weeks', 'uger')) : (n === 1 ? L('month', 'måned') : L('months', 'måneder')));
 function badgeDesc(b) {
   const per = (state.goal || {}).per || 'week';
@@ -7302,6 +7314,17 @@ function badgeDesc(b) {
     case 'early': return L('Start a workout before 07:00', 'Start en træning før kl. 7');
     case 'night': return L('Start a workout at 21:00 or later', 'Start en træning kl. 21 eller senere');
     case 'rank': return L(`Reach ${TIERS[b.n].name} on any ranked lift`, `Nå ${TIERS[b.n].name} på et rankeret løft`);
+    case 'goalw': return L(`Hit your training goal ${b.n} ${perWord(per, b.n)}, in a row or not`, `Nå dit træningsmål ${b.n} ${perWord(per, b.n)}, i træk eller ej`);
+    case 'og': return b.n === 1 ? L('Reach one of your own goals', 'Nå et af dine egne mål') : L(`Reach ${b.n} of your own goals`, `Nå ${b.n} af dine egne mål`);
+    case 'card': return L(`Fill ${b.n - 1} ${b.n === 2 ? 'card' : 'cards'} and get card ${b.n}, ${cardName(b.n)}`, `Fyld ${b.n - 1} kort og få kort ${b.n}, ${cardName(b.n)}`);
+    case 'long': return L('Train for 2 hours in one workout', 'Træn i 2 timer i én træning');
+    case 'bigday': return L('Lift 10 tonnes in one workout', 'Løft 10 tons i én træning');
+    case 'prday': return L('Set 3 records in one workout', 'Sæt 3 rekorder i én træning');
+    case 'weekend': return L('Train on both Saturday and Sunday of one weekend', 'Træn både lørdag og søndag i samme weekend');
+    case 'newyear': return L('Train on New Year’s Day', 'Træn nytårsdag');
+    case 'xmas': return L('Train on Christmas Eve', 'Træn juleaften');
+    case 'friends': return b.n === 1 ? L('Add your first friend', 'Tilføj din første ven') : L(`Have ${b.n} friends`, `Hav ${b.n} venner`);
+    case 'fsplit': return b.n === 1 ? L('Train every day of your split in one week', 'Træn alle dage i dit split på én uge') : L(`Train every day of your split in one week, ${b.n} times`, `Træn alle dage i dit split på én uge, ${b.n} gange`);
     default: return L('Train chest, back, shoulders, arms, legs and abs in the same week', 'Træn bryst, ryg, skuldre, arme, ben og mave i samme uge');
   }
 }
@@ -7312,31 +7335,46 @@ const monthKey = (t) => { const d = new Date(t); return new Date(d.getFullYear()
 function historyScan() {
   const H = [...state.history].sort((a, b) => a.start - b.start);
   const g = state.goal; const pkey = g && g.per === 'month' ? monthKey : weekKey; const need = g ? g.count : 1;
-  const S = { workouts: 0, streak: 0, prs: 0, volume: 0, km: 0, early: 0, night: 0, full: 0, rank: 0 };
+  const S = { workouts: 0, streak: 0, prs: 0, volume: 0, km: 0, early: 0, night: 0, full: 0, rank: 0, goalw: 0, card: 1, long: 0, bigday: 0, prday: 0, weekend: 0, newyear: 0, xmas: 0, fsplit: 0, friends: 0, og: 0 };
   const rsex = rankSex(); const rOk = !!rsex && state.body.weights.length > 0;
-  const perN = {}, weeks = {}, best = {}, earned = {}, prs = [];
+  const perN = {}, weeks = {}, best = {}, earned = {}, prs = [], wkDays = {}, wkSplit = {}, wkEnd = {};
   H.forEach((w) => {
-    S.workouts++;
-    const h = new Date(w.start).getHours(); if (h < 7) S.early++; if (h >= 21) S.night++;
+    S.workouts++; S.card = cardOf(S.workouts).n;
+    const d0 = new Date(w.start), h = d0.getHours(); if (h < 7) S.early++; if (h >= 21) S.night++;
+    if ((w.end || w.start) - w.start >= 2 * 3600000) S.long++;
+    if (d0.getMonth() === 0 && d0.getDate() === 1) S.newyear++;
+    if (d0.getMonth() === 11 && d0.getDate() === 24) S.xmas++;
     const wk = weekKey(w.start); const groups = weeks[wk] || (weeks[wk] = new Set());
+    const dw = d0.getDay(); if (dw === 6 || dw === 0) { const e = wkEnd[wk] || (wkEnd[wk] = {}); e[dw] = 1; if (e[6] && e[0] && !e.done) { e.done = 1; S.weekend++; } }
+    if (w.dayId) { const f = findDay(w.dayId); if (f) { const key = wk + ':' + f.r.id, set = wkDays[key] || (wkDays[key] = new Set()); set.add(w.dayId);
+      const need2 = f.r.days.filter((x) => !x.rest && x.ex && x.ex.length); if (need2.length >= 2 && !wkSplit[key] && need2.every((x) => set.has(x.id))) { wkSplit[key] = 1; S.fsplit++; } } }
+    let wv = 0, wp = 0;
     w.ex.forEach((e) => {
       const m = (exById(e.exId) || {}).muscle;
       if (GROUP_OF[m] && e.sets.some((x) => !isWarm(x))) groups.add(GROUP_OF[m]);
       if (isCardio(e.exId)) { e.sets.forEach((x) => { S.km += x.km || 0; }); return; }
-      S.volume += volOf(e.sets);
+      const v = volOf(e.sets); S.volume += v; wv += v;
       if (rOk && RANK_STD[e.exId]) { const bw = weightAt(w.start); if (bw) e.sets.forEach((x) => { const v = rankLoad(e.exId, x, bw); if (!v) return;
         const ratio = RANK_STD[e.exId].bw ? v / bw : v / bw * rankScale(bw, rsex); S.rank = Math.max(S.rank, rankFromRatio(ratio, rankThresholds(e.exId, rsex)).t); }); }
       const cur = bestSet(e.sets); if (!cur) return;
       const prior = best[e.exId];
-      if (prior && e1(cur) > e1(prior) + 0.01) { S.prs++; prs.push({ t: w.start, wid: w.id, exId: e.exId, set: cur }); }
+      if (prior && e1(cur) > e1(prior) + 0.01) { S.prs++; wp++; prs.push({ t: w.start, wid: w.id, exId: e.exId, set: cur }); }
       if (!prior || e1(cur) > e1(prior)) best[e.exId] = cur;
     });
+    if (wv >= 10000) S.bigday++; if (wp >= 3) S.prday++;
     if (groups.size >= 6) S.full = 1;
-    const pk = pkey(w.start); perN[pk] = (perN[pk] || 0) + 1;
+    const pk = pkey(w.start); perN[pk] = (perN[pk] || 0) + 1; if (perN[pk] === need) S.goalw++;
     let run = 0; for (let k = pk; perN[k] >= need; k = pkey(k - 3 * DAY)) run++;
     S.streak = Math.max(S.streak, run);
     BADGES.forEach((b) => { if (!earned[b.id] && S[b.k] >= b.n) earned[b.id] = w.end || w.start; });
   });
+  // not from the history: friends now, and your own goals by the day you reached them
+  const now = Date.now(), kept = state.badges || {};
+  S.friends = (state.friends || []).length;
+  const hits = (state.goals || []).filter((x) => x.hit).map((x) => x.hit).sort((x, y) => x - y); S.og = hits.length;
+  BADGES.forEach((b) => { if (earned[b.id]) return;
+    if (b.k === 'friends' && S.friends >= b.n) earned[b.id] = Math.min(kept[b.id] || now, now);
+    if (b.k === 'og' && S.og >= b.n) earned[b.id] = Math.min(hits[b.n - 1], now); });
   return { S, earned, prs };
 }
 // store unlock dates; returns the badges that are new since last time
@@ -7358,10 +7396,21 @@ const BADGE_GLYPH = {
   early: '<path d="M12 4v2.5M5.4 8.4l1.7 1.7M18.6 8.4l-1.7 1.7M3.5 17h17M7 17a5 5 0 0 1 10 0M9 20.5h6"/>',
   night: '<path d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.2 6.2 0 0 0 10.1 10.1z"/><path d="M17 4.5v2M16 5.5h2"/>',
   full: '<circle cx="12" cy="4.8" r="1.8"/><path d="M6 9h12M12 9v5.5M8.8 20.5l3.2-6 3.2 6"/>',
-  rank: '<path d="M12 4l2.3 4.7 5.2.8-3.8 3.6.9 5.1L12 15.8l-4.6 2.4.9-5.1-3.8-3.6 5.2-.8z"/>'
+  rank: '<path d="M12 4l2.3 4.7 5.2.8-3.8 3.6.9 5.1L12 15.8l-4.6 2.4.9-5.1-3.8-3.6 5.2-.8z"/>',
+  goalw: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/>',
+  og: '<circle cx="12" cy="12" r="8"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/>',
+  card: '<rect x="3.5" y="6.5" width="17" height="11" rx="2"/><path d="M6.5 9.5h5"/>',
+  long: '<circle cx="12" cy="12.5" r="7.5"/><path d="M12 8.5v4.2l2.8 1.8M10 3.5h4"/>',
+  bigday: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+  prday: '<path d="M8 4.5h8V9a4 4 0 0 1-8 0zM12 13v3.5M9 20h6"/>',
+  weekend: '<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v3M15.5 3.5v3"/>',
+  newyear: '<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v3M15.5 3.5v3M12 13v4"/>',
+  xmas: '<path d="M12 3.5 6.5 11h3L6 16h12l-3.5-5h3zM12 16v4"/>',
+  friends: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c1-3.2 3.3-5 6-5s5 1.8 6 5"/><path d="M15.5 5a3.2 3.2 0 0 1 0 6M17.5 14.6c1.6.8 2.7 2.3 3.3 4.9"/>',
+  fsplit: '<path d="M8 6h12M8 12h12M8 18h12M3.5 6l1 1 1.8-2M3.5 12l1 1 1.8-2M3.5 18l1 1 1.8-2"/>'
 };
 // each kind of achievement keeps its own colour (no yellow; ranks use their tier's colour)
-const BADGE_COL = { workouts: '#4C9AFF', volume: '#A26CFF', prs: '#FF5A47', streak: '#FF8A3D', km: '#34C759', full: '#5AC8FA', night: '#7D7AFF', early: '#FF6FAE' };
+const BADGE_COL = { workouts: '#4C9AFF', volume: '#A26CFF', prs: '#FF5A47', streak: '#FF8A3D', km: '#34C759', full: '#5AC8FA', night: '#7D7AFF', early: '#FF6FAE', goalw: '#9DB8F2', og: '#9DB8F2', card: '#E0A27C', long: '#C9CFD8', bigday: '#7FD1C4', prday: '#C9A2F5', weekend: '#FF9F2E', newyear: '#C9CFD8', xmas: '#8FD9A8', friends: '#9DB8F2', fsplit: '#C9A2F5' };
 function badgeIcon(b, on, size = 56) {
   const ring = !on ? '#3A3A3E' : b.k === 'rank' ? TIERS[b.n].ring : BADGE_COL[b.k] || '#A3A3A6';
   const ink = !on ? '#8E8E93' : b.k === 'rank' ? '#F2F3F5' : ring;
@@ -7384,7 +7433,7 @@ function badgeIcon(b, on, size = 56) {
 }
 const badgeById = (id) => BADGES.find((b) => b.id === id);
 // best first, used wherever achievements are lined up: the profile stack and the achievements screen
-const BADGE_ORDER = ['rk6', 'w1000', 'v1000', 'rk5', 's52', 'w500', 'pr50', 'rk4', 'w250', 's26', 'v100', 'km100', 'rk3', 'w100', 'pr10', 's12', 'w50', 'rk2', 'v10', 'full', 'km10', 'w10', 's4', 'pr1', 'night', 'early', 'first'];
+const BADGE_ORDER = BADGES.slice().sort((a, b) => b.w - a.w).map((b) => b.id); // best first
 const badgeWorth = (b) => { const i = BADGE_ORDER.indexOf(b.id); return i < 0 ? BADGE_ORDER.length : i; };
 const topBadges = () => BADGES.filter((b) => state.badges[b.id]).sort((a, b) => badgeWorth(a) - badgeWorth(b));
 // On the profile, right under your name and bio: your overall rank, then your best achievements stacked on top of each other, best on the left.
@@ -7397,11 +7446,11 @@ function profileBadgesHtml(tap = true) {
   const el = (act, inner, label, id) => tap ? `<button class="pbtn" id="${id}" data-act="${act}" aria-label="${esc(label)}">${inner}</button>` : `<div class="pbtn" id="${id}" role="img" aria-label="${esc(label)}">${inner}</div>`;
   const rank = r ? el('openRanks', `${rankEmblem(r, 30)}<span class="pbl">${esc(rankName(r))}</span>`, L('Overall rank', 'Samlet rank') + ': ' + rankName(r), 'profRank') : '';
   const stack = got.length ? el('openBadges', `<span class="bstack">${top.map((b, i) => `<span class="bst" data-id="${b.id}" style="z-index:${top.length - i}">${badgeIcon(b, true, 30)}</span>`).join('')}</span><span class="pbl mono">${got.length}/${BADGES.length}</span>`,
-    L('Best achievements', 'Bedste præstationer') + ': ' + top.map((b) => L(b.en, b.da)).join(', ') + '. ' + got.length + ' ' + L('of', 'af') + ' ' + BADGES.length + (tap ? '. ' + L('See all', 'Se alle') : ''), 'profBadgeStack') : '';
+    L('Best achievements', 'Bedste præstationer') + ': ' + top.map((b) => badgeName(b)).join(', ') + '. ' + got.length + ' ' + L('of', 'af') + ' ' + BADGES.length + (tap ? '. ' + L('See all', 'Se alle') : ''), 'profBadgeStack') : '';
   return `<div class="pbadges" id="profBadges">${rank}${stack}</div>`;
 }
 const badgeCell = (b, tap = true) => { const on = !!state.badges[b.id];
-  return `<${tap ? `button data-act="badgeInfo" data-id="${b.id}"` : 'div'} class="bcell${on ? '' : ' off'}" aria-label="${esc(L(b.en, b.da))}${on ? '' : ', ' + L('locked', 'låst')}">${badgeIcon(b, on)}<span>${esc(L(b.en, b.da))}</span></${tap ? 'button' : 'div'}>`; };
+  return `<${tap ? `button data-act="badgeInfo" data-id="${b.id}"` : 'div'} class="bcell${on ? '' : ' off'}" aria-label="${esc(badgeName(b))}${on ? '' : ', ' + L('locked', 'låst')}">${badgeIcon(b, on)}<span>${esc(badgeName(b))}</span></${tap ? 'button' : 'div'}>`; };
 function badgeProgress(b, S) {
   const cur = S[b.k];
   if (b.k === 'volume') return fmtNum(Math.round(cur)) + ' / ' + fmtNum(b.n) + ' kg';
@@ -7411,32 +7460,40 @@ function badgeProgress(b, S) {
   return Math.min(cur, b.n) + ' / ' + fmtNum(b.n);
 }
 // 0.42 achievements as stamps (draft AppF6Badges): a coloured ring with a short mark, the name under it
-const STAMP_COL = { workouts: ['#132623', '#7FD1C4'], volume: ['#132623', '#7FD1C4'], streak: ['#2A1D14', '#ff9f2e'], prs: ['#24183A', '#C9A2F5'], full: ['#24183A', '#C9A2F5'], km: ['#14261A', '#8FD9A8'], early: ['#1E2126', '#C9CFD8'], night: ['#16233F', '#9DB8F2'] };
-const BADGE_KINDS = () => [['all', L('All', 'Alle')], ['workouts', L('Workouts', 'Træninger')], ['streak', 'Streak'], ['prs', L('Records', 'Rekorder')], ['volume', L('Volume', 'Volumen')], ['rank', L('Ranks', 'Ranks')], ['other', L('Other', 'Andet')]];
-const badgeKind = (b) => (['km', 'early', 'night', 'full'].includes(b.k) ? 'other' : b.k);
+const STAMP_COL = { workouts: ['#132623', '#7FD1C4'], volume: ['#132623', '#7FD1C4'], bigday: ['#132623', '#7FD1C4'], streak: ['#2A1D14', '#ff9f2e'], weekend: ['#2A1D14', '#ff9f2e'], prs: ['#24183A', '#C9A2F5'], prday: ['#24183A', '#C9A2F5'], full: ['#24183A', '#C9A2F5'], fsplit: ['#24183A', '#C9A2F5'],
+  km: ['#14261A', '#8FD9A8'], xmas: ['#14261A', '#8FD9A8'], early: ['#1E2126', '#C9CFD8'], long: ['#1E2126', '#C9CFD8'], newyear: ['#1E2126', '#C9CFD8'], night: ['#16233F', '#9DB8F2'], goalw: ['#16233F', '#9DB8F2'], og: ['#16233F', '#9DB8F2'], friends: ['#16233F', '#9DB8F2'] };
+// a card stamp takes the card's own colours
+const CARD_STAMP = { 2: ['#2c2c2e', '#C7C7CC'], 3: ['#2f3940', '#D5DDE3'], 4: ['#0f1f3d', '#B9C7E2'], 5: ['#0d2e20', '#B5D6C6'], 6: ['#3d0c18', '#E7B9C3'], 7: ['#5a2a12', '#f3d2bf'], 8: ['#a7aab0', '#2C2C2E'], 9: ['#e9e6f0', '#48484A'], 10: ['#0b0b0b', '#AEAEB2'], 11: ['#1b1430', '#C9C2E8'] };
+const BADGE_KINDS = () => [['all', L('All', 'Alle')], ['workout', L('Workout', 'Træning')], ['today', L('Today', 'I dag')], ['friends', L('Friends', 'Venner')], ['routines', L('Routines', 'Rutiner')], ['streak', 'Streak'], ['goals', L('Goals', 'Mål')], ['cards', L('Cards', 'Kort')]];
+const badgeKind = (b) => b.g;
 function stampMark(b) {
-  const per = (state.goal || {}).per || 'week';
-  switch (b.k) {
-    case 'streak': return per === 'month' ? L(`${b.n} mo`, `${b.n} md`) : L(`${b.n} wk`, `${b.n} u`);
-    case 'prs': return b.n === 1 ? 'PR' : String(b.n);
-    case 'volume': return fmtNum(b.n / 1000) + ' t';
-    case 'km': return b.n + ' km';
-    case 'early': return '7:00'; case 'night': return '21:00'; case 'full': return 'Ø';
-    default: return b.lbl;
-  }
+  if (b.k === 'streak') { const per = (state.goal || {}).per || 'week'; return per === 'month' ? L(`${b.n} mo`, `${b.n} md`) : b.n >= 104 ? L(`${b.n / 52} yr`, `${b.n / 52} år`) : L(`${b.n} wk`, `${b.n} u`); }
+  return b.m || b.lbl;
 }
 function stampHtml(b, i) {
-  const on = !!state.badges[b.id], c = b.k === 'rank' ? [TIERS[b.n].fill, TIERS[b.n].ring] : STAMP_COL[b.k] || ['#1E2126', '#C9CFD8'], m = stampMark(b);
-  return `<button data-act="badgeInfo" data-id="${b.id}" class="bcell kbst${on ? '' : ' off'}" style="--i:${Math.min(i, 14)}" aria-label="${esc(L(b.en, b.da))}${on ? '' : ', ' + L('locked', 'låst')}"><span class="kstc"${on ? ` style="background:${c[0]};border-color:${c[1]};color:${c[1]}"` : ''}><span${m.length > 4 ? ' class="sm"' : ''}>${esc(m)}</span></span><span class="kstn">${esc(L(b.en, b.da))}</span></button>`;
+  const on = !!state.badges[b.id], c = b.k === 'rank' ? [TIERS[b.n].fill, TIERS[b.n].ring] : b.k === 'card' ? CARD_STAMP[b.n] : STAMP_COL[b.k] || ['#1E2126', '#C9CFD8'], m = stampMark(b);
+  const name = on || !b.sh ? badgeName(b) : L(b.sh[0], b.sh[1]);
+  return `<button data-act="badgeInfo" data-id="${b.id}" class="bcell kbst${on ? '' : ' off'}" style="--i:${Math.min(i, 14)}" aria-label="${esc(badgeName(b))}${on ? '' : ', ' + L('locked', 'låst')}"><span class="kstc"${on ? ` style="background:${c[0]};border-color:${c[1]};color:${c[1]}"` : ''}><span>${esc(m)}</span></span><span class="kstn">${esc(name)}</span></button>`;
+}
+// All: your best stamp in each series, then the next ones you are closest to; a chip shows its whole group
+function badgeShowList(f) {
+  const got = topBadges(), locked = BADGES.filter((b) => !state.badges[b.id]).sort((a, b) => badgeWorth(a) - badgeWorth(b));
+  if (f !== 'all') return [...got, ...locked].filter((b) => b.g === f);
+  if (ui.badgeFull) return [...got, ...locked];
+  const seen = new Set(), best = got.filter((b) => !seen.has(b.s) && seen.add(b.s));
+  const { S } = historyScan(), next = [], done = new Set();
+  BADGES.filter((b) => !state.badges[b.id] && seen.has(b.s)).sort((a, b) => a.n - b.n).forEach((b) => { if (!done.has(b.s)) { done.add(b.s); next.push(b); } });
+  next.sort((a, b) => (S[b.k] || 0) / b.n - (S[a.k] || 0) / a.n);
+  return [...best, ...next.slice(0, 3)];
 }
 function vBadges() {
   syncBadges();
   const n = BADGES.filter((b) => state.badges[b.id]).length, f = ui.badgeKind || 'all', c = cardInfo();
-  const list = [...topBadges(), ...BADGES.filter((b) => !state.badges[b.id])].filter((b) => f === 'all' || badgeKind(b) === f);
+  const list = badgeShowList(f), more = f === 'all' && list.length < BADGES.length;
   return `<main class="screen k42 kbg" id="badgesPage">${kBack(L('Profile', 'Profil'))}
     <header><h1 class="title">${L('Achievements', 'Præstationer')}</h1><div class="kintro">${L(`${n} of ${BADGES.length} unlocked. Each one is a stamp on your card`, `${n} af ${BADGES.length} låst op. Hver af dem er et stempel på dit kort`)}</div></header>
     <div class="kbgchips" role="group" aria-label="${L('Show', 'Vis')}">${BADGE_KINDS().map(([k, l]) => `<button class="kachip" data-act="badgeKind" data-k="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
-    <section><div class="bgrid kstgrid" id="allBadges">${list.map(stampHtml).join('')}</div></section>
+    <section><div class="bgrid kstgrid" id="allBadges">${list.map(stampHtml).join('')}</div>${more || (f === 'all' && ui.badgeFull) ? `<button class="kbgmore" data-act="badgeFull">${ui.badgeFull ? L('Show your best', 'Vis dine bedste') : L(`See all ${BADGES.length}`, `Se alle ${BADGES.length}`)}</button>` : ''}</section>
     <section class="kcoll" id="cardColl"><h2 class="kah">${L(`Cards, ${c.n} of 11`, `Kort, ${c.n} af 11`)}</h2><div class="kbcgrid">${CARDS.map(([k]) => `<div class="kbcc${k === c.n ? ' cur' : ''}${k > c.n ? ' off' : ''}" style="--i:${k}"><span class="kbcard${k <= c.n ? ' kc' + k : ''}" role="img" aria-label="${esc(L(`Card ${k}, ${cardName(k)}, ${k < c.n ? 'done' : k === c.n ? 'your card now' : 'locked'}`, `Kort ${k}, ${cardName(k)}, ${k < c.n ? 'fuldt' : k === c.n ? 'dit kort nu' : 'låst'}`))}">${k}${k <= c.n ? '<i aria-hidden="true"></i>' : ''}</span><span class="kbcn">${esc(cardName(k))}</span></div>`).join('')}</div></section></main>`;
 }
 
@@ -8022,7 +8079,7 @@ function notesAfterWorkout(w, S) { // called once a workout is saved
   if (S.quests && S.quests.length) pushNote({ kind: 'quests', title: S.quests.length === 1 ? 'Quest complete' : `${S.quests.length} quests complete`, body: S.quests.map((q) => q.title).join(' · '), act: 'openArena' });
   const g = state.goal; if (g && S.goalNow === g.count) pushNote({ kind: 'streak', title: `${g.per === 'week' ? 'Weekly' : 'Monthly'} goal reached`, body: `${g.count} workouts this ${g.per}. Streak: ${fmtStreak(S.streak)}.`, act: 'tabToday', key: 'goal:' + goalPeriods().slice(-1)[0].s });
   checkGoals();
-  if (S.badges && S.badges.length) pushNote({ kind: 'badges', title: S.badges.length === 1 ? 'New achievement' : `${S.badges.length} new achievements`, body: S.badges.map((id) => { const b = badgeById(id); return b ? L(b.en, b.da) : id; }).join(' · '), act: 'openBadges' });
+  if (S.badges && S.badges.length) pushNote({ kind: 'badges', title: S.badges.length === 1 ? 'New achievement' : `${S.badges.length} new achievements`, body: S.badges.map((id) => { const b = badgeById(id); return b ? badgeName(b) : id; }).join(' · '), act: 'openBadges' });
 }
 function checkNotes() { // the day-based ones; safe to call often, every note has a key
   if (!state.settings.onboarded) return;
@@ -10514,7 +10571,7 @@ const A = {
     const t = state.badges[b.id]; const { S } = historyScan();
     const pct = Math.min(100, Math.round(S[b.k] / b.n * 100));
     openSheet(`<div style="display:flex;justify-content:center">${badgeIcon(b, !!t, 88)}</div>
-      <h2 style="text-align:center" id="badgeName">${esc(L(b.en, b.da))}</h2><p style="text-align:center">${esc(badgeDesc(b))}</p>
+      <h2 style="text-align:center" id="badgeName">${esc(badgeName(b))}</h2><p style="text-align:center">${esc(badgeDesc(b))}</p>
       ${t ? `<p class="pos" style="text-align:center" id="badgeWhen">${L('Unlocked', 'Låst op')} ${new Date(t).toLocaleDateString(LOC(), { day: 'numeric', month: 'long', year: 'numeric' })}</p>`
         : `<div class="msbar" style="flex:none"><div class="msfill" style="width:${pct}%"></div></div><p class="small" style="text-align:center;margin-top:4px" id="badgeProg">${esc(badgeProgress(b, S))}</p>`}
       <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`);
@@ -10925,6 +10982,8 @@ const A = {
   // progress
   period(d) { ui.period = Number(d.p); ui.anAll = false; ui.popMenu = null; render(); },
   badgeKind(d) { ui.badgeKind = d.k; render(); },
+  badgeFull() { ui.badgeFull = !ui.badgeFull; render(); },
+  rvPeriod(d) { ui.rvPeriod = Number(d.p); render(); },
   anPer(d) { if (d.p === 'all') ui.anAll = true; else { ui.anAll = false; ui.period = Number(d.p); } render(); },
   // analysis pages
   openAn(d) { if (d.tab) ui.trTab = d.tab; go(d.s); },
