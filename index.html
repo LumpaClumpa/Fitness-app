@@ -8008,7 +8008,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.45';
+const FAQ_VERSION = '0.46';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -9242,7 +9242,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.45' };
+const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.46' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -9286,8 +9286,17 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.45';
+const VERSION = '0.46';
 const CHANGELOG = [
+  ['0.46', [
+    ['The card intro before Make your card: Welcome to KAJZEN, then all 19 cards swipe past from right to left and land on your black card, with the family grid lighting up', 'Kort-introen før Lav dit kort: Velkommen til KAJZEN, så swiper alle 19 kort forbi fra højre mod venstre og lander på dit sorte kort, mens familieoversigten lyser op'],
+    ['The intro logo as the design: KAJZEN punches in and the bar under it grows', 'Logoet i introen som designet: KAJZEN slår ned, og baren under vokser'],
+    ['Your email types itself onto the card when you sign up', 'Din e-mail skriver sig selv på kortet, når du opretter dig'],
+    ['Play again on every card screen after a workout and on You are set', 'Afspil igen på alle kortskærme efter træning og på Klar'],
+    ['Tap the card on Today to see the punch and the count again; tap your stamps to stamp them again', 'Tryk på kortet på I dag for at se klippet og tallet igen; tryk på dine stempler for at stemple dem igen'],
+    ['Chrome, Sapphire, Emerald, Ruby and Galaxy have a slowly turning sheen', 'Chrome, Safir, Smaragd, Rubin og Galakse har en langsomt drejende glans'],
+    ['How your card works is also in Help', 'Sådan virker dit kort findes også i Hjælp'],
+  ]],
   ['0.45', [
     ['19 cards instead of 11, in six families of three like the divisions in a ranked game: Start, Club, Metal, Night, Gem and Cosmos', '19 kort i stedet for 11, i seks familier af tre som inddelingerne i et ranked spil: Start, Klub, Metal, Nat, Ædelsten og Kosmos'],
     ['Every card has its own pattern, and the late ones a slow shine, drift or glow', 'Hvert kort har sit eget mønster, og de sene et langsomt skær, en drift eller en glød'],
