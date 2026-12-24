@@ -3453,6 +3453,10 @@ html[data-theme="light"]{--faint:#6E6E73}
 /* the muscle figure on a split day, in the split screens' style */
 .spl .daymus{margin-top:16px;padding:16px;border-radius:18px;background:var(--fill)}
 .spl .daymus>.label{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;text-transform:none}
+/* Today: the menu button is three lines (Tobias, 0.43); the streak and rank are on the card */
+.home .homechip{width:44px;height:44px;padding:0;margin-left:-10px;justify-content:center;background:none;border-radius:22px;color:var(--fg)}
+.home .homechip:active{background:var(--fill)}
+.home .homechip .streakpill.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 /* ==== END GLOBAL ==== */
 </style>
 </head>
@@ -4716,7 +4720,7 @@ function vToday() {
   }
   const n = unreadNotes(); const c = cardInfo(); const st = c.st;
   const chip = `<button class="homechip" id="sideBtn" data-act="openSide" aria-haspopup="dialog" aria-expanded="${!!ui.side}" aria-controls="side" aria-label="${L('Menu: streak, rank and notifications', 'Menu: streak, rank og notifikationer')}${n ? L(`, ${n} new`, `, ${n} nye`) : ''}">
-      <span class="streakpill" id="streakHome" aria-label="${L('Streak', 'Streak')}: ${esc(streakText(st, state.goal))}">${smallFlame(st.n > 0, 16)}<span>${st.n}</span></span>${c.rank ? krank(c.rank) : ''}</button>`;
+      ${svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 22, 2)}<span class="streakpill sr" id="streakHome" aria-label="${L('Streak', 'Streak')}: ${esc(streakText(st, state.goal))}">${smallFlame(st.n > 0, 16)}<span>${st.n}</span></span></button>`; // 0.43: three lines open the menu; the streak is on the card
   const bell = `<button class="iconbtn bellbtn" id="bellBtn" data-act="openNotes" aria-label="${L('Notifications', 'Notifikationer')}${n ? L(`, ${n} new`, `, ${n} nye`) : ''}">${svg('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>', 22, 1.8)}${n ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`;
   return `<main class="home">
     <header class="homehead"><div class="home-bar">${chip}<span class="grow"></span>${bell}</div>
@@ -7682,8 +7686,8 @@ const FAQ = {
       'Your friend code. It is a QR code with a link to KAJZEN and your username. A friend scans it with the phone camera, and the app keeps your username until accounts open. It holds nothing else. Without a username there is no code.',
       'Din vennekode. Det er en QR-kode med et link til KAJZEN og dit brugernavn. En ven scanner den med telefonens kamera, og appen gemmer dit brugernavn, indtil konti åbner. Den rummer intet andet. Uden et brugernavn er der ingen kode.'],
     ['Where are my rank and notifications?', 'Hvor er min rank og mine notifikationer?',
-      'Tap your streak at the top left: it opens the menu with your streak, rank and notifications. You can also swipe right anywhere on Today. The bell at the top right opens all notifications, and a dot on it means a new one.',
-      'Tryk på din streak øverst til venstre: den åbner menuen med din streak, rank og dine notifikationer. Du kan også swipe til højre et sted på I dag. Klokken øverst til højre åbner alle notifikationer, og en prik på den betyder en ny.'],
+      'Tap the three lines at the top left: they open the menu with your streak, rank and notifications. You can also swipe right anywhere on Today. The bell at the top right opens all notifications, and a dot on it means a new one.',
+      'Tryk på de tre streger øverst til venstre: de åbner menuen med din streak, rank og dine notifikationer. Du kan også swipe til højre et sted på I dag. Klokken øverst til højre åbner alle notifikationer, og en prik på den betyder en ny.'],
     ['How is today’s target worked out?', 'Hvordan bliver dagens mål regnet ud?',
       'From your last sets of that exercise and the rep range in your split. Until every set reaches the top of the range, the target is one more rep. When they all do, the weight goes up.',
       'Ud fra dine sidste sæt i øvelsen og rep-intervallet i dit split. Indtil alle sæt når toppen af intervallet, er målet én rep mere. Når de alle gør, går vægten op.'],
@@ -8926,6 +8930,7 @@ function vPrivacyPolicy() {
 const VERSION = '0.43';
 const CHANGELOG = [
   ['0.43', [
+    ['The menu on Today opens from three lines at the top left; your streak is on your card', 'Menuen på I dag åbnes med tre streger øverst til venstre; din streak står på dit kort'],
     ['Every screen now follows the approved design 1:1, from sign-in to settings', 'Alle skærme følger nu det godkendte design 1:1, fra login til indstillinger'],
     ['Your streak is on the front of your card everywhere', 'Din streak står på forsiden af dit kort overalt'],
     ['The rest timer comes up as a full screen with a ring; swipe it down for the small bar, tap the bar to bring it back', 'Pausetimeren kommer op som en hel skærm med en ring; swipe den ned for den lille bar, tryk på baren for at få den op igen'],
