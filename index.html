@@ -2217,34 +2217,44 @@ main.obs:has(>.obfirst)>.obafter{padding-bottom:calc(env(safe-area-inset-bottom)
 #splash.first .spl-floor{animation:splFloor .5s cubic-bezier(.3,1.2,.4,1) .85s both}
 #splash.first .spl-hi{margin-bottom:18px}
 .spl-cf .kstr{color:var(--cstr)}.spl-cf .kfl{width:calc(13 * var(--u));height:calc(16 * var(--u));fill:currentColor}
-/* 0.45: the card intro step: the I1Splash deck, starting at once (all 19, Galaxy last, then your black card) */
+/* 0.45: the card intro step: your card spot on top, where all 19 cards swipe in from the right and out to the left and it ends on your black card; the grid below lights up the card shown */
 .obdeck{overflow-x:clip}.obdeck .obfirst{justify-content:flex-start}
 .cdk-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 0 8px}
-.cdk-stage{position:relative;width:100%;max-width:350px;aspect-ratio:350/214;animation:splStage .5s .2s ease-out both}
+.cdk-still{width:100%;max-width:350px;display:flex;flex-direction:column;gap:16px}
+.cdk-stage{position:relative;width:100%;aspect-ratio:350/214}
 .cdk-cf.kc{position:absolute;inset:0;max-width:none}
 .cdk-cf .kname{margin-top:auto}
 .cdk-cf .kstr{color:var(--cstr)}
 .cdk-cf.kc1{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
-.cdk-cf.first{animation:splOutR .22s .7s cubic-bezier(.5,0,.7,.4) forwards}
-.cdk-cf.sh{transform:translateX(-115%);animation:splInL .18s var(--t) cubic-bezier(.2,.8,.3,1) both,splOutR .18s calc(var(--t) + .18s) cubic-bezier(.5,0,.7,.4) forwards}
-.cdk-cf.sh.top{animation:splInL .3s var(--t) cubic-bezier(.3,1.4,.5,1) both,splOutR .22s calc(var(--t) + .55s) cubic-bezier(.5,0,.7,.4) forwards}
-.cdk-cf.last{transform:translateX(-115%);animation:splInL .4s var(--t) cubic-bezier(.3,1.4,.5,1) both}
-.cdk-cf.last .spl-holes i{animation:splHole .2s calc(3.75s + var(--i) * .02s) ease-out both}
-.cdk-glow{position:absolute;inset:-40px;border-radius:50px;background:radial-gradient(closest-side,rgba(255,255,255,.22),rgba(255,255,255,0));opacity:0;z-index:-1;animation:splGlow 1.4s 3.55s ease-out both}
+html[data-theme="light"] .cdk-cf.kc1{box-shadow:none}
+.cdk-cf.sw{transform:translateX(115%);opacity:0;animation:cdkIn .2s var(--t) cubic-bezier(.2,.8,.3,1) both,cdkOut .18s calc(var(--t) + .2s + var(--h)) cubic-bezier(.5,0,.7,.4) forwards}
+.cdk-cf.sw.top{animation:cdkIn .32s var(--t) cubic-bezier(.3,1.4,.5,1) both,cdkOut .22s calc(var(--t) + .32s + var(--h)) cubic-bezier(.5,0,.7,.4) forwards}
+.cdk-cf.mine{animation:cdkIn .4s var(--t) cubic-bezier(.3,1.4,.5,1) both}
+@keyframes cdkIn{from{transform:translateX(115%) rotate(4deg);opacity:1}to{transform:none;opacity:1}}
+@keyframes cdkOut{from{transform:none;opacity:1}to{transform:translateX(-115%) rotate(-4deg);opacity:1}}
+.cdk-cf.mine .spl-holes i{animation:splHole .2s calc(var(--t) + .5s + var(--i) * .02s) ease-out both}
+.cdk-glow{position:absolute;inset:-40px;border-radius:50px;background:radial-gradient(closest-side,rgba(255,255,255,.22),rgba(255,255,255,0));opacity:0;z-index:-1;animation:splGlow 1.4s calc(var(--tm) + .3s) ease-out both}
 html[data-theme="light"] .cdk-glow{background:radial-gradient(closest-side,rgba(0,0,0,.12),rgba(0,0,0,0))}
-.cdk-tag{margin:30px 0 0;max-width:330px;font-size:15px;line-height:1.4;color:var(--ink2);text-align:center;text-wrap:balance;animation:splTag .4s 4.5s ease-out both}
-.obdeck.still .cdk-tag{animation:none;margin-top:20px}
-/* still: your black card, and every card laid out by family */
-.cdk-still{width:100%;max-width:350px;display:flex;flex-direction:column;gap:16px}
-.cdk-still .cdk-cf.mine{position:relative;transform:none;animation:none}
+.cdk-tag{margin:20px 0 0;max-width:330px;font-size:15px;line-height:1.4;color:var(--ink2);text-align:center;text-wrap:balance}
+/* the grid: always shown; the mini of the card in the spot lifts with an outline, and at the end yours (Start › Black) stays marked */
 .cdk-fams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
-.cdk-fam{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cdk-fam{display:flex;flex-direction:column;gap:8px;min-width:0}
 .cdk-fam:last-child{grid-column:1/-1}
 .cdk-fam>span{font-size:12px;font-weight:600;color:var(--muted)}
 .cdk-fam>div{display:flex;gap:6px}
 .cdk-m{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:0;max-width:56px}
-.cdk-m .kmini{width:100%;height:auto;aspect-ratio:350/214;border-radius:4px}
+.cdk-m .kmini{width:100%;height:auto;aspect-ratio:350/214;border-radius:4px;outline:2px solid transparent;outline-offset:2px}
 .cdk-m b{font-size:10px;line-height:12px;font-weight:600;color:var(--muted);text-align:center;white-space:nowrap}
+.cdk-m .kmini{animation:cdkLit var(--h) var(--t) ease-out both}
+.cdk-m.you .kmini{animation:cdkLit var(--h) var(--t) ease-out both,cdkMark .3s var(--tm) cubic-bezier(.3,1.6,.5,1) forwards}
+.cdk-m.you b{animation:cdkMarkB .3s var(--tm) ease-out forwards}
+@keyframes cdkLit{0%,100%{transform:none;outline-color:transparent}15%,85%{transform:translateY(-4px);outline-color:var(--fg)}}
+@keyframes cdkMark{from{transform:none;outline-color:transparent}to{transform:translateY(-4px);outline-color:var(--fg)}}
+@keyframes cdkMarkB{to{color:var(--fg)}}
+/* the end at once (Animations follow a phone with Reduce Motion) */
+.cdk-still.done *{animation:none!important}
+.cdk-still.done .cdk-m.you .kmini{transform:translateY(-4px);outline-color:var(--fg)}
+.cdk-still.done .cdk-m.you b{color:var(--fg)}
 /* ==== END start ==== */
 /* - */
 /* ==== SECTION today (0.42 drafts) ==== */
@@ -4778,25 +4788,30 @@ function vGoal(edit) {
       ${edit ? (state.goal ? `<button class="btn-quiet danger" data-act="clearGoal">${L('Remove goal', 'Fjern mål')}</button>` : '') : ''}</section>
   </main>`;
 }
-// the card intro (0.45, I1Splash's deck as its own step): all 19 cards fly past, family by family, Galaxy last, then your black card 1 and its 45 holes.
-// Shown in setup before Make your card, and from Settings › Setup. With Reduce Motion (or Animations off) it shows the cards laid out instead.
-const deckStill = () => calm() || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+// the card intro (0.45, I1Splash's deck as its own step): your card spot on top, every card laid out by family below, the line and Continue.
+// In the card spot all 19 cards swipe in from the right and out to the left, in order, Galaxy holds a moment, and it ends on your black card 1 and its 45 holes;
+// the grid lights up the card being shown. It plays even with the phone's Reduce Motion on (the app's rule); only Settings › Animations › Follow phone with
+// Reduce Motion on (calm) shows the end at once. Shown in setup before Make your card, and from Settings › Setup.
+const deckStill = () => calm();
+const DECK_STEP = 0.2, DECK_T0 = 0.25, DECK_GAL = 0.85; // seconds between cards, the first card, how long Galaxy holds
+const deckT = (n) => DECK_T0 + (n - 1) * DECK_STEP; // when card n comes in
+const deckMine = () => deckT(TOP_CARD) + DECK_GAL + 0.15; // when your card comes in
 function cardDeckHtml(still) {
-  const y = new Date(Date.now()).getFullYear();
+  const y = new Date(Date.now()).getFullYear(), tm = deckMine();
   const holes = `<div class="spl-holes">${Array.from({ length: PER_CARD }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>`;
   const stats = (n) => `<div class="kstats"><div><span>${L('Workouts', 'Træninger')}</span><b>${cardStart(n)}</b></div><div><span>${L('Member since', 'Medlem siden')}</span><b>${y}</b></div><div class="kst"><span>Streak</span><b class="kstr">${KFLAME}${L('1 wk', '1 u')}</b></div></div>`;
-  const card = (n, cls, t, sub, body) => `<div class="kc kc${n} cdk-cf ${cls}"${t != null ? ` style="--t:${t}s"` : ''}><div class="kin">${KRING}<div class="ktop">${kword(sub)}</div><div class="kname">${esc(cardName(n))}</div>${body}</div></div>`;
-  const mine = card(1, 'last', still ? null : '3.25', 'TRAINING CLUB', holes);
-  if (still) return `<div class="cdk-still">${mine.replace(' last', ' mine')}
-    <div class="cdk-fams">${CARD_FAMILIES.map((f) => `<div class="cdk-fam"><span>${esc(L(f.en, f.da))}</span><div>${f.cards.map((n) => `<span class="cdk-m">${miniCard(n)}<b>${n === TOP_CARD ? cardStart(n) + '+' : cardStart(n)}</b></span>`).join('')}</div></div>`).join('')}</div></div>`;
-  let deck = card(1, 'first', null, kfamily({ n: 1 }), stats(1));
-  for (let n = 2; n <= TOP_CARD; n++) deck += card(n, 'sh' + (n === TOP_CARD ? ' top' : ''), (0.7 + (n - 2) * 0.12).toFixed(2), kfamily({ n }), stats(n));
-  return `<div class="cdk-stage" role="img" aria-label="${esc(L(`All ${TOP_CARD} cards, from Black to Galaxy, then your black card`, `Alle ${TOP_CARD} kort, fra Sort til Galakse, og så dit sorte kort`))}"><div class="cdk-glow"></div>${deck}${mine}</div>`;
+  const card = (n, cls, st, sub, body) => `<div class="kc kc${n} cdk-cf ${cls}" style="${st}"><div class="kin">${KRING}<div class="ktop">${kword(sub)}</div><div class="kname">${esc(cardName(n))}</div>${body}</div></div>`;
+  let deck = '';
+  if (!still) for (let n = 1; n <= TOP_CARD; n++) deck += card(n, 'sw' + (n === TOP_CARD ? ' top' : ''), `--t:${deckT(n).toFixed(2)}s;--h:${(n === TOP_CARD ? DECK_GAL : 0.04).toFixed(2)}s`, kfamily({ n }), stats(n));
+  deck += card(1, 'mine', `--t:${tm.toFixed(2)}s`, 'TRAINING CLUB', holes);
+  const mini = (n) => `<span class="cdk-m${n === 1 ? ' you' : ''}" style="--t:${(deckT(n) + 0.06).toFixed(2)}s;--h:${(n === TOP_CARD ? DECK_GAL + 0.2 : DECK_STEP).toFixed(2)}s">${miniCard(n)}<b>${n === TOP_CARD ? cardStart(n) + '+' : cardStart(n)}</b></span>`;
+  return `<div class="cdk-still${still ? ' done' : ''}" id="cardDeckIn" style="--tm:${tm.toFixed(2)}s"><div class="cdk-stage" role="img" aria-label="${esc(L(`All ${TOP_CARD} cards, from Black to Galaxy, then your black card`, `Alle ${TOP_CARD} kort, fra Sort til Galakse, og så dit sorte kort`))}"><div class="cdk-glow"></div>${deck}</div>
+    <div class="cdk-fams">${CARD_FAMILIES.map((f) => `<div class="cdk-fam"><span>${esc(L(f.en, f.da))}</span><div>${f.cards.map(mini).join('')}</div></div>`).join('')}</div></div>`;
 }
 function vCardIntro(edit) {
   const still = deckStill();
   return `<main class="screen onb obs obdeck${still ? ' still' : ''}${edit ? ' obedit' : onbGo('deck')}" id="cardIntro"><div class="obfirst">
-    <div class="obtop">${edit ? backHtml(L('Setup', 'Opsætning')) : '<span></span>'}${still ? '' : `<button class="obtopbtn" data-act="cardIntroPlay" id="cardIntroPlay">${L('Play again', 'Afspil igen')}</button>`}</div>
+    <div class="obtop">${edit ? backHtml(L('Setup', 'Opsætning')) : '<span></span>'}<button class="obtopbtn" data-act="cardIntroPlay" id="cardIntroPlay">${L('Play again', 'Afspil igen')}</button></div>
     <div class="cdk-mid" id="cardDeck">${cardDeckHtml(still)}<p class="cdk-tag">${L(`${TOP_CARD} cards. You earn them one workout at a time. Yours starts black.`, `${TOP_CARD} kort. Du tjener dem én træning ad gangen. Dit starter sort.`)}</p></div>
     <section class="obfoot"><button class="btn" data-act="cardIntroNext" id="cardIntroNext">${L('Continue', 'Fortsæt')}</button></section></div>
   </main>`;
@@ -11137,7 +11152,7 @@ const A = {
   tourJump: (d) => tourGo(+d.i),
   tourEnd() { tourClose(); ui.stack = []; tab('today'); window.scrollTo(0, 0); },
   cardIntro() { go('cardIntro'); },
-  cardIntroPlay() { const d = document.getElementById('cardDeck'); if (!d) return; const st = d.querySelector('.cdk-stage'); if (st) st.outerHTML = cardDeckHtml(false); },
+  cardIntroPlay() { const d = document.getElementById('cardDeckIn'); if (d) d.outerHTML = cardDeckHtml(deckStill()); }, // from the start again (the end at once when Animations follow a phone with Reduce Motion)
   cardIntroNext() { if (ui.screen === 'cardIntro') { back(); return; } state.settings.cardIntro = true; save(true); render(); window.scrollTo(0, 0); },
   tourReplay() { if (ui.modal) closeModal(); state.settings.tourSeen = true; save(true); tourGo(0); },
   openHelp: (d) => { if (ui.side) setSide(false); showHelp(FAQ[d.s] ? d.s : FAQ_OF[ui.screen] || 'today'); },
