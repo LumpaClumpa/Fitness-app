@@ -1456,35 +1456,26 @@ html:not([data-theme="light"]){background:#000}html[data-theme="light"]{backgrou
 /* in light mode the intro is the icon turned around: black letters on white, so opening never flashes black */
 html[data-theme="light"].spl,html[data-theme="light"].spl body,html[data-theme="light"] #splash{background:#FFFFFF}
 html[data-theme="light"] #splash{color:#111113}
-html[data-theme="light"] #splash .spl-mark{fill:#111113}
 html[data-theme="light"] #splash .spl-hi{color:#5E5E64}
 html[data-theme="light"] #splash .spl-go{color:#111113}
 html[data-theme="light"] #splash .spl-bar{background:rgba(0,0,0,.12)}
 html[data-theme="light"] #splash .spl-bar span{background:#111113}
 #splash{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));z-index:1000;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .3s ease-in;animation:splFailsafe .3s 8s forwards}
 @keyframes splFailsafe{to{opacity:0;visibility:hidden}} /* never stuck, even if the app fails to start */
-#splash .spl-in{width:min(74vw,330px);display:flex;flex-direction:column;align-items:center;animation:splPunch .34s cubic-bezier(.2,.9,.3,1) .4s both}
-#splash .spl-hi{font-size:15px;line-height:20px;font-weight:500;color:#A3A3A6;margin-bottom:22px;white-space:pre}
-#splash .spl-hi span{display:inline-block;opacity:0;transform:translateY(10px);animation:splSnap .22s cubic-bezier(.2,1.3,.4,1) calc(.02s + var(--i) * .015s) forwards}
-#splash .spl-mark{display:block;width:100%;height:auto;fill:#fff;overflow:visible}
-#splash .spl-floor{transform-box:fill-box;transform-origin:center;transform:scaleX(0);animation:splFloor .18s cubic-bezier(.2,.9,.3,1) forwards,splFlash .38s ease-out .4s forwards}
-#splash .spl-l{transform:translateY(360px);animation:splLift .34s cubic-bezier(.15,1,.35,1) calc(.1s + var(--i) * .03s) forwards}
-#splash .spl-l:nth-child(4){transform-box:fill-box;transform-origin:center;animation-name:splLiftTurn}
-#splash .spl-d{opacity:0;animation:splDust .6s cubic-bezier(.05,.8,.3,1) calc(.4s + var(--t)) forwards}
-#splash .spl-s{opacity:0;transform:translateX(calc((var(--i) - 5.5) * 30px));animation:splSettle .3s cubic-bezier(.2,1.2,.4,1) .5s forwards}
+#splash .spl-in{display:flex;flex-direction:column;align-items:center;margin-top:-26px} /* I1Splash: the block sits at top 50%, translateY(-60%) */
+#splash .spl-hi{font-size:15px;font-weight:400;color:#A3A3A6;margin-bottom:18px;white-space:pre}
+#splash .spl-hi span{display:inline-block;opacity:0;transform:translateY(10px);animation:splSnap .22s cubic-bezier(.2,1.3,.4,1) calc(.1s + var(--i) * .03s) both}
+#splash .spl-mark{font-size:72px;font-weight:800;letter-spacing:.02em;line-height:1;white-space:nowrap;animation:splMark .38s cubic-bezier(.2,1.4,.3,1) .55s both}
+@keyframes splMark{from{opacity:0;transform:translateY(-40px) scale(1.25)}to{opacity:1;transform:none}}
+#splash .spl-floor{width:0;height:6px;border-radius:3px;background:currentColor;margin-top:12px;animation:splFloor .5s cubic-bezier(.3,1.2,.4,1) .85s both}
 #splash .spl-foot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 56px);display:flex;flex-direction:column;align-items:center;gap:16px;transition:opacity .2s}
 #splash .spl-go{font-size:15px;line-height:20px;font-weight:600;color:#fff;opacity:0;transform:translateY(12px);animation:splSnap .26s cubic-bezier(.2,1.3,.4,1) .62s forwards}
 #splash .spl-bar{width:112px;height:3px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
 #splash .spl-bar span{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left;animation:splLoad .9s cubic-bezier(.4,0,.2,1) .15s forwards}
 #splash.ready .spl-bar span{animation:splLoadEnd .1s linear forwards}
 #splash.out{opacity:0;pointer-events:none}#splash.out .spl-in{animation:splThrow .32s cubic-bezier(.5,0,.75,0) forwards}#splash.out .spl-foot{opacity:0}
-@keyframes splSnap{to{opacity:1;transform:none}}@keyframes splSettle{to{opacity:1;transform:none}}
-@keyframes splFloor{to{transform:none}}
-@keyframes splFlash{0%{transform:scale(1)}30%{transform:scale(1.18,2.4)}100%{opacity:0;transform:scale(1.35,.4)}}
-@keyframes splLift{0%{transform:translateY(360px)}70%{transform:translateY(-22px)}100%{transform:none}}
-@keyframes splLiftTurn{0%{transform:translateY(360px) rotate(-270deg)}70%{transform:translateY(-22px) rotate(10deg)}100%{transform:none}}
-@keyframes splPunch{0%{transform:none}30%{transform:scale(1.09) translateY(4px)}55%{transform:scale(.98) translate(-3px,-1px)}75%{transform:scale(1.01) translate(2px,0)}100%{transform:none}}
-@keyframes splDust{0%{opacity:0;transform:none}10%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+@keyframes splSnap{to{opacity:1;transform:none}}
+@keyframes splFloor{to{width:260px}}
 @keyframes splLoad{to{transform:scaleX(.9)}}@keyframes splLoadEnd{from{transform:scaleX(.9)}to{transform:scaleX(1)}}
 @keyframes splThrow{to{transform:translateY(-70px) scale(1.12);opacity:0}}
 /* ===== 0.42 the club look, from the approved drafts: Bricolage Grotesque, white and black, the KAJZEN card on every screen =====
@@ -2119,6 +2110,7 @@ html:not([data-theme="light"]) .obtour .kpocket::before{background:repeating-lin
 .kgx:has(.kgstage.still) .kghead{display:none}.kgx:has(.kgstage.still) .kgh{margin-top:0}
 .kgh{margin:6px 0 0;font-size:28px;line-height:32px;font-weight:800;text-wrap:wrap}
 .kgplay{height:44px;font-size:15px;font-weight:600;flex:none}
+.kgpage .kgx{margin-top:4px}
 .kgstage{position:relative;margin-top:4px;color:var(--fg);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .kgstage.still{cursor:default}
 .kgside{position:relative}
@@ -2150,11 +2142,13 @@ html:not([data-theme="light"]) .obtour .kpocket::before{background:repeating-lin
 .kgx .kgcols{margin-top:8px}
 .kgx .kgnote{margin:10px 0 0;font-size:13px;line-height:1.4;color:var(--ob-hint,var(--muted))}
 @media (prefers-reduced-motion:reduce){.obtour .kwallet .kjoin,.obtour .obstops,.obtour .obsb{animation:none}}
-/* the 45 holes on your black card in the card intro (cardDeckHtml) */
+/* the card deck's holes and glow (used by the card intro, vCardIntro) */
+@keyframes splAway{to{opacity:0;transform:translateY(-140%) scale(.6)}}
 .spl-holes{margin-top:calc(12 * var(--u));display:grid;grid-template-columns:repeat(15,calc(10 * var(--u)));gap:calc(5 * var(--u))}
 .spl-holes i{width:calc(10 * var(--u));height:calc(10 * var(--u));border-radius:50%;border:1.5px solid rgba(255,255,255,.3);box-sizing:border-box}
 @keyframes splHole{50%{background:#fff;border-color:#fff;transform:scale(1.3)}100%{background:transparent}}
 @keyframes splGlow{40%{opacity:1}100%{opacity:.25}}
+@keyframes splTag{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* round 2: sign in fits the screen, the card's email line is the email field (AppA1Login) */
 .obfirst>.obfoot:not(.obstick){padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
 .obc .obfirst>.obfoot:not(.obstick){padding-bottom:calc(env(safe-area-inset-bottom) + 28px)}
@@ -2168,6 +2162,13 @@ main.obs:has(>.obfirst)>.obafter{padding-bottom:calc(env(safe-area-inset-bottom)
 .obmail{display:block;width:100%;height:calc(30 * var(--u));margin:calc(2 * var(--u)) 0 0;padding:0;border:0;border-radius:0;background:transparent;color:var(--cfg);font:inherit;font-size:calc(var(--nf) * var(--u));font-weight:700;line-height:calc(30 * var(--u));caret-color:#FFFFFF;outline:none;box-shadow:none;-webkit-appearance:none;appearance:none;text-overflow:ellipsis;min-width:0}
 .obmail::placeholder{color:var(--csub);opacity:1;font-weight:500}
 .obl #authEmailErr{margin-top:8px}
+/* 0.46, AppA1Login: the example email types itself (steps, 1.6 s from .4 s), then the white caret blinks 3 times from 2.1 s */
+.kdemo{position:absolute;left:calc(22 * var(--u));right:calc(22 * var(--u));bottom:calc(20 * var(--u));height:calc(30 * var(--u));--nf:26;font-size:calc(var(--nf) * var(--u));font-weight:700;line-height:calc(30 * var(--u));color:var(--cfg);white-space:nowrap;overflow:hidden;pointer-events:none}
+.kdt{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;animation:kdType 1.6s steps(var(--n)) .4s both}
+@keyframes kdType{from{width:0}to{width:var(--w,15ch)}}
+#login .kdemo .kcaret{width:2px;height:calc(26 * var(--u));background:#FFFFFF;margin-left:2px;vertical-align:calc(-4 * var(--u));animation:kblink 1s steps(1) 2.1s 3 both}
+.obmail:focus~.kdemo{display:none}
+.logincard .kc:has(.kdemo) .obmail:not(:focus)::placeholder{color:transparent}
 .obl .pwrules li.pwx{display:none}
 /* C5Onboard3: your card is ready */
 .obready .obcardw.obprint{margin-top:34px}
@@ -2219,6 +2220,27 @@ html[data-theme="light"] .cdk-glow{background:radial-gradient(closest-side,rgba(
 @keyframes cdkLit{0%,100%{transform:none;outline-color:transparent}15%,85%{transform:translateY(-4px);outline-color:var(--fg)}}
 @keyframes cdkMark{from{transform:none;outline-color:transparent}to{transform:translateY(-4px);outline-color:var(--fg)}}
 @keyframes cdkMarkB{to{color:var(--fg)}}
+/* 0.46, I1Splash 1:1: Welcome to / KAJZEN in the card spot, away at 2 s; the deck and the grid fade in at 2.1 s; the line, then Let's get started with its bar */
+.cdk-spot{position:relative}
+.cdk-hi{position:absolute;left:-20px;right:-20px;top:50%;z-index:3;display:flex;flex-direction:column;align-items:center;transform:translateY(-50%);pointer-events:none;animation:splAway .45s cubic-bezier(.5,0,.7,.4) 2s both}
+.cdk-hiw{font-size:15px;color:#A3A3A6;margin-bottom:18px;white-space:nowrap}
+html[data-theme="light"] .cdk-hiw{color:#5E5E64}
+.cdk-hiw span{display:inline-block;opacity:0;transform:translateY(10px);animation:splSnap .22s cubic-bezier(.2,1.3,.4,1) calc(.1s + var(--i) * .03s) both}
+.cdk-mark{font-size:72px;font-weight:800;letter-spacing:.02em;line-height:1;color:var(--fg);white-space:nowrap;animation:splMark .38s cubic-bezier(.2,1.4,.3,1) .55s both}
+.cdk-floor{width:0;height:6px;border-radius:3px;background:var(--fg);margin-top:12px;animation:splFloor .5s cubic-bezier(.3,1.2,.4,1) .85s both}
+.cdk-stage{animation:cdkStage .5s 2.1s ease-out both}
+@keyframes cdkStage{from{opacity:0;transform:translateY(80px) scale(.92)}to{opacity:1;transform:none}}
+.cdk-fams{animation:cdkFade .5s 2.1s ease-out both}
+@keyframes cdkFade{from{opacity:0}to{opacity:1}}
+.cdk-tag{animation:splTag .4s var(--t) ease-out both}
+.cdk-go{display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:18px;animation:splTag .4s var(--t) ease-out both}
+.cdk-bar{width:120px;height:3px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+html[data-theme="light"] .cdk-bar{background:rgba(0,0,0,.12)}
+.cdk-bar span{display:block;height:100%;width:0;background:var(--fg);animation:cdkBar 1s ease-in-out var(--t) both}
+@keyframes cdkBar{to{width:100%}}
+.cdk-lets{font-size:17px;line-height:22px;font-weight:700;color:var(--fg)}
+.cdk-tag.done,.cdk-go.done,.cdk-go.done *{animation:none!important}
+.cdk-go.done .cdk-bar span{width:100%}
 /* the end at once (Animations follow a phone with Reduce Motion) */
 .cdk-still.done *{animation:none!important}
 .cdk-still.done .cdk-m.you .kmini{transform:translateY(-4px);outline-color:var(--fg)}
@@ -3687,7 +3709,7 @@ html:not([data-theme="light"]) .kgal .kgin .kc.kface{box-shadow:0 30px 70px rgba
 </head>
 <body>
 <div id="splash" aria-hidden="true">
-  <div class="spl-in"><div class="spl-hi" id="splHi" role="text">Welcome to</div><svg class="spl-mark" viewBox="0 0 1000 337" aria-hidden="true"><clipPath id="splClip"><rect x="-20" y="-60" width="1040" height="260.8"/></clipPath><rect class="spl-floor" x="0" y="201" width="1000" height="8" rx="4"/><g class="spl-big" clip-path="url(#splClip)"><g class="spl-l" style="--i:0"><path transform="translate(-9.7 180.8) scale(0.12137 -0.12137)" d="M80 0H496V346L677 568L1017 0H1493L945 850L1465 1490H984L688 1107C624 1024 560 942 496 859V1490H80Z"/></g><g class="spl-l" style="--i:1"><path transform="translate(171.5 180.8) scale(0.12137 -0.12137)" d="M0 0H455L528 245H1026L1097 0H1565L1060 1490H500ZM624 565 628 578C682 758 732 932 781 1113C829 932 878 758 930 578L934 565Z"/></g><g class="spl-l" style="--i:2"><path transform="translate(361.5 180.8) scale(0.12137 -0.12137)" d="M573 -24C924 -24 1119 150 1119 462V1490H703V470C703 374 654 320 566 320C478 320 429 374 429 470V592H45V474C45 154 234 -24 573 -24Z"/></g><g class="spl-l" style="--i:3"><path transform="translate(507.0 180.8) scale(0.12137 -0.12137)" d="M50 0H1286V352H575C628 411 680 469 730 528L1280 1178V1490H64V1138H767C712 1078 659 1019 607 959L50 312Z"/></g><g class="spl-l" style="--i:4"><path transform="translate(669.1 180.8) scale(0.12137 -0.12137)" d="M80 0H1234V352H496V574H1177V914H496V1138H1234V1490H80Z"/></g><g class="spl-l" style="--i:5"><path transform="translate(826.2 180.8) scale(0.12137 -0.12137)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g></g><g class="spl-dust"><circle class="spl-d" cx="35" cy="201" r="7.2" style="--dx:143px;--dy:-67px;--t:0.01s"/><circle class="spl-d" cx="67" cy="201" r="8.9" style="--dx:-161px;--dy:-184px;--t:0.02s"/><circle class="spl-d" cx="82" cy="201" r="9.3" style="--dx:-67px;--dy:-78px;--t:0.04s"/><circle class="spl-d" cx="108" cy="201" r="10.5" style="--dx:-76px;--dy:-216px;--t:0.05s"/><circle class="spl-d" cx="155" cy="201" r="10.6" style="--dx:13px;--dy:-67px;--t:0.08s"/><circle class="spl-d" cx="160" cy="201" r="12.9" style="--dx:-42px;--dy:-162px;--t:0.01s"/><circle class="spl-d" cx="188" cy="201" r="8.5" style="--dx:159px;--dy:-101px;--t:0.01s"/><circle class="spl-d" cx="225" cy="201" r="7.5" style="--dx:-141px;--dy:-195px;--t:0.06s"/><circle class="spl-d" cx="251" cy="201" r="11.0" style="--dx:64px;--dy:-229px;--t:0.04s"/><circle class="spl-d" cx="283" cy="201" r="9.7" style="--dx:42px;--dy:-147px;--t:0.02s"/><circle class="spl-d" cx="309" cy="201" r="11.6" style="--dx:-66px;--dy:-75px;--t:0.05s"/><circle class="spl-d" cx="329" cy="201" r="13.0" style="--dx:183px;--dy:-169px;--t:0.02s"/><circle class="spl-d" cx="366" cy="201" r="6.9" style="--dx:24px;--dy:-97px;--t:0.06s"/><circle class="spl-d" cx="373" cy="201" r="9.9" style="--dx:-170px;--dy:-226px;--t:0.01s"/><circle class="spl-d" cx="409" cy="201" r="12.3" style="--dx:-30px;--dy:-142px;--t:0.06s"/><circle class="spl-d" cx="436" cy="201" r="10.6" style="--dx:43px;--dy:-72px;--t:0.07s"/><circle class="spl-d" cx="471" cy="201" r="9.8" style="--dx:150px;--dy:-71px;--t:0.00s"/><circle class="spl-d" cx="491" cy="201" r="11.2" style="--dx:158px;--dy:-169px;--t:0.02s"/><circle class="spl-d" cx="510" cy="201" r="11.3" style="--dx:-179px;--dy:-173px;--t:0.03s"/><circle class="spl-d" cx="542" cy="201" r="9.9" style="--dx:-79px;--dy:-251px;--t:0.02s"/><circle class="spl-d" cx="571" cy="201" r="9.2" style="--dx:64px;--dy:-75px;--t:0.01s"/><circle class="spl-d" cx="589" cy="201" r="8.2" style="--dx:-120px;--dy:-165px;--t:0.07s"/><circle class="spl-d" cx="612" cy="201" r="9.3" style="--dx:-7px;--dy:-229px;--t:0.07s"/><circle class="spl-d" cx="655" cy="201" r="7.2" style="--dx:-100px;--dy:-93px;--t:0.02s"/><circle class="spl-d" cx="664" cy="201" r="9.9" style="--dx:111px;--dy:-101px;--t:0.02s"/><circle class="spl-d" cx="685" cy="201" r="9.4" style="--dx:-1px;--dy:-211px;--t:0.05s"/><circle class="spl-d" cx="734" cy="201" r="11.5" style="--dx:73px;--dy:-213px;--t:0.05s"/><circle class="spl-d" cx="755" cy="201" r="9.7" style="--dx:158px;--dy:-259px;--t:0.04s"/><circle class="spl-d" cx="773" cy="201" r="9.2" style="--dx:56px;--dy:-217px;--t:0.03s"/><circle class="spl-d" cx="794" cy="201" r="13.9" style="--dx:35px;--dy:-96px;--t:0.01s"/><circle class="spl-d" cx="830" cy="201" r="6.8" style="--dx:100px;--dy:-93px;--t:0.04s"/><circle class="spl-d" cx="865" cy="201" r="10.9" style="--dx:-154px;--dy:-108px;--t:0.05s"/><circle class="spl-d" cx="872" cy="201" r="8.0" style="--dx:-13px;--dy:-209px;--t:0.03s"/><circle class="spl-d" cx="898" cy="201" r="12.8" style="--dx:48px;--dy:-177px;--t:0.04s"/><circle class="spl-d" cx="923" cy="201" r="6.8" style="--dx:-15px;--dy:-244px;--t:0.02s"/><circle class="spl-d" cx="967" cy="201" r="7.3" style="--dx:-179px;--dy:-107px;--t:0.08s"/></g><g class="spl-small"><g class="spl-s" style="--i:0"><path transform="translate(98.5 336.8) scale(0.03789 -0.03789)" d="M40 1138H464V0H880V1138H1304V1490H40Z"/></g><g class="spl-s" style="--i:1"><path transform="translate(166.5 336.8) scale(0.03789 -0.03789)" d="M80 0H496V466H682L905 0H1338L1065 556C1210 642 1292 785 1292 970C1292 1289 1069 1490 713 1490H80ZM496 788V1152H682C807 1152 886 1079 886 970C886 861 807 788 682 788Z"/></g><g class="spl-s" style="--i:2"><path transform="translate(235.2 336.8) scale(0.03789 -0.03789)" d="M0 0H455L528 245H1026L1097 0H1565L1060 1490H500ZM624 565 628 578C682 758 732 932 781 1113C829 932 878 758 930 578L934 565Z"/></g><g class="spl-s" style="--i:3"><path transform="translate(311.5 336.8) scale(0.03789 -0.03789)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:4"><path transform="translate(350.4 336.8) scale(0.03789 -0.03789)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:5"><path transform="translate(424.7 336.8) scale(0.03789 -0.03789)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:6"><path transform="translate(463.6 336.8) scale(0.03789 -0.03789)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:7"><path transform="translate(538.0 336.8) scale(0.03789 -0.03789)" d="M772 -24C1185 -24 1460 229 1460 617V832H784V535H1054C1050 415 956 336 787 336C572 336 460 479 460 744C460 1009 570 1154 781 1154C924 1154 1004 1087 1025 976H1449C1422 1300 1127 1514 764 1514C357 1514 40 1242 40 744C40 273 328 -24 772 -24Z"/></g><g class="spl-s" style="--i:8"><path transform="translate(643.8 336.8) scale(0.03789 -0.03789)" d="M764 -24C1145 -24 1414 208 1456 560H1037C1011 420 915 336 772 336C569 336 460 484 460 744C460 1005 570 1154 772 1154C915 1154 1012 1069 1037 928H1456C1415 1280 1145 1514 764 1514C357 1514 40 1242 40 744C40 250 357 -24 764 -24Z"/></g><g class="spl-s" style="--i:9"><path transform="translate(717.4 336.8) scale(0.03789 -0.03789)" d="M80 0H1138V352H496V1490H80Z"/></g><g class="spl-s" style="--i:10"><path transform="translate(779.1 336.8) scale(0.03789 -0.03789)" d="M722 -24C1111 -24 1364 194 1364 530V1490H960V564C960 425 862 326 722 326C584 326 484 426 484 564V1490H80V530C80 193 332 -24 722 -24Z"/></g><g class="spl-s" style="--i:11"><path transform="translate(850.9 336.8) scale(0.03789 -0.03789)" d="M80 0H782C1105 0 1296 178 1296 422C1296 632 1150 776 958 783V785C1131 818 1246 945 1246 1118C1246 1335 1066 1490 726 1490H80ZM484 312V606H704C805 606 870 548 870 459C870 370 805 312 704 312ZM484 900V1178H679C771 1178 830 1123 830 1039C830 955 771 900 679 900Z"/></g></g></svg></div>
+  <div class="spl-in"><div class="spl-hi" id="splHi" role="text">Welcome to</div><div class="spl-mark">KAJZEN</div><div class="spl-floor"></div></div>
   <div class="spl-foot"><div class="spl-go" id="splGo">Let’s get started</div><div class="spl-bar"><span></span></div></div>
 </div>
 <script>/* the intro's words in your language, read before the app itself loads */
@@ -4058,7 +4080,7 @@ function cardGuideHtml() {
     <p class="kgnote">${L('From Black to Galaxy: 19 cards, each with its own pattern. Six families of three, Start, Club, Metal, Night, Gem and Cosmos, like Iron I to III in a ranked game, then Galaxy alone at the top. At four workouts a week a card fills in about eleven weeks, and Galaxy comes after about four years. After Galaxy every 45 more adds a star.', 'Fra Sort til Galakse: 19 kort, hvert med sit eget mønster. Seks familier af tre, Start, Klub, Metal, Nat, Ædelsten og Kosmos, som Iron I til III i et ranked spil, og så Galakse alene på toppen. Med fire træninger om ugen fyldes et kort på cirka elleve uger, og Galakse kommer efter cirka fire år. Efter Galakse giver hver 45. træning en stjerne.')}</p>
   </section>`;
 }
-const kgStill = () => calm() || !!window.__kgStill || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); // Tobias: with Reduce Motion everything shows at once
+const kgStill = () => calm() || !!window.__kgStill; // 0.46: it plays even with the phone's Reduce Motion (the app's rule); only Settings › Animations › Follow phone with Reduce Motion shows it all at once
 function kgClear() { KG.timers.forEach(clearTimeout); KG.timers = []; }
 const kgLater = (ms, f) => KG.timers.push(setTimeout(f, ms));
 function kgInit() {
@@ -4159,6 +4181,8 @@ function kgPlay(st) {
   kgDraw(st, 'back', tf + 2550);
 }
 addEventListener('resize', () => { const st = document.getElementById('kgStage'); if (!st || !st.dataset.ready) return; kgLayout(st); if (!KG.played && !st.classList.contains('still')) return; if (st.classList.contains('still')) { kgShow(st, 'front', true); kgShow(st, 'back', true); } else kgShow(st, st.dataset.side, true); });
+// I3Guide "After setup and in Help": the same guide on its own page, opened from Help › How your card works
+function vCardGuide() { return `<main class="screen kgpage" id="cardGuidePage">${kBack(L('Back', 'Tilbage'))}${cardGuideHtml()}</main>`; }
 function cardTodayHtml(c) {
   const pop = !!(state.history.length && state.history[state.history.length - 1].start >= startOfDay(Date.now()) && ui.todayPop !== state.history.length);
   if (pop) ui.todayPop = state.history.length;
@@ -4765,9 +4789,12 @@ function vGoal(edit) {
 // In the card spot all 19 cards swipe in from the right and out to the left, in order, Galaxy holds a moment, and it ends on your black card 1 and its 45 holes;
 // the grid lights up the card being shown. It plays even with the phone's Reduce Motion on (the app's rule); only Settings › Animations › Follow phone with
 // Reduce Motion on (calm) shows the end at once. Shown in setup before Make your card, and from Settings › Setup.
+// 0.46 (I1Splash 1:1): it opens on Welcome to / KAJZEN in the card spot (the letters snap in, the wordmark punches in, the floor line grows),
+// which flies up and away at 2 s; the deck fades in at 2.1 s and plays 1.9 s later than before. In setup it ends on Let's get started:
+// a bar fills, then it goes on to Make your card by itself (Continue still works at any time).
 const deckStill = () => calm();
-const DECK_STEP = 0.2, DECK_T0 = 0.25, DECK_GAL = 0.85; // seconds between cards, the first card, how long Galaxy holds
-const deckT = (n) => DECK_T0 + (n - 1) * DECK_STEP; // when card n comes in
+const DECK_HI = 1.9, DECK_STEP = 0.2, DECK_T0 = 0.25, DECK_GAL = 0.85; // the welcome before the deck, seconds between cards, the first card, how long Galaxy holds
+const deckT = (n) => DECK_HI + DECK_T0 + (n - 1) * DECK_STEP; // when card n comes in
 const deckMine = () => deckT(TOP_CARD) + DECK_GAL + 0.15; // when your card comes in
 function cardDeckHtml(still) {
   const y = new Date(Date.now()).getFullYear(), tm = deckMine();
@@ -4778,17 +4805,23 @@ function cardDeckHtml(still) {
   if (!still) for (let n = 1; n <= TOP_CARD; n++) deck += card(n, 'sw' + (n === TOP_CARD ? ' top' : ''), `--t:${deckT(n).toFixed(2)}s;--h:${(n === TOP_CARD ? DECK_GAL : 0.04).toFixed(2)}s`, kfamily({ n }), stats(n));
   deck += card(1, 'mine', `--t:${tm.toFixed(2)}s`, 'TRAINING CLUB', holes);
   const mini = (n) => `<span class="cdk-m${n === 1 ? ' you' : ''}" style="--t:${(deckT(n) + 0.06).toFixed(2)}s;--h:${(n === TOP_CARD ? DECK_GAL + 0.2 : DECK_STEP).toFixed(2)}s">${miniCard(n)}<b>${n === TOP_CARD ? cardStart(n) + '+' : cardStart(n)}</b></span>`;
-  return `<div class="cdk-still${still ? ' done' : ''}" id="cardDeckIn" style="--tm:${tm.toFixed(2)}s"><div class="cdk-stage" role="img" aria-label="${esc(L(`All ${TOP_CARD} cards, from Black to Galaxy, then your black card`, `Alle ${TOP_CARD} kort, fra Sort til Galakse, og så dit sorte kort`))}"><div class="cdk-glow"></div>${deck}</div>
+  const hi = L('Welcome to', 'Velkommen til'), welcome = still ? '' : `<div class="cdk-hi" aria-hidden="true"><div class="cdk-hiw">${[...hi].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('')}</div><div class="cdk-mark">KAJZEN</div><div class="cdk-floor"></div></div>`;
+  return `<div class="cdk-still${still ? ' done' : ''}" id="cardDeckIn" style="--tm:${tm.toFixed(2)}s"><div class="cdk-spot">${welcome}<div class="cdk-stage" role="img" aria-label="${esc(L(`All ${TOP_CARD} cards, from Black to Galaxy, then your black card`, `Alle ${TOP_CARD} kort, fra Sort til Galakse, og så dit sorte kort`))}"><div class="cdk-glow"></div>${deck}</div></div>
     <div class="cdk-fams">${CARD_FAMILIES.map((f) => `<div class="cdk-fam"><span>${esc(L(f.en, f.da))}</span><div>${f.cards.map(mini).join('')}</div></div>`).join('')}</div></div>`;
 }
+// the line under the deck fades up 1.3 s after your card, as in I1Splash; in setup Let's get started follows .4 s later and its bar fills in 1 s
+const cardDeckMid = (still) => `${cardDeckHtml(still)}<p class="cdk-tag${still ? ' done' : ''}" style="--t:${(deckMine() + 1.3).toFixed(2)}s">${L(`${TOP_CARD} cards. You earn them one workout at a time. Yours starts black.`, `${TOP_CARD} kort. Du tjener dem én træning ad gangen. Dit starter sort.`)}</p>`;
+const cardDeckGo = (still) => `<div class="cdk-go${still ? ' done' : ''}" id="cardIntroGo" style="--t:${(deckMine() + 1.7).toFixed(2)}s"><div class="cdk-bar"><span></span></div><div class="cdk-lets">${L('Let’s get started', 'Lad os komme i gang')}</div></div>`;
 function vCardIntro(edit) {
   const still = deckStill();
   return `<main class="screen onb obs obdeck${still ? ' still' : ''}${edit ? ' obedit' : onbGo('deck')}" id="cardIntro"><div class="obfirst">
     <div class="obtop">${edit ? backHtml(L('Setup', 'Opsætning')) : '<span></span>'}<button class="obtopbtn" data-act="cardIntroPlay" id="cardIntroPlay">${L('Play again', 'Afspil igen')}</button></div>
-    <div class="cdk-mid" id="cardDeck">${cardDeckHtml(still)}<p class="cdk-tag">${L(`${TOP_CARD} cards. You earn them one workout at a time. Yours starts black.`, `${TOP_CARD} kort. Du tjener dem én træning ad gangen. Dit starter sort.`)}</p></div>
-    <section class="obfoot"><button class="btn" data-act="cardIntroNext" id="cardIntroNext">${L('Continue', 'Fortsæt')}</button></section></div>
+    <div class="cdk-mid" id="cardDeck">${cardDeckMid(still)}</div>
+    <section class="obfoot">${edit ? '' : cardDeckGo(still)}<button class="btn" data-act="cardIntroNext" id="cardIntroNext">${L('Continue', 'Fortsæt')}</button></section></div>
   </main>`;
 }
+// when the bar under Let's get started is full, setup goes on to Make your card by itself
+document.addEventListener('animationend', (e) => { if (e.animationName === 'cdkBar' && e.target.closest('#cardIntroGo') && document.getElementById('cardIntro') && !state.settings.cardIntro && ui.screen !== 'cardIntro') A.cardIntroNext(); });
 function vName(edit) {
   if (edit) return vName0(true);
   return `<main class="screen onb obs obc${onbGo('name')}"><div class="obfirst">
@@ -8171,7 +8204,7 @@ const FAQ = {
   ]
 };
 // which FAQ section a screen belongs to
-const FAQ_OF = { today: 'today', workout: 'workout', routines: 'routines', split: 'routines', day: 'routines', arena: 'arena', ranks: 'arena', leaderboard: 'arena', badges: 'profile', recap: 'arena',
+const FAQ_OF = { cardGuide: 'profile', today: 'today', workout: 'workout', routines: 'routines', split: 'routines', day: 'routines', arena: 'arena', ranks: 'arena', leaderboard: 'arena', badges: 'profile', recap: 'arena',
   friends: 'friends', profile: 'profile', lift: 'profile', review: 'profile', patterns: 'profile', publicProfile: 'profile', settings: 'settings', privacy: 'settings', changelog: 'settings', setLook: 'settings', setUnits: 'settings', setTraining: 'settings', setNotify: 'settings', setData: 'settings', setSetup: 'settings', setPrivacy: 'settings', setAbout: 'settings', contact: 'settings' };
 const helpBtn = (sec, round) => `<button class="iconbtn${round ? ' round' : ''} helpbtn" data-act="openHelp" data-s="${sec}" aria-label="${L('Help and questions', 'Hjælp og spørgsmål')}">${svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.2h.01"/>', 20, 1.8)}</button>`;
 // the ? in its one place on every screen: first in the top row, as on Splits (0.43)
@@ -8192,6 +8225,7 @@ function helpSheetHtml(sec) {
     <div class="lbchips helpsecs" role="group" aria-label="${L('Part of the app', 'Del af appen')}">${faqSections().map(([k, l]) => `<button class="chip${k === sec ? ' on' : ''}" data-act="helpSec" data-s="${k}" aria-pressed="${k === sec}">${esc(l)}</button>`).join('')}</div>
     <div class="faq" id="faq" data-sec="${sec}">${qs.map(([qen, qda, aen, ada]) => `<details class="faqi"><summary data-act="faqToggle">${esc(L(qen, qda))}<span class="chev" aria-hidden="true">${ICON.chev}</span></summary><p>${esc(L(aen, ada))}</p></details>`).join('')}</div>
     <button class="btn ghost" data-act="tourReplay" id="helpTour" style="margin-top:4px">${L('Take the tour', 'Tag rundvisningen')}</button>
+    <button class="btn ghost" data-act="openCardGuide" id="helpCardGuide">${L('How your card works', 'Sådan virker dit kort')}</button>
     <div class="muted small">${L('Checked for version', 'Gennemgået til version')} ${FAQ_VERSION}</div>
     <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
 }
@@ -8240,7 +8274,7 @@ function vTourIntro() {
   const ph = ui.introPh || 2;
   if (ph === 1) { clearTimeout(introMorph.t); introMorph.t = setTimeout(introMorph, 4200); }
   return `<main class="screen onb obs obtour obph${ph}${go}" id="tourIntro">
-    <div class="obfirst">${stepHtml(5)}
+    <div class="obfirst">${stepHtml(5, `<button class="obtopbtn" data-act="addedPlay" id="addedPlay">${L('Play again', 'Afspil igen')}</button>`)}
     <header class="obsethead"><h1 class="title obh">${n ? L(`You’re set, ${esc(n)}`, `Du er klar, ${esc(n)}`) : L('You’re set', 'Du er klar')}</h1><div class="obsub"><span class="obsa">${L('Card 1 is yours. Your first punch comes with your first workout.', 'Kort 1 er dit. Dit første klip kommer med din første træning.')}</span><span class="obsb">${L('Card 1 is yours. Want a short tour first?', 'Kort 1 er dit. Vil du have en kort rundvisning først?')}</span></div></header>
     <div class="kwallet" id="cardAdded"><div class="kjoin">${newCardHtml(state.settings.name, 'obCardDone', L('Card 1, black, is yours', 'Kort 1, sort, er dit'))}<span class="kjoinshine" aria-hidden="true"></span></div>
       <div class="kpocket" aria-hidden="true"></div>
@@ -8250,6 +8284,14 @@ function vTourIntro() {
     ${cardGuideHtml()}
     ${recoCardHtml()}
   </main>`;
+}
+// I2Added's Play again: the card drops into your account again from the start, then the tour list comes back as before
+function addedPlay() {
+  const m = document.getElementById('tourIntro'); if (!m || calm()) return;
+  clearTimeout(introMorph.t); ui.introPh = 1;
+  [m.querySelector('.obsethead'), m.querySelector('#cardAdded')].forEach((e) => { if (e) { e.style.transition = ''; e.style.transform = ''; } });
+  m.classList.remove('obph1', 'obph2'); void m.offsetWidth; m.classList.add('obph1');
+  introMorph.t = setTimeout(introMorph, 4200);
 }
 // from I2Added to AppA2Tour: the title moves up, the card comes out of the account, the stops come in
 function introMorph() {
@@ -8363,12 +8405,15 @@ function vLogin(edit) {
   if (!ui.login) ui.login = { mode: 'new', email: (state.account && state.account.email) || '', pw: '', show: false, tried: false };
   const d = ui.login, isNew = d.mode === 'new', emErr = d.tried && !emailOk(d.email), pwErr = d.tried && (isNew ? !pwStrong(d.pw, d.email) : !d.pw);
   const em = d.email || '';
+  // AppA1Login: while the email is empty, an example types itself onto the card letter by letter, and a white caret blinks three times; it goes on focus or typing
+  const dm = L('you@example.com', 'dig@eksempel.dk'), demo = em || d.tried ? '' : `<span class="kdemo" aria-hidden="true"${nameFit(dm)}><span class="kdt" style="--n:${[...dm].length}">${esc(dm)}</span><i class="kcaret"></i></span>`;
+  if (demo) requestAnimationFrame(loginDemo);
   const lock = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 18, 1.8);
   return `<main class="screen login onb obs obl${edit ? ' obedit' : onbGo('login')}" id="login"><div class="obfirst">
     <div class="obtop">${edit ? backHtml(L('Account', 'Konto')) : '<span></span>'}<button class="obtopbtn" data-act="authMode" id="authMode" data-m="${isNew ? 'login' : 'new'}">${isNew ? L('Log in', 'Log ind') : L('New account', 'Ny konto')}</button></div>
     <header class="loginhead"><h1 class="title obh">${isNew ? L('Create your account', 'Opret din konto') : L('Log in', 'Log ind')}</h1>
       <div class="obsub">${isNew ? L('Your card is made from it. Your workouts stay on this phone too.', 'Dit kort bliver lavet ud fra den. Din træning bliver også på denne telefon.') : L('Log in and your card comes back to this phone.', 'Log ind, så kommer dit kort tilbage på denne telefon.')}</div>
-      <div class="logincard"><label class="kc kc1 knewm${emErr ? ' err' : ''}" for="authEmail"><span class="kin">${KRING}<span class="ktop">${kword('TRAINING CLUB')}</span><span class="kmem">${isNew ? L('New member', 'Nyt medlem') : L('Member', 'Medlem')}<span class="vh">, ${L('email', 'e-mail')}</span></span><input id="authEmail" class="kname kty obmail${emErr ? ' err' : ''}"${nameFit(em)} type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" data-input="authEmail" value="${esc(d.email)}" placeholder="${L('you@example.com', 'dig@eksempel.dk')}"></span></label></div>
+      <div class="logincard"><label class="kc kc1 knewm${emErr ? ' err' : ''}" for="authEmail"><span class="kin">${KRING}<span class="ktop">${kword('TRAINING CLUB')}</span><span class="kmem">${isNew ? L('New member', 'Nyt medlem') : L('Member', 'Medlem')}<span class="vh">, ${L('email', 'e-mail')}</span></span><input id="authEmail" class="kname kty obmail${emErr ? ' err' : ''}"${nameFit(em)} type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" data-input="authEmail" value="${esc(d.email)}" placeholder="${L('you@example.com', 'dig@eksempel.dk')}">${demo}</span></label></div>
       <div class="fielderr" id="authEmailErr"${emErr ? '' : ' hidden'}>${L('Write a whole email address, like you@example.com', 'Skriv en hel e-mailadresse, fx dig@eksempel.dk')}</div></header>
     <section class="authbtns">
       <button class="authbtn apple" data-act="authProvider" data-p="apple" id="authApple">${APPLE_SVG}<span>${L('Continue with Apple', 'Fortsæt med Apple')}</span></button>
@@ -8383,6 +8428,7 @@ function vLogin(edit) {
     <section class="obafter"><p class="obnote" id="authNote">${L('Accounts open with our server. Until then your training stays on this phone, and your password is never saved.', 'Konti åbner sammen med vores server. Indtil da bliver din træning på denne telefon, og din adgangskode gemmes aldrig.')}</p></section>
   </main>`;
 }
+function loginDemo() { const t = document.querySelector('#login .kdt'); if (t) t.style.setProperty('--w', t.scrollWidth + 'px'); } // the typing ends exactly at the text's width
 function authOffline(kind, email, mode) {
   const how = kind === 'email' ? null : AUTH_NAME[kind];
   openSheet(`<h2 id="mt">${L('Accounts open soon', 'Konti åbner snart')}</h2>
@@ -9579,7 +9625,7 @@ function vChangelog() {
       <ul class="cllist">${items.map(([en, da]) => `<li class="cl">${clText(L(en, da))}</li>`).join('')}</ul></section>`).join('')}</div></main>`;
 }
 
-const VIEWS = { cardIntro: () => vCardIntro(true), setAccount: vSetAccount, login: () => vLogin(true), contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, patterns: vPatterns, lift: vLift, tourIntro: vTourIntro, review: vReview, settings: vSettings, privacy: vPrivacy };
+const VIEWS = { cardIntro: () => vCardIntro(true), cardGuide: vCardGuide, setAccount: vSetAccount, login: () => vLogin(true), contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, patterns: vPatterns, lift: vLift, tourIntro: vTourIntro, review: vReview, settings: vSettings, privacy: vPrivacy };
 Object.assign(VIEWS, { whoSees: vWhoSees }); FAQ_OF.whoSees = 'settings'; FAQ_OF.setAccount = FAQ_OF.setAccount || 'settings';
 function translate() { /* replaced by the language layer */ }
 
@@ -11128,7 +11174,9 @@ const A = {
   tourJump: (d) => tourGo(+d.i),
   tourEnd() { tourClose(); ui.stack = []; tab('today'); window.scrollTo(0, 0); },
   cardIntro() { go('cardIntro'); },
-  cardIntroPlay() { const d = document.getElementById('cardDeckIn'); if (d) d.outerHTML = cardDeckHtml(deckStill()); }, // from the start again (the end at once when Animations follow a phone with Reduce Motion)
+  addedPlay() { addedPlay(); },
+  openCardGuide() { KG.played = false; closeModal(); go('cardGuide'); window.scrollTo(0, 0); },
+  cardIntroPlay() { const d = document.getElementById('cardDeck'); if (d) d.innerHTML = cardDeckMid(deckStill()); const g = document.getElementById('cardIntroGo'); if (g) g.outerHTML = cardDeckGo(deckStill()); }, // from the start again, the welcome too (the end at once when Animations follow a phone with Reduce Motion)
   cardIntroNext() { if (ui.screen === 'cardIntro') { back(); return; } state.settings.cardIntro = true; save(true); render(); window.scrollTo(0, 0); },
   tourReplay() { if (ui.modal) closeModal(); state.settings.tourSeen = true; save(true); tourGo(0); },
   openHelp: (d) => { if (ui.side) setSide(false); showHelp(FAQ[d.s] ? d.s : FAQ_OF[ui.screen] || 'today'); },
@@ -11672,7 +11720,7 @@ const A = {
   }
 };
 const INPUT = {
-  authEmail(el) { ui.login.email = el.value; { const f = nameFit(el.value).match(/--nf:(\d+)/); el.style.setProperty('--nf', f ? f[1] : 26); }{ const e = document.getElementById('loginCardEmail'); if (e) { const f = nameFit(el.value).match(/--nf:(\d+)/); e.style.setProperty('--nf', f ? f[1] : 26); e.innerHTML = (el.value ? esc(el.value) : '<span class="kph2">you@example.com</span>') + '<i class="kcaret" aria-hidden="true"></i>'; } } const r = document.getElementById('pwRules'); if (r) r.innerHTML = pwRulesHtml(ui.login.pw, el.value); if (ui.login.tried) { const ok = emailOk(el.value); el.classList.toggle('err', !ok); const e = document.getElementById('authEmailErr'); if (e) e.hidden = ok; } },
+  authEmail(el) { ui.login.email = el.value; if (el.value) { const k = document.querySelector('#login .kdemo'); if (k) k.remove(); } { const f = nameFit(el.value).match(/--nf:(\d+)/); el.style.setProperty('--nf', f ? f[1] : 26); }{ const e = document.getElementById('loginCardEmail'); if (e) { const f = nameFit(el.value).match(/--nf:(\d+)/); e.style.setProperty('--nf', f ? f[1] : 26); e.innerHTML = (el.value ? esc(el.value) : '<span class="kph2">you@example.com</span>') + '<i class="kcaret" aria-hidden="true"></i>'; } } const r = document.getElementById('pwRules'); if (r) r.innerHTML = pwRulesHtml(ui.login.pw, el.value); if (ui.login.tried) { const ok = emailOk(el.value); el.classList.toggle('err', !ok); const e = document.getElementById('authEmailErr'); if (e) e.hidden = ok; } },
   authPw(el) { ui.login.pw = el.value; const r = document.getElementById('pwRules'); if (r) r.innerHTML = pwRulesHtml(el.value, ui.login.email); if (ui.login.tried) el.classList.toggle('err', ui.login.mode === 'new' ? !pwStrong(el.value, ui.login.email) : !el.value); },
   gdPct: (el) => { if (!ui.goalDraft2) return; ui.goalDraft2.pct = el.value; const line = document.getElementById('goalNowLine'); if (line) line.textContent = pctGoalLine(ui.goalDraft2);
     const so = document.getElementById('goalSo'), S = ui.goalDraft2.exId ? liftSessions(ui.goalDraft2.exId) : []; if (so) so.textContent = goalSoTxt(ui.goalDraft2, S.length ? S[S.length - 1].b : null);
@@ -11952,7 +12000,7 @@ let appReady = false;
   ]).then(() => { appReady = true; });
   const done = () => { sp.remove(); document.documentElement.classList.remove('spl'); const tc = document.querySelector('meta[name="theme-color"]'); if (tc && tc.dataset.app) tc.content = tc.dataset.app; };
   const end = () => { if (gone) return; gone = true; sp.classList.add('ready'); setTimeout(() => { sp.classList.add('out'); setTimeout(done, 340); }, 100); };
-  const played = new Promise((r) => setTimeout(r, Math.max(0, 1200 - (performance.now() - (window.__splT || 0))))); // the first time the whole deck plays
+  const played = new Promise((r) => setTimeout(r, Math.max(0, 1500 - (performance.now() - (window.__splT || 0))))); // Welcome to, KAJZEN punches in and the floor line grows (I1Splash: done at 1.35 s)
   Promise.all([loaded, played]).then(end);
   sp.addEventListener('click', () => loaded.then(end));
 })();
