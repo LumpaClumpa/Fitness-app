@@ -8377,7 +8377,7 @@ function questTitle(x) {
   if (x.id === 'times') return L(`Train ${x.target} time${x.target === 1 ? '' : 's'}`, `Træn ${x.target} ${x.target === 1 ? 'gang' : 'gange'}`);
   if (x.id === 'focus' && x.grp) return L(`Hard sets for ${x.grp}`, `Hårde sæt for ${QUEST_DA[x.grp] || x.grp}`);
   if (x.id === 'pr') return L('Set a personal record', 'Sæt en personlig rekord');
-  if (x.id === 'volume') return x.title.startsWith('Lift 5%') ? L(x.title, 'Løft 5 % mere end sidste uge') : L(x.title, 'Løft 5.000 kg denne uge');
+  if (x.id === 'volume') return x.title.startsWith('Lift 5%') ? L(x.title, 'Løft 5% mere end sidste uge') : L(x.title, 'Løft 5.000 kg denne uge');
   return x.title;
 }
 function questsHtml() { // in the Arena: a card per quest, a dot per time or set, a bar for kilos
