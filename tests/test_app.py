@@ -87,6 +87,13 @@ with sync_playwright() as p:
     acc = st(page, "state.account")
     check(acc and acc["method"] == "email" and acc["email"] == "tobias@kajzen.dk" and acc.get("pending"), f"the email is kept on the phone, lower case ({acc})")
     check("Str0ng" not in page.evaluate("() => JSON.stringify(localStorage)") and st(page, "ui.login") is None, "the password is never saved, not even in memory afterwards")
+    # ---- the card intro (0.45): all 19 cards fly past before you make yours (I1Splash's deck as its own step)
+    expect(page.locator("#cardIntro")).to_be_visible()
+    check(page.locator("#cardIntro .cdk-cf").count() == 20 and page.locator("#cardIntro .cdk-cf.kc19.top").count() == 1 and page.locator("#cardIntro .cdk-cf.last.kc1 .spl-holes i").count() == 45, "before Make your card, the intro deals all 19 cards, Galaxy last, then your black card with its 45 holes")
+    check([page.evaluate(f"document.querySelectorAll('#cardIntro .cdk-cf')[{i}].className.match(/kc(\\d+)/)[1]") for i in range(1, 20)] == [str(n) for n in range(2, 20)] + ["1"], "the cards come in order, family by family")
+    check("19 cards. You earn them one workout at a time. Yours starts black." in page.locator("#cardIntro .cdk-tag").inner_text(), "under the deck: 19 cards, one workout at a time, yours starts black")
+    shot(page, "00_card_intro"); time.sleep(4.6); shot(page, "00_card_intro_end")
+    act(page, "cardIntroNext")
     # ---- name screen
     expect(page.get_by_role("heading", name="Make your card")).to_be_visible()
     shot(page, "00_welcome")
@@ -1391,6 +1398,7 @@ with sync_playwright() as p:
     time.sleep(0.3); check(st(page, "photos.length") == 0 and page.evaluate("async () => (await PDB.all()).length") == 0, "Delete all also removes photos")
     expect(page.get_by_role("heading", name="Create your account")).to_be_visible(); ok("after delete, the sign-in screen shows again")
     act(page, "authSkip"); check(st(page, "state.account.method") == "local", "Start without an account goes on, on this phone")
+    act(page, "cardIntroNext")
     expect(page.get_by_role("heading", name="Make your card")).to_be_visible(); ok("after delete, name screen shows again")
     act(page, "skipName"); act(page, "onbSkip"); act(page, "onbSkip"); act(page, "tourSkip")
     check(st(page, "state.goal") is None, "skipping all steps leaves no goal")
@@ -2143,7 +2151,7 @@ with sync_playwright() as p:
     tp = tctx.new_page(); terr = []
     tp.on("pageerror", lambda e: terr.append(str(e)))
     tp.goto(URL); tp.evaluate("localStorage.clear()"); tp.reload()
-    act(tp, "authSkip"); tp.fill("#firstname", "Tobias Sejer Lind"); act(tp, "saveName"); act(tp, "onbSkip"); act(tp, "onbSkip")
+    act(tp, "authSkip"); act(tp, "cardIntroNext"); tp.fill("#firstname", "Tobias Sejer Lind"); act(tp, "saveName"); act(tp, "onbSkip"); act(tp, "onbSkip")
     expect(tp.locator("#tourIntro")).to_be_visible()
     check("Tobias" in tp.locator("#tourIntro h1").inner_text() and tp.locator("#tourList .row").count() == st(tp, "TOUR.length"), "the welcome screen greets you and lists every stop")
     act(tp, "tourStart"); time.sleep(0.5)
@@ -2185,6 +2193,11 @@ with sync_playwright() as p:
     check(st(tp, "!!state.tried.openSide"), "what you have tried is kept after a reload")
     tp.evaluate("() => { tab('profile'); A.openSettings(); go('setSetup'); }"); time.sleep(0.3)
     check("1 of" in tp.locator("#tourReplay").inner_text(), "Settings shows how many things you have tried (the streak opens the menu)")
+    check("Watch the card intro" in tp.locator("#cardIntroRow").inner_text(), "Settings › Setup has Watch the card intro next to Take the tour")
+    tp.locator("#cardIntroRow").click(); time.sleep(0.5)
+    check(tp.locator("#cardIntro").is_visible() and tp.locator("#cardIntro .cdk-cf").count() == 20, "Settings › Setup opens the card intro with all 19 cards")
+    act(tp, "cardIntroNext"); time.sleep(0.4)
+    check(st(tp, "ui.screen") == "setSetup" and tp.locator("#tourReplay").is_visible(), "Continue on the card intro goes back to Setup")
     tp.locator("#tourReplay").click(); time.sleep(0.5)
     check(tp.locator("#tour .label").first.inner_text() == f"1 of {n}", "Take the tour in Settings starts it again")
     act(tp, "tourJump") if False else tp.evaluate("() => tourGo(6)"); time.sleep(0.4)  # Settings: the menu (opened from the streak) is part of it
@@ -2205,12 +2218,11 @@ with sync_playwright() as p:
     sctx = b.new_context(viewport={"width": 440, "height": 956}, device_scale_factor=2)
     sp_ = sctx.new_page(); serr = []
     sp_.on("pageerror", lambda e: serr.append(str(e)))
-    # the very first time, the whole card deck plays (I1Splash): every colour, then your black card, then the line about punches
+    # the first launch gets the short intro too: the card deck is its own setup step now (0.45), so it never plays twice in a row
     sp_.goto(URL); time.sleep(0.3)
-    check(sp_.locator("#splash.first .spl-cf").count() == 20 and sp_.locator("#splash.first .spl-cf.kc19.top").count() == 1 and "Nineteen cards, Black to Galaxy" in sp_.locator("#splash .spl-tag").inner_text(), "the first time, the intro shows all 19 cards, Galaxy last, and how punches work (0.45)")
+    check(sp_.locator("#splash").count() == 1 and sp_.locator("#splash .spl-cf").count() == 0 and sp_.locator("#splash.first").count() == 0, "the first launch opens on the short intro, without the card deck")
     sp_.evaluate("() => { state.settings.onboarded = true; save(true); }")
     t0 = time.time(); sp_.goto(URL)
-    check(sp_.locator("#splash.first").count() == 0, "after the first time, the intro is the short one")
     check(sp_.locator("#splash").is_visible() and sp_.locator("#splHi").get_attribute("aria-label") == "Welcome to" and "get started" in sp_.locator("#splGo").inner_text(), "the app opens on the intro: Welcome to KAJZEN, Let’s get started")
     check(sp_.locator("#splash .spl-l").count() == 6 and sp_.locator("#splash .spl-s").count() == 12, "the intro draws KAJZEN and TRAINING CLUB like the icon")
     check(sp_.evaluate("getComputedStyle(document.getElementById('splash')).backgroundColor") == "rgb(0, 0, 0)" and sp_.evaluate("getComputedStyle(document.querySelector('#splash .spl-mark')).fill") == "rgb(255, 255, 255)", "white on black, like the icon")
@@ -2261,7 +2273,7 @@ with sync_playwright() as p:
     check(rp.evaluate("getComputedStyle(document.querySelector('#splash .spl-l')).animationName") == "splLift" and rp.evaluate("getComputedStyle(document.querySelector('#splash .spl-floor')).display") != "none", "the intro plays in full even with Reduce Motion on")
     check(rp.evaluate("calm()") is False, "with Reduce Motion on in the phone, the app keeps its animations by default (Settings › Appearance › Animations › Always on)")
     shot(rp, "intro_reduce_motion")
-    rp.locator("#splash").wait_for(state="detached", timeout=10000)  # a first visit: the whole card deck plays
+    rp.locator("#splash").wait_for(state="detached", timeout=4000)
     check(time.time() - t0 < 10, "with Reduce Motion the first-visit intro still ends in time"); 
     rp.evaluate("() => { document.body.insertAdjacentHTML('afterbegin', '<div id=splash style=\\'position:fixed;inset:0\\'></div>'); }"); time.sleep(0.1)
     check(rp.evaluate("getComputedStyle(document.getElementById('splash')).animationName") == "splFailsafe", "with Reduce Motion the intro can still never get stuck"); rctx.close()
@@ -2927,7 +2939,7 @@ with sync_playwright() as p:
       history:[], active:null})); }""")
     page.reload()
     check(st(page, "state.v") == 2 and st(page, "state.routines[0].name") == "Old split" and st(page, "activeRoutine().days.length") == 1, "old saves migrate to splits")
-    act(page, "authSkip"); act(page, "skipName"); act(page, "onbSkip"); act(page, "onbSkip"); act(page, "tourSkip")
+    act(page, "authSkip"); act(page, "cardIntroNext"); act(page, "skipName"); act(page, "onbSkip"); act(page, "onbSkip"); act(page, "tourSkip")
     check(page.locator(".hero-day").inner_text() == "Push", "migrated split works on home")
 
     # keyboard: every interactive element reachable
@@ -2936,7 +2948,7 @@ with sync_playwright() as p:
 
     # ---- 0.31: the muscle figure in a workout has a dark and a light version
     fp = b.new_context(viewport={"width": 390, "height": 844}); fp.add_init_script("window.__LOEFT_NOSPLASH = true"); fpg = fp.new_page(); fpg.goto(URL)
-    act(fpg, "authSkip"); act(fpg, "skipName"); act(fpg, "onbSkip"); act(fpg, "onbSkip"); act(fpg, "tourSkip")
+    act(fpg, "authSkip"); act(fpg, "cardIntroNext"); act(fpg, "skipName"); act(fpg, "onbSkip"); act(fpg, "onbSkip"); act(fpg, "tourSkip")
     fpg.evaluate("""() => { state.active = { id: 'wf', start: Date.now() - 60000, name: 'Fig', ex: [{ exId: 'bench', sets: [{ kg: 60, reps: 8 }] }] }; save(true); ui.screen = 'workout'; render(); }""")
     figcol = """() => { const f = document.querySelector('.eximg-fig.in-card .exfig'); const g = (sel) => getComputedStyle(f.querySelector(sel)).fill;
       return { sil: g('.bmsil'), rest: g('g[fill="#4A4A4F"]'), main: getComputedStyle(f.querySelector('.bm[data-m="Chest"]')).fill, card: getComputedStyle(f.closest('.card-s, .excard, section, div')).backgroundColor }; }"""
@@ -2968,7 +2980,7 @@ with sync_playwright() as p:
     vctx.add_init_script("""window.__LOEFT_NOSPLASH = true; Object.defineProperty(navigator, 'standalone', { get: () => window.__standalone !== false });
       Object.defineProperty(screen, 'width', { get: () => 414 }); Object.defineProperty(screen, 'height', { get: () => window.__screenH || 896 });""")
     vp = vctx.new_page(); vp.on("pageerror", lambda e: errors.append(f"pageerror: {e}")); vp.goto(URL)
-    act(vp, "authSkip"); act(vp, "skipName"); act(vp, "onbSkip"); act(vp, "onbSkip"); act(vp, "tourSkip")
+    act(vp, "authSkip"); act(vp, "cardIntroNext"); act(vp, "skipName"); act(vp, "onbSkip"); act(vp, "onbSkip"); act(vp, "tourSkip")
     check(st(vp, "vfix") == 0, "no fix without a status bar to account for (a desktop browser)")
     vp.evaluate("() => { window.safeTopPx = () => 48; fitScreen(); }")  # Chromium has no notch: stand in for the iPhone's 48 pt
     tb = vp.locator(".tabs").bounding_box()
