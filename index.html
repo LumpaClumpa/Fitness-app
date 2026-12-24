@@ -3458,6 +3458,33 @@ html[data-theme="light"]{--faint:#6E6E73}
 .home .homechip:active{background:var(--fill)}
 .home .homechip .streakpill.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 /* ==== END GLOBAL ==== */
+
+/* ==== 0.43 card collection: every card opens a preview ==== */
+.kbcc{background:none;border:0;padding:0;color:var(--fg);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kbcc .kbcard{transition:transform .15s var(--ease)}
+.kbcc:active .kbcard{transform:scale(.92)}
+.kbcc:focus-visible{outline:2px solid var(--fg);outline-offset:3px;border-radius:8px}
+.kpsheet .kpeek{display:flex;flex-direction:column;align-items:stretch;gap:0;text-align:center}
+.kpcard{perspective:900px}
+.kpcard .kc{width:100%;max-width:350px;margin:0 auto;animation:kpIn .55s cubic-bezier(.3,1.3,.5,1) both}
+.kpeek.fwd .kpcard .kc{animation-name:kpFwd}.kpeek.bwd .kpcard .kc{animation-name:kpBwd}
+.kpcard.lockd .kc{filter:saturate(.85)}
+@keyframes kpIn{from{opacity:0;transform:translateY(18px) rotateX(18deg) scale(.94)}}
+@keyframes kpFwd{from{opacity:0;transform:translateX(40px) rotateY(-14deg)}}
+@keyframes kpBwd{from{opacity:0;transform:translateX(-40px) rotateY(14deg)}}
+.kpsheet .kpeek .kpt{margin:18px 0 0;font-size:22px;line-height:28px;font-weight:800;text-align:center}
+.kpsheet .kpeek .kps{margin:4px 0 0;font-size:15px;color:var(--muted);line-height:1.35;text-align:center}
+.kpsheet .kpbar{margin:14px 0 0;height:6px;border-radius:6px;background:var(--line2);overflow:hidden}
+.kpbar span{display:block;height:100%;border-radius:6px;background:var(--fg);transition:width .5s var(--ease)}
+.kpsheet .kpnav{margin-top:16px;display:flex;align-items:center;justify-content:space-between}
+.kpsheet .kpnav button{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:22px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--fg)}
+.kpsheet .kpnav button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.kpnav button[disabled]{opacity:.35}
+.kpnav button:active:not([disabled]){transform:scale(.94)}
+.kpof{font-size:14px;color:var(--muted)}
+.kpeek>.btn-quiet{margin-top:8px}
+@media (prefers-reduced-motion:reduce){.kpcard .kc,.kbcc .kbcard{animation:none;transition:none}}
+
 </style>
 </head>
 <body>
@@ -7655,6 +7682,27 @@ function badgeShowList(f) {
   next.sort((a, b) => (S[b.k] || 0) / b.n - (S[a.k] || 0) / a.n);
   return [...best, ...next.slice(0, 3)];
 }
+// 0.43: tap a card in the collection: a big preview of its front with your own name, streak and rank, and how far away it is
+function cardPeekHtml(k) {
+  const c = cardInfo(), H = state.history, now = Date.now(), have = k <= c.n, cur = k === c.n;
+  const need = (k - 1) * PER_CARD, left = Math.max(0, need - c.w);
+  const pace = H.filter((w) => w.start >= now - 56 * DAY).length / 8; // workouts a week, last 8 weeks
+  const wk = pace > 0 ? Math.ceil(left / pace) : null;
+  const when = wk === null ? '' : wk <= 10 ? L(`about ${wk} ${wk === 1 ? 'week' : 'weeks'}`, `cirka ${wk} ${wk === 1 ? 'uge' : 'uger'}`)
+    : wk < 104 ? L(`about ${Math.round(wk / 4.35)} months`, `cirka ${Math.round(wk / 4.35)} måneder`) : L(`about ${Math.round(wk / 52)} years`, `cirka ${Math.round(wk / 52)} år`);
+  const pct = cur ? c.done / PER_CARD * 100 : have ? 100 : Math.min(100, c.w / need * 100);
+  const name = cardName(k);
+  const status = cur ? L(`Your card now. ${c.done} of ${PER_CARD} punches${k < 11 ? `, ${c.left} to ${cardName(k + 1)}` : ''}`, `Dit kort nu. ${c.done} af ${PER_CARD} klip${k < 11 ? `, ${c.left} til ${cardName(k + 1)}` : ''}`)
+    : have ? L('You have this card', 'Du har dette kort')
+    : L(`${fmtNum(left)} ${left === 1 ? 'workout' : 'workouts'} to go${when ? ` (at your pace, ${when})` : ''}`, `${fmtNum(left)} ${left === 1 ? 'træning' : 'træninger'} til${when ? ` (i dit tempo, ${when})` : ''}`);
+  const front = cardFront({ ...c, n: k, stars: k === 11 ? c.stars : 0 }, { cls: 'kpfront', label: L(`Preview of card ${k}, ${name}, with your name, streak and rank`, `Forhåndsvisning af kort ${k}, ${name}, med dit navn, din streak og rank`) });
+  return `<div class="kpeek" data-k="${k}"><div class="kpcard${have ? '' : ' lockd'}">${front}</div>
+    <h2 id="mt" class="kpt">${L(`Card ${k}, ${name}`, `Kort ${k}, ${name}`)}</h2>
+    <p class="kps" id="cardPeekLine">${esc(status)}</p>
+    <div class="kpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}" aria-label="${L('How far you are', 'Hvor langt du er')}"><span style="width:${pct.toFixed(1)}%"></span></div>
+    <div class="kpnav"><button class="kpprev" data-act="cardPeek" data-k="${k - 1}" ${k <= 1 ? 'disabled' : ''} aria-label="${L('Previous card', 'Forrige kort')}">${svg('<path d="M15 5l-7 7 7 7"/>', 22, 1.8)}</button><span class="kpof">${k} ${L('of', 'af')} 11</span><button class="kpnext" data-act="cardPeek" data-k="${k + 1}" ${k >= 11 ? 'disabled' : ''} aria-label="${L('Next card', 'Næste kort')}">${svg('<path d="M9 5l7 7-7 7"/>', 22, 1.8)}</button></div>
+    <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button></div>`;
+}
 function vBadges() {
   syncBadges();
   const n = BADGES.filter((b) => state.badges[b.id]).length, f = ui.badgeKind || 'all', c = cardInfo();
@@ -7663,7 +7711,7 @@ function vBadges() {
     <header><h1 class="title">${L('Achievements', 'Præstationer')}</h1><div class="kintro">${L(`${n} of ${BADGES.length} unlocked. Each one is a stamp on your card`, `${n} af ${BADGES.length} låst op. Hver af dem er et stempel på dit kort`)}</div></header>
     <div class="kbgchips" role="group" aria-label="${L('Show', 'Vis')}">${BADGE_KINDS().map(([k, l]) => `<button class="kachip" data-act="badgeKind" data-k="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
     <section><div class="bgrid kstgrid" id="allBadges">${list.map(stampHtml).join('')}</div>${more || (f === 'all' && ui.badgeFull) ? `<button class="kbgmore" data-act="badgeFull">${ui.badgeFull ? L('Show your best', 'Vis dine bedste') : L(`See all ${BADGES.length}`, `Se alle ${BADGES.length}`)}</button>` : ''}</section>
-    <section class="kcoll" id="cardColl"><h2 class="kah">${L(`Cards, ${c.n} of 11`, `Kort, ${c.n} af 11`)}</h2><div class="kbcgrid">${CARDS.map(([k]) => `<div class="kbcc${k === c.n ? ' cur' : ''}${k > c.n ? ' off' : ''}" style="--i:${k}"><span class="kbcard${k <= c.n ? ' kc' + k : ''}" role="img" aria-label="${esc(L(`Card ${k}, ${cardName(k)}, ${k < c.n ? 'done' : k === c.n ? 'your card now' : 'locked'}`, `Kort ${k}, ${cardName(k)}, ${k < c.n ? 'fuldt' : k === c.n ? 'dit kort nu' : 'låst'}`))}">${k}${k <= c.n ? '<i aria-hidden="true"></i>' : ''}</span><span class="kbcn">${esc(cardName(k))}</span></div>`).join('')}</div></section></main>`;
+    <section class="kcoll" id="cardColl"><h2 class="kah">${L(`Cards, ${c.n} of 11`, `Kort, ${c.n} af 11`)}</h2><div class="kbcgrid">${CARDS.map(([k]) => `<button class="kbcc${k === c.n ? ' cur' : ''}${k > c.n ? ' off' : ''}" style="--i:${k}" data-act="cardPeek" data-k="${k}" aria-haspopup="dialog" aria-label="${esc(L(`Card ${k}, ${cardName(k)}, ${k < c.n ? 'done' : k === c.n ? 'your card now' : 'locked'}. See it`, `Kort ${k}, ${cardName(k)}, ${k < c.n ? 'fuldt' : k === c.n ? 'dit kort nu' : 'låst'}. Se det`))}"><span class="kbcard${k <= c.n ? ' kc' + k : ''}" aria-hidden="true">${k}${k <= c.n ? '<i></i>' : ''}</span><span class="kbcn">${esc(cardName(k))}</span></button>`).join('')}</div></section></main>`;
 }
 
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
@@ -11228,6 +11276,9 @@ const A = {
   period(d) { ui.period = Number(d.p); ui.anAll = false; ui.popMenu = null; render(); },
   badgeKind(d) { ui.badgeKind = d.k; render(); },
   badgeFull() { ui.badgeFull = !ui.badgeFull; render(); },
+  cardPeek(d) { const k = Math.max(1, Math.min(11, Number(d.k) || 1)), sh = $modal && $modal.querySelector('.sheet.kpsheet');
+    if (sh) { const from = Number((sh.querySelector('.kpeek') || {}).dataset?.k) || k; sh.innerHTML = cardPeekHtml(k); sh.querySelector('.kpeek').classList.add(k > from ? 'fwd' : 'bwd'); translate($modal); const f = sh.querySelector(k > from ? '.kpnext:not([disabled])' : '.kpprev:not([disabled])') || sh.querySelector('.kpnext:not([disabled]), .kpprev:not([disabled])'); if (f) f.focus(); }
+    else openSheet(cardPeekHtml(k), k < 11 ? '.kpnext' : '.kpprev', 'kpsheet'); },
   rvPeriod(d) { ui.rvPeriod = Number(d.p); render(); },
   anPer(d) { if (d.p === 'all') ui.anAll = true; else { ui.anAll = false; ui.period = Number(d.p); } render(); },
   // analysis pages
