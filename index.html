@@ -2450,8 +2450,8 @@ html:not([data-theme="light"]) :is(.wk-finish,.numpad .pnext,#restfull .btn){col
 .ffdots i{height:4px;border-radius:2px;background:var(--fill2)}
 .ffdots i.on{background:var(--fg)}
 .ffskip{top:calc(env(safe-area-inset-top) + 26px);right:8px;height:44px;padding:0 12px;font-size:15px;font-weight:600;color:var(--fg)}
-.ffhead{height:44px;flex:none;display:flex;align-items:center;padding-right:64px;font-size:15px;color:var(--muted);text-align:left;min-width:0}
-.ffhead span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ffhead{height:44px;flex:none;display:flex;align-items:center;padding-right:104px;font-size:15px;color:var(--muted);text-align:left;min-width:0}
+.ffhead span{line-height:1.2;overflow-wrap:anywhere}
 .ffgo{left:20px;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));height:56px;border-radius:28px;font-size:17px;font-weight:700}
 .ffs:not(.ffs-done) .ffbig:not(.ffpopin){animation:none;font-weight:800}
 .ffs:not(.ffs-done) .ffline:not(.fflate2):not(.ffgone){animation:none}
@@ -2504,23 +2504,24 @@ html:not([data-theme="light"]) .ffticket:is(.kc1,.kc2,.kc10,.kc11){box-shadow:in
 @container (max-width:330px){.ffstub{flex-direction:column;align-items:flex-start}.ffs-streak .ffd i{width:var(--s);height:var(--s)}}
 .fftiles{margin-top:26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .fftiles>div{padding:14px 4px;border-radius:16px;background:var(--fill);min-width:0}
-.fftiles b{display:block;font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fftiles span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.fftiles b{display:block;font-size:22px;line-height:normal;font-weight:800;white-space:nowrap}
+.fftiles span{display:block;font-size:13px;line-height:normal;color:var(--muted);padding:0 4px;overflow-wrap:anywhere}
 @media (max-width:359px){.fftiles b{font-size:18px}}
 .fftiles .pr b{color:#1f8a4c}html:not([data-theme="light"]) .fftiles .pr b{color:var(--up)}
 /* new records (AppD1Records) */
 .ffrec{margin-top:40px;text-align:center}
 .ffstamp{display:inline-flex;width:120px;height:120px;border-radius:50%;border:5px solid var(--rr);background:var(--rf);color:var(--rr);align-items:center;justify-content:center;font-size:40px;font-weight:800;box-sizing:border-box;animation:ffStamp .55s .2s cubic-bezier(.3,1.7,.5,1) both}
 @keyframes ffStamp{from{opacity:0;transform:scale(2) rotate(-25deg)}to{opacity:1;transform:none}}
-.ffs-prs .ffbig{margin-top:18px;font-size:32px;line-height:38px}
+.ffs-prs .ffbig{margin-top:28px;font-size:32px;line-height:38px}
 .ffs-prs .ffprs{margin-top:28px;gap:10px;max-width:none}
 .ffs-prs .ffpr{align-items:center;flex-wrap:nowrap;gap:14px;padding:16px;border-radius:18px;background:var(--fill);border:0;animation:ffUp .45s calc(.7s + var(--k) * .15s) cubic-bezier(.3,1.3,.5,1) both}
 @keyframes ffUp{from{opacity:0;transform:translateY(24px)}}
 .ffprb{width:52px;height:52px;border-radius:50%;background:var(--rf);border:3px solid var(--rr);box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:var(--rr);font-size:13px;font-weight:800;flex:none}
 .ffprt{flex:1;min-width:0;display:flex;flex-direction:column}
-.ffs-prs .ffprn{font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ffprt span{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ffs-prs .ffprn{font-size:17px;font-weight:700;line-height:normal}
+.ffprt span{font-size:14px;line-height:normal;color:var(--muted)}
 .ffs-prs .ffprv{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+@media (max-width:359px){.ffs-prs .ffprv{font-size:17px}.ffs-prs .ffpr{gap:10px;padding:14px 12px}}
 /* your numbers (AppD2Numbers) */
 .ffs-nums .ffbig,.ffs-goals .ffbig{margin-top:40px;font-size:32px;line-height:36px;text-align:center}
 .ffs-nums .ffsub2,.ffs-goals .ffsub2{text-align:center}
@@ -2529,13 +2530,13 @@ html:not([data-theme="light"]) .ffticket:is(.kc1,.kc2,.kc10,.kc11){box-shadow:in
 .ffs-nums .ffn b{display:block;font-size:34px;line-height:normal;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ffs-nums .ffn b span{font-size:inherit;color:inherit}
 .ffs-nums .ffn b small{font-size:18px;font-weight:800}
-.ffs-nums .ffn .ffl{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.ffs-nums .ffn .ffl{display:block;line-height:normal;font-size:14px;color:var(--muted);margin-top:2px}
 @media (max-width:359px){.ffs-nums .ffn b{font-size:28px}}
 .ffstrip{margin-top:20px;padding:14px 16px;border-radius:18px;background:var(--cbg);color:var(--cfg);display:flex;align-items:center;gap:12px;text-align:left}
 .ffstrip b{flex:1;font-size:15px;font-weight:700}.ffstrip span:last-child{font-size:13px;color:var(--csub)}
 .ffs-nums #ffVolPct{margin-top:14px;text-align:center;font-size:15px;color:var(--muted)}
 /* closer to your goal (AppD3Goal) */
-.ffpct{margin-top:44px;text-align:center}
+.ffpct{margin-top:44px;text-align:center;line-height:normal}
 .ffpct span{font-size:64px;font-weight:800;font-variant-numeric:tabular-nums}
 .ffplusp{display:inline-flex;margin-left:8px;vertical-align:28px;height:30px;padding:0 10px;border-radius:15px;background:var(--fg);color:var(--on-fg);font-size:15px;font-weight:700;align-items:center;animation:ffPp .45s 1.3s cubic-bezier(.3,1.7,.5,1) both}
 @keyframes ffPp{from{opacity:0;transform:scale(.5)}}
@@ -2558,15 +2559,15 @@ main.sumv{gap:0;padding:calc(env(safe-area-inset-top) + 16px) 20px 0}
 .sumv .sumstats.sum3{margin-top:14px;grid-template-columns:1fr 1fr 1.5fr;gap:8px}
 .sumv .sum3>div{padding:12px 14px;border-radius:16px;background:var(--fill);border:0;gap:0}
 .sumv .sum3 .lab{font-size:13px;line-height:normal;color:var(--muted)}
-.sumv .sum3 .val{margin-top:2px;font-size:22px;line-height:normal;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sumv .sum3 .val{color:var(--fg);margin-top:2px;font-size:22px;line-height:normal;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sumv .sum3 .val span{font-size:inherit;color:inherit}
 .sumv .sum3 .val small{font-size:14px;font-weight:800}
 @media (max-width:359px){.sumv .sum3>div{padding:12px 10px}.sumv .sum3 .val{font-size:18px}.sumv .sum3 .val small{font-size:12px}}
 .sumv #sumCard{margin-top:14px}
 .sumv .sumexlist{margin-top:14px}
 .sumv .sumexlist>.label{margin:0;padding:0;font-size:13px;font-weight:600;color:var(--muted)}
-.sumv .sumexlist .row{min-height:45px;height:45px;padding:0;gap:10px;border-top:0;border-bottom:1px solid var(--line);font-size:15px}
-.sumv .sumexlist .row>span:first-child{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sumv .sumexlist .row{min-height:45px;height:auto;padding:0;gap:10px;border-top:0;border-bottom:1px solid var(--line);font-size:15px}
+.sumv .sumexlist .row>span:first-child{flex:1;min-width:0;font-weight:600;line-height:1.25}
 .sumv .sumexlist .row .right{font-size:15px;line-height:normal;color:var(--muted);font-family:inherit}
 .sumextra{margin-top:40px;display:flex;flex-direction:column;gap:28px}
 .sumextra .recordhead h2{font-size:22px;line-height:1.15;font-weight:800}
@@ -2574,10 +2575,17 @@ main.sumv{gap:0;padding:calc(env(safe-area-inset-top) + 16px) 20px 0}
 .sumv .sumextra+.sumbtns{margin-top:24px}
 .sumv .sumbtns::before{content:'';position:absolute;left:0;right:0;top:-32px;height:32px;background:linear-gradient(rgba(255,255,255,0),var(--bg));pointer-events:none}
 html:not([data-theme="light"]) .sumv .sumbtns::before{background:linear-gradient(rgba(0,0,0,0),var(--bg))}
-.sumv .sumbtns .btn{height:50px;border-radius:25px;font-size:15px;font-weight:700;padding:0 10px}
+.sumv .sumbtns .btn{height:50px;border-radius:25px;font-size:15px;font-weight:700;padding:0 10px;white-space:normal;line-height:1.15;text-overflow:clip}
 .sumv .sumbtns .btn.ghost{font-size:14px;background:var(--fill);color:var(--fg)}
-@media (max-width:359px){.sumv .sumbtns{grid-template-columns:1.55fr 1fr}.sumv .sumbtns .btn.ghost{font-size:13px;padding:0 8px}}
+@media (max-width:359px){.sumv .sumbtns{grid-template-columns:1.55fr 1fr}.sumv .sumbtns .btn.ghost{font-size:13px;padding:0 10px}}
 @media (prefers-reduced-motion:reduce){.ffstamp,.ffs-prs .ffpr,.ffplusp,.ffbar2 .b,.ffs-streak .ffd.today i{animation:none!important}}
+/* round 2: the upgrade headline 800 as C7Upgrade; the punch card's count 12 as C3Finish; Card updated on the summary a 24 px white chip with the card's dark colour (AppD4Summary) */
+.ffs-card .ffpopin{font-weight:800}
+.ffs-card .kback .kcount{font-size:calc(12 * var(--u))}
+.ffs-card .fflate{line-height:normal}
+.sumv .kupd{height:calc(24 * var(--u));padding:0 calc(10 * var(--u));border-radius:calc(12 * var(--u));background:#fff;color:#000;font-size:calc(12 * var(--u));font-weight:700;line-height:normal}
+.sumv .kc2 .kupd{color:#2c2c2e}.sumv .kc3 .kupd{color:#2f3940}.sumv .kc4 .kupd{color:#0f1f3d}.sumv .kc5 .kupd{color:#0d2e20}.sumv .kc6 .kupd{color:#3d0c18}.sumv .kc7 .kupd{color:#5a2a12}.sumv .kc10 .kupd{color:#0b0b0b}.sumv .kc11 .kupd{color:#1b1430}
+.sumv :is(.kc8,.kc9) .kupd{background:#000;color:#fff}
 /* ==== END results ==== */
 /* - */
 /* ==== SECTION splits (0.42 drafts) ==== */
@@ -9465,7 +9473,7 @@ function finFxHtml(S) {
       : L(`${inPer} of ${need} this ${pw}. ${need - inPer} more keeps your streak going.`, `${inPer} af ${need} denne ${pw}. ${need - inPer} mere holder din streak i gang.`);
     const prs = S.prs.length, vol = S.volume > 0 ? fmtNum(Math.round(S.volume)) + ' kg' : null;
     const tiles = [[String(S.sets), L('sets', 'sæt')], vol ? [vol, L('volume', 'volumen')] : [fmtDur(S.dur), L('time', 'tid')],
-      prs ? [`${prs} ${prs === 1 ? 'PR' : 'PRs'}`, S.prs.slice(0, 2).map((q) => q.name).join(', '), 'pr'] : vol ? [fmtDur(S.dur), L('time', 'tid')] : [fmtNum(n), L('workouts', 'træninger')]];
+      prs ? [`${prs} ${prs === 1 ? 'PR' : 'PRs'}`, (() => { const two = S.prs.slice(0, 2).map((q) => q.name).join(', '); if (prs <= 2 && two.length <= 18) return two; const sh = S.prs.map((q) => q.name).sort((a, b) => a.length - b.length)[0]; return sh + (prs > 1 ? ` +${prs - 1}` : ''); })(), 'pr'] : vol ? [fmtDur(S.dur), L('time', 'tid')] : [fmtNum(n), L('workouts', 'træninger')]];
     H.streak = `${head(`${S.name}, ${fmtDur(S.dur)}`)}<h1 class="ffbig">${per === 'week' ? L('Week stamped.', 'Ugen er stemplet.') : L('Month stamped.', 'Måneden er stemplet.')}</h1>
       <p class="ffsub2" id="ffSub">${esc(sub)}</p>
       <div class="ffticket kc${c.n}" role="img" aria-label="${esc(L(`Your card: ${n} workouts, streak ${fmtStreak(st)}. This ${pw}: ${inPer} of ${need}`, `Dit kort: ${n} træninger, streak ${fmtStreakL(st)}. Denne ${pw}: ${inPer} af ${need}`))}">
