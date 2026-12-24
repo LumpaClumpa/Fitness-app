@@ -1913,7 +1913,177 @@ html[data-theme="light"] :is(.mecard,.lbrow.me){background:var(--fill)}
 /* ==== END card ==== */
 /* - */
 /* ==== SECTION start (0.42 drafts) ==== */
-/* keep this line */
+/* setup, sign in and "You're set", as in AppA1Login, C5Onboard1–2, AppA2Tour and I2Added */
+.obs{--ob-hint:#6E6E73;--ob-bd:#C7C7CC;--ob-bd2:#E5E5EA;--ob-dash:#636366}
+html:not([data-theme="light"]) .obs{--ob-hint:#8E8E93;--ob-bd:#48484A;--ob-bd2:#3A3A3C;--ob-dash:#8E8E93}
+main.obs{gap:0;justify-content:flex-start;min-height:calc(100dvh + var(--vfix,0px));padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 24px)}
+main.obs.obc{padding-left:24px;padding-right:24px;padding-bottom:calc(env(safe-area-inset-bottom) + 28px)}
+.obtop{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.obtop .label{font-size:13px;font-weight:400;color:var(--ob-hint)}
+.obtop .onbprog{display:none}
+.obtop .back{margin:0}
+.obtopbtn{height:44px;font-size:15px;font-weight:600;color:var(--fg);flex:none}
+.obs .obh{margin:0;font-size:32px;line-height:36px;font-weight:800;letter-spacing:0;text-wrap:wrap}
+.obc .obh{margin-top:22px}.obtour .obh{margin-top:8px}
+.obsub{margin-top:4px;font-size:15px;line-height:normal;color:var(--ink2)}
+.obc .obsub{margin-top:6px;font-size:16px}
+main.obs .knewm{margin-bottom:0}
+.obcardw{margin-top:22px}.obcardw.obn{margin-top:24px}
+.obnew{height:calc(28 * var(--u));padding:0 calc(10 * var(--u));border-radius:calc(14 * var(--u));background:#2C2C2E;color:#D1D1D6;font-size:calc(13 * var(--u));font-weight:600;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
+.obsec{margin-top:20px;display:flex;flex-direction:column;gap:6px}
+.obsec.obname{margin-top:26px}
+.oblabel{display:block;font-size:15px;font-weight:600;color:var(--fg)}
+.obs .obinput{height:56px;border-radius:14px;border:1.5px solid var(--ob-bd);background:var(--bg);padding:0 16px;font-size:18px;color:var(--fg);max-width:none}
+.obs .obinput:focus,.obs .obinput:focus-within{border-color:var(--fg)}
+.obs .atfield.obinput{padding:0 0 0 16px;display:flex;align-items:center}
+.obs .atfield.obinput>span{padding:0;font-size:18px}
+.obs .atfield.obinput .text{height:52px;font-size:18px;padding-left:4px;background:transparent;border:0}
+.obcountry{display:flex;align-items:center;gap:12px}.obcountry select{flex:1}
+.obhint,.obs #userHint{margin-top:2px;font-size:13px;line-height:1.35;color:var(--ob-hint)}
+.obs #userHint.danger{color:var(--danger)}
+.obfoot{margin-top:auto;padding-top:24px;display:flex;flex-direction:column;gap:6px}
+.obs .btn{height:56px;border-radius:28px;font-size:17px;font-weight:700}
+.obs .btn-quiet{height:40px;font-size:15px;color:var(--ink2)}
+.obc .seg,.obmore .seg{border:0;border-radius:12px;background:var(--fill);padding:3px}
+.obc .seg button{height:36px;border-radius:10px;font-size:14px}
+html[data-theme="light"] .obc .seg button[aria-pressed="true"]{background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.obc .list.obsec{gap:0}
+/* step 3: how often */
+.obweek>span:first-child{white-space:nowrap}.obdots{min-width:0;overflow:hidden}
+.obweek{margin-top:12px;padding:12px 16px;line-height:20px;border-radius:14px;background:var(--fill);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;font-weight:600}
+.obdots{display:flex;gap:6px;flex-wrap:nowrap}
+.obdots i{width:22px;height:22px;border-radius:50%;border:2px dashed var(--ob-dash);box-sizing:border-box;flex:none}
+@media (max-width:359px){.obdots i{width:16px;height:16px}.obdots{gap:3px}.obweek{padding:12px 14px}}
+.kgx .kgc b{white-space:nowrap}
+.obpick{margin-top:18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.obpick button{height:72px;border-radius:16px;border:1.5px solid var(--ob-bd);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--fg)}
+.obpick b{font-size:26px;line-height:30px;font-weight:800}
+.obpick span{font-size:13px;color:var(--ob-hint)}
+.obpick button[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--on-fg)}
+.obpick button[aria-pressed="true"] span{color:#AEAEB2}
+html:not([data-theme="light"]) .obpick button[aria-pressed="true"] span{color:#6E6E73}
+.obs .goalreco{margin-top:10px;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px;text-align:left;font-size:13px;line-height:18px;color:var(--ob-hint)}
+.obs .recotag{height:20px;padding:0 8px;border-radius:10px;background:var(--fill);color:var(--fg);font-size:11px;font-weight:700;display:inline-flex;align-items:center}
+.obmore{margin-top:20px;display:flex;align-items:center;gap:10px}
+.obmore .seg{flex:1;min-width:0}
+.obstep{display:flex;align-items:center;gap:2px;flex:none}
+.obstep button{width:40px;height:40px;border-radius:20px;background:var(--fill);font-size:20px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+.obstep b{min-width:30px;text-align:center;font-size:17px;font-weight:700}
+/* sign in */
+.obl .loginhead{display:flex;flex-direction:column}
+.obl .logincard{margin:16px 0 0}
+.obl .authbtns{margin-top:16px;gap:8px}
+.obl .authbtn{height:50px;border-radius:25px;font-size:15px;font-weight:700;gap:8px;padding:0 18px;background:var(--bg);color:var(--fg);border:1.5px solid var(--ob-bd2)}
+.obl .authbtn.apple{background:var(--fg);color:var(--on-fg);border-color:transparent}
+#authGoogle svg,#authProton svg{display:none}
+.obl .author{margin:14px 0 8px;display:block;text-align:center;font-size:13px;color:var(--ob-hint)}
+.obl .authform{gap:8px}
+.obl .authform .btn{margin-top:0}
+.obf{height:48px;border-radius:12px;background:var(--fill);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--ob-hint);position:relative}
+.obf svg{flex:none}
+.obf .text{flex:1;min-width:0;height:46px;border:0!important;box-shadow:none!important;background:transparent;padding:0;font-size:16px;color:var(--fg);border-radius:0}
+.obf:has(.text.err){box-shadow:inset 0 0 0 1.5px var(--down)}
+.obl .pwfield .text{padding-right:0}
+#authPw[type="password"]:not(:placeholder-shown){letter-spacing:.2em}
+.obl .pwshow{position:static;transform:none;height:44px;min-width:0;padding:0 0 0 8px;font-size:14px;font-weight:600;color:var(--fg)}
+.obl .pwmeter{display:none}
+.obl .pwlvl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.obl .pwrules{margin:2px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.obl .pwrules li{gap:8px;font-size:13px;line-height:17px;min-height:0;color:var(--ob-hint)}
+.obl .pwrules li svg{stroke:#C7C7CC}
+html:not([data-theme="light"]) .obl .pwrules li svg{stroke:#48484A}
+.obl .pwrules li.ok{color:var(--fg)}.obl .pwrules li.ok svg{stroke:currentColor}
+.obl .pwrules li:nth-child(5){grid-column:1/-1}
+.obl .loginfoot{padding-top:20px;text-align:center}
+.obnote{margin:4px 0 0;font-size:12px;line-height:1.4;color:var(--ob-hint);text-align:center}
+.obl.obedit{padding-top:calc(env(safe-area-inset-top) + 8px)}
+/* "You're set": the card goes into your account (I2Added), the stops (AppA2Tour), then how the card works */
+.obtour .kwallet{margin:20px 0 -24px;padding-bottom:24px}
+.obtour .kwallet .kjoin{margin:0;border-radius:6.286% / 10.28%;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.2);animation:obinto 4.6s .3s cubic-bezier(.3,1.1,.4,1) both}
+@keyframes obinto{0%{transform:translateY(-60px) scale(.9);opacity:0}10%{transform:translateY(-14px) scale(1);opacity:1}22%{transform:translateY(-14px)}35%,85%{transform:translateY(12px)}100%{transform:none}}
+.obtour .kpocket{left:-8px;right:-8px;height:60%;border-radius:24px;background:var(--fill);animation:obpocket 3.4s .9s ease-out both}
+@keyframes obpocket{0%{opacity:0;transform:translateY(8px)}15%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(40px)}}
+.obtour .kadded{animation:obpill 2.3s 1.9s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes obpill{0%{opacity:0;transform:translateX(-50%) scale(.6)}22%,82%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(30px) scale(1)}}
+.obtour .kpocket::before{background:repeating-linear-gradient(90deg,#D1D1D6 0 6px,transparent 6px 11px)}
+html:not([data-theme="light"]) .obtour .kpocket::before{background:repeating-linear-gradient(90deg,#48484A 0 6px,transparent 6px 11px)}
+.obtour .kadded{bottom:18px;max-width:calc(100% + 8px)}
+@media (max-width:359px){.obtour .kadded{font-size:12px;padding:0 12px;gap:6px}}
+.obstops{display:block}
+.obstops h2{margin:24px 0 4px;font-size:13px;line-height:16px;font-weight:600;color:var(--ob-hint)}
+.obstops ol{margin:0;padding:0;list-style:none}
+.obstops li.row{display:flex;justify-content:flex-start;align-items:center;gap:12px;height:38px;min-height:0;padding:0;border:0;font-size:15px}
+.obstops li b{width:24px;height:24px;border-radius:50%;background:var(--fill);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;font-variant-numeric:tabular-nums}
+.obfirst{display:flex;flex-direction:column;min-height:calc(100dvh + var(--vfix,0px) - env(safe-area-inset-top) - 16px)}
+.obstick{position:sticky;bottom:0;z-index:4;margin:auto -20px 0;padding:16px 20px calc(env(safe-area-inset-bottom) + 24px);background:var(--bg)}
+.obtour .recocard{margin-top:24px}
+/* how your card works: the card with lines out to what it shows, front then back */
+.kgx{margin-top:24px;display:flex;flex-direction:column}
+.kghead{height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kghead span{font-size:13px;color:var(--ob-hint,var(--muted))}
+.kgx:has(.kgstage.still) .kghead{display:none}.kgx:has(.kgstage.still) .kgh{margin-top:0}
+.kgh{margin:6px 0 0;font-size:28px;line-height:32px;font-weight:800;text-wrap:wrap}
+.kgplay{height:44px;font-size:15px;font-weight:600;flex:none}
+.kgstage{position:relative;margin-top:4px;color:var(--fg);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kgstage.still{cursor:default}
+.kgside{position:relative}
+.kgstage:not(.still) .kgside{position:absolute;left:0;right:0}
+.kgcard{position:absolute;left:0;right:0}
+.kgcard .kc{max-width:none;width:100%}
+.kgcard .ktoday{cursor:inherit}
+.kglines{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:2}
+.kglines path{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset .28s ease-out}
+.kglines .kgon{transition-duration:.22s}
+.kgl.on path{stroke-dashoffset:0!important}
+.kgl.on .kgoff{transition-delay:.2s}
+.kgdot{stroke:rgba(0,0,0,.4);stroke-width:1;transform:scale(0);transform-box:fill-box;transform-origin:center;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.kgl.on .kgdot{transform:none}
+.kgtags{position:absolute;inset:0;pointer-events:none;z-index:3}
+.kgt{position:absolute;white-space:nowrap;font-size:13px;line-height:18px;font-weight:600;color:var(--fg);opacity:0;transform:translateY(4px);transition:opacity .3s .42s,transform .3s .42s}
+.kgt.on{opacity:1;transform:none}
+.kgstage.narrow .kgt{font-size:12px}
+.kgstage.now,.kgstage.now *{transition:none!important}
+.kgstage.fade .kgfront :is(.kglines,.kgtags){opacity:0;transition:opacity .25s}
+.kgstage:not(.still)[data-side="front"] .kgback :is(.kglines,.kgtags),.kgstage:not(.still)[data-side="back"] .kgfront :is(.kglines,.kgtags){visibility:hidden}
+.kgfront .kgcard{transform:none;transition:transform .32s cubic-bezier(.25,1,.5,1) .32s}
+.kgstage[data-side="back"]:not(.still) .kgfront .kgcard{transform:perspective(900px) rotateY(90deg);transition:transform .32s cubic-bezier(.5,0,.75,0) 0s}
+.kgstage:not(.still) .kgback .kgcard{transform:perspective(900px) rotateY(-90deg);transition:transform .32s cubic-bezier(.5,0,.75,0) 0s}
+.kgstage[data-side="back"]:not(.still) .kgback .kgcard{transform:none;transition:transform .32s cubic-bezier(.25,1,.5,1) .32s}
+.kgstage.kgm .kgcard{transform:none!important;transition:none!important}
+.kgstage.still .kgback{margin-top:8px}
+.kgx .kglabel{margin-top:12px;font-size:13px;font-weight:600;color:var(--ob-hint,var(--muted))}
+.kgx .kgcols{margin-top:8px}
+.kgx .kgnote{margin:10px 0 0;font-size:13px;line-height:1.4;color:var(--ob-hint,var(--muted))}
+@media (prefers-reduced-motion:reduce){.obtour .kwallet .kjoin{animation:none}.obtour .kpocket{display:none}.obtour .kadded{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0}}
+/* the first time the app opens (I1Splash): Welcome to KAJZEN, then every colour, then your black card */
+.spl-deck{display:none}
+#splash.first .spl-in{animation:splPunch .34s cubic-bezier(.2,.9,.3,1) .4s both,splAway .45s cubic-bezier(.5,0,.7,.4) 2s forwards}
+@keyframes splAway{to{opacity:0;transform:translateY(-140%) scale(.6)}}
+#splash.first .spl-deck{display:flex;flex-direction:column;align-items:center;position:absolute;left:20px;right:20px;top:50%;transform:translateY(-50%)}
+.spl-stage{position:relative;width:min(350px,100%);aspect-ratio:350/214;opacity:0;animation:splStage .5s 2.1s ease-out both}
+@keyframes splStage{from{opacity:0;transform:translateY(80px) scale(.92)}to{opacity:1;transform:none}}
+.spl-cf.kc{position:absolute;inset:0;max-width:none}
+.spl-cf .kname{margin-top:auto}
+.spl-cf.kc1{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.spl-cf.first{animation:splOutR .22s 2.6s cubic-bezier(.5,0,.7,.4) forwards}
+.spl-cf.sh{transform:translateX(-115%);animation:splInL .2s var(--t) cubic-bezier(.2,.8,.3,1) both,splOutR .2s calc(var(--t) + .2s) cubic-bezier(.5,0,.7,.4) forwards}
+.spl-cf.last{transform:translateX(-115%);animation:splInL .4s var(--t) cubic-bezier(.3,1.4,.5,1) both}
+@keyframes splInL{from{transform:translateX(-115%) rotate(-4deg)}to{transform:none}}
+@keyframes splOutR{from{transform:none}to{transform:translateX(115%) rotate(4deg)}}
+.spl-holes{margin-top:calc(12 * var(--u));display:grid;grid-template-columns:repeat(15,calc(10 * var(--u)));gap:calc(5 * var(--u))}
+.spl-holes i{width:calc(10 * var(--u));height:calc(10 * var(--u));border-radius:50%;border:1.5px solid rgba(255,255,255,.3);box-sizing:border-box}
+.spl-cf.last .spl-holes i{animation:splHole .2s calc(5.1s + var(--i) * .02s) ease-out both}
+@keyframes splHole{50%{background:#fff;border-color:#fff;transform:scale(1.3)}100%{background:transparent}}
+.spl-glow{position:absolute;inset:-40px;border-radius:50px;background:radial-gradient(closest-side,rgba(255,255,255,.22),rgba(255,255,255,0));opacity:0;z-index:-1;animation:splGlow 1.4s 4.9s ease-out both}
+@keyframes splGlow{40%{opacity:1}100%{opacity:.25}}
+.spl-tag{margin-top:30px;max-width:350px;font-size:15px;line-height:1.4;color:#D1D1D6;text-align:center;opacity:0;animation:splTag .4s 5.9s ease-out both}
+@keyframes splTag{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#splash.first .spl-foot{flex-direction:column-reverse;gap:14px}
+#splash.first .spl-go{font-size:17px;font-weight:700;animation-delay:6.3s}
+#splash.first .spl-bar{width:120px;opacity:0;animation:splTag .4s 6.3s ease-out both}
+#splash.first .spl-bar span{animation:splLoad 1s cubic-bezier(.4,0,.2,1) 6.3s forwards}
+html[data-theme="light"] #splash .spl-tag{color:#48484E}
+html[data-theme="light"] #splash .spl-glow{background:radial-gradient(closest-side,rgba(0,0,0,.12),rgba(0,0,0,0))}
 /* ==== END start ==== */
 /* - */
 /* ==== SECTION today (0.42 drafts) ==== */
@@ -1949,6 +2119,7 @@ html[data-theme="light"] :is(.mecard,.lbrow.me){background:var(--fill)}
 <body>
 <div id="splash" aria-hidden="true">
   <div class="spl-in"><div class="spl-hi" id="splHi" role="text">Welcome to</div><svg class="spl-mark" viewBox="0 0 1000 337" aria-hidden="true"><clipPath id="splClip"><rect x="-20" y="-60" width="1040" height="260.8"/></clipPath><rect class="spl-floor" x="0" y="201" width="1000" height="8" rx="4"/><g class="spl-big" clip-path="url(#splClip)"><g class="spl-l" style="--i:0"><path transform="translate(-9.7 180.8) scale(0.12137 -0.12137)" d="M80 0H496V346L677 568L1017 0H1493L945 850L1465 1490H984L688 1107C624 1024 560 942 496 859V1490H80Z"/></g><g class="spl-l" style="--i:1"><path transform="translate(171.5 180.8) scale(0.12137 -0.12137)" d="M0 0H455L528 245H1026L1097 0H1565L1060 1490H500ZM624 565 628 578C682 758 732 932 781 1113C829 932 878 758 930 578L934 565Z"/></g><g class="spl-l" style="--i:2"><path transform="translate(361.5 180.8) scale(0.12137 -0.12137)" d="M573 -24C924 -24 1119 150 1119 462V1490H703V470C703 374 654 320 566 320C478 320 429 374 429 470V592H45V474C45 154 234 -24 573 -24Z"/></g><g class="spl-l" style="--i:3"><path transform="translate(507.0 180.8) scale(0.12137 -0.12137)" d="M50 0H1286V352H575C628 411 680 469 730 528L1280 1178V1490H64V1138H767C712 1078 659 1019 607 959L50 312Z"/></g><g class="spl-l" style="--i:4"><path transform="translate(669.1 180.8) scale(0.12137 -0.12137)" d="M80 0H1234V352H496V574H1177V914H496V1138H1234V1490H80Z"/></g><g class="spl-l" style="--i:5"><path transform="translate(826.2 180.8) scale(0.12137 -0.12137)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g></g><g class="spl-dust"><circle class="spl-d" cx="35" cy="201" r="7.2" style="--dx:143px;--dy:-67px;--t:0.01s"/><circle class="spl-d" cx="67" cy="201" r="8.9" style="--dx:-161px;--dy:-184px;--t:0.02s"/><circle class="spl-d" cx="82" cy="201" r="9.3" style="--dx:-67px;--dy:-78px;--t:0.04s"/><circle class="spl-d" cx="108" cy="201" r="10.5" style="--dx:-76px;--dy:-216px;--t:0.05s"/><circle class="spl-d" cx="155" cy="201" r="10.6" style="--dx:13px;--dy:-67px;--t:0.08s"/><circle class="spl-d" cx="160" cy="201" r="12.9" style="--dx:-42px;--dy:-162px;--t:0.01s"/><circle class="spl-d" cx="188" cy="201" r="8.5" style="--dx:159px;--dy:-101px;--t:0.01s"/><circle class="spl-d" cx="225" cy="201" r="7.5" style="--dx:-141px;--dy:-195px;--t:0.06s"/><circle class="spl-d" cx="251" cy="201" r="11.0" style="--dx:64px;--dy:-229px;--t:0.04s"/><circle class="spl-d" cx="283" cy="201" r="9.7" style="--dx:42px;--dy:-147px;--t:0.02s"/><circle class="spl-d" cx="309" cy="201" r="11.6" style="--dx:-66px;--dy:-75px;--t:0.05s"/><circle class="spl-d" cx="329" cy="201" r="13.0" style="--dx:183px;--dy:-169px;--t:0.02s"/><circle class="spl-d" cx="366" cy="201" r="6.9" style="--dx:24px;--dy:-97px;--t:0.06s"/><circle class="spl-d" cx="373" cy="201" r="9.9" style="--dx:-170px;--dy:-226px;--t:0.01s"/><circle class="spl-d" cx="409" cy="201" r="12.3" style="--dx:-30px;--dy:-142px;--t:0.06s"/><circle class="spl-d" cx="436" cy="201" r="10.6" style="--dx:43px;--dy:-72px;--t:0.07s"/><circle class="spl-d" cx="471" cy="201" r="9.8" style="--dx:150px;--dy:-71px;--t:0.00s"/><circle class="spl-d" cx="491" cy="201" r="11.2" style="--dx:158px;--dy:-169px;--t:0.02s"/><circle class="spl-d" cx="510" cy="201" r="11.3" style="--dx:-179px;--dy:-173px;--t:0.03s"/><circle class="spl-d" cx="542" cy="201" r="9.9" style="--dx:-79px;--dy:-251px;--t:0.02s"/><circle class="spl-d" cx="571" cy="201" r="9.2" style="--dx:64px;--dy:-75px;--t:0.01s"/><circle class="spl-d" cx="589" cy="201" r="8.2" style="--dx:-120px;--dy:-165px;--t:0.07s"/><circle class="spl-d" cx="612" cy="201" r="9.3" style="--dx:-7px;--dy:-229px;--t:0.07s"/><circle class="spl-d" cx="655" cy="201" r="7.2" style="--dx:-100px;--dy:-93px;--t:0.02s"/><circle class="spl-d" cx="664" cy="201" r="9.9" style="--dx:111px;--dy:-101px;--t:0.02s"/><circle class="spl-d" cx="685" cy="201" r="9.4" style="--dx:-1px;--dy:-211px;--t:0.05s"/><circle class="spl-d" cx="734" cy="201" r="11.5" style="--dx:73px;--dy:-213px;--t:0.05s"/><circle class="spl-d" cx="755" cy="201" r="9.7" style="--dx:158px;--dy:-259px;--t:0.04s"/><circle class="spl-d" cx="773" cy="201" r="9.2" style="--dx:56px;--dy:-217px;--t:0.03s"/><circle class="spl-d" cx="794" cy="201" r="13.9" style="--dx:35px;--dy:-96px;--t:0.01s"/><circle class="spl-d" cx="830" cy="201" r="6.8" style="--dx:100px;--dy:-93px;--t:0.04s"/><circle class="spl-d" cx="865" cy="201" r="10.9" style="--dx:-154px;--dy:-108px;--t:0.05s"/><circle class="spl-d" cx="872" cy="201" r="8.0" style="--dx:-13px;--dy:-209px;--t:0.03s"/><circle class="spl-d" cx="898" cy="201" r="12.8" style="--dx:48px;--dy:-177px;--t:0.04s"/><circle class="spl-d" cx="923" cy="201" r="6.8" style="--dx:-15px;--dy:-244px;--t:0.02s"/><circle class="spl-d" cx="967" cy="201" r="7.3" style="--dx:-179px;--dy:-107px;--t:0.08s"/></g><g class="spl-small"><g class="spl-s" style="--i:0"><path transform="translate(98.5 336.8) scale(0.03789 -0.03789)" d="M40 1138H464V0H880V1138H1304V1490H40Z"/></g><g class="spl-s" style="--i:1"><path transform="translate(166.5 336.8) scale(0.03789 -0.03789)" d="M80 0H496V466H682L905 0H1338L1065 556C1210 642 1292 785 1292 970C1292 1289 1069 1490 713 1490H80ZM496 788V1152H682C807 1152 886 1079 886 970C886 861 807 788 682 788Z"/></g><g class="spl-s" style="--i:2"><path transform="translate(235.2 336.8) scale(0.03789 -0.03789)" d="M0 0H455L528 245H1026L1097 0H1565L1060 1490H500ZM624 565 628 578C682 758 732 932 781 1113C829 932 878 758 930 578L934 565Z"/></g><g class="spl-s" style="--i:3"><path transform="translate(311.5 336.8) scale(0.03789 -0.03789)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:4"><path transform="translate(350.4 336.8) scale(0.03789 -0.03789)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:5"><path transform="translate(424.7 336.8) scale(0.03789 -0.03789)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:6"><path transform="translate(463.6 336.8) scale(0.03789 -0.03789)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:7"><path transform="translate(538.0 336.8) scale(0.03789 -0.03789)" d="M772 -24C1185 -24 1460 229 1460 617V832H784V535H1054C1050 415 956 336 787 336C572 336 460 479 460 744C460 1009 570 1154 781 1154C924 1154 1004 1087 1025 976H1449C1422 1300 1127 1514 764 1514C357 1514 40 1242 40 744C40 273 328 -24 772 -24Z"/></g><g class="spl-s" style="--i:8"><path transform="translate(643.8 336.8) scale(0.03789 -0.03789)" d="M764 -24C1145 -24 1414 208 1456 560H1037C1011 420 915 336 772 336C569 336 460 484 460 744C460 1005 570 1154 772 1154C915 1154 1012 1069 1037 928H1456C1415 1280 1145 1514 764 1514C357 1514 40 1242 40 744C40 250 357 -24 764 -24Z"/></g><g class="spl-s" style="--i:9"><path transform="translate(717.4 336.8) scale(0.03789 -0.03789)" d="M80 0H1138V352H496V1490H80Z"/></g><g class="spl-s" style="--i:10"><path transform="translate(779.1 336.8) scale(0.03789 -0.03789)" d="M722 -24C1111 -24 1364 194 1364 530V1490H960V564C960 425 862 326 722 326C584 326 484 426 484 564V1490H80V530C80 193 332 -24 722 -24Z"/></g><g class="spl-s" style="--i:11"><path transform="translate(850.9 336.8) scale(0.03789 -0.03789)" d="M80 0H782C1105 0 1296 178 1296 422C1296 632 1150 776 958 783V785C1131 818 1246 945 1246 1118C1246 1335 1066 1490 726 1490H80ZM484 312V606H704C805 606 870 548 870 459C870 370 805 312 704 312ZM484 900V1178H679C771 1178 830 1123 830 1039C830 955 771 900 679 900Z"/></g></g></svg></div>
+  <div class="spl-deck" id="splDeck" aria-hidden="true"></div>
   <div class="spl-foot"><div class="spl-go" id="splGo">Let’s get started</div><div class="spl-bar"><span></span></div></div>
 </div>
 <script>/* the intro's words in your language, read before the app itself loads */
@@ -1961,6 +2132,21 @@ window.__splT = performance.now();
   document.getElementById('splHi').innerHTML = [...hi].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
   document.getElementById('splHi').setAttribute('aria-label', hi);
   if (da) document.getElementById('splGo').textContent = 'Lad os komme i gang';
+  // the very first time (I1Splash): every card colour flies past, then your black card and its 45 holes
+  let first = false; try { first = !/"onboarded":true/.test(localStorage.getItem('traeningsapp.v1') || ''); } catch (e) { /* no storage: first time */ }
+  if (first) { // like the short intro, it plays even with Reduce Motion on (the app keeps its animations by default)
+    window.__splFirst = true; sp.classList.add('first');
+    const names = da ? ['Sort', 'Grafit', 'Stål', 'Marine', 'Skov', 'Bordeaux', 'Kobber', 'Krom', 'Perle', 'Karbon', 'Obsidian'] : ['Black', 'Graphite', 'Steel', 'Navy', 'Forest', 'Bordeaux', 'Copper', 'Chrome', 'Pearl', 'Carbon', 'Obsidian'];
+    const ring = '<svg class="kring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke-width="7"/><circle cx="50" cy="50" r="30" fill="none" stroke-width="2"/><circle cx="50" cy="50" r="9" class="kd"/></svg>';
+    const holes = '<div class="spl-holes">' + Array.from({ length: 45 }, (_, i) => `<i style="--i:${i}"></i>`).join('') + '</div>';
+    const y = new Date().getFullYear(), L2 = (e, d) => (da ? d : e);
+    const card = (n, cls, t, body) => `<div class="kc kc${n} spl-cf ${cls}"${t ? ` style="--t:${t}s"` : ''}><div class="kin">${ring}<div class="ktop"><div class="kword"><b>KAJZEN</b><span>TRAINING CLUB</span></div></div><div class="kname">${names[n - 1]}</div>${body}</div></div>`;
+    const stats = (n) => `<div class="kstats"><div><span>${L2('Workouts', 'Træninger')}</span><b>${(n - 1) * 45}</b></div><div><span>${L2('Member since', 'Medlem siden')}</span><b>${y}</b></div><div><span>Streak</span><b class="kstr">${L2('1 wk', '1 u')}</b></div></div>`;
+    let deck = card(1, 'first', 0, holes);
+    for (let n = 2; n <= 11; n++) deck += card(n, 'sh', (2.6 + (n - 2) * 0.2).toFixed(2), stats(n));
+    deck += card(1, 'last', '4.60', holes);
+    document.getElementById('splDeck').innerHTML = `<div class="spl-stage"><div class="spl-glow"></div>${deck}</div><div class="spl-tag">${L2('One workout, one punch. 45 punches, a new colour. Eleven cards, Black to Obsidian.', 'Én træning, ét klip. 45 klip, en ny farve. Elleve kort, fra Sort til Obsidian.')}</div>`;
+  }
   document.documentElement.classList.add('spl');
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) { tc.dataset.app = tc.content; tc.content = document.documentElement.dataset.theme === 'light' ? '#FFFFFF' : '#000000'; }
 })();
@@ -2251,16 +2437,36 @@ function newCardHtml(name, id, label) { // the blank black card of a new member;
 }
 const setLiveName = (id, v) => { const e = document.getElementById(id); if (!e) return; const f = nameFit(v).match(/--nf:(\d+)/); e.style.setProperty('--nf', f ? f[1] : 26); if (/data-two/.test(nameFit(v))) e.dataset.two = '1'; else delete e.dataset.two;
   e.innerHTML = (v ? esc(v) : '<span class="kph2">' + L('Your name', 'Dit navn') + '</span>') + '<i class="kcaret" aria-hidden="true"></i>'; };
-// what is on the card, the eleven colours and how you move up: shown when setup is done, and in Help
+// what is on the card, the eleven colours and how you move up: shown when setup is done, and in Help.
+// A real card with lines out to what it shows: the front first, then it turns, then the back (0.42, as Tobias asked)
+const KG = { played: false, timers: [], io: null, side: 'front' };
+const KG_FRONT = [ // in the order they draw; sel: what the line points at; band t/b: above or below the card; row 0 is nearest the card
+  { k: 'word', sel: '.kword', band: 't', row: 2, at: 'top', fx: 0.3, al: 'l', t: ['Card number and colour', 'Kortnummer og farve'] },
+  { k: 'of', sel: '.kof', band: 't', row: 2, at: 'top', fx: 0.62, al: 'r', t: ['Workouts on this card', 'Træninger på dette kort'] },
+  { k: 'streak', sel: '.ktst', band: 't', row: 1, at: 'elbow', al: 'c', t: ['Your streak', 'Din streak'] },
+  { k: 'rank', sel: '.krank', band: 't', row: 1, at: 'top', fx: 0.5, al: 'c', opt: true, t: ['Your rank', 'Din rank'] },
+  { k: 'name', sel: '.kname', band: 't', row: 0, at: 'text', fx: 0.72, al: 'c', t: ['Your name', 'Dit navn'] },
+  { k: 'holes', sel: '.kholes', band: 'b', row: 0, at: 'bottom', fx: 0.3, al: 'l', t: ['One punch per workout', 'Ét klip pr. træning'] },
+  { k: 'next', sel: '.knext', band: 'b', row: 1, at: 'bottom', fx: 0.5, al: 'r', t: ['Left to the next colour', 'Tilbage til næste farve'] }];
+const KG_BACK = [
+  { k: 'holes', sel: '.kholes', band: 't', row: 0, at: 'top', fx: 0.72, al: 'r', t: ['45 punches fill a card', '45 klip fylder et kort'] },
+  { k: 'qr', sel: '.kqr svg, .kqr', band: 't', row: 0, at: 'top', fx: 0.3, al: 'l', t: ['Friend code: scan to add', 'Vennekode: scan og tilføj'] }];
+function kgFrontHtml(c) { // the Today card, as a picture: no id, no tap, and it never uses up Today's punch animation
+  const keep = ui.todayPop; ui.todayPop = state.history.length;
+  const h = cardTodayHtml(c); ui.todayPop = keep;
+  return h.replace(/^<button/, '<div role="img"').replace(/<\/button>\s*$/, '</div>').replace(/ id="todayCard\w*"/g, '').replace(' data-act="todayCard"', '');
+}
 function cardGuideHtml() {
-  const item = (t, d) => `<li><b>${t}</b><span>${d}</span></li>`;
-  return `<section class="kguide" id="cardGuide" aria-label="${L('How your card works', 'Sådan virker dit kort')}">
-    <h2>${L('How your card works', 'Sådan virker dit kort')}</h2>
-    <ul class="kglist">
+  const c = cardInfo(), item = (t, d) => `<li><b>${t}</b> ${d}</li>`;
+  const side = (k, card) => `<div class="kgside kg${k}"><div class="kgcard">${card}</div><svg class="kglines" aria-hidden="true"></svg><div class="kgtags" aria-hidden="true"></div></div>`;
+  requestAnimationFrame(kgInit);
+  return `<section class="kgx" id="cardGuide" aria-labelledby="cardGuideT">
+    <div class="kghead"><span>${L('Tap the card to turn it', 'Tryk på kortet for at vende det')}</span><button class="kgplay" data-act="cardGuidePlay" id="cardGuidePlay">${L('Play again', 'Afspil igen')}</button></div>
+    <h2 class="kgh" id="cardGuideT">${L('How your card works', 'Sådan virker dit kort')}</h2>
+    <div class="kgstage" id="kgStage" data-side="front" data-act="cardGuideFlip" aria-hidden="true">${side('front', kgFrontHtml(c))}${side('back', cardBack(c))}</div>
+    <ul class="vh">
+      ${item(L('The front', 'Forsiden'), L(`Card ${c.n}, ${cardName(c.n)}: a new colour for every full card. How many workouts are on this card, of 45, your name, one punch for every workout, how many are left to the next colour, and your streak: weeks in a row you hit your goal.`, `Kort ${c.n}, ${cardName(c.n)}: en ny farve for hvert fuldt kort. Hvor mange træninger der er på kortet, af 45, dit navn, ét klip for hver træning, hvor mange der er tilbage til næste farve, og din streak: uger i træk, hvor du når dit mål.`))}
       ${item(L('Rank', 'Rank'), L('Your strength rank, from your best sets against your body weight. Lift more to go up, Iron to Master', 'Din styrkerank ud fra dine bedste sæt mod din kropsvægt. Løft mere for at stige, fra Iron til Master'))}
-      ${item(L('Workouts', 'Træninger'), L('Every workout you finish counts, and it is one punch on the back', 'Hver træning, du gør færdig, tæller og er ét klip på bagsiden'))}
-      ${item(L('Member since', 'Medlem siden'), L('The year you joined the club', 'Året, du kom med i klubben'))}
-      ${item('Streak', L('Weeks in a row you hit your goal. Keep it going and the flame grows', 'Uger i træk, hvor du når dit mål. Hold den i gang, så vokser flammen'))}
       ${item(L('The back', 'Bagsiden'), L('45 punches fill a card, and your friend code that friends scan to add you', '45 klip fylder et kort, og din vennekode, som venner scanner for at tilføje dig'))}
     </ul>
     <div class="kglabel">${L('A new colour for every full card', 'En ny farve for hvert fuldt kort')}</div>
@@ -2268,6 +2474,100 @@ function cardGuideHtml() {
     <p class="kgnote">${L('From Black to Obsidian. At four workouts a week a card fills in about eleven weeks. After Obsidian every 45 more adds a star.', 'Fra Sort til Obsidian. Med fire træninger om ugen fyldes et kort på cirka elleve uger. Efter Obsidian giver hver 45. træning en stjerne.')}</p>
   </section>`;
 }
+const kgStill = () => calm() || !!window.__kgStill;
+function kgClear() { KG.timers.forEach(clearTimeout); KG.timers = []; }
+const kgLater = (ms, f) => KG.timers.push(setTimeout(f, ms));
+function kgInit() {
+  const st = document.getElementById('kgStage'); if (!st || st.dataset.ready) return;
+  st.dataset.ready = '1'; kgClear(); if (KG.io) { KG.io.disconnect(); KG.io = null; }
+  st.classList.toggle('still', kgStill());
+  kgLayout(st);
+  if (kgStill()) { kgShow(st, 'front', true); kgShow(st, 'back', true); return; }
+  if (KG.played) { st.dataset.side = KG.side; kgShow(st, KG.side, true); return; } // drawn again by an ordinary update: as it was
+  if (!('IntersectionObserver' in window)) { kgPlay(st); return; }
+  KG.io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { KG.io.disconnect(); KG.io = null; kgPlay(st); } }, { threshold: 0.45 });
+  KG.io.observe(st);
+}
+// where everything goes; measured on the flat card, so it fits any width and whatever the card shows
+function kgLayout(st) {
+  const W = st.clientWidth; if (!W) return;
+  st.classList.toggle('narrow', W < 330); st.classList.add('kgm');
+  const rowH = 18, rg = 4, gap = 10, T = gap + 3 * rowH + 2 * rg, B = gap + 2 * rowH + rg, ch = Math.round(W * 214 / 350);
+  const still = st.classList.contains('still');
+  st.style.height = still ? '' : T + ch + B + 'px';
+  st.querySelectorAll('.kgside').forEach((sd) => {
+    const back = sd.classList.contains('kgback'), list = back ? KG_BACK : KG_FRONT, card = sd.querySelector('.kc');
+    const top = back ? gap + 2 * rowH + rg : T, bot = back ? 4 : B; // the back needs two rows above at most, none below
+    const h = top + ch + bot;
+    sd.style.height = h + 'px'; sd.querySelector('.kgcard').style.top = top + 'px';
+    if (!still) { sd.style.top = (T - top) + 'px'; }
+    const cr = card.getBoundingClientRect(), fg = getComputedStyle(card).color;
+    const rel = (r) => ({ l: r.left - cr.left, t: r.top - cr.top + top, r: r.right - cr.left, b: r.bottom - cr.top + top, w: r.width, h: r.height });
+    const rowY = (band, row) => (band === 't' ? top - gap - rowH - row * (rowH + rg) : top + ch + gap + row * (rowH + rg));
+    const tags = sd.querySelector('.kgtags'), svgEl = sd.querySelector('.kglines');
+    tags.innerHTML = ''; let paths = '';
+    const items = []; const xs = {};
+    list.forEach((it0) => {
+      const it = back && it0.k === 'holes' && W < 360 ? { ...it0, row: 1 } : it0; // narrow: the two labels on the back go on two rows
+      let el = card.querySelector(it.sel);
+      if (it.k === 'streak' && !el) el = card.querySelector('.kstr');
+      if (!el && it.at !== 'elbow') return; // not on this card: no line to it
+      let r = el ? rel(el.getBoundingClientRect()) : null;
+      if (it.at === 'text' && el) { const rg2 = document.createRange(); rg2.selectNodeContents(el); const t = rel(rg2.getBoundingClientRect()); if (t.w) r = t; }
+      items.push({ it, r });
+    });
+    items.forEach((o) => { const { it, r } = o; if (it.at !== 'elbow' && r) xs[it.k] = r.l + r.w * it.fx; });
+    items.forEach((o, i) => {
+      const { it } = o; let r = o.r, pts;
+      const u = W / 350;
+      if (it.at === 'elbow') { // the streak: out to the left, then up between the name's line and the count's
+        if (!r) r = { l: 268 * u, t: top + 52 * u, w: 60 * u, h: 16 * u, r: 328 * u, b: top + 68 * u }; // not on this card yet: where it goes, under "N of 45"
+        const ay = r.t + r.h / 2, ax = r.l - 4;
+        let vx = xs.name != null && xs.of != null ? (xs.name + xs.of) / 2 : ax - 24 * u;
+        vx = Math.min(vx, ax - 10);
+        pts = [[ax, ay], [vx, ay], [vx, rowY('t', it.row) + rowH]]; xs.streak = vx;
+      } else {
+        const x = xs[it.k]; const y = it.band === 't' ? r.t - 3 : r.b + 3;
+        pts = [[x, y], [x, it.band === 't' ? rowY('t', it.row) + rowH : rowY('b', it.row)]];
+      }
+      const edge = it.band === 't' ? top : top + ch; // where the line leaves the card
+      const last = pts[pts.length - 1], vx = last[0];
+      const on = pts.slice(0, -1).concat([[vx, edge]]), off = [[vx, edge], last];
+      const d = (p) => 'M' + p.map((q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L');
+      paths += `<g class="kgl" data-i="${i}"><path class="kgon" d="${d(on)}" style="stroke:${fg}"/><path class="kgoff" d="${d(off)}"/><circle class="kgdot" cx="${pts[0][0].toFixed(1)}" cy="${pts[0][1].toFixed(1)}" r="3" style="fill:${fg}"/></g>`;
+      const tg = document.createElement('span'); tg.className = 'kgt'; tg.dataset.i = i; tg.textContent = L(...it.t); tags.appendChild(tg);
+      const lw = tg.offsetWidth; let left = it.al === 'l' ? vx - 10 : it.al === 'r' ? vx + 10 - lw : vx - lw / 2;
+      if (it.k === 'word') left = 0; if (it.k === 'of' || it.k === 'next') left = W - lw;
+      left = Math.max(0, Math.min(W - lw, left));
+      tg.style.left = left + 'px'; tg.style.top = rowY(it.band, it.row) + 'px';
+    });
+    svgEl.setAttribute('viewBox', `0 0 ${W} ${h}`); svgEl.setAttribute('width', W); svgEl.setAttribute('height', h);
+    svgEl.innerHTML = paths;
+    svgEl.querySelectorAll('path').forEach((p) => { const n = p.getTotalLength() + 1; p.style.strokeDasharray = n; p.style.strokeDashoffset = n; });
+  });
+  st.classList.remove('kgm');
+}
+function kgShow(st, side, all) { // every line and label of one side, at once
+  const sd = st.querySelector('.kg' + side); if (!sd) return;
+  if (all) st.classList.add('now');
+  sd.querySelectorAll('.kgl,.kgt').forEach((e) => e.classList.add('on'));
+  if (all) requestAnimationFrame(() => requestAnimationFrame(() => st.classList.remove('now')));
+}
+function kgHide(st, side) { const sd = st.querySelector('.kg' + side); if (sd) sd.querySelectorAll('.kgl,.kgt').forEach((e) => e.classList.remove('on')); }
+function kgDraw(st, side, t0, step = 650) { // one by one: the line from the card, then its label
+  const sd = st.querySelector('.kg' + side); const n = sd ? sd.querySelectorAll('.kgl').length : 0;
+  for (let i = 0; i < n; i++) kgLater(t0 + i * step, () => sd.querySelectorAll(`[data-i="${i}"]`).forEach((e) => e.classList.add('on')));
+  return t0 + n * step;
+}
+function kgPlay(st) {
+  kgClear(); KG.played = true; KG.side = 'front'; st.classList.add('now'); st.dataset.side = 'front'; kgHide(st, 'front'); kgHide(st, 'back');
+  requestAnimationFrame(() => requestAnimationFrame(() => st.classList.remove('now')));
+  const tf = kgDraw(st, 'front', 350);
+  kgLater(tf + 1500, () => { st.classList.add('fade'); });
+  kgLater(tf + 1750, () => { kgHide(st, 'front'); st.classList.remove('fade'); st.dataset.side = 'back'; KG.side = 'back'; });
+  kgDraw(st, 'back', tf + 2550);
+}
+addEventListener('resize', () => { const st = document.getElementById('kgStage'); if (!st || !st.dataset.ready) return; kgLayout(st); if (!KG.played && !st.classList.contains('still')) return; if (st.classList.contains('still')) { kgShow(st, 'front', true); kgShow(st, 'back', true); } else kgShow(st, st.dataset.side, true); });
 function cardTodayHtml(c) {
   const pop = !!(state.history.length && state.history[state.history.length - 1].start >= startOfDay(Date.now()) && ui.todayPop !== state.history.length);
   if (pop) ui.todayPop = state.history.length;
@@ -2809,18 +3109,24 @@ const modeName = (m) => (m === 'cycle' ? 'Cycle' : 'Weekdays');
 
 let onbSeen = ''; // the setup step last shown: its entrance plays once, not on every tap
 const onbGo = (key) => { const f = key !== onbSeen; onbSeen = key; return f ? ' onbgo' : ''; };
-const stepHtml = (n) => `<div class="onbprog" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}${i === n ? ' now' : ''}"></i>`).join('')}</div><div class="label">${L(`Step ${n} of 4`, `Trin ${n} af 4`)}</div>`;
+const stepHtml = (n, right = '') => `<div class="obtop"><span class="label">${L(`Step ${n} of 4`, `Trin ${n} af 4`)}</span><div class="onbprog" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}${i === n ? ' now' : ''}"></i>`).join('')}</div>${right}</div>`;
+// the new member's card as drawn in setup: with "New member" on it
+function obCard(name, id, label) {
+  const h = newCardHtml(name, id, label);
+  return /New member|Nyt medlem/.test(h) ? h : h.replace(kword('TRAINING CLUB'), kword('TRAINING CLUB') + `<span class="obnew">${L('New member', 'Nyt medlem')}</span>`);
+}
 function vOnboarding() {
   const st = state.settings.onbStep || 0;
   if (st === 1) {
     if (!ui.body) { const b = state.body; const w = latestWeight(); ui.body = { sex: b.sex, height: b.height == null ? '' : fmtNum(b.height), weight: w ? fmtNum(w.kg) : '', fatMode: b.fatMode, fatManual: '', waist: '', neck: '', hip: '' }; }
     const d = ui.body;
-    return `<main class="screen onb${onbGo('body')}" style="min-height:calc(100dvh + var(--vfix,0px));justify-content:center">
-      <header>${stepHtml(2)}<h1 class="title">About you</h1><div class="muted" style="margin-top:8px">Used for BMI and to follow your progress. Stored only on this device.</div></header>
-      <section><div class="label">Sex</div>
-        <div class="seg">${[['male', 'Male'], ['female', 'Female'], ['', 'Not set']].map(([v, l]) => `<button data-act="bodySex" data-v="${v}" aria-pressed="${(d.sex || '') === v}">${l}</button>`).join('')}</div></section>
-      <section class="list">${numField('height', 'Height', 'cm', d.height)}${numField('weight', 'Weight', 'kg', d.weight)}</section>
-      <section><button class="btn" data-act="onbBodyNext">Continue</button><button class="btn-quiet" data-act="onbSkip">Skip for now</button></section>
+    return `<main class="screen onb obs obc${onbGo('body')}">
+      ${stepHtml(2, `<button class="obtopbtn" data-act="onbSkip">${L('Skip', 'Spring over')}</button>`)}
+      <header><h1 class="title obh">${L('About you', 'Om dig')}</h1><div class="obsub">${L('Used for BMI and to follow your progress. Stored only on this device.', 'Bruges til BMI og til at følge dine fremskridt. Gemmes kun på denne enhed.')}</div></header>
+      <section class="obsec"><div class="oblabel">${L('Sex', 'Køn')}</div>
+        <div class="seg">${[['male', L('Male', 'Mand')], ['female', L('Female', 'Kvinde')], ['', L('Not set', 'Ikke valgt')]].map(([v, l]) => `<button data-act="bodySex" data-v="${v}" aria-pressed="${(d.sex || '') === v}">${l}</button>`).join('')}</div></section>
+      <section class="list obsec">${numField('height', L('Height', 'Højde'), 'cm', d.height)}${numField('weight', L('Weight', 'Vægt'), 'kg', d.weight)}</section>
+      <section class="obfoot"><button class="btn" data-act="onbBodyNext">${L('Continue', 'Fortsæt')}</button></section>
     </main>`;
   }
   if (st === 2) return vGoal(false);
@@ -2830,12 +3136,48 @@ function vOnboarding() {
 // what we suggest for a training goal: 3–4 a week (or 12–16 a month) for most people
 function goalRecoHtml(g) {
   const w = g.per === 'week' ? g.count : g.count / 4, sweet = w >= 2.8 && w <= 4.2;
-  const t = sweet ? L('Recommended for most people: enough to get stronger, with time to rest', 'Anbefalet til de fleste: nok til at blive stærkere, med tid til at hvile')
+  const t = sweet ? L('Most people start with 3 or 4', 'De fleste starter med 3 eller 4')
     : w < 2.8 ? L('A good start. 3–4 a week is what we recommend to get stronger faster', 'En god start. Vi anbefaler 3–4 om ugen for at blive stærkere hurtigere')
       : L('For experienced lifters. Keep at least one or two rest days a week', 'Til øvede. Hold mindst en eller to hviledage om ugen');
   return `<div class="goalreco" id="goalReco">${sweet ? `<span class="recotag">${L('Recommended', 'Anbefalet')}</span>` : ''}<span>${t}</span></div>`;
 }
 function vGoal(edit) {
+  if (edit) return vGoal0(true); // the goal page from Profile stays as it is
+  if (!ui.goalDraft) ui.goalDraft = state.goal ? { ...state.goal } : { per: 'week', count: 4 };
+  const g = ui.goalDraft, wk = g.per === 'week';
+  const dots = Array.from({ length: Math.min(g.count, wk ? 7 : 8) }, () => '<i></i>').join('');
+  return `<main class="screen${edit ? '' : ' onb obs obc' + onbGo('goal')}">
+    ${edit ? backHtml(backLabel('Profile')) : stepHtml(3, `<button class="obtopbtn" data-act="onbSkip">${L('Skip', 'Spring over')}</button>`)}
+    <header><h1 class="title${edit ? '' : ' obh'}">${edit ? L('Training goal', 'Træningsmål') : L('How often will you train?', 'Hvor tit vil du træne?')}</h1><div class="${edit ? 'muted' : 'obsub'}"${edit ? ' style="margin-top:8px"' : ''}>${edit ? L('How often do you want to train? You can change it any time.', 'Hvor ofte vil du træne? Du kan ændre det når som helst.') : L('Hit it every week and your streak grows on the card.', 'Nå det hver uge, så vokser din streak på kortet.')}</div></header>
+    ${edit ? '' : `<div class="obcardw">${obCard(state.settings.name || ui.nameDraft, 'obCardGoal')}</div>`}
+    <div class="obweek" id="goalWeek"><span>${wk ? L(`Your week, ${g.count} punches`, `Din uge, ${g.count} klip`) : L(`Your month, ${g.count} punches`, `Din måned, ${g.count} klip`)}</span><span class="obdots" aria-hidden="true">${dots}</span></div>
+    <div class="obpick" role="group" aria-label="${L('Workouts a week', 'Træninger om ugen')}">${[2, 3, 4, 5].map((n) => `<button data-act="goalPick" data-n="${n}" aria-pressed="${wk && g.count === n}"><b>${n}</b><span>${L('a week', 'om ugen')}</span></button>`).join('')}</div>
+    ${goalRecoHtml(g)}
+    <div class="obmore"><div class="seg"><button data-act="goalPer" data-p="week" aria-pressed="${wk}">${L('Per week', 'Om ugen')}</button><button data-act="goalPer" data-p="month" aria-pressed="${!wk}">${L('Per month', 'Om måneden')}</button></div>
+      <div class="obstep"><button data-act="goalStep" data-d="-1" aria-label="${L('One fewer', 'Én færre')}">−</button><b class="tnum" id="goalCount" aria-live="polite">${g.count}</b><button data-act="goalStep" data-d="1" aria-label="${L('One more', 'Én mere')}">+</button></div></div>
+    <section class="obfoot"><button class="btn" data-act="saveGoal">${edit ? L('Save goal', 'Gem mål') : L('Continue', 'Fortsæt')}</button>
+      ${edit ? (state.goal ? `<button class="btn-quiet danger" data-act="clearGoal">${L('Remove goal', 'Fjern mål')}</button>` : '') : ''}</section>
+  </main>`;
+}
+function vName(edit) {
+  if (edit) return vName0(true);
+  return `<main class="screen${edit ? '' : ' onb obs obc' + onbGo('name')}">
+    ${edit ? backHtml(backLabel('Profile')) : stepHtml(1, `<button class="obtopbtn" data-act="skipName">${L('Skip', 'Spring over')}</button>`)}
+    <header><h1 class="title${edit ? '' : ' obh'}">${edit ? L('Your name', 'Dit navn') : L('Make your card', 'Lav dit kort')}</h1><div class="${edit ? 'muted' : 'obsub'}"${edit ? ' style="margin-top:8px"' : ''}>${edit ? L('Shown on your card, the home screen and in your recaps.', 'Vises på dit kort, forsiden og i dine opsummeringer.') : L('Everything you write goes on your card as you type.', 'Alt hvad du skriver, kommer på dit kort, mens du skriver.')}</div></header>
+    ${edit ? '' : `<div class="obcardw obn">${obCard(ui.nameDraft, 'obCardName', L('Your new card, with your name on it', 'Dit nye kort med dit navn på'))}</div>`}
+    <section class="obsec obname"><label class="oblabel" for="firstname">${edit ? L('Name', 'Navn') : L('Your name', 'Dit navn')}</label>
+      <input id="firstname" class="text obinput" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="done" data-input="nameDraft" value="${esc(ui.nameDraft)}" placeholder="${L('First and last name', 'Fornavn og efternavn')}">
+      ${edit ? '' : `<div class="obhint">${L('Member since fills in by itself', 'Medlem siden udfyldes af sig selv')}</div>`}</section>
+    ${edit ? '' : `<section class="obsec"><label class="oblabel" for="username">${L('Username', 'Brugernavn')}</label>
+      <div class="atfield obinput"><span aria-hidden="true">@</span><input id="username" class="text" maxlength="21" autocomplete="username" autocapitalize="none" spellcheck="false" data-input="userDraft" value="${esc(ui.userDraft)}" placeholder="yourname"></div>
+      <div class="obhint" id="userHint">Friends find and add you by this name. Letters, numbers, dots and underscores. When accounts arrive, we check that no one else has it.</div></section>
+    <section class="obsec"><label class="oblabel" for="country">${L('Country', 'Land')}</label>
+      <div class="obcountry"><span id="countryFlag" style="display:flex">${flagSvg(ui.countryDraft, 30)}</span><select id="country" class="text obinput" autocomplete="country" data-change="countryDraft">${countryOptions(ui.countryDraft)}</select></div></section>`}
+    <section class="obfoot"><button class="btn" data-act="saveName">${edit ? L('Save', 'Gem') : L('Continue', 'Fortsæt')}</button>
+</section>
+  </main>`;
+}
+function vGoal0(edit) {
   if (!ui.goalDraft) ui.goalDraft = state.goal ? { ...state.goal } : { per: 'week', count: 4 };
   const g = ui.goalDraft;
   return `<main class="screen${edit ? '' : ' onb' + onbGo('goal')}" style="${edit ? '' : 'min-height:calc(100dvh + var(--vfix,0px));justify-content:center'}">
@@ -2852,7 +3194,7 @@ function vGoal(edit) {
       ${edit ? (state.goal ? `<button class="btn-quiet danger" data-act="clearGoal">${L('Remove goal', 'Fjern mål')}</button>` : '') : `<button class="btn-quiet" data-act="onbSkip">${L('Skip for now', 'Spring over')}</button>`}</section>
   </main>`;
 }
-function vName(edit) {
+function vName0(edit) {
   return `<main class="screen${edit ? '' : ' onb' + onbGo('name')}" style="min-height:calc(100dvh + var(--vfix,0px));justify-content:center">
     ${edit ? backHtml(backLabel('Profile')) : ''}
     <header>${edit ? '' : stepHtml(1)}<h1 class="title">${edit ? 'Your name' : L('Make your card', 'Lav dit kort')}</h1><div class="muted" style="margin-top:8px">${edit ? 'Shown on your card, the home screen and in your recaps.' : L('Everything you write goes on your card as you type.', 'Alt hvad du skriver, kommer på dit kort, mens du skriver.')}</div></header>
@@ -5730,14 +6072,14 @@ function helpSheetHtml(sec) {
    The tour dims the app and lights up one thing at a time on the real screens, with a card that explains it.
    Each stop says whether you have tried it yet (taps are remembered in state.tried); the last card lists what is left.
    Take it again from Settings or from the ? on any screen. Keep TOUR in step with the app, like the FAQ. */
-const TOUR = [ // seven short stops: the essentials, nothing more
-  { s: 'today', sel: '#hero', t: ['Your next workout', 'Din næste træning'], empty: ['Start here: build your split, the days you train. Then this card shows your next workout.', 'Start her: byg dit split, de dage du træner. Så viser kortet her din næste træning.'], x: ['Tap Start when you are at the gym, or pick another day.', 'Tryk Start, når du er i fitness, eller vælg en anden dag.'], live: ['Your workout is running. Tap here to go back to it.', 'Din træning kører. Tryk her for at gå tilbage til den.'], tried: ['start', 'chooseDay'] },
-  { s: 'today', sel: '#sideBtn', t: ['Your menu', 'Din menu'], x: ['Streak, rank and notifications. Tap here or swipe right.', 'Streak, rank og notifikationer. Tryk her eller swipe til højre.'], tried: ['openSide', 'sideGo'] },
-  { s: 'today', sel: '#todayCard', t: ['Your card', 'Dit kort'], x: ['Every workout is one punch. 45 fill a card, and the next comes in a new colour. Reach your weekly goal to keep the streak on it going.', 'Hver træning er ét klip. 45 fylder et kort, og det næste kommer i en ny farve. Nå dit ugemål for at holde streaken på det i gang.'], tried: ['todayCard', 'openRecap', 'flipCard'] },
-  { s: 'today', sel: '[data-act="start"]', alt: '#hero', t: ['In a workout', 'Under træningen'], x: ['Type weight and reps and tick each set. The rest timer starts by itself.', 'Skriv vægt og reps, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv.'], live: ['In your workout, type weight and reps and tick each set. The rest timer starts by itself.', 'I din træning skriver du vægt og reps og sætter flueben ved hvert sæt. Pausetimeren starter af sig selv.'], tried: ['toggleSet'] },
-  { s: 'routines', sel: '#activeSplit', alt: '[data-act="newRoutine"]', t: ['Your splits', 'Dine splits'], x: ['The days you train. Tap Edit to change them. Swipe left or right to switch tabs.', 'De dage du træner. Tryk Edit for at ændre dem. Swipe til venstre eller højre for at skifte fane.'], noSplit: ['A split is the days you train. Make your first one here. Swipe left or right to switch tabs.', 'Et split er de dage, du træner. Lav dit første her. Swipe til venstre eller højre for at skifte fane.'], tried: ['openRoutine', 'newRoutine'] },
-  { s: 'arena', sel: '#rankSection', t: ['Arena', 'Arena'], x: ['A rank for every lift, the leaderboard and this week’s quests.', 'En rank for hvert løft, ranglisten og ugens quests.'], tried: ['openRanks', 'openLift'] },
-  { s: 'profile', sel: '#goalsCard', alt: '[data-act="editProfile"]', t: ['Your goals', 'Dine mål'], x: ['Set your own goals, like a weight in bench press. Tap ? on any screen for help.', 'Sæt dine egne mål, fx en vægt i bænkpres. Tryk ? på en skærm for hjælp.'], tried: ['newGoal', 'openHelp'] }
+const TOUR = [ // seven short stops, as listed on "You're set": the essentials, nothing more
+  { s: 'today', sel: '#hero', t: ['Today: your next workout', 'I dag: din næste træning'], empty: ['Start here: build your split, the days you train. Then this card shows your next workout.', 'Start her: byg dit split, de dage du træner. Så viser kortet her din næste træning.'], x: ['Tap Start when you are at the gym, or pick another day.', 'Tryk Start, når du er i fitness, eller vælg en anden dag.'], live: ['Your workout is running. Tap here to go back to it.', 'Din træning kører. Tryk her for at gå tilbage til den.'], tried: ['start', 'chooseDay'] },
+  { s: 'today', sel: '[data-act="start"]', alt: '#hero', t: ['Log sets with the number pad', 'Log sæt med taltastaturet'], x: ['In a workout, type weight and reps on the number pad and tick each set. The rest timer starts by itself.', 'Under træningen skriver du vægt og reps på taltastaturet og sætter flueben ved hvert sæt. Pausetimeren starter af sig selv.'], live: ['In your workout, type weight and reps on the number pad and tick each set. The rest timer starts by itself.', 'I din træning skriver du vægt og reps på taltastaturet og sætter flueben ved hvert sæt. Pausetimeren starter af sig selv.'], tried: ['toggleSet'] },
+  { s: 'today', sel: '#todayCard', t: ['Your card gets a punch', 'Dit kort får et klip'], x: ['Every workout is one punch. 45 fill a card, and the next comes in a new colour. Reach your weekly goal to keep the streak on it going.', 'Hver træning er ét klip. 45 fylder et kort, og det næste kommer i en ny farve. Nå dit ugemål for at holde streaken på det i gang.'], tried: ['todayCard', 'openRecap', 'flipCard'] },
+  { s: 'routines', sel: '#activeSplit', alt: '[data-act="newRoutine"]', t: ['Splits you can share', 'Splits, du kan dele'], x: ['The days you train. Tap Edit to change them, or share a split with a friend. Swipe left or right to switch tabs.', 'De dage du træner. Tryk Edit for at ændre dem, eller del et split med en ven. Swipe til venstre eller højre for at skifte fane.'], noSplit: ['A split is the days you train. Make your first one here, and share it when you like. Swipe left or right to switch tabs.', 'Et split er de dage, du træner. Lav dit første her, og del det, når du vil. Swipe til venstre eller højre for at skifte fane.'], tried: ['openRoutine', 'newRoutine', 'shareSplit'] },
+  { s: 'arena', sel: '#rankSection', t: ['Arena, ranks and friends', 'Arena, ranks og venner'], x: ['A rank for every lift, the leaderboard, this week’s quests and your friends.', 'En rank for hvert løft, ranglisten, ugens quests og dine venner.'], tried: ['openRanks', 'openLift'] },
+  { s: 'profile', sel: '#goalsCard', alt: '[data-act="editProfile"]', t: ['Profile and analysis', 'Profil og analyse'], x: ['Your card, your goals and how your training is going. Set your own goals, like a weight in bench press. Tap ? on any screen for help.', 'Dit kort, dine mål og hvordan din træning går. Sæt dine egne mål, fx en vægt i bænkpres. Tryk ? på en skærm for hjælp.'], tried: ['newGoal', 'openHelp'] },
+  { s: 'profile', sel: '[data-act="openSettings"]', t: ['Settings', 'Indstillinger'], x: ['Units, the rest timer, privacy and this tour again. Your streak, rank and notifications are in the menu on Today: tap your streak or swipe right.', 'Enheder, pausetimeren, privatliv og denne rundvisning igen. Din streak, rank og notifikationer ligger i menuen på I dag: tryk på din streak eller swipe til højre.'], tried: ['openSettings', 'openSide', 'sideGo'] }
 ];
 const tourTried = (st) => st.tried.some((a) => state.tried && state.tried[a]) || (st.tried.includes('start') && state.history.length > 0) || (st.tried.includes('toggleSet') && state.history.length > 0);
 const markTried = (act) => { if (!state.tried) state.tried = {}; if (!state.tried[act] && TOUR.some((st) => st.tried.includes(act))) { state.tried[act] = Date.now(); save(true); } };
@@ -5764,17 +6106,17 @@ function recoCardHtml() {
     <button class="btn ghost recobtn" data-act="useReco">${L('Use this split', 'Brug dette split')}</button></section>`;
 }
 function vTourIntro() {
-  const n = firstName(state.settings.name);
-  return `<main class="screen onb${onbGo('intro')}" id="tourIntro" style="min-height:calc(100dvh + var(--vfix,0px));justify-content:center">
+  const n = firstName(state.settings.name), go = onbGo('intro'); if (go) KG.played = false; // the card guide plays again on a new visit
+  return `<main class="screen onb obs obtour${go}" id="tourIntro">
+    <div class="obfirst">${stepHtml(4)}
+    <header><h1 class="title obh">${n ? L(`You’re set, ${esc(n)}`, `Du er klar, ${esc(n)}`) : L('You’re set', 'Du er klar')}</h1><div class="obsub">${L('Card 1 is yours. Want a short tour first?', 'Kort 1 er dit. Vil du have en kort rundvisning først?')}</div></header>
     <div class="kwallet" id="cardAdded"><div class="kjoin">${newCardHtml(state.settings.name, 'obCardDone', L('Card 1, black, is yours', 'Kort 1, sort, er dit'))}<span class="kjoinshine" aria-hidden="true"></span></div>
       <div class="kpocket" aria-hidden="true"></div>
       <div class="kadded" role="status">${svg('<path d="M5 12.5 10 17l9-10"/>', 16, 2.6)}${state.account && state.account.method === 'email' ? L('Added to your account', 'Tilføjet til din konto') : L('Added to your account on this phone', 'Tilføjet til din konto på denne telefon')}</div></div>
-    <header>${stepHtml(4)}<h1 class="title">${n ? L(`You’re set, ${esc(n)}`, `Du er klar, ${esc(n)}`) : L('You’re set', 'Du er klar')}</h1><div class="kjointag">${L('Card 1 is yours. Your first punch comes with your first workout.', 'Kort 1 er dit. Dit første klip kommer med din første træning.')}</div>
-      <div class="muted" style="margin-top:8px">${L(`Take a short tour of KAJZEN: ${TOUR.length} stops on the real screens, under a minute. You can take it again from Settings.`, `Tag en kort rundvisning i KAJZEN: ${TOUR.length} stop på de rigtige skærme, under et minut. Du kan tage den igen fra Indstillinger.`)}</div></header>
+    <section class="obstops" aria-labelledby="tourListT"><h2 id="tourListT">${L('Stops on the tour', 'Stop på rundvisningen')}</h2><ol id="tourList">${TOUR.map((st, i) => `<li class="row tchip"><b>${i + 1}</b><span>${esc(L(...st.t))}</span></li>`).join('')}</ol></section>
+    <section class="obfoot obstick"><button class="btn" data-act="tourStart">${L('Take the tour', 'Tag rundvisningen')}</button><button class="btn-quiet" data-act="tourSkip">${L('Skip for now', 'Spring over')}</button></section></div>
     ${cardGuideHtml()}
     ${recoCardHtml()}
-    <section class="tchips" id="tourList" aria-label="${L('Stops on the tour', 'Stop på rundvisningen')}">${TOUR.map((st, i) => `<span class="row tchip"><b>${i + 1}</b>${esc(L(...st.t))}</span>`).join('')}</section>
-    <section><button class="btn" data-act="tourStart">${L('Take the tour', 'Tag rundvisningen')}</button><button class="btn-quiet" data-act="tourSkip">${L('Skip for now', 'Spring over')}</button></section>
   </main>`;
 }
 let tourEl = null;
@@ -5861,17 +6203,17 @@ const PW_COMMON = ['password', 'passw0rd', 'qwerty', 'letmein', 'welcome', 'ilov
 function pwChecks(pw, email) {
   pw = String(pw || ''); const lo = pw.toLowerCase(), name = String(email || '').toLowerCase().split('@')[0];
   return [
-    [pw.length >= 12, L('At least 12 characters', 'Mindst 12 tegn')],
+    [pw.length >= 12, L('12 characters or more', '12 tegn eller flere')],
     [/[a-zæøå]/.test(pw) && /[A-ZÆØÅ]/.test(pw), L('Small and capital letters', 'Små og store bogstaver')],
-    [/[0-9]/.test(pw), L('At least one number', 'Mindst ét tal')],
-    [/[^A-Za-z0-9æøåÆØÅ]/.test(pw), L('At least one symbol, like ! or #', 'Mindst ét tegn, fx ! eller #')],
-    [pw.length > 0 && !PW_COMMON.some((w) => lo.includes(w)) && !(name.length >= 4 && lo.includes(name)) && !/(.)\1{3}/.test(pw) && !/(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf)/.test(lo), L('Not an easy word, a run like 1234, or your email', 'Ikke et let ord, en række som 1234 eller din e-mail')]];
+    [/[0-9]/.test(pw), L('A number', 'Et tal')],
+    [/[^A-Za-z0-9æøåÆØÅ]/.test(pw), L('A symbol', 'Et tegn, fx ! eller #')],
+    [pw.length > 0 && !PW_COMMON.some((w) => lo.includes(w)) && !(name.length >= 4 && lo.includes(name)) && !/(.)\1{3}/.test(pw) && !/(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf)/.test(lo), L('Not an easy word, a run like 1234 or your email', 'Ikke et let ord, en række som 1234 eller din e-mail')]];
 }
 const pwStrong = (pw, email) => pwChecks(pw, email).every((c) => c[0]) && String(pw).length <= 128;
 function pwRulesHtml(pw, email) {
   const c = pwChecks(pw, email), n = c.filter((x) => x[0]).length, lvl = !String(pw || '').length ? '' : n === 5 ? 'strong' : n >= 3 ? 'ok' : 'weak';
   return `<div class="pwmeter" data-l="${lvl}" aria-hidden="true"><i></i><i></i><i></i></div><div class="pwlvl" id="pwLvl">${lvl ? (lvl === 'strong' ? L('Strong password', 'Stærk adgangskode') : lvl === 'ok' ? L('Almost there', 'Næsten') : L('Too weak', 'For svag')) : L('Your password must have', 'Din adgangskode skal have')}</div>
-    <ul class="pwrules">${c.map(([ok, t]) => `<li class="${ok ? 'ok' : ''}">${ok ? ICON.check : '<span class="dot"></span>'}<span>${esc(t)}</span></li>`).join('')}</ul>`;
+    <ul class="pwrules">${c.map(([ok, t]) => `<li class="${ok ? 'ok' : ''}">${svg('<path d="M5 12.5 10 17l9-10"/>', 14, 2.6)}<span>${esc(t)}</span></li>`).join('')}</ul>`;
 }
 const APPLE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.19-1.73-1.36-.14-2.65.8-3.34.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.62 1.11 8.79.73 1.06 1.6 2.25 2.75 2.2 1.1-.04 1.52-.71 2.85-.71 1.33 0 1.71.71 2.88.69 1.19-.02 1.94-1.08 2.66-2.14.84-1.23 1.19-2.42 1.21-2.48-.03-.01-2.32-.89-2.34-3.54zM14.18 6.13c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.06 1.69-.93 2.69.98.08 1.98-.5 2.59-1.23z"/></svg>';
 const GOOGLE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.63h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.57-5.15 3.57-8.8z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3A7.17 7.17 0 0 1 12 19.25a7.2 7.2 0 0 1-6.76-4.97H1.25v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.24 14.28A7.2 7.2 0 0 1 4.86 12c0-.79.14-1.56.38-2.28v-3.1H1.25A12 12 0 0 0 0 12c0 1.94.46 3.77 1.25 5.38l3.99-3.1z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.43-3.43A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.25 6.62l3.99 3.1A7.2 7.2 0 0 1 12 4.75z"/></svg>';
@@ -5879,28 +6221,26 @@ const PROTON_SVG = svg('<path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5
 function vLogin(edit) {
   if (!ui.login) ui.login = { mode: 'new', email: (state.account && state.account.email) || '', pw: '', show: false, tried: false };
   const d = ui.login, isNew = d.mode === 'new', emErr = d.tried && !emailOk(d.email), pwErr = d.tried && (isNew ? !pwStrong(d.pw, d.email) : !d.pw);
-  return `<main class="screen login${edit ? '' : ' onb' + onbGo('login')}" id="login" style="${edit ? '' : 'min-height:calc(100dvh + var(--vfix,0px));justify-content:center'}">
-    ${edit ? backHtml(L('Account', 'Konto')) : ''}
-    <header class="loginhead">${edit ? '' : `<div class="logincard">${(() => { const em = d.email || ''; return `<div class="kc kc1 knewm" role="img" aria-label="${esc(L('Your new card', 'Dit nye kort'))}"><div class="kin">${KRING}<div class="ktop">${kword('TRAINING CLUB')}</div><div class="kmem">${L('New member', 'Nyt medlem')}</div><div class="kname kty" id="loginCardEmail"${nameFit(em)}>${esc(em) || '<span class="kph2">you@example.com</span>'}<i class="kcaret" aria-hidden="true"></i></div></div></div>`; })()}</div>`}
-      <h1 class="title">${isNew ? L('Create your account', 'Opret din konto') : L('Log in', 'Log ind')}</h1>
-      <div class="muted" style="margin-top:8px">${L('Keep your training safe, and take it with you to a new phone.', 'Pas på din træning, og tag den med til en ny telefon.')}</div></header>
+  const em = d.email || '';
+  const lock = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 18, 1.8), mail = svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>', 18, 1.8);
+  return `<main class="screen login onb obs obl${edit ? ' obedit' : onbGo('login')}" id="login">
+    <div class="obtop">${edit ? backHtml(L('Account', 'Konto')) : '<span></span>'}<button class="obtopbtn" data-act="authMode" id="authMode" data-m="${isNew ? 'login' : 'new'}">${isNew ? L('Log in', 'Log ind') : L('New account', 'Ny konto')}</button></div>
+    <header class="loginhead"><h1 class="title obh">${isNew ? L('Create your account', 'Opret din konto') : L('Log in', 'Log ind')}</h1>
+      <div class="obsub">${isNew ? L('Your card is made from it. Your workouts stay on this phone too.', 'Dit kort bliver lavet ud fra den. Din træning bliver også på denne telefon.') : L('Log in and your card comes back to this phone.', 'Log ind, så kommer dit kort tilbage på denne telefon.')}</div>
+      <div class="logincard"><div class="kc kc1 knewm" role="img" aria-label="${esc(L('Your new card', 'Dit nye kort'))}"><div class="kin">${KRING}<div class="ktop">${kword('TRAINING CLUB')}</div><div class="kmem">${isNew ? L('New member', 'Nyt medlem') : L('Member', 'Medlem')}</div><div class="kname kty" id="loginCardEmail"${nameFit(em)}>${esc(em) || '<span class="kph2">you@example.com</span>'}<i class="kcaret" aria-hidden="true"></i></div></div></div></div></header>
     <section class="authbtns">
       <button class="authbtn apple" data-act="authProvider" data-p="apple" id="authApple">${APPLE_SVG}<span>${L('Continue with Apple', 'Fortsæt med Apple')}</span></button>
       <button class="authbtn" data-act="authProvider" data-p="google" id="authGoogle">${GOOGLE_SVG}<span>${L('Continue with Google', 'Fortsæt med Google')}</span></button>
       <button class="authbtn" data-act="authProvider" data-p="proton" id="authProton">${PROTON_SVG}<span>${L('Continue with Proton', 'Fortsæt med Proton')}</span></button></section>
-    <div class="author" aria-hidden="true"><span></span>${L('or with email', 'eller med e-mail')}<span></span></div>
+    <div class="author">${L('or with email', 'eller med e-mail')}</div>
     <section class="authform">
-      <div class="seg" id="authMode"><button data-act="authMode" data-m="new" aria-pressed="${isNew}">${L('New account', 'Ny konto')}</button><button data-act="authMode" data-m="login" aria-pressed="${!isNew}">${L('Log in', 'Log ind')}</button></div>
-      <label class="label" for="authEmail">${L('Email', 'E-mail')}</label>
-      <input id="authEmail" class="text${emErr ? ' err' : ''}" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" data-input="authEmail" value="${esc(d.email)}" placeholder="${L('you@example.com', 'dig@eksempel.dk')}">
+      <label class="obf${emErr ? ' err' : ''}" for="authEmail">${mail}<span class="vh">${L('Email', 'E-mail')}</span><input id="authEmail" class="text${emErr ? ' err' : ''}" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" data-input="authEmail" value="${esc(d.email)}" placeholder="${L('you@example.com', 'dig@eksempel.dk')}"></label>
       <div class="fielderr" id="authEmailErr"${emErr ? '' : ' hidden'}>${L('Write a whole email address, like you@example.com', 'Skriv en hel e-mailadresse, fx dig@eksempel.dk')}</div>
-      <label class="label" for="authPw">${L('Password', 'Adgangskode')}</label>
-      <div class="pwfield"><input id="authPw" class="text${pwErr ? ' err' : ''}" type="${d.show ? 'text' : 'password'}" maxlength="128" autocomplete="${isNew ? 'new-password' : 'current-password'}" autocapitalize="none" spellcheck="false" enterkeyhint="go" data-input="authPw" value="${esc(d.pw)}">
+      <div class="obf pwfield${pwErr ? ' err' : ''}">${lock}<label class="vh" for="authPw">${L('Password', 'Adgangskode')}</label><input id="authPw" class="text${pwErr ? ' err' : ''}" type="${d.show ? 'text' : 'password'}" maxlength="128" autocomplete="${isNew ? 'new-password' : 'current-password'}" autocapitalize="none" spellcheck="false" enterkeyhint="go" data-input="authPw" value="${esc(d.pw)}" placeholder="${L('Password', 'Adgangskode')}">
         <button class="pwshow" data-act="authShow" aria-label="${d.show ? L('Hide password', 'Skjul adgangskode') : L('Show password', 'Vis adgangskode')}" aria-pressed="${d.show}">${d.show ? L('Hide', 'Skjul') : L('Show', 'Vis')}</button></div>
-      ${isNew ? `<div id="pwRules">${pwRulesHtml(d.pw, d.email)}</div>` : `<button class="link" style="align-self:flex-start;min-height:36px" data-act="authForgot" id="authForgot">${L('Forgot password?', 'Glemt adgangskode?')}</button>`}
-      <button class="btn" data-act="authGo" id="authGo">${isNew ? L('Create account', 'Opret konto') : L('Log in', 'Log ind')}</button></section>
-    <section class="loginfoot"><button class="btn-quiet" data-act="authSkip" id="authSkip">${edit ? L('Not now', 'Ikke nu') : L('Start without an account', 'Start uden konto')}</button>
-      <p class="muted small" id="authNote">${L('Accounts open with our server. Until then your training stays on this phone, and your password is never saved.', 'Konti åbner sammen med vores server. Indtil da bliver din træning på denne telefon, og din adgangskode gemmes aldrig.')}</p></section>
+      ${isNew ? `<div id="pwRules">${pwRulesHtml(d.pw, d.email)}</div>` : `<button class="link" style="align-self:flex-start;min-height:36px" data-act="authForgot" id="authForgot">${L('Forgot password?', 'Glemt adgangskode?')}</button>`}</section>
+    <section class="loginfoot obfoot"><button class="btn" data-act="authGo" id="authGo">${isNew ? L('Create account', 'Opret konto') : L('Log in', 'Log ind')}</button><button class="btn-quiet" data-act="authSkip" id="authSkip">${edit ? L('Not now', 'Ikke nu') : L('Start without an account', 'Start uden konto')}</button>
+      <p class="obnote" id="authNote">${L('Accounts open with our server. Until then your training stays on this phone, and your password is never saved.', 'Konti åbner sammen med vores server. Indtil da bliver din træning på denne telefon, og din adgangskode gemmes aldrig.')}</p></section>
   </main>`;
 }
 function authOffline(kind, email, mode) {
@@ -8212,6 +8552,9 @@ const A = {
     onOk: () => { state.account = { method: 'local', at: Date.now() }; save(true); render(); toast(L('Forgotten on this phone', 'Glemt på denne telefon')); } }); },
   openChangelog: () => go('changelog'),
   openBadges: () => go('badges'),
+  goalPick(d) { ui.goalDraft = { per: 'week', count: Number(d.n) }; render(); },
+  cardGuidePlay() { const st = document.getElementById('kgStage'); if (st && !st.classList.contains('still')) kgPlay(st); },
+  cardGuideFlip() { const st = document.getElementById('kgStage'); if (!st || st.classList.contains('still')) return; kgClear(); st.classList.remove('fade'); KG.played = true; const from = st.dataset.side === 'back' ? 'back' : 'front', to = from === 'back' ? 'front' : 'back'; kgHide(st, from); st.dataset.side = to; KG.side = to; kgDraw(st, to, 650, 220); },
   tourStart() { state.settings.tourSeen = true; ui.recoAdded = null; save(true); tourGo(0); },
   useReco() {
     if (state.routines.length) return;
@@ -8992,7 +9335,7 @@ let appReady = false;
   ]).then(() => { appReady = true; });
   const done = () => { sp.remove(); document.documentElement.classList.remove('spl'); const tc = document.querySelector('meta[name="theme-color"]'); if (tc && tc.dataset.app) tc.content = tc.dataset.app; };
   const end = () => { if (gone) return; gone = true; sp.classList.add('ready'); setTimeout(() => { sp.classList.add('out'); setTimeout(done, 340); }, 100); };
-  const played = new Promise((r) => setTimeout(r, Math.max(0, 1200 - (performance.now() - (window.__splT || 0)))));
+  const played = new Promise((r) => setTimeout(r, Math.max(0, (window.__splFirst ? 7400 : 1200) - (performance.now() - (window.__splT || 0))))); // the first time the whole deck plays
   Promise.all([loaded, played]).then(end);
   sp.addEventListener('click', () => loaded.then(end));
 })();
