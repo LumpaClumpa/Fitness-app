@@ -332,7 +332,7 @@ with sync_playwright() as p:
     # exercise cards
     check(page.locator(".card").count() == st(page, "state.active.ex.length"), "each exercise has its own card")
     check("Machine" in page.locator(".card").first.inner_text(), "card shows equipment (Machine)")
-    check(page.locator('.wk-head [data-act="pickForWorkout"]').count() == 1, "+ in the header adds exercises")
+    check(page.locator('#finishArea [data-act="pickForWorkout"]').count() == 1, "Add exercise under the exercises adds exercises")
     # tick set 1 using last time's values
     act(page, "toggleSet", 0)
     check(st(page, "state.active.ex[0].sets[0].done") is True, "ticking an empty set keeps last time's values")
@@ -1000,7 +1000,9 @@ with sync_playwright() as p:
     check(st(page, "ui.period") == 365 and page.get_by_role("heading", name="Review").is_visible(), "Review period switch stays on Review")
     page.locator("#reviewGains [data-act=openLift]").first.click()
     expect(page.locator("#nextSession")).to_be_visible()
-    check(page.locator("#liftInsights .row").count() == 4 and "×" in page.locator("#nextSession").inner_text(), "lift page shows next session and insights")
+    check("×" in page.locator("#nextSession").inner_text(), "lift page shows next time under the graph")
+    page.locator('[data-act="liftTab"][data-t="records"]').click()
+    check(page.locator("#liftInsights .row").count() == 4, "Records shows the insights")
     shot(page, "17b_lift_next")
     act(page, "back"); expect(page.get_by_role("heading", name="Review")).to_be_visible(); ok("lift back to Review")
     act(page, "back"); expect(page.get_by_role("heading", name="Analysis")).to_be_visible(); ok("Review back to Analysis")
