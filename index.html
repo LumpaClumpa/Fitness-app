@@ -1760,7 +1760,6 @@ html:not([data-theme="light"]) .numpad .pk,html:not([data-theme="light"]) .numpa
 .ffs-card.cur .kshine{animation:kshine 1s 3.6s ease-in-out both}
 @keyframes kshine{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
 .kglow{position:absolute;inset:-30px;border-radius:40px;background:radial-gradient(closest-side,rgba(160,165,175,.6),rgba(160,165,175,0));opacity:0;z-index:-1}
-.kglow.kg11{background:radial-gradient(closest-side,rgba(155,140,255,.55),rgba(155,140,255,0))}
 .ffs-card.cur .kglow{animation:kglow 1.4s 3s ease-out both}
 @keyframes kglow{0%{opacity:0;transform:scale(.8)}40%{opacity:1}100%{opacity:.35;transform:scale(1.05)}}
 .ffpopin{opacity:1}.ffs-card.cur .ffpopin{animation:kpill .5s 3.7s cubic-bezier(.3,1.6,.5,1) both}
@@ -3591,6 +3590,81 @@ html:not([data-theme="light"]) .kmini:is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.kc17
 /* the card guide: nine to a row, so each row holds three whole families and Galaxy sits alone on the last */
 .kgx .kgcols{grid-template-columns:repeat(9,minmax(0,1fr))}
 /* ==== END screens19 ==== */
+/* - */
+/* ==== SECTION anim (0.45) ==== */
+/* every card animation knows all 19 cards. --kg is the card's light (r,g,b from cardGlow) */
+.kup .kglow{background:radial-gradient(closest-side,rgba(var(--kg,160,165,175),.55),rgba(var(--kg,160,165,175),0))}
+/* with Punch on the card off (or less motion) the upgrade shows the new card at once, as its end */
+html.nopunch .knew{clip-path:none}
+html.nopunch :is(.ktool,.kburst,.kchad,.kshine,.kglow,.ffcard.up .ffgone){display:none}
+@media (prefers-reduced-motion:reduce){.ffcard.up .ffgone{display:none}}
+/* a new family (F3Promote) and Galaxy (F4Galaxy, then a star every 45). The still state is the end: the animations play from the start state */
+.ffs-card .ffcard:is(.kpro,.kgal){display:flex;flex-direction:column;align-items:center;text-align:center}
+.kpsteps{margin-top:min(22px,2.6dvh);display:flex;flex-direction:column;align-items:center;gap:10px}
+.kpsteps>span:first-child{font-size:13px;line-height:normal;color:#8E8E93}
+.kpbars{display:flex;gap:6px}.kpbars i{width:56px;height:6px;border-radius:3px;background:var(--fg)}
+.kpstage{position:relative;margin-top:min(40px,4.7dvh);width:100%;max-width:350px;aspect-ratio:350/214;flex:none}
+.kpstage>div{position:absolute;inset:0}
+.kpstage .kc{max-width:none;margin:0}
+.kpold{opacity:0}
+.kpnew .kc{box-shadow:0 26px 60px rgba(var(--kg),.45)}
+.kpburst{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,rgba(var(--kg),.55),transparent 60%);opacity:0;pointer-events:none}
+.ffs.ffs-card .ffcard.kpro .ffbig{margin:min(44px,5.2dvh) 0 0;font-size:min(34px,8.8vw);line-height:38px;font-weight:800}
+.kpsub{margin:8px 0 0;max-width:320px;font-size:16px;line-height:22px;color:#C7C7CC}
+.kppill{margin-top:22px;height:40px;padding:0 16px;border-radius:20px;background:var(--fill);display:flex;align-items:center;gap:10px;font-size:15px;line-height:normal;white-space:nowrap}
+.kppill b{font-weight:700}.kppill span{color:#8E8E93}
+.ffs-card.cur .kpbars i{animation:kpFill .35s both}
+.ffs-card.cur .kpbars i:nth-child(1){animation-delay:.2s}.ffs-card.cur .kpbars i:nth-child(2){animation-delay:.32s}.ffs-card.cur .kpbars i:nth-child(3){animation-delay:.44s}
+@keyframes kpFill{from{background:rgba(255,255,255,.18)}}
+.ffs-card.cur .kpold{animation:kpOut .9s .5s cubic-bezier(.5,0,.75,0) both}
+@keyframes kpOut{from{opacity:1;transform:none;filter:none}to{transform:translateY(-30px) scale(.86) rotate(-6deg);opacity:0;filter:blur(2px)}}
+.ffs-card.cur .kpro .kpnew{animation:kpIn 1s 1.3s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes kpIn{from{transform:translateY(60px) scale(.7) rotateX(50deg);opacity:0}}
+.ffs-card.cur .kpro .kpburst{animation:kpBurst 1.1s 1.25s ease-out both}
+@keyframes kpBurst{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:scale(1.6);opacity:0}}
+.ffs.ffs-card.cur .ffcard .kpt1{animation:kpUp .5s 2.2s both}.ffs.ffs-card.cur .ffcard .kpt2{animation:kpUp .5s 2.5s both}.ffs.ffs-card.cur .ffcard .kpt3{animation:kpUp .5s 2.8s both}
+@keyframes kpUp{from{transform:translateY(12px);opacity:0}}
+/* Galaxy: the card turns in out of the rays */
+.kgal .kpstage{margin-top:min(70px,8.3dvh)}
+.kgrays{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:repeating-conic-gradient(rgba(190,170,255,.14) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 68%);mask:radial-gradient(circle,#000 30%,transparent 68%);pointer-events:none}
+.kgal .kgin .kc{box-shadow:0 30px 70px rgba(var(--kg),.35)}
+.ffs.ffs-card .ffcard.kgal .ffbig{margin:min(56px,6.6dvh) 0 0;font-size:min(34px,8.8vw);line-height:38px;font-weight:800}
+.kgstars{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.kgstars>span:last-child{font-size:14px;line-height:normal;color:#8E8E93}
+.kgsrow{display:flex;gap:4px}.kgsrow i{display:block;width:12px;height:12px}.kgsrow svg{display:block;width:12px;height:12px;fill:#48484A}.kgsrow i.on svg{fill:#CFC4FF}
+.ffs-card.cur .kgrays{animation:kgRays 8s linear infinite,kgFade 1s .6s both}
+@keyframes kgRays{to{transform:rotate(360deg)}}@keyframes kgFade{from{opacity:0}}
+.ffs-card.cur .kgal:not(.kstar) .kgin{animation:kgIn 1.4s .3s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes kgIn{0%{transform:perspective(900px) rotateY(180deg) scale(.6);opacity:0}60%{opacity:1}100%{transform:none}}
+.ffs.ffs-card.cur .ffcard.kgal .kpt1{animation-delay:1.5s}.ffs.ffs-card.cur .ffcard.kgal .kpt2{animation-delay:1.8s}.ffs.ffs-card.cur .ffcard.kgal .kpt3{animation-delay:2.1s}
+/* a new star on Galaxy: the card comes up, a burst in its light, the new star pops in */
+.ffs-card.cur .kstar .kgin{animation:kgUp .7s .15s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes kgUp{from{opacity:0;transform:translateY(40px) scale(.92)}}
+.ffs-card.cur .kstar .kpburst{animation:kpBurst 1.1s .7s ease-out both}
+.ffs-card.cur .kstar .kgsrow i.new{animation:kgStar .5s 2.5s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes kgStar{from{transform:scale(0) rotate(-60deg);opacity:0}}
+/* light: the same, with the light page's greys */
+html[data-theme="light"] .kpsub{color:var(--ink2)}
+html[data-theme="light"] :is(.kpsteps>span:first-child,.kppill span,.kgstars>span:last-child){color:#6E6E73}
+html[data-theme="light"] .ffs-card.cur .kpbars i{animation-name:kpFillL}
+@keyframes kpFillL{from{background:rgba(0,0,0,.12)}}
+html[data-theme="light"] .kgrays{background:repeating-conic-gradient(rgba(110,80,230,.13) 0 6deg,transparent 6deg 18deg)}
+html[data-theme="light"] .kgsrow svg{fill:#D1D1D6}html[data-theme="light"] .kgsrow i.on svg{fill:#8E7BEF}
+html[data-theme="light"] .kpnew .kc{box-shadow:0 22px 50px rgba(var(--kg),.35)}
+html[data-theme="light"] .kgal .kgin .kc{box-shadow:0 26px 60px rgba(var(--kg),.3)}
+@media (prefers-reduced-motion:reduce){.kpstage *,.kgstars *,.kpbars i{animation:none!important}}
+html:not([data-theme="light"]) .kpnew .kc.kface:is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.kc17,.kc18,.kc19){box-shadow:0 26px 60px rgba(var(--kg),.45),inset 0 0 0 1px rgba(255,255,255,.14)}
+html:not([data-theme="light"]) .kgal .kgin .kc.kface{box-shadow:0 30px 70px rgba(var(--kg),.35),inset 0 0 0 1px rgba(255,255,255,.14)}
+/* the first launch (I1Splash) deals all 19 cards: 18 colours fly past faster, Galaxy stays a moment, then the black card; the rest comes .5 s later */
+.spl-cf.sh{animation:splInL .18s var(--t) cubic-bezier(.2,.8,.3,1) both,splOutR .18s calc(var(--t) + .18s) cubic-bezier(.5,0,.7,.4) forwards}
+.spl-cf.sh.top{animation:splInL .3s var(--t) cubic-bezier(.3,1.4,.5,1) both,splOutR .22s calc(var(--t) + .55s) cubic-bezier(.5,0,.7,.4) forwards}
+.spl-cf.last .spl-holes i{animation:splHole .2s calc(5.6s + var(--i) * .02s) ease-out both}
+.spl-glow{animation:splGlow 1.4s 5.4s ease-out both}
+.spl-tag{animation:splTag .4s 6.4s ease-out both}
+#splash.first .spl-go{animation-delay:6.8s}
+#splash.first .spl-bar{animation:splTag .4s 6.8s ease-out both}
+#splash.first .spl-bar span{animation:splLoad 1s cubic-bezier(.4,0,.2,1) 6.8s forwards}
+/* ==== END anim ==== */
 </style>
 </head>
 <body>
@@ -3617,16 +3691,18 @@ window.__splT = performance.now();
       const mk = sp.querySelector('.spl-mark'), fl = sp.querySelector('.spl-floor');
       mk.setAttribute('viewBox', '0 -36 1000 333'); fl.setAttribute('y', '274'); fl.setAttribute('height', '23'); fl.setAttribute('rx', '11.5'); fl.setAttribute('x', '0'); fl.setAttribute('width', '1000');
     }
-    const names = da ? ['Sort', 'Grafit', 'Stål', 'Marine', 'Skov', 'Bordeaux', 'Kobber', 'Krom', 'Perle', 'Karbon', 'Obsidian'] : ['Black', 'Graphite', 'Steel', 'Navy', 'Forest', 'Bordeaux', 'Copper', 'Chrome', 'Pearl', 'Carbon', 'Obsidian'];
+    // all 19 cards (the same names as CARDS, which is defined later in the app's own script)
+    const names = da ? ['Sort', 'Grafit', 'Stål', 'Marine', 'Skov', 'Bordeaux', 'Kobber', 'Krom', 'Perle', 'Karbon', 'Obsidian', 'Formørkelse', 'Safir', 'Smaragd', 'Rubin', 'Nordlys', 'Tåge', 'Supernova', 'Galakse']
+      : ['Black', 'Graphite', 'Steel', 'Navy', 'Forest', 'Bordeaux', 'Copper', 'Chrome', 'Pearl', 'Carbon', 'Obsidian', 'Eclipse', 'Sapphire', 'Emerald', 'Ruby', 'Aurora', 'Nebula', 'Supernova', 'Galaxy'];
     const ring = '<svg class="kring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke-width="7"/><circle cx="50" cy="50" r="30" fill="none" stroke-width="2"/><circle cx="50" cy="50" r="9" class="kd"/></svg>';
     const holes = '<div class="spl-holes">' + Array.from({ length: 45 }, (_, i) => `<i style="--i:${i}"></i>`).join('') + '</div>';
     const y = new Date().getFullYear(), L2 = (e, d) => (da ? d : e);
     const card = (n, cls, t, body) => `<div class="kc kc${n} spl-cf ${cls}"${t ? ` style="--t:${t}s"` : ''}><div class="kin">${ring}<div class="ktop"><div class="kword"><b>KAJZEN</b><span>TRAINING CLUB</span></div></div><div class="kname">${names[n - 1]}</div>${body}</div></div>`;
     const stats = (n) => `<div class="kstats"><div><span>${L2('Workouts', 'Træninger')}</span><b>${(n - 1) * 45}</b></div><div><span>${L2('Member since', 'Medlem siden')}</span><b>${y}</b></div><div><span>Streak</span><b class="kstr"><svg class="kfl" viewBox="0 0 64 80" aria-hidden="true"><path d="M32 2c4 14 22 24 22 46a22 22 0 0 1-44 0c0-12 7-20 12-26 1 8 4 12 8 14-2-14 0-24 2-34z"/></svg>${L2('1 wk', '1 u')}</b></div></div>`;
     let deck = card(1, 'first', 0, holes);
-    for (let n = 2; n <= 11; n++) deck += card(n, 'sh', (2.6 + (n - 2) * 0.2).toFixed(2), stats(n));
-    deck += card(1, 'last', '4.60', holes);
-    document.getElementById('splDeck').innerHTML = `<div class="spl-stage"><div class="spl-glow"></div>${deck}</div><div class="spl-tag">${L2('One workout, one punch. 45 punches, a new colour. Eleven cards, Black to Obsidian.', 'Én træning, ét klip. 45 klip, en ny farve. Elleve kort, fra Sort til Obsidian.')}</div>`;
+    for (let n = 2; n <= names.length; n++) deck += card(n, 'sh' + (n === names.length ? ' top' : ''), (2.6 + (n - 2) * 0.12).toFixed(2), stats(n)); // 18 colours fly past, Galaxy stays a moment
+    deck += card(1, 'last', '5.10', holes);
+    document.getElementById('splDeck').innerHTML = `<div class="spl-stage"><div class="spl-glow"></div>${deck}</div><div class="spl-tag">${L2('One workout, one punch. 45 punches, a new colour. Nineteen cards, Black to Galaxy.', 'Én træning, ét klip. 45 klip, en ny farve. Nitten kort, fra Sort til Galakse.')}</div>`;
   }
   document.documentElement.classList.add('spl');
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) { tc.dataset.app = tc.content; tc.content = document.documentElement.dataset.theme === 'light' ? '#FFFFFF' : '#000000'; }
@@ -8473,7 +8549,9 @@ function notesAfterWorkout(w, S) { // called once a workout is saved
   const g = state.goal; if (g && S.goalNow === g.count) pushNote({ kind: 'streak', title: `${g.per === 'week' ? 'Weekly' : 'Monthly'} goal reached`, body: `${g.count} workouts this ${g.per}. Streak: ${fmtStreak(S.streak)}.`, act: 'tabToday', key: 'goal:' + goalPeriods().slice(-1)[0].s });
   checkGoals();
   { const nw = state.history.length; if (nw > 0 && nw % PER_CARD === 0 && nw / PER_CARD < TOP_CARD) { const c = cardOf(nw);
-    pushNote({ kind: 'badges', card: c.n, title: L(`Card ${c.n} started`, `Kort ${c.n} er startet`), body: L(`Your card is ${cardName(c.n)} now. ${PER_CARD} punches to ${c.n < TOP_CARD ? cardName(c.n + 1) : L('the next star', 'næste stjerne')}`, `Dit kort er ${cardName(c.n)} nu. ${PER_CARD} klip til ${c.n < TOP_CARD ? cardName(c.n + 1) : 'næste stjerne'}`), act: 'tabToday', key: 'card:' + c.n }); } }
+    pushNote({ kind: 'badges', card: c.n, title: L(`Card ${c.n} started`, `Kort ${c.n} er startet`), body: L(`Your card is ${cardName(c.n)} now. ${PER_CARD} punches to ${c.n < TOP_CARD ? cardName(c.n + 1) : L('the next star', 'næste stjerne')}`, `Dit kort er ${cardName(c.n)} nu. ${PER_CARD} klip til ${c.n < TOP_CARD ? cardName(c.n + 1) : 'næste stjerne'}`), act: 'tabToday', key: 'card:' + c.n }); }
+    else if (nw > cardStart(TOP_CARD) && (nw - cardStart(TOP_CARD)) % PER_CARD === 0) { const c = cardOf(nw); // after Galaxy: a star every 45
+      pushNote({ kind: 'badges', card: TOP_CARD, title: L(`A new star on ${cardName(TOP_CARD)}`, `En ny stjerne på ${cardName(TOP_CARD)}`), body: L(`${c.stars} ${c.stars === 1 ? 'star' : 'stars'} on your card. The next comes at ${nw + PER_CARD}`, `${c.stars} ${c.stars === 1 ? 'stjerne' : 'stjerner'} på dit kort. Den næste kommer ved ${nw + PER_CARD}`), act: 'tabToday', key: 'star:' + c.stars }); } }
   if (S.badges && S.badges.length) pushNote({ kind: 'badges', title: S.badges.length === 1 ? 'New achievement' : `${S.badges.length} new achievements`, body: S.badges.map((id) => { const b = badgeById(id); return b ? badgeName(b) : id; }).join(' · '), act: 'openBadges' });
 }
 function checkNotes() { // the day-based ones; safe to call often, every note has a key
@@ -9898,6 +9976,10 @@ function saveWorkout() {
    where this workout took them · then the summary. Taps count from the start, so a double tap on Finish presses nothing;
    from 1.2 s a tap anywhere (or Continue) goes to the next screen, Skip goes to the summary. */
 let finT = [], finI = 0;
+// the light around a card in the card animations (upgrade glow, promotion burst, Galaxy rays): r,g,b for each of the 19 cards
+const CARD_GLOW = ['160,165,175', '170,170,180', '150,175,195', '70,110,210', '45,170,115', '205,55,85', '230,130,70', '215,220,230', '225,210,255', '160,160,165', '155,140,255', '255,179,92',
+  '60,120,255', '35,200,130', '255,60,100', '63,208,162', '190,90,255', '255,140,60', '150,120,255'];
+const cardGlow = (n) => CARD_GLOW[Math.max(1, Math.min(TOP_CARD, n)) - 1];
 const finOwnGoals = (w) => goalsList().filter((x) => w && x.kind === 'lift' && w.ex.some((e) => e.exId === x.exId) && (!x.hit || x.hit >= w.start));
 function finSlides(S) {
   const w = state.history.find((x) => x.id === S.id), out = ['done', 'card', 'streak'];
@@ -9918,16 +10000,41 @@ function finFxHtml(S) {
   const head = (t) => `<div class="ffhead"><span>${esc(t)}</span></div>`;
   const NW = L(['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'], ['', 'Ét', 'To', 'Tre', 'Fire', 'Fem', 'Seks', 'Syv', 'Otte', 'Ni', 'Ti']);
   const tierOf = (exId) => { const r = exId && RANK_STD[exId] && rankReady() ? rankOf(exId) : null; return TIERS[r && !r.none && r.t != null ? r.t : 4]; };
-  const H = {};
+  const H = {}, GO = {}; // GO: the Continue button's words on a screen, when they are not Continue
   H.done = `<div class="ffcheck"><svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--fg)" stroke-width="3"/><path d="M20 33l8 8 16-17" fill="none" stroke="var(--fg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <h1 class="ffbig">${L('Training finished', 'Træning færdig')}</h1><p class="ffline">${esc(S.name)}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}</p>`;
   { // the card (C3Finish, C7Upgrade): one punch for this workout; the 45th fills the card and the next colour comes in
     const full = c.n > was.n || (c.n === TOP_CARD && c.done === 0 && c.stars > was.stars);
-    if (full) {
+    const promo = full && c.n > was.n && cardFamily(was.n).key !== cardFamily(c.n).key; // the last card of a family filled: a new family (F3Promote, F4Galaxy)
+    const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.8z"/></svg>';
+    const front = (k, w, cls) => `<span class="kc kc${k} kface${cls ? ' ' + cls : ''}"><span class="kin">${cardFrontInner({ ...c, n: k, stars: k === TOP_CARD ? cardOf(w).stars : 0 }, { workouts: w })}</span></span>`;
+    if (promo && c.n === TOP_CARD) { // Galaxy (F4Galaxy): rays, the card turns in, the stars to come
+      GO.card = L('Show my card', 'Vis mit kort');
+      H.card = `${head(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kgal" style="--kg:${cardGlow(c.n)}">
+        <div class="kpstage" role="img" aria-label="${esc(L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`))}"><span class="kgrays" aria-hidden="true"></span><div class="kgin">${front(c.n, n)}</div></div>
+        <h1 class="ffbig kpt1">${esc(cardName(c.n))}</h1>
+        <p class="kpsub kpt2">${esc(L(`${n} workouts. You reached the top card of the club.`, `${n} træninger. Du har nået klubbens øverste kort.`))}</p>
+        <div class="kgstars kpt3"><span class="kgsrow" aria-hidden="true">${[0, 1, 2].map((i) => `<i${i === 0 ? ' class="on"' : ''}>${STAR}</i>`).join('')}</span><span>${L(`Every ${PER_CARD} more workouts adds a star`, `For hver ${PER_CARD} træninger mere får du en stjerne`)}</span></div></div>`;
+    } else if (promo) { // a new family (F3Promote): the three steps fill, the old card lifts away, the new one flies in
+      const fw = cardFamily(was.n), fn = cardFamily(c.n);
+      H.card = `${head(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kpro" style="--kg:${cardGlow(c.n)}">
+        <div class="kpsteps"><span>${esc(L(`${fw.en}, all three steps`, `${fw.da}, alle tre trin`))}</span><span class="kpbars" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        <div class="kpstage" role="img" aria-label="${esc(L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`))}"><div class="kpold" aria-hidden="true">${front(was.n, n - 1)}</div><span class="kpburst" aria-hidden="true"></span><div class="kpnew">${front(c.n, n)}</div></div>
+        <h1 class="ffbig kpt1">${esc(L(`Promoted to ${fn.en}`, `Forfremmet til ${fn.da}`))}</h1>
+        <p class="kpsub kpt2">${esc(L(`Card ${c.n}, ${cardName(c.n)}. A new family, so the card gets a new finish too.`, `Kort ${c.n}, ${cardName(c.n)}. En ny familie, så kortet får også en ny finish.`))}</p>
+        <div class="kppill kpt3"><b>${esc(cardFamilyLabel(c.n))}</b><span>${esc(L(`${cardName(c.n + 1)} at ${cardStart(c.n + 1)}`, `${cardName(c.n + 1)} ved ${cardStart(c.n + 1)}`))}</span></div></div>`;
+    } else if (full && c.n === TOP_CARD) { // after Galaxy: a small moment for each new star
+      const k = c.stars, shown = Math.min(9, k + (k < 9 ? 1 : 0));
+      H.card = `${head(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kgal kstar" style="--kg:${cardGlow(c.n)}">
+        <div class="kpstage" role="img" aria-label="${esc(L(`${cardName(c.n)} with ${k} ${k === 1 ? 'star' : 'stars'}`, `${cardName(c.n)} med ${k} ${k === 1 ? 'stjerne' : 'stjerner'}`))}"><span class="kpburst" aria-hidden="true"></span><div class="kgin">${front(c.n, n)}</div></div>
+        <h1 class="ffbig kpt1">${esc(L(`A new star on ${cardName(TOP_CARD)}`, `En ny stjerne på ${cardName(TOP_CARD)}`))}</h1>
+        <p class="kpsub kpt2">${esc(L(`${n} workouts. ${k} ${k === 1 ? 'star' : 'stars'} on your ${cardName(TOP_CARD)} card.`, `${n} træninger. ${k} ${k === 1 ? 'stjerne' : 'stjerner'} på dit ${cardName(TOP_CARD)}-kort.`))}</p>
+        <div class="kgstars kpt3"><span class="kgsrow" aria-hidden="true">${Array.from({ length: shown }, (_, i) => `<i class="${i < k ? 'on' : ''}${i === Math.min(k, 9) - 1 ? ' new' : ''}">${STAR}</i>`).join('')}</span><span>${L(`The next star comes at ${n + PER_CARD}`, `Næste stjerne kommer ved ${n + PER_CARD}`)}</span></div></div>`;
+    } else if (full) {
       const old = { ...c, ...was, done: PER_CARD };
       H.card = `${head(`${L('Workout', 'Træning')} ${n}, ${S.name}`)}<div class="ffcard up"><p class="ffline ffgone">${L(`The last punch on card ${was.n}`, `Det sidste klip på kort ${was.n}`)}</p>
         <h1 class="ffbig ffpopin">${c.n > was.n ? L(`Upgraded to ${cardName(c.n)}`, `Opgraderet til ${cardName(c.n)}`) : L(`A new star on ${cardName(TOP_CARD)}`, `En ny stjerne på ${cardName(TOP_CARD)}`)}</h1>
-        <div class="kup"><span class="kglow kg${c.n}" aria-hidden="true"></span><div class="kupin">
+        <div class="kup" style="--kg:${cardGlow(c.n)}"><span class="kglow" aria-hidden="true"></span><div class="kupin">
           <span class="kc kc${was.n} kface kbk kback"><span class="kin">${cardBackInner(old, { punch: true, noQr: false, countHtml: `<b>${PER_CARD} ${L('of', 'af')} ${PER_CARD}</b>, ${L('the card is full', 'kortet er fuldt')}` })}</span></span>
           <span class="kc kc${was.n} kface"><span class="kin">${cardFrontInner({ ...c, n: was.n, stars: was.stars }, { workouts: n - 1 })}</span></span>
           <span class="kc kc${c.n} kface knew"><span class="kin">${cardFrontInner(c)}</span><span class="kshine"></span></span></div></div>
@@ -10019,7 +10126,7 @@ function finFxHtml(S) {
   return `<div class="finfx" id="finFx" role="dialog" aria-label="${L('Training finished', 'Træning færdig')}" data-act="finNext" data-k="done">
     <div class="ffdots" aria-hidden="true">${slides.map(() => '<i></i>').join('')}</div>
     <button class="ffskip" data-act="finSkip">${L('Skip', 'Spring over')}</button>
-    ${slides.map((k) => `<section class="ffs ffs-${k}${k === 'done' ? ' cur' : ''}" data-k="${k}">${H[k]}</section>`).join('')}
+    ${slides.map((k) => `<section class="ffs ffs-${k}${k === 'done' ? ' cur' : ''}" data-k="${k}"${GO[k] ? ` data-go="${esc(GO[k])}"` : ''}>${H[k]}</section>`).join('')}
     <button class="btn ffgo" data-act="finNext">${L('Continue', 'Fortsæt')}</button></div>`;
 }
 function finShow(i) {
@@ -10027,6 +10134,7 @@ function finShow(i) {
   const sl = [...fx.querySelectorAll('.ffs')]; if (i >= sl.length) { finEnd(); return; }
   finI = i; sl.forEach((x, k) => x.classList.toggle('cur', k === i));
   fx.dataset.k = sl[i].dataset.k;
+  { const go = fx.querySelector('.ffgo'); if (go) go.textContent = sl[i].dataset.go || L('Continue', 'Fortsæt'); } // the Galaxy reveal says Show my card (F4Galaxy)
   fx.querySelectorAll('.ffdots i').forEach((d, k) => d.classList.toggle('on', k < i));
   if (sl[i].dataset.k === 'nums' && !calm()) countUps(sl[i], 250);
   window.__finAt = Date.now();
@@ -11808,7 +11916,7 @@ let appReady = false;
   ]).then(() => { appReady = true; });
   const done = () => { sp.remove(); document.documentElement.classList.remove('spl'); const tc = document.querySelector('meta[name="theme-color"]'); if (tc && tc.dataset.app) tc.content = tc.dataset.app; };
   const end = () => { if (gone) return; gone = true; sp.classList.add('ready'); setTimeout(() => { sp.classList.add('out'); setTimeout(done, 340); }, 100); };
-  const played = new Promise((r) => setTimeout(r, Math.max(0, (window.__splFirst ? 7400 : 1200) - (performance.now() - (window.__splT || 0))))); // the first time the whole deck plays
+  const played = new Promise((r) => setTimeout(r, Math.max(0, (window.__splFirst ? 7900 : 1200) - (performance.now() - (window.__splT || 0))))); // the first time the whole deck plays
   Promise.all([loaded, played]).then(end);
   sp.addEventListener('click', () => loaded.then(end));
 })();
