@@ -1925,7 +1925,143 @@ html[data-theme="light"] :is(.mecard,.lbrow.me){background:var(--fill)}
 /* ==== END workout ==== */
 /* - */
 /* ==== SECTION results (0.42 drafts) ==== */
-/* keep this line */
+/* the finish screens, as AppD1Records, AppD2Numbers, AppD3Goal, C3Finish, C7Upgrade and K2Finish: dots, a row with the workout and Skip, then the screen */
+.finfx{padding:0}
+.ffs{justify-content:flex-start;align-items:stretch;gap:0;padding:calc(env(safe-area-inset-top) + 26px) 20px calc(104px + env(safe-area-inset-bottom));overflow:hidden}
+.ffs.ffs-done{justify-content:center;align-items:center;gap:16px;padding-top:72px}
+.ffs-done .ffbig{font-weight:800}
+.ffdots{top:calc(env(safe-area-inset-top) + 22px);left:20px;right:20px;gap:4px}
+.ffdots i{height:4px;border-radius:2px;background:var(--fill2)}
+.ffdots i.on{background:var(--fg)}
+.ffskip{top:calc(env(safe-area-inset-top) + 26px);right:8px;height:44px;padding:0 12px;font-size:15px;font-weight:600;color:var(--fg)}
+.ffhead{height:44px;flex:none;display:flex;align-items:center;padding-right:64px;font-size:15px;color:var(--muted);text-align:left;min-width:0}
+.ffhead span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ffgo{left:20px;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));height:56px;border-radius:28px;font-size:17px;font-weight:700}
+.ffs:not(.ffs-done) .ffbig:not(.ffpopin){animation:none;font-weight:800}
+.ffs:not(.ffs-done) .ffline:not(.fflate2):not(.ffgone){animation:none}
+.ffsub2{margin:4px 0 0;font-size:15px;color:var(--ink2)}
+/* the punch (C3Finish) */
+.ffs-card .ffcard{max-width:none}
+.ffs-card .ffbig{margin-top:20px;font-size:min(34px,8.8vw);line-height:38px}
+.ffs-card .ffcard>.ffline:not(.fflate2):not(.ffgone){margin-top:6px;font-size:16px;color:var(--ink2)}
+.ffs-card .ffcard>.kc{margin-top:56px;max-width:350px}
+.ffs-card .ffpill{margin-top:28px}
+.ffs-card .fflate2{margin-top:14px;font-size:15px;color:var(--ink2)}
+/* the upgrade (C7Upgrade) */
+.ffs-card .ffcard.up .ffgone{margin-top:28px;font-size:16px;color:var(--ink2);overflow:hidden}
+.ffs-card .ffcard.up .ffbig{margin-top:26px}
+.ffs-card .kup{margin-top:56px;max-width:350px}
+/* the streak on the card, the week stamped on its stub (K2Finish) */
+.ffs-streak{text-align:left}
+.ffs-streak .ffbig{margin-top:23px;font-size:min(40px,10.3vw);line-height:44px}
+.ffs-streak .ffsub2{margin-top:6px;font-size:16px}
+:where(.ffticket,.ffstrip){--cbg:#000;--cfg:#fff;--csub:#AEAEB2;--cstr:#FF9F2E}
+.ffticket{--r:calc(min(350px,100vw - 40px) * .06286);position:relative;margin-top:22px;width:100%;max-width:350px;align-self:center;border-radius:var(--r);background:var(--cbg);color:var(--cfg);transform:rotate(-1.5deg);container-type:inline-size}
+html:not([data-theme="light"]) .ffticket:is(.kc1,.kc2,.kc10,.kc11){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.ffticket:is(.kc8,.kc9){box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.ffticket .ffttop{background:none;max-width:none;border-radius:var(--r) var(--r) 0 0;box-shadow:none!important}
+.ffticket .kstr span{font-size:inherit;color:inherit;display:inline}
+.ffticket .kstr .ffnum{display:inline-grid;height:1.2em;font-size:inherit;line-height:1.2em;font-weight:inherit;color:inherit}
+.ffticket .kstr .ffnum>span{display:block}
+.ffticket .kstats .ffplus{display:inline;font-size:calc(13 * var(--u));font-weight:700;color:#30d158}
+.ffstub{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 22px;border-top:2px dashed rgba(255,255,255,.26);border-radius:0 0 var(--r) var(--r)}
+.ffticket:is(.kc8,.kc9) .ffstub{border-top-color:rgba(0,0,0,.2)}
+.ffnotch{position:absolute;left:-10px;top:-11px;width:20px;height:20px;border-radius:10px;background:var(--bg)}
+.ffnotch.r{left:auto;right:-10px}
+.ffstubt{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.ffstubt b{font-size:15px;font-weight:700;white-space:nowrap}.ffstubt span{font-size:12px;color:var(--csub);white-space:nowrap}
+.ffs-streak .ffweek{margin:0;gap:8px;flex:none}
+.ffs-streak .ffd{gap:4px;animation:none}
+.ffs-streak .ffd i{--s:min(40px,(100cqw - 92px) / 7);width:40px;height:40px;border-radius:50%;background:none;border:1.5px dashed var(--csub);box-sizing:border-box;color:#000}
+.ffs-streak .ffd.on i{background:#fff;border:0}
+.ffticket:is(.kc8,.kc9) .ffd.on i{background:#000;color:#fff}
+.ffs-streak .ffd i svg{width:16px;height:16px;stroke-width:2.6}
+.ffs-streak .ffd.today i{background:#FF9F2E;color:#000;transform:rotate(-8deg);box-shadow:0 0 0 4px rgba(255,159,46,.25);animation:ffStampIn .5s .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes ffStampIn{from{opacity:0;transform:scale(1.8) rotate(-30deg)}to{opacity:1;transform:rotate(-8deg)}}
+.ffs-streak .ffd.today i svg{animation:none}
+.ffs-streak .ffd b{font-size:11px;font-weight:400;color:var(--csub);white-space:nowrap}
+.ffs-streak .ffd.today b{color:#FF9F2E;font-weight:600}
+.ffticket:is(.kc8,.kc9) .ffd.today b{color:var(--cstr)}.ffticket:is(.kc8,.kc9) .kstats .ffplus{color:#1f8a4c}
+.ffstub.many,.ffstub:has(.ffd:nth-child(5)){flex-direction:column;align-items:flex-start}
+.ffstub:has(.ffd:nth-child(5)) .ffweek{gap:6px}
+.ffstub:has(.ffd:nth-child(5)) .ffd i{width:var(--s);height:var(--s)}
+@container (max-width:330px){.ffstub{flex-direction:column;align-items:flex-start}.ffs-streak .ffd i{width:var(--s);height:var(--s)}}
+.fftiles{margin-top:26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.fftiles>div{padding:14px 4px;border-radius:16px;background:var(--fill);min-width:0}
+.fftiles b{display:block;font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fftiles span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+@media (max-width:359px){.fftiles b{font-size:18px}}
+.fftiles .pr b{color:#1f8a4c}html:not([data-theme="light"]) .fftiles .pr b{color:var(--up)}
+/* new records (AppD1Records) */
+.ffrec{margin-top:40px;text-align:center}
+.ffstamp{display:inline-flex;width:120px;height:120px;border-radius:50%;border:5px solid var(--rr);background:var(--rf);color:var(--rr);align-items:center;justify-content:center;font-size:40px;font-weight:800;box-sizing:border-box;animation:ffStamp .55s .2s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes ffStamp{from{opacity:0;transform:scale(2) rotate(-25deg)}to{opacity:1;transform:none}}
+.ffs-prs .ffbig{margin-top:18px;font-size:32px;line-height:38px}
+.ffs-prs .ffprs{margin-top:28px;gap:10px;max-width:none}
+.ffs-prs .ffpr{align-items:center;flex-wrap:nowrap;gap:14px;padding:16px;border-radius:18px;background:var(--fill);border:0;animation:ffUp .45s calc(.7s + var(--k) * .15s) cubic-bezier(.3,1.3,.5,1) both}
+@keyframes ffUp{from{opacity:0;transform:translateY(24px)}}
+.ffprb{width:52px;height:52px;border-radius:50%;background:var(--rf);border:3px solid var(--rr);box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:var(--rr);font-size:13px;font-weight:800;flex:none}
+.ffprt{flex:1;min-width:0;display:flex;flex-direction:column}
+.ffs-prs .ffprn{font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ffprt span{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ffs-prs .ffprv{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+/* your numbers (AppD2Numbers) */
+.ffs-nums .ffbig,.ffs-goals .ffbig{margin-top:40px;font-size:32px;line-height:36px;text-align:center}
+.ffs-nums .ffsub2,.ffs-goals .ffsub2{text-align:center}
+.ffs-nums .ffnums{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:none;text-align:center}
+.ffs-nums .ffn{display:block;padding:22px 8px;border-radius:20px;background:var(--fill);border:0;animation:none;min-width:0}
+.ffs-nums .ffn b{display:block;font-size:34px;line-height:normal;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ffs-nums .ffn b span{font-size:inherit;color:inherit}
+.ffs-nums .ffn b small{font-size:18px;font-weight:800}
+.ffs-nums .ffn .ffl{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+@media (max-width:359px){.ffs-nums .ffn b{font-size:28px}}
+.ffstrip{margin-top:20px;padding:14px 16px;border-radius:18px;background:var(--cbg);color:var(--cfg);display:flex;align-items:center;gap:12px;text-align:left}
+.ffstrip b{flex:1;font-size:15px;font-weight:700}.ffstrip span:last-child{font-size:13px;color:var(--csub)}
+.ffs-nums #ffVolPct{margin-top:14px;text-align:center;font-size:15px;color:var(--muted)}
+/* closer to your goal (AppD3Goal) */
+.ffpct{margin-top:44px;text-align:center}
+.ffpct span{font-size:64px;font-weight:800;font-variant-numeric:tabular-nums}
+.ffplusp{display:inline-flex;margin-left:8px;vertical-align:28px;height:30px;padding:0 10px;border-radius:15px;background:var(--fg);color:var(--on-fg);font-size:15px;font-weight:700;align-items:center;animation:ffPp .45s 1.3s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes ffPp{from{opacity:0;transform:scale(.5)}}
+.ffbar2{margin-top:20px;height:14px;border-radius:7px;background:var(--fill);overflow:hidden;position:relative}
+.ffbar2 i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.ffbar2 .a{background:#8e8e93}.ffbar2 .b{background:var(--fg);animation:ffGrow 1.1s .4s cubic-bezier(.3,1,.4,1) both}
+@keyframes ffGrow{from{width:var(--a)}}
+.ffends{margin-top:8px;display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted)}
+.ffnote{margin-top:28px;padding:14px 16px;border-radius:18px;background:var(--fill);font-size:15px;line-height:21px;text-align:left}
+.ffs-goals .ffgoals{margin-top:14px;gap:10px;max-width:none}
+.ffs-goals .ffg{padding:14px 16px;border-radius:18px;background:var(--fill);border:0;gap:8px;animation:none}
+.ffs-goals .ffgt{font-size:15px}
+@media (max-height:700px){.ffs-nums .ffbig,.ffs-goals .ffbig,.ffrec{margin-top:20px}.ffpct{margin-top:24px}.ffs-card .ffcard>.kc,.ffs-card .kup{margin-top:32px}}
+/* the summary (AppD4Summary): the dots all filled, Workout complete, three numbers, the card that turns, the exercises, two buttons */
+main.sumv{gap:0;padding:calc(env(safe-area-inset-top) + 16px) 20px 0}
+.sumdots{display:flex;gap:4px;height:4px;margin:6px 0 24px}
+.sumdots i{flex:1;border-radius:2px;background:var(--fg)}
+.sumv .sumtop{display:block}
+.sumv .sumdone{margin:6px 0 0;font-size:min(34px,8.7vw);line-height:38px;font-weight:800;white-space:nowrap}
+.sumv .sumstats.sum3{margin-top:14px;grid-template-columns:1fr 1fr 1.5fr;gap:8px}
+.sumv .sum3>div{padding:12px 14px;border-radius:16px;background:var(--fill);border:0;gap:0}
+.sumv .sum3 .lab{font-size:13px;line-height:normal;color:var(--muted)}
+.sumv .sum3 .val{margin-top:2px;font-size:22px;line-height:normal;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sumv .sum3 .val span{font-size:inherit;color:inherit}
+.sumv .sum3 .val small{font-size:14px;font-weight:800}
+@media (max-width:359px){.sumv .sum3>div{padding:12px 10px}.sumv .sum3 .val{font-size:18px}.sumv .sum3 .val small{font-size:12px}}
+.sumv #sumCard{margin-top:14px}
+.sumv .sumexlist{margin-top:14px}
+.sumv .sumexlist>.label{margin:0;padding:0;font-size:13px;font-weight:600;color:var(--muted)}
+.sumv .sumexlist .row{min-height:45px;height:45px;padding:0;gap:10px;border-top:0;border-bottom:1px solid var(--line);font-size:15px}
+.sumv .sumexlist .row>span:first-child{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sumv .sumexlist .row .right{font-size:15px;line-height:normal;color:var(--muted);font-family:inherit}
+.sumextra{margin-top:40px;display:flex;flex-direction:column;gap:28px}
+.sumextra .recordhead h2{font-size:22px;line-height:1.15;font-weight:800}
+.sumv .sumbtns{position:sticky;bottom:0;z-index:2;margin-top:auto;padding:12px 0 calc(24px + env(safe-area-inset-bottom));background:var(--bg);display:grid;grid-template-columns:1.35fr 1fr;gap:8px}
+.sumv .sumextra+.sumbtns{margin-top:24px}
+.sumv .sumbtns::before{content:'';position:absolute;left:0;right:0;top:-32px;height:32px;background:linear-gradient(rgba(255,255,255,0),var(--bg));pointer-events:none}
+html:not([data-theme="light"]) .sumv .sumbtns::before{background:linear-gradient(rgba(0,0,0,0),var(--bg))}
+.sumv .sumbtns .btn{height:50px;border-radius:25px;font-size:15px;font-weight:700;padding:0 10px}
+.sumv .sumbtns .btn.ghost{font-size:14px;background:var(--fill);color:var(--fg)}
+@media (max-width:359px){.sumv .sumbtns{grid-template-columns:1.55fr 1fr}.sumv .sumbtns .btn.ghost{font-size:13px;padding:0 8px}}
+@media (prefers-reduced-motion:reduce){.ffstamp,.ffs-prs .ffpr,.ffplusp,.ffbar2 .b,.ffs-streak .ffd.today i{animation:none!important}}
 /* ==== END results ==== */
 /* - */
 /* ==== SECTION splits (0.42 drafts) ==== */
@@ -3161,7 +3297,7 @@ function summarize(a) {
     const prior = bestSet(all);
     if (prior && e1(cur) > e1(prior) + 0.01) {
       const diff = cur.kg > 0 ? 'e1RM +' + fmtNum(Math.round((e1(cur) - e1(prior)) * 10) / 10) + ' kg' + (lowConf(cur) ? ' (rough)' : '') : '+' + (cur.reps - prior.reps) + ' reps';
-      prs.push({ name: exName(e.exId), set: cur, diff });
+      prs.push({ name: exName(e.exId), exId: e.exId, set: cur, prior, diff });
     }
     // heavier than last time? compare top working weight with the previous session of this exercise
     const last = lastSets(e.exId);
@@ -5122,30 +5258,29 @@ function vSummary() {
   // records: the headline above already says how many
   if (S.upLifts) rows.push(['Weight', `+${fmtNum(Math.round(S.upKg * 10) / 10)} kg on ${S.upLifts} lift${S.upLifts > 1 ? 's' : ''}`]);
   if (S.cMin && S.volume > 0) rows.push(['Cardio', fmtCardio({ min: S.cMin, km: S.cKm })]);
-  const unit = S.streak.per + (S.streak.n === 1 ? '' : 's');
-  const exList = w ? w.ex.map((e) => {
-    const best = bestSet(e.sets);
-    const right = isCardio(e.exId) ? fmtCardio(cardioTotal(e.sets)) : e.sets.length + ' set' + (e.sets.length === 1 ? '' : 's') + (best ? ' · best ' + fmtSet(best) : '');
-    return `<div class="row"><span>${esc(exName(e.exId))}</span><span class="right">${esc(right)}</span></div>`;
-  }).join('') : '';
-  const stats = [[fmtDur(S.dur), 'Time'], [String(S.sets), 'Sets'], S.volume > 0 ? [fmtNum(Math.round(S.volume)) + ' kg', 'Volume'] : S.cMin ? [fmtCardio({ min: S.cMin }), 'Cardio'] : null].filter(Boolean);
+  const dm = fmtDur(S.dur).match(/^(\d+) min$/); // the number counts up, the unit stays small beside it (AppD4Summary)
+  const stats = [[dm ? dm[1] : fmtDur(S.dur), dm ? ' min' : '', L('Time', 'Tid')], [String(S.sets), '', L('Sets', 'Sæt')], S.volume > 0 ? [fmtNum(Math.round(S.volume)), ' kg', L('Volume', 'Volumen')] : S.cMin ? [fmtCardio({ min: S.cMin }), '', 'Cardio'] : null].filter(Boolean);
   const intro = S.intro && !window.__noFinFx; S.intro = false;
   if (intro) finStart();
   const n = S.count || state.history.length, c = cardInfo(n), before = S.streakBefore == null ? S.streak.n : S.streakBefore;
   const prOf = (e) => S.prs.some((q) => q.exId === e.exId || q.name === exName(e.exId));
   const exRows = w ? w.ex.map((e) => { const best = bestSet(e.sets);
-    const right = isCardio(e.exId) ? fmtCardio(cardioTotal(e.sets)) : e.sets.length + ' ' + L(e.sets.length === 1 ? 'set' : 'sets', 'sæt') + (best ? ', ' + fmtSet(best) : '');
+    const right = isCardio(e.exId) ? fmtCardio(cardioTotal(e.sets)) : best ? fmtSet(best) : e.sets.length + ' ' + L(e.sets.length === 1 ? 'set' : 'sets', 'sæt');
     return `<div class="row"><span>${esc(exName(e.exId))}</span>${prOf(e) ? '<span class="prchip">PR</span>' : ''}<span class="right">${esc(right)}</span></div>`; }).join('') : '';
   // the card turns over after a moment: the streak on the front ticks up, then the new punch lands on the back
   const sumCard = `<div class="kflip sumflip" id="sumCard"><button class="kflipin sumturn${intro ? ' wait' : ''}" data-act="sumCardAgain" aria-label="${esc(L(`Card ${c.n}. Streak ${fmtStreak(S.streak)}, workout ${n} punched, ${c.done} of ${PER_CARD}. Tap to see it again`, `Kort ${c.n}. Streak ${fmtStreakL(S.streak)}, træning ${n} klippet, ${c.done} af ${PER_CARD}. Tryk for at se det igen`))}">
       <span class="kc kc${c.n} kface"><span class="kin">${cardFrontInner(c, { workouts: n, streakHtml: `<span class="kcnt3"><span class="o">${before}</span><span class="n" id="sumStreakN">${S.streak.n}</span></span><span>${S.streak.per === 'week' ? L('wk', 'u') : L('mo', 'md')}</span>` })}</span></span>
-      <span class="kc kc${c.n} kface kbk kback"><span class="kin">${cardBackInner(c, { noQr: true, big: true, pop: true, ring: true, badge: `<span class="kupd">${L('Card updated', 'Kort opdateret')}</span>`, countHtml: `<b><span class="kcnt3 p"><span class="o">${Math.max(0, c.done - 1)}</span><span class="n">${c.done}</span></span> ${L('of', 'af')} ${PER_CARD}</b>, ${esc(nextCardText(c))}` })}</span></span></button></div>`;
+      <span class="kc kc${c.n} kface kbk kback"><span class="kin">${cardBackInner(c, { noQr: true, big: true, pop: true, ring: true, badge: `<span class="kupd">${L('Card updated', 'Kort opdateret')}</span>`, countHtml: `<b><span class="kcnt3 p"><span class="o">${Math.max(0, c.done - 1)}</span><span class="n">${c.done}</span></span> ${L('of', 'af')} ${PER_CARD}</b>, ${esc(c.n < 11 ? L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to ${cardName(c.n + 1)}`, `${c.left} klip til ${cardName(c.n + 1)}`) : nextCardText(c))}` })}</span></span></button></div>`;
+  // as AppD4Summary: the dots all filled, Workout complete, three numbers, the card, the exercises; everything else follows below
   return `${intro ? finFxHtml(S) : ''}
-  <main class="screen sumv${intro ? ' sumhold' : ''}" style="gap:16px">
-    <div class="sumtop" id="sumTop"><h1 class="sumdone">${L('Workout complete', 'Træning færdig')}</h1><span class="sumsub">${esc(S.name)} · ${fmtDur(S.dur)} · ${S.sets} ${L('sets', 'sæt')}</span></div>
-    <div class="sumstats sum3">${stats.map(([v, k]) => `<div><span class="lab">${k}</span><span class="val${intro ? ' cu' : ''}">${esc(v)}</span></div>`).join('')}</div>
+  <main class="screen sumv${intro ? ' sumhold' : ''}">
+    <div class="sumdots" aria-hidden="true">${finSlides(S).map(() => '<i></i>').join('')}</div>
+    <div class="sumtop" id="sumTop"><h1 class="sumdone">${L('Workout complete', 'Træning færdig')}</h1><span class="vh">${esc(S.name)}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}</span></div>
+    <div class="sumstats sum3">${stats.map(([v, u, k]) => `<div><span class="lab">${k}</span><span class="val"><span${intro ? ' class="cu"' : ''}>${esc(v)}</span>${u ? `<small>${u}</small>` : ''}</span></div>`).join('')}</div>
     ${sumCard}
+    ${w ? `<section class="list sumexlist" id="sumExercises"><h2 class="label">${esc(S.name)}, ${w.ex.length} ${L(w.ex.length === 1 ? 'exercise' : 'exercises', w.ex.length === 1 ? 'øvelse' : 'øvelser')}</h2>${exRows}</section>` : ''}
     <span class="vh" id="streakLabel">${S.streak.n} ${esc(L(S.streak.per === 'week' ? (S.streak.n === 1 ? 'week in a row' : 'weeks in a row') : (S.streak.n === 1 ? 'month in a row' : 'months in a row'), S.streak.per === 'week' ? 'uger i træk' : 'måneder i træk'))}</span>
+    <div class="sumextra">
     <div class="recordhead">${top ? `<span class="k">${S.prs.length > 1 ? `Record day · ${S.prs.length} new records` : 'New record'}</span>` : ''}
       <h2 class="title" id="sumHead" style="margin:0">${esc(top ? top.name : head)}</h2>
       ${top ? `<div class="v"><span class="mono">${esc(fmtSet(top.set).replace(' kg', ''))}</span><span class="mono">${esc(top.diff)}</span></div>` : ''}</div>
@@ -5158,7 +5293,7 @@ function vSummary() {
     ${S.quests && S.quests.length ? `<section class="list" id="questDone"><div class="label">${S.quests.length === 1 ? 'Quest complete' : S.quests.length + ' quests complete'}</div>${S.quests.map((q) => `<div class="quest done"><span class="qmark on">${svg('<path d="M20 6 9 17l-5-5"/>', 14, 2)}</span><span class="qmain"><span class="qtop"><span>${esc(q.title)}</span></span></span></div>`).join('')}</section>` : ''}
     ${S.badges && S.badges.length ? `<section id="newBadges"><div class="label">${S.badges.length === 1 ? L('New achievement', 'Ny præstation') : L('New achievements', 'Nye præstationer')}</div><div class="bgrid">${S.badges.map((id) => badgeCell(badgeById(id))).join('')}</div></section>` : ''}
     ${sumCountHtml(S, w)}
-    ${w ? `<section class="list sumexlist" id="sumExercises"><div class="label">${esc(S.name)}, ${w.ex.length} ${L(w.ex.length === 1 ? 'exercise' : 'exercises', w.ex.length === 1 ? 'øvelse' : 'øvelser')}</div>${exRows}</section>` : ''}
+    </div>
     <section class="sumbtns"><button class="btn ghost" data-act="finReplay" id="finReplay">${L('See the highlights again', 'Se højdepunkterne igen')}</button><button class="btn" data-act="summaryDone">${L('Done', 'Færdig')}</button></section></main>`;
 }
 function vEditProfile() {
@@ -7326,32 +7461,23 @@ function finSlides(S) {
 function finFxHtml(S) {
   const st = S.streak, before = S.streakBefore == null ? st.n : S.streakBefore, up = st.n > before, per = st.per;
   const w = state.history.find((x) => x.id === S.id), slides = finSlides(S);
-  const unitN = (n) => (per === 'week' ? L(n === 1 ? 'week in a row' : 'weeks in a row', n === 1 ? 'uge i træk' : 'uger i træk') : L(n === 1 ? 'month in a row' : 'months in a row', n === 1 ? 'måned i træk' : 'måneder i træk'));
-  const mon = startOfDay(Date.now() - todayIndex() * DAY), ti = todayIndex();
-  const days = Array.from({ length: 7 }, (_, d) => state.history.some((x) => x.start >= mon + d * DAY && x.start < mon + (d + 1) * DAY && x.id !== S.id));
-  const names = L(['M', 'T', 'W', 'T', 'F', 'S', 'S'], ['M', 'T', 'O', 'T', 'F', 'L', 'S']);
+  const n = S.count || state.history.length, c = cardInfo(n), was = cardOf(n - 1);
+  const mon = startOfDay(Date.now() - todayIndex() * DAY);
   const perStart = per === 'week' ? mon : new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
-  const inPer = state.history.filter((x) => x.start >= perStart).length, need = st.need || 1;
-  const sub = up ? (before ? L('Streak extended', 'Streaken er forlænget') : L('A new streak starts', 'En ny streak starter'))
-    : inPer >= need ? L(per === 'week' ? 'This week is done' : 'This month is done', per === 'week' ? 'Denne uge er klaret' : 'Denne måned er klaret')
-    : L(`${inPer} of ${need} this ${per}. ${need - inPer} more keeps it going`, `${inPer} af ${need} denne ${per === 'week' ? 'uge' : 'måned'}. ${need - inPer} mere holder den i gang`);
+  const inPerW = state.history.filter((x) => x.start >= perStart), inPer = inPerW.length, need = st.need || 1;
   const roll = (a, b) => `<span class="ffnum${a !== b ? ' roll' : ''}" aria-label="${b}"><span class="o">${a}</span><span class="n">${b}</span></span>`;
+  // the row under the dots, as in the drafts: what you trained on the left, Skip on the right
+  const head = (t) => `<div class="ffhead"><span>${esc(t)}</span></div>`;
+  const NW = L(['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'], ['', 'Ét', 'To', 'Tre', 'Fire', 'Fem', 'Seks', 'Syv', 'Otte', 'Ni', 'Ti']);
+  const tierOf = (exId) => { const r = exId && RANK_STD[exId] && rankReady() ? rankOf(exId) : null; return TIERS[r && !r.none && r.t != null ? r.t : 4]; };
   const H = {};
   H.done = `<div class="ffcheck"><svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--fg)" stroke-width="3"/><path d="M20 33l8 8 16-17" fill="none" stroke="var(--fg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <h1 class="ffbig">${L('Training finished', 'Træning færdig')}</h1><p class="ffline mono">${esc(S.name)} · ${fmtDur(S.dur)} · ${S.sets} ${L('sets', 'sæt')}</p>`;
-  H.streak = `<div class="fflame${up ? ' up' : ''}" aria-hidden="true"><svg class="ffoff" viewBox="0 0 64 80"><path d="${FLAME_OUT}" fill="var(--raised2)"/></svg>
-        <svg class="ffon" viewBox="0 0 64 80"><path d="${FLAME_OUT}" fill="var(--streak)"/><path d="${FLAME_IN}" fill="#FFF" fill-opacity=".42"/></svg></div>
-      <div class="ffcount">${roll(up ? before : st.n, st.n)}<span class="ffunit">${esc(unitN(st.n))}</span></div>
-      <div class="ffsub${up ? ' up' : ''}" id="ffSub">${esc(sub)}</div>
-      <div class="ffweek" aria-label="${L('This week', 'Denne uge')}">${days.map((on, d) => `<span class="ffd${on ? ' on' : ''}${d === ti ? ' today' : ''}"><i>${on || d === ti ? ICON.check : ''}</i><b>${names[d]}</b></span>`).join('')}</div>`;
-  if (S.prs.length) H.prs = `<div class="ffmedal" aria-hidden="true">${svg(BADGE_GLYPH.prs, 46, 1.6)}</div>
-      <h1 class="ffbig">${S.prs.length > 1 ? L(`${S.prs.length} new records`, `${S.prs.length} nye rekorder`) : L('New record', 'Ny rekord')}</h1>
-      <div class="ffprs">${S.prs.slice(0, 4).map((q, k) => `<div class="ffpr" style="--k:${k}"><span class="ffprn">${esc(q.name)}</span><span class="mono ffprv">${esc(fmtSet(q.set))}</span>${q.diff ? `<span class="mono ffprd">${esc(q.diff)}</span>` : ''}</div>`).join('')}</div>`;
-  { // the card (0.42): one punch for this workout; the 45th fills the card and the next colour comes in
-    const n = S.count || state.history.length, c = cardInfo(n), was = cardOf(n - 1), full = c.n > was.n || (c.n === 11 && c.done === 0 && c.stars > was.stars);
+      <h1 class="ffbig">${L('Training finished', 'Træning færdig')}</h1><p class="ffline">${esc(S.name)}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}</p>`;
+  { // the card (C3Finish, C7Upgrade): one punch for this workout; the 45th fills the card and the next colour comes in
+    const full = c.n > was.n || (c.n === 11 && c.done === 0 && c.stars > was.stars);
     if (full) {
       const old = { ...c, ...was, done: PER_CARD };
-      H.card = `<div class="ffcard up"><p class="ffline ffgone">${L(`The last punch on card ${was.n}`, `Det sidste klip på kort ${was.n}`)}</p>
+      H.card = `${head(`${L('Workout', 'Træning')} ${n}, ${S.name}`)}<div class="ffcard up"><p class="ffline ffgone">${L(`The last punch on card ${was.n}`, `Det sidste klip på kort ${was.n}`)}</p>
         <h1 class="ffbig ffpopin">${c.n > was.n ? L(`Upgraded to ${cardName(c.n)}`, `Opgraderet til ${cardName(c.n)}`) : L('A new star on Obsidian', 'En ny stjerne på Obsidian')}</h1>
         <div class="kup"><span class="kglow kg${c.n}" aria-hidden="true"></span><div class="kupin">
           <span class="kc kc${was.n} kface kbk kback"><span class="kin">${cardBackInner(old, { punch: true, noQr: false, countHtml: `<b>${PER_CARD} ${L('of', 'af')} ${PER_CARD}</b>, ${L('the card is full', 'kortet er fuldt')}` })}</span></span>
@@ -7359,34 +7485,91 @@ function finFxHtml(S) {
           <span class="kc kc${c.n} kface knew"><span class="kin">${cardFrontInner(c)}</span><span class="kshine"></span></span></div></div>
         <div class="fflate"><b>${L(`Card ${c.n} of the club`, `Kort ${c.n} i klubben`)}</b><span>${esc(L(`${n} workouts done. `, `${n} træninger klaret. `) + (c.n < 11 ? L(`${cardName(c.n + 1)} comes at ${c.n * PER_CARD}`, `${cardName(c.n + 1)} kommer ved ${c.n * PER_CARD}`) : L(`The next star comes at ${n + PER_CARD}`, `Næste stjerne kommer ved ${n + PER_CARD}`)))}</span></div></div>`;
     } else {
-      H.card = `<div class="ffcard"><h1 class="ffbig">${L('One more punch', 'Et klip mere')}</h1><p class="ffline">${esc(L(`In card ${c.n}, ${cardName(c.n)}`, `I kort ${c.n}, ${cardName(c.n)}`))}</p>
-        <div class="kc kc${c.n} kback kpunchin" role="img" aria-label="${esc(L(`Your card: ${c.done} of ${PER_CARD} punches`, `Dit kort: ${c.done} af ${PER_CARD} klip`))}"><span class="kin">${cardBackInner(c, { punch: true, countHtml: `<b class="kcnt2"><span class="o">${c.done - 1}</span><span class="n">${c.done}</span></b> <b>${L('of', 'af')} ${PER_CARD}</b> ${L('on this card', 'på dette kort')}` })}</span></div>
+      const left = c.n < 11 ? L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to your next card`, `${c.left} klip til dit næste kort`) : L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to the next star`, `${c.left} klip til næste stjerne`);
+      H.card = `${head(`${S.name}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}`)}<div class="ffcard"><h1 class="ffbig">${L('Workout complete', 'Træning færdig')}</h1><p class="ffline">${L('One more punch in your card', 'Et klip mere i dit kort')}</p>
+        <div class="kc kc${c.n} kback kpunchin" role="img" aria-label="${esc(L(`Your card: ${c.done} of ${PER_CARD} punches`, `Dit kort: ${c.done} af ${PER_CARD} klip`))}"><span class="kin">${cardBackInner(c, { punch: true, countHtml: `<b class="kcnt2"><span class="o">${c.done - 1} ${L('of', 'af')} ${PER_CARD}</span><span class="n">${c.done} ${L('of', 'af')} ${PER_CARD}</span></b> ${L('on this card', 'på dette kort')}` })}</span></div>
         <div class="ffpill">${KFLAME}${L('Card updated', 'Kort opdateret')}</div>
-        <p class="ffline fflate2">${esc(L(`Workout ${n}. ${nextCardText(c)}`, `Træning ${n}. ${nextCardText(c)}`))}</p></div>`;
+        <p class="ffline fflate2">${esc(L(`Workout ${n}. `, `Træning ${n}. `) + left)}</p></div>`;
     }
   }
-  const vol = S.volume > 0 ? [fmtNum(Math.round(S.volume)) + ' kg', L('Volume', 'Volumen')] : null; // in kg: 7.500 kg says more than 7,5 t
-  const vp = S.volPct != null && isFinite(S.volPct) ? Math.round(S.volPct * 100) : null;
-  const reps = w ? w.ex.reduce((t, e) => t + (isCardio(e.exId) ? 0 : e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).reduce((u, x) => u + (Number(x.reps) || 0), 0)), 0) : 0;
-  H.nums = `<h1 class="ffbig">${L('Your workout in numbers', 'Din træning i tal')}</h1>
-      <div class="ffnums">${[[String(S.sets), L('Sets', 'Sæt')], vol, [fmtNum(reps), L('Reps', 'Reps')], [fmtDur(S.dur), L('Time', 'Tid')], S.cMin ? [fmtCardio({ min: S.cMin }), 'Cardio'] : null].filter(Boolean).map(([v, k], i) => `<div class="ffn" style="--k:${i}"><b class="cu">${esc(v)}</b><span>${k}</span></div>`).join('')}</div>
-      ${vp != null ? `<p class="ffline" id="ffVolPct">${vp >= 0 ? `<b class="pos">+${fmtNum(vp)} %</b> ` + L('volume compared with last time', 'volumen i forhold til sidst') : `${fmtNum(vp)} % ` + L('volume compared with last time', 'volumen i forhold til sidst')}</p>` : ''}`;
-  if (slides.includes('goals')) {
-    const g = state.goal, rows = [];
-    if (g) { const now = Math.min(S.goalNow, g.count), was = Math.max(0, Math.min(g.count, S.goalNow - 1));
-      rows.push(`<div class="ffg" id="ffWeek"><div class="ffgt"><span>${g.per === 'week' ? L('This week', 'Denne uge') : L('This month', 'Denne måned')}</span><b class="mono">${now} ${L('of', 'af')} ${g.count}</b></div>
-        <div class="ffseg">${Array.from({ length: g.count }, (_, i) => `<i class="${i < was ? 'on' : i < now ? 'new' : ''}"></i>`).join('')}</div>
-        <span class="ffgl">${S.goalNow >= g.count ? L('Goal reached', 'Mål nået') : L(`One workout closer. ${g.count - S.goalNow} more to go`, `Én træning tættere på. ${g.count - S.goalNow} mere tilbage`)}</span></div>`); }
-    finOwnGoals(w).slice(0, 2).forEach((x) => {
-      const b = goalVal(x, w.start), v = goalVal(x), pb = b ? goalPct(x, b) : 0, pn = goalPct(x, v);
-      const gain = v > (b || 0) ? (b > 0 ? (x.mode === 'pct' ? `+${fmtNum(Math.round((v / b - 1) * 1000) / 10)} %` : `+${fmtNum(Math.round((v - b) * 10) / 10)} kg`) : '') : '';
-      rows.push(`<div class="ffg ffown"><div class="ffgt"><span class="uw">${esc(goalTitle(x))}</span><b class="mono">${Math.round(pn * 100)} %</b></div>
-        <div class="ffbar"><i style="--a:${(pb * 100).toFixed(1)}%;--b:${(pn * 100).toFixed(1)}%"></i></div>
-        <span class="ffgl">${goalDone(x, v) ? L('Goal reached', 'Mål nået') : gain ? L(`${gain} closer to your goal today`, `${gain} tættere på dit mål i dag`) : !b && v ? L('Your first lift towards it', 'Dit første løft mod det') : L('Same as before. Next time', 'Det samme som før. Næste gang')}</span></div>`); });
-    H.goals = `<h1 class="ffbig">${L('Closer to your goals', 'Tættere på dine mål')}</h1><div class="ffgoals">${rows.join('')}</div>`;
+  { // the streak (K2Finish): the week is stamped on the card's stub, and the streak on the card goes up
+    const wd = L(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], ['Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør', 'Søn']);
+    const slots = Math.min(7, Math.max(need, inPer)), done = inPerW.slice(-slots);
+    const stamps = Array.from({ length: slots }, (_, k) => { const x = done[k]; const today = x && x.id === S.id;
+      const lab = !x ? '' : today ? L('Today', 'I dag') : per === 'week' ? wd[(new Date(x.start).getDay() + 6) % 7] : fmtDM(x.start);
+      return `<span class="ffd${x ? ' on' : ''}${today ? ' today' : ''}"><i>${x ? ICON.check : ''}</i><b>${esc(lab)}</b></span>`; }).join('');
+    const unitL = per === 'week' ? L(st.n === 1 ? 'week' : 'weeks', st.n === 1 ? 'uge' : 'uger') : L(st.n === 1 ? 'month' : 'months', st.n === 1 ? 'måned' : 'måneder');
+    const pw = per === 'week' ? L('week', 'uge') : L('month', 'måned');
+    const sub = inPer >= need ? L(`${inPer} of ${need} this ${pw}, so your streak is ${st.n} ${unitL}.`, `${inPer} af ${need} denne ${pw}, så din streak er ${st.n} ${unitL}.`)
+      : L(`${inPer} of ${need} this ${pw}. ${need - inPer} more keeps your streak going.`, `${inPer} af ${need} denne ${pw}. ${need - inPer} mere holder din streak i gang.`);
+    const prs = S.prs.length, vol = S.volume > 0 ? fmtNum(Math.round(S.volume)) + ' kg' : null;
+    const tiles = [[String(S.sets), L('sets', 'sæt')], vol ? [vol, L('volume', 'volumen')] : [fmtDur(S.dur), L('time', 'tid')],
+      prs ? [`${prs} ${prs === 1 ? 'PR' : 'PRs'}`, S.prs.slice(0, 2).map((q) => q.name).join(', '), 'pr'] : vol ? [fmtDur(S.dur), L('time', 'tid')] : [fmtNum(n), L('workouts', 'træninger')]];
+    H.streak = `${head(`${S.name}, ${fmtDur(S.dur)}`)}<h1 class="ffbig">${per === 'week' ? L('Week stamped.', 'Ugen er stemplet.') : L('Month stamped.', 'Måneden er stemplet.')}</h1>
+      <p class="ffsub2" id="ffSub">${esc(sub)}</p>
+      <div class="ffticket kc${c.n}" role="img" aria-label="${esc(L(`Your card: ${n} workouts, streak ${fmtStreak(st)}. This ${pw}: ${inPer} of ${need}`, `Dit kort: ${n} træninger, streak ${fmtStreakL(st)}. Denne ${pw}: ${inPer} af ${need}`))}">
+        <div class="kc kc${c.n} ffttop"><div class="kin">${cardFrontInner(c, { workouts: n, workoutsHtml: `${n} <span class="ffplus">+1</span>`, streakHtml: `${roll(up ? before : st.n, st.n)}<span>${per === 'week' ? L('wk', 'u') : L('mo', 'md')}</span>` })}</div></div>
+        <div class="ffstub"><i class="ffnotch" aria-hidden="true"></i><i class="ffnotch r" aria-hidden="true"></i><div class="ffstubt"><b>${per === 'week' ? L('This week', 'Denne uge') : L('This month', 'Denne måned')}</b><span>${inPer} ${L('of', 'af')} ${need} ${L(need === 1 ? 'stamp' : 'stamps', 'stempler')}</span></div><div class="ffweek">${stamps}</div></div></div>
+      <div class="fftiles">${tiles.map(([v, k, cl]) => `<div${cl ? ` class="${cl}"` : ''}><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>`;
   }
+  if (S.prs.length) { // new records (AppD1Records): a stamp with how many, then each lift and what it was
+    const k = S.prs.length, t0 = tierOf(S.prs[0].exId);
+    const v = (s) => (s && s.kg > 0 ? fmtSet(s).replace(' kg ×', ' ×') : s ? fmtSet(s) : '');
+    H.prs = `${head(S.name)}<div class="ffrec"><div class="ffstamp" style="--rf:${t0.fill};--rr:${t0.ring}" aria-hidden="true">${k}</div>
+      <h1 class="ffbig">${k > 1 ? L('New records', 'Nye rekorder') : L('New record', 'Ny rekord')}</h1>
+      <p class="ffsub2">${k === 1 ? L('One lift went further than ever', 'Ét løft gik længere end nogensinde') : L(`${NW[k] || k} lifts went further than ever`, `${NW[k] || k} løft gik længere end nogensinde`)}</p></div>
+      <div class="ffprs">${S.prs.slice(0, 4).map((q, i) => { const t = tierOf(q.exId); return `<div class="ffpr" style="--k:${i};--rf:${t.fill};--rr:${t.ring}"><span class="ffprb" aria-hidden="true">PR</span><span class="ffprt"><b class="ffprn">${esc(q.name)}</b>${q.prior ? `<span>${L('was', 'var')} ${esc(v(q.prior))}</span>` : q.diff ? `<span>${esc(q.diff)}</span>` : ''}</span><b class="ffprv">${esc(v(q.set))}</b></div>`; }).join('')}</div>`;
+  }
+  { // the workout in numbers (AppD2Numbers): they count up, a tap counts again
+    const reps = w ? w.ex.reduce((t, e) => t + (isCardio(e.exId) ? 0 : e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).reduce((u, x) => u + (Number(x.reps) || 0), 0)), 0) : 0;
+    const dm = fmtDur(S.dur).match(/^(\d+) min$/);
+    const tiles = [[String(S.sets), '', L('Sets', 'Sæt')], S.volume > 0 ? [fmtNum(Math.round(S.volume)), ' kg', L('Volume', 'Volumen')] : null, [fmtNum(reps), '', 'Reps'],
+      dm ? [dm[1], ' min', L('Time', 'Tid')] : [fmtDur(S.dur), '', L('Time', 'Tid')], S.cMin ? [fmtCardio({ min: S.cMin }), '', 'Cardio'] : null].filter(Boolean);
+    const vp = S.volPct != null && isFinite(S.volPct) ? Math.round(S.volPct * 100) : null;
+    H.nums = `${head(S.name)}<h1 class="ffbig">${L('Your numbers', 'Dine tal')}</h1><p class="ffsub2">${L('Tap to count again', 'Tryk for at tælle igen')}</p>
+      <button class="ffnums" data-act="finCount" aria-label="${L('Count the numbers again', 'Tæl tallene igen')}">${tiles.map(([v, u, k], i) => `<span class="ffn" style="--k:${i}"><b><span class="cu">${esc(v)}</span>${u ? `<small>${u}</small>` : ''}</b><span class="ffl">${k}</span></span>`).join('')}</button>
+      <div class="ffstrip kc${c.n}">${miniCard(c.n)}<b>${L('Workout', 'Træning')} ${n}</b><span>${c.done} ${L('of', 'af')} ${PER_CARD}</span></div>
+      ${vp != null ? `<p class="ffline" id="ffVolPct">${vp >= 0 ? `<b class="pos">+${fmtNum(vp)} %</b> ` : `${fmtNum(vp)} % `}${L('volume compared with last time', 'volumen i forhold til sidst')}</p>` : ''}`;
+  }
+  if (slides.includes('goals')) { // closer to your goal (AppD3Goal): the first goal big, the rest as small rows under it
+    const g = state.goal, own = finOwnGoals(w).slice(0, 2), rows = [];
+    const kgs = (v) => fmtNum(Math.round(v * 10) / 10) + ' kg';
+    const weekRow = () => { const now = Math.min(S.goalNow, g.count), wz = Math.max(0, Math.min(g.count, S.goalNow - 1));
+      return `<div class="ffg" id="ffWeek"><div class="ffgt"><span>${g.per === 'week' ? L('This week', 'Denne uge') : L('This month', 'Denne måned')}</span><b>${now} ${L('of', 'af')} ${g.count}</b></div>
+        <div class="ffseg">${Array.from({ length: g.count }, (_, i) => `<i class="${i < wz ? 'on' : i < now ? 'new' : ''}"></i>`).join('')}</div>
+        <span class="ffgl">${S.goalNow >= g.count ? L('Goal reached', 'Mål nået') : L(`One workout closer. ${g.count - S.goalNow} more to go`, `Én træning tættere på. ${g.count - S.goalNow} mere tilbage`)}</span></div>`; };
+    const hero = (sub, big, plus, a, b, ends, note, reached) => `<h1 class="ffbig">${reached ? L('Goal reached', 'Mål nået') : L('Closer to your goal', 'Tættere på dit mål')}</h1><p class="ffsub2">${esc(sub)}</p>
+      <div class="ffpct"><span>${esc(big)}</span>${plus ? `<b class="ffplusp">${esc(plus)}</b>` : ''}</div>
+      <div class="ffbar2" aria-hidden="true"><i class="a" style="width:${a.toFixed(1)}%"></i><i class="b" style="--a:${a.toFixed(1)}%;width:${b.toFixed(1)}%"></i></div>
+      <div class="ffends"><span>${esc(ends[0])}</span><span>${esc(ends[1])}</span></div>
+      <div class="ffnote">${esc(note)}</div>`;
+    let top;
+    if (own.length) {
+      const x = own[0], b = goalVal(x, w.start), v = goalVal(x), pb = b ? goalPct(x, b) : 0, pn = goalPct(x, v), made = x.made || x.created || 0;
+      const start = x.from != null && x.mode === 'pct' ? x.from : x.kind === 'body' ? x.from : made ? goalVal(x, made) : 0;
+      const reached = goalDone(x, v), left = Math.round(Math.abs(x.kg - (v || 0)) * 10) / 10;
+      let note = reached ? L('You are there. Set a new goal on your profile.', 'Du er i mål. Sæt et nyt mål på din profil.') : x.kind === 'body' ? L(`${kgs(left)} to go.`, `${kgs(left)} tilbage.`) : L(`${kgs(left)} more and you are there.`, `${kgs(left)} mere, så er du der.`);
+      const rate = start > 0 && v && made ? Math.abs(v - start) / Math.max(DAY, Date.now() - made) : 0;
+      const wks = rate > 0 && !reached ? Math.ceil(left / rate / (7 * DAY)) : 0;
+      if (wks && wks <= 52) note += L(` At this pace, in about ${wks === 1 ? 'a week' : wks + ' weeks'}.`, ` I det tempo om cirka ${wks === 1 ? 'en uge' : wks + ' uger'}.`);
+      const gain = Math.round((pn - pb) * 100);
+      top = hero(goalTitle(x), `${Math.round(pn * 100)} %`, gain > 0 ? `+${gain} %` : '', pb * 100, pn * 100,
+        [start > 0 ? `Start ${kgs(start)}` : `${L('Now', 'Nu')} ${kgs(v || 0)}`, `${L('Goal', 'Mål')} ${kgs(x.kg)}`], note, reached);
+      if (g) rows.push(weekRow());
+      own.slice(1).forEach((y) => { const b2 = goalVal(y, w.start), v2 = goalVal(y), pb2 = b2 ? goalPct(y, b2) : 0, pn2 = goalPct(y, v2);
+        rows.push(`<div class="ffg ffown"><div class="ffgt"><span class="uw">${esc(goalTitle(y))}</span><b>${Math.round(pn2 * 100)} %</b></div>
+          <div class="ffbar"><i style="--a:${(pb2 * 100).toFixed(1)}%;--b:${(pn2 * 100).toFixed(1)}%"></i></div>
+          <span class="ffgl">${goalDone(y, v2) ? L('Goal reached', 'Mål nået') : goalLine(y, v2)}</span></div>`); });
+    } else {
+      const now = Math.min(S.goalNow, g.count), wz = Math.max(0, Math.min(g.count, S.goalNow - 1)), reached = S.goalNow >= g.count;
+      top = `<div id="ffWeek">${hero(g.per === 'week' ? L(`${g.count} workouts a week`, `${g.count} træninger om ugen`) : L(`${g.count} workouts a month`, `${g.count} træninger om måneden`), `${now} ${L('of', 'af')} ${g.count}`, now > wz ? '+1' : '', wz / g.count * 100, now / g.count * 100,
+        [g.per === 'week' ? L('This week', 'Denne uge') : L('This month', 'Denne måned'), `${L('Goal', 'Mål')} ${g.count}`], reached ? L('Goal reached', 'Mål nået') : L(`One workout closer. ${g.count - S.goalNow} more to go`, `Én træning tættere på. ${g.count - S.goalNow} mere tilbage`), reached)}</div>`;
+    }
+    H.goals = `${head(S.name)}${top}${rows.length ? `<div class="ffgoals">${rows.join('')}</div>` : ''}`;
+  }
+  // the dots: one for each screen after Training finished, and one for the summary (all filled there, AppD4Summary)
   return `<div class="finfx" id="finFx" role="dialog" aria-label="${L('Training finished', 'Træning færdig')}" data-act="finNext" data-k="done">
-    <div class="ffdots" aria-hidden="true">${slides.slice(1).map(() => '<i></i>').join('')}</div>
+    <div class="ffdots" aria-hidden="true">${slides.map(() => '<i></i>').join('')}</div>
     <button class="ffskip" data-act="finSkip">${L('Skip', 'Spring over')}</button>
     ${slides.map((k) => `<section class="ffs ffs-${k}${k === 'done' ? ' cur' : ''}" data-k="${k}">${H[k]}</section>`).join('')}
     <button class="btn ffgo" data-act="finNext">${L('Continue', 'Fortsæt')}</button></div>`;
@@ -8650,6 +8833,7 @@ const A = {
   sumEx() { ui.sumEx = !ui.sumEx; render(); },
   finNext() { if (Date.now() - (window.__finT0 || 0) < 1200 || Date.now() - (window.__finAt || 0) < 250) return; finShow(finI + 1); }, // the first 1.2 s keep a double tap on Finish from pressing anything
   finReplay() { if (!ui.summary) return; ui.summary.intro = true; window.scrollTo(0, 0); render(); },
+  finCount(d, el) { window.__finAt = Date.now(); const sl = el && el.closest('.ffs'); if (sl && !calm()) countUps(sl, 0); }, // Your numbers: a tap counts again (AppD2Numbers)
   finSkip() { if (Date.now() - (window.__finT0 || 0) < 1200) return; finEnd(); },
   summaryDone() { ui.sumEx = false; ui.summary = null; ui.stack = []; ui.screen = 'today'; navDir = 'tab'; render(); window.scrollTo(0, 0); },
   // progress
