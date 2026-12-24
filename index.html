@@ -2373,7 +2373,7 @@ body.padopen .wk-body{padding-bottom:calc(var(--padh,300px) + 24px)}
 .wkx .wk-prev{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
 .wkx .set-grid .num{width:100%;height:34px;padding:0;border:0;border-radius:9px;background:transparent;font-family:var(--kfont);font-size:16px;font-weight:700;color:var(--fg);text-align:center;box-shadow:none;outline:none}
 .wkx .set-grid:not(.c) .num[data-input="kg"]{width:72px;text-align:left}
-.wkx .set-grid .num::placeholder{color:var(--fg);opacity:1;font-weight:700}
+.wkx .set-grid .num::placeholder{color:var(--muted);opacity:1;font-weight:500} /* a suggestion, not a value: only what you typed, filled in or ticked is bold (0.44) */
 .wkx .set-grid .num:focus,.wkx .set-grid .num.padfocus{background:var(--bg);box-shadow:inset 0 0 0 2px var(--fg);padding:0 8px;text-align:center!important}
 .wkx .set-grid .num.err{box-shadow:inset 0 0 0 2px var(--danger)}
 .wkx .check{width:28px;height:28px;border-radius:50%;border:2px solid #C7C7CC;background:none;color:transparent;justify-self:end;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0}
@@ -7825,6 +7825,9 @@ const FAQ = {
     ['What does the bar on top of each exercise show?', 'Hvad viser baren øverst på hver øvelse?',
       'How far you are with the exercise. Every set and every rest between them is one step, so the bar moves on while you rest. When the rest is over it flashes green and stays green: you are ready for the next set.',
       'Hvor langt du er med øvelsen. Hvert sæt og hver pause imellem er ét trin, så baren bevæger sig, mens du hviler. Når pausen er slut, blinker den grønt og bliver grøn: du er klar til næste sæt.'],
+    ['Why are some numbers in a set grey?', 'Hvorfor er nogle tal i et sæt grå?',
+      'They are a suggestion from last time. Tick the set to log them as they are, or type your own. What you typed or ticked is bold.',
+      'De er et forslag fra sidst. Kryds sættet af for at gemme dem, som de er, eller skriv dine egne. Det, du har skrevet eller krydset af, er fed.'],
     ['What does Use next to the target do?', 'Hvad gør Brug ved siden af målet?',
       'It fills the sets you haven’t ticked with today’s target. You can still change each number.',
       'Den udfylder de sæt, du ikke har afkrydset, med dagens mål. Du kan stadig rette hvert tal.'],
@@ -9043,6 +9046,7 @@ function vPrivacyPolicy() {
 const VERSION = '0.44';
 const CHANGELOG = [
   ['0.44', [
+    ['Numbers that are only a suggestion are grey in a workout. They turn bold when you type them, tap Use or tick the set', 'Tal, der kun er forslag, er grå i en træning. De bliver fede, når du skriver dem, trykker Brug eller krydser sættet af'],
     ['The app tells you when the phone could not save, and what to do', 'Appen siger til, når telefonen ikke kunne gemme, og hvad du kan gøre'],
     ['Saved data that is damaged is never written over: you can try again or save it as a file', 'Gemte data, der er beskadiget, bliver aldrig overskrevet: du kan prøve igen eller gemme dem som en fil'],
     ['A stalled lift gets one lighter week, then you go back to the weight you had', 'Et løft, der står stille, får én lettere uge, og så går du tilbage til den vægt, du havde'],
