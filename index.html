@@ -7745,7 +7745,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.43';
+const FAQ_VERSION = '0.44';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -9005,14 +9005,16 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.43';
+const VERSION = '0.44';
 const CHANGELOG = [
-  ['0.43', [
+  ['0.44', [
     ['Tap any card in Achievements to see it with your name and how many workouts are left', 'Tryk på et kort i Præstationer for at se det med dit navn, og hvor mange træninger der mangler'],
     ['The ? sits in the same place on every screen', '? sidder samme sted på alle skærme'],
     ['Settings is a gear at the top of your profile', 'Indstillinger er et tandhjul i toppen af din profil'],
     ['Your active split lies in front in the wallet', 'Dit aktive split ligger forrest i tegnebogen'],
     ['The menu on Today opens from three lines at the top left; your streak is on your card', 'Menuen på I dag åbnes med tre streger øverst til venstre; din streak står på dit kort'],
+  ]],
+  ['0.43', [
     ['Every screen now follows the approved design 1:1, from sign-in to settings', 'Alle skærme følger nu det godkendte design 1:1, fra login til indstillinger'],
     ['Your streak is on the front of your card everywhere', 'Din streak står på forsiden af dit kort overalt'],
     ['The rest timer comes up as a full screen with a ring; swipe it down for the small bar, tap the bar to bring it back', 'Pausetimeren kommer op som en hel skærm med en ring; swipe den ned for den lille bar, tryk på baren for at få den op igen'],
