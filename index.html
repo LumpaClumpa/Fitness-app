@@ -2627,12 +2627,166 @@ html:not([data-theme="light"]) .kbcc:not(.off) .kbcard:is(.kc1,.kc10,.kc11){box-
 /* - */
 /* ==== SECTION arena (0.42 drafts) ==== */
 /* keep this line */
+.arbanner{margin-top:4px;height:110px;border-radius:18px;overflow:hidden;position:relative;background:var(--fill);flex:none}
+.arbanner img{width:100%;height:100%;object-fit:cover;display:block}
+.arbanner .bart{position:absolute;inset:0;width:100%;height:100%}
+.arpub .arbanner+.kpub{margin-top:12px}
 /* ==== END arena ==== */
 /* - */
 /* ==== SECTION settings (0.42 drafts) ==== */
 /* keep this line */
 /* ==== END settings ==== */
 /* - */
+/* ==== SECTION arena (0.42 drafts) ==== */
+.ar{--arm:var(--muted);--ark:#48484A;--artrack:#2C2C2E;--ardot:#48484A;gap:0;line-height:normal;padding-top:calc(env(safe-area-inset-top) + 16px)}
+html[data-theme="light"] .ar{--arm:#6E6E73;--ark:#C7C7CC;--artrack:#E5E5EA;--ardot:#C7C7CC}
+.ar section{gap:0}
+.ar .title{margin:4px 0 0;font-size:32px;line-height:36px;font-weight:800}
+.ar .arsub{font-size:15px;color:var(--ink2);margin-top:2px}
+.arbar{display:flex;align-items:center;justify-content:space-between;height:44px;flex:none;gap:8px}
+.ar .arback{height:44px;min-height:44px;display:flex;align-items:center;gap:2px;font-size:17px;margin:0 0 0 -6px;color:var(--fg);min-width:0}
+.ar .arback svg{flex:none}
+.arbar-r{display:flex;align-items:center;gap:8px;flex:none}
+.arbar-r .helpbtn{width:36px;height:44px}
+.arscan{height:36px;padding:0 14px;border-radius:18px;background:var(--fg);color:var(--bg);font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+.arh2{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--arm);line-height:normal}
+.arh2row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:16px 0 6px}.arh2row .arh2{margin:0}
+.arex{font-size:12px;color:var(--arm)}
+.arnote{margin-top:8px;font-size:13px;color:var(--arm);line-height:1.35}
+.arnote2{font-size:13px;color:var(--arm);line-height:1.35}
+/* Arena */
+.arena{padding-top:calc(env(safe-area-inset-top) + 60px)}
+.arena .arhead{position:relative;display:block}
+.arena .arhead .title{margin:0;padding-right:44px;line-height:normal}
+.arena .arhead .helpbtn{position:absolute;right:-10px;top:-4px}
+.arrank{margin-top:14px;padding:16px;border-radius:20px;display:flex;align-items:center;gap:14px;width:100%;text-align:left}
+.arrank:active{transform:scale(.985)}
+.arrko{width:58px;height:58px;border-radius:50%;border:4px solid;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;flex:none}
+.arrkx{flex:1;min-width:0;display:flex;flex-direction:column}
+.arrkx .t1,.arrkx .t3{font-size:13px}.arrkx .t2{font-size:22px;font-weight:800}
+.arrank svg{flex:none}
+.arqbtn{display:block;width:100%;text-align:left}.arqbtn:active{transform:none}
+.arqlist{display:flex;flex-direction:column;gap:8px}
+.ar .quest.arqc{display:block;min-height:0;padding:12px 14px;border:0;border-radius:16px;background:var(--fill)}
+.arqt{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.arqt b{font-size:15px;font-weight:700}.arqt span{font-size:13px;color:var(--arm);flex:none}
+.arqd{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.arqd i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ardot);box-sizing:border-box;flex:none}
+.arqd i.on{background:var(--fg);border:0}
+.arqbtn.play .arqd i{animation:arqp .3s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(.25s + var(--i) * .06s)}
+@keyframes arqp{from{transform:scale(0)}}
+.arqb{margin-top:10px;display:block;height:5px;border-radius:5px;background:var(--artrack);overflow:hidden}
+.arqb i{display:block;height:100%;border-radius:5px;background:var(--fg)}
+.arlbmini{display:block;width:100%;text-align:left}.arlbmini:active{transform:none;opacity:.7}
+.armrow{display:flex;align-items:center;gap:10px;height:46px}
+.arpos{width:18px;font-size:14px;color:var(--arm);flex:none}
+.armrow .arnm,.arwho .arnm{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.armrow .arv{font-size:15px;font-variant-numeric:tabular-nums;flex:none}
+.armrow.me{font-weight:700}
+.kmini.arm{width:36px;height:22px;border-radius:4px}
+.kmini.arm i{left:4px;top:4px;width:13px;height:2px}
+.kmini.arm b{right:-6px;bottom:-6px;width:20px;height:20px;border-width:2px}
+.kmini.arl{width:52px;height:32px;border-radius:6px}
+.kmini.arl i{left:6px;top:6px;width:19px;height:3px}
+.kmini.arl b{right:-9px;bottom:-9px;width:29px;height:29px;border-width:3px}
+.ar2btn{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ar2btn.one{grid-template-columns:1fr}
+.arbtn{height:48px;border-radius:24px;background:var(--fill);color:var(--fg);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.arbtn.dark{background:var(--fg);color:var(--bg)}
+.arbtn.quiet{background:none;color:var(--arm);font-weight:600;height:44px}
+.arrecap{margin-top:24px}
+.arrecap .label{font-size:13px;font-weight:600;color:var(--arm);padding-bottom:6px}
+.ar :is(.arrecap,.arlist) .row{border-top:0;border-bottom:1px solid var(--line);min-height:46px}
+/* Friends */
+.arsearch{margin-top:12px;height:44px;border-radius:12px;background:var(--fill);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--arm);flex:none}
+.arsearch:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.arsearch svg{flex:none}
+.arsearch input{flex:1;min-width:0;height:100%;background:none;border:0;padding:0;font:inherit;font-size:16px;color:var(--fg);outline:none;-webkit-appearance:none;appearance:none}
+.arsearch input::placeholder{color:var(--arm);opacity:1}
+.arsearch input::-webkit-search-cancel-button{-webkit-appearance:none}
+.arflist{margin-top:8px}
+.arfrow{display:flex;align-items:center;gap:12px;height:64px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.arfrow:active{transform:none;opacity:.7}
+.arfm{flex:1;min-width:0;display:flex;flex-direction:column}
+.arfm b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arfm span{font-size:13px;color:var(--arm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arfr{font-weight:700;font-size:14px;flex:none}
+.ar .arcode{margin-top:16px;border-radius:18px;background:var(--fill);padding:16px 18px}
+.arcode .kcodein{display:flex;align-items:center;gap:14px}
+.arcode .kcodein svg{width:64px;height:64px;border-radius:5px;flex:none;display:block}
+.arcode .kcodein>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.arcode b{font-size:16px;font-weight:700}.arcode .kcodein span{font-size:13px;color:var(--arm)}
+.arqrnone{width:64px;height:64px;border-radius:5px;border:1.5px dashed var(--line2);flex:none;box-sizing:border-box}
+.arbox{margin-top:24px;border-radius:18px;background:var(--fill);padding:16px 18px;display:flex;flex-direction:column;gap:8px!important;align-items:stretch}
+.arbox h2{margin:0;font-size:16px;font-weight:700}
+.arbox p{margin:0 0 4px;font-size:13px;color:var(--arm);line-height:1.35}
+.arlist{margin-top:8px}
+.ar .arsoon{min-height:56px;padding:6px 0;border-top:0;border-bottom:1px solid var(--line);gap:12px}
+.arsoonr{font-size:13px;color:var(--arm);flex:none}
+/* Leaderboard */
+.ar .arseg3{margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row}
+.archips{margin-top:12px;display:flex;gap:8px}
+.ar .chip{height:36px;padding:0 14px;border-radius:18px;font-size:14px;font-weight:600;white-space:nowrap;flex:none}
+.ar .chip:not(.on){color:var(--fg)}
+.arlbsub{margin-top:6px;font-size:13px;color:var(--arm);display:flex;justify-content:space-between;gap:8px}
+.arlbl{margin-top:6px}
+.arlbrow{display:flex;align-items:center;gap:10px;height:56px}
+.arlbrow.me{background:var(--fill);border-radius:14px;margin:0 -10px;padding:0 10px}
+.arwho{flex:1;min-width:0}
+.arwho .arnm{display:block;font-weight:600}.arlbrow.me .arnm{font-weight:800}
+.arbar2{margin-top:5px;height:4px;border-radius:4px;background:var(--ark);min-width:4px}
+.arlbrow.me .arbar2{background:var(--fg)}
+.arlbrow .arv{min-width:44px;text-align:right;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+.arpass{margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--fill);font-size:14px;line-height:19px}
+.arstr{margin-top:40px;gap:12px!important}
+.arh2b{margin:0;font-size:20px;font-weight:800}
+.arstr .arnote2{margin-top:-8px}
+.arstr .lbchips{margin:0 -20px;padding:0 20px}
+/* Ranks */
+.artiers{margin-top:12px;display:flex;gap:4px}
+.artiers span{flex:1;height:8px;border-radius:4px}
+.ar .rank-row.arrk{display:block;min-height:0;padding:12px 0;border-top:0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.ar .rank-row.arrk:active{transform:none;opacity:.7}
+.arrkt{display:flex;align-items:center;gap:10px}
+.arrkm{flex:1;min-width:0;display:flex;flex-direction:column}
+.arrkm b{font-size:16px;font-weight:600}.arrkm span{font-size:13px;color:var(--arm)}
+.arpill{height:25.2px;padding:0 9px;border-radius:12.6px;font-size:11.7px;font-weight:600;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
+.arrkbar{display:block;margin-top:8px;height:5px;border-radius:5px;background:var(--artrack);overflow:hidden}
+.arrkbar i{display:block;height:100%;border-radius:5px}
+.arhow{margin-top:12px;height:44px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px;color:var(--fg);align-self:flex-start}
+.arhowtxt{gap:8px!important}.arhowtxt p{margin:0;font-size:13px;color:var(--arm);line-height:1.4}
+.arrl .rank-row:not(.arrk){border-top:0;border-bottom:1px solid var(--line)}
+/* a friend's profile, and yours as others see it */
+.arpub{min-height:100dvh}
+.arpub .kpub{margin-top:4px}
+.arpub .kface{box-shadow:0 18px 40px rgba(0,0,0,.16)}
+html:not([data-theme="light"]) .arpub .kface{box-shadow:0 18px 40px rgba(0,0,0,.5)}
+html:not([data-theme="light"]) .arpub .kface:is(.kc1,.kc2,.kc10,.kc11){box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.14)}
+.arflipw{margin-top:12px;display:flex;justify-content:center}
+.arflipw .flipbtn{color:var(--fg)}
+.arsh{display:flex;justify-content:space-between;align-items:center;gap:12px;height:47px;border-bottom:1px solid var(--line);font-size:15px}
+.arsh span{flex:none}.arsh b{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.arlock{display:flex;align-items:center;gap:8px;min-height:47px;font-size:14px;color:var(--arm)}
+.arlock svg{flex:none}
+.ar .arpbtn{margin-top:auto;padding:16px 0}
+.arpbtn .arbtn{height:50px;border-radius:25px}
+.arpv.pvpill{height:32px;background:var(--fill);border:0;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--fg)}
+html[data-theme="light"] .arpv.pvpill{background:var(--fill)}
+.armore{justify-content:flex-end;color:var(--fg);width:44px}
+.arviewas{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.ar .arabout{margin-top:24px;z-index:auto}
+.arabout .pavrow{min-height:0;align-items:center;justify-content:flex-start;gap:14px}
+.arabout .avatar.big{width:56px;height:56px;font-size:22px;box-shadow:inset 0 0 0 1px var(--line2)}
+.arabout .pid{margin-top:0;gap:2px}
+.arabout .pname>.pn{font-size:20px;font-weight:700}
+.arabout .pname{min-height:0}
+.arabout #profBadges,.arabout .pbadges{margin-top:12px}
+.ar .arstats{margin-top:24px;border:0;background:var(--fill);border-radius:18px}
+.arstats .stat-v{font-size:22px;font-weight:700;font-family:var(--kfont)}
+.arstats>*+*{border-left:1px solid var(--line2)}
+#pubRanks,#pubWorkouts{margin-top:8px}
+@media (prefers-reduced-motion:reduce){.ar .arqd i{animation:none!important}}
+/* ==== END arena ==== */
 </style>
 </head>
 <body>
@@ -4471,36 +4625,70 @@ const PRIV_ITEMS = { workouts: 'Recent workouts', ranks: 'Ranks and records', ba
 const PRIV_DA = { workouts: 'Seneste træninger', ranks: 'Ranks og rekorder', badges: 'Præstationer og samlet rank', stats: 'Træninger og timer', body: 'Kropsvægt' };
 // what others see (show) and, since 0.37, what friends see (friends): you choose both. Bodyweight is off for both until you turn it on
 function privacy() { const p = state.settings.privacy || {}; return { private: !!p.private, show: { workouts: true, ranks: true, badges: true, stats: true, body: false, ...(p.show || {}) }, friends: { workouts: true, ranks: true, badges: true, stats: true, body: false, ...(p.friends || {}) } }; }
-function vPublicProfile() {
-  const s = state.settings; const H = state.history; const mode = ui.viewAs || 'public';
-  const pv = privacy(); const friend = mode === 'friend'; const can = (k) => (friend ? pv.friends[k] : !pv.private && pv.show[k]);
+function vPublicProfile() { // a friend's profile (an example friend until the server is live), or your own as others see it
+  const s = state.settings; const H = state.history; const F = ui.pubFriend != null ? AR_FRIENDS[ui.pubFriend] : null;
+  const mode = F ? 'friend' : ui.viewAs || 'public';
+  const pv = privacy(); const friend = mode === 'friend'; const can = (k) => (F ? k !== 'body' : friend ? pv.friends[k] : !pv.private && pv.show[k]);
+  const lockI = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 16, 1.8);
+  const lockLine = (t) => `<div class="arlock">${lockI}<span>${esc(t)}</span></div>`;
+  const row = (k, v, id) => `<div class="arsh"${id ? ` id="${id}"` : ''}><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+  const monthN = (n) => [L('Workouts this month', 'Træninger denne måned'), String(n)];
+  let c, first, rows = [], bodyHtml;
+  if (F) {
+    c = { ...cardOf(F.w), name: F.name, user: F.user, since: F.since, st: { n: F.streak, per: 'week', need: 1 }, rank: F.rank };
+    first = F.name.split(' ')[0];
+    rows = [monthN(Math.round(F.rate * arPeriod('month').wk)), [L('Best lift', 'Bedste løft'), `${L(F.best[0], F.best[1])}, ${rankName({ t: F.best[2], div: F.best[3] })}`], ['Splits', F.splits]];
+    bodyHtml = lockLine(F.she ? L(`${first} keeps her body weight to herself`, `${first} holder sin kropsvægt for sig selv`) : L(`${first} keeps his body weight to himself`, `${first} holder sin kropsvægt for sig selv`));
+  } else {
+    c = cardInfo(); first = (s.name || L('They', 'De')).split(' ')[0];
+    const ranked = rankReady() ? rankAll().filter((x) => !x.none).sort((a, b) => b.score - a.score) : [];
+    if (can('stats')) rows.push(monthN(H.filter((w) => w.start >= monthKey(Date.now())).length));
+    if (can('ranks') && ranked[0]) rows.push([L('Best lift', 'Bedste løft'), `${exName(ranked[0].exId)}, ${rankName(ranked[0])}`]);
+    const ar = activeRoutine(); const rs = [ar, ...state.routines.filter((r) => r !== ar)].filter(Boolean).slice(0, 3).map((r) => r.name);
+    if (can('workouts') && rs.length) rows.push(['Splits', rs.join(', ')]);
+    const w = state.body.weights.length ? state.body.weights[state.body.weights.length - 1] : null;
+    bodyHtml = can('body') && w ? `<section id="pubBody">${row(L('Body weight', 'Kropsvægt'), fmtNum(w.kg) + ' kg')}</section>` : !friend && pv.private ? '' : lockLine(L(`${first} keeps their body weight to themselves`, `${first} holder sin kropsvægt for sig selv`));
+  }
+  const cardLabel = L(`${F ? first + '’s' : 'Your'} card${ui.cardBack ? ', back' : ''}. Tap to turn`, `${F ? first + 's' : 'Dit'} kort${ui.cardBack ? ', bagsiden' : ''}. Tryk for at vende`);
+  const card = cardFlip(c, { id: 'pubFlip', noRank: !can('ranks'), workoutsHtml: can('workouts') ? null : '–', streakHtml: can('workouts') ? null : '–' })
+    .replace('data-act="flipCard"', 'data-act="pubFlip"').replace(/aria-label="[^"]*"/, `aria-label="${esc(cardLabel)}"`);
+  const more = F ? `<button class="iconbtn armore" data-act="friendMore" aria-label="${L('More', 'Mere')}">${svg('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', 22, 1.8)}</button>`
+    : `<span class="pvpill arpv" id="previewPill">${svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', 14, 1.8)}${L('Preview', 'Forhåndsvisning')}</span>`;
+  const btns = friend ? `<div class="ar2btn arpbtn"><button class="arbtn" data-act="pubCopySplit">${L('Copy split', 'Kopiér split')}</button><button class="arbtn dark" data-act="pubTrain">${L('Train together', 'Træn sammen')}</button></div>`
+    : `<div class="ar2btn arpbtn one"><button class="arbtn dark" data-act="previewRequest">${L('Add friend', 'Tilføj ven')}</button></div>`;
+  const shares = `<h2 class="arh2">${esc(L(`What ${first} shares`, `Det deler ${first}`))}</h2>${rows.map(([k, v]) => row(k, v)).join('')}${bodyHtml}`;
+  if (F) return `<main class="screen tabbed ar arpub" style="padding-bottom:calc(env(safe-area-inset-bottom) + 76px)">${arBar(backLabel(L('Friends', 'Venner')), more)}
+    <section class="kpub" id="pubCard">${card}</section>
+    <div class="arflipw"><button class="flipbtn" data-act="pubFlip">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}<span id="pubFlipText">${ui.cardBack ? L('Show the front', 'Vis forsiden') : L('Turn the card', 'Vend kortet')}</span></button></div>
+    ${shares}${btns}
+  </main>${arTabs('arena')}`;
+  // your own profile as others see it: the same page, then the rest of what they see
   const hours = Math.round(H.reduce((t, w) => t + (w.end - w.start), 0) / 3600000);
   const ranked = rankReady() ? rankAll().filter((x) => !x.none).sort((a, b) => b.score - a.score).slice(0, 3) : [];
-  const recent = H.slice(-5).reverse().map((w) => `<div class="row"><span><span class="row-main" style="display:block">${esc(w.name)}</span><span class="sub">${new Date(w.start).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</span></span><span class="right">${w.ex.length} exercises</span></div>`).join('');
-  const w = state.body.weights.length ? state.body.weights[state.body.weights.length - 1] : null;
-  const lock = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 12, 1.8);
-  return `<main class="screen prof" style="padding-top:0">
-    ${profileHeadHtml(s, {
-      bar: `<button class="iconbtn round" data-act="back" aria-label="Back">${ICON.back || '‹'}</button><span class="pvpill" id="previewPill">${svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', 14, 1.8)}Preview</span>`,
-      avatar: `<span class="avatar big${avatar ? ' has' : ''}" id="pubAvatar" aria-hidden="true">${avatarFace(s.name)}</span>`,
-      actions: friend ? `<span class="chip pfriend">${svg('<path d="M20 6 9 17l-5-5"/>', 14, 2)} Friends</span>` : `<button class="chip" data-act="previewRequest">Add friend</button>`,
-      name: `<span class="pn">${esc(s.name || 'No name')}</span>`,
-      tag: pv.private ? `<span class="ptag">${lock} Private</span>` : '',
-      bio: can('workouts'), badges: can('badges') ? profileBadgesHtml(false) : '', tags: profileTagsHtml(s, can('workouts')) })}
-    <div class="ptabs"><div class="seg" role="group" aria-label="See your profile as">${[['public', 'Not a friend'], ['friend', 'A friend']].map(([v, l]) => `<button data-act="viewAsMode" data-v="${v}" aria-pressed="${mode === v}">${l}</button>`).join('')}</div></div>
-    <div class="muted small pvnote" id="viewAsNote">This is how your profile looks to ${friend ? 'your friends. They see only what you chose under What friends see' : pv.private ? 'people who are not your friends. Your profile is private' : 'people who are not your friends'}.</div>
-    ${!friend && pv.private ? `<section class="card-s ap rin" id="lockedCard" style="gap:12px;align-items:flex-start"><span class="muted">${svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 26, 1.5)}</span>
-      <h2 style="margin:0;font-size:18px">This profile is private</h2><p class="muted" style="margin:0">Send a friend request. When ${esc(s.name || 'they')} accepts, you see workouts, ranks and stats.</p>
-      <button class="btn" data-act="previewRequest">Send friend request</button></section>` : ''}
-    <section class="kpub" id="pubCard">${cardFlip(cardInfo(), { id: 'pubFlip', noRank: !can('ranks'), workoutsHtml: can('workouts') ? null : '–', streakHtml: can('workouts') ? null : '–' })}</section>
-    ${can('stats') ? `<section class="statstrip ap rin" id="pubStats" aria-label="Numbers">
-      <div><div class="stat-v cu">${H.length}</div><div class="muted small">Workouts</div></div>
-      <div><div class="stat-v cu">${hours}</div><div class="muted small">Hours</div></div>
-      <div><div class="stat-v cu">${state.friends.length}</div><div class="muted small">Friends</div></div></section>` : ''}
-    ${can('ranks') && ranked.length ? `<section class="list pcard ap rin" id="pubRanks"><div class="headrow"><h2 style="margin:0;font-size:15px">Best ranks</h2></div>${ranked.map(rankRowHtml).join('').replace(/data-act="openLift"/g, 'data-act="noop"')}</section>` : ''}
-    ${can('workouts') ? `<section class="list pcard ap rin" id="pubWorkouts"><div class="headrow"><h2 style="margin:0;font-size:15px">Recent workouts</h2></div>${recent || '<div class="empty">No workouts yet.</div>'}</section>` : ''}
-    ${can('body') && w ? `<section class="list pcard ap rin" id="pubBody"><div class="headrow"><h2 style="margin:0;font-size:15px">Body</h2></div><div class="row"><span>Weight</span><span class="right">${fmtNum(w.kg)} kg</span></div></section>` : ''}
-  </main>`;
+  const recent = H.slice(-5).reverse().map((w) => `<div class="row"><span><span class="row-main" style="display:block">${esc(w.name)}</span><span class="sub">${new Date(w.start).toLocaleDateString(L('en-GB', 'da-DK'), { weekday: 'short', day: 'numeric', month: 'short' })}</span></span><span class="right">${w.ex.length} ${L('exercises', 'øvelser')}</span></div>`).join('');
+  return `<main class="screen tabbed ar arpub">${arBar(backLabel(L('Profile', 'Profil')), more)}
+    ${banner || s.bannerStyle ? `<div class="arbanner${banner ? ' has' : ''}" id="pubBanner">${banner ? `<img src="${esc(banner.data)}" alt="${esc(L('Banner', 'Banner'))}">` : bannerArt(s.bannerStyle, 110)}</div>` : ''}
+    <section class="kpub" id="pubCard">${card}</section>
+    <div class="arflipw"><button class="flipbtn" data-act="pubFlip">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}<span id="pubFlipText">${ui.cardBack ? L('Show the front', 'Vis forsiden') : L('Turn the card', 'Vend kortet')}</span></button></div>
+    ${!friend && pv.private ? `<section class="arbox" id="lockedCard"><span class="arm">${svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 26, 1.5)}</span>
+      <h2>${L('This profile is private', 'Profilen er privat')}</h2><p>${esc(L(`Send a friend request. When ${s.name || 'they'} accepts, you see workouts, ranks and stats.`, `Send en venneanmodning. Når ${s.name || 'de'} siger ja, ser du træninger, ranks og tal.`))}</p></section>` : shares}
+    ${btns}
+    <div class="arviewas"><div class="seg" role="group" aria-label="${L('See your profile as', 'Se din profil som')}">${[['public', L('Not a friend', 'Ikke ven')], ['friend', L('A friend', 'En ven')]].map(([v, l]) => `<button data-act="viewAsMode" data-v="${v}" aria-pressed="${mode === v}">${l}</button>`).join('')}</div>
+      <div class="arnote2" id="viewAsNote">${friend ? L('This is how your profile looks to your friends. They see only what you chose under What friends see.', 'Sådan ser din profil ud for dine venner. De ser kun det, du har valgt under Hvad venner ser.') : pv.private ? L('This is how your profile looks to people who are not your friends. Your profile is private.', 'Sådan ser din profil ud for folk, der ikke er dine venner. Din profil er privat.') : L('This is how your profile looks to people who are not your friends.', 'Sådan ser din profil ud for folk, der ikke er dine venner.')}</div></div>
+    <section class="phead arabout" id="pubAbout">
+      <div class="pavrow"><span class="avatar big${avatar ? ' has' : ''}" id="pubAvatar" aria-hidden="true">${avatarFace(s.name)}</span>
+        <div class="pid"><div class="pname"><span class="pn">${esc(s.name || 'No name')}</span>${s.country ? flagSvg(s.country, 22) : ''}${pv.private ? `<span class="ptag">${lockI} ${L('Private', 'Privat')}</span>` : ''}${friend ? `<span class="chip pfriend">${svg('<path d="M20 6 9 17l-5-5"/>', 14, 2)} ${L('Friends', 'Venner')}</span>` : ''}</div>
+          ${s.username ? `<div class="phandle" id="handle">@${esc(s.username)}</div>` : ''}</div></div>
+      ${can('workouts') && s.bio ? `<p class="bio">${esc(s.bio)}</p>` : ''}
+      ${can('badges') ? profileBadgesHtml(false) : ''}
+      ${profileTagsHtml(s, can('workouts'))}</section>
+    ${can('stats') ? `<section class="statstrip arstats" id="pubStats" aria-label="${L('Numbers', 'Tal')}">
+      <div><div class="stat-v">${H.length}</div><div class="arnote2">${L('Workouts', 'Træninger')}</div></div>
+      <div><div class="stat-v">${hours}</div><div class="arnote2">${L('Hours', 'Timer')}</div></div>
+      <div><div class="stat-v">${state.friends.length}</div><div class="arnote2">${L('Friends', 'Venner')}</div></div></section>` : ''}
+    ${can('ranks') && ranked.length ? `<section class="list arrl" id="pubRanks"><h2 class="arh2">${L('Best ranks', 'Bedste ranks')}</h2>${ranked.map(arRankRow).join('').replace(/data-act="openLift"/g, 'data-act="noop"')}</section>` : ''}
+    ${can('workouts') ? `<section class="list arlist" id="pubWorkouts"><h2 class="arh2">${L('Recent workouts', 'Seneste træninger')}</h2>${recent || `<div class="empty">${L('No workouts yet.', 'Ingen træninger endnu.')}</div>`}</section>` : ''}
+  </main>${arTabs('profile')}`;
 }
 // Profile data folds open one section at a time; which ones are open is remembered between visits
 const PROFILE_FOLDS = ['goal', 'body', 'favs'];
@@ -4619,65 +4807,116 @@ function myStatsHtml(lb, scope, lift) { // your own card at the end of the list
 const lbFade = (i, n, you) => { if (you) return 'opacity:1'; const k = n > 1 ? i / (n - 1) : 0; return `opacity:${(1 - 0.85 * k).toFixed(2)};filter:blur(${(k * 3.2).toFixed(1)}px)`; }; // the list fades and blurs on its way down to your own place, the same in dark and light
 const LB_LIFTS = () => [['overall', 'Overall'], ...RANKED.map((id) => [id, exName(id)])];
 function vLeaderboard() {
+  const metric = ui.lbMetric || 'workouts', per = metric === 'streak' ? 'week' : ui.lbPer || 'month';
+  const list = arBoard(metric, per); const max = Math.max(1, ...list.map((e) => e.v));
+  const now = new Date(Date.now());
+  const sub = metric === 'streak' ? L('Friends, weeks in a row', 'Venner, uger i træk') : per === 'week' ? L('Friends, this week', 'Venner, denne uge')
+    : per === 'month' ? L(`Friends, ${now.toLocaleDateString('en-GB', { month: 'long' })}`, `Venner, ${now.toLocaleDateString('da-DK', { month: 'long' })}`) : L(`Friends, ${now.getFullYear()}`, `Venner, ${now.getFullYear()}`);
+  const val = (v) => (metric === 'volume' ? fmtNum(v) : String(v));
+  // the strength board (global or friends, overall or per lift) stays below
   const scope = ui.lbScope || 'global', lift = ui.lbLift || 'overall';
-  const lb = leaderboard(scope, lift); const E = lb.entries;
-  const me = lb.me;
-  const youLine = !rankReady() ? 'Add your weight and sex to get on the board'
-    : !me ? (lift === 'overall' ? 'Train three ranked lifts to get an overall rank' : `Log a working set of ${exName(lift)} to get on the board`)
-    : scope === 'global' ? `You are #${fmtNum(me.pos)} of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))} %` : `You are #${me.pos} of ${lb.total} friends`;
+  const lb = leaderboard(scope, lift); const E = lb.entries; const me = lb.me;
+  const youLine = !rankReady() ? L('Add your weight and sex to get on the board', 'Tilføj din vægt og dit køn for at komme på listen')
+    : !me ? (lift === 'overall' ? L('Train three ranked lifts to get an overall rank', 'Træn tre rankede løft for at få en samlet rank') : L(`Log a working set of ${exName(lift)} to get on the board`, `Log et arbejdssæt i ${exName(lift)} for at komme på listen`))
+    : scope === 'global' ? L(`You are #${fmtNum(me.pos)} of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))} %`, `Du er nr. ${fmtNum(me.pos)} af ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))} %`) : L(`You are #${me.pos} of ${lb.total} friends`, `Du er nr. ${me.pos} af ${lb.total} venner`);
   const rest = (scope === 'friends' ? E.slice(3) : E.slice(3, 10)).filter((e) => !e.you || scope === 'global');
-  return `<main class="screen">${backHtml(backLabel('Arena'))}
-    <header><h1 class="title">Leaderboard</h1><div class="muted small" id="lbYou">${esc(youLine)}</div></header>
-    <section style="gap:12px"><div class="seg" role="group" aria-label="Who to compare with">${[['global', 'Global'], ['friends', 'Friends']].map(([v, l]) => `<button data-act="lbScope" data-v="${v}" aria-pressed="${scope === v}">${l}</button>`).join('')}</div>
+  return `<main class="screen tabbed ar arlb">${arBar(backLabel('Arena'))}
+    <h1 class="title">${L('Leaderboard', 'Rangliste')}</h1>
+    <div class="seg arseg3" role="group" aria-label="${L('What to compare', 'Hvad der sammenlignes')}">${[['workouts', L('Workouts', 'Træninger')], ['volume', L('Volume', 'Volumen')], ['streak', 'Streak']].map(([v, l]) => `<button data-act="lbMetric" data-v="${v}" aria-pressed="${metric === v}">${l}</button>`).join('')}</div>
+    ${metric === 'streak' ? '' : `<div class="archips" role="group" aria-label="${L('Period', 'Periode')}">${[['week', L('Week', 'Uge')], ['month', L('Month', 'Måned')], ['year', L('Year', 'År')]].map(([v, l]) => `<button class="chip${per === v ? ' on' : ''}" data-act="lbPer" data-v="${v}" aria-pressed="${per === v}">${l}</button>`).join('')}</div>`}
+    <div class="arlbsub"><span>${esc(sub)}${metric === 'volume' ? ', kg' : ''}</span><span>${L('Examples', 'Eksempler')}</span></div>
+    <div class="arlbl" id="lbFriends">${list.map((e) => `<div class="arlbrow${e.you ? ' me' : ''}"${e.you ? ' aria-current="true"' : ''}><span class="arpos">${e.pos}</span>${miniCard(e.n, 'arm')}<div class="arwho"><div class="arnm">${esc(e.name)}</div><div class="arbar2" style="width:${(e.v / max * 100).toFixed(0)}%"></div></div><span class="arv">${val(e.v)}</span></div>`).join('')}</div>
+    <div class="arpass" id="lbPass">${esc(arPassNote(list, metric, per))}</div>
+    <section class="arstr" id="lbStrength"><h2 class="arh2b">${L('Strength rank', 'Styrkerank')}</h2><div class="arnote2" id="lbYou">${esc(youLine)}</div>
+      <div class="seg" role="group" aria-label="${L('Who to compare with', 'Hvem du sammenlignes med')}">${[['global', 'Global'], ['friends', L('Friends', 'Venner')]].map(([v, l]) => `<button data-act="lbScope" data-v="${v}" aria-pressed="${scope === v}">${l}</button>`).join('')}</div>
       <div class="lbchips">${LB_LIFTS().map(([id, l]) => `<button class="chip${lift === id ? ' on' : ''}" data-act="lbLift" data-v="${esc(id)}" aria-pressed="${lift === id}">${esc(l)}</button>`).join('')}</div>
-      ${lb.preview ? `<span class="lbnote" id="lbPreview">${ICON.info || ''}Preview · example ${scope === 'friends' ? 'friends' : 'players'} until the server is live</span>` : ''}</section>
-    ${podiumHtml(E.slice(0, 3))}
-    <section class="lbfade" id="lbList" aria-label="Places 4 and below">${rest.map((e, i) => lbRowHtml(e).replace('<div class="lbrow', `<div style="${scope === 'global' ? lbFade(i, rest.length, e.you) : 'opacity:1'}" class="lbrow`)).join('')}
-      ${scope === 'global' ? '<div class="lbgap" aria-hidden="true">···</div>' : ''}</section>
-    ${myStatsHtml(lb, scope, lift)}
-  </main>`;
-}
-function leaderboardCardHtml() { // in the Arena
-  const lb = leaderboard('global', 'overall'); const me = lb.me;
-  return `<section class="list" id="lbCard"><div class="headrow" style="align-items:baseline"><h2 style="margin:0;font-size:15px">Leaderboard</h2><span class="mono small muted">${me ? '#' + fmtNum(me.pos) + ' of ' + fmtNum(lb.total) : 'Not ranked yet'}</span></div>
-    <span class="lbnote" style="margin-bottom:8px">Example players until the server is live</span>
-    <button class="lbcardpod" data-act="openLeaderboard" aria-label="Open the leaderboard">${podiumHtml(lb.entries.slice(0, 3), true)}</button>
-    ${me && me.pos > 3 ? `<div class="lbgap" aria-hidden="true" style="margin-top:16px">···</div>${lbRowHtml(me)}` : ''}
-    <button class="link" style="align-self:flex-start" data-act="openLeaderboard">See leaderboard</button></section>`;
-}
-/* Arena: everything that turns training into a game, in one place */
-function vArena() { // the streak is in the menu and on Today, achievements on your profile: not here too
-  return `<main class="screen tabbed">
-    <header><div class="headrow"><h1 class="title">Arena</h1>${helpBtn('arena')}</div><div class="muted small">${L('Ranks, leaderboard and quests', 'Ranks, rangliste og quests')}</div></header>
-    ${rankSectionHtml()}
-    ${leaderboardCardHtml()}
-    <section class="list" id="arenaFriends"><button class="row" data-act="tab" data-s="friends"><span><span class="row-main" style="display:block">${L('Friends', 'Venner')}</span><span class="sub">${L('Invite friends and train together', 'Invitér venner og træn sammen')}</span></span>${ICON.next}</button></section>
-    ${questsHtml() || `<section class="list" id="quests"><h2 style="margin:0;font-size:15px">This week's quests</h2><div class="empty">Your first quests appear once you have a split or a workout.</div></section>`}
-    ${recapRowsHtml()}
+      ${lb.preview ? `<span class="lbnote" id="lbPreview">${ICON.info || ''}${scope === 'friends' ? L('Preview · example friends until the server is live', 'Forhåndsvisning · eksempler på venner, indtil serveren er klar') : L('Preview · example players until the server is live', 'Forhåndsvisning · eksempler på spillere, indtil serveren er klar')}</span>` : ''}
+      ${podiumHtml(E.slice(0, 3))}
+      <section class="lbfade" id="lbList" aria-label="Places 4 and below">${rest.map((e, i) => lbRowHtml(e).replace('<div class="lbrow', `<div style="${scope === 'global' ? lbFade(i, rest.length, e.you) : 'opacity:1'}" class="lbrow`)).join('')}
+        ${scope === 'global' ? '<div class="lbgap" aria-hidden="true">···</div>' : ''}</section>
+      ${myStatsHtml(lb, scope, lift)}</section>
   </main>${tabsHtml()}`;
 }
-/* Friends: comes alive with the server; until then it says so plainly */
+/* Arena: everything that turns training into a game, in one place (0.42: as the draft) */
+const arChev = svg('<path d="M15 5l-7 7 7 7"/>', 22, 1.8);
+// the top bar of a pushed screen: back on the left, actions on the right
+function arBar(label, right = '', act = 'data-act="back"') {
+  return `<div class="arbar"><button class="back arback" ${act}>${arChev}<span>${esc(label)}</span></button><div class="arbar-r">${right}</div></div>`;
+}
+const arTabs = (cur) => tabsHtml().replace(/ aria-current="page"/g, '').replace(new RegExp(`(data-s="${cur}" aria-label="[^"]*")`), '$1 aria-current="page"');
+// example friends until the server is live; your own numbers are always real
+const AR_FRIENDS = [
+  { name: 'Jonas Vang', user: 'jonas', w: 512, since: 2022, rank: { t: 6, div: 1 }, rate: 5.1, kg: 9800, streak: 61, she: false, best: ['Deadlift', 'Dødløft', 6, 1], splits: 'PPL' },
+  { name: 'Freja Lund', user: 'freja', w: 381, since: 2025, rank: { t: 5, div: 2 }, rate: 4.4, kg: 7400, streak: 34, she: true, best: ['Squat', 'Squat', 5, 2], splits: 'Upper Lower, PPL' },
+  { name: 'Mads Holm', user: 'mads', w: 152, since: 2024, rank: { t: 3, div: 3 }, rate: 2.8, kg: 8200, streak: 12, she: false, best: ['Bench press', 'Bænkpres', 3, 3], splits: 'Full body' },
+  { name: 'Ali Karimi', user: 'ali', w: 63, since: 2025, rank: { t: 2, div: 1 }, rate: 2.1, kg: 6100, streak: 5, she: false, best: ['Squat', 'Squat', 2, 1], splits: 'Upper Lower' },
+  { name: 'Sofie Berg', user: 'sofie', w: 18, since: 2026, rank: { t: 1, div: 2 }, rate: 1.4, kg: 4300, streak: 2, she: true, best: ['Deadlift', 'Dødløft', 1, 2], splits: 'Full body' }
+];
+function arPeriod(per) {
+  const now = Date.now(); const s = per === 'week' ? weekKey(now) : per === 'month' ? monthKey(now) : new Date(new Date(now).getFullYear(), 0, 1).getTime();
+  return { s, wk: Math.max(1 / 7, (now - s) / (7 * DAY)) };
+}
+// friends and you on one board: workouts or volume in the period, or the streak in weeks
+function arBoard(metric, per) {
+  const p = arPeriod(per); const H = state.history.filter((w) => w.start >= p.s);
+  const st = streakInfo(); const myStreak = st.per === 'week' ? st.n : Math.round(st.n * 4.3);
+  const mine = metric === 'workouts' ? H.length : metric === 'volume' ? Math.round(H.reduce((t, w) => t + w.ex.reduce((u, x) => u + volOf(x.sets), 0), 0)) : myStreak;
+  const list = AR_FRIENDS.map((f, i) => ({ i, name: f.name, n: cardOf(f.w).n, v: metric === 'workouts' ? Math.round(f.rate * p.wk) : metric === 'volume' ? Math.round(f.rate * p.wk) * f.kg : f.streak }));
+  list.push({ you: true, name: L('You', 'Dig'), n: cardOf(state.history.length).n, v: mine });
+  list.sort((a, b) => b.v - a.v || (a.you ? -1 : b.you ? 1 : 0)); list.forEach((e, k) => (e.pos = k + 1));
+  return list;
+}
+function arPassNote(list, metric, per) {
+  const me = list.find((e) => e.you); const above = list[me.pos - 2];
+  const perTxt = { week: L('this week', 'denne uge'), month: L('this month', 'denne måned'), year: L('this year', 'i år') }[per];
+  if (!above) return metric === 'streak' ? L('You have the longest streak of your friends.', 'Du har den længste streak blandt dine venner.') : L(`You lead your friends ${perTxt}.`, `Du fører blandt dine venner ${perTxt}.`);
+  const d = above.v - me.v + 1; const first = above.name.split(' ')[0];
+  if (metric === 'workouts') return L(`${d} workout${d === 1 ? '' : 's'} more and you pass ${first} ${perTxt}.`, `${d} ${d === 1 ? 'træning' : 'træninger'} mere, og du overhaler ${first} ${perTxt}.`);
+  if (metric === 'volume') return L(`${fmtNum(d)} kg more and you pass ${first} ${perTxt}.`, `${fmtNum(d)} kg mere, og du overhaler ${first} ${perTxt}.`);
+  return L(`${d} more week${d === 1 ? '' : 's'} in a row and you pass ${first}.`, `${d} ${d === 1 ? 'uge' : 'uger'} mere i træk, og du overhaler ${first}.`);
+}
+const arWorkouts = (n) => `${n} ${L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger')}`;
+function vArena() { // the streak is in the menu and on Today, achievements on your profile: not here too
+  const lb = arBoard('workouts', 'week'); let top = lb.slice(0, 3);
+  if (!top.some((e) => e.you)) top = [...lb.slice(0, 2), lb.find((e) => e.you)];
+  return `<main class="screen tabbed ar arena">
+    <header class="arhead"><h1 class="title">Arena</h1><div class="arsub">${L('Ranks, leaderboard and quests', 'Ranks, rangliste og quests')}</div>${helpBtn('arena')}</header>
+    ${rankSectionHtml()}
+    ${questsHtml() || `<section id="quests" class="arq"><h2 class="arh2">${L('Quests this week', 'Ugens quests')}</h2><div class="quest arqc"><span class="arqt"><span>${L('Your first quests appear once you have a split or a workout.', 'Dine første quests kommer, når du har en split eller en træning.')}</span></span></div></section>`}
+    <section id="lbCard" class="arlbc"><div class="arh2row"><h2 class="arh2">${L('Leaderboard, friends this week', 'Rangliste, venner denne uge')}</h2><span class="arex">${L('Examples', 'Eksempler')}</span></div>
+      <button class="arlbmini" data-act="openLeaderboard" aria-label="${esc(L('Leaderboard, friends this week. Open the leaderboard', 'Rangliste, venner denne uge. Åbn ranglisten'))}">${top.map((e) => `<span class="armrow${e.you ? ' me' : ''}"><span class="arpos">${e.pos}</span>${miniCard(e.n, 'arm')}<span class="arnm">${esc(e.you ? e.name : e.name.split(' ')[0])}</span><span class="arv">${arWorkouts(e.v)}</span></span>`).join('')}</button></section>
+    <div class="ar2btn" id="arenaFriends"><button class="arbtn" data-act="tab" data-s="friends">${L('Friends', 'Venner')}</button><button class="arbtn dark" data-act="invite">${L('Invite friends', 'Invitér venner')}</button></div>
+    <div class="arrecap">${recapRowsHtml()}</div>
+  </main>${tabsHtml()}`;
+}
+/* Friends: example friends until the server is live, your friend code, and what comes with friends */
 function vFriends() {
   const s = state.settings;
-  const soon = (t, d, ic) => `<div class="rank-row"><span style="color:var(--muted);flex:none">${ic}</span><span class="rank-main"><span>${t}</span><span class="muted small">${d}</span></span><span class="mono small muted">Soon</span></div>`;
-  return `<main class="screen tabbed">
-    <header><div class="headrow"><h1 class="title">Friends</h1>${helpBtn('friends')}</div><div class="muted small">${s.username ? '@' + esc(s.username) : 'Choose a username on your profile so friends can find you'}</div></header>
-    ${s.username ? `<section class="ticket kcode" id="friendCode"><div class="kcodein">${QR.svg(friendLink(s.username), 84, L(`Friend code for @${s.username}`, `Vennekode for @${s.username}`))}<div><b>${L('Your friend code', 'Din vennekode')}</b><span>${L('On the back of your card. A friend scans it with the phone camera.', 'Bag på dit kort. En ven scanner den med telefonens kamera.')}</span></div></div></section>` : ''}
-    <section class="card-s" id="friendsEmpty" style="gap:12px;align-items:flex-start">
-      <span style="color:var(--muted)">${svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.8 2.9 2.5 3.5 5.2"/>', 32, 1.5)}</span>
-      <h2 style="margin:0;font-size:20px">Train with your friends</h2>
-      <p class="muted" style="margin:0">Adding friends needs an account, so it arrives with the server update. Until then everything stays on this phone.</p>
-      <button class="btn" id="inviteBtn" data-act="invite">Invite friends</button>
-      <button class="btn-quiet" data-act="openFriendsBoard">See the friends leaderboard</button></section>
-    <section id="findFriends"><label class="label" for="fsearch">Find friends</label>
-      <div class="atfield"><span aria-hidden="true">@</span><input id="fsearch" class="text" autocapitalize="none" spellcheck="false" placeholder="username" data-input="friendSearch" value="${esc(ui.friendSearch || '')}"></div>
-      ${ui.friendSearch ? `<div class="muted small" id="searchNote">Searching for @${esc(cleanUser(ui.friendSearch))} starts with the server update. Then you send a request, and once they accept you both see everything.</div>` : '<div class="muted small">Send a friend request by username. Friends see your workouts, ranks and stats, even when your profile is private.</div>'}</section>
-    <section class="list" id="requests"><div class="label">Friend requests</div><div class="empty">No requests yet. When someone sends you one, it shows up here and in your notifications.</div></section>
-    <section class="list"><div class="label">Coming with friends</div>
-      ${soon('Attendance duel', 'Who trains most times in a week or a month', ICON.chart)}
-      ${soon('Strength duel', 'Who improves most on a lift you pick', ICON.arena)}
-      ${soon('Gym legend', 'Most workouts in your group over 90 days', ICON.arena)}
-      ${soon('Feed', 'See your friends’ workouts and react', ICON.list)}</section>
+  const soon = (t, d) => `<div class="rank-row arsoon"><span class="arfm"><b>${t}</b><span>${d}</span></span><span class="arsoonr">${L('Soon', 'Snart')}</span></div>`;
+  const scan = svg('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>', 16, 2);
+  const look = svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', 18, 1.8);
+  const back = ui.stack.length ? arBar(backLabel('Arena'), '', 'data-act="back"') : arBar('Arena', '', 'data-act="tab" data-s="arena"');
+  return `<main class="screen tabbed ar arfriends">
+    ${back.replace('<div class="arbar-r"></div>', `<div class="arbar-r">${helpBtn('friends')}<button class="arscan" data-act="scanFriend" aria-label="${esc(L('Scan a friend’s card', 'Scan en vens kort'))}">${scan}Scan</button></div>`)}
+    <h1 class="title">${L('Friends', 'Venner')}</h1>
+    <div class="arsub">${L('The colour of a card shows how long someone has trained', 'Kortets farve viser, hvor længe nogen har trænet')}</div>
+    <label class="arsearch" for="fsearch">${look}<input id="fsearch" type="search" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="${esc(L('Search by username', 'Søg på brugernavn'))}" data-input="friendSearch" value="${esc(ui.friendSearch || '')}"></label>
+    ${ui.friendSearch ? `<div class="arnote" id="searchNote">Searching for @${esc(cleanUser(ui.friendSearch))} starts with the server update. Then you send a request, and once they accept you both see everything.</div>` : ''}
+    <div class="arflist" id="friendList">${AR_FRIENDS.map((f, i) => { const c = cardOf(f.w);
+      return `<button class="arfrow" data-act="openFriend" data-i="${i}">${miniCard(c.n, 'arl')}<span class="arfm"><b>${esc(f.name)}</b><span>${L(`Card ${c.n}, ${cardName(c.n)}, ${f.w} workouts`, `Kort ${c.n}, ${cardName(c.n)}, ${f.w} træninger`)}</span></span><span class="arfr" style="color:${tierInk(f.rank.t)}">${esc(rankName(f.rank))}</span></button>`; }).join('')}</div>
+    <section class="ticket kcode arcode" id="friendCode"><div class="kcodein">${s.username ? QR.svg(friendLink(s.username), 64, L(`Friend code for @${s.username}`, `Vennekode for @${s.username}`)) : '<span class="arqrnone" aria-hidden="true"></span>'}<div><b>${L('Your friend code', 'Din vennekode')}</b><span>${s.username ? L('On the back of your card. Turn it on your profile', 'Bag på dit kort. Vend det på din profil') : L('Choose a username on your profile so friends can find you', 'Vælg et brugernavn på din profil, så venner kan finde dig')}</span></div></div></section>
+    <div class="arnote">${L('Example friends until adding friends arrives with the server update', 'Eksempler på venner, indtil venner kommer med serveropdateringen')}</div>
+    <section class="arbox" id="friendsEmpty">
+      <h2>${L('Train with your friends', 'Træn med dine venner')}</h2>
+      <p>${L('Adding friends needs an account, so it arrives with the server update. Until then everything stays on this phone.', 'Venner kræver en konto, så det kommer med serveropdateringen. Indtil da bliver alt på denne telefon.')}</p>
+      <button class="arbtn dark" id="inviteBtn" data-act="invite">${L('Invite friends', 'Invitér venner')}</button>
+      <button class="arbtn quiet" data-act="openFriendsBoard">${L('See the friends leaderboard', 'Se venneranglisten')}</button></section>
+    <section class="list arlist" id="requests"><h2 class="arh2">${L('Friend requests', 'Venneanmodninger')}</h2><div class="arnote2">${L('No requests yet. When someone sends you one, it shows up here and in your notifications.', 'Ingen anmodninger endnu. Når nogen sender dig en, kommer den her og i dine notifikationer.')}</div></section>
+    <section class="list arlist"><h2 class="arh2">${L('Coming with friends', 'Kommer med venner')}</h2>
+      ${soon(L('Attendance duel', 'Fremmødeduel'), L('Who trains most times in a week or a month', 'Hvem træner flest gange på en uge eller en måned'))}
+      ${soon(L('Strength duel', 'Styrkeduel'), L('Who improves most on a lift you pick', 'Hvem forbedrer sig mest på et løft, I vælger'))}
+      ${soon(L('Gym legend', 'Centerlegende'), L('Most workouts in your group over 90 days', 'Flest træninger i jeres gruppe over 90 dage'))}
+      ${soon('Feed', L('See your friends’ workouts and react', 'Se dine venners træninger og reagér'))}</section>
   </main>${tabsHtml()}`;
 }
 /* Charts shared by the summary and Progress */
@@ -7049,7 +7288,7 @@ function weekQuests(wk = weekKey(Date.now()), until = Infinity) {
   const focus = avg[0]; const setsTarget = Math.min(20, Math.max(6, Math.round(focus.v) + 3));
   const q = [
     { id: 'times', title: `Train ${times} time${times === 1 ? '' : 's'}`, cur: inWeek.length, target: times, unit: '' },
-    { id: 'focus', title: `${setsTarget} hard sets for ${focus.grp}`, cur: hardSets(inWeek, focus.grp), target: setsTarget, unit: ' sets' }
+    { id: 'focus', grp: focus.grp, title: `${setsTarget} hard sets for ${focus.grp}`, cur: hardSets(inWeek, focus.grp), target: setsTarget, unit: ' sets' }
   ];
   if (Math.floor(seed / 7) % 2 === 0) { // a personal record this week
     const best = {}; let prs = 0;
@@ -7064,14 +7303,23 @@ function weekQuests(wk = weekKey(Date.now()), until = Infinity) {
   }
   return q.map((x) => ({ ...x, done: x.cur >= x.target }));
 }
-function questsHtml() {
+const QUEST_DA = { chest: 'bryst', back: 'ryg', shoulders: 'skuldre', arms: 'arme', legs: 'ben' };
+function questTitle(x) {
+  if (x.id === 'times') return L(`Train ${x.target} time${x.target === 1 ? '' : 's'}`, `Træn ${x.target} ${x.target === 1 ? 'gang' : 'gange'}`);
+  if (x.id === 'focus' && x.grp) return L(`Hard sets for ${x.grp}`, `Hårde sæt for ${QUEST_DA[x.grp] || x.grp}`);
+  if (x.id === 'pr') return L('Set a personal record', 'Sæt en personlig rekord');
+  if (x.id === 'volume') return x.title.startsWith('Lift 5 %') ? L(x.title, 'Løft 5 % mere end sidste uge') : L(x.title, 'Løft 5.000 kg denne uge');
+  return x.title;
+}
+function questsHtml() { // in the Arena: a card per quest, a dot per time or set, a bar for kilos
   if (!state.history.length && !state.routines.length) return '';
-  const q = weekQuests(); const n = q.filter((x) => x.done).length;
-  return `<section class="list" id="quests"><div class="headrow" style="align-items:baseline"><h2 style="margin:0;font-size:15px">This week's quests</h2><span class="mono small muted">${n} of ${q.length}</span></div>
-    ${q.map((x) => `<div class="quest${x.done ? ' done' : ''}" data-q="${x.id}"><span class="qmark${x.done ? ' on' : ''}" aria-hidden="true">${x.done ? svg('<path d="M20 6 9 17l-5-5"/>', 14, 2) : ''}</span>
-      <span class="qmain"><span class="qtop"><span>${esc(x.title)}</span><span class="mono">${fmtNum(Math.min(x.cur, x.target))} / ${fmtNum(x.target)}${x.unit}</span></span>
-      <span class="qbar" aria-hidden="true"><span class="qfill" style="display:block;width:${Math.min(100, x.cur / x.target * 100).toFixed(1)}%"></span></span></span></div>`).join('')}
-    <div class="muted small" style="padding-top:8px">New quests every Monday, picked from your own training.</div></section>`;
+  const q = weekQuests();
+  return `<section id="quests" class="arq"><h2 class="arh2">${L('Quests this week', 'Ugens quests')}</h2><button class="arqbtn play" data-act="questReplay" aria-label="${esc(L('Quests. Tap to fill them again', 'Quests. Tryk for at fylde dem igen'))}"><span class="arqlist">${q.map((x) => {
+    const left = Math.max(0, x.target - x.cur);
+    const leftTxt = x.done ? L('Done', 'Klaret') : x.unit === ' kg' ? L(`${fmtNum(left)} kg left`, `${fmtNum(left)} kg tilbage`) : L(`${left} left`, `${left} tilbage`);
+    return `<span class="quest arqc${x.done ? ' done' : ''}" data-q="${x.id}"><span class="arqt"><b>${esc(questTitle(x))}</b><span>${leftTxt}</span></span>
+      ${x.target <= 20 ? `<span class="arqd" aria-hidden="true">${Array.from({ length: x.target }, (_, i) => `<i style="--i:${i}"${i < x.cur ? ' class="on"' : ''}></i>`).join('')}</span>`
+        : `<span class="arqb" aria-hidden="true"><i style="width:${Math.min(100, x.cur / x.target * 100).toFixed(1)}%"></i></span>`}</span>`; }).join('')}</span></button></section>`;
 }
 
 /* ---------- strength ranks ----------
@@ -7196,28 +7444,45 @@ function rankRowHtml(r) {
     <span style="display:flex;justify-content:space-between;gap:8px"><span>${esc(exName(r.exId))}</span><span style="font-weight:600;color:${tierInk(r.t)}">${esc(rankName(r))}</span></span>
     ${rankBarHtml(r)}<span class="muted small">${esc(rankGapText(r))}</span></span></button>`;
 }
-function rankSectionHtml() { // on Profile
-  const head = `<div class="label">${L('Strength rank', 'Styrkerank')}</div>`;
-  if (!rankReady()) return `<section class="list" id="rankSection">${head}${rankBodyRow()}</section>`;
+const arPill = (r) => `<span class="arpill" style="background:${TIERS[r.t].fill};color:${TIERS[r.t].ring}">${esc(rankName(r))}</span>`;
+const arInitial = (r) => TIERS[r.t].name.charAt(0) + r.div;
+function rankSectionHtml() { // the strength rank card at the top of the Arena
+  const chev = (c) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
+  const card = (act, bg, ring, soft, mark, t2, t3, ink = '#FFFFFF') => `<section id="rankSection"><button class="arrank" id="overallRank" data-act="${act}" style="background:${bg};color:${ink}">
+    <span class="arrko" style="border-color:${ring};color:${ring}">${mark}</span><span class="arrkx"><span class="t1" style="color:${soft}">${L('Your strength rank', 'Din styrkerank')}</span><span class="t2">${t2}</span><span class="t3" style="color:${soft}">${t3}</span></span>${chev(ring)}</button></section>`;
+  if (!rankReady()) return card('openBody', 'var(--fill)', 'var(--arm)', 'var(--arm)', '–', L('No rank yet', 'Ingen rank endnu'), L('Add your weight and sex to get your rank', 'Tilføj din vægt og dit køn for at få din rank'), 'var(--fg)');
   const all = rankAll(); const o = overallRank(all);
-  const top = all.filter((x) => !x.none).sort((a, b) => b.score - a.score).slice(0, 3);
-  return `<section id="rankSection">${head}${overallHeroHtml(o)}
-    ${top.length ? `<div class="list" style="display:flex;flex-direction:column;margin-top:8px">${top.map(rankRowHtml).join('')}</div>` : ''}
-    <button class="link" style="align-self:flex-start" data-act="openRanks">${L('See all ranks', 'Se alle ranks')}</button></section>`;
+  if (o.t == null) { const need = 3 - o.count;
+    return card('openRanks', 'var(--fill)', 'var(--arm)', 'var(--arm)', '–', L('Unranked', 'Ingen rank endnu'), L(`Train ${need} more ranked lift${need === 1 ? '' : 's'} to get your overall rank`, `Træn ${need} rankede løft mere for at få din samlede rank`), 'var(--fg)'); }
+  const T = TIERS[o.t]; const soft = mixHex(T.ring, '#FFFFFF', 0.32);
+  const near = all.filter((x) => !x.none && x.nextRank && x.gap).sort((a, b) => b.p - a.p)[0];
+  const gap = near ? (near.gap.reps ? L(`${near.gap.reps} rep${near.gap.reps === 1 ? '' : 's'}`, `${near.gap.reps} rep`) : `${fmtNum(near.gap.kg)} kg`) : '';
+  const t3 = near ? L(`${exName(near.exId)} ${gap} from ${rankName(near.nextRank)}`, `${exName(near.exId)} ${gap} fra ${rankName(near.nextRank)}`) : L('Top rank', 'Højeste rank');
+  return card('openRanks', T.fill, T.ring, soft, arInitial(o), esc(rankName(o)), esc(t3));
+}
+function arRankRow(r) {
+  const nm = esc(exName(r.exId));
+  if (r.none) return `<button class="rank-row arrk" data-act="openLift" data-id="${esc(r.exId)}"><span class="arrkt"><span class="arrkm"><b>${nm}</b><span>${L('Not ranked yet · log a working set', 'Ingen rank endnu · log et arbejdssæt')}</span></span><span class="arpill" style="background:var(--fill);color:var(--arm)">${L('Unranked', 'Ingen rank')}</span></span><span class="arrkbar"><i style="width:0"></i></span></button>`;
+  const s = r.best.set; const set = RANK_STD[r.exId].bw ? (s.kg > 0 ? `+${fmtNum(s.kg)} kg × ${s.reps}` : `BW × ${s.reps}`) : fmtSet(s);
+  return `<button class="rank-row arrk" data-act="openLift" data-id="${esc(r.exId)}" aria-label="${esc(`${exName(r.exId)}, ${rankName(r)}. ${set}. ${rankGapText(r)}`)}"><span class="arrkt"><span class="arrkm"><b>${nm}</b><span>${esc(set)}</span></span>${arPill(r)}</span>
+    <span class="arrkbar"><i style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(1)}%;background:${tierInk(r.t)}"></i></span></button>`;
 }
 function vRanks() {
   const ready = rankReady(); const all = ready ? rankAll() : [];
   const done = all.filter((x) => !x.none).sort((a, b) => b.score - a.score), todo = all.filter((x) => x.none);
-  return `<main class="screen">${backHtml(backLabel('Arena'))}
-    <header><h1 class="title">${L('Strength ranks', 'Styrkeranks')}</h1><div class="muted small">Iron · Bronze · Silver · Gold · Platinum · Diamond · Master</div></header>
-    ${ready ? `<section>${overallHeroHtml(overallRank(all))}</section>
-    <section class="list" id="rankList"><div class="label">${L('Your lifts', 'Dine løft')}</div>${[...done, ...todo].map(rankRowHtml).join('')}</section>`
-    : `<section class="list">${rankBodyRow()}</section>`}
-    <section><div class="label">${L('How ranks work', 'Sådan virker ranks')}</div>
-      <p class="muted small" style="margin:0">${L('Each lift is ranked from your best set in the last 12 months: your estimated 1RM compared with your bodyweight that day. Sets of up to 15 reps count (25 for pull-ups and dips, where your bodyweight counts as part of the load). Lighter and heavier lifters are scaled so they compare fairly. Every tier has three steps, and 3 is the best. Your overall rank is the average of your ranked lifts, from three lifts up.',
+  const info = svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 18, 1.8);
+  return `<main class="screen tabbed ar arranks">${arBar(backLabel('Arena'))}
+    <h1 class="title">${L('Strength ranks', 'Styrkeranks')}</h1>
+    <div class="arsub">${L('Your best set against your body weight. Iron to Master', 'Dit bedste sæt mod din kropsvægt. Fra Iron til Master')}</div>
+    <div class="artiers" role="img" aria-label="Iron, Bronze, Silver, Gold, Platinum, Diamond, Master">${TIERS.map((t) => `<span title="${t.id}" style="background:${t.ring}"></span>`).join('')}</div>
+    ${ready ? `<section class="list arrl" id="rankList"><h2 class="arh2">${L('Your lifts', 'Dine løft')}</h2>${[...done, ...todo].map(arRankRow).join('')}</section>`
+    : `<section class="list arrl arlist"><h2 class="arh2">${L('Your lifts', 'Dine løft')}</h2>${rankBodyRow()}</section>`}
+    <button class="arhow" data-act="ranksHow" aria-expanded="${!!ui.ranksHow}"${ui.ranksHow ? ' aria-controls="ranksHow"' : ''}>${info}${L('How ranks work', 'Sådan virker ranks')}</button>
+    ${ui.ranksHow ? `<section class="arhowtxt" id="ranksHow">
+      <p>${L('Each lift is ranked from your best set in the last 12 months: your estimated 1RM compared with your bodyweight that day. Sets of up to 15 reps count (25 for pull-ups and dips, where your bodyweight counts as part of the load). Lighter and heavier lifters are scaled so they compare fairly. Every tier has three steps, and 3 is the best. Your overall rank is the average of your ranked lifts, from three lifts up.',
         'Hvert løft får sin rank ud fra dit bedste sæt de sidste 12 måneder: din estimerede 1RM sammenlignet med din kropsvægt den dag. Sæt med op til 15 reps tæller (25 for pull-ups og dips, hvor din kropsvægt tæller med i belastningen). Lette og tunge løftere skaleres, så de kan sammenlignes fair. Hvert niveau har tre trin, og 3 er bedst. Din samlede rank er gennemsnittet af dine rankede løft, fra tre løft og op.')}</p>
-      <p class="muted small" style="margin:0">${L('Machines and cable exercises are not ranked, because they differ too much from gym to gym.', 'Maskiner og kabeløvelser får ingen rank, fordi de varierer for meget fra center til center.')}</p></section>
-  </main>`;
+      <p>${L('Machines and cable exercises are not ranked, because they differ too much from gym to gym.', 'Maskiner og kabeløvelser får ingen rank, fordi de varierer for meget fra center til center.')}</p></section>` : ''}
+  </main>${tabsHtml()}`;
 }
 function liftRankHtml(id) { // on an exercise's own screen
   if (!RANK_STD[id]) return '';
@@ -9219,6 +9484,20 @@ const A = {
   openLeaderboard: () => go('leaderboard'),
   openFriendsBoard() { ui.lbScope = 'friends'; go('leaderboard'); },
   lbScope(d) { ui.lbScope = d.v; render(); },
+  lbMetric(d) { ui.lbMetric = d.v; render(); },
+  lbPer(d) { ui.lbPer = d.v; render(); },
+  ranksHow() { ui.ranksHow = !ui.ranksHow; render(); },
+  questReplay(d, el) { const b = el && el.closest('.arqbtn'); if (!b) return; b.classList.remove('play'); void b.offsetWidth; b.classList.add('play'); },
+  openFriend(d) { ui.pubFriend = +d.i; ui.cardBack = false; go('publicProfile'); },
+  pubFlip() { ui.cardBack = !ui.cardBack; const b = document.getElementById('pubFlip'); if (!b) return render();
+    const F = ui.pubFriend != null ? AR_FRIENDS[ui.pubFriend] : null; const first = F ? F.name.split(' ')[0] : '';
+    b.classList.toggle('turned', ui.cardBack); b.setAttribute('aria-pressed', String(ui.cardBack));
+    b.setAttribute('aria-label', L(`${F ? first + '’s' : 'Your'} card${ui.cardBack ? ', back' : ''}. Tap to turn`, `${F ? first + 's' : 'Dit'} kort${ui.cardBack ? ', bagsiden' : ''}. Tryk for at vende`));
+    const t = document.getElementById('pubFlipText'); if (t) t.textContent = ui.cardBack ? L('Show the front', 'Vis forsiden') : L('Turn the card', 'Vend kortet'); },
+  friendMore() { toast(L('This is an example friend. Muting and removing friends come with the server update', 'Dette er en eksempelven. At skjule og fjerne venner kommer med serveropdateringen')); },
+  pubCopySplit() { toast(L('Copying a friend’s split starts with the server update', 'At kopiere en vens split starter med serveropdateringen')); },
+  pubTrain() { toast(L('Training together starts with the server update', 'At træne sammen starter med serveropdateringen')); },
+  scanFriend() { toast(L('Point your phone camera at the code on the back of a friend’s card', 'Ret telefonens kamera mod koden bag på en vens kort')); },
   lbLift(d) { ui.lbLift = d.v; render(); },
   toggleFold(d) { const o = state.settings.profOpen = state.settings.profOpen || {}; if (o[d.id]) delete o[d.id]; else { o[d.id] = true; ui.foldAnim = d.id; } save(true); render(); },
   openRanks: () => go('ranks'),
@@ -9289,7 +9568,7 @@ const A = {
   profShow(d) { ui.profPriv.show[d.k] = !ui.profPriv.show[d.k]; render(); },
   profFriend(d) { if (!(d.k in PRIV_ITEMS)) return; ui.profPriv.friends[d.k] = !ui.profPriv.friends[d.k]; render(); },
   openWhoSees() { A.editProfile(); setTimeout(() => { const el = document.getElementById('friendsEdit'); if (el) el.scrollIntoView({ block: 'start' }); }, 50); },
-  viewAs() { ui.viewAs = 'public'; go('publicProfile'); },
+  viewAs() { ui.viewAs = 'public'; ui.pubFriend = null; go('publicProfile'); },
   viewAsMode(d) { ui.viewAs = d.v; render(); },
   previewRequest() { toast('This is a preview. Friend requests start with the server update'); },
   pickBanner() { if (ui.modal) closeModal(); ui.crop = null; const f = document.getElementById('bannerFile'); f.value = ''; f.click(); },
