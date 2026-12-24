@@ -3552,6 +3552,45 @@ html[data-theme="light"]{--faint:#6E6E73}
 .sumv .sumrow{display:flex;align-items:center;gap:8px;height:44px;flex:none;margin-bottom:6px}
 .sumv .sumrow .sumdots{flex:1;margin:0}
 /* ==== END help ==== */
+/* ==== SECTION screens19 (0.45) ==== */
+/* Achievements: the cards as the ladder (F1Ladder): a row per family with its name and workouts, three cards, Galaxy alone at the top */
+.kladder{display:flex;flex-direction:column;gap:14px}
+.kfrow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:start}
+.kfn{padding-top:2px;min-width:0}
+.kfn b{display:block;font-size:15px;line-height:20px;font-weight:700}
+.kfn span{display:block;margin-top:1px;font-size:11px;line-height:14px;color:var(--muted)}
+.kfrow:not(.on) .kfn b{color:var(--muted);font-weight:600}
+.kftiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kladder .kbcc{gap:0;align-items:stretch;text-align:left}
+.kladder .kbcard{width:100%;max-width:none;height:auto;aspect-ratio:350/214;border-radius:6.286% / 10.28%;font-size:14px;margin-bottom:5px}
+.kladder .kbcard i{width:42%;height:auto;aspect-ratio:1;right:-12%;bottom:-20%}
+.kladder .kbcard:is(.kc3,.kc7,.kc12,.kc13,.kc14,.kc15,.kc16,.kc17,.kc18,.kc19){text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.kladder .kbcn,.kladder .kbcs{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kladder .kbcn{font-size:12px;line-height:16px}
+.kladder .kbcs{font-size:11px;line-height:14px;color:var(--muted)}
+.kgal .kftiles{align-items:center}
+.kftop{grid-column:2 / span 2;margin:0 0 6px;font-size:12px;line-height:16px;color:var(--muted)}
+@media (max-width:359px){
+  .kfrow{grid-template-columns:minmax(0,1fr);gap:6px}
+  .kfn{display:flex;align-items:baseline;gap:8px;padding:0}
+  .kfn span{margin:0}
+}
+/* the card preview: the family and its step over the name */
+.kpsheet .kpeek .kpfam{margin:16px 0 0;font-size:13px;line-height:18px;color:var(--muted);text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
+.kpsheet .kpeek .kpfam b{font-weight:700;color:var(--fg)}
+.kpsheet .kpeek .kpfam + .kpt{margin-top:2px}
+.kpips2{display:inline-flex;gap:3px}.kpips2 i{display:block;width:12px;height:3px;border-radius:2px;background:var(--fg);opacity:.22}.kpips2 i.on{opacity:1}
+/* Profile: your cards so far as small cards, grouped by family; smaller once there are many */
+.kp42 .kminis.kmfams{flex-wrap:wrap;gap:8px 12px}
+.kmfam{display:inline-flex;gap:3px;align-items:center}
+.kp42 .kmfams .kmini{flex:none;width:30px;height:18px;aspect-ratio:auto}
+.kp42 .kmfams .kmini.next{margin-left:0}
+.kp42 .kmfams.many .kmini{width:22px;height:14px;border-radius:3px}
+/* dark mode: the near-black small cards get a thin light edge, as the big ones */
+html:not([data-theme="light"]) .kmini:is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.kc17,.kc18,.kc19){box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+/* the card guide: nine to a row, so each row holds three whole families and Galaxy sits alone on the last */
+.kgx .kgcols{grid-template-columns:repeat(9,minmax(0,1fr))}
+/* ==== END screens19 ==== */
 </style>
 </head>
 <body>
@@ -3805,7 +3844,7 @@ const QR = (() => {
   return { encode, svg };
 })();
 /* ---------- The KAJZEN card (0.42; 19 cards in 0.45) ----------
-   Every member has a card. One workout is one punch; 45 punches fill a card, and the next card comes in the next colour.
+   Every member has a card. One workout is one punch; 45 punches fill a card, and the next card comes with its own pattern.
    0.45: 19 cards in six families of three, like the divisions of a ranked game (Start, Club, Metal, Night, Gem, Cosmos),
    and Galaxy alone at the top (card 19, 810+ workouts). After Galaxy every 45 more keeps Galaxy and adds a star.
    Every card has its own background pattern (.kc1 … .kc19 in the CSS) and the late ones a slow effect (.kfx).
@@ -3909,17 +3948,17 @@ function newCardHtml(name, id, label) { // the blank black card of a new member;
 }
 const setLiveName = (id, v) => { const e = document.getElementById(id); if (!e) return; const f = nameFit(v).match(/--nf:(\d+)/); e.style.setProperty('--nf', f ? f[1] : 26); if (/data-two/.test(nameFit(v))) e.dataset.two = '1'; else delete e.dataset.two;
   e.innerHTML = (v ? esc(v) : '<span class="kph2">' + L('Your name', 'Dit navn') + '</span>') + '<i class="kcaret" aria-hidden="true"></i>'; };
-// what is on the card, the eleven colours and how you move up: shown when setup is done, and in Help.
+// what is on the card, the 19 cards in their families and how you move up: shown when setup is done, and in Help.
 // A real card with lines out to what it shows: the front first, then it turns, then the back (0.42, as Tobias asked)
 const KG = { played: false, timers: [], io: null, side: 'front' };
 const KG_FRONT = [ // in the order they draw; sel: what the line points at; band t/b: above or below the card; row 0 is nearest the card
-  { k: 'word', sel: '.kword', band: 't', row: 2, at: 'top', fx: 0.3, al: 'l', t: ['Card number and colour', 'Kortnummer og farve'] },
+  { k: 'word', sel: '.kword', band: 't', row: 2, at: 'top', fx: 0.3, al: 'l', t: ['Family and step', 'Familie og trin'] },
   { k: 'of', sel: '.kof', band: 't', row: 2, at: 'top', fx: 0.62, al: 'r', t: ['Workouts on this card', 'Træninger på dette kort'] },
   { k: 'streak', sel: '.ktst', band: 't', row: 1, at: 'elbow', al: 'c', t: ['Your streak', 'Din streak'] },
   { k: 'rank', sel: '.krank', band: 't', row: 1, at: 'top', fx: 0.5, al: 'c', opt: true, t: ['Your rank', 'Din rank'] },
   { k: 'name', sel: '.kname', band: 't', row: 0, at: 'text', fx: 0.72, al: 'c', t: ['Your name', 'Dit navn'] },
   { k: 'holes', sel: '.kholes', band: 'b', row: 0, at: 'bottom', fx: 0.3, al: 'l', t: ['One punch per workout', 'Ét klip pr. træning'] },
-  { k: 'next', sel: '.knext', band: 'b', row: 1, at: 'bottom', fx: 0.5, al: 'r', t: ['Left to the next colour', 'Tilbage til næste farve'] }];
+  { k: 'next', sel: '.knext', band: 'b', row: 1, at: 'bottom', fx: 0.5, al: 'r', t: ['Left to the next card', 'Tilbage til næste kort'] }];
 const KG_BACK = [
   { k: 'holes', sel: '.kholes', band: 't', row: 0, at: 'top', fx: 0.72, al: 'r', t: ['45 punches fill a card', '45 klip fylder et kort'] },
   { k: 'qr', sel: '.kqr svg', band: 't', row: 0, at: 'side', al: 'l', t: ['Friend code: scan to add', 'Vennekode: scan og tilføj'], tn: ['Friend code', 'Vennekode'] }];
@@ -3937,13 +3976,13 @@ function cardGuideHtml() {
     <h2 class="kgh" id="cardGuideT">${L('How your card works', 'Sådan virker dit kort')}</h2>
     <div class="kgstage" id="kgStage" data-side="front" data-act="cardGuideFlip" aria-hidden="true">${side('front', kgFrontHtml(c))}${side('back', cardBack(c))}</div>
     <ul class="vh">
-      ${item(L('The front', 'Forsiden'), L(`Card ${c.n}, ${cardName(c.n)}: a new colour for every full card. How many workouts are on this card, of 45, your name, one punch for every workout, how many are left to the next colour, and your streak: weeks in a row you hit your goal.`, `Kort ${c.n}, ${cardName(c.n)}: en ny farve for hvert fuldt kort. Hvor mange træninger der er på kortet, af 45, dit navn, ét klip for hver træning, hvor mange der er tilbage til næste farve, og din streak: uger i træk, hvor du når dit mål.`))}
+      ${item(L('The front', 'Forsiden'), L(`${cardFamilyLabel(c.n)} under KAJZEN is your card’s family and its step, like the divisions of a rank; your card now is card ${c.n}, ${cardName(c.n)}. How many workouts are on this card, of 45, your name, one punch for every workout, how many are left to the next card, and your streak: weeks in a row you hit your goal.`, `${cardFamilyLabel(c.n)} under KAJZEN er dit korts familie og trin, som inddelingerne i en rank; dit kort nu er kort ${c.n}, ${cardName(c.n)}. Hvor mange træninger der er på kortet, af 45, dit navn, ét klip for hver træning, hvor mange der er tilbage til næste kort, og din streak: uger i træk, hvor du når dit mål.`))}
       ${item(L('Rank', 'Rank'), L('Your strength rank, from your best sets against your body weight. Lift more to go up, Iron to Master', 'Din styrkerank ud fra dine bedste sæt mod din kropsvægt. Løft mere for at stige, fra Iron til Master'))}
       ${item(L('The back', 'Bagsiden'), L('45 punches fill a card, and your friend code that friends scan to add you', '45 klip fylder et kort, og din vennekode, som venner scanner for at tilføje dig'))}
     </ul>
-    <div class="kglabel">${L('A new colour for every full card', 'En ny farve for hvert fuldt kort')}</div>
+    <div class="kglabel">${L('A new card for every full one, in families of three', 'Et nyt kort for hvert fuldt, i familier af tre')}</div>
     <div class="kgcols">${CARDS.map(([k]) => `<span class="kgc" style="--d:${(k * 0.06).toFixed(2)}s">${miniCard(k)}<b>${k === TOP_CARD ? cardStart(k) + '+' : cardStart(k)}</b></span>`).join('')}</div>
-    <p class="kgnote">${L('From Black to Obsidian. At four workouts a week a card fills in about eleven weeks. After Obsidian every 45 more adds a star.', 'Fra Sort til Obsidian. Med fire træninger om ugen fyldes et kort på cirka elleve uger. Efter Obsidian giver hver 45. træning en stjerne.')}</p>
+    <p class="kgnote">${L('From Black to Galaxy: 19 cards, each with its own pattern. Six families of three, Start, Club, Metal, Night, Gem and Cosmos, like Iron I to III in a ranked game, then Galaxy alone at the top. At four workouts a week a card fills in about eleven weeks, and Galaxy comes after about four years. After Galaxy every 45 more adds a star.', 'Fra Sort til Galakse: 19 kort, hvert med sit eget mønster. Seks familier af tre, Start, Klub, Metal, Nat, Ædelsten og Kosmos, som Iron I til III i et ranked spil, og så Galakse alene på toppen. Med fire træninger om ugen fyldes et kort på cirka elleve uger, og Galakse kommer efter cirka fire år. Efter Galakse giver hver 45. træning en stjerne.')}</p>
   </section>`;
 }
 const kgStill = () => calm() || !!window.__kgStill || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); // Tobias: with Reduce Motion everything shows at once
@@ -5671,7 +5710,7 @@ function vProfile() {
     <section class="kprofcard" aria-label="${L('Your card', 'Dit kort')}">${cardFlip(c)}
       <button class="flipbtn" data-act="flipCard" aria-controls="cardFlip">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}<span id="flipText">${ui.cardBack ? L('Show the front', 'Vis forsiden') : L('Turn for your friend code', 'Vend for din vennekode')}</span></button></section>
     <button class="kclub" id="cardHistory" data-act="openBadges" aria-label="${esc(L(`Card ${c.n} of the club. ${moreTxt}. Your cards`, `Kort ${c.n} i klubben. ${moreTxt}. Dine kort`))}"><span class="kcl"><b>${L(`Card ${c.n} of the club`, `Kort ${c.n} i klubben`)}</b><span>${esc(moreTxt)}</span></span>
-      <span class="kminis">${Array.from({ length: c.n }, (_, i) => miniCard(i + 1)).join('')}${c.n < TOP_CARD ? '<span class="kmini next" aria-hidden="true"></span>' : ''}</span></button>
+      <span class="kminis kmfams${c.n > 9 ? ' many' : ''}">${CARD_FAMILIES.filter((f) => f.cards[0] <= Math.min(TOP_CARD, c.n + 1)).map((f) => `<span class="kmfam">${f.cards.filter((k) => k <= c.n).map((k) => miniCard(k)).join('')}${f.cards.includes(c.n + 1) ? '<span class="kmini next" aria-hidden="true"></span>' : ''}</span>`).join('')}</span></button>
     <section class="statstrip st3" aria-label="${L('Your training', 'Din træning')}">
       <div><div class="stat-v cu">${fullCards}</div><div class="muted small">${L(fullCards === 1 ? 'full card' : 'full cards', fullCards === 1 ? 'fuldt kort' : 'fulde kort')}</div></div>
       <div><div class="stat-v cu">${fmtNum(hours)} ${L('h', 't')}</div><div class="muted small">${L('trained', 'trænet')}</div></div>
@@ -5990,7 +6029,7 @@ function vFriends() {
   return `<main class="screen tabbed ar arfriends">
     ${back.replace('<div class="arbar-r"></div>', `<div class="arbar-r"><button class="arscan" data-act="scanFriend" aria-label="${esc(L('Scan a friend’s card', 'Scan en vens kort'))}">${scan}Scan</button></div>`)}
     <h1 class="title">${L('Friends', 'Venner')}</h1>
-    <div class="arsub">${L('The colour of a card shows how long someone has trained', 'Kortets farve viser, hvor længe nogen har trænet')}</div>
+    <div class="arsub">${L('The card shows how long someone has trained, family by family up to Galaxy', 'Kortet viser, hvor længe nogen har trænet, familie for familie op til Galakse')}</div>
     <label class="arsearch" for="fsearch">${look}<input id="fsearch" type="search" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="${esc(L('Search by username', 'Søg på brugernavn'))}" data-input="friendSearch" value="${esc(ui.friendSearch || '')}"></label>
     ${ui.friendSearch ? `<div class="arnote" id="searchNote">Searching for @${esc(cleanUser(ui.friendSearch))} starts with the server update. Then you send a request, and once they accept you both see everything.</div>` : ''}
     <div class="arflist" id="friendList">${AR_FRIENDS.map((f, i) => { const c = cardOf(f.w);
@@ -7454,6 +7493,12 @@ function sxRow(o) {
 const setRow = (p, value, id) => sxRow({ act: 'openSet', attrs: ` data-p="${p}"`, cls: 'setrow', id, ic: SET_IC[p], t: L(...SET_NAME[p]), v: value });
 const restTxt = (s) => (s % 60 === 0 ? `${s / 60} min` : s < 60 ? `${s} s` : fmtTime(s));
 const andList = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + L(' and ', ' og ') + a[a.length - 1] : a.join(''));
+// 0.45 Membership: where you are on the ladder, the card and its step, and the families you have come through
+function membFamText(c) {
+  const f = cardFamily(c.n), past = CARD_FAMILIES.filter((x) => x.cards[x.cards.length - 1] < f.cards[0]).map((x) => L(x.en, x.da));
+  const now = f.step == null ? cardName(c.n) : `${cardName(c.n)}, ${cardFamilyLabel(c.n)}`;
+  return past.length ? L(`Now ${now}, after ${andList(past)}`, `Nu ${now}, efter ${andList(past)}`) : L(`Now ${now}`, `Nu ${now}`);
+}
 function vSettings() {
   const s = state.settings, a = state.account || { method: 'local' }, f = privacy().friends;
   const on = Object.entries(NOTE_KINDS).filter(([k, v]) => !v.soon && notifyOn(k)).length, all = Object.values(NOTE_KINDS).filter((v) => !v.soon).length;
@@ -7577,7 +7622,8 @@ const BADGES = (() => {
   [[4, 's4', 12], [12, 's12', 28], [26, 's26', 48], [52, 's52', 76], [104, 's104', 95]].forEach(([n, id, w]) => add({ id, k: 'streak', s: 'streak', g: 'streak', n, w, lbl: String(n), en: '', da: '', sh: ['Streak', 'Streak'] }));
   [[4, 'gw4', 11], [12, 'gw12', 26], [26, 'gw26', 44], [52, 'gw52', 66]].forEach(([n, id, w]) => add({ id, k: 'goalw', s: 'goalw', g: 'goals', n, w, lbl: n + '×', m: n + '×', en: '', da: '', sh: ['Goal', 'Mål'] }));
   [[1, 'og1', 9], [3, 'og3', 27], [10, 'og10', 60]].forEach(([n, id, w]) => add({ id, k: 'og', s: 'og', g: 'goals', n, w, lbl: String(n), m: n === 1 ? '✓' : n + ' ✓', en: n === 1 ? 'Own goal reached' : `${n} own goals`, da: n === 1 ? 'Eget mål nået' : `${n} egne mål`, sh: ['Own goals', 'Egne mål'] }));
-  for (let n = 2; n <= 11; n++) add({ id: 'c' + n, k: 'card', s: 'card', g: 'cards', n, w: 20 + n * 7, lbl: String(n), m: String(n), en: `Card ${n}`, da: `Kort ${n}` });
+  // 0.45: a stamp for every card, 2 to 19 (Galaxy); the worth goes from 20 to 100, so Galaxy is worth the most and none passes 100
+  for (let n = 2; n <= TOP_CARD; n++) add({ id: 'c' + n, k: 'card', s: 'card', g: 'cards', n, w: Math.round(20 + (n - 2) * 80 / (TOP_CARD - 2)), lbl: String(n), m: String(n), en: `Card ${n}`, da: `Kort ${n}` });
   [['early', 'early', 1, 13, '6:00', 'Early bird', 'Morgenfrisk'], ['night', 'night', 1, 13, '21:00', 'Night owl', 'Natugle'], ['long', 'long', 1, 15, '2 h', 'Long session', 'Lang træning'],
     ['bigday', 'bigday', 1, 21, '10 t', 'Big day', 'Stor dag'], ['prday', 'prday', 1, 25, '3 PR', 'Record day', 'Rekorddag'], ['weekend', 'weekend', 1, 17, '2/2', 'Whole weekend', 'Hele weekenden'],
     ['newyear', 'newyear', 1, 23, '1/1', 'New Year', 'Nytår'], ['xmas', 'xmas', 1, 23, '24/12', 'Christmas Eve', 'Juleaften']].forEach(([id, k, n, w, m, en, da]) =>
@@ -7788,17 +7834,28 @@ function cardPeekHtml(k) {
   const when = wk === null ? '' : wk <= 10 ? L(`about ${wk} ${wk === 1 ? 'week' : 'weeks'}`, `cirka ${wk} ${wk === 1 ? 'uge' : 'uger'}`)
     : wk < 104 ? L(`about ${Math.round(wk / 4.35)} months`, `cirka ${Math.round(wk / 4.35)} måneder`) : L(`about ${Math.round(wk / 52)} years`, `cirka ${Math.round(wk / 52)} år`);
   const pct = cur ? c.done / PER_CARD * 100 : have ? 100 : Math.min(100, c.w / need * 100);
-  const name = cardName(k);
-  const status = cur ? L(`Your card now. ${c.done} of ${PER_CARD} punches${k < TOP_CARD ? `, ${c.left} to ${cardName(k + 1)}` : ''}`, `Dit kort nu. ${c.done} af ${PER_CARD} klip${k < TOP_CARD ? `, ${c.left} til ${cardName(k + 1)}` : ''}`)
+  const name = cardName(k), fam = cardFamily(k);
+  const status = cur ? L(`Your card now. ${c.done} of ${PER_CARD} punches, ${k < TOP_CARD ? `${c.left} to ${cardName(k + 1)}${cardFamily(k + 1).first ? ` and ${cardFamily(k + 1).en}` : ''}` : `${c.left} to the next star`}`, `Dit kort nu. ${c.done} af ${PER_CARD} klip, ${k < TOP_CARD ? `${c.left} til ${cardName(k + 1)}${cardFamily(k + 1).first ? ` og ${cardFamily(k + 1).da}` : ''}` : `${c.left} til næste stjerne`}`)
     : have ? L('You have this card', 'Du har dette kort')
     : L(`${fmtNum(left)} ${left === 1 ? 'workout' : 'workouts'} to go${when ? ` (at your pace, ${when})` : ''}`, `${fmtNum(left)} ${left === 1 ? 'træning' : 'træninger'} til${when ? ` (i dit tempo, ${when})` : ''}`);
   const front = cardFront({ ...c, n: k, stars: k === TOP_CARD ? c.stars : 0 }, { cls: 'kpfront', label: L(`Preview of card ${k}, ${name}, with your name, streak and rank`, `Forhåndsvisning af kort ${k}, ${name}, med dit navn, din streak og rank`) });
   return `<div class="kpeek" data-k="${k}"><div class="kpcard${have ? '' : ' lockd'}">${front}</div>
+    <div class="kpfam" id="cardPeekFam"><span><b>${esc(cardFamilyLabel(k))}</b> · ${k === TOP_CARD ? `${cardStart(k)}+` : `${cardStart(k)}–${cardStart(k + 1) - 1}`} ${L('workouts', 'træninger')}</span>${fam.step == null ? '' : `<span class="kpips2" aria-hidden="true">${[0, 1, 2].map((i) => `<i${i <= fam.step ? ' class="on"' : ''}></i>`).join('')}</span>`}</div>
     <h2 id="mt" class="kpt">${L(`Card ${k}, ${name}`, `Kort ${k}, ${name}`)}</h2>
     <p class="kps" id="cardPeekLine">${esc(status)}</p>
     <div class="kpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}" aria-label="${L('How far you are', 'Hvor langt du er')}"><span style="width:${pct.toFixed(1)}%"></span></div>
     <div class="kpnav"><button class="kpprev" data-act="cardPeek" data-k="${k - 1}" ${k <= 1 ? 'disabled' : ''} aria-label="${L('Previous card', 'Forrige kort')}">${svg('<path d="M15 5l-7 7 7 7"/>', 22, 1.8)}</button><span class="kpof">${k} ${L('of', 'af')} ${TOP_CARD}</span><button class="kpnext" data-act="cardPeek" data-k="${k + 1}" ${k >= TOP_CARD ? 'disabled' : ''} aria-label="${L('Next card', 'Næste kort')}">${svg('<path d="M9 5l7 7-7 7"/>', 22, 1.8)}</button></div>
     <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button></div>`;
+}
+// 0.45: the collection as the ladder (draft F1Ladder): the six families of three, then Galaxy alone at the top.
+// Each family is a row with its name and workouts; each card shows its number, name and step (Gem I); a locked one is dashed
+function cardCollHtml(c) {
+  const tile = (k) => { const f = cardFamily(k), got = k <= c.n, st = k < c.n ? L('done', 'fuldt') : k === c.n ? L('your card now', 'dit kort nu') : L('locked', 'låst');
+    return `<button class="kbcc${k === c.n ? ' cur' : ''}${k > c.n ? ' off' : ''}" style="--i:${k}" data-act="cardPeek" data-k="${k}" aria-haspopup="dialog" aria-label="${esc(L(`Card ${k}, ${cardName(k)}, ${cardFamilyLabel(k)}, ${st}. See it`, `Kort ${k}, ${cardName(k)}, ${cardFamilyLabel(k)}, ${st}. Se det`))}"><span class="kbcard${got ? ' kc' + k : ''}" aria-hidden="true">${k}${got ? '<i></i>' : ''}</span><span class="kbcn">${esc(cardName(k))}</span>${f.step == null ? '' : `<span class="kbcs">${esc(cardFamilyLabel(k))}</span>`}</button>`; };
+  return `<div class="kladder">${CARD_FAMILIES.map((f) => { const a = f.cards[0], b = f.cards[f.cards.length - 1], top = f.cards.length === 1, on = c.n >= a;
+    const range = top ? `${cardStart(a)}+` : `${cardStart(a)}–${cardStart(b + 1) - 1}`;
+    return `<div class="kfrow${top ? ' kgal' : ''}${on ? ' on' : ''}" data-fam="${f.key}"><div class="kfn"><b>${esc(L(f.en, f.da))}</b><span>${range} ${L('workouts', 'træninger')}</span></div>
+      <div class="kftiles">${f.cards.map(tile).join('')}${top ? `<p class="kftop">${esc(c.n === TOP_CARD && c.stars ? L(`One card, no steps. You have ${c.stars} ${c.stars === 1 ? 'star' : 'stars'}, and every 45 more adds one`, `Ét kort, ingen trin. Du har ${c.stars} ${c.stars === 1 ? 'stjerne' : 'stjerner'}, og hver 45. træning mere giver en til`) : L('One card, no steps. After it, every 45 more adds a star', 'Ét kort, ingen trin. Derefter giver hver 45. træning en stjerne'))}</p>` : ''}</div></div>`; }).join('')}</div>`;
 }
 function vBadges() {
   syncBadges();
@@ -7808,13 +7865,13 @@ function vBadges() {
     <header><h1 class="title">${L('Achievements', 'Præstationer')}</h1><div class="kintro">${L(`${n} of ${BADGES.length} unlocked. Each one is a stamp on your card`, `${n} af ${BADGES.length} låst op. Hver af dem er et stempel på dit kort`)}</div></header>
     <div class="kbgchips" role="group" aria-label="${L('Show', 'Vis')}">${BADGE_KINDS().map(([k, l]) => `<button class="kachip" data-act="badgeKind" data-k="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
     <section><div class="bgrid kstgrid" id="allBadges">${list.map(stampHtml).join('')}</div>${more || (f === 'all' && ui.badgeFull) ? `<button class="kbgmore" data-act="badgeFull">${ui.badgeFull ? L('Show your best', 'Vis dine bedste') : L(`See all ${BADGES.length}`, `Se alle ${BADGES.length}`)}</button>` : ''}</section>
-    <section class="kcoll" id="cardColl"><h2 class="kah">${L(`Cards, ${c.n} of ${TOP_CARD}`, `Kort, ${c.n} af ${TOP_CARD}`)}</h2><div class="kbcgrid">${CARDS.map(([k]) => `<button class="kbcc${k === c.n ? ' cur' : ''}${k > c.n ? ' off' : ''}" style="--i:${k}" data-act="cardPeek" data-k="${k}" aria-haspopup="dialog" aria-label="${esc(L(`Card ${k}, ${cardName(k)}, ${k < c.n ? 'done' : k === c.n ? 'your card now' : 'locked'}. See it`, `Kort ${k}, ${cardName(k)}, ${k < c.n ? 'fuldt' : k === c.n ? 'dit kort nu' : 'låst'}. Se det`))}"><span class="kbcard${k <= c.n ? ' kc' + k : ''}" aria-hidden="true">${k}${k <= c.n ? '<i></i>' : ''}</span><span class="kbcn">${esc(cardName(k))}</span></button>`).join('')}</div></section></main>`;
+    <section class="kcoll" id="cardColl"><h2 class="kah">${L(`Cards, ${c.n} of ${TOP_CARD}`, `Kort, ${c.n} af ${TOP_CARD}`)}</h2>${cardCollHtml(c)}</section></main>`;
 }
 
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.44';
+const FAQ_VERSION = '0.45';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -7825,8 +7882,11 @@ const FAQ = {
       'Your KAJZEN card with this card’s punches, your next workout as a ticket with its first exercises and a Start button, and your own goals. Tap the card to see the last punch again.',
       'Dit KAJZEN-kort med kortets klip, din næste træning som en billet med de første øvelser og en Start-knap, og dine egne mål. Tryk på kortet for at se det sidste klip igen.'],
     ['What is the KAJZEN card?', 'Hvad er KAJZEN-kortet?',
-      'Your member card. The front shows your rank, name, workouts, member since and streak. The back is a punch card: every workout is one punch, and 45 punches fill a card. A full card comes back in the next colour: Black, Graphite, Steel, Navy, Forest, Bordeaux, Copper, Chrome, Pearl, Carbon and Obsidian. After Obsidian every 45 more adds a star.',
-      'Dit medlemskort. Forsiden viser din rank, dit navn, træninger, medlem siden og streak. Bagsiden er et klippekort: hver træning er ét klip, og 45 klip fylder et kort. Et fuldt kort kommer igen i den næste farve: Sort, Grafit, Stål, Marine, Skov, Bordeaux, Kobber, Krom, Perle, Karbon og Obsidian. Efter Obsidian giver hver 45. træning en stjerne.'],
+      'Your member card. The front shows your card’s family and step, your rank, name, workouts, member since and streak. The back is a punch card: every workout is one punch, and 45 punches fill a card. A full card is followed by the next one, each with its own pattern: 19 cards from Black to Galaxy. At four workouts a week a card takes about eleven weeks, and Galaxy comes after about four years. After Galaxy every 45 more adds a star.',
+      'Dit medlemskort. Forsiden viser dit korts familie og trin, din rank, dit navn, træninger, medlem siden og streak. Bagsiden er et klippekort: hver træning er ét klip, og 45 klip fylder et kort. Efter et fuldt kort kommer det næste, hvert med sit eget mønster: 19 kort fra Sort til Galakse. Med fire træninger om ugen tager et kort cirka elleve uger, og Galakse kommer efter cirka fire år. Efter Galakse giver hver 45. træning en stjerne.'],
+    ['What are the card families?', 'Hvad er kortfamilierne?',
+      'The 19 cards sit in six families of three, like Iron I to III in a ranked game: Start (Black, Graphite, Steel), Club (Navy, Forest, Bordeaux), Metal (Copper, Chrome, Pearl), Night (Carbon, Obsidian, Eclipse), Gem (Sapphire, Emerald, Ruby) and Cosmos (Aurora, Nebula, Supernova). On the front, the family and its step stand under KAJZEN, for example GEM I, with three small marks filled up to your step. The third card of a family promotes you to the next one. Galaxy is the top, one card with no steps, from 810 workouts. Achievements shows the whole ladder: tap a card to see it with your name.',
+      'De 19 kort er delt i seks familier af tre, som Iron I til III i et ranked spil: Start (Sort, Grafit, Stål), Klub (Marine, Skov, Bordeaux), Metal (Kobber, Krom, Perle), Nat (Karbon, Obsidian, Formørkelse), Ædelsten (Safir, Smaragd, Rubin) og Kosmos (Nordlys, Tåge, Supernova). På forsiden står familien og trinnet under KAJZEN, fx GEM I, med tre små streger fyldt op til dit trin. Det tredje kort i en familie rykker dig op i den næste. Galakse er toppen, ét kort uden trin, fra 810 træninger. Præstationer viser hele stigen: tryk på et kort for at se det med dit navn.'],
     ['What is the code on the back of my card?', 'Hvad er koden bag på mit kort?',
       'Your friend code. It is a QR code with a link to KAJZEN and your username. A friend scans it with the phone camera, and the app keeps your username until accounts open. It holds nothing else. Without a username there is no code.',
       'Din vennekode. Det er en QR-kode med et link til KAJZEN og dit brugernavn. En ven scanner den med telefonens kamera, og appen gemmer dit brugernavn, indtil konti åbner. Den rummer intet andet. Uden et brugernavn er der ingen kode.'],
@@ -7949,8 +8009,8 @@ const FAQ = {
       'Open it from Recent workouts and tap Edit workout. You can change weights, reps and set types, and add or remove sets and exercises.',
       'Åbn den fra Recent workouts, og tryk Edit workout. Du kan rette vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
     ['How do I unlock achievements?', 'Hvordan låser jeg præstationer op?',
-      'By training: workouts, streaks, records, tonnes lifted, cardio, early and late sessions, and ranks. Tap a badge to see what it takes and how close you are. The best ones show at the top of your profile. Tap them there to see all.',
-      'Ved at træne: træninger, streaks, rekorder, tons løftet, cardio, tidlige og sene træninger samt ranks. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. De bedste vises øverst på din profil. Tryk på dem der for at se alle.'],
+      'By training: workouts, streaks, records, tonnes lifted, cardio, early and late sessions, ranks, and a stamp for every new card up to Galaxy. Tap a badge to see what it takes and how close you are. The best ones show at the top of your profile. Tap them there to see all. Under the stamps, Cards shows all 19 cards by family.',
+      'Ved at træne: træninger, streaks, rekorder, tons løftet, cardio, tidlige og sene træninger, ranks og et stempel for hvert nyt kort op til Galakse. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. De bedste vises øverst på din profil. Tryk på dem der for at se alle. Under stemplerne viser Kort alle 19 kort efter familie.'],
     ['What are the badges under my bio?', 'Hvad er badgene under min bio?',
       'Your overall rank and your best achievements, best on the left. Tap them to see all. Turn them off for others under Settings › Privacy choices.',
       'Din samlede rank og dine bedste præstationer med den bedste til venstre. Tryk på dem for at se alle. Skjul dem for andre under Settings › Privacy choices.'],
@@ -8040,7 +8100,7 @@ function helpSheetHtml(sec) {
 const TOUR = [ // seven short stops, as listed on "You're set": the essentials, nothing more
   { s: 'today', sel: '#hero', t: ['Today: your next workout', 'I dag: din næste træning'], empty: ['Start here: build your split, the days you train. Then this card shows your next workout.', 'Start her: byg dit split, de dage du træner. Så viser kortet her din næste træning.'], x: ['Tap Start when you are at the gym, or pick another day.', 'Tryk Start, når du er i fitness, eller vælg en anden dag.'], live: ['Your workout is running. Tap here to go back to it.', 'Din træning kører. Tryk her for at gå tilbage til den.'], tried: ['start', 'chooseDay'] },
   { s: 'today', sel: '[data-act="start"]', alt: '#hero', t: ['Log sets with the number pad', 'Log sæt med taltastaturet'], x: ['In a workout, type weight and reps on the number pad and tick each set. The rest timer starts by itself.', 'Under træningen skriver du vægt og reps på taltastaturet og sætter flueben ved hvert sæt. Pausetimeren starter af sig selv.'], live: ['In your workout, type weight and reps on the number pad and tick each set. The rest timer starts by itself.', 'I din træning skriver du vægt og reps på taltastaturet og sætter flueben ved hvert sæt. Pausetimeren starter af sig selv.'], tried: ['toggleSet'] },
-  { s: 'today', sel: '#todayCard', t: ['Your card gets a punch', 'Dit kort får et klip'], x: ['Every workout is one punch. 45 fill a card, and the next comes in a new colour. Reach your weekly goal to keep the streak on it going.', 'Hver træning er ét klip. 45 fylder et kort, og det næste kommer i en ny farve. Nå dit ugemål for at holde streaken på det i gang.'], tried: ['todayCard', 'openRecap', 'flipCard'] },
+  { s: 'today', sel: '#todayCard', t: ['Your card gets a punch', 'Dit kort får et klip'], x: ['Every workout is one punch. 45 fill a card, and the next comes with its own pattern, up the families to Galaxy. Reach your weekly goal to keep the streak on it going.', 'Hver træning er ét klip. 45 fylder et kort, og det næste kommer med sit eget mønster, op gennem familierne til Galakse. Nå dit ugemål for at holde streaken på det i gang.'], tried: ['todayCard', 'openRecap', 'flipCard'] },
   { s: 'routines', sel: '#activeSplit', alt: '[data-act="newRoutine"]', t: ['Splits you can share', 'Splits, du kan dele'], x: ['The days you train. Tap Edit to change them, or share a split with a friend. Swipe left or right to switch tabs.', 'De dage du træner. Tryk Edit for at ændre dem, eller del et split med en ven. Swipe til venstre eller højre for at skifte fane.'], noSplit: ['A split is the days you train. Make your first one here, and share it when you like. Swipe left or right to switch tabs.', 'Et split er de dage, du træner. Lav dit første her, og del det, når du vil. Swipe til venstre eller højre for at skifte fane.'], tried: ['openRoutine', 'newRoutine', 'shareSplit'] },
   { s: 'arena', sel: '#rankSection', t: ['Arena, ranks and friends', 'Arena, ranks og venner'], x: ['A rank for every lift, the leaderboard, this week’s quests and your friends.', 'En rank for hvert løft, ranglisten, ugens quests og dine venner.'], tried: ['openRanks', 'openLift'] },
   { s: 'profile', sel: '#goalsCard', alt: '[data-act="editProfile"]', t: ['Profile and analysis', 'Profil og analyse'], x: ['Your card, your goals and how your training is going. Set your own goals, like a weight in bench press. Tap ? on any screen for help.', 'Dit kort, dine mål og hvordan din træning går. Sæt dine egne mål, fx en vægt i bænkpres. Tryk ? på en skærm for hjælp.'], tried: ['newGoal', 'openHelp'] },
@@ -8237,7 +8297,7 @@ function vSetAccount() {
   const a = state.account || { method: 'local' }, how = a.method === 'email' ? a.email : AUTH_NAME[a.method] || AUTH_NAME[a.want];
   const c = cardInfo();
   return setPage('setAccount', `<button class="kfan" id="cardFan" data-act="fanAgain" aria-label="${esc(L(`Your ${c.n} cards. Tap to fan them again`, `Dine ${c.n} kort. Tryk for at folde dem ud igen`))}">${Array.from({ length: c.n }, (_, i) => `<span class="kfc" style="--r:${((i - (c.n - 1) / 2) * Math.min(9, 54 / Math.max(1, c.n - 1))).toFixed(1)}deg;--d:${(i * 0.06).toFixed(2)}s;z-index:${i}">${miniCard(i + 1, 'fan')}</span>`).join('')}</button>
-    <div class="kfantxt"><b>${L(`${c.n} ${c.n === 1 ? 'card' : 'cards'} since ${c.since}`, `${c.n} kort siden ${c.since}`)}</b><span>${esc(andList(Array.from({ length: c.n }, (_, i) => cardName(i + 1))))}</span></div>
+    <div class="kfantxt"><b>${L(`${c.n} ${c.n === 1 ? 'card' : 'cards'} since ${c.since}`, `${c.n} kort siden ${c.since}`)}</b><span>${esc(membFamText(c))}</span></div>
     ${sxH('Account', 'Konto')}${sxG(`${sxRow({ t: L('Signed in', 'Logget ind'), v: a.method === 'local' && !a.want ? L('No, this phone only', 'Nej, kun denne telefon') : esc(how) + ' · ' + L('waiting for the server', 'venter på serveren'), vid: 'accState', vcls: 'wrap uw' })}
       ${sxRow({ t: L('Email', 'E-mail'), v: a.email ? `<span class="uw">${esc(a.email)}</span>` : L('None yet', 'Ingen endnu'), vcls: 'wrap' })}`)}
     <div class="sxbtns"><button class="sxbtn" data-act="openLogin" id="openLogin">${L('Sign in or create an account', 'Log ind eller opret en konto')}</button><button class="sxbtn line" data-act="openLogin" id="changeLogin">${L('Change how you sign in', 'Skift hvordan du logger ind')}</button></div>
@@ -9030,7 +9090,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.44' };
+const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.45' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -9074,8 +9134,16 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.44';
+const VERSION = '0.45';
 const CHANGELOG = [
+  ['0.45', [
+    ['19 cards instead of 11, in six families of three like the divisions in a ranked game: Start, Club, Metal, Night, Gem and Cosmos', '19 kort i stedet for 11, i seks familier af tre som inddelingerne i et ranked spil: Start, Klub, Metal, Nat, Ædelsten og Kosmos'],
+    ['Every card has its own pattern, and the late ones a slow shine, drift or glow', 'Hvert kort har sit eget mønster, og de sene et langsomt skær, en drift eller en glød'],
+    ['The front shows your family and step under KAJZEN, for example GEM I, with three small marks', 'Forsiden viser din familie og dit trin under KAJZEN, fx GEM I, med tre små streger'],
+    ['The third card of a family promotes you to the next family, with its own animation', 'Det tredje kort i en familie rykker dig op i den næste familie med sin egen animation'],
+    ['Galaxy sits alone at the top from 810 workouts, and after it every 45 more adds a star', 'Galakse står alene på toppen fra 810 træninger, og derefter giver hver 45. træning en stjerne'],
+    ['Achievements shows the cards as a ladder by family, and there is a stamp for every card up to Galaxy', 'Præstationer viser kortene som en stige efter familie, og der er et stempel for hvert kort op til Galakse'],
+  ]],
   ['0.44', [
     ['Tap any card in Achievements to see it with your name and how many workouts are left', 'Tryk på et kort i Præstationer for at se det med dit navn, og hvor mange træninger der mangler'],
     ['The ? sits in the same place on every screen', '? sidder samme sted på alle skærme'],
