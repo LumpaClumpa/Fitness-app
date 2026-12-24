@@ -3546,6 +3546,8 @@ html[data-theme="light"]{--faint:#6E6E73}
 /* review 0.45: Eclipse's ring sits behind the Today count, so its text gets a dark halo; the empty holes on the light cards get a clearer ring */
 .kc12{text-shadow:0 0 6px rgba(0,0,0,.95),0 0 2px #000}
 .kc8 .kholes i:not(.on),.kc9 .kholes i:not(.on){border-color:#AEAEB2}
+/* glows and bursts are decoration: taps go through them (the card intro's glow was covering Play again) */
+.cdk-glow,.kpburst,.kburst,.kglow,.lgrays,.kgrays{pointer-events:none}
 /* ==== END GLOBAL ==== */
 
 /* ==== 0.43 card collection: every card opens a preview ==== */
