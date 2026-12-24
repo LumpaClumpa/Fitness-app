@@ -2263,6 +2263,7 @@ body.padopen .wk-body{padding-bottom:calc(var(--padh,300px) + 24px)}
 .wkx .ex-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0}
 .wkx .wk-nm{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 .wkx .wk-nm>button:first-child{text-align:left;max-width:100%}
+.wkx .wk-nm>button:first-child{position:relative;z-index:1} /* the subline's bigger tap area must not cover the name */
 .wkx .ex-name{font-size:22px;font-weight:800;line-height:normal;overflow-wrap:anywhere}
 .wkx .wk-sub{font-size:13px;color:var(--muted);line-height:normal;min-height:0;font-family:var(--kfont);text-align:left;position:static;padding:0}
 .wkx .wk-sub.pos{color:var(--accent-text)}
