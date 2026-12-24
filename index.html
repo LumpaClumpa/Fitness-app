@@ -3428,10 +3428,15 @@ html[data-theme="light"] .recap .rhole:not(.on){border-color:#C7C7CC}
 body{line-height:normal;text-wrap:wrap}
 h1,h2,h3,.title,.sh,.at,.rh,.impname,.ak,.sub,.rp,.ws,.lbnote,.row .right,.big,.ktoday .knext{text-wrap:wrap}
 *{font-variant-numeric:normal}
-.cu,.kcnt3,.ffnum,.scn,[role=timer],#rfTime,.restv,.mb-clock,.mb-rest,.wk-clock{font-variant-numeric:tabular-nums}
+.kcnt3,.ffnum,.scn,[role=timer],#rfTime,.restv,.mb-clock,.mb-rest,.wk-clock{font-variant-numeric:tabular-nums}
 /* the drafts' greys everywhere: #6E6E73 on light, #8E8E93 on dark */
 :root{--muted:#8E8E93}
 html[data-theme="light"]{--muted:#6E6E73}
+:root{--faint:#8E8E93}
+html[data-theme="light"]{--faint:#6E6E73}
+.ffs-nums .ffbig{line-height:normal}
+.bgrid{padding-top:0}
+.obready .obfoot{margin-bottom:-5px} /* the ready step's buttons sit 5 px lower, as drawn */
 /* ==== END GLOBAL ==== */
 </style>
 </head>
@@ -9221,6 +9226,7 @@ const countUps = (root, delay) => [...root.querySelectorAll('.cu')].slice(0, 12)
 function enterScreen(prev) {
   const m = $app.querySelector('main'); if (!m) return;
   m.classList.add('enter');
+  if (ui.screen === 'welcome' || ui.screen === 'login') { scrollTo(0, 0); setTimeout(() => { if (ui.screen === 'welcome' || ui.screen === 'login') scrollTo(0, 0); }, 350); } // sign-in opens at the top, as drawn
   $app.querySelectorAll('svg.bodymap').forEach((el) => el.classList.add('bmin'));
   if (ui.screen === 'recap' && !calm()) recapEnter(m); // the slide's numbers roll up, punches and bars fill
   if (prev && prev.startsWith('recap:') && ui.screen === 'recap') return; // the next story slide: only its body moves
