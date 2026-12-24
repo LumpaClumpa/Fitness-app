@@ -2256,6 +2256,9 @@ html[data-theme="light"] nav.tabs button{--tabdim:#6E6E73}
 .notesscr .note{display:flex;gap:12px;align-items:flex-start;padding:12px 0;margin:0;border-top:0;border-bottom:1px solid var(--line);width:100%;text-align:left;line-height:20px}
 .notesscr .note .ic{width:40px;height:40px;border-radius:50%;background:var(--fill);border:0;display:flex;align-items:center;justify-content:center;flex:none;color:var(--fg)}
 .notesscr .nbody{flex:1;min-width:0;display:flex;flex-direction:column}
+.notesscr .note .ic.iccard{width:40px;height:24px;border-radius:5px;background:none}
+.notesscr .note .ic.iccard .kmini{width:40px;height:24px;border-radius:5px;flex:none}
+.notesscr .nrank{height:18.2px;padding:0 7px;border-radius:9.1px;font-size:9.1px;font-weight:600;line-height:1;display:inline-flex;align-items:center;white-space:nowrap}
 .notesscr .ntext{font-size:15px;line-height:20px;color:var(--fg)}
 .notesscr .note .tt{font-size:15px;font-weight:700}
 .notesscr .note .bd{font-size:15px;color:var(--fg);margin:0;line-height:20px}
@@ -8219,10 +8222,12 @@ function pushNote(n) {
 const unreadNotes = () => state.notes.filter((n) => n.t > (state.notesSeen || 0)).length;
 function notesAfterWorkout(w, S) { // called once a workout is saved
   if (S.prs.length) pushNote({ kind: 'records', title: S.prs.length === 1 ? 'New record' : `${S.prs.length} new records`, body: S.prs.slice(0, 3).map((q) => `${q.name} ${fmtSet(q.set)}`).join(' · '), act: 'openWorkout', id: w.id });
-  if (S.rankUps && S.rankUps.length) pushNote({ kind: 'ranks', title: S.rankUps.length === 1 ? `${exName(S.rankUps[0].exId)}: ${rankName(S.rankUps[0].to)}` : `${S.rankUps.length} rank ups`, body: S.rankUps.slice(0, 3).map((u) => `${exName(u.exId)} ${u.from ? rankName(u.from) + ' → ' : ''}${rankName(u.to)}`).join(' · '), act: 'openRanks' });
+  if (S.rankUps && S.rankUps.length) pushNote({ kind: 'ranks', title: S.rankUps.length === 1 ? `${exName(S.rankUps[0].exId)}: ${rankName(S.rankUps[0].to)}` : `${S.rankUps.length} rank ups`, body: S.rankUps.slice(0, 3).map((u) => `${exName(u.exId)} ${u.from ? rankName(u.from) + ' → ' : ''}${rankName(u.to)}`).join(' · '), act: 'openRanks', rank: [...S.rankUps].sort((a, b) => rankLevel(b.to) - rankLevel(a.to))[0].to });
   if (S.quests && S.quests.length) pushNote({ kind: 'quests', title: S.quests.length === 1 ? 'Quest complete' : `${S.quests.length} quests complete`, body: S.quests.map((q) => q.title).join(' · '), act: 'openArena' });
   const g = state.goal; if (g && S.goalNow === g.count) pushNote({ kind: 'streak', title: `${g.per === 'week' ? 'Weekly' : 'Monthly'} goal reached`, body: `${g.count} workouts this ${g.per}. Streak: ${fmtStreak(S.streak)}.`, act: 'tabToday', key: 'goal:' + goalPeriods().slice(-1)[0].s });
   checkGoals();
+  { const nw = state.history.length; if (nw > 0 && nw % PER_CARD === 0 && nw / PER_CARD < 11) { const c = cardOf(nw);
+    pushNote({ kind: 'badges', card: c.n, title: L(`Card ${c.n} started`, `Kort ${c.n} er startet`), body: L(`Your card is ${cardName(c.n)} now. ${PER_CARD} punches to ${c.n < 11 ? cardName(c.n + 1) : L('the next star', 'næste stjerne')}`, `Dit kort er ${cardName(c.n)} nu. ${PER_CARD} klip til ${c.n < 11 ? cardName(c.n + 1) : 'næste stjerne'}`), act: 'tabToday', key: 'card:' + c.n }); } }
   if (S.badges && S.badges.length) pushNote({ kind: 'badges', title: S.badges.length === 1 ? 'New achievement' : `${S.badges.length} new achievements`, body: S.badges.map((id) => { const b = badgeById(id); return b ? badgeName(b) : id; }).join(' · '), act: 'openBadges' });
 }
 function checkNotes() { // the day-based ones; safe to call often, every note has a key
@@ -8279,6 +8284,9 @@ const NOTE_IC = {
   friends: '<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>'
 };
 function noteIcon(n) {
+  if (n.card) return miniCard(n.card); // the card itself, 40 × 24
+  if (n.kind === 'ranks') { const r = n.rank || (rankReady() ? overallRank(rankAll()) : null); // the rank pill, as on the Today chip
+    if (r && r.t != null && TIERS[r.t]) return `<span class="nrank" style="background:${TIERS[r.t].fill};color:${TIERS[r.t].ring}">${esc(TIERS[r.t].name[0] + r.div)}</span>`; }
   if (n.kind === 'streak') return `<svg width="16" height="20" viewBox="0 0 64 80" aria-hidden="true"><path d="M32 2c4 14 22 24 22 46a22 22 0 0 1-44 0c0-12 7-20 12-26 1 8 4 12 8 14-2-14 0-24 2-34z" fill="var(--streak)"/></svg>`;
   return svg(NOTE_IC[n.kind] || NOTE_IC.badges, 20, n.kind === 'quests' || n.kind === 'goals' ? 2.4 : 1.8);
 }
@@ -8286,7 +8294,7 @@ function vNotes() {
   const seen = ui.notesSeenBefore ?? state.notesSeen;
   const today = startOfDay(Date.now()); const groups = [[L('Today', 'I dag'), (n) => n.t >= today], [L('This week', 'Denne uge'), (n) => n.t < today && n.t >= today - 6 * DAY], [L('Earlier', 'Tidligere'), (n) => n.t < today - 6 * DAY]];
   const tt = (x) => esc(x) + (/[.:!?]$/.test(x) ? '' : '.');
-  const row = (n) => `<button class="note${n.t > seen ? ' new' : ''}" data-act="noteTap" data-id="${n.id}"><span class="ic" aria-hidden="true">${noteIcon(n)}</span>
+  const row = (n) => `<button class="note${n.t > seen ? ' new' : ''}" data-act="noteTap" data-id="${n.id}"><span class="ic${n.card ? ' iccard' : ''}" aria-hidden="true">${noteIcon(n)}</span>
     <span class="nbody"><span class="ntext"><b class="tt">${n.body ? tt(n.title) : esc(n.title)}</b>${n.body ? ` <span class="bd">${esc(n.body)}</span>` : ''}</span><span class="tm">${noteTime(n.t)}</span></span></button>`;
   let first = true;
   return `<main class="screen notesscr"><div class="nbar">${backHtml(backLabel(L('Today', 'I dag')))}${state.notes.length ? `<button class="link-muted" data-act="clearNotes">${L('Clear all', 'Ryd alle')}</button>` : ''}</div>
