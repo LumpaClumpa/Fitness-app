@@ -3491,6 +3491,26 @@ html[data-theme="light"]{--faint:#6E6E73}
 .kpeek>.btn-quiet{margin-top:8px}
 @media (prefers-reduced-motion:reduce){.kpcard .kc,.kbcc .kbcard{animation:none;transition:none}}
 
+/* ==== SECTION help (0.43) ==== */
+/* the ? sits in one place on every screen, as on Splits: first in the 44 px top row, 36 px, 14 px from the left, 20 px from the top (Tobias, 0.43) */
+.helpbtn.hbtop{width:36px;height:36px;min-width:36px;min-height:36px;margin:0 0 0 -6px;padding:0;flex:none;position:relative;display:flex;align-items:center;justify-content:center;color:var(--fg);background:none;border:0;border-radius:18px}
+.helpbtn.hbtop::after{content:"";position:absolute;inset:-4px}
+.helpbtn.hbtop:active{background:var(--fill)}
+.hbl{display:flex;align-items:center;gap:4px;min-width:0;flex:0 1 auto}
+.hbl>.back{margin:0!important;min-width:0}
+.hbl>.back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Arena: a top row like Splits, the title stays where it was */
+.arena{padding-top:calc(env(safe-area-inset-top) + 16px)}
+/* Profile: a top row above the title, room for more buttons next to the ? */
+.kp42 .kph .hbrow{display:flex;align-items:center;height:44px}
+/* Today: the ? right after the menu button */
+.home .home-bar .hbtop{margin-left:-4px}
+/* workout: the ? first, then the minimise arrow */
+.wk-head .wk-l{display:flex;align-items:center;gap:4px;justify-self:start}
+/* summary: the ? on the left of the progress dots */
+.sumv .sumrow{display:flex;align-items:center;gap:8px;height:44px;flex:none;margin-bottom:6px}
+.sumv .sumrow .sumdots{flex:1;margin:0}
+/* ==== END help ==== */
 </style>
 </head>
 <body>
@@ -4757,7 +4777,7 @@ function vToday() {
       ${svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 22, 2)}<span class="streakpill sr" id="streakHome" aria-label="${L('Streak', 'Streak')}: ${esc(streakText(st, state.goal))}">${smallFlame(st.n > 0, 16)}<span>${st.n}</span></span></button>`; // 0.43: three lines open the menu; the streak is on the card
   const bell = `<button class="iconbtn bellbtn" id="bellBtn" data-act="openNotes" aria-label="${L('Notifications', 'Notifikationer')}${n ? L(`, ${n} new`, `, ${n} nye`) : ''}">${svg('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>', 22, 1.8)}${n ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`;
   return `<main class="home">
-    <header class="homehead"><div class="home-bar">${chip}<span class="grow"></span>${bell}</div>
+    <header class="homehead"><div class="home-bar">${chip}${helpTop('today')}<span class="grow"></span>${bell}</div>
       <div class="todayhead"><h1 id="greeting">${L('Today', 'I dag')}</h1><p class="date" id="todayName">${date}</p></div></header>
     ${cardTodayHtml(c)}
     <section class="hero ticket" id="hero">${card}</section>
@@ -4862,7 +4882,7 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
   const pct = total ? done / total * 100 : 0;
   const cur = a.ex.findIndex((e) => e.sets.some((x) => !x.done));
   let h = `<div class="wk-top"><header class="wk-head">
-      <button class="x" data-act="minimize" aria-label="${L('Minimise workout. It keeps running', 'Minimér træningen. Den kører videre')}">${svg('<path d="M6 9l6 6 6-6"/>', 24, 1.8)}</button>
+      <span class="wk-l">${helpTop('workout')}<button class="x" data-act="minimize" aria-label="${L('Minimise workout. It keeps running', 'Minimér træningen. Den kører videre')}">${svg('<path d="M6 9l6 6 6-6"/>', 24, 1.8)}</button></span>
       <div class="wk-title"><div class="t">${esc(a.name)}</div><div class="muted small tnum"><span id="elapsed">${fmtClock(Math.floor((Date.now() - a.start) / 1000))}</span><span class="vh">, <span id="setcount">${done}/${total}</span> ${L('sets', 'sæt')}</span></div></div>
       <span class="wk-acts"><button class="wk-finish" id="wkFinish" data-act="askFinish">${L('Finish', 'Afslut')}</button></span></header>
     <div class="wk-prog" aria-hidden="true"><span class="f" id="wkF" data-tw style="width:${pct.toFixed(1)}%"></span><span class="t" id="wkT" data-tw style="left:${pct.toFixed(1)}%"></span></div></div>
@@ -4972,7 +4992,7 @@ function vRest() {
   const ids = [...new Set(src)];
   const per = ids.length ? sxG(ids.map((id) => sxRow({ act: 'cycleRest', attrs: ` data-id="${esc(id)}"`, t: esc(exName(id)), v: R.per[id] != null ? restTxt(R.per[id]) : L('Default', 'Standard'), chev: false })).join(''))
     : `<p class="sxnote">${L('Add exercises to a day to set custom rest times.', 'Tilføj øvelser til en dag for at vælge egne pauser.')}</p>`;
-  return `<main class="screen sx" id="restSet">${sxTop(backLabel(L('Workout', 'Træning')))}
+  return `<main class="screen sx" id="restSet">${sxTop(backLabel(L('Workout', 'Træning')), '', 'workout')}
     <h1 class="title sxt">${L('Rest timer', 'Pausetimer')}</h1>
     ${sxH('Timer', 'Timer')}${sxG(`${sxRow({ t: L('Start after each set', 'Start efter hvert sæt'), s: L('Turn off to never show a timer', 'Slå fra for aldrig at vise en timer'), sw: switchHtml(R.on, 'restOn', L('Start rest timer after each set', 'Start pausetimer efter hvert sæt')) })}
       ${R.on ? sxRow({ t: L('Sound and vibration', 'Lyd og vibration'), sw: switchHtml(R.sound, 'restSound', L('Sound and vibration', 'Lyd og vibration')) }) : ''}`)}
@@ -5577,7 +5597,7 @@ function vProfile() {
   const moreTxt = c.n < 11 ? L(`${c.left} more for ${cardName(c.n + 1)}`, `${c.left} mere til ${cardName(c.n + 1)}`) : L(`${c.left} more for the next star`, `${c.left} mere til næste stjerne`);
   const nf = state.friends.length;
   return `<main class="screen tabbed prof kprof kp42">
-    <header class="kph"><div class="kptop">${helpBtn('profile')}<button class="iconbtn kpgear" data-act="openSettings" aria-label="${L('Settings', 'Indstillinger')}">${svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 20, 1.8)}</button></div><div class="headrow"><h1 class="title">${L('Profile', 'Profil')}</h1><span class="kphr">${s.username ? `<span class="phandle" id="handle">@${esc(s.username)}</span>` : ''}</span></div></header>
+    <header class="kph"><div class="hbrow"><span class="hbl">${helpTop('profile')}<button class="iconbtn kpgear" data-act="openSettings" aria-label="${L('Settings', 'Indstillinger')}">${svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 20, 1.8)}</button></span></div><div class="headrow"><h1 class="title">${L('Profile', 'Profil')}</h1><span class="kphr">${s.username ? `<span class="phandle" id="handle">@${esc(s.username)}</span>` : ''}</span></div></header>
     <div class="ptabs"><div class="seg" role="group" aria-label="${L('Profile or analysis', 'Profil eller analyse')}">${[['profile', L('Profile', 'Profil')], ['analysis', L('Analysis', 'Analyse')]].map(([v, l]) => `<button data-act="profTab" data-v="${v}" aria-pressed="${(ui.profTab || 'profile') === v}">${l}</button>`).join('')}</div></div>
     ${ui.profTab === 'analysis' ? analysisHtml() : `
     <section class="kprofcard" aria-label="${L('Your card', 'Dit kort')}">${cardFlip(c)}
@@ -5660,7 +5680,7 @@ function vPublicProfile() { // a friend's profile (an example friend until the s
   const btns = friend ? `<div class="ar2btn arpbtn"><button class="arbtn" data-act="pubCopySplit">${L('Copy split', 'Kopiér split')}</button><button class="arbtn dark" data-act="pubTrain">${L('Train together', 'Træn sammen')}</button></div>`
     : `<div class="ar2btn arpbtn one"><button class="arbtn dark" data-act="previewRequest">${L('Add friend', 'Tilføj ven')}</button></div>`;
   const shares = `<h2 class="arh2">${esc(L(`What ${first} shares`, `Det deler ${first}`))}</h2>${rows.map(([k, v]) => row(k, v)).join('')}${bodyHtml}`;
-  if (F) return `<main class="screen tabbed ar arpub" style="padding-bottom:calc(env(safe-area-inset-bottom) + 76px)">${arBar(backLabel(L('Friends', 'Venner')), more)}
+  if (F) return `<main class="screen tabbed ar arpub" style="padding-bottom:calc(env(safe-area-inset-bottom) + 76px)">${arBar(backLabel(L('Friends', 'Venner')), more, undefined, 'friends')}
     <section class="kpub" id="pubCard">${card}</section>
     <div class="arflipw"><button class="flipbtn" data-act="pubFlip">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}<span id="pubFlipText">${ui.cardBack ? L('Show the front', 'Vis forsiden') : L('Turn the card', 'Vend kortet')}</span></button></div>
     ${shares}${btns}
@@ -5669,7 +5689,7 @@ function vPublicProfile() { // a friend's profile (an example friend until the s
   const hours = Math.round(H.reduce((t, w) => t + (w.end - w.start), 0) / 3600000);
   const ranked = rankReady() ? rankAll().filter((x) => !x.none).sort((a, b) => b.score - a.score).slice(0, 3) : [];
   const recent = H.slice(-5).reverse().map((w) => `<div class="row"><span><span class="row-main" style="display:block">${esc(w.name)}</span><span class="sub">${new Date(w.start).toLocaleDateString(L('en-GB', 'da-DK'), { weekday: 'short', day: 'numeric', month: 'short' })}</span></span><span class="right">${w.ex.length} ${L('exercises', 'øvelser')}</span></div>`).join('');
-  return `<main class="screen tabbed ar arpub">${arBar(backLabel(L('Profile', 'Profil')), more)}
+  return `<main class="screen tabbed ar arpub">${arBar(backLabel(L('Profile', 'Profil')), more, undefined, 'profile')}
     ${banner || s.bannerStyle ? `<div class="arbanner${banner ? ' has' : ''}" id="pubBanner">${banner ? `<img src="${esc(banner.data)}" alt="${esc(L('Banner', 'Banner'))}">` : bannerArt(s.bannerStyle, 110)}</div>` : ''}
     <section class="kpub" id="pubCard">${card}</section>
     <div class="arflipw"><button class="flipbtn" data-act="pubFlip">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}<span id="pubFlipText">${ui.cardBack ? L('Show the front', 'Vis forsiden') : L('Turn the card', 'Vend kortet')}</span></button></div>
@@ -5822,7 +5842,7 @@ function vLeaderboard() {
     : !me ? (lift === 'overall' ? L('Train three ranked lifts to get an overall rank', 'Træn tre rankede løft for at få en samlet rank') : L(`Log a working set of ${exName(lift)} to get on the board`, `Log et arbejdssæt i ${exName(lift)} for at komme på listen`))
     : scope === 'global' ? L(`You are #${fmtNum(me.pos)} of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`, `Du er nr. ${fmtNum(me.pos)} af ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`) : L(`You are #${me.pos} of ${lb.total} friends`, `Du er nr. ${me.pos} af ${lb.total} venner`);
   const rest = (scope === 'friends' ? E.slice(3) : E.slice(3, 10)).filter((e) => !e.you || scope === 'global');
-  return `<main class="screen tabbed ar arlb">${arBar(backLabel('Arena'))}
+  return `<main class="screen tabbed ar arlb">${arBar(backLabel('Arena'), '', undefined, 'arena')}
     <h1 class="title">${L('Leaderboard', 'Rangliste')}</h1>
     <div class="seg arseg3" role="group" aria-label="${L('What to compare', 'Hvad der sammenlignes')}">${[['workouts', L('Workouts', 'Træninger')], ['volume', L('Volume', 'Volumen')], ['streak', 'Streak']].map(([v, l]) => `<button data-act="lbMetric" data-v="${v}" aria-pressed="${metric === v}">${l}</button>`).join('')}</div>
     ${metric === 'streak' ? '' : `<div class="archips" role="group" aria-label="${L('Period', 'Periode')}">${[['week', L('Week', 'Uge')], ['month', L('Month', 'Måned')], ['year', L('Year', 'År')]].map(([v, l]) => `<button class="chip${per === v ? ' on' : ''}" data-act="lbPer" data-v="${v}" aria-pressed="${per === v}">${l}</button>`).join('')}</div>`}
@@ -5842,8 +5862,8 @@ function vLeaderboard() {
 /* Arena: everything that turns training into a game, in one place (0.42: as the draft) */
 const arChev = svg('<path d="M15 5l-7 7 7 7"/>', 22, 1.8);
 // the top bar of a pushed screen: back on the left, actions on the right
-function arBar(label, right = '', act = 'data-act="back"') {
-  return `<div class="arbar"><button class="back arback" ${act}>${arChev}<span>${esc(label)}</span></button><div class="arbar-r">${right}</div></div>`;
+function arBar(label, right = '', act = 'data-act="back"', help) {
+  return `<div class="arbar"><span class="hbl">${helpTop(help)}<button class="back arback" ${act}>${arChev}<span>${esc(label)}</span></button></span><div class="arbar-r">${right}</div></div>`;
 }
 const arTabs = (cur) => tabsHtml().replace(/ aria-current="page"/g, '').replace(new RegExp(`(data-s="${cur}" aria-label="[^"]*")`), '$1 aria-current="page"');
 // example friends until the server is live; your own numbers are always real
@@ -5882,7 +5902,8 @@ function vArena() { // the streak is in the menu and on Today, achievements on y
   const lb = arBoard('workouts', 'week'); let top = lb.slice(0, 3);
   if (!top.some((e) => e.you)) top = [...lb.slice(0, 2), lb.find((e) => e.you)];
   return `<main class="screen tabbed ar arena">
-    <header class="arhead"><h1 class="title">Arena</h1><div class="arsub">${L('Ranks, leaderboard and quests', 'Ranks, rangliste og quests')}</div>${helpBtn('arena')}</header>
+    <div class="arbar"><span class="hbl">${helpTop('arena')}</span></div>
+    <header class="arhead"><h1 class="title">Arena</h1><div class="arsub">${L('Ranks, leaderboard and quests', 'Ranks, rangliste og quests')}</div></header>
     ${rankSectionHtml()}
     ${questsHtml() || `<section id="quests" class="arq"><h2 class="arh2">${L('Quests this week', 'Ugens quests')}</h2><div class="quest arqc"><span class="arqt"><span>${L('Your first quests appear once you have a split or a workout.', 'Dine første quests kommer, når du har en split eller en træning.')}</span></span></div></section>`}
     <section id="lbCard" class="arlbc"><div class="arh2row"><h2 class="arh2">${L('Leaderboard, friends this week', 'Rangliste, venner denne uge')}</h2><span class="arex">${L('Examples', 'Eksempler')}</span></div>
@@ -5897,9 +5918,9 @@ function vFriends() {
   const soon = (t, d) => `<div class="rank-row arsoon"><span class="arfm"><b>${t}</b><span>${d}</span></span><span class="arsoonr">${L('Soon', 'Snart')}</span></div>`;
   const scan = svg('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>', 16, 2);
   const look = svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', 18, 1.8);
-  const back = ui.stack.length ? arBar(backLabel('Arena'), '', 'data-act="back"') : arBar('Arena', '', 'data-act="tab" data-s="arena"');
+  const back = ui.stack.length ? arBar(backLabel('Arena'), '', 'data-act="back"', 'friends') : arBar('Arena', '', 'data-act="tab" data-s="arena"', 'friends');
   return `<main class="screen tabbed ar arfriends">
-    ${back.replace('<div class="arbar-r"></div>', `<div class="arbar-r">${helpBtn('friends')}<button class="arscan" data-act="scanFriend" aria-label="${esc(L('Scan a friend’s card', 'Scan en vens kort'))}">${scan}Scan</button></div>`)}
+    ${back.replace('<div class="arbar-r"></div>', `<div class="arbar-r"><button class="arscan" data-act="scanFriend" aria-label="${esc(L('Scan a friend’s card', 'Scan en vens kort'))}">${scan}Scan</button></div>`)}
     <h1 class="title">${L('Friends', 'Venner')}</h1>
     <div class="arsub">${L('The colour of a card shows how long someone has trained', 'Kortets farve viser, hvor længe nogen har trænet')}</div>
     <label class="arsearch" for="fsearch">${look}<input id="fsearch" type="search" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="${esc(L('Search by username', 'Søg på brugernavn'))}" data-input="friendSearch" value="${esc(ui.friendSearch || '')}"></label>
@@ -6437,7 +6458,7 @@ function vReview() { // Month is the calendar month against the one before (as f
   </main>`;
 }
 // 0.42 back row as the drafts: a chevron and the screen you came from; Analysis when you came from Profile › Analysis
-const kBack = (fallback, right = '') => `<div class="kbackrow"><button class="back" data-act="back">${svg('<path d="M15 5l-7 7 7 7"/>', 22, 1.8)}<span>${esc(prevScreen() === 'profile' && ui.profTab === 'analysis' ? L('Analysis', 'Analyse') : prevScreen() === 'bodyProgress' ? L('Body', 'Krop') : backLabel(fallback))}</span></button>${right ? `<span class="kbackr">${right}</span>` : ''}</div>`;
+const kBack = (fallback, right = '') => `<div class="kbackrow"><span class="hbl">${helpTop(FAQ_OF[ui.screen] || 'profile')}<button class="back" data-act="back">${svg('<path d="M15 5l-7 7 7 7"/>', 22, 1.8)}<span>${esc(prevScreen() === 'profile' && ui.profTab === 'analysis' ? L('Analysis', 'Analyse') : prevScreen() === 'bodyProgress' ? L('Body', 'Krop') : backLabel(fallback))}</span></button></span>${right ? `<span class="kbackr">${right}</span>` : ''}</div>`;
 /* ============================================================
    ANALYSIS (0.19): every number in one place. Profile → Analysis
    is an overview; each card opens its own page: Training, Muscle
@@ -7227,7 +7248,7 @@ function vSummary() {
   // as AppD4Summary: the dots all filled, Workout complete, three numbers, the card, the exercises; everything else follows below
   return `${intro ? finFxHtml(S) : ''}
   <main class="screen sumv${intro ? ' sumhold' : ''}">
-    <div class="sumdots" aria-hidden="true">${finSlides(S).map(() => '<i></i>').join('')}</div>
+    <div class="sumrow">${helpTop('workout')}<div class="sumdots" aria-hidden="true">${finSlides(S).map(() => '<i></i>').join('')}</div></div>
     <div class="sumtop" id="sumTop"><h1 class="sumdone">${L('Workout complete', 'Træning færdig')}</h1><span class="vh">${esc(S.name)}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}</span></div>
     <div class="sumstats sum3">${stats.map(([v, u, k]) => `<div><span class="lab">${k}</span><span class="val"><span${intro ? ' class="cu"' : ''}>${esc(v)}</span>${u ? `<small>${u}</small>` : ''}</span></div>`).join('')}</div>
     ${sumCard}
@@ -7353,7 +7374,7 @@ const SET_IC = {
 };
 const SET_NAME = { setLook: ['Appearance', 'Udseende'], setUnits: ['Units', 'Enheder'], setTraining: ['Training', 'Træning'], setNotify: ['Notifications', 'Notifikationer'], setData: ['Data', 'Data'], setSetup: ['Setup', 'Opsætning'], setPrivacy: ['Privacy', 'Privatliv'], setAbout: ['About', 'Om appen'], setAccount: ['Membership', 'Medlemskab'] };
 const SX_CH = svg('<path d="M9 5l7 7-7 7"/>', 16, 1.8);
-const sxTop = (label, right = '') => `<div class="sxnav">${backHtml(label)}<div class="sxact">${right}</div></div>`;
+const sxTop = (label, right = '', help = 'settings') => `<div class="sxnav"><span class="hbl">${helpTop(help)}${backHtml(label)}</span><div class="sxact">${right}</div></div>`;
 const sxH = (en, da) => `<h2 class="sxh">${L(en, da)}</h2>`;
 const sxG = (rows, id) => `<div class="sxg"${id ? ` id="${id}"` : ''}>${rows}</div>`;
 // one row: t title, s second line, v value on the right, ic icon, act (a button with a chevron), sw a switch, id, cls
@@ -7370,7 +7391,7 @@ function vSettings() {
   const on = Object.entries(NOTE_KINDS).filter(([k, v]) => !v.soon && notifyOn(k)).length, all = Object.values(NOTE_KINDS).filter((v) => !v.soon).length;
   const acc = a.method === 'email' && a.email ? `<span class="uw">${esc(a.email)}</span>` : a.method !== 'local' || a.want ? esc(AUTH_NAME[a.want || a.method] || L('Signed in', 'Logget ind')) : L('This phone only', 'Kun denne telefon');
   const c = cardInfo();
-  return `<main class="screen sx" id="settings">${sxTop(L('Profile', 'Profil'), helpBtn('settings'))}
+  return `<main class="screen sx" id="settings">${sxTop(L('Profile', 'Profil'))}
     <h1 class="title sxt">${L('Settings', 'Indstillinger')}</h1>
     <div id="setAccRow"><button class="kset kc${c.n}" id="setCard" data-act="openMembership"><span class="kin2">${miniCard(c.n, 'big')}<span class="ksett"><b>${esc(c.name)}</b><span>${esc(L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`))}. ${acc}</span></span>${SX_CH}</span></button></div>
     ${sxH('This phone', 'Denne telefon')}${sxG(`${setRow('setLook', { dark: L('Dark', 'Mørk'), light: L('Light', 'Lys'), auto: L('Automatic', 'Automatisk') }[s.theme || 'dark'])}
@@ -7384,7 +7405,7 @@ function vSettings() {
       ${setRow('setAbout', `<span id="appVersion">${VERSION}</span>`)}`)}
   </main>`;
 }
-const setPage = (p, inner, id) => `<main class="screen setpage sx"${id ? ` id="${id}"` : ''}>${sxTop(backLabel(L('Settings', 'Indstillinger')), helpBtn('settings'))}
+const setPage = (p, inner, id) => `<main class="screen setpage sx"${id ? ` id="${id}"` : ''}>${sxTop(backLabel(L('Settings', 'Indstillinger')))}
     <h1 class="title sxt">${L(...SET_NAME[p])}</h1>
     ${inner}
   </main>`;
@@ -7428,7 +7449,7 @@ const WHO_ITEMS = [['workouts', 'Workouts and streak', 'Træninger og streak', 1
 const whoRow = ([k, en, da, , sub]) => { const f = privacy().friends; return sxRow({ t: L(en, da), s: sub ? L(...sub) : '', sw: switchHtml(!!f[k], 'whoFriend" data-k="' + k, L(en, da) + L(' shown to friends', ' vist for venner')) }); };
 function vWhoSees() {
   const f = privacy().friends;
-  return `<main class="screen sx" id="whoSees">${sxTop(backLabel(L('Privacy', 'Privatliv')), helpBtn('settings'))}
+  return `<main class="screen sx" id="whoSees">${sxTop(backLabel(L('Privacy', 'Privatliv')))}
     <h1 class="title sxt">${L('What friends see', 'Hvad venner ser')}</h1>
     <p class="sxlead">${L('You choose. Your card front is always shown to friends', 'Du vælger. Forsiden af dit kort vises altid for venner')}</p>
     <div class="sxwcard kpriv">${cardFront(cardInfo(), { cls: 'small', noRank: !f.ranks, workoutsHtml: f.workouts ? null : '–', streakHtml: f.workouts ? null : '–', label: L('Your card, as friends see it', 'Dit kort, som venner ser det') })}</div>
@@ -7920,6 +7941,8 @@ const FAQ = {
 const FAQ_OF = { today: 'today', workout: 'workout', routines: 'routines', split: 'routines', day: 'routines', arena: 'arena', ranks: 'arena', leaderboard: 'arena', badges: 'profile', recap: 'arena',
   friends: 'friends', profile: 'profile', lift: 'profile', review: 'profile', patterns: 'profile', publicProfile: 'profile', settings: 'settings', privacy: 'settings', changelog: 'settings', setLook: 'settings', setUnits: 'settings', setTraining: 'settings', setNotify: 'settings', setData: 'settings', setSetup: 'settings', setPrivacy: 'settings', setAbout: 'settings', contact: 'settings' };
 const helpBtn = (sec, round) => `<button class="iconbtn${round ? ' round' : ''} helpbtn" data-act="openHelp" data-s="${sec}" aria-label="${L('Help and questions', 'Hjælp og spørgsmål')}">${svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.2h.01"/>', 20, 1.8)}</button>`;
+// the ? in its one place on every screen: first in the top row, as on Splits (0.43)
+const helpTop = (sec) => helpBtn(sec || FAQ_OF[ui.screen] || 'today').replace('class="iconbtn helpbtn"', 'class="iconbtn helpbtn hbtop"');
 // the row of parts stays where you left it, and only moves if the chosen part is cut off
 function showHelp(sec) {
   const old = $modal.querySelector('.helpsecs'), x = old ? old.scrollLeft : 0;
@@ -8599,7 +8622,7 @@ function vRanks() {
   const ready = rankReady(); const all = ready ? rankAll() : [];
   const done = all.filter((x) => !x.none).sort((a, b) => b.score - a.score), todo = all.filter((x) => x.none);
   const info = svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 18, 1.8);
-  return `<main class="screen tabbed ar arranks">${arBar(backLabel('Arena'))}
+  return `<main class="screen tabbed ar arranks">${arBar(backLabel('Arena'), '', undefined, 'arena')}
     <h1 class="title">${L('Strength ranks', 'Styrkeranks')}</h1>
     <div class="arsub">${L('Your best set against your body weight. Iron to Master', 'Dit bedste sæt mod din kropsvægt. Fra Iron til Master')}</div>
     <div class="artiers" role="img" aria-label="Iron, Bronze, Silver, Gold, Platinum, Diamond, Master">${TIERS.map((t) => `<span title="${t.id}" style="background:${t.ring}"></span>`).join('')}</div>

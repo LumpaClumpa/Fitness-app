@@ -2090,9 +2090,11 @@ with sync_playwright() as p:
     check(st(page, "Object.values(FAQ_OF).every(k => FAQ[k]) && faqSections().every(([k]) => FAQ[k]) && faqSections().length === Object.keys(FAQ).length"), "every screen points to a FAQ section that exists")
     missing = []
     for scr, js in (("today", "tab('today')"), ("routines", "tab('routines')"), ("arena", "tab('arena')"), ("friends", "tab('friends')"), ("profile", "tab('profile')"), ("settings", "tab('profile'); A.openSettings()")):
-        page.evaluate(f"() => {{ closeModal(); ui.stack = []; {js}; }}")
-        if page.locator(f'[data-act="openHelp"][data-s="{scr}"]').count() != 1: missing.append(scr)
-    check(not missing, f"a ? sits on Today, Routines, Arena, Friends, Profile and Settings {missing or ''}")
+        page.evaluate(f"() => {{ closeModal(); ui.stack = []; {js}; window.scrollTo(0, 0); }}")
+        time.sleep(0.6)  # let the screen slide in before measuring
+        if page.locator(f'.hbtop[data-act="openHelp"][data-s="{scr}"], .sphead [data-act="openHelp"][data-s="{scr}"]').count() != 1: missing.append(scr)
+        elif scr != "today" and page.locator(f'[data-act="openHelp"][data-s="{scr}"]').first.evaluate("b => { const r = b.getBoundingClientRect(); return Math.abs(r.left - 14) > 1 || Math.abs(r.top - 20) > 1 || Math.abs(r.width - 36) > 1; }"): missing.append(scr + " (not in the Splits spot)")
+    check(not missing, f"a ? sits on Today, Routines, Arena, Friends, Profile and Settings, in the same spot as on Splits (0.43) {missing or ''}")
     page.evaluate("() => { ui.stack = []; tab('routines'); }")
     check("A split is the days you train" not in page.locator("main").inner_text(), "the help text at the bottom of Routines moved into the FAQ")
     page.locator('[data-act="openHelp"]').click()
@@ -2171,7 +2173,7 @@ with sync_playwright() as p:
     check(tp.locator("#tour .tstate").inner_text().strip() == "Tried" and tp.locator("#tour .tstate.done").count() == 1, "a stop you have tried is marked Tried")
     act(tp, "tourEnd"); time.sleep(0.3)
     check(tp.locator("#tour").count() == 0, "End tour closes it")
-    if not tp.locator('[data-act="openHelp"]').first.is_visible(): tp.locator("#sideBtn").click(); time.sleep(0.4)  # on Today the ? sits in the menu (0.42 draft)
+    if not tp.locator('[data-act="openHelp"]').first.is_visible(): tp.locator("#sideBtn").click(); time.sleep(0.4)  # on Today the ? sits next to the menu button (0.43), and in the menu
     tp.locator('[data-act="openHelp"]').first.click(); time.sleep(0.3)
     tp.locator("#helpTour").click(); time.sleep(0.5)
     check(tp.locator("#tour").is_visible() and not st(tp, "!!ui.modal"), "the help sheet can start the tour too")
