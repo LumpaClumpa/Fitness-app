@@ -305,6 +305,8 @@ with sync_playwright() as p:
     first_kg = page.locator('input[data-input="kg"]').first
     check(first_kg.get_attribute("placeholder") == "60", "faded previous weight shown as placeholder (60)")
     check(page.locator('input[data-input="reps"]').first.get_attribute("placeholder") == "6", "faded previous reps shown (6)")
+    ph = first_kg.evaluate("e => { const p = getComputedStyle(e, '::placeholder'), v = getComputedStyle(e); return [p.color, +p.fontWeight, v.color, +v.fontWeight]; }")
+    check(ph[0] != ph[2] and ph[1] < ph[3], f"a suggested number is fainter than one you typed (0.44, {ph})")
     shot(page, "02_workout")
     # 0.17: a target for today on each exercise, and Use fills the open sets with it
     tline = page.locator("#tg-0")
