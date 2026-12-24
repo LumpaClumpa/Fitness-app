@@ -9,8 +9,10 @@ os.makedirs(SHOTS, exist_ok=True)
 handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=APP_DIR)
 class Quiet(http.server.SimpleHTTPRequestHandler):
     down = False  # True: the site is gone and every address answers with an error page, as when GitHub Pages is switched off
+    slow = 0  # seconds every page waits, as on a connection that hangs
     def log_message(self, *a): pass
     def do_GET(self):
+        if Quiet.slow and self.path.split("?")[0].endswith((".html", "/")): time.sleep(Quiet.slow)
         if Quiet.down: self.send_error(404)
         else: super().do_GET()
 handler = functools.partial(Quiet, directory=APP_DIR)
@@ -998,6 +1000,40 @@ with sync_playwright() as p:
     check(tg["stall"]["stall"] and tg["stall"]["kg"] == 72.5 and tg["stall"]["reps"] == 8, f"4 sessions over 3 weeks without beating the old best: stalled, about 10 % lighter at the same reps ({tg['stall']['kg']} × {tg['stall']['reps']})")
     check(page.evaluate("() => { const keep = state.history; const T0 = Date.now(); state.history = [6, 5, 4, 3, 2, 1].map((w) => ({ id: 'd' + w, name: 'x', start: T0 - w * 7 * DAY, end: T0 - w * 7 * DAY + 3600000, ex: [{ exId: 'bench', sets: [{ kg: 60, reps: 6 }, { kg: 55, reps: 7 }] }] })); const t = nextTarget('bench', { min: 6, max: 10 }); state.history = keep; return t.stall && e1(t) < e1({ kg: 60, reps: 6 }); }"), "a stalled lift's target is easier than last time")
     check(not tg["rising"], "a rising lift is not flagged as stalled")
+    # 0.44: one lighter week, then back; a break; 12 -> 15 reps is progress
+    tg2 = page.evaluate("""() => { const keep = state.history, real = Date.now, T0 = real(), R = { min: 6, max: 10 }, o = { week: [] };
+      const add = (t, kg, reps) => state.history.push({ id: 'z' + t, name: 'x', start: t, end: t + 3600000, ex: [{ exId: 'bench', sets: reps.map((q) => ({ kg, reps: q })) }] });
+      state.history = []; let t = T0 - 200 * DAY; [8, 8, 7, 7, 7, 7].forEach((q) => { add(t, 100, [q, q, q]); t += 7 * DAY; });
+      for (let i = 0; i < 7; i++) { Date.now = () => t; const g = nextTarget('bench', R); o.week.push(g.kg); add(t, g.kg, [7, 7, 7]); t += 7 * DAY; }
+      Date.now = real; o.brk = [23, 40, 196].map((d) => { state.history = []; add(real() - d * DAY, 140, [9, 9]); const g = nextTarget('bench', { min: 5, max: 10 }); return [g.kg, g.reps, !!g.back]; });
+      state.history = []; add(real() - 10 * DAY, 140, [9, 9]); o.near = nextTarget('bench', R).kg;
+      state.history = []; [[12, 12, 12], [12, 12, 12], [13, 12, 12], [13, 13, 12], [14, 13, 12], [14, 14, 13], [15, 14, 12]].forEach((q, i) => add(real() - (7 - i) * 7 * DAY, 20, q)); o.high = !!stallInfo('bench');
+      state.history = keep; return o; }""")
+    check(tg2["week"][:5] == [90, 100, 100, 100, 100] and min(tg2["week"]) == 90, f"a stalled lift gets one lighter week and goes back to its weight, never further down ({tg2['week']})")
+    check(tg2["brk"] == [[132.5, 9, True], [125, 9, True], [112.5, 9, True]] and tg2["near"] == 140, f"after a break the target starts lighter, the longer the lighter ({tg2['brk']})")
+    check(not tg2["high"], "going from 12 to 15 reps at the same weight is not a stall")
+    # 0.44: warm-ups come on top of the split's working sets, and last time's sets are matched by kind
+    wu = page.evaluate("""() => { const keep = [state.history, state.active], o = {}; const day = state.routines.flatMap((r) => r.days).find((d) => !d.rest && d.ex.length && !isCardio(d.ex[0].exId)), id = day.ex[0].exId, beg = beginWorkout; let made;
+      state.active = null; state.history = [{ id: 'q', dayId: day.id, name: day.name, start: Date.now() - DAY, end: Date.now() - DAY + 3600000, ex: [{ exId: id, sets: [{ kg: 20, reps: 8, type: 'warmup' }, { kg: 40, reps: 5, type: 'warmup' }, { kg: 60, reps: 3, type: 'warmup' }, { kg: 80, reps: 8 }] }] }];
+      beginWorkout = (w) => { made = w; }; startWorkout(day.id); beginWorkout = beg; const e = made.ex[0];
+      o.types = e.sets.map((x) => x.type || 'normal'); o.plan = day.ex[0].sets; o.prev = [0, 3, 4].map((i) => prevSet(e, i).kg); [state.history, state.active] = keep; return o; }""")
+    check(wu["types"][:3] == ["warmup"] * 3 and len(wu["types"]) == 3 + wu["plan"] and "warmup" not in wu["types"][3:] and wu["prev"] == [20, 80, 80], f"warm-ups come before the working sets, never instead of them ({wu})")
+    # 0.44: a new goal does not judge earlier weeks
+    gl = page.evaluate("""() => { const keep = [state.history, state.goal, state.goalLog], real = Date.now; const mon = weekKey(real()); state.goalLog = undefined; state.goal = { per: 'week', count: 3 };
+      state.history = []; for (let w = 27; w >= 1; w--) for (let d = 0; d < 3; d++) { const t = mon - w * 7 * DAY + d * 2 * DAY + 17 * 3600000; state.history.push({ id: 'g' + t, name: 'x', start: t, end: t + 3600000, ex: [] }); }
+      const o = [streakInfo().n]; setGoal({ per: 'week', count: 4 }); o.push(streakInfo().n, bestStreak(), goalPeriods()[0].need, historyScan().S.streak); Date.now = () => mon + 15 * DAY; o.push(streakInfo().n); Date.now = real;
+      [state.history, state.goal, state.goalLog] = keep; return o; }""")
+    check(gl == [27, 27, 27, 3, 27, 0], f"3 to 4 workouts a week keeps a 27-week streak, and the new goal counts from then on ({gl})")
+    # 0.44: a rest day in a cycle is over when its day is over
+    rd2 = page.evaluate("""() => { const keep = state.history, real = Date.now, T = real(), o = []; const r = newRoutine('c', 'cycle'); r.days = makeDays([['A', ['bench', 3, 6, 10]], ['Rest'], ['Rest'], ['B', ['row', 3, 6, 10]]]);
+      state.history = [{ id: 'c1', dayId: r.days[0].id, name: 'A', start: T, end: T, ex: [] }];
+      [0, 1, 2, 3, 6].forEach((d) => { r.next = 1; delete r.rest; Date.now = () => dayPlus(T, d) + 12 * 3600000; clampNext(r); o.push(r.next); }); Date.now = real; state.history = keep; return o; }""")
+    check(rd2 == [1, 1, 2, 3, 3], f"rest days pass by themselves, one a day ({rd2})")
+    # 0.44: earlier measurements and the time of each set are kept
+    ms = page.evaluate("""() => { const b = { ...emptyBody(), waist: 90, neck: 38, measT: 5 }; return [measOf(b), cleanSets({ exId: 'bench', sets: [{ kg: '60', reps: '8', done: true, at: 95 }] })]; }""")
+    check(ms == [{"waist": 90, "neck": 38}, [{"kg": 60, "reps": 8, "at": 95}]], f"a set keeps when it was ticked ({ms})")
+    # 0.44: the summary shows hours
+    check(st(page, "[durParts(58 * 60000).join(''), durParts(75 * 60000).join(''), durParts(125 * 60000).join('')]") == ["58 min", "1:15 h", "2:05 h"], "the summary writes 58 min and 1:15 h")
     # Review: this period against the one before
     act(page, "openReview")
     expect(page.get_by_role("heading", name="Review")).to_be_visible()
@@ -1603,10 +1639,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.43", "Settings shows version 0.42")
+    check(page.locator("#appVersion").inner_text() == "0.44", "Settings shows version 0.44")
     setgo(page, "setAbout"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_43").get_by_text("Current").is_visible() and page.locator("#v0_42").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_44").get_by_text("Current").is_visible() and page.locator("#v0_43").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.inner_text() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
@@ -2039,7 +2075,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.43%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.43%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.44%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.44%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
@@ -2540,10 +2576,12 @@ with sync_playwright() as p:
     page.evaluate("() => { const c = state.notes.length; pushNote({ kind: 'records', title: 'x' }); window.__c = c; }")
     check(st(page, "state.notes.length === window.__c"), "a kind turned off makes no notifications")
     page.evaluate("() => { state.settings.notify.records = true; }")
-    # streak at risk on the last days of the week
-    risk = st(page, """(() => { state.notes = []; state.noteKeys = {}; const real = Date.now; const wk = weekKey(real()); Date.now = () => wk + 6 * DAY + 10 * 3600000;
-      state.history = state.history.filter(w => w.start < wk); checkNotes(); Date.now = real; return state.notes.map(n => n.title); })()""")
-    check(any("at risk" in r for r in risk), f"a streak at risk on Sunday gets a nudge ({risk})")
+    # streak at risk on the last days of the week, but only while it can still be reached (0.44)
+    risk = st(page, """[1, 3].map((count) => { const g = state.goal, G = state.goalLog, H = state.history; state.notes = []; state.noteKeys = {}; const real = Date.now, wk = weekKey(real()); Date.now = () => wk + 6 * DAY + 10 * 3600000;
+      state.goalLog = undefined; state.goal = { per: 'week', count }; state.history = [1, 2, 3].map((d) => ({ id: 'k' + d, name: 'x', start: wk - d * DAY, end: wk - d * DAY + 3600000, ex: [] })).reverse(); checkNotes(); Date.now = real;
+      const out = state.notes.map(n => n.title); state.goal = g; state.goalLog = G; state.history = H.filter(w => w.start < wk); return out; })""")
+    check(any("at risk" in r for r in risk[0]), f"a streak at risk on Sunday gets a nudge ({risk[0]})")
+    check(not any("at risk" in r for r in risk[1]), f"no nudge to train three times on a Sunday ({risk[1]})")
     # the day turns over while the app is open: Today follows the phone's clock
     page.evaluate("() => { ui.stack = []; tab('today'); }")
     before = page.locator("#todayName").inner_text()
@@ -2965,6 +3003,31 @@ with sync_playwright() as p:
     tb = vp.locator(".tabs").bounding_box()
     check(st(vp, "vfix") == 0 and abs(tb["y"] + tb["height"] - 896) < 0.5, "once iOS gets the height right the fix steps aside by itself")
     vctx.close()
+
+    # ---- 0.44: the phone can't save, and saved data that can't be read
+    sctx = b.new_context(viewport={"width": 390, "height": 844})
+    sctx.add_init_script("""window.__LOEFT_NOSPLASH = true; if (sessionStorage.getItem('dmg')) { sessionStorage.removeItem('dmg'); localStorage.setItem('traeningsapp.v1', '{"v":2,"history":[brok'); }""")
+    sp = sctx.new_page(); sp.on("pageerror", lambda e: errors.append(f"pageerror: {e}")); sp.goto(URL)
+    sp.evaluate("() => { state = demoState(); state.settings.onboarded = true; ui.stack = []; tab('today'); save(true); window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (this === localStorage) throw new DOMException('full', 'QuotaExceededError'); return window.__set.call(this, k, v); }; save(true); }")
+    sp.wait_for_timeout(500)
+    check(sp.locator("#saveWarn").is_visible() and sp.locator("#saveBadSheet").is_visible(), "a save that fails is told at once, with what to do")
+    shot(sp, "95_not_saved"); sp.locator('#saveBadSheet [data-act="modalCancel"]').click(); sp.wait_for_timeout(400); sp.evaluate("() => save(true)")
+    check(sp.locator("#saveBadSheet").count() == 0 and sp.locator("#saveWarn").is_visible(), "the sheet comes once, the line stays while nothing is saved")
+    sp.evaluate("() => { Storage.prototype.setItem = window.__set; }"); act(sp, "saveBadOpen"); act(sp, "saveRetry"); sp.wait_for_timeout(400)
+    check(sp.locator("#saveWarn").is_hidden() and sp.locator("#saveBadSheet").count() == 0, "Try again saves, and the line goes away")
+    sp.evaluate("() => sessionStorage.setItem('dmg', '1')"); sp.reload(); sp.wait_for_timeout(300)
+    check(sp.locator("#rescue").is_visible(), "damaged data opens its own screen, not a new empty app")
+    shot(sp, "96_damaged"); sp.evaluate("() => { save(true); dayCheck(true); }")
+    check(sp.evaluate("() => localStorage.getItem('traeningsapp.v1')") == '{"v":2,"history":[brok', "nothing is written over damaged data")
+    act(sp, "rescueReset"); sp.locator('[data-act="modalOk"]').click(); sp.wait_for_timeout(300)
+    check(sp.evaluate("() => localStorage.getItem(RESCUE_KEY)") == '{"v":2,"history":[brok' and st(sp, "ui.screen") == "welcome", "starting empty keeps a copy of the damaged data")
+    sctx.close()
+    # ---- 0.44: a connection that hangs opens the saved app after 3 seconds
+    hctx = b.new_context(viewport={"width": 390, "height": 844}); hctx.add_init_script("window.__LOEFT_NOSPLASH = true"); hp = hctx.new_page(); hp.goto(URL)
+    hp.evaluate("() => navigator.serviceWorker.ready"); hp.reload(); hp.wait_for_timeout(500)
+    Quiet.slow = 9; t0 = time.time(); hp.reload(); took = time.time() - t0; Quiet.slow = 0
+    check(hp.locator("#app main").count() == 1 and took < 7, f"on a connection that hangs the saved app opens anyway ({took:.1f} s)")
+    hctx.close()
 
     b.close()
 
