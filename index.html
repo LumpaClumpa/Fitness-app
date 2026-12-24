@@ -2217,6 +2217,34 @@ main.obs:has(>.obfirst)>.obafter{padding-bottom:calc(env(safe-area-inset-bottom)
 #splash.first .spl-floor{animation:splFloor .5s cubic-bezier(.3,1.2,.4,1) .85s both}
 #splash.first .spl-hi{margin-bottom:18px}
 .spl-cf .kstr{color:var(--cstr)}.spl-cf .kfl{width:calc(13 * var(--u));height:calc(16 * var(--u));fill:currentColor}
+/* 0.45: the card intro step: the I1Splash deck, starting at once (all 19, Galaxy last, then your black card) */
+.obdeck{overflow-x:clip}.obdeck .obfirst{justify-content:flex-start}
+.cdk-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 0 8px}
+.cdk-stage{position:relative;width:100%;max-width:350px;aspect-ratio:350/214;animation:splStage .5s .2s ease-out both}
+.cdk-cf.kc{position:absolute;inset:0;max-width:none}
+.cdk-cf .kname{margin-top:auto}
+.cdk-cf .kstr{color:var(--cstr)}
+.cdk-cf.kc1{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.cdk-cf.first{animation:splOutR .22s .7s cubic-bezier(.5,0,.7,.4) forwards}
+.cdk-cf.sh{transform:translateX(-115%);animation:splInL .18s var(--t) cubic-bezier(.2,.8,.3,1) both,splOutR .18s calc(var(--t) + .18s) cubic-bezier(.5,0,.7,.4) forwards}
+.cdk-cf.sh.top{animation:splInL .3s var(--t) cubic-bezier(.3,1.4,.5,1) both,splOutR .22s calc(var(--t) + .55s) cubic-bezier(.5,0,.7,.4) forwards}
+.cdk-cf.last{transform:translateX(-115%);animation:splInL .4s var(--t) cubic-bezier(.3,1.4,.5,1) both}
+.cdk-cf.last .spl-holes i{animation:splHole .2s calc(3.75s + var(--i) * .02s) ease-out both}
+.cdk-glow{position:absolute;inset:-40px;border-radius:50px;background:radial-gradient(closest-side,rgba(255,255,255,.22),rgba(255,255,255,0));opacity:0;z-index:-1;animation:splGlow 1.4s 3.55s ease-out both}
+html[data-theme="light"] .cdk-glow{background:radial-gradient(closest-side,rgba(0,0,0,.12),rgba(0,0,0,0))}
+.cdk-tag{margin:30px 0 0;max-width:330px;font-size:15px;line-height:1.4;color:var(--ink2);text-align:center;text-wrap:balance;animation:splTag .4s 4.5s ease-out both}
+.obdeck.still .cdk-tag{animation:none;margin-top:20px}
+/* still: your black card, and every card laid out by family */
+.cdk-still{width:100%;max-width:350px;display:flex;flex-direction:column;gap:16px}
+.cdk-still .cdk-cf.mine{position:relative;transform:none;animation:none}
+.cdk-fams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.cdk-fam{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cdk-fam:last-child{grid-column:1/-1}
+.cdk-fam>span{font-size:12px;font-weight:600;color:var(--muted)}
+.cdk-fam>div{display:flex;gap:6px}
+.cdk-m{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:0;max-width:56px}
+.cdk-m .kmini{width:100%;height:auto;aspect-ratio:350/214;border-radius:4px}
+.cdk-m b{font-size:10px;line-height:12px;font-weight:600;color:var(--muted);text-align:center;white-space:nowrap}
 /* ==== END start ==== */
 /* - */
 /* ==== SECTION today (0.42 drafts) ==== */
@@ -3678,7 +3706,6 @@ html:not([data-theme="light"]) .kgal .kgin .kc.kface{box-shadow:0 30px 70px rgba
 <body>
 <div id="splash" aria-hidden="true">
   <div class="spl-in"><div class="spl-hi" id="splHi" role="text">Welcome to</div><svg class="spl-mark" viewBox="0 0 1000 337" aria-hidden="true"><clipPath id="splClip"><rect x="-20" y="-60" width="1040" height="260.8"/></clipPath><rect class="spl-floor" x="0" y="201" width="1000" height="8" rx="4"/><g class="spl-big" clip-path="url(#splClip)"><g class="spl-l" style="--i:0"><path transform="translate(-9.7 180.8) scale(0.12137 -0.12137)" d="M80 0H496V346L677 568L1017 0H1493L945 850L1465 1490H984L688 1107C624 1024 560 942 496 859V1490H80Z"/></g><g class="spl-l" style="--i:1"><path transform="translate(171.5 180.8) scale(0.12137 -0.12137)" d="M0 0H455L528 245H1026L1097 0H1565L1060 1490H500ZM624 565 628 578C682 758 732 932 781 1113C829 932 878 758 930 578L934 565Z"/></g><g class="spl-l" style="--i:2"><path transform="translate(361.5 180.8) scale(0.12137 -0.12137)" d="M573 -24C924 -24 1119 150 1119 462V1490H703V470C703 374 654 320 566 320C478 320 429 374 429 470V592H45V474C45 154 234 -24 573 -24Z"/></g><g class="spl-l" style="--i:3"><path transform="translate(507.0 180.8) scale(0.12137 -0.12137)" d="M50 0H1286V352H575C628 411 680 469 730 528L1280 1178V1490H64V1138H767C712 1078 659 1019 607 959L50 312Z"/></g><g class="spl-l" style="--i:4"><path transform="translate(669.1 180.8) scale(0.12137 -0.12137)" d="M80 0H1234V352H496V574H1177V914H496V1138H1234V1490H80Z"/></g><g class="spl-l" style="--i:5"><path transform="translate(826.2 180.8) scale(0.12137 -0.12137)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g></g><g class="spl-dust"><circle class="spl-d" cx="35" cy="201" r="7.2" style="--dx:143px;--dy:-67px;--t:0.01s"/><circle class="spl-d" cx="67" cy="201" r="8.9" style="--dx:-161px;--dy:-184px;--t:0.02s"/><circle class="spl-d" cx="82" cy="201" r="9.3" style="--dx:-67px;--dy:-78px;--t:0.04s"/><circle class="spl-d" cx="108" cy="201" r="10.5" style="--dx:-76px;--dy:-216px;--t:0.05s"/><circle class="spl-d" cx="155" cy="201" r="10.6" style="--dx:13px;--dy:-67px;--t:0.08s"/><circle class="spl-d" cx="160" cy="201" r="12.9" style="--dx:-42px;--dy:-162px;--t:0.01s"/><circle class="spl-d" cx="188" cy="201" r="8.5" style="--dx:159px;--dy:-101px;--t:0.01s"/><circle class="spl-d" cx="225" cy="201" r="7.5" style="--dx:-141px;--dy:-195px;--t:0.06s"/><circle class="spl-d" cx="251" cy="201" r="11.0" style="--dx:64px;--dy:-229px;--t:0.04s"/><circle class="spl-d" cx="283" cy="201" r="9.7" style="--dx:42px;--dy:-147px;--t:0.02s"/><circle class="spl-d" cx="309" cy="201" r="11.6" style="--dx:-66px;--dy:-75px;--t:0.05s"/><circle class="spl-d" cx="329" cy="201" r="13.0" style="--dx:183px;--dy:-169px;--t:0.02s"/><circle class="spl-d" cx="366" cy="201" r="6.9" style="--dx:24px;--dy:-97px;--t:0.06s"/><circle class="spl-d" cx="373" cy="201" r="9.9" style="--dx:-170px;--dy:-226px;--t:0.01s"/><circle class="spl-d" cx="409" cy="201" r="12.3" style="--dx:-30px;--dy:-142px;--t:0.06s"/><circle class="spl-d" cx="436" cy="201" r="10.6" style="--dx:43px;--dy:-72px;--t:0.07s"/><circle class="spl-d" cx="471" cy="201" r="9.8" style="--dx:150px;--dy:-71px;--t:0.00s"/><circle class="spl-d" cx="491" cy="201" r="11.2" style="--dx:158px;--dy:-169px;--t:0.02s"/><circle class="spl-d" cx="510" cy="201" r="11.3" style="--dx:-179px;--dy:-173px;--t:0.03s"/><circle class="spl-d" cx="542" cy="201" r="9.9" style="--dx:-79px;--dy:-251px;--t:0.02s"/><circle class="spl-d" cx="571" cy="201" r="9.2" style="--dx:64px;--dy:-75px;--t:0.01s"/><circle class="spl-d" cx="589" cy="201" r="8.2" style="--dx:-120px;--dy:-165px;--t:0.07s"/><circle class="spl-d" cx="612" cy="201" r="9.3" style="--dx:-7px;--dy:-229px;--t:0.07s"/><circle class="spl-d" cx="655" cy="201" r="7.2" style="--dx:-100px;--dy:-93px;--t:0.02s"/><circle class="spl-d" cx="664" cy="201" r="9.9" style="--dx:111px;--dy:-101px;--t:0.02s"/><circle class="spl-d" cx="685" cy="201" r="9.4" style="--dx:-1px;--dy:-211px;--t:0.05s"/><circle class="spl-d" cx="734" cy="201" r="11.5" style="--dx:73px;--dy:-213px;--t:0.05s"/><circle class="spl-d" cx="755" cy="201" r="9.7" style="--dx:158px;--dy:-259px;--t:0.04s"/><circle class="spl-d" cx="773" cy="201" r="9.2" style="--dx:56px;--dy:-217px;--t:0.03s"/><circle class="spl-d" cx="794" cy="201" r="13.9" style="--dx:35px;--dy:-96px;--t:0.01s"/><circle class="spl-d" cx="830" cy="201" r="6.8" style="--dx:100px;--dy:-93px;--t:0.04s"/><circle class="spl-d" cx="865" cy="201" r="10.9" style="--dx:-154px;--dy:-108px;--t:0.05s"/><circle class="spl-d" cx="872" cy="201" r="8.0" style="--dx:-13px;--dy:-209px;--t:0.03s"/><circle class="spl-d" cx="898" cy="201" r="12.8" style="--dx:48px;--dy:-177px;--t:0.04s"/><circle class="spl-d" cx="923" cy="201" r="6.8" style="--dx:-15px;--dy:-244px;--t:0.02s"/><circle class="spl-d" cx="967" cy="201" r="7.3" style="--dx:-179px;--dy:-107px;--t:0.08s"/></g><g class="spl-small"><g class="spl-s" style="--i:0"><path transform="translate(98.5 336.8) scale(0.03789 -0.03789)" d="M40 1138H464V0H880V1138H1304V1490H40Z"/></g><g class="spl-s" style="--i:1"><path transform="translate(166.5 336.8) scale(0.03789 -0.03789)" d="M80 0H496V466H682L905 0H1338L1065 556C1210 642 1292 785 1292 970C1292 1289 1069 1490 713 1490H80ZM496 788V1152H682C807 1152 886 1079 886 970C886 861 807 788 682 788Z"/></g><g class="spl-s" style="--i:2"><path transform="translate(235.2 336.8) scale(0.03789 -0.03789)" d="M0 0H455L528 245H1026L1097 0H1565L1060 1490H500ZM624 565 628 578C682 758 732 932 781 1113C829 932 878 758 930 578L934 565Z"/></g><g class="spl-s" style="--i:3"><path transform="translate(311.5 336.8) scale(0.03789 -0.03789)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:4"><path transform="translate(350.4 336.8) scale(0.03789 -0.03789)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:5"><path transform="translate(424.7 336.8) scale(0.03789 -0.03789)" d="M496 1490H80V0H496Z"/></g><g class="spl-s" style="--i:6"><path transform="translate(463.6 336.8) scale(0.03789 -0.03789)" d="M80 0H496V544C496 604 496 721 491 855C561 726 627 611 669 544L1008 0H1432V1490H1016V944C1016 873 1017 752 1021 631C963 738 902 849 867 905L504 1490H80Z"/></g><g class="spl-s" style="--i:7"><path transform="translate(538.0 336.8) scale(0.03789 -0.03789)" d="M772 -24C1185 -24 1460 229 1460 617V832H784V535H1054C1050 415 956 336 787 336C572 336 460 479 460 744C460 1009 570 1154 781 1154C924 1154 1004 1087 1025 976H1449C1422 1300 1127 1514 764 1514C357 1514 40 1242 40 744C40 273 328 -24 772 -24Z"/></g><g class="spl-s" style="--i:8"><path transform="translate(643.8 336.8) scale(0.03789 -0.03789)" d="M764 -24C1145 -24 1414 208 1456 560H1037C1011 420 915 336 772 336C569 336 460 484 460 744C460 1005 570 1154 772 1154C915 1154 1012 1069 1037 928H1456C1415 1280 1145 1514 764 1514C357 1514 40 1242 40 744C40 250 357 -24 764 -24Z"/></g><g class="spl-s" style="--i:9"><path transform="translate(717.4 336.8) scale(0.03789 -0.03789)" d="M80 0H1138V352H496V1490H80Z"/></g><g class="spl-s" style="--i:10"><path transform="translate(779.1 336.8) scale(0.03789 -0.03789)" d="M722 -24C1111 -24 1364 194 1364 530V1490H960V564C960 425 862 326 722 326C584 326 484 426 484 564V1490H80V530C80 193 332 -24 722 -24Z"/></g><g class="spl-s" style="--i:11"><path transform="translate(850.9 336.8) scale(0.03789 -0.03789)" d="M80 0H782C1105 0 1296 178 1296 422C1296 632 1150 776 958 783V785C1131 818 1246 945 1246 1118C1246 1335 1066 1490 726 1490H80ZM484 312V606H704C805 606 870 548 870 459C870 370 805 312 704 312ZM484 900V1178H679C771 1178 830 1123 830 1039C830 955 771 900 679 900Z"/></g></g></svg></div>
-  <div class="spl-deck" id="splDeck" aria-hidden="true"></div>
   <div class="spl-foot"><div class="spl-go" id="splGo">Let’s get started</div><div class="spl-bar"><span></span></div></div>
 </div>
 <script>/* the intro's words in your language, read before the app itself loads */
@@ -3691,27 +3718,7 @@ window.__splT = performance.now();
   document.getElementById('splHi').innerHTML = [...hi].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
   document.getElementById('splHi').setAttribute('aria-label', hi);
   if (da) document.getElementById('splGo').textContent = 'Lad os komme i gang';
-  // the very first time (I1Splash): every card colour flies past, then your black card and its 45 holes
-  let first = false; try { first = !/"onboarded":true/.test(localStorage.getItem('traeningsapp.v1') || ''); } catch (e) { /* no storage: first time */ }
-  if (first) { // like the short intro, it plays even with Reduce Motion on (the app keeps its animations by default)
-    window.__splFirst = true; sp.classList.add('first');
-    { // as I1Splash: KAJZEN with a white bar under it, no TRAINING CLUB line
-      const mk = sp.querySelector('.spl-mark'), fl = sp.querySelector('.spl-floor');
-      mk.setAttribute('viewBox', '0 -36 1000 333'); fl.setAttribute('y', '274'); fl.setAttribute('height', '23'); fl.setAttribute('rx', '11.5'); fl.setAttribute('x', '0'); fl.setAttribute('width', '1000');
-    }
-    // all 19 cards (the same names as CARDS, which is defined later in the app's own script)
-    const names = da ? ['Sort', 'Grafit', 'Stål', 'Marine', 'Skov', 'Bordeaux', 'Kobber', 'Krom', 'Perle', 'Karbon', 'Obsidian', 'Formørkelse', 'Safir', 'Smaragd', 'Rubin', 'Nordlys', 'Tåge', 'Supernova', 'Galakse']
-      : ['Black', 'Graphite', 'Steel', 'Navy', 'Forest', 'Bordeaux', 'Copper', 'Chrome', 'Pearl', 'Carbon', 'Obsidian', 'Eclipse', 'Sapphire', 'Emerald', 'Ruby', 'Aurora', 'Nebula', 'Supernova', 'Galaxy'];
-    const ring = '<svg class="kring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke-width="7"/><circle cx="50" cy="50" r="30" fill="none" stroke-width="2"/><circle cx="50" cy="50" r="9" class="kd"/></svg>';
-    const holes = '<div class="spl-holes">' + Array.from({ length: 45 }, (_, i) => `<i style="--i:${i}"></i>`).join('') + '</div>';
-    const y = new Date().getFullYear(), L2 = (e, d) => (da ? d : e);
-    const card = (n, cls, t, body) => `<div class="kc kc${n} spl-cf ${cls}"${t ? ` style="--t:${t}s"` : ''}><div class="kin">${ring}<div class="ktop"><div class="kword"><b>KAJZEN</b><span>TRAINING CLUB</span></div></div><div class="kname">${names[n - 1]}</div>${body}</div></div>`;
-    const stats = (n) => `<div class="kstats"><div><span>${L2('Workouts', 'Træninger')}</span><b>${(n - 1) * 45}</b></div><div><span>${L2('Member since', 'Medlem siden')}</span><b>${y}</b></div><div><span>Streak</span><b class="kstr"><svg class="kfl" viewBox="0 0 64 80" aria-hidden="true"><path d="M32 2c4 14 22 24 22 46a22 22 0 0 1-44 0c0-12 7-20 12-26 1 8 4 12 8 14-2-14 0-24 2-34z"/></svg>${L2('1 wk', '1 u')}</b></div></div>`;
-    let deck = card(1, 'first', 0, holes);
-    for (let n = 2; n <= names.length; n++) deck += card(n, 'sh' + (n === names.length ? ' top' : ''), (2.6 + (n - 2) * 0.12).toFixed(2), stats(n)); // 18 colours fly past, Galaxy stays a moment
-    deck += card(1, 'last', '5.10', holes);
-    document.getElementById('splDeck').innerHTML = `<div class="spl-stage"><div class="spl-glow"></div>${deck}</div><div class="spl-tag">${L2('One workout, one punch. 45 punches, a new colour. Nineteen cards, Black to Galaxy.', 'Én træning, ét klip. 45 klip, en ny farve. Nitten kort, fra Sort til Galakse.')}</div>`;
-  }
+  // 0.45: the card deck (I1Splash) is its own setup step now (vCardIntro), so the first launch gets the short intro like every other
   document.documentElement.classList.add('spl');
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) { tc.dataset.app = tc.content; tc.content = document.documentElement.dataset.theme === 'light' ? '#FFFFFF' : '#000000'; }
 })();
@@ -4742,6 +4749,7 @@ function vOnboarding() {
   if (st === 2) return vGoal(false);
   if (st === 3) return vReady();
   if (!state.account) return vLogin(false); // the first screen: sign in, create an account, or start without one
+  if (!state.settings.cardIntro) return vCardIntro(false); // then all 19 cards, before you make yours
   return vName(false);
 }
 // what we suggest for a training goal: 3–4 a week (or 12–16 a month) for most people
@@ -4768,6 +4776,29 @@ function vGoal(edit) {
       <div class="obstep"><button data-act="goalStep" data-d="-1" aria-label="${L('One fewer', 'Én færre')}">−</button><b class="tnum" id="goalCount" aria-live="polite">${g.count}</b><button data-act="goalStep" data-d="1" aria-label="${L('One more', 'Én mere')}">+</button></div></div>
     <section class="obfoot"><button class="btn" data-act="saveGoal">${edit ? L('Save goal', 'Gem mål') : L('Continue', 'Fortsæt')}</button>
       ${edit ? (state.goal ? `<button class="btn-quiet danger" data-act="clearGoal">${L('Remove goal', 'Fjern mål')}</button>` : '') : ''}</section>
+  </main>`;
+}
+// the card intro (0.45, I1Splash's deck as its own step): all 19 cards fly past, family by family, Galaxy last, then your black card 1 and its 45 holes.
+// Shown in setup before Make your card, and from Settings › Setup. With Reduce Motion (or Animations off) it shows the cards laid out instead.
+const deckStill = () => calm() || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function cardDeckHtml(still) {
+  const y = new Date(Date.now()).getFullYear();
+  const holes = `<div class="spl-holes">${Array.from({ length: PER_CARD }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>`;
+  const stats = (n) => `<div class="kstats"><div><span>${L('Workouts', 'Træninger')}</span><b>${cardStart(n)}</b></div><div><span>${L('Member since', 'Medlem siden')}</span><b>${y}</b></div><div class="kst"><span>Streak</span><b class="kstr">${KFLAME}${L('1 wk', '1 u')}</b></div></div>`;
+  const card = (n, cls, t, sub, body) => `<div class="kc kc${n} cdk-cf ${cls}"${t != null ? ` style="--t:${t}s"` : ''}><div class="kin">${KRING}<div class="ktop">${kword(sub)}</div><div class="kname">${esc(cardName(n))}</div>${body}</div></div>`;
+  const mine = card(1, 'last', still ? null : '3.25', 'TRAINING CLUB', holes);
+  if (still) return `<div class="cdk-still">${mine.replace(' last', ' mine')}
+    <div class="cdk-fams">${CARD_FAMILIES.map((f) => `<div class="cdk-fam"><span>${esc(L(f.en, f.da))}</span><div>${f.cards.map((n) => `<span class="cdk-m">${miniCard(n)}<b>${n === TOP_CARD ? cardStart(n) + '+' : cardStart(n)}</b></span>`).join('')}</div></div>`).join('')}</div></div>`;
+  let deck = card(1, 'first', null, kfamily({ n: 1 }), stats(1));
+  for (let n = 2; n <= TOP_CARD; n++) deck += card(n, 'sh' + (n === TOP_CARD ? ' top' : ''), (0.7 + (n - 2) * 0.12).toFixed(2), kfamily({ n }), stats(n));
+  return `<div class="cdk-stage" role="img" aria-label="${esc(L(`All ${TOP_CARD} cards, from Black to Galaxy, then your black card`, `Alle ${TOP_CARD} kort, fra Sort til Galakse, og så dit sorte kort`))}"><div class="cdk-glow"></div>${deck}${mine}</div>`;
+}
+function vCardIntro(edit) {
+  const still = deckStill();
+  return `<main class="screen onb obs obdeck${still ? ' still' : ''}${edit ? ' obedit' : onbGo('deck')}" id="cardIntro"><div class="obfirst">
+    <div class="obtop">${edit ? backHtml(L('Setup', 'Opsætning')) : '<span></span>'}${still ? '' : `<button class="obtopbtn" data-act="cardIntroPlay" id="cardIntroPlay">${L('Play again', 'Afspil igen')}</button>`}</div>
+    <div class="cdk-mid" id="cardDeck">${cardDeckHtml(still)}<p class="cdk-tag">${L(`${TOP_CARD} cards. You earn them one workout at a time. Yours starts black.`, `${TOP_CARD} kort. Du tjener dem én træning ad gangen. Dit starter sort.`)}</p></div>
+    <section class="obfoot"><button class="btn" data-act="cardIntroNext" id="cardIntroNext">${L('Continue', 'Fortsæt')}</button></section></div>
   </main>`;
 }
 function vName(edit) {
@@ -7632,6 +7663,7 @@ function vSetData() {
     ${sxH('Delete', 'Slet')}${sxG(`<button class="sxdel" data-act="askDeleteAll">${L('Delete all data', 'Slet alle data')}</button>`)}</div>`);
 }
 function vSetSetup() { const t = TOUR.filter(tourTried).length; return setPage('setSetup', `${sxG(`${sxRow({ act: 'tourReplay', id: 'tourReplay', t: L('Take the tour', 'Tag rundvisningen'), s: L(`${t} of ${TOUR.length} things tried`, `${t} af ${TOUR.length} ting prøvet`) })}
+      ${sxRow({ act: 'cardIntro', id: 'cardIntroRow', t: L('Watch the card intro', 'Se kort-introen'), s: L(`All ${TOP_CARD} cards, Black to Galaxy`, `Alle ${TOP_CARD} kort, fra Sort til Galakse`) })}
       ${sxRow({ act: 'askRedoSetup', t: L('Go through setup again', 'Gennemgå opsætningen igen'), s: L('Name, username, country, body and goal', 'Navn, brugernavn, land, krop og mål') })}`)}`); }
 function vSetPrivacy() {
   const f = privacy().friends, n = WHO_ITEMS.filter(([k]) => f[k]).length, all = WHO_ITEMS.length;
@@ -9559,7 +9591,7 @@ function vChangelog() {
       <ul class="cllist">${items.map(([en, da]) => `<li class="cl">${clText(L(en, da))}</li>`).join('')}</ul></section>`).join('')}</div></main>`;
 }
 
-const VIEWS = { setAccount: vSetAccount, login: () => vLogin(true), contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, patterns: vPatterns, lift: vLift, tourIntro: vTourIntro, review: vReview, settings: vSettings, privacy: vPrivacy };
+const VIEWS = { cardIntro: () => vCardIntro(true), setAccount: vSetAccount, login: () => vLogin(true), contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, patterns: vPatterns, lift: vLift, tourIntro: vTourIntro, review: vReview, settings: vSettings, privacy: vPrivacy };
 Object.assign(VIEWS, { whoSees: vWhoSees }); FAQ_OF.whoSees = 'settings'; FAQ_OF.setAccount = FAQ_OF.setAccount || 'settings';
 function translate() { /* replaced by the language layer */ }
 
@@ -11104,6 +11136,9 @@ const A = {
   tourPrev: () => tourGo(Math.max(0, ui.tour.i - 1)),
   tourJump: (d) => tourGo(+d.i),
   tourEnd() { tourClose(); ui.stack = []; tab('today'); window.scrollTo(0, 0); },
+  cardIntro() { go('cardIntro'); },
+  cardIntroPlay() { const d = document.getElementById('cardDeck'); if (!d) return; const st = d.querySelector('.cdk-stage'); if (st) st.outerHTML = cardDeckHtml(false); },
+  cardIntroNext() { if (ui.screen === 'cardIntro') { back(); return; } state.settings.cardIntro = true; save(true); render(); window.scrollTo(0, 0); },
   tourReplay() { if (ui.modal) closeModal(); state.settings.tourSeen = true; save(true); tourGo(0); },
   openHelp: (d) => { if (ui.side) setSide(false); showHelp(FAQ[d.s] ? d.s : FAQ_OF[ui.screen] || 'today'); },
   helpSec: (d) => showHelp(d.s),
@@ -11925,7 +11960,7 @@ let appReady = false;
   ]).then(() => { appReady = true; });
   const done = () => { sp.remove(); document.documentElement.classList.remove('spl'); const tc = document.querySelector('meta[name="theme-color"]'); if (tc && tc.dataset.app) tc.content = tc.dataset.app; };
   const end = () => { if (gone) return; gone = true; sp.classList.add('ready'); setTimeout(() => { sp.classList.add('out'); setTimeout(done, 340); }, 100); };
-  const played = new Promise((r) => setTimeout(r, Math.max(0, (window.__splFirst ? 7900 : 1200) - (performance.now() - (window.__splT || 0))))); // the first time the whole deck plays
+  const played = new Promise((r) => setTimeout(r, Math.max(0, 1200 - (performance.now() - (window.__splT || 0))))); // the first time the whole deck plays
   Promise.all([loaded, played]).then(end);
   sp.addEventListener('click', () => loaded.then(end));
 })();
