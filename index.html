@@ -3120,7 +3120,7 @@ html[data-theme="light"] .ar{--arm:#6E6E73;--ark:#C7C7CC;--artrack:#E5E5EA;--ard
 .arlbmini{display:block;width:100%;text-align:left}.arlbmini:active{transform:none;opacity:.7}
 .armrow{display:flex;align-items:center;gap:10px;height:46px}
 .arpos{width:18px;font-size:14px;color:var(--arm);flex:none}
-.armrow .arnm,.arwho .arnm{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.armrow .arnm,.arwho .arnm{flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere}
 .armrow .arv{font-size:15px;font-variant-numeric:tabular-nums;flex:none}
 .armrow.me{font-weight:700}
 .kmini.arm{width:36px;height:22px;border-radius:4px}
@@ -3131,7 +3131,7 @@ html[data-theme="light"] .ar{--arm:#6E6E73;--ark:#C7C7CC;--artrack:#E5E5EA;--ard
 .kmini.arl b{right:-9px;bottom:-9px;width:29px;height:29px;border-width:3px}
 .ar2btn{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ar2btn.one{grid-template-columns:1fr}
-.arbtn{height:48px;border-radius:24px;background:var(--fill);color:var(--fg);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.arbtn{height:48px;border-radius:24px;background:var(--fill);color:var(--fg);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;white-space:nowrap;min-width:0;text-align:center}
 .arbtn.dark{background:var(--fg);color:var(--bg)}
 .arbtn.quiet{background:none;color:var(--arm);font-weight:600;height:44px}
 .arrecap{margin-top:24px}
@@ -3145,11 +3145,11 @@ html[data-theme="light"] .ar{--arm:#6E6E73;--ark:#C7C7CC;--artrack:#E5E5EA;--ard
 .arsearch input::placeholder{color:var(--arm);opacity:1}
 .arsearch input::-webkit-search-cancel-button{-webkit-appearance:none}
 .arflist{margin-top:8px}
-.arfrow{display:flex;align-items:center;gap:12px;height:64px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.arfrow{display:flex;align-items:center;gap:12px;min-height:65px;padding:6px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .arfrow:active{transform:none;opacity:.7}
 .arfm{flex:1;min-width:0;display:flex;flex-direction:column}
-.arfm b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.arfm span{font-size:13px;color:var(--arm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arfm b{font-size:16px;font-weight:700;overflow-wrap:anywhere}
+.arfm span{font-size:13px;color:var(--arm);overflow-wrap:anywhere}
 .arfr{font-weight:700;font-size:14px;flex:none}
 .ar .arcode{margin-top:16px;border-radius:18px;background:var(--fill);padding:16px 18px}
 .arcode .kcodein{display:flex;align-items:center;gap:14px}
@@ -3204,8 +3204,8 @@ html:not([data-theme="light"]) .arpub .kface{box-shadow:0 18px 40px rgba(0,0,0,.
 html:not([data-theme="light"]) .arpub .kface:is(.kc1,.kc2,.kc10,.kc11){box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.14)}
 .arflipw{margin-top:12px;display:flex;justify-content:center}
 .arflipw .flipbtn{color:var(--fg)}
-.arsh{display:flex;justify-content:space-between;align-items:center;gap:12px;height:47px;border-bottom:1px solid var(--line);font-size:15px}
-.arsh span{flex:none}.arsh b{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.arsh{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:47px;padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}
+.arsh span{flex:none}.arsh b{font-weight:700;min-width:0;overflow-wrap:anywhere;text-align:right}
 .arlock{display:flex;align-items:center;gap:8px;min-height:47px;font-size:14px;color:var(--arm)}
 .arlock svg{flex:none}
 .ar .arpbtn{margin-top:auto;padding:16px 0}
@@ -3226,6 +3226,31 @@ html[data-theme="light"] .arpv.pvpill{background:var(--fill)}
 .arstats>*+*{border-left:1px solid var(--line2)}
 #pubRanks,#pubWorkouts{margin-top:8px}
 @media (prefers-reduced-motion:reduce){.ar .arqd i{animation:none!important}}
+.ar .arback>span{white-space:normal}
+/* the strength board below the friends board: flat, as the drafts (no 3-D podium, no shadows, no blur) */
+.arstr .podium{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;margin-top:4px}
+.arstr .podium::after{display:none}
+.arstr .pod .who{padding:0 2px 8px;gap:2px}
+.arstr .pod .nm{font-size:clamp(12px,3.6vw,14px);font-weight:600;white-space:normal;text-align:center}
+.arstr .pod .rk2{font-size:13px;font-family:inherit;color:var(--arm)}
+.arstr .pod .step{background:var(--fill)!important;border-radius:14px!important;box-shadow:none!important;padding-top:10px}
+.arstr .pod .step::before,.arstr .pod .step::after{display:none}
+.arstr .pod.p1 .step{height:88px}.arstr .pod.p2 .step{height:64px}.arstr .pod.p3 .step{height:48px}
+.arstr .pod .n{font-family:inherit;font-size:24px;font-weight:800;line-height:1;color:var(--fg);background:none!important;-webkit-text-fill-color:currentColor;filter:none!important}
+.arstr .pod.p1 .n{font-size:28px}
+.arstr .pod.me .nm{color:var(--fg);font-weight:800}
+.arstr .lbfade{margin-top:8px}
+.arstr .lbrow{border-top:0;border-bottom:1px solid var(--line);padding:0;min-height:56px;grid-template-columns:40px 32px minmax(0,1fr) auto;gap:10px}
+.arstr .lbrow .pos{font-family:inherit;font-size:14px;color:var(--arm)}
+.arstr .lbrow .who{white-space:normal;overflow-wrap:anywhere;overflow:visible}
+.arstr .lbrow .r{font-size:14px;font-weight:700}
+.arstr .lbrow.me{background:var(--fill)!important;border:0!important;border-radius:14px;margin:0 -10px;padding:0 10px}
+.arstr .lbrow.me .pos,.arstr .lbrow.me .who{color:var(--fg);font-weight:800}
+.arstr .lbgap{border-top:0;color:var(--arm)}
+.arstr .mecard{background:var(--fill)!important;border:0!important;border-radius:18px}
+.arstr .mecard .pos{font-family:inherit;font-weight:800;color:var(--fg)}
+.arstr .mecard .stat-v{white-space:normal;overflow-wrap:anywhere}
+.arstr .lbnote{background:var(--fill);border:0;border-radius:14px;color:var(--arm)}
 /* ==== END arena ==== */
 /* - */
 /* ==== SECTION recap (0.42 drafts) ==== */
@@ -5605,7 +5630,6 @@ function myStatsHtml(lb, scope, lift) { // your own card at the end of the list
     <div class="stats">${cells.map(([k, v]) => `<div><div class="muted small">${k}</div><div class="stat-v">${esc(v)}</div></div>`).join('')}</div></section>`;
 }
 // the list fades and blurs a little more with every row, until your own card
-const lbFade = (i, n, you) => { if (you) return 'opacity:1'; const k = n > 1 ? i / (n - 1) : 0; return `opacity:${(1 - 0.85 * k).toFixed(2)};filter:blur(${(k * 3.2).toFixed(1)}px)`; }; // the list fades and blurs on its way down to your own place, the same in dark and light
 const LB_LIFTS = () => [['overall', 'Overall'], ...RANKED.map((id) => [id, exName(id)])];
 function vLeaderboard() {
   const metric = ui.lbMetric || 'workouts', per = metric === 'streak' ? 'week' : ui.lbPer || 'month';
@@ -5632,8 +5656,8 @@ function vLeaderboard() {
       <div class="seg" role="group" aria-label="${L('Who to compare with', 'Hvem du sammenlignes med')}">${[['global', 'Global'], ['friends', L('Friends', 'Venner')]].map(([v, l]) => `<button data-act="lbScope" data-v="${v}" aria-pressed="${scope === v}">${l}</button>`).join('')}</div>
       <div class="lbchips">${LB_LIFTS().map(([id, l]) => `<button class="chip${lift === id ? ' on' : ''}" data-act="lbLift" data-v="${esc(id)}" aria-pressed="${lift === id}">${esc(l)}</button>`).join('')}</div>
       ${lb.preview ? `<span class="lbnote" id="lbPreview">${ICON.info || ''}${scope === 'friends' ? L('Preview · example friends until the server is live', 'Forhåndsvisning · eksempler på venner, indtil serveren er klar') : L('Preview · example players until the server is live', 'Forhåndsvisning · eksempler på spillere, indtil serveren er klar')}</span>` : ''}
-      ${podiumHtml(E.slice(0, 3))}
-      <section class="lbfade" id="lbList" aria-label="Places 4 and below">${rest.map((e, i) => lbRowHtml(e).replace('<div class="lbrow', `<div style="${scope === 'global' ? lbFade(i, rest.length, e.you) : 'opacity:1'}" class="lbrow`)).join('')}
+      ${podiumHtml(E.slice(0, 3)).replace(/(<span class="nm">)([^<]*)/g, (m, t, n) => t + n.replace(/([._])/g, '$1<wbr>'))}
+      <section class="lbfade" id="lbList" aria-label="Places 4 and below">${rest.map((e) => lbRowHtml(e)).join('')}
         ${scope === 'global' ? '<div class="lbgap" aria-hidden="true">···</div>' : ''}</section>
       ${myStatsHtml(lb, scope, lift)}</section>
   </main>${tabsHtml()}`;
@@ -8279,7 +8303,7 @@ function rankSectionHtml() { // the strength rank card at the top of the Arena
   const all = rankAll(); const o = overallRank(all);
   if (o.t == null) { const need = 3 - o.count;
     return card('openRanks', 'var(--fill)', 'var(--arm)', 'var(--arm)', '–', L('Unranked', 'Ingen rank endnu'), L(`Train ${need} more ranked lift${need === 1 ? '' : 's'} to get your overall rank`, `Træn ${need} rankede løft mere for at få din samlede rank`), 'var(--fg)'); }
-  const T = TIERS[o.t]; const soft = mixHex(T.ring, '#FFFFFF', 0.32);
+  const T = TIERS[o.t]; const soft = { platinum: '#A8D8CF' }[T.id] || mixHex(T.ring, '#FFFFFF', 0.2);
   const near = all.filter((x) => !x.none && x.nextRank && x.gap).sort((a, b) => b.p - a.p)[0];
   const gap = near ? (near.gap.reps ? L(`${near.gap.reps} rep${near.gap.reps === 1 ? '' : 's'}`, `${near.gap.reps} rep`) : `${fmtNum(near.gap.kg)} kg`) : '';
   const t3 = near ? L(`${exName(near.exId)} ${gap} from ${rankName(near.nextRank)}`, `${exName(near.exId)} ${gap} fra ${rankName(near.nextRank)}`) : L('Top rank', 'Højeste rank');
