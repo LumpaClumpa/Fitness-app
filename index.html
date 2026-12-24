@@ -4341,6 +4341,7 @@ let tabSlide = null; // 'l' or 'r': the next tab slides in from that side
 function tab(screen) {
   const a = TAB_ORDER.indexOf(tabOf(ui.screen)), b = TAB_ORDER.indexOf(tabOf(screen));
   tabSlide = a >= 0 && b >= 0 && a !== b && !ui.stack.length ? (b > a ? 'r' : 'l') : null;
+  if (screen === 'routines' && tabOf(ui.screen) !== 'routines') ui.walletOpen = null; // back on Splits: the active split is in front again
   ui.stack = []; ui.screen = screen; navDir = 'tab'; render(); window.scrollTo(0, 0);
 }
 
@@ -4974,10 +4975,11 @@ function spWhere(r, d) { // "Day 2 of Push Pull Legs"
   const w = r.week.indexOf(d.id);
   return w >= 0 ? L(`${WEEKDAYS[w]} in ${r.name}`, `${['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag', 'Søndag'][w]} i ${r.name}`) : L(`In ${r.name}`, `I ${r.name}`);
 }
-function spWalletOrder() { // the active split first; the one pulled out goes last, on top of the stack
+function spWalletOrder() { // the active split is in front; one you pull out comes in front of it, and the active one waits right behind
   const act = activeRoutine(); const all = act ? [act, ...state.routines.filter((r) => r.id !== act.id)] : state.routines.slice();
   const sel = all.find((r) => r.id === ui.walletOpen) || all[0];
-  return { all, sel, order: sel ? [...all.filter((r) => r !== sel), sel] : [] };
+  const back = all.filter((r) => r !== sel && r !== act), mid = act && act !== sel ? [act] : [];
+  return { all, sel, order: sel ? [...back, ...mid, sel] : [] };
 }
 const SP_TONES = ['t0', 't1', 't2', 't3'];
 function spCardHtml(r, i, k, n, sel) {
@@ -11017,7 +11019,7 @@ const A = {
   splitMenu() { ui.splitMenu = !ui.splitMenu; render(); const f = document.querySelector('.menu .mitem'); if (f) f.focus(); },
   pickSplit(d) { ui.splitMenu = false; const changed = state.activeRoutineId !== d.id; state.activeRoutineId = d.id; save(true); render(); if (changed) toast((routineById(d.id) || {}).name + ' is now active'); },
   editSplits() { ui.splitMenu = false; tab('routines'); },
-  setActive(d) { state.activeRoutineId = d.id; if (ui.pickDay) delete ui.pickDay[d.id]; save(true); render(); toast('Active split changed'); },
+  setActive(d) { ui.walletOpen = null; state.activeRoutineId = d.id; if (ui.pickDay) delete ui.pickDay[d.id]; save(true); render(); toast('Active split changed'); },
   pickDay(d) { ui.pickDay = ui.pickDay || {}; ui.pickDay[d.r] = d.id; ui.dayMenu = {}; if (ui.screen === 'routines' && document.getElementById('spBelow')) { spWalletPull(ui.walletOpen || d.r); return; } render(); },
   repRange(d) { ui.rrK = Number(d.k); openSheet(rrSheetHtml(), '[data-act="modalCancel"].btn'); },
   rrStep(d) { const f = findDay(ui.dayId); const e = f && f.d.ex[ui.rrK]; if (!e) return; let mn = e.min || 8, mx = e.max || 12;
