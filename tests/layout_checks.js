@@ -1,7 +1,7 @@
 /* Layout checks for one rendered screen (or the open sheet). Loaded by tests/layout_audit.py.
    window.__layout({ insetTop, insetBottom, tap }) -> [{ k: kind, el: description, m: message }] */
 (() => {
-  const ROWLIKE = '.arrank,.arfrow,.krvbox,.row,.lrow,.navcard,.acard,.note,.rank-row,.rcard,.mrow2,.quest,.foldhead,.splitopen,.widget,.bcell,.exfold,.lbcardpod,.ddopt,.mitem,.ddhead,.pthumb,.metric,.lbrow,.impcard,.exnote,.cald,[data-act="exHistory"],.tabs button,.pod,.bmtag,.goalrow,.kc,.kflipin,.kclub,.kset,.tgoal,.kfan,.rcmain,.kcc,.wpull,.spirow,.spdrow';
+  const ROWLIKE = '.kawk,.katile,.kains,.krvg,#completeProfile,.arrank,.arfrow,.krvbox,.row,.lrow,.navcard,.acard,.note,.rank-row,.rcard,.mrow2,.quest,.foldhead,.splitopen,.widget,.bcell,.exfold,.lbcardpod,.ddopt,.mitem,.ddhead,.pthumb,.metric,.lbrow,.impcard,.exnote,.cald,[data-act="exHistory"],.tabs button,.pod,.bmtag,.goalrow,.kc,.kflipin,.kclub,.kset,.tgoal,.kfan,.rcmain,.kcc,.wpull,.spirow,.spdrow';
   const LABELS = 'button,a,[role="button"],.chip,.btn,.daychip,.ptagi,.ptag';
   const HEADS = 'h1,h2,h3,.title,.sh,.at,.hero-day,.rank-name,.impname,.ex-name,.lname,.rh,#greeting';
   const desc = (el) => {
