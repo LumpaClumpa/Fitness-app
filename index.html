@@ -1931,6 +1931,17 @@ html:not([data-theme="light"]) .kmini.fan{box-shadow:inset 0 0 0 1px rgba(255,25
 .kstats b .kcnt3{display:inline-grid}
 /* the upgrade: the card sits 56 below the headline, as in C7Upgrade */
 .kup{margin-top:56px}
+/* round 2: every card at normal line height, the back's count at 12 (13 under the summary's big holes, as in AppD4Summary) */
+.kc{line-height:normal}
+.kback .kcount{font-size:calc(12 * var(--u))}
+.kback .kpunch:has(.kholes.big) .kcount{font-size:calc(13 * var(--u))}
+/* the upgrade (C7Upgrade): headline 800, caption 17/15 with 4 between */
+.ffs-card .ffcard.up .ffbig{font-weight:800}
+.ffs-card .fflate{line-height:normal}
+/* the name: 26 on 30, as drawn */
+.kname{line-height:1.1538}
+/* Today: "of 45" on the number's baseline, as drawn */
+.ktoday .kcnt{vertical-align:baseline}
 /* ==== END card ==== */
 /* - */
 /* ==== SECTION start (0.42 drafts) ==== */
