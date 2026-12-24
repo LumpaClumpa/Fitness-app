@@ -3447,6 +3447,12 @@ html[data-theme="light"]{--faint:#6E6E73}
 .ffs-nums .ffbig{line-height:normal}
 .bgrid{padding-top:0}
 .obready .obfoot{margin-bottom:-5px} /* the ready step's buttons sit 5 px lower, as drawn */
+/* the muscle groups in the exercise list have big, bold headings (Tobias, 0.42) */
+.pkh.mgh{font-size:22px;font-weight:800;color:var(--fg)}
+.pkh.mgh>span:not(.label){font-size:15px;font-weight:500;color:var(--muted)}
+/* the muscle figure on a split day, in the split screens' style */
+.spl .daymus{margin-top:16px;padding:16px;border-radius:18px;background:var(--fill)}
+.spl .daymus>.label{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;text-transform:none}
 /* ==== END GLOBAL ==== */
 </style>
 </head>
@@ -5122,7 +5128,7 @@ function vDay() {
       <h1 class="title sph1 t36 uw">${esc(d.name)}</h1>
       <div class="spsub">${esc(sub)}</div>
       ${ticket}
-      ${d.rest ? '' : `<h2 class="sph2">${L('Exercises', 'Øvelser')}</h2>${ex || `<div class="spnone">${L('Tap Edit to add exercises.', 'Tryk Rediger for at tilføje øvelser.')}</div>`}`}
+      ${d.rest ? '' : `<h2 class="sph2">${L('Exercises', 'Øvelser')}</h2>${ex || `<div class="spnone">${L('Tap Edit to add exercises.', 'Tryk Rediger for at tilføje øvelser.')}</div>`}${dayMusclesHtml(d)}`}
       <div class="spfoot"><button class="spbtn b56 dark" data-act="start" data-id="${d.id}" ${canStart ? '' : 'disabled'}>${canStart ? 'Start' : d.rest ? L('Rest day', 'Hviledag') : L('Add exercises to start', 'Tilføj øvelser for at starte')}</button></div>
     </main>`;
   }
@@ -5162,7 +5168,7 @@ function pickListHtml() { // 0.42: as the draft AppC3Picker
   MUSCLES.forEach((m) => {
     const xs = hits.filter((x) => groupOf(x) === m).sort((a, b) => a.name.localeCompare(b.name));
     if (!xs.length) return;
-    h += `<section class="pkgrp" aria-label="${esc(m)}"><h2 class="pkh"><span class="label">${esc(mName(m))}</span><span>, ${xs.length} ${xs.length === 1 ? L('exercise', 'øvelse') : L('exercises', 'øvelser')}</span></h2>` + xs.map((x) => added.has(x.id)
+    h += `<section class="pkgrp" aria-label="${esc(m)}"><h2 class="pkh mgh"><span class="label">${esc(mName(m))}</span><span>, ${xs.length} ${xs.length === 1 ? L('exercise', 'øvelse') : L('exercises', 'øvelser')}</span></h2>` + xs.map((x) => added.has(x.id)
       ? `<div class="pkrow added"><span class="pkic" aria-hidden="true">${PK_ICON}</span><span class="pkt"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></span><span class="pkadded">${L('Added', 'Tilføjet')}</span></div>`
       : `<div class="pkrow"><span class="pkic" aria-hidden="true">${PK_ICON}</span><button class="pkt" data-act="pick" data-id="${esc(x.id)}"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></button>${rk(x)}<button class="pkplus" data-act="pick" data-id="${esc(x.id)}" tabindex="-1" aria-label="${L('Add', 'Tilføj')} ${esc(x.name)}">${svg('<path d="M12 5v14M5 12h14"/>', 16, 2.2)}</button></div>`).join('') + '</section>';
   });
