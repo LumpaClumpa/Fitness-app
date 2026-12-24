@@ -3478,7 +3478,7 @@ html[data-theme="light"] .recap .rhole:not(.on){border-color:#C7C7CC}
 body{line-height:normal;text-wrap:wrap}
 h1,h2,h3,.title,.sh,.at,.rh,.impname,.ak,.sub,.rp,.ws,.lbnote,.row .right,.big,.ktoday .knext{text-wrap:wrap}
 *{font-variant-numeric:normal}
-.kcnt3,.ffnum,.scn,[role=timer],#rfTime,.restv,.mb-clock,.mb-rest,.wk-clock{font-variant-numeric:tabular-nums}
+.ffnum,.scn,[role=timer],#rfTime,.restv,.mb-clock,.mb-rest,.wk-clock{font-variant-numeric:tabular-nums}
 /* the drafts' greys everywhere: #6E6E73 on light, #8E8E93 on dark */
 :root{--muted:#8E8E93}
 html[data-theme="light"]{--muted:#6E6E73}
@@ -3508,6 +3508,9 @@ html[data-theme="light"]{--faint:#6E6E73}
 .home .tkbot #personalLine{flex:1 1 150px}
 .home .tkbot .heroacts{max-width:100%}
 .home .tkbot .btn{max-width:100%;white-space:normal;line-height:18px;min-height:48px;height:auto!important;padding-top:6px;padding-bottom:6px}
+/* review 0.45: Eclipse's ring sits behind the Today count, so its text gets a dark halo; the empty holes on the light cards get a clearer ring */
+.kc12{text-shadow:0 0 6px rgba(0,0,0,.95),0 0 2px #000}
+.kc8 .kholes i:not(.on),.kc9 .kholes i:not(.on){border-color:#AEAEB2}
 /* ==== END GLOBAL ==== */
 
 /* ==== 0.43 card collection: every card opens a preview ==== */
@@ -3593,7 +3596,7 @@ html[data-theme="light"]{--faint:#6E6E73}
 /* dark mode: the near-black small cards get a thin light edge, as the big ones */
 html:not([data-theme="light"]) .kmini:is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.kc17,.kc18,.kc19){box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
 /* the card guide: nine to a row, so each row holds three whole families and Galaxy sits alone on the last */
-.kgx .kgcols{grid-template-columns:repeat(9,minmax(0,1fr))}
+.kgx .kgcols{grid-template-columns:repeat(10,minmax(0,1fr))}
 /* ==== END screens19 ==== */
 /* - */
 /* ==== SECTION anim (0.45) ==== */
@@ -10060,7 +10063,8 @@ function finFxHtml(S) {
       return `<span class="ffd${x ? ' on' : ''}${today ? ' today' : ''}"><i>${x ? ICON.check : ''}</i><b>${esc(lab)}</b></span>`; }).join('');
     const unitL = per === 'week' ? L(st.n === 1 ? 'week' : 'weeks', st.n === 1 ? 'uge' : 'uger') : L(st.n === 1 ? 'month' : 'months', st.n === 1 ? 'måned' : 'måneder');
     const pw = per === 'week' ? L('week', 'uge') : L('month', 'måned');
-    const sub = inPer >= need ? L(`${inPer} of ${need} this ${pw}, so your streak is ${st.n} ${unitL}.`, `${inPer} af ${need} denne ${pw}, så din streak er ${st.n} ${unitL}.`)
+    const sub = inPer > need ? L(`${inPer} this ${pw}, more than your goal of ${need}, so your streak is ${st.n} ${unitL}.`, `${inPer} denne ${pw}, mere end dit mål på ${need}, så din streak er ${st.n} ${unitL}.`)
+      : inPer >= need ? L(`${inPer} of ${need} this ${pw}, so your streak is ${st.n} ${unitL}.`, `${inPer} af ${need} denne ${pw}, så din streak er ${st.n} ${unitL}.`)
       : L(`${inPer} of ${need} this ${pw}. ${need - inPer} more keeps your streak going.`, `${inPer} af ${need} denne ${pw}. ${need - inPer} mere holder din streak i gang.`);
     const prs = S.prs.length, vol = S.volume > 0 ? fmtNum(Math.round(S.volume)) + ' kg' : null;
     const tiles = [[String(S.sets), L('sets', 'sæt')], vol ? [vol, L('volume', 'volumen')] : [fmtDur(S.dur), L('time', 'tid')],
@@ -10069,7 +10073,7 @@ function finFxHtml(S) {
       <p class="ffsub2" id="ffSub">${esc(sub)}</p>
       <div class="ffticket kc${c.n}" role="img" aria-label="${esc(L(`Your card: ${n} workouts, streak ${fmtStreak(st)}. This ${pw}: ${inPer} of ${need}`, `Dit kort: ${n} træninger, streak ${fmtStreakL(st)}. Denne ${pw}: ${inPer} af ${need}`))}">
         <div class="kc kc${c.n} ffttop"><div class="kin">${cardFrontInner(c, { workouts: n, workoutsHtml: `${n} <span class="ffplus">+1</span>`, streakHtml: `${roll(up ? before : st.n, st.n)}<span>${per === 'week' ? L('wk', 'u') : L('mo', 'md')}</span>` })}</div></div>
-        <div class="ffstub"><i class="ffnotch" aria-hidden="true"></i><i class="ffnotch r" aria-hidden="true"></i><div class="ffstubt"><b>${per === 'week' ? L('This week', 'Denne uge') : L('This month', 'Denne måned')}</b><span>${inPer} ${L('of', 'af')} ${need} ${L(need === 1 ? 'stamp' : 'stamps', 'stempler')}</span></div><div class="ffweek">${stamps}</div></div></div>
+        <div class="ffstub"><i class="ffnotch" aria-hidden="true"></i><i class="ffnotch r" aria-hidden="true"></i><div class="ffstubt"><b>${per === 'week' ? L('This week', 'Denne uge') : L('This month', 'Denne måned')}</b><span>${inPer > need ? L(`${inPer} stamps, goal ${need}`, `${inPer} stempler, mål ${need}`) : `${inPer} ${L('of', 'af')} ${need} ${L(need === 1 ? 'stamp' : 'stamps', need === 1 ? 'stempel' : 'stempler')}`}</span></div><div class="ffweek">${stamps}</div></div></div>
       <div class="fftiles">${tiles.map(([v, k, cl]) => `<div${cl ? ` class="${cl}"` : ''}><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>`;
   }
   if (S.prs.length) { // new records (AppD1Records): a stamp with how many, then each lift and what it was
