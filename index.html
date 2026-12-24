@@ -3221,6 +3221,96 @@ html[data-theme="light"] .arpv.pvpill{background:var(--fill)}
 #pubRanks,#pubWorkouts{margin-top:8px}
 @media (prefers-reduced-motion:reduce){.ar .arqd i{animation:none!important}}
 /* ==== END arena ==== */
+/* - */
+/* ==== SECTION recap (0.42 drafts) ==== */
+/* every slide as AppB4Recap: the dates (or a small line) 30 px under the bar, a 40 px heading, then blocks 34 px apart */
+.recap .rbody,#recapSlide[data-slide]{justify-content:flex-start;gap:0;padding:30px 0 16px}
+.recap .rbody>*{flex:none}
+.recap .rbody span.rcu{font:inherit;color:inherit;margin:0;padding:0;display:inline;overflow:visible;white-space:nowrap}
+.recap .rlede{margin:12px 0 0;font-size:17px;line-height:22px;color:var(--dmuted);text-wrap:pretty}
+.recap .rhead{overflow-wrap:anywhere}
+.recap .rhead[style*="--rw"]{font-size:min(40px,calc(100cqw / (var(--rw) * .62)));line-height:1.1}
+.recap .rbody{container-type:inline-size}
+.recap .rtile{margin-top:34px;padding:14px 16px;border-radius:18px;background:var(--rtile)}
+.recap .rtiles{margin-top:34px}
+.recap .rtile+.rtiles,.recap .rtile+.rtile{margin-top:10px}
+.recap .rtiles em{font-style:normal;font-size:13px;line-height:17px;color:var(--dmuted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recap .rtiles.r3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.recap .rtiles.r3>div{padding:14px 10px;align-items:center;text-align:center}
+.recap .rtiles.r3 b{font-size:20px;line-height:26px;margin:0}
+.recap .rtiles.r3 span{margin-top:2px}
+.recap .rsum{display:none}
+/* the card: the back with the period's punches, as on the summary */
+.recap .rkwrap{margin-top:34px}
+.recap .rkc{box-shadow:none}
+.recap .rkplus{font-size:calc(13 * var(--u));font-weight:700;color:#4CC38A;margin-left:calc(4 * var(--u));align-self:center}
+.recap .rkwrap+.rtiles{margin-top:16px}
+html[data-theme="light"] .recap .rkc{box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.recap .rkchip{margin-top:16px;display:flex;align-items:center;gap:12px;font-size:15px;color:var(--dmuted)}
+.recap .rkpill{height:36px;padding:0 16px;border-radius:18px;background:var(--fg);color:var(--bg);font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:.28em;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* bars as the goal on Today: 6 px, the track grey and the fill white (black in light mode) */
+.recap .rtrack{display:block;height:6px;border-radius:6px;background:var(--roff);overflow:hidden;margin-top:10px}
+.recap .rtrack i{display:block;height:100%;border-radius:6px;background:var(--fg);transform-origin:left center}
+.recap .rbars3{display:flex;flex-direction:column;gap:16px}
+.recap .rblt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;line-height:19px}
+.recap .rblt span{color:var(--dmuted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recap .rblt small{font-size:13px}
+.recap .rblt b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.recap .rbl.top .rblt span{color:var(--fg);font-weight:600}
+.recap .rbl:not(.top) .rtrack i{opacity:.55}
+.recap .rsplit{gap:12px}.recap .rsplit .rtrack{margin-top:8px}
+.recap .rsplith{display:flex;justify-content:space-between;font-size:13px;line-height:16px;color:var(--dmuted)}
+/* rows as Review: 46 px, a line under each */
+.recap .rrows{margin-top:26px;display:flex;flex-direction:column}
+.recap .rrow{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 0;box-sizing:border-box;border-bottom:1px solid var(--roff);font-size:15px;line-height:19px;font-variant-numeric:tabular-nums}
+.recap .rra{flex:1;min-width:0;font-weight:600;display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.recap .rrb{flex:none;font-size:14px;color:var(--dmuted);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.recap .rrc{flex:none;text-align:right;color:var(--dmuted);white-space:nowrap}
+.recap .rrc b{color:var(--fg);font-weight:700}
+.recap .rrc b.rup{color:var(--up)}
+.recap .rno{font-style:normal;width:24px;height:24px;border-radius:12px;background:var(--rtile);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.recap .rtier{height:24px;padding:0 10px;border-radius:12px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;white-space:nowrap}
+html[data-theme="light"] .recap .rhole:not(.on){border-color:#C7C7CC}
+html[data-theme="light"] .recap .prchip{background:#E3F4EF;color:#1B6E43}
+/* goals: one tile each */
+.recap .rgoals{margin-top:34px;gap:10px}
+.recap .rgoals .rtile{margin-top:0}
+.recap .rgoal{gap:0}
+.recap .rgtop{font-size:13px;line-height:16px;font-weight:400;color:var(--dmuted)}
+.recap .rgpct{font-size:17px;line-height:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.recap .rgoal .rtrack{margin-top:14px}
+.recap .rgline{margin-top:10px;font-size:13px;color:var(--dmuted)}
+.recap .rgline .rup{color:var(--up)}
+/* streak */
+.recap .rflame{display:flex;align-items:center;gap:16px}
+.recap .rflame .flame{flex:none;color:var(--streak)}
+.recap .rflame>div{display:flex;flex-direction:column;min-width:0}
+.recap .rflame b{font-size:17px;font-weight:700}
+.recap .rflame span{font-size:13px;line-height:17px;color:var(--dmuted);margin-top:2px}
+.recap .bgrid{margin-top:34px}
+/* the last slide: Play again under the buttons, as Share my card on the finish */
+.recap .ragain{height:44px;margin-top:8px;font-size:15px;color:var(--dmuted);position:relative;z-index:3;align-self:center;padding:0 16px}
+.recap:has(.ragain){padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}
+/* motion: the parts rise in turn, holes punch in, bars fill; the next slide comes from the right, the one before from the left */
+.enter.recap .rbody{animation:none}
+.recap.rplay .rbody>.rin{animation:rkin .45s var(--ease) both;animation-delay:calc(var(--i) * 55ms)}
+.recap.rplay.rgo-next .rbody>.rin{animation-name:rkinr}.recap.rplay.rgo-prev .rbody>.rin{animation-name:rkinl}
+@keyframes rkin{from{opacity:0;transform:translateY(14px)}}
+@keyframes rkinr{from{opacity:0;transform:translateX(28px)}}
+@keyframes rkinl{from{opacity:0;transform:translateX(-28px)}}
+.recap.rplay .rtrack i{animation:rkbar .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.35s + var(--k,0) * 90ms)}
+@keyframes rkbar{from{transform:scaleX(0)}}
+.recap.rplay .kholes i.rnew{animation:rkpunch .5s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(.6s + var(--k) * 110ms)}
+@keyframes rkpunch{0%{transform:scale(0);box-shadow:0 0 0 0 rgba(255,255,255,.9)}60%{box-shadow:0 0 0 9px rgba(255,255,255,0)}100%{transform:scale(1)}}
+.recap.rplay .rhole.on{animation:rkpunch .45s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(.4s + var(--k,0) * 70ms)}
+.recap.rplay .rmdays .rhole.on{animation-delay:calc(.4s + var(--k,0) * 30ms)}
+.recap.rplay .rkpill{animation:rkpill .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.75s + var(--n,4) * 110ms)}
+@keyframes rkpill{from{opacity:0;transform:scale(.6)}}
+.recap .rbars span{transition:background .3s}
+@media (max-width:359px){.recap .rtiles.r3 b{font-size:17px}.recap .rkchip{font-size:13px;gap:8px}.recap .rkpill{padding:0 12px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.recap *,.recap{animation:none!important;transition:none!important}}
+/* ==== END recap ==== */
+/* - */
 </style>
 </head>
 <body>
@@ -8256,6 +8346,7 @@ function recapData(per) {
     topEx: Object.entries(exSets).sort((a, b) => b[1] - a[1]).slice(0, 3),
     prs: historyScan().prs.filter((q) => q.t >= r.s && q.t < r.e),
     tod: buckets.indexOf(Math.max(...buckets)),
+    buckets,
     longest: W.reduce((m, w) => (!m || w.end - w.start > m.end - m.start ? w : m), null),
     badges: BADGES.filter((b) => state.badges[b.id] >= r.s && state.badges[b.id] < r.e),
     rankUps: rankReady() ? rankUpsBetween(rankAll(r.s - 1), rankAll(Math.min(r.e - 1, Date.now()))) : [],
@@ -8268,96 +8359,141 @@ function recapData(per) {
 }
 const RECAP_BG = ['#000000']; // black as in the draft
 const RECAP_BG_LIGHT = ['#FFFFFF']; // the recap in light mode: the same layout in white and grey
+/* the recap in the 0.42 design (AppB4Recap): every slide starts with the dates or a small line, a big heading,
+   then tiles, bars and rows like Today, the summary and Review. Numbers roll up, holes punch in, bars fill. */
+const rsp = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); // 48 210 kg, as in the draft
+function rfmt(v, k) {
+  if (k === 'hm') { const m = Math.round(v); return `${Math.floor(m / 60)} ${L('h', 't')} ${String(m % 60).padStart(2, '0')} m`; }
+  if (k === 'd1') { const s = (Math.round(Math.abs(v) * 10) / 10).toFixed(1).split('.'); return rsp(s[0]) + (s[1] === '0' ? '' : ',' + s[1]); }
+  return rsp(Math.round(v));
+}
+const rn = (v, k = 'n') => `<span class="rcu" data-to="${v}" data-k="${k}">${rfmt(v, k)}</span>`; // a number that rolls up
+const rsign = (x, eps = 0.0005) => (x > eps ? '+' : x < -eps ? '−' : '±');
+const rtrack = (pct, k = 0) => `<span class="rtrack"><i style="width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%;--k:${k}"></i></span>`;
+const rwordMax = (h) => Math.max(0, ...h.replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, 'x').split(/[\s\u00a0,]+/).map((w) => [...w].length));
+const rhead = (kick, h, sub) => { const lw = rwordMax(h); return `<div class="rdate">${kick}</div><h2 class="rh rhead"${lw > 13 ? ` style="--rw:${lw}"` : ''}>${h}</h2>${sub ? `<p class="rlede">${sub}</p>` : ''}`; };
+const rrows = (rows) => `<div class="rrows">${rows.join('')}</div>`;
+const rrow = (a, b, c) => `<div class="rrow"><span class="rra">${a}</span>${b != null ? `<span class="rrb">${b}</span>` : ''}${c != null ? `<span class="rrc">${c}</span>` : ''}</div>`;
+const rcap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+// the KAJZEN card's back with the punches this week (or month) added: they punch in one after another
+function recapCard(d) {
+  const n = d.W.length, wend = state.history.filter((w) => w.start < d.r.e).length;
+  const cur = cardInfo(), at = cardOf(wend);
+  const c = at.n === cur.n && at.stars === cur.stars ? cur : cardInfo(wend);
+  const fresh = []; for (let g = wend - n; g < wend; g++) { if (g < 0) continue; const o = cardOf(g + 1); if (o.n === c.n && o.stars === c.stars && o.done > 0) fresh.push(o.done - 1); }
+  const next = c.n < 11 ? cardName(c.n + 1) : L('the next star', 'næste stjerne');
+  const cnt = `<b>${c.done} ${L('of', 'af')} ${PER_CARD}</b>, ${L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to ${next}`, `${c.left} klip til ${next}`)}`;
+  let j = 0;
+  const html = cardBack(c, { noQr: true, ring: true, big: true, cls: 'rkc', countHtml: cnt }).replace(/<i class="on[^"]*"><\/i>|<i><\/i>/g, (m) => { const q = fresh.indexOf(j++); return q < 0 ? m : `<i class="on rnew" style="--k:${q}"></i>`; });
+  return { html, k: fresh.length, c };
+}
 function recapSlides(d) {
   const wk = d.per === 'week'; const name = state.settings.name;
   const before = wk ? L('the week before', 'ugen før') : L('the month before', 'måneden før');
-  const BG = themeNow() === 'light' ? RECAP_BG_LIGHT : RECAP_BG; const out = []; const add = (id, html) => out.push({ id, html, bg: BG[out.length % BG.length] });
+  const thisP = wk ? L('this week', 'denne uge') : L('this month', 'denne måned');
+  const BG = themeNow() === 'light' ? RECAP_BG_LIGHT : RECAP_BG; const out = []; const add = (id, html, o = {}) => out.push({ id, html, bg: BG[out.length % BG.length], ...o });
   const n = d.W.length;
+  const dates = wk ? esc(rangeShort(d.per, d.r)) : esc(rcap(rangeLabel(d.per, d.r)));
   if (!n) {
-    add('empty', `<div class="rk">${wk ? L('Your week', 'Din uge') : L('Your month', 'Din måned')} · ${esc(rangeLabel(d.per, d.r))}</div>
-      <h2 class="rh">${wk ? L('No workouts last week', 'Ingen træninger sidste uge') : L('No workouts last month', 'Ingen træninger sidste måned')}</h2>
-      <p class="rp">${L('A fresh start is right here. Make the next recap a good one.', 'En frisk start venter. Gør den næste opsummering til en god en.')}</p>`);
+    add('empty', `${rhead(dates, wk ? L('No workouts last week', 'Ingen træninger sidste uge') : L('No workouts last month', 'Ingen træninger sidste måned'), L('A fresh start is right here. Make the next recap a good one.', 'En frisk start venter. Gør den næste opsummering til en god en.'))}
+      <div class="rkwrap">${recapCard(d).html}</div>`);
     return out;
   }
-  add('intro', `<div class="rk">${wk ? L('Your week in review', 'Din uge i tal') : L('Your month in review', 'Din måned i tal')}</div>
-    <h2 class="rh" style="font-size:44px">${esc(rangeLabel(d.per, d.r))}</h2>
-    <p class="rp">${name ? esc(name) + ', ' + L('here’s how it went.', 'sådan gik det.') : L('Here’s how it went.', 'Sådan gik det.')}</p>`);
-  // the draft's overview: the dates, the punches, which days, four numbers and the card
-  const two = (x) => String(x).padStart(2, '0');
-  const tm = Math.round(d.time / 60000), timeTxt = `${Math.floor(tm / 60)} ${L('h', 't')} ${two(tm % 60)} m`;
-  const vol = Math.round(d.vol).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+  // 1. the period on your card: the punches it added
+  const rc = recapCard(d);
+  add('intro', `${rhead(wk ? L('Your week in review', 'Din uge i tal') : L('Your month in review', 'Din måned i tal'), dates, name ? esc(name) + ', ' + L('here’s how it went.', 'sådan gik det.') : L('Here’s how it went.', 'Sådan gik det.'))}
+    <div class="rkwrap">${rc.html}</div>
+    <div class="rkchip"><span class="rkpill" style="--n:${rc.k}">${rn(n)} ${L(n === 1 ? 'new punch' : 'new punches', n === 1 ? 'nyt klip' : 'nye klip')}</span><span>${L(`Card ${rc.c.n}, ${cardName(rc.c.n)}`, `Kort ${rc.c.n}, ${cardName(rc.c.n)}`)}</span></div>`);
+  // 2. the draft's overview: the dates, the punches, which days, four numbers and the card
+  const tm = Math.round(d.time / 60000);
   const ups = d.stronger.filter((x) => !x.first), sp = ups.length ? ups.reduce((t, x) => t + x.pct, 0) / ups.length * 100 : null;
-  const spTxt = sp == null ? '–' : (sp > 0.05 ? '+' : sp < -0.05 ? '−' : '±') + fmtNum(Math.abs(Math.round(sp * 10) / 10)) + ' %';
-  const hole = (on) => `<span class="rhole${on ? ' on' : ''}"></span>`;
-  const daySet = new Set(d.W.map((w) => startOfDay(w.start)));
+  const spTxt = sp == null ? '–' : (sp > 0.05 ? '+' : sp < -0.05 ? '−' : '±') + rn(Math.abs(Math.round(sp * 10) / 10), 'd1') + ' %';
+  const daySet = new Set(d.W.map((w) => startOfDay(w.start))); let hk = 0;
+  const hole = (on) => `<span class="rhole${on ? ' on' : ''}"${on ? ` style="--k:${hk++}"` : ''}></span>`;
   let days = '';
   if (wk) { const lt = L('MTWTFSS', 'MTOTFLS'); days = `<div class="rdays">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<div><span>${lt[i]}</span>${hole(daySet.has(startOfDay(d.r.s + i * DAY + DAY / 2)))}</div>`).join('')}</div>`; }
   else { const nd = Math.round((d.r.e - d.r.s) / DAY); days = `<div class="rmdays">${Array.from({ length: nd }, (_, i) => hole(daySet.has(startOfDay(d.r.s + i * DAY + DAY / 2)))).join('')}</div>`; }
   const c = cardInfo(), pace = wk ? n : n / 4.3, wks = pace > 0 ? Math.max(1, Math.round(c.left / pace)) : 0;
   const nextNm = c.n < 11 ? cardName(c.n + 1) : L('The next star', 'Næste stjerne');
   const paceTxt = wks ? L(`${nextNm} in about ${wks} week${wks === 1 ? '' : 's'} at this pace`, `${nextNm} om cirka ${wks} uge${wks === 1 ? '' : 'r'} i dette tempo`) : nextCardText(c);
-  add('workouts', `<div class="rdate">${esc(rangeShort(d.per, d.r))}</div>
-    <h2 class="rh rhead"><span id="recapCount">${n}</span> ${L(n === 1 ? 'punch' : 'punches', 'klip')}<br>${wk ? L('this week', 'denne uge') : L('this month', 'denne måned')}</h2>
+  add('workouts', `<div class="rdate">${dates}</div>
+    <h2 class="rh rhead"><span id="recapCount">${n}</span> ${L(n === 1 ? 'punch' : 'punches', 'klip')}<br>${thisP}</h2>
     ${days}
-    <div class="rtiles"><div><span>${L('Time', 'Tid')}</span><b>${timeTxt}</b></div><div><span>${L('Sets', 'Sæt')}</span><b>${d.sets}</b></div>
-      <div><span>${L('Volume', 'Volumen')}</span><b>${vol} kg</b></div><div><span>${L('Strength', 'Styrke')}</span><b>${spTxt}</b></div></div>
+    <div class="rtiles"><div><span>${L('Time', 'Tid')}</span><b>${rn(tm, 'hm')}</b></div><div><span>${L('Sets', 'Sæt')}</span><b>${rn(d.sets)}</b></div>
+      <div><span>${L('Volume', 'Volumen')}</span><b>${rn(Math.round(d.vol))} kg</b></div><div><span>${L('Strength', 'Styrke')}</span><b>${spTxt}</b></div></div>
     <div class="rcardbar kc${c.n}">${miniCard(c.n)}<div><b>${L(`Card ${c.n}: ${c.done} of ${PER_CARD}`, `Kort ${c.n}: ${c.done} af ${PER_CARD}`)}</b><span>${esc(paceTxt)}</span></div></div>`);
+  // 3. when you train
   const tod = [[L('Morning lifter', 'Morgenløfter'), L('morning', 'formiddagen')], [L('Afternoon lifter', 'Eftermiddagsløfter'), L('afternoon', 'eftermiddagen')], [L('Evening lifter', 'Aftenløfter'), L('evening', 'aftenen')]][d.tod];
-  add('time', `<div class="rk">${L('Your training time', 'Din træningstid')}</div><h2 class="rh">${tod[0]}</h2>
-    <p class="rp">${L(`Most of your sessions started in the ${tod[1]}.`, `De fleste af dine træninger startede om ${tod[1]}.`)}</p>
-    <div class="rlist"><div><span>${L('Longest session', 'Længste træning')}</span><span>${esc(d.longest.name)} · ${fmtDur(d.longest.end - d.longest.start)}</span></div></div>`);
+  const bmax = Math.max(1, ...d.buckets);
+  const bl = [[L('Morning', 'Formiddag'), L('before 12', 'før 12')], [L('Afternoon', 'Eftermiddag'), '12–18'], [L('Evening', 'Aften'), L('after 18', 'efter 18')]];
+  add('time', `${rhead(L('Your training time', 'Din træningstid'), tod[0], L(`Most of your sessions started in the ${tod[1]}.`, `De fleste af dine træninger startede om ${tod[1]}.`))}
+    <div class="rtile rbars3">${bl.map((b, i) => `<div class="rbl${i === d.tod ? ' top' : ''}"><div class="rblt"><span>${b[0]} <small>${b[1]}</small></span><b>${rn(d.buckets[i])}</b></div>${rtrack(d.buckets[i] / bmax * 100, i)}</div>`).join('')}</div>
+    <div class="rtiles"><div><span>${L('Longest session', 'Længste træning')}</span><b>${rn(Math.round((d.longest.end - d.longest.start) / 60000))} min</b><em>${esc(d.longest.name)}</em></div>
+      <div><span>${L('Average session', 'Gennemsnit')}</span><b>${rn(Math.max(1, Math.round(d.time / n / 60000)))} min</b><em>${n} ${L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger')}</em></div></div>`);
+  // 4. how much you lifted
   if (d.vol > 0) {
-    const pct = d.pvol > 0 ? Math.round((d.vol / d.pvol - 1) * 100) : null;
-    add('volume', `<div class="rk">${L('Volume', 'Volumen')}</div><div class="rbig vol"><span class="cu i">${fmtNum(Math.round(d.vol))}</span><small>kg</small></div>
-      <p class="rp">${heavyLike(d.vol)}</p>
-      <div class="rlist">${pct !== null ? `<div><span>${L('Compared with', 'Sammenlignet med')} ${before}</span><span>${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct)} %</span></div>` : ''}
-      ${d.km > 0 ? `<div><span>Cardio</span><span>${fmtNum(Math.round(d.km * 10) / 10)} km</span></div>` : ''}</div>`);
+    const pct = d.pvol > 0 ? Math.round((d.vol / d.pvol - 1) * 100) : null, vmax = Math.max(d.vol, d.pvol);
+    add('volume', `${rhead(L('Volume', 'Volumen'), `${rn(Math.round(d.vol))} kg`, heavyLike(d.vol))}
+      <div class="rtile rbars3"><div class="rbl top"><div class="rblt"><span>${rcap(thisP)}</span><b>${rn(Math.round(d.vol))} kg</b></div>${rtrack(d.vol / vmax * 100, 0)}</div>
+        ${d.pvol > 0 ? `<div class="rbl"><div class="rblt"><span>${rcap(before)}</span><b>${rsp(Math.round(d.pvol))} kg</b></div>${rtrack(d.pvol / vmax * 100, 1)}</div>` : ''}</div>
+      ${pct !== null || d.km > 0 ? rrows([pct !== null ? rrow(`${L('Compared with', 'Sammenlignet med')} ${before}`, null, `<b class="${pct > 0 ? 'rup' : ''}">${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct)} %</b>`) : '',
+        d.km > 0 ? rrow('Cardio', null, `<b>${fmtNum(Math.round(d.km * 10) / 10)} km</b>`) : '']) : ''}`);
   }
+  // 5. the exercise you did most
   if (d.topEx.length) {
     const [id, sets] = d.topEx[0];
     const all = []; d.W.forEach((w) => w.ex.forEach((x) => { if (x.exId === id) all.push(...x.sets); }));
     const best = isCardio(id) ? null : bestSet(all);
-    add('topex', `<div class="rk">${L('Top exercise', 'Topøvelse')}</div><h2 class="rh">${esc(exName(id))}</h2>
-      <p class="rp">${sets} ${L(sets === 1 ? 'set' : 'sets', 'sæt')}${best ? ' · ' + L('best', 'bedst') + ' ' + esc(fmtSet(best)) : ''}</p>
-      ${d.topEx.length > 1 ? `<div class="rlist">${d.topEx.slice(1).map(([x, k], i) => `<div><span>${i + 2}. ${esc(exName(x))}</span><span>${k} ${L(k === 1 ? 'set' : 'sets', 'sæt')}</span></div>`).join('')}</div>` : ''}`);
+    add('topex', `${rhead(L('Top exercise', 'Topøvelse'), esc(exName(id)), `${sets} ${L(sets === 1 ? 'set' : 'sets', 'sæt')}${best ? ' · ' + L('best', 'bedst') + ' ' + esc(fmtSet(best)) : ''}`)}
+      ${rrows(d.topEx.map(([x, k], i) => rrow(`<i class="rno">${i + 1}</i>${esc(exName(x))}`, null, `<b>${k}</b> ${L(k === 1 ? 'set' : 'sets', 'sæt')}`)))}`);
   }
+  // 6. stronger in your top lifts
   if (d.stronger.length) {
     const up = d.stronger.filter((x) => x.pct > 0.0005);
-    add('stronger', `<div class="rk">${L('Your top lifts', 'Dine topløft')}</div><h2 class="rh">${up.length ? L(up.length === 1 ? 'Stronger in 1 lift' : `Stronger in ${up.length} lifts`, up.length === 1 ? 'Stærkere i 1 løft' : `Stærkere i ${up.length} løft`) : L('Holding your strength', 'Du holder din styrke')}</h2>
-      <p class="rp">${L('Your best estimated one-rep max, against everything before', 'Dit bedste estimerede 1RM mod alt før')}</p>
-      <div class="rlist">${d.stronger.map((x) => `<div><span>${esc(exName(x.id))}</span><span class="${x.pct > 0.0005 ? 'rup' : ''}">${x.first ? L('first time', 'første gang') : (x.pct > 0.0005 ? '+' : x.pct < -0.0005 ? '−' : '±') + fmtNum(Math.abs(Math.round(x.pct * 1000) / 10)) + ' %'} · ${fmtNum(Math.round(x.now))} kg</span></div>`).join('')}</div>`);
+    add('stronger', `${rhead(L('Your top lifts', 'Dine topløft'), up.length ? L(up.length === 1 ? 'Stronger in 1 lift' : `Stronger in ${up.length} lifts`, up.length === 1 ? 'Stærkere i 1 løft' : `Stærkere i ${up.length} løft`) : L('Holding your strength', 'Du holder din styrke'), L('Your best estimated one-rep max, against everything before', 'Dit bedste estimerede 1RM mod alt før'))}
+      ${rrows(d.stronger.map((x) => rrow(esc(exName(x.id)), `${fmtNum(Math.round(x.now))} kg`, `<b class="${x.pct > 0.0005 ? 'rup' : ''}">${x.first ? L('first time', 'første gang') : rsign(x.pct) + fmtNum(Math.abs(Math.round(x.pct * 1000) / 10)) + ' %'}</b>`)))}`);
   }
+  // 7. which muscles
   if (d.split.total) {
-    const top = d.split.parts[0];
-    add('muscle', `<div class="rk">${L('Most trained', 'Mest trænet')}</div><h2 class="rh">${esc(top.label)}</h2>
-      <p class="rp">${Math.round(top.n / d.split.total * 100)} % ${L('of your sets', 'af dine sæt')}</p>${donutHtml(d.split, L('Training split', 'Træningsfordeling'))}`);
+    const top = d.split.parts[0], pmax = top.n;
+    add('muscle', `${rhead(L('Most trained', 'Mest trænet'), esc(mName(top.label)), `${Math.round(top.n / d.split.total * 100)} % ${L('of your sets', 'af dine sæt')}`)}
+      <div class="rtile rbars3 rsplit" role="img" aria-label="${esc(L('Training split', 'Træningsfordeling'))}: ${d.split.parts.map((p) => esc(mName(p.label)) + ' ' + Math.round(p.n / d.split.total * 100) + '%').join(', ')}">
+        <div class="rsplith"><span>${L('Training split', 'Træningsfordeling')}</span><span>${rn(d.split.total)} ${L('sets', 'sæt')}</span></div>
+        ${d.split.parts.map((p, i) => `<div class="rbl${i ? '' : ' top'}"><div class="rblt"><span>${esc(mName(p.label))}</span><b>${Math.round(p.n / d.split.total * 100)} %</b></div>${rtrack(p.n / pmax * 100, i)}</div>`).join('')}</div>`);
   }
+  // 8. records
   if (d.prs.length) {
-    add('prs', `<div class="rk">${L('Personal records', 'Personlige rekorder')}</div><div class="rbig cu">${d.prs.length}</div>
-      <div class="rlist">${d.prs.slice(0, 5).map((q) => `<div><span>${esc(exName(q.exId))}</span><span>${esc(fmtSet(q.set))}</span></div>`).join('')}</div>`);
+    const k = d.prs.length;
+    add('prs', `${rhead(L('Personal records', 'Personlige rekorder'), `${rn(k)} ${L(k === 1 ? 'new record' : 'new records', k === 1 ? 'ny rekord' : 'nye rekorder')}`, wk ? L('Set this week', 'Sat i denne uge') : L('Set this month', 'Sat i denne måned'))}
+      ${rrows(d.prs.slice(0, 5).map((q) => rrow(esc(exName(q.exId)), '<span class="prchip">PR</span>', esc(fmtSet(q.set)))))}`);
   }
+  // 9. rank ups
   if (d.rankUps.length) {
-    add('ranks', `<div class="rk">${L('Rank ups', 'Nye ranks')}</div><div class="rbig cu">${d.rankUps.length}</div>
-      <div class="rlist">${d.rankUps.slice(0, 5).map((u) => `<div><span>${esc(exName(u.exId))}</span><span>${u.from ? esc(rankName(u.from)) + ' &rarr; ' : ''}${esc(rankName(u.to))}</span></div>`).join('')}</div>`);
+    const k = d.rankUps.length;
+    add('ranks', `${rhead(L('Rank ups', 'Nye ranks'), `${rn(k)} ${L(k === 1 ? 'rank up' : 'rank ups', k === 1 ? 'ny rank' : 'nye ranks')}`, L('Your best sets against your body weight', 'Dine bedste sæt mod din kropsvægt'))}
+      ${rrows(d.rankUps.slice(0, 5).map((u) => rrow(esc(exName(u.exId)), u.from ? `<span class="rrfrom">${esc(rankName(u.from))}</span> →` : null, `<span class="rtier" style="background:${TIERS[u.to.t].fill};color:${TIERS[u.to.t].ring}">${esc(rankName(u.to))}</span>`)))}`);
   }
+  // 10. goals
   const st = streakInfo(); const g = state.goal;
   const goalLine = g && g.per === d.per ? (n >= g.count ? L(`Goal reached: ${n} workouts, your goal was ${g.count}`, `Mål nået: ${n} træninger, dit mål var ${g.count}`) : L(`${n} of ${g.count} workouts. Next one’s yours.`, `${n} af ${g.count} træninger. Den næste er din.`)) : '';
   if (d.goals.length || goalLine) {
-    add('goals', `<div class="rk">${L('Your goals', 'Dine mål')}</div><h2 class="rh">${d.goals.filter((x) => x.hitNow).length ? L('Goal reached', 'Mål nået') : L('How close you are', 'Så tæt er du')}</h2>
-      ${goalLine ? `<p class="rp">${goalLine}</p>` : ''}
-      <div class="rgoals">${d.goals.map((x) => `<div class="rgoal"><div class="rgtop"><span>${esc(goalTitle(x.g))}</span><b>${x.g.hit ? (x.hitNow ? L('Reached', 'Nået') : '✓') : Math.round(x.pct * 100) + ' %'}</b></div>
-        <span class="rgbar"><i style="width:${(x.pct * 100).toFixed(1)}%"></i></span><span class="rgline">${x.moved > 0.0005 ? `<span class="rup">${Math.round(x.moved * 100)} % ${L('closer', 'tættere')}</span> ${wk ? L('this week', 'denne uge') : L('this month', 'denne måned')}` : wk ? L('No change this week', 'Ingen ændring denne uge') : L('No change this month', 'Ingen ændring denne måned')}</span></div>`).join('')}</div>`);
+    add('goals', `${rhead(L('Your goals', 'Dine mål'), d.goals.filter((x) => x.hitNow).length ? L('Goal reached', 'Mål nået') : L('How close you are', 'Så tæt er du'), goalLine)}
+      <div class="rgoals">${d.goals.map((x, i) => `<div class="rtile rgoal"><div class="rgtop"><span>${esc(goalTitle(x.g))}</span></div><b class="rgpct">${x.g.hit ? (x.hitNow ? L('Reached', 'Nået') : '✓') : rn(Math.round(x.pct * 100)) + ' %'}</b>
+        ${rtrack(x.pct * 100, i)}<span class="rgline">${x.moved > 0.0005 ? `<span class="rup">${Math.round(x.moved * 100)} % ${L('closer', 'tættere')}</span> ${thisP}` : wk ? L('No change this week', 'Ingen ændring denne uge') : L('No change this month', 'Ingen ændring denne måned')}</span></div>`).join('')}</div>`);
   }
-  add('streak', `<div class="rk">${L('Consistency', 'Stabilitet')}</div>${flameHtml(st.n, st.n + ' ' + perWord(st.per, st.n), 96)}
-    <h2 class="rh">${st.n ? `${st.n} ${perWord(st.per, st.n)} ${L('in a row', 'i træk')}` : L('Your next streak starts now', 'Din næste streak starter nu')}</h2>
-    ${goalLine ? `<p class="rp">${goalLine}</p>` : ''}`);
+  // 11. the streak
+  add('streak', `${rhead(L('Consistency', 'Stabilitet'), st.n ? `${rn(st.n)} ${perWord(st.per, st.n)} ${L('in a row', 'i træk')}` : L('Your next streak starts now', 'Din næste streak starter nu'), goalLine)}
+    <div class="rtile rflame">${flameHtml(st.n, st.n + ' ' + perWord(st.per, st.n), 72)}<div><b>${L('Streak', 'Streak')}</b><span>${st.per === 'week' ? L('Weeks in a row you hit your goal', 'Uger i træk, hvor du når dit mål') : L('Months in a row you hit your goal', 'Måneder i træk, hvor du når dit mål')}</span></div></div>`);
+  // 12. achievements
   if (d.badges.length) {
-    add('badges', `<div class="rk">${L('Unlocked', 'Låst op')}</div><h2 class="rh">${d.badges.length === 1 ? L('New achievement', 'Ny præstation') : L(`${d.badges.length} new achievements`, `${d.badges.length} nye præstationer`)}</h2>
+    add('badges', `${rhead(L('Unlocked', 'Låst op'), d.badges.length === 1 ? L('New achievement', 'Ny præstation') : L(`${d.badges.length} new achievements`, `${d.badges.length} nye præstationer`))}
       <div class="bgrid">${d.badges.map((b) => badgeCell(b, false)).join('')}</div>`);
   }
-  add('outro', `<div class="rk">${wk ? L('That was your week', 'Det var din uge') : L('That was your month', 'Det var din måned')}</div>
-    <h2 class="rh">${wk ? L('See you next week', 'Vi ses i næste uge') : L('On to next month', 'Videre til næste måned')}${name ? ', ' + esc(name) : ''}</h2>
-    <p class="rp">${n} ${L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger')} · ${fmtDur(d.time)}${d.vol > 0 ? ' · ' + fmtNum(Math.round(d.vol)) + ' kg' : ''}</p>`);
+  // 13. the end: three numbers, and you can play it again
+  add('outro', `${rhead(wk ? L('That was your week', 'Det var din uge') : L('That was your month', 'Det var din måned'), `${wk ? L('See you next week', 'Vi ses i næste uge') : L('On to next month', 'Videre til næste måned')}${name ? ', ' + esc(name) : ''}`)}
+    <div class="rkwrap">${cardFront(cardInfo(), { cls: 'rkc', workoutsHtml: `${rn(cardInfo().w)}<small class="rkplus">+${n}</small>` })}</div>
+    <div class="rtiles r3"><div><b>${rn(n)}</b><span>${L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger')}</span></div><div><b>${esc(fmtDur(d.time))}</b><span>${L('time', 'tid')}</span></div>${d.vol > 0 ? `<div><b>${rn(Math.round(d.vol))} kg</b><span>${L('volume', 'volumen')}</span></div>` : `<div><b>${rn(d.sets)}</b><span>${L('sets', 'sæt')}</span></div>`}</div>
+    <p class="rp rsum">${n} ${L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger')} · ${fmtDur(d.time)}${d.vol > 0 ? ' · ' + fmtNum(Math.round(d.vol)) + ' kg' : ''}</p>`, { again: true });
   return out;
 }
 function vRecap() {
@@ -8365,14 +8501,41 @@ function vRecap() {
   const d = recapData(R.per); const slides = recapSlides(d);
   R.n = slides.length; R.i = Math.max(0, Math.min(R.i, R.n - 1));
   const sl = slides[R.i]; const last = R.i === R.n - 1;
-  return `<main class="recap" style="background:${sl.bg}">
-    <div class="rbars" aria-hidden="true">${slides.map((_, i) => `<span class="${i <= R.i ? 'on' : ''}"></span>`).join('')}</div>
+  return `<main class="recap${R.dir ? ' rgo-' + R.dir : ''}" style="background:${sl.bg}">
+    <div class="rbars" aria-hidden="true">${slides.map((_, i) => `<span class="${i < R.i ? 'on' : i === R.i ? 'on now' : ''}"></span>`).join('')}</div>
     <div class="rtop"><span class="small">${d.per === 'week' ? L('Weekly recap', 'Ugentlig opsummering') : L('Monthly recap', 'Månedlig opsummering')}</span><button class="x" data-act="closeRecap" aria-label="${L('Close', 'Luk')}">${ICON.x}</button></div>
     <button class="rzone prev" data-act="recapPrev" aria-label="${L('Previous', 'Forrige')}" tabindex="-1"></button><button class="rzone next" data-act="recapNext" aria-label="${L('Next', 'Næste')}" tabindex="-1"></button>
     <div class="rbody" id="recapSlide" data-slide="${sl.id}" aria-live="polite">${sl.html}</div>
     <div class="rfoot${R.i ? ' two' : ''}">${R.i ? `<button class="btn rback" data-act="recapPrev">${L('Back', 'Tilbage')}</button>` : ''}<button class="btn" id="recapBtn" data-act="recapNext">${last ? L('Done', 'Færdig') : L('Next', 'Næste')}</button></div>
+    ${sl.again ? `<button class="ragain" id="recapAgain" data-act="recapReplay">${L('Play again', 'Afspil igen')}</button>` : ''}
   </main>`;
 }
+// the slide's motion: its parts rise in one after another, numbers roll up from 0, punches and bars fill
+function recapEnter(m) {
+  const b = m.querySelector('#recapSlide'); if (!b) return;
+  [...b.children].forEach((el, i) => { el.classList.add('rin'); el.style.setProperty('--i', Math.min(i, 8)); });
+  b.querySelectorAll('.rcu').forEach((el) => {
+    const to = parseFloat(el.dataset.to), k = el.dataset.k; if (!(to > 0)) return;
+    const t0 = performance.now() + 180, dur = 700; el.textContent = rfmt(0, k);
+    const step = (now) => { if (!el.isConnected) return; const p = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = rfmt(k === 'd1' ? to * e : Math.round(to * e), k); if (p < 1) requestAnimationFrame(step); else el.textContent = rfmt(to, k); };
+    requestAnimationFrame(step);
+  });
+  m.classList.add('rplay');
+}
+// swipe the recap: left for the next slide, right for the one before
+let rcSw = null;
+document.addEventListener('touchstart', (e) => { const t = e.touches[0]; rcSw = ui.screen === 'recap' && t && e.touches.length === 1 && !ui.modal && t.clientX > 24 ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+document.addEventListener('touchend', (e) => {
+  const S = rcSw; rcSw = null; const t = e.changedTouches && e.changedTouches[0]; if (!S || !t || ui.screen !== 'recap') return;
+  const dx = t.clientX - S.x, dy = t.clientY - S.y; if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  if (e.cancelable) e.preventDefault(); // no tap on the zone below the finger
+  if (dx < 0) A.recapNext(); else A.recapPrev();
+}, { passive: false });
+document.addEventListener('keydown', (e) => {
+  if (ui.screen !== 'recap' || ui.modal || ui.tour || (e.target && e.target.closest && e.target.closest('input,textarea,select'))) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); A.recapNext(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); A.recapPrev(); } else if (e.key === 'Escape') A.closeRecap();
+});
 function recapRowsHtml() {
   const row = (per, label) => { const r = periodRange(per, 1); const n = state.history.filter((w) => w.start >= r.s && w.start < r.e).length;
     return `<button class="row" data-act="openRecap" data-p="${per}"><span><span class="row-main" style="display:block">${label}</span><span class="sub">${esc(rangeLabel(per, r))}</span></span><span class="right">${n} ${L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger')}</span></button>`; };
@@ -8833,7 +8996,8 @@ function enterScreen(prev) {
   const m = $app.querySelector('main'); if (!m) return;
   m.classList.add('enter');
   $app.querySelectorAll('svg.bodymap').forEach((el) => el.classList.add('bmin'));
-  if (prev && prev.startsWith('recap:') && ui.screen === 'recap') { if (!calm()) countUps(m, 160); return; } // the next story slide: only its body rises
+  if (ui.screen === 'recap' && !calm()) recapEnter(m); // the slide's numbers roll up, punches and bars fill
+  if (prev && prev.startsWith('recap:') && ui.screen === 'recap') return; // the next story slide: only its body moves
   const dir = ui.screen === 'recap' && navDir === 'push' ? 'up' : navDir || 'tab', cls = 'scr-' + dir + (dir === 'tab' && tabSlide ? tabSlide : ''); // the recap is a story: it comes up
   tabSlide = null;
   [...$app.children].filter((el) => !el.matches('nav.tabs,.ppwrap,.finfx')).forEach((el) => {
@@ -10345,9 +10509,10 @@ const A = {
     if (per === 'week') { state.recapSeen = periodRange('week', 1).s; save(); } else { state.recapSeenM = periodRange('month', 1).s; save(); }
     ui.recap = { per, i: 0 }; go('recap'); window.scrollTo(0, 0);
   },
-  recapNext() { if (!ui.recap) return; if (ui.recap.i < ui.recap.n - 1) { ui.recap.i++; render(); } else A.closeRecap(); },
+  recapNext() { if (!ui.recap) return; if (ui.recap.i < ui.recap.n - 1) { ui.recap.i++; ui.recap.dir = 'next'; render(); } else A.closeRecap(); },
+  recapReplay() { if (!ui.recap) return; ui.recap.i = 0; ui.recap.dir = 'prev'; render(); window.scrollTo(0, 0); },
   recapDismiss(d) { if (d.p === 'month') state.recapSeenM = periodRange('month', 1).s; else state.recapSeen = periodRange('week', 1).s; save(true); render(); },
-  recapPrev() { if (ui.recap && ui.recap.i > 0) { ui.recap.i--; render(); } },
+  recapPrev() { if (ui.recap && ui.recap.i > 0) { ui.recap.i--; ui.recap.dir = 'prev'; render(); } },
   closeRecap() { ui.recap = null; back(); },
   editWorkout() {
     const w = state.history.find((x) => x.id === ui.workoutId); if (!w) return;
