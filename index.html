@@ -4821,7 +4821,7 @@ function vCardIntro(edit) {
   </main>`;
 }
 // when the bar under Let's get started is full, setup goes on to Make your card by itself
-document.addEventListener('animationend', (e) => { if (e.animationName === 'cdkBar' && e.target.closest('#cardIntroGo') && document.getElementById('cardIntro') && !state.settings.cardIntro && ui.screen !== 'cardIntro') A.cardIntroNext(); });
+document.addEventListener('animationend', (e) => { if (e.animationName === 'cdkBar' && !window.__cdkNoAuto && e.target.closest('#cardIntroGo') && document.getElementById('cardIntro') && !state.settings.cardIntro && ui.screen !== 'cardIntro') A.cardIntroNext(); });
 function vName(edit) {
   if (edit) return vName0(true);
   return `<main class="screen onb obs obc${onbGo('name')}"><div class="obfirst">
