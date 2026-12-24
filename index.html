@@ -1933,7 +1933,232 @@ html[data-theme="light"] :is(.mecard,.lbrow.me){background:var(--fill)}
 /* ==== END splits ==== */
 /* - */
 /* ==== SECTION profile (0.42 drafts) ==== */
-/* keep this line */
+/* draft tokens: AppF0..F6 */
+.k42,.kp42{line-height:normal;--kpm:#8E8E93;--kpl:#2C2C2E;--kpi:#D1D1D6;--kpf:#1C1C1E;--kpd:#48484A}
+html[data-theme="light"] :is(.k42,.kp42){--kpm:#6e6e73;--kpl:#e5e5ea;--kpi:#3a3a3c;--kpf:#f2f2f7;--kpd:#c7c7cc}
+/* Profile (AppF0Profile) */
+.kp42.screen{gap:0;padding-top:calc(env(safe-area-inset-top) + 16px)}
+.kp42 .kph .headrow{height:44px;align-items:center}
+.kp42 .kph h1.title{font-size:22px;line-height:28px;font-weight:800;margin:0}
+.kp42 .kphr .phandle{font-size:15px;color:var(--kpm);margin:0}
+.kp42 .ptabs{position:static;margin:6px 0 0;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.kp42 .ptabs .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:3px;border-radius:13px;background:var(--kpf)}
+.kp42 .ptabs .seg button{height:36px;border-radius:10px;font-size:14px;font-weight:600;color:var(--kpm)}
+.kp42 .ptabs .seg button[aria-pressed="true"]{color:var(--fg)}
+.kp42 .kprofcard{margin-top:16px;gap:12px}
+.kp42 .flipbtn{height:40px;padding:0 16px;border-radius:20px;background:var(--kpf);font-size:14px;font-weight:600;gap:8px;color:var(--fg)}
+.kp42 .kclub{margin-top:18px;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;border-radius:18px;background:var(--kpf)}
+.kp42 .kclub .kcl{flex-direction:row;justify-content:space-between;align-items:baseline;gap:8px}
+.kp42 .kclub .kcl b{font-size:16px;font-weight:700;white-space:nowrap}
+.kp42 .kclub .kcl span{font-size:14px;color:var(--kpm);text-align:right}
+.kp42 .kminis{max-width:none;justify-content:flex-start;gap:6px;align-items:center;flex-wrap:wrap}
+.kp42 .kminis{flex-wrap:nowrap}
+.kp42 .kminis .kmini{flex:0 1 30px;width:30px;min-width:0;height:auto;aspect-ratio:30/18;border-radius:4px}
+.kp42 .kminis .kmini.next{margin-left:4px;flex:0 1 30px;border:1.5px dashed var(--kpd);box-sizing:border-box}
+.kp42 .statstrip.st3{margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;background:none;border:0;text-align:center}
+.kp42 .statstrip.st3>*{background:var(--kpf);border-radius:16px;padding:12px 4px;border:0;color:var(--fg);display:block;gap:0;min-height:0}
+.kp42 .statstrip.st3>*+*{border-left:0}
+.kp42 .statstrip .stat-v{font-size:22px;line-height:normal;font-weight:800}
+.kp42 .statstrip .muted.small{font-size:13px;line-height:normal;color:var(--kpm);margin:0}
+.kp42 .kaddf{margin-top:10px;padding:14px 16px;border-radius:18px;border:1.5px solid var(--kpl);gap:14px;flex-direction:row;align-items:center}
+.kp42 .kaddf>div{min-width:0}
+.kp42 .kaddf b{font-size:16px;font-weight:700}.kp42 .kaddf span{font-size:13px;color:var(--kpm)}
+.kp42 .kaddf .btn-sm{height:44px;border-radius:22px;padding:0 18px;background:var(--fg);color:var(--bg);font-size:15px;font-weight:700;flex:none}
+/* below the draft: who you are, goals, workouts, folds, settings and help, in the draft's grey cards */
+.kp42 .kpbox{margin-top:24px;padding:14px 16px;border-radius:18px;background:var(--kpf);gap:10px}
+.kp42 .pid2 .pname,.kp42 .pid2 .pname>button{font-size:16px;font-weight:700}
+.kp42 .kpsub{font-size:13px;color:var(--kpm)}
+.kp42 .pid2 .avatar.big{width:44px;height:44px;font-size:17px;background:var(--bg)}
+.kp42 .pid2 .pacts{flex-wrap:wrap}
+.kp42 .pid2 .pacts .chip{height:36px;padding:0 14px;border-radius:18px;background:var(--bg);font-size:14px;font-weight:600}
+.kp42 #goalsCard,.kp42 #recentWorkouts{margin-top:10px;background:var(--kpf);border:0;border-radius:18px;padding:4px 16px 8px}
+.kp42 #goalsCard>.headrow,.kp42 #recentWorkouts>.headrow{padding:12px 0 6px;align-items:baseline}
+.kp42 .ph2{font-size:16px;line-height:22px;font-weight:700}
+.kp42 .pcard .link-muted{font-size:14px;color:var(--kpm)}
+.kp42 #profileData.folds{margin-top:10px;gap:10px}
+.kp42 #profileData>.fold{background:var(--kpf);border-radius:18px}
+.kp42 #profileData .foldhead{min-height:52px}
+.kp42 #profileData .ft{font-size:16px;font-weight:700}.kp42 #profileData .fs{font-size:14px;color:var(--kpm)}
+.kp42 .kpmore{margin-top:10px;padding:0 16px;border-radius:18px;background:var(--kpf);display:flex;flex-direction:column}
+.kp42 .kprow{display:flex;align-items:center;justify-content:space-between;min-height:52px;font-size:16px;font-weight:600;width:100%;text-align:left;color:var(--fg)}
+.kp42 .kprow+.kprow{border-top:1px solid var(--kpl)}
+.kp42 .kprow .chev,.k42 .chev{color:var(--kpm);display:inline-flex}
+/* Analysis (AppF1Analysis) */
+.ka42{display:flex;flex-direction:column;gap:0;margin-top:14px}
+.ka42 .kachips{display:flex;gap:8px}
+.kachip{height:36px;padding:0 14px;border-radius:18px;background:var(--kpf);color:var(--fg);font-size:14px;font-weight:600;white-space:nowrap;flex:none}
+.kachip[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.ka42 .kawk{margin-top:16px;display:block;width:100%;text-align:left;color:var(--fg)}
+.kawh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.kawh>span:first-child{display:flex;flex-direction:column}
+.kak{display:block;font-size:13px;color:var(--kpm)}
+.kabig{display:block;font-size:28px;font-weight:800}
+.kavs{font-size:14px;color:var(--kpm);text-align:right}
+.kabars{margin-top:10px;display:flex;gap:6px}
+.kab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.kabw{width:100%;height:120px;display:flex;align-items:flex-end}
+.kabf{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--kpd)}
+.kabf.cur{background:var(--fg)}
+.kabl{font-size:11px;color:var(--kpm);height:14px;line-height:14px;align-self:flex-start;white-space:nowrap}
+.kabars.anim .kabf{animation:kabUp .5s var(--glide) both;transform-origin:bottom}
+@keyframes kabUp{from{transform:scaleY(0)}}
+.kagrid{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.katile{display:block;text-align:left;padding:14px 16px;border-radius:16px;background:var(--kpf);color:var(--fg);min-width:0}
+.kav{display:block;font-size:22px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kah{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--kpm)}
+.kainsl{display:flex;flex-direction:column;gap:8px}
+.kains{display:block;text-align:left;padding:12px 14px;border-radius:14px;background:var(--kpf);color:var(--fg);width:100%}
+.kait{display:block;font-size:15px;font-weight:700}
+.kaix{display:block;font-size:13px;color:var(--kpi);margin-top:2px;line-height:18px}
+.kalinks{margin-top:10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.kalink{height:40px;border-radius:20px;border:1.5px solid var(--kpl);color:var(--fg);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 10px;white-space:nowrap}
+.ka42 #widgets{margin-top:24px}
+.ka42 #lastWorkout{margin-top:10px;background:var(--kpf);border-radius:18px}
+@media (prefers-reduced-motion:reduce){.kabars.anim .kabf{animation:none}}
+/* sub pages: back row, 32 px title (AppF2..F6) */
+.k42.screen{gap:0;padding-top:calc(env(safe-area-inset-top) + 16px)}
+.kbackrow{display:flex;align-items:center;justify-content:space-between;height:44px;flex:none}
+.kbackrow .back{height:44px;display:flex;align-items:center;gap:2px;font-size:17px;font-weight:400;margin-left:-6px;padding:0;color:var(--fg);min-height:0}
+.kbackrow .back svg{width:22px;height:22px;stroke-width:1.8}
+.kbackr{display:flex;align-items:center;gap:8px}
+.k42>header{margin:4px 0 0}
+.k42>header h1.title,.k42 h1.title{margin:0;font-size:32px;line-height:36px;font-weight:800}
+.k42 .kintro{font-size:15px;color:var(--kpi);margin-top:2px}
+.k42 .seg.kseg3{margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;border-radius:13px;background:var(--kpf)}
+.k42 .seg.kseg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:3px;border-radius:13px;background:var(--kpf)}
+.k42 .seg button{height:36px;border-radius:10px;font-size:14px;font-weight:600;color:var(--kpm)}
+.k42 .seg button[aria-pressed="true"]{color:var(--fg)}
+/* Review (AppF2Review) */
+.k42 section:not(.kbphotos){gap:0}
+.krvsub{margin-top:8px;font-size:14px;color:var(--kpm)}
+.krv .kah{margin:14px 0 6px}
+.krv section+section .kah{margin-top:16px}
+.krvrow{display:flex;align-items:center;height:46px;border-bottom:1px solid var(--kpl);font-size:15px;font-variant-numeric:tabular-nums;gap:0}
+.krvrow.krvhd{height:auto;border:0;font-size:12px;color:var(--kpm)}
+.krvl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.krvc{width:84px;text-align:right;font-weight:700;white-space:nowrap}
+.krvp{width:84px;text-align:right;color:var(--kpm);white-space:nowrap}
+.krvd{width:60px;text-align:right;font-weight:600;white-space:nowrap}
+.krvhd .krvc,.krvhd .krvd{font-weight:400}
+.krvd.krvn{font-weight:400;color:var(--kpm);font-size:13px}
+.krvnote{font-size:12px;color:var(--kpm);margin-top:6px}
+.krvg{display:flex;align-items:center;gap:10px;height:42px;width:100%;text-align:left;color:var(--fg)}
+.krvgn{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.krvgs{font-size:14px;color:var(--kpm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.krvgp{width:56px;flex:none;text-align:right;font-size:15px;font-weight:700}
+.krvst{display:flex;flex-direction:column;gap:8px}
+.krvbox{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:var(--kpf);font-size:14px;line-height:19px;color:var(--fg)}
+.krvr2{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid var(--kpl);font-size:15px}
+.krvr2>span:first-child{flex:none}.krvr2>span:last-child{font-weight:600;text-align:right}
+@media (max-width:359px){.krvc,.krvp{width:72px}.krvd{width:52px}.krvrow{font-size:14px}}
+/* Muscle recovery (AppF3Recovery) */
+.krc .krcg{margin-top:12px}
+.krcl{margin-top:8px}
+.krcrow{padding:9px 0;border-bottom:1px solid var(--kpl)}
+.krch{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.krcn{font-weight:600}.krcv{font-weight:700;white-space:nowrap}.krcr{color:var(--kpm)}
+.krcbar{margin-top:6px;height:5px;border-radius:5px;background:var(--kpl);overflow:hidden}
+.krcbar span{display:block;height:100%;border-radius:5px;background:var(--fg)}
+.krcw{font-size:13px;color:var(--kpm);margin-top:4px}
+.krc #recovery{margin-top:24px;gap:10px}
+.krc #recovery .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:3px;border-radius:13px;background:var(--kpf)}
+.krc #recovery .bmwrap{background:var(--kpf);border:0;border-radius:18px}
+.krc #recovery .rechead{font-size:15px;font-weight:600}
+.krc #recList{display:none}
+.krcready{margin-top:10px;display:flex;justify-content:space-between;align-items:baseline}
+.krcpct{font-size:22px;font-weight:800}
+/* Body (AppF4Body) */
+.kupd{height:36px;border-radius:18px;background:var(--fg);color:var(--bg);font-size:14px;font-weight:700;padding:0 14px;display:flex;align-items:center}
+.kbd #bpWeight{margin-top:12px}
+.kbtop{display:flex;gap:20px;align-items:flex-start}
+.kbw{display:flex;flex-direction:column;text-align:left;color:var(--fg)}
+.kbw .kak{display:flex;align-items:center;gap:2px}.kbw .chev{display:inline-flex;width:14px;height:14px}.kbw .chev svg{width:14px;height:14px}
+.kbd .kbtop .ddwrap{position:relative;margin:0;padding:0;display:block}
+.kbchart{display:block;margin-top:8px;color:var(--fg);overflow:visible}
+.kbchart .kbl{stroke:var(--kpl)}
+.kbchart.anim .sline{stroke-dasharray:1;animation:kbDraw .9s var(--glide) both}
+@keyframes kbDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.kbnochart{margin-top:8px;height:60px;display:flex;align-items:center;font-size:13px;color:var(--kpm);border-bottom:1px solid var(--kpl)}
+.kbd .kbtiles{margin-top:12px}
+.kbd .krvnote{margin-top:6px}
+.kbd .kah{margin:16px 0 6px}
+.kbmeas{padding:0 16px;border-radius:18px;background:var(--kpf);gap:0}
+.kbmrow{display:flex;align-items:center;gap:12px;min-height:52px;width:100%;text-align:left;color:var(--fg);border-bottom:1px solid var(--kpl)}
+.kbmrow:last-child{border-bottom:0}
+.kbmrow:has(.lsub){min-height:60px}
+.kbmrow .lmain{flex:1;min-width:0;display:flex;flex-direction:column}
+.kbmrow .mk{font-size:16px;font-weight:600}.kbmrow .lsub{font-size:13px;color:var(--kpm);margin-top:1px}
+.kbmrow .mv{font-size:15px;color:var(--kpm);white-space:nowrap}.kbmrow .chev{color:var(--kpm);display:inline-flex}
+.k42 .kbphotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kbphotos .pthumb{aspect-ratio:3/4;border-radius:14px;overflow:hidden;position:relative;background:var(--kpd);padding:0}
+.kbphotos .pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.kbphotos .pthumb span{position:absolute;left:6px;bottom:6px;font-size:11px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.kbnoph{aspect-ratio:3/4;border-radius:14px;background:var(--kpf);display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:13px;color:var(--kpm)}
+.kbtake{aspect-ratio:3/4;border-radius:14px;border:1.5px dashed var(--kpd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;color:var(--fg)}
+.kblock{display:flex;gap:6px;align-items:center}
+/* Achievements (AppF6Badges, Tobias's live copy) */
+.kbgchips{margin:12px -20px 0;padding:0 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.kbgchips::-webkit-scrollbar{display:none}
+.kbg .kstgrid{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px}
+.kst{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--fg);background:none;padding:0;border:0;min-width:0}
+.kstc{width:72px;height:72px;border-radius:50%;border:3px dashed var(--kpd);background:var(--kpf);box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:var(--kpm);font-size:18px;font-weight:800;flex:none;border-style:dashed}
+.kst:not(.off) .kstc{border-style:solid}
+.kstc .sm{font-size:15px}
+.kstn{font-size:13px;font-weight:600;line-height:normal}
+.kst.off .kstn{font-weight:400;color:var(--kpm)}
+.kbg .kcoll .kah{margin:20px 0 8px}
+.kbcgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 6px}
+.kbcc{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+:where(.kbcard){--cbg:#000;--cfg:#fff;--cring:#fff}
+.kbcard{width:50px;max-width:100%;height:31px;border-radius:6px;background:var(--cbg);color:var(--cfg);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;box-sizing:border-box}
+.kbcard i{position:absolute;right:-8px;bottom:-8px;width:24px;height:24px;border-radius:50%;border:2px solid var(--cring);opacity:.3}
+html:not([data-theme="light"]) .kbcc:not(.off) .kbcard:is(.kc1,.kc10,.kc11){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.kbcc.off .kbcard{background:var(--kpf);border:1.5px dashed var(--kpd);color:var(--kpm)}
+.kbcc.cur .kbcard{outline:2px solid var(--fg);outline-offset:2px}
+.kbcn{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kbcc.cur .kbcn{font-weight:700}.kbcc.off .kbcn{font-weight:400;color:var(--kpm)}
+.kbg .kst,.kbg .kbcc{animation:kstIn .45s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--i) * 50ms)}
+.kbg .kbcc{animation-delay:calc(600ms + var(--i) * 50ms)}
+@keyframes kstIn{from{opacity:0;transform:scale(1.6) rotate(-14deg)}}
+@media (prefers-reduced-motion:reduce){.kbg .kst,.kbg .kbcc{animation:none}}
+/* New goal (AppF5Goal) */
+.kgoal .kah{margin:16px 0 6px;display:block}
+.kgoal>header+.kah{margin-top:14px}
+.kgex{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;border-radius:18px;background:var(--kpf)}
+.kgexn{flex:1;min-width:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kgexv{font-size:15px;color:var(--kpm);white-space:nowrap}
+.kgex .chev{color:var(--kpm);display:inline-flex}
+.kgex select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.kgex:focus-within{outline:2px solid var(--fg);outline-offset:2px}
+.kgpct{margin-top:14px;padding:16px;border-radius:18px;background:var(--kpf)}
+.kgbig{display:flex;align-items:baseline;gap:6px;margin-top:2px;flex-wrap:wrap}
+.kgpw{display:inline-flex;align-items:baseline;font-size:40px;font-weight:800;line-height:1.15}
+.kgpw input{font:inherit;color:var(--fg);background:none;border:0;padding:0;width:2ch;min-width:1ch;text-align:left;outline:none}
+@supports (field-sizing:content){.kgpw input{field-sizing:content;width:auto}}
+.kgpw input:focus-visible{text-decoration:underline;text-decoration-thickness:2px}
+.kgpw span{margin-left:.22em}
+.kgso{font-size:15px;color:var(--kpi)}
+.kgchips,.kgchips2{display:flex;gap:8px;flex-wrap:wrap}
+.kgchips{margin-top:12px}
+.kgpct .kachip:not([aria-pressed="true"]){background:var(--kpf)}
+.kgoal #goalNowLine{margin:8px 0 0}
+.kgoal .text.kgfield,.kgoal .kgin .text{background:var(--kpf);border:0;border-radius:14px;height:48px;font-size:16px}
+.kggrid{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.kgcard{margin-top:16px;padding:16px 18px;border-radius:18px;border:1.5px dashed var(--kpd);background:var(--bg)}
+.kgct{font-size:15px;font-weight:600;margin-top:2px}
+.kgsave{margin-top:auto;padding-top:24px;display:flex;flex-direction:column;gap:8px}
+.kgoal.screen{min-height:100vh;min-height:100dvh;box-sizing:border-box;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+.kgoal .seg.kseg3{margin-top:0}
+/* Body update and training goal: the same head as the drafts */
+.kbody>*+*:not(header),.kgoalw>*+*:not(header){margin-top:24px}
+.kbody .seg,.kgoalw .seg{background:var(--kpf);border-radius:13px;padding:3px}
+@media (max-width:359px){
+  .kp42 .statstrip .muted.small{font-size:12px}
+  .kav{font-size:19px}
+  .krvrow,.krvg{font-size:14px}.krvgs{font-size:13px}
+  .kgchips .kachip{padding:0 11px}
+  .kp42 .kclub .kcl{flex-wrap:wrap}
+}
 /* ==== END profile ==== */
 /* - */
 /* ==== SECTION arena (0.42 drafts) ==== */
@@ -2838,8 +3063,8 @@ function goalRecoHtml(g) {
 function vGoal(edit) {
   if (!ui.goalDraft) ui.goalDraft = state.goal ? { ...state.goal } : { per: 'week', count: 4 };
   const g = ui.goalDraft;
-  return `<main class="screen${edit ? '' : ' onb' + onbGo('goal')}" style="${edit ? '' : 'min-height:calc(100dvh + var(--vfix,0px));justify-content:center'}">
-    ${edit ? backHtml(backLabel('Profile')) : ''}
+  return `<main class="screen${edit ? ' k42 kgoalw' : ' onb' + onbGo('goal')}" style="${edit ? '' : 'min-height:calc(100dvh + var(--vfix,0px));justify-content:center'}">
+    ${edit ? kBack('Profile') : ''}
     ${edit ? '' : newCardHtml(state.settings.name || ui.nameDraft, 'obCardGoal')}
     <header>${edit ? '' : stepHtml(3)}<h1 class="title">${edit ? L('Training goal', 'Træningsmål') : L('How often will you train?', 'Hvor tit vil du træne?')}</h1><div class="muted" style="margin-top:8px">${L('How often do you want to train? You can change it any time.', 'Hvor ofte vil du træne? Du kan ændre det når som helst.')}</div></header>
     <section><div class="seg"><button data-act="goalPer" data-p="week" aria-pressed="${g.per === 'week'}">${L('Per week', 'Om ugen')}</button><button data-act="goalPer" data-p="month" aria-pressed="${g.per === 'month'}">${L('Per month', 'Om måneden')}</button></div></section>
@@ -3482,8 +3707,8 @@ function bodyDraft() { // the edit copy of your body data
 function vBody() {
   const d = ui.body || bodyDraft() || ui.body;
   const hist = state.body.weights.slice(-8).reverse().map((w) => `<div class="row"><span>${new Date(w.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span><span class="right">${fmtNum(w.kg)} kg</span></div>`).join('');
-  return `<main class="screen">${backHtml(backLabel('Progress'))}
-    <header><h1 class="title">Body</h1><div class="muted small" style="margin-top:8px">Used for BMI and body fat. Stored only on this device.</div></header>
+  return `<main class="screen k42 kbody">${kBack('Progress')}
+    <header><h1 class="title">${L('Body', 'Krop')}</h1><div class="muted small" style="margin-top:8px">Used for BMI and body fat. Stored only on this device.</div></header>
     <section><div class="label">Sex</div>
       <div class="seg">${[['male', 'Male'], ['female', 'Female'], ['', 'Not set']].map(([v, l]) => `<button data-act="bodySex" data-v="${v}" aria-pressed="${(d.sex || '') === v}">${l}</button>`).join('')}</div></section>
     <section class="list"><div class="label">Measurements</div>
@@ -3580,24 +3805,38 @@ function vGoalEdit() {
   const opt = (x) => `<option value="${esc(x.id)}"${x.id === d.exId ? ' selected' : ''}>${esc(x.name)}</option>`;
   const best = d.kind === 'lift' && d.exId ? liftBest(d.exId, parseNum(d.reps) || 1) : 0;
   const lw = latestWeight();
-  return `<main class="screen" id="goalEdit">${backHtml(backLabel(L('Profile', 'Profil')))}
-    <header><h1 class="title">${d.id ? L('Edit goal', 'Rediger mål') : L('New goal', 'Nyt mål')}</h1><div class="muted" style="margin-top:8px">${L('A weight to lift or a body weight to reach. You get a note every week on how close you are.', 'En vægt du vil løfte eller en kropsvægt du vil nå. Du får en besked hver uge om, hvor tæt du er.')}</div></header>
-    <section><div class="seg" role="group" aria-label="${L('Kind of goal', 'Slags mål')}"><button data-act="goalKind2" data-k="lift" aria-pressed="${d.kind === 'lift'}">${L('Lift', 'Løft')}</button><button data-act="goalKind2" data-k="body" aria-pressed="${d.kind === 'body'}">${L('Body weight', 'Kropsvægt')}</button></div></section>
-    ${d.kind === 'lift' ? `<section><label class="label" for="goalEx">${L('Exercise', 'Øvelse')}</label><select id="goalEx" class="text" style="max-width:none" data-change="gdEx"><option value="">${L('Choose an exercise', 'Vælg en øvelse')}</option>
-        ${mine.length ? `<optgroup label="${L('You have trained', 'Du har trænet')}">${mine.map(opt).join('')}</optgroup>` : ''}<optgroup label="${L('All exercises', 'Alle øvelser')}">${rest.map(opt).join('')}</optgroup></select></section>
-      <section><div class="seg" role="group" aria-label="${L('Kind of lift goal', 'Slags løftemål')}"><button data-act="goalMode" data-m="fixed" aria-pressed="${d.mode !== 'pct'}">${L('Weight and reps', 'Vægt og reps')}</button><button data-act="goalMode" data-m="pct" aria-pressed="${d.mode === 'pct'}">${L('Percent stronger', 'Procent stærkere')}</button></div></section>
-      ${d.mode === 'pct' ? `<section><label class="label" for="goalPct">${L('Stronger by', 'Stærkere med')}</label><div class="unitin"><input id="goalPct" class="text" inputmode="decimal" enterkeyhint="done" data-input="gdPct" value="${esc(d.pct)}" placeholder="10"><span>%</span></div></section>
-      <section><div class="label">${L('Within', 'Inden for')}</div><div class="seg" role="group" aria-label="${L('Within', 'Inden for')}">${Object.entries(GOAL_SPANS).map(([k, v]) => `<button data-act="goalSpan" data-s="${k}" aria-pressed="${(d.span || 'quarter') === k}">${L(...v[2])}</button>`).join('')}</div></section>
-      <p class="muted small" id="goalNowLine" style="margin:0">${pctGoalLine(d)}</p>` : `
-      <section class="goalgrid"><div><label class="label" for="goalKg">${L('Weight', 'Vægt')}</label><div class="unitin"><input id="goalKg" class="text" inputmode="decimal" enterkeyhint="next" data-input="gdKg" value="${esc(d.kg)}" placeholder="100"><span>kg</span></div></div>
-        <div><label class="label" for="goalReps">${L('Reps', 'Reps')}</label><input id="goalReps" class="text" inputmode="numeric" enterkeyhint="done" data-input="gdReps" value="${esc(d.reps)}" placeholder="1"></div></section>
-      <p class="muted small" id="goalNowLine" style="margin:0">${d.exId ? (best ? L(`Your best now: ${fmtNum(best)} kg × ${parseNum(d.reps) || 1}`, `Dit bedste nu: ${fmtNum(best)} kg × ${parseNum(d.reps) || 1}`) : L('You have not lifted this for that many reps yet', 'Du har ikke løftet den for så mange reps endnu')) : ''}</p>`}`
-    : `${lw ? '' : `<section><label class="label" for="goalNowKg">${L('Your weight now', 'Din vægt nu')}</label><div class="unitin"><input id="goalNowKg" class="text" inputmode="decimal" data-input="gdNow" value="${esc(d.now)}" placeholder="80"><span>kg</span></div></section>`}
-      <section><label class="label" for="goalKg">${L('Goal weight', 'Målvægt')}</label><div class="unitin"><input id="goalKg" class="text" inputmode="decimal" enterkeyhint="done" data-input="gdKg" value="${esc(d.kg)}" placeholder="${lw ? fmtNum(Math.round(lw.kg - 3)) : '75'}"><span>kg</span></div></section>
-      ${lw ? `<p class="muted small" id="goalNowLine" style="margin:0">${L('Your weight now', 'Din vægt nu')}: ${fmtNum(lw.kg)} kg</p>` : ''}`}
-    ${d.kind === 'lift' && d.mode === 'pct' ? '' : `<section><label class="label" for="goalDue">${L('By (optional)', 'Inden (valgfrit)')}</label><input id="goalDue" class="text" type="date" data-change="gdDue" value="${d.due ? new Date(d.due - new Date(d.due).getTimezoneOffset() * 60000).toISOString().slice(0, 10) : ''}"></section>`}
-    <section><button class="btn" data-act="saveGoal2">${L('Save goal', 'Gem mål')}</button>${d.id ? `<button class="btn-quiet danger" data-act="delGoal2">${L('Delete goal', 'Slet mål')}</button>` : ''}</section>
+  const S = d.kind === 'lift' && d.exId ? liftSessions(d.exId) : [], lb = S.length ? S[S.length - 1].b : null;
+  const exName0 = d.exId ? exName(d.exId) : L('Choose an exercise', 'Vælg en øvelse');
+  const unit = (id, ph, val, inp, u, mode = 'decimal', enter = 'done') => `<div class="unitin kgin"><input id="${id}" class="text" inputmode="${mode}" enterkeyhint="${enter}" data-input="${inp}" value="${esc(val)}" placeholder="${ph}"><span>${u}</span></div>`;
+  return `<main class="screen k42 kgoal" id="goalEdit">${kBack(L('Profile', 'Profil'))}
+    <header><h1 class="title">${d.id ? L('Edit goal', 'Rediger mål') : L('New goal', 'Nyt mål')}</h1></header>
+    <h2 class="kah">${L('Kind of goal', 'Slags mål')}</h2>
+    <div class="seg kseg3" role="group" aria-label="${L('Kind of goal', 'Slags mål')}"><button data-act="goalKind2" data-k="lift" aria-pressed="${d.kind === 'lift'}">${L('Lift', 'Løft')}</button><button data-act="goalKind2" data-k="body" aria-pressed="${d.kind === 'body'}">${L('Body weight', 'Kropsvægt')}</button><button data-act="openGoal" aria-pressed="false">${L('Training', 'Træning')}</button></div>
+    ${d.kind === 'lift' ? `<h2 class="kah"><label for="goalEx">${L('Exercise', 'Øvelse')}</label></h2>
+      <div class="kgex"><span class="kgexn">${esc(exName0)}</span><span class="kgexv">${lb ? esc(fmtSet(lb)) + ' ' + L('now', 'nu') : ''}</span><span class="chev" aria-hidden="true">${svg('<path d="M9 5l7 7-7 7"/>', 16, 1.8)}</span>
+        <select id="goalEx" data-change="gdEx" aria-label="${L('Exercise', 'Øvelse')}"><option value="">${L('Choose an exercise', 'Vælg en øvelse')}</option>
+        ${mine.length ? `<optgroup label="${L('You have trained', 'Du har trænet')}">${mine.map(opt).join('')}</optgroup>` : ''}<optgroup label="${L('All exercises', 'Alle øvelser')}">${rest.map(opt).join('')}</optgroup></select></div>
+      <h2 class="kah">${L('Kind of lift goal', 'Slags løftemål')}</h2>
+      <div class="seg kseg2" role="group" aria-label="${L('Kind of lift goal', 'Slags løftemål')}"><button data-act="goalMode" data-m="fixed" aria-pressed="${d.mode !== 'pct'}">${L('Weight and reps', 'Vægt og reps')}</button><button data-act="goalMode" data-m="pct" aria-pressed="${d.mode === 'pct'}">${L('Percent stronger', 'Procent stærkere')}</button></div>
+      ${d.mode === 'pct' ? `<section class="kgpct"><label class="kak" for="goalPct">${L('Stronger by', 'Stærkere med')}</label><div class="kgbig"><span class="kgpw"><input id="goalPct" inputmode="decimal" enterkeyhint="done" data-input="gdPct" value="${esc(d.pct)}" placeholder="10" size="3"><span>%</span></span><span class="kgso" id="goalSo">${esc(goalSoTxt(d, lb))}</span></div>
+        <div class="kgchips">${[5, 10, 15, 20].map((v) => `<button class="kachip" data-act="goalPctPick" data-v="${v}" aria-pressed="${parseNum(d.pct) === v}">${v} %</button>`).join('')}</div></section>
+      <h2 class="kah">${L('Within', 'Inden for')}</h2><div class="kgchips2" role="group" aria-label="${L('Within', 'Inden for')}">${Object.keys(GOAL_SPANS).map((k) => `<button class="kachip" data-act="goalSpan" data-s="${k}" aria-pressed="${(d.span || 'quarter') === k}">${{ month: L('1 month', '1 måned'), quarter: L('3 months', '3 måneder'), year: L('1 year', '1 år') }[k]}</button>`).join('')}</div>
+      <p class="krvnote" id="goalNowLine">${pctGoalLine(d)}</p>` : `
+      <section class="goalgrid kggrid"><div><label class="kah" for="goalKg">${L('Weight', 'Vægt')}</label>${unit('goalKg', '100', d.kg, 'gdKg', 'kg', 'decimal', 'next')}</div>
+        <div><label class="kah" for="goalReps">${L('Reps', 'Reps')}</label><input id="goalReps" class="text kgfield" inputmode="numeric" enterkeyhint="done" data-input="gdReps" value="${esc(d.reps)}" placeholder="1"></div></section>
+      <p class="krvnote" id="goalNowLine">${d.exId ? (best ? L(`Your best now: ${fmtNum(best)} kg × ${parseNum(d.reps) || 1}`, `Dit bedste nu: ${fmtNum(best)} kg × ${parseNum(d.reps) || 1}`) : L('You have not lifted this for that many reps yet', 'Du har ikke løftet den for så mange reps endnu')) : ''}</p>`}`
+    : `${lw ? '' : `<label class="kah" for="goalNowKg">${L('Your weight now', 'Din vægt nu')}</label>${unit('goalNowKg', '80', d.now, 'gdNow', 'kg')}`}
+      <label class="kah" for="goalKg">${L('Goal weight', 'Målvægt')}</label>${unit('goalKg', lw ? fmtNum(Math.round(lw.kg - 3)) : '75', d.kg, 'gdKg', 'kg')}
+      ${lw ? `<p class="krvnote" id="goalNowLine">${L('Your weight now', 'Din vægt nu')}: ${fmtNum(lw.kg)} kg</p>` : ''}`}
+    ${d.kind === 'lift' && d.mode === 'pct' ? '' : `<label class="kah" for="goalDue">${L('By (optional)', 'Inden (valgfrit)')}</label><input id="goalDue" class="text kgfield" type="date" data-change="gdDue" value="${d.due ? new Date(d.due - new Date(d.due).getTimezoneOffset() * 60000).toISOString().slice(0, 10) : ''}">`}
+    <section class="kgcard"><div class="kak">${L('Every week', 'Hver uge')}</div><div class="kgct">${L('You get a note on how close you are', 'Du får en besked om, hvor tæt du er')}</div></section>
+    <div class="kgsave"><button class="btn" data-act="saveGoal2">${L('Save goal', 'Gem mål')}</button>${d.id ? `<button class="btn-quiet danger" data-act="delGoal2">${L('Delete goal', 'Slet mål')}</button>` : ''}</div>
   </main>`;
+}
+// what the percent goal means in your own set: the same reps at that much more weight
+function goalSoTxt(d, lb) {
+  const pc = parseNum(d.pct); if (!lb || !(lb.kg > 0) || !(pc > 0) || pc > 100) return '';
+  return L('so', 'altså') + ' ' + fmtNum(Math.round(lb.kg * (1 + pc / 100) / 2.5) * 2.5) + ' kg × ' + lb.reps;
 }
 function vProfile() {
   const s = state.settings; const H = state.history;
@@ -3614,27 +3853,30 @@ function vProfile() {
       tag: privacy().private ? '<span id="privateTag" class="ptag">' + svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 12, 1.8) + ' Private</span>' : '',
       bio: !!s.bio, badges: profileBadgesHtml(), tags: profileTagsHtml(s),
       extra: !s.username || !s.bio || !(s.gym || s.style || s.city) ? `<button class="link" id="completeProfile" style="align-self:flex-start;min-height:32px" data-act="editProfile">+ Add ${[!s.username && 'a username', !(s.gym || s.style || s.city) && 'your gym', !s.bio && 'a bio'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1')}</button>` : '' };
-  return `<main class="screen tabbed prof kprof">
-    <header class="kph"><div class="headrow"><h1 class="title">${L('Profile', 'Profil')}</h1><span class="kphr">${s.username ? `<span class="phandle" id="handle">@${esc(s.username)}</span>` : ''}${helpBtn('profile')}<button class="iconbtn" data-act="openSettings" aria-label="Settings">${ICON.gear}</button></span></div></header>
+  const fullCards = c.n - 1 + (c.n === 11 ? c.stars : 0);
+  const moreTxt = c.n < 11 ? L(`${c.left} more for ${cardName(c.n + 1)}`, `${c.left} mere til ${cardName(c.n + 1)}`) : L(`${c.left} more for the next star`, `${c.left} mere til næste stjerne`);
+  const nf = state.friends.length;
+  return `<main class="screen tabbed prof kprof kp42">
+    <header class="kph"><div class="headrow"><h1 class="title">${L('Profile', 'Profil')}</h1><span class="kphr">${s.username ? `<span class="phandle" id="handle">@${esc(s.username)}</span>` : ''}</span></div></header>
     <div class="ptabs"><div class="seg" role="group" aria-label="${L('Profile or analysis', 'Profil eller analyse')}">${[['profile', L('Profile', 'Profil')], ['analysis', L('Analysis', 'Analyse')]].map(([v, l]) => `<button data-act="profTab" data-v="${v}" aria-pressed="${(ui.profTab || 'profile') === v}">${l}</button>`).join('')}</div></div>
     ${ui.profTab === 'analysis' ? analysisHtml() : `
     <section class="kprofcard" aria-label="${L('Your card', 'Dit kort')}">${cardFlip(c)}
       <button class="flipbtn" data-act="flipCard" aria-controls="cardFlip">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}<span id="flipText">${ui.cardBack ? L('Show the front', 'Vis forsiden') : L('Turn for your friend code', 'Vend for din vennekode')}</span></button></section>
-    <section class="pid2"><div class="pavrow">${P.avatar}<div class="pid"><div class="pname">${P.name}${s.country ? flagSvg(s.country, 22) : ''}${P.tag || ''}</div></div></div>
-      <span class="pacts">${P.actions}</span>
-      ${P.bio && s.bio ? `<p class="bio">${esc(s.bio)}</p>` : ''}${P.badges || ''}${P.tags || ''}${P.extra || ''}</section>
-    <button class="kclub" id="cardHistory" data-act="openBadges" aria-label="${esc(L(`Card ${c.n} of the club. ${nextCardText(c)}. Your cards`, `Kort ${c.n} i klubben. ${nextCardText(c)}. Dine kort`))}"><span class="kcl"><b>${L(`Card ${c.n} of the club`, `Kort ${c.n} i klubben`)}</b><span>${esc(nextCardText(c))}</span></span>
+    <button class="kclub" id="cardHistory" data-act="openBadges" aria-label="${esc(L(`Card ${c.n} of the club. ${moreTxt}. Your cards`, `Kort ${c.n} i klubben. ${moreTxt}. Dine kort`))}"><span class="kcl"><b>${L(`Card ${c.n} of the club`, `Kort ${c.n} i klubben`)}</b><span>${esc(moreTxt)}</span></span>
       <span class="kminis">${Array.from({ length: c.n }, (_, i) => miniCard(i + 1)).join('')}${c.n < 11 ? '<span class="kmini next" aria-hidden="true"></span>' : ''}</span></button>
-    <section class="statstrip st4" aria-label="Your numbers">
-      <div><div class="stat-v cu">${H.length}</div><div class="muted small">${L('Workouts', 'Træninger')}</div></div>
-      <div><div class="stat-v cu">${c.n - 1 + (c.n === 11 ? c.stars : 0)}</div><div class="muted small">${L('Full cards', 'Fulde kort')}</div></div>
-      <div><div class="stat-v cu">${hours}</div><div class="muted small">Hours</div></div>
-      <button data-act="tab" data-s="friends"><div class="stat-v cu" id="friendCount">${state.friends.length}</div><div class="muted small">Friends</div></button></section>
-    <section class="kaddf" id="addFriend"><div><b>${L('Add a friend', 'Tilføj en ven')}</b><span>${L('Turn your card and let them scan it, or find them by username', 'Vend dit kort, og lad dem scanne det, eller find dem på brugernavn')}</span></div><button class="btn-sm" data-act="tab" data-s="friends">${L('Find', 'Find')}</button></section>
+    <section class="statstrip st3" aria-label="${L('Your training', 'Din træning')}">
+      <div><div class="stat-v cu">${fullCards}</div><div class="muted small">${L(fullCards === 1 ? 'full card' : 'full cards', fullCards === 1 ? 'fuldt kort' : 'fulde kort')}</div></div>
+      <div><div class="stat-v cu">${fmtNum(hours)} ${L('h', 't')}</div><div class="muted small">${L('trained', 'trænet')}</div></div>
+      <button data-act="openBadges" aria-label="${esc(L(`${nb} achievements`, `${nb} præstationer`))}"><div class="stat-v cu">${nb}</div><div class="muted small">${L(nb === 1 ? 'achievement' : 'achievements', nb === 1 ? 'præstation' : 'præstationer')}</div></button></section>
+    <section class="kaddf" id="addFriend" aria-label="${L('Friends', 'Venner')}"><div><b>${L('Add a friend', 'Tilføj en ven')}</b><span>${L('Turn your card and let them scan it, or scan theirs', 'Vend dit kort, og lad dem scanne det, eller scan deres')}</span></div><button class="btn-sm" data-act="tab" data-s="friends">${L('Scan', 'Scan')}</button></section>
+    <section class="pid2 kpbox" aria-label="${L('About you', 'Om dig')}"><div class="pavrow">${P.avatar}<div class="pid"><div class="pname">${P.name}${s.country ? flagSvg(s.country, 22) : ''}${P.tag || ''}</div><div class="kpsub">${fmtNum(H.length)} ${L(H.length === 1 ? 'workout' : 'workouts', H.length === 1 ? 'træning' : 'træninger')}</div></div></div>
+      <span class="pacts">${P.actions}<button class="chip" data-act="tab" data-s="friends"><span id="friendCount">${nf}</span>&nbsp;${L(nf === 1 ? 'friend' : 'friends', nf === 1 ? 'ven' : 'venner')}</button></span>
+      ${P.bio && s.bio ? `<p class="bio">${esc(s.bio)}</p>` : ''}${P.badges || ''}${P.tags || ''}${P.extra || ''}</section>
     `}
-    ${ui.profTab === 'analysis' ? '' : `${goalsCardHtml()}<section class="list pcard" id="recentWorkouts"><div class="headrow" style="align-items:baseline"><h2 class="ph2">Recent workouts</h2>${H.length > 3 ? `<button class="link-muted" data-act="toggleAll">${ui.showAll ? 'Show fewer' : 'Show all ' + H.length}</button>` : ''}</div>
-      ${H.length ? (ui.showAll ? list : list.split('</button>').slice(0, 3).join('</button>') + '</button>') : '<div class="empty">Your workouts show up here.</div>'}</section>
-    <section class="folds" id="profileData"><h2 class="vh">Overview</h2>${profileFoldsHtml(list, favs)}</section>`}
+    ${ui.profTab === 'analysis' ? '' : `${goalsCardHtml()}<section class="list pcard" id="recentWorkouts"><div class="headrow" style="align-items:baseline"><h2 class="ph2">${L('Recent workouts', 'Seneste træninger')}</h2>${H.length > 3 ? `<button class="link-muted" data-act="toggleAll">${ui.showAll ? L('Show fewer', 'Vis færre') : L('Show all', 'Vis alle') + ' ' + H.length}</button>` : ''}</div>
+      ${H.length ? (ui.showAll ? list : list.split('</button>').slice(0, 3).join('</button>') + '</button>') : `<div class="empty">${L('Your workouts show up here.', 'Dine træninger vises her.')}</div>`}</section>
+    <section class="folds" id="profileData"><h2 class="vh">${L('Overview', 'Overblik')}</h2>${profileFoldsHtml(list, favs)}</section>
+    <section class="kpmore" aria-label="${L('More', 'Mere')}"><button class="kprow" data-act="openSettings"><span>${L('Settings', 'Indstillinger')}</span><span class="chev" aria-hidden="true">${ICON.next}</span></button><button class="kprow helpbtn" data-act="openHelp" data-s="profile"><span>${L('Help and questions', 'Hjælp og spørgsmål')}</span><span class="chev" aria-hidden="true">${ICON.next}</span></button></section>`}
   </main>${tabsHtml()}`;
 }
 // the top of a profile, shared by Profile and View as so both read as one design:
@@ -4336,9 +4578,6 @@ function vReview() {
   const p = ui.period, now = Date.now(), since = now - p * DAY, before = since - p * DAY;
   const A = periodStats(since, now + 1), B = periodStats(before, since);
   const full = state.history.length && state.history[0].start <= before;
-  const chg = (c) => { const r = Math.round(c * 100); return ` <span class="rvc ${r > 0 ? 'pos' : 'muted'}">${r > 0 ? '+' : r < 0 ? '−' : '±'}${Math.abs(r)} %</span>`; };
-  const tile = (lab, val, sub) => `<div class="rvtile"><div class="rvl">${lab}</div><div class="rvv">${val}</div>${sub ? `<div class="rvs">${sub}</div>` : ''}</div>`;
-  const cmp = (lab, cur, prev, f) => tile(lab, `<span>${f(cur)}</span>${full && prev ? chg(cur / prev - 1) : ''}`, full ? `${L('before', 'før')} ${f(prev)}` : '');
   const ch = liftChanges(since, now + 1); const chB = liftChanges(before, since);
   const sMed = ch.length ? median(ch.map((x) => x.pct)) : null, sMedB = chB.length ? median(chB.map((x) => x.pct)) : null;
   const gains = ch.filter((x) => x.pct > 0.001).sort((x, y) => y.pct - x.pct).slice(0, 3);
@@ -4355,35 +4594,44 @@ function vReview() {
   const bestDay = dayN.indexOf(Math.max(...dayN)); const todK = Object.keys(tod).sort((x, y) => tod[y] - tod[x])[0];
   let gap = 0; for (let i = 1; i < W.length; i++) gap = Math.max(gap, startOfDay(W[i].start) - startOfDay(W[i - 1].start));
   const pctTxt = (v) => (v >= 0 ? '+' : '−') + fmtNum(Math.round(Math.abs(v) * 1000) / 10) + ' %';
-  const liftRow = (id, right, sub) => `<button class="row" data-act="openLift" data-id="${esc(id)}"><span><span class="row-main" style="display:block">${esc(exName(id))}</span><span class="sub">${sub}</span></span><span class="right">${right}</span></button>`;
-  return `<main class="screen" id="review">${backHtml(backLabel(L('Progress', 'Progress')))}
-    <header><h1 class="title">${L('Review', 'Gennemgang')}</h1><div class="muted small" style="margin-top:8px">${L('This period against', 'Denne periode mod')} ${periodWord(p)}.</div></header>
-    <div class="seg">${[[30, L('Month', 'Måned')], [90, L('3 mo', '3 mdr')], [365, L('Year', 'År')]].map(([v, l]) => `<button data-act="period" data-p="${v}" aria-pressed="${p === v}">${l}</button>`).join('')}</div>
+  const fmtHm = (min) => { const t = Math.round(min), h = Math.floor(t / 60), m = t % 60; return h ? `${fmtNum(h)} ${L('h', 't')} ${m} m` : `${m} min`; };
+  const chgAbs = (c, q) => { if (!full) return '—'; const d = Math.round(c - q); return d > 0 ? '+' + fmtNum(d) : d < 0 ? '−' + fmtNum(-d) : '0'; };
+  const chgPct = (c, q) => { if (!full || !q) return '—'; const r = Math.round((c / q - 1) * 100); return r > 0 ? `+${r} %` : r < 0 ? `−${-r} %` : '0'; };
+  const row = (lab, c, q, f, ch) => `<div class="krvrow"><span class="krvl">${lab}</span><span class="krvc">${f(c)}</span><span class="krvp">${full ? f(q) : '—'}</span><span class="krvd">${ch}</span></div>`;
+  const pName = { 30: [L('Last 30 days against the 30 before', 'Sidste 30 dage mod de 30 før')], 90: [L('Last 3 months against the 3 before', 'Sidste 3 måneder mod de 3 før')], 365: [L('Last 12 months against the 12 before', 'Sidste 12 måneder mod de 12 før')] }[p] || [''];
+  const topSet = (id) => { const S = liftSessions(id), l = S[S.length - 1]; if (!l) return null; return l.sets.slice().sort((x, y) => (y.kg - x.kg) || (y.reps - x.reps))[0]; };
+  return `<main class="screen k42 krv" id="review">${kBack(backLabel(L('Progress', 'Progress')))}
+    <header><h1 class="title">${L('Review', 'Gennemgang')}</h1></header>
+    <div class="seg kseg3">${[[30, L('Month', 'Måned')], [90, L('3 mo', '3 mdr')], [365, L('Year', 'År')]].map(([v, l]) => `<button data-act="period" data-p="${v}" aria-pressed="${p === v}">${l}</button>`).join('')}</div>
+    <div class="krvsub">${pName[0]}</div>
     ${!A.n ? `<div class="empty">${L('No workouts in this period yet.', 'Ingen træninger i denne periode endnu.')}</div>` : `
-    <section id="reviewCompare"><h2 class="vh">${L('At a glance', 'Overblik')}</h2><div class="rvgrid">
-      ${cmp(L('Workouts', 'Træninger'), A.n, B.n, (v) => fmtNum(v))}
-      ${cmp(L('Hard sets', 'Hårde sæt'), A.sets, B.sets, (v) => fmtNum(v))}
-      ${cmp(L('Volume', 'Volumen'), A.vol, B.vol, (v) => fmtMetric('volume', v))}
-      ${cmp(L('Time training', 'Tid i træning'), A.min, B.min, (v) => fmtMetric('time', v))}
-      ${cmp(L('Average session', 'Gennemsnitlig træning'), A.avg, B.avg, (v) => Math.round(v) + ' min')}
-      ${tile(L('Estimated strength', 'Estimeret styrke'), sMed === null ? '—' : `<span class="${sMed > 0.0005 ? 'pos' : ''}">${pctTxt(sMed)}</span>`, `${L('median of', 'median af')} ${ch.length} ${L('lifts', 'løft')}${full && sMedB !== null ? ' · ' + L('before', 'før') + ' ' + pctTxt(sMedB) : ''}`)}</div>
-      ${full ? '' : `<div class="muted small rvnote">${L('No earlier period to compare with yet', 'Ingen tidligere periode at sammenligne med endnu')}</div>`}</section>
-    <section class="list" id="reviewGains"><div class="label">${L('Biggest gains', 'Største fremgang')}</div>
-      ${gains.length ? gains.map((g) => liftRow(g.id, `<span class="gainpill">${pctTxt(g.pct)}</span>`, esc(fmtSet(g.from) + ' → ' + fmtSet(g.to)))).join('') : `<div class="empty">${L('Train a lift twice in this period to see it here.', 'Træn et løft to gange i perioden for at se det her.')}</div>`}</section>
-    <section class="list" id="reviewStalled"><div class="label">${L('Stalled lifts', 'Løft der står stille')}</div>
-      ${stalled.length ? stalled.map((x) => { const t = nextTarget(x.id); return liftRow(x.id, `<span class="acc">${L('try', 'prøv')} ${esc(fmtTarget(t))}</span>`, L('No progress since', 'Ingen fremgang siden') + ' ' + esc(fmtDay(x.s.since))); }).join('')
-        : `<div class="empty">${L('Nothing has stalled. Every lift beat its earlier best within its last 4 sessions.', 'Intet står stille. Alle løft har slået deres tidligere bedste inden for de sidste 4 træninger.')}</div>`}</section>
-    <section class="list" id="reviewNext"><div class="label">${L('Work on next', 'Arbejd videre med')}</div>
-      ${low.map((x) => `<div class="row"><span>${esc(mName(x.m))}</span><span class="right">${fmtNum(Math.round(x.v * 10) / 10)} ${L('sets a week', 'sæt om ugen')}</span></div>`).join('')}
-      <div class="row"><span>${L('Ready to train now', 'Klar til træning nu')}</span><span class="right" style="white-space:normal;max-width:60%">${readyNow.length ? esc(readyNow.map(mName).join(', ')) : '—'}</span></div>
-      <div class="muted small" style="padding-top:8px">${low.length ? L('These muscles got fewer than 10 hard sets a week, the amount linked with the most growth.', 'Disse muskler fik færre end 10 hårde sæt om ugen, den mængde der hænger sammen med mest vækst.') : L('Every muscle got 10 or more hard sets a week.', 'Alle muskler fik 10 eller flere hårde sæt om ugen.')}</div></section>
-    <section class="list" id="reviewPatterns"><div class="label">${L('Your patterns', 'Dine mønstre')}</div>
-      <div class="row"><span>${L('Busiest day', 'Travleste dag')}</span><span class="right">${esc(DA() ? DAYS_DA[bestDay] : WEEKDAYS[bestDay])} · ${dayN[bestDay]}</span></div>
-      <div class="row"><span>${L('Usually trains', 'Træner oftest')}</span><span class="right">${{ m: L('in the morning', 'om morgenen'), a: L('in the afternoon', 'om eftermiddagen'), e: L('in the evening', 'om aftenen') }[todK]}</span></div>
-      <div class="row"><span>${L('Longest break', 'Længste pause')}</span><span class="right">${W.length > 1 ? Math.round(gap / DAY) + ' ' + L('days', 'dage') : '—'}</span></div>
-      <div class="row"><span>${L('Workouts a week', 'Træninger om ugen')}</span><span class="right">${fmtNum(Math.round(A.n / weeks * 10) / 10)}</span></div></section>`}
+    <section id="reviewCompare"><h2 class="kah">${L('At a glance', 'Overblik')}</h2>
+      <div class="krvrow krvhd" aria-hidden="true"><span class="krvl"></span><span class="krvc">${L('Now', 'Nu')}</span><span class="krvp">${L('Before', 'Før')}</span><span class="krvd">${L('Change', 'Ændring')}</span></div>
+      ${row(L('Workouts', 'Træninger'), A.n, B.n, (v) => fmtNum(v), chgAbs(A.n, B.n))}
+      ${row(L('Hard sets', 'Hårde sæt'), A.sets, B.sets, (v) => fmtNum(v), chgPct(A.sets, B.sets))}
+      ${row(L('Volume', 'Volumen'), A.vol, B.vol, (v) => fmtMetric('volume', v), chgPct(A.vol, B.vol))}
+      ${row(L('Time training', 'Tid i træning'), A.min, B.min, fmtHm, chgPct(A.min, B.min))}
+      ${row(L('Average session', 'Gennemsnitlig træning'), A.avg, B.avg, (v) => Math.round(v) + ' min', chgPct(A.avg, B.avg))}
+      <div class="krvrow"><span class="krvl">${L('Strength', 'Styrke')}</span><span class="krvc">${sMed === null ? '—' : pctTxt(sMed)}</span><span class="krvp">${full && sMedB !== null ? pctTxt(sMedB) : '—'}</span><span class="krvd krvn">${ch.length} ${L('lifts', 'løft')}</span></div>
+      ${full ? '' : `<div class="krvnote rvnote">${L('No earlier period to compare with yet', 'Ingen tidligere periode at sammenligne med endnu')}</div>`}</section>
+    <section id="reviewGains"><h2 class="kah">${L('Biggest gains', 'Største fremgang')}</h2>
+      ${gains.length ? gains.map((g) => `<button class="krvg" data-act="openLift" data-id="${esc(g.id)}"><span class="krvgn">${esc(exName(g.id))}</span><span class="krvgs">${esc(fmtSet(g.from) + ' → ' + fmtSet(g.to))}</span><span class="krvgp">${(g.pct >= 0 ? '+' : '−') + Math.round(Math.abs(g.pct) * 100)} %</span></button>`).join('') : `<div class="krvbox">${L('Train a lift twice in this period to see it here.', 'Træn et løft to gange i perioden for at se det her.')}</div>`}</section>
+    <section id="reviewStalled"><h2 class="kah">${L('Stalled lifts', 'Løft der står stille')}</h2>
+      <div class="krvst">${stalled.length ? stalled.map((x) => { const t = nextTarget(x.id), ts = topSet(x.id); return `<button class="krvbox" data-act="openLift" data-id="${esc(x.id)}"><b>${esc(exName(x.id))}</b> ${ts ? esc(fmtSet(ts)) + ' ' : ''}${L('since', 'siden')} ${esc(new Date(x.s.since).toLocaleDateString(LOC(), { day: 'numeric', month: 'long' }))}.${t ? ' ' + L('Try', 'Prøv') + ' ' + esc(fmtTarget(t)) + ' ' + L('next time', 'næste gang') + '.' : ''}</button>`; }).join('')
+        : `<div class="krvbox">${L('Nothing has stalled. Every lift beat its earlier best within its last 4 sessions.', 'Intet står stille. Alle løft har slået deres tidligere bedste inden for de sidste 4 træninger.')}</div>`}</div></section>
+    <section id="reviewNext"><h2 class="kah">${L('Work on next', 'Arbejd videre med')}</h2>
+      ${low.map((x) => `<div class="krvr2"><span>${esc(mName(x.m))}</span><span>${fmtNum(Math.round(x.v * 10) / 10)} ${L('sets a week', 'sæt om ugen')}</span></div>`).join('')}
+      <div class="krvr2"><span>${L('Ready to train now', 'Klar til træning nu')}</span><span style="white-space:normal;max-width:60%;text-align:right">${readyNow.length ? esc(readyNow.map(mName).join(', ')) : '—'}</span></div>
+      <div class="krvnote">${low.length ? L('These muscles got fewer than 10 hard sets a week, the amount linked with the most growth.', 'Disse muskler fik færre end 10 hårde sæt om ugen, den mængde der hænger sammen med mest vækst.') : L('Every muscle got 10 or more hard sets a week.', 'Alle muskler fik 10 eller flere hårde sæt om ugen.')}</div></section>
+    <section id="reviewPatterns"><h2 class="kah">${L('Your patterns', 'Dine mønstre')}</h2>
+      <div class="krvr2"><span>${L('Busiest day', 'Travleste dag')}</span><span>${esc(DA() ? DAYS_DA[bestDay] : WEEKDAYS[bestDay])} · ${dayN[bestDay]}</span></div>
+      <div class="krvr2"><span>${L('Usually trains', 'Træner oftest')}</span><span>${{ m: L('in the morning', 'om morgenen'), a: L('in the afternoon', 'om eftermiddagen'), e: L('in the evening', 'om aftenen') }[todK]}</span></div>
+      <div class="krvr2"><span>${L('Longest break', 'Længste pause')}</span><span>${W.length > 1 ? Math.round(gap / DAY) + ' ' + L('days', 'dage') : '—'}</span></div>
+      <div class="krvr2"><span>${L('Workouts a week', 'Træninger om ugen')}</span><span>${fmtNum(Math.round(A.n / weeks * 10) / 10)}</span></div></section>`}
   </main>`;
 }
+// 0.42 back row as the drafts: a chevron and the screen you came from; Analysis when you came from Profile › Analysis
+const kBack = (fallback, right = '') => `<div class="kbackrow"><button class="back" data-act="back">${svg('<path d="M15 5l-7 7 7 7"/>', 22, 1.8)}<span>${esc(prevScreen() === 'profile' && ui.profTab === 'analysis' ? L('Analysis', 'Analyse') : prevScreen() === 'bodyProgress' ? L('Body', 'Krop') : backLabel(fallback))}</span></button>${right ? `<span class="kbackr">${right}</span>` : ''}</div>`;
 /* ============================================================
    ANALYSIS (0.19): every number in one place. Profile → Analysis
    is an overview; each card opens its own page: Training, Muscle
@@ -4578,49 +4826,58 @@ function splitDonutHtml(split, anim) {
     <div class="slegend">${parts.map((x, i) => `<div class="sleg"><i style="background:${col(i)}"></i><span>${esc(name(x.label))}</span><span class="pc">${pc[i]} %</span></div>`).join('')}</div></div>`;
 }
 
-/* ---- the overview in Profile → Analysis ---- */
+/* ---- the overview in Profile → Analysis (0.42: as the draft AppF1Analysis) ---- */
+function anBuckets(p, since, now) { // bars of workouts a week: weeks for Month and 3 months, 12 equal parts for Year and All
+  const H = state.history, out = [];
+  if (p <= 120) {
+    const n = Math.max(2, Math.floor(p / 7)), wk = weekKey(now);
+    for (let i = n - 1; i >= 0; i--) { const a = wk - i * 7 * DAY, b = a + 7 * DAY; out.push({ a, v: H.filter((w) => w.start >= a && w.start < b).length, cur: i === 0 }); }
+  } else {
+    const n = 12, span = (now - since) / n;
+    for (let i = 0; i < n; i++) { const a = since + i * span, b = a + span; out.push({ a, v: H.filter((w) => w.start >= a && w.start < b).length / (span / (7 * DAY)), cur: i === n - 1 }); }
+  }
+  let last = -1, lastI = -9; out.forEach((x, i) => { const m = new Date(x.a).getMonth(); if (m !== last && i - lastI >= 3) { x.lab = MONS[DA() ? 'da' : 'en'][m].replace('.', ''); lastI = i; } last = m; });
+  return out;
+}
 function analysisHtml() {
   const fresh = lastView !== 'profile' || !ANIM._anl; if (fresh) ANIM = { _anl: 1 };
-  const p = ui.period, now = Date.now(), since = now - p * DAY, W = chartW(), has = state.history.length > 0;
-  const T = trainSums('volume', p), st = strength(p, 40), rd = readiness(), by = setsPerMuscle(since);
-  const sets = Object.values(by).reduce((a, b) => a + b, 0), split = muscleSplit(workoutsIn(since, now + 1)), pc = split.total ? splitPcts(split.parts, split.total) : [];
-  const ws = state.body.weights.slice().sort((a, b) => a.t - b.t), lw = ws[ws.length - 1], wIn = ws.filter((w) => w.t >= since);
-  const dW = wIn.length > 1 ? Math.round((wIn[wIn.length - 1].kg - wIn[0].kg) * 10) / 10 : null;
-  const half = (W - 12) / 2 - 32, chev = `<span class="chev" aria-hidden="true">${ICON.next}</span>`;
-  const P = periodStats(since, now + 1);
-  const c = periodChange(T.cur, T.prev, p), cr = c === null ? null : Math.round(c * 100);
-  const name = (l) => (l === 'Other' ? L('Other', 'Andet') : mName(l));
-  return `<section id="analysisTab" class="anl${fresh ? ' anl-in' : ''}">
-    <header class="headrow anlhead"><h2 class="title">${L('Analysis', 'Analyse')}</h2>
-      <div class="seg" role="group" aria-label="${L('Period', 'Periode')}">${[[30, L('Month', 'Måned')], [90, L('3 mo', '3 mdr')], [365, L('Year', 'År')]].map(([v, l]) => `<button data-act="period" data-p="${v}" aria-pressed="${p === v}">${l}</button>`).join('')}</div></header>
-    <button class="acard" data-act="openAn" data-s="training" id="ovTraining">
-      <span class="ah"><span class="at">${L('Training', 'Træning')}</span>${chev}</span>
-      <span class="av"><span class="hnum3 cu" id="ovVolume">${esc(fmtTotal('volume', T.cur))}</span><span class="ak">${L('Volume', 'Volumen')} · ${esc(perLast(p))}${cr ? ` · <span class="fg">${cr > 0 ? '↑' : '↓'} ${Math.abs(cr)} %</span>` : ''}</span></span>
-      ${has ? miniBarsSvg(T.B, W - 40, 56, animIf('ovBars', p)) : `<span class="ak">${L('Log a workout to see your training here.', 'Log en træning for at se din træning her.')}</span>`}
-      <span class="ovstats"><span><b class="cu">${fmtNum(P.n)}</b>${L('workouts', 'træninger')}</span><span><b class="cu">${fmtNum(P.sets)}</b>${L('hard sets', 'hårde sæt')}</span><span><b class="cu">${fmtNum(Math.round(P.min / 60))} ${L('h', 't')}</b>${L('trained', 'trænet')}</span></span></button>
-    <div class="agrid">
-      <button class="acard half" data-act="openAn" data-s="training" data-tab="graph" id="ovStrength">
-        <span class="ah"><span class="ak">${L('Strength', 'Styrke')}</span>${chev}</span>
-        <span class="hnum3 cu">${st.pct === null ? '—' : esc(fmtPct(st.pct))}</span>
-        <span class="ak">${st.count ? st.count + ' ' + L(st.count === 1 ? 'lift' : 'lifts', 'løft') : L('Needs two sessions', 'Kræver to træninger')}</span>
-        ${st.pct === null ? '' : sparkSvg(st.series, half, 40, animIf('ovStr', p))}</button>
-      <button class="acard half" data-act="openAn" data-s="readiness" id="ovReady">
-        <span class="ah"><span class="ak">${L('Readiness', 'Parathed')}</span>${chev}</span>
-        <span class="hnum3 cu">${rd.pct} %</span>
-        <span class="ak">${rd.tired.length ? L(rd.tired.length === 1 ? '1 muscle needs rest' : rd.tired.length + ' muscles need rest', rd.tired.length === 1 ? '1 muskel skal hvile' : rd.tired.length + ' muskler skal hvile') : L('Every muscle is ready', 'Alle muskler er klar')}</span>
-        <span class="rdbar"><span style="width:${rd.pct}%"></span></span></button></div>
-    <button class="acard" data-act="openAn" data-s="muscles" id="ovMuscles">
-      <span class="ah"><span class="at">${L('Muscle activity', 'Muskelaktivitet')}</span>${chev}</span>
-      <span class="ovmus"><span class="ovml"><span class="hnum3"><span class="cu i">${fmtNum(sets)}</span> <small>${L('sets', 'sæt')}</small></span>
-        ${split.total ? `<span class="ovtop">${split.parts.slice(0, 3).map((x, i) => `<span><i style="background:${splitCol()[i]}"></i><em>${esc(name(x.label))}</em><b>${pc[i]} %</b></span>`).join('')}</span>` : `<span class="ak">${L('No sets in this period', 'Ingen sæt i perioden')}</span>`}</span>
-        <span class="ovmap">${bodyMapHtml(actFill(by), L('Sets per muscle', 'Sæt per muskel'), 'ovMap')}</span></span></button>
-    <button class="acard" data-act="openAn" data-s="bodyProgress" id="ovBody">
-      <span class="ah"><span class="at">${L('Body progress', 'Kropsudvikling')}</span>${chev}</span>
-      <span class="ovbody"><span class="ovml"><span class="hnum3">${lw ? fmtNum(lw.kg) + ' kg' : '—'}</span>
-        <span class="ak">${!lw ? L('Add your weight and progress photos', 'Tilføj din vægt og billeder') : dW !== null ? (dW ? (dW > 0 ? '+' : '−') + fmtNum(Math.abs(dW)) + ' kg' : '±0 kg') + ' · ' + esc(perLast(p)) : esc(fmtDate(lw.t))}</span></span>
-        <span class="ovspark">${wIn.length > 1 ? sparkSvg(wIn.map((w) => w.kg), (W - 40) * 0.42, 44, animIf('ovW', p)) : ''}</span></span></button>
-    ${patternCardHtml('ovPattern')}
-    ${reviewNavHtml()}
+  const now = Date.now(), H = state.history, first = H.length ? H[0].start : now;
+  const all = !!ui.anAll, p = all ? Math.max(14, Math.ceil((now - first) / DAY) + 1) : ui.period, since = now - p * DAY, before = since - p * DAY;
+  const P = periodStats(since, now + 1), Pb = periodStats(before, since), weeks = p / 7;
+  const wa = P.n / weeks, wb = Pb.n / weeks, full = H.length && first <= before;
+  const d1 = Math.round((wa - wb) * 10) / 10;
+  const vsTxt = all ? (H.length ? L('since', 'siden') + ' ' + monS(first).replace('.', '') + ' ' + new Date(first).getFullYear() : '')
+    : !full ? L('Nothing earlier to compare with yet', 'Intet tidligere at sammenligne med endnu')
+    : `${d1 > 0 ? '+' : d1 < 0 ? '−' : '±'}${fmtNum(Math.abs(d1))} ${{ 30: L('vs the month before', 'mod måneden før'), 90: L('vs the 3 months before', 'mod de 3 måneder før'), 365: L('vs the year before', 'mod året før') }[p] || ''}`;
+  const B = anBuckets(p, since, now), mx = Math.max(1e-9, ...B.map((x) => x.v));
+  const cur = B[B.length - 1];
+  const st = strength(p, 40), by = setsPerMuscle(since), nMus = BODY_MUSCLES.filter((m) => (by[m] || 0) > 0).length;
+  // your best time: the weekday you lift heaviest on, at the time you usually start
+  const D = ptData(), Hb = ptHabit(), V = ptVerdict(D);
+  const days = Object.keys(D.day || {}).map(Number).filter((k) => D.day[k].eff !== null && D.day[k].eff !== undefined);
+  const bd = days.length ? days.sort((x, y) => D.day[y].eff - D.day[x].eff)[0] : (Hb.usual && Hb.usual.length ? Hb.usual[0] : null);
+  const at = bd !== null && Hb.times && Hb.times[bd] ? Hb.times[bd].at : Hb.time ? Hb.time.at : '';
+  const best = bd === null ? '—' : (L(WEEKDAYS[bd].slice(0, 3), PT_DAY_DA[bd].slice(0, 3)) + (at ? ' ' + at : ''));
+  const ids = [...new Set(H.filter((w) => w.start >= since).flatMap((w) => w.ex.map((e) => e.exId)))].filter((id) => !isCardio(id));
+  const stall = ids.map((id) => ({ id, s: stallInfo(id) })).filter((x) => x.s).sort((x, y) => x.s.since - y.s.since)[0];
+  const tile = (id, s2, tab, k, v) => `<button class="katile" data-act="openAn" data-s="${s2}"${tab ? ` data-tab="${tab}"` : ''} id="${id}"><span class="kak">${k}</span><span class="kav cu">${v}</span></button>`;
+  const ins = (id, act, extra, t, x) => `<button class="kains" data-act="${act}"${extra} id="${id}"><span class="kait">${t}</span><span class="kaix">${x}</span></button>`;
+  const per = [[30, L('Month', 'Måned')], [90, L('3 mo', '3 mdr')], [365, L('Year', 'År')], ['all', L('All', 'Alt')]];
+  return `<section id="analysisTab" class="anl ka42${fresh ? ' anl-in' : ''}"><h2 class="vh">${L('Analysis', 'Analyse')}</h2>
+    <div class="kachips" role="group" aria-label="${L('Period', 'Periode')}">${per.map(([v, l]) => `<button class="kachip" data-act="${v === 'all' ? 'anPer' : 'period'}" data-p="${v}" aria-pressed="${v === 'all' ? all : !all && p === v}">${l}</button>`).join('')}</div>
+    <button class="kawk" data-act="openAn" data-s="training" id="ovTraining">
+      <span class="kawh"><span><span class="kak">${L('Workouts a week', 'Træninger om ugen')}</span><span class="kabig cu" id="ovWeek">${fmtNum(Math.round(wa * 10) / 10)}</span></span><span class="kavs">${esc(vsTxt)}</span></span>
+      <span class="kabars${animIf('ovBars', String(p) + all)}" role="img" aria-label="${esc(L(`Workouts per week, ${perLast(p) || L('all your training', 'al din træning')}. ${p <= 120 ? 'This week' : 'Lately'} ${fmtNum(Math.round(cur.v * 10) / 10)}`, `Træninger om ugen, ${perLast(p) || 'al din træning'}. ${p <= 120 ? 'Denne uge' : 'For nylig'} ${fmtNum(Math.round(cur.v * 10) / 10)}`))}">${B.map((x, i) => `<span class="kab"><span class="kabw"><span class="kabf${x.cur ? ' cur' : ''}" style="height:${x.v ? Math.max(2, x.v / mx * 100).toFixed(1) : 0}%;animation-delay:${i * 22}ms"></span></span><span class="kabl">${x.lab || ''}</span></span>`).join('')}</span></button>
+    <div class="kagrid">
+      ${tile('ovStrength', 'training', 'graph', L('Estimated strength', 'Estimeret styrke'), st.pct === null ? '—' : esc(fmtPct(st.pct)))}
+      ${tile('ovSets', 'training', '', L('Hard sets a week', 'Hårde sæt om ugen'), fmtNum(Math.round(P.sets / weeks)))}
+      ${tile('ovBest', 'patterns', '', L('Your best time', 'Dit bedste tidspunkt'), esc(best))}
+      ${tile('ovMuscles', 'muscles', '', L('Muscles trained', 'Muskler trænet'), nMus)}</div>
+    <h2 class="kah">${L('Insights', 'Indsigt')}</h2>
+    <div class="kainsl">${ins('ovPattern', 'openAn', ' data-s="patterns"', ptEsc(V[0]), esc(V[1]))}
+      ${stall ? ins('ovStall', 'openLift', ` data-id="${esc(stall.id)}"`, esc(L(`${exName(stall.id)} has stalled`, `${exName(stall.id)} står stille`)), esc(L(`Since ${fmtDM(stall.s.since)}. Try ${fmtTarget(nextTarget(stall.id))} next time`, `Siden ${fmtDM(stall.s.since)}. Prøv ${fmtTarget(nextTarget(stall.id))} næste gang`)))
+        : ins('ovHabit', 'openAn', ' data-s="patterns"', L('Your rhythm', 'Din rytme'), esc(ptHabitText(Hb)))}</div>
+    <div class="kalinks"><button class="kalink" data-act="openReview" id="reviewCard">${L('Review', 'Gennemgang')}</button><button class="kalink" data-act="openAn" data-s="readiness" id="ovReady">${L('Muscles', 'Muskler')}</button><button class="kalink" data-act="openAn" data-s="bodyProgress" id="ovBody">${L('Body', 'Krop')}</button></div>
     ${widgetsHtml()}
     ${lastWorkoutHtml()}</section>`;
 }
@@ -4893,14 +5150,22 @@ function exGroupsHtml(groups) { // exercises sorted into muscle groups: one line
 /* ---- Muscle recovery: one number for today, then the body ---- */
 function vReadiness() {
   freshView(); liftGroups(ui.period); // the Stronger % view and the muscle sheet read PG
-  const rd = readiness(), n = rd.tired.length;
-  const until = Math.max(0, ...rd.tired.map((m) => rd.R[m].readyAt - Date.now()));
-  const sub = n ? L('Fully recovered', 'Helt restitueret') + ' ' + fmtIn(until).replace(/^ready |^klar /, '') : L('Every muscle is ready to train', 'Alle muskler er klar til træning');
-  return `<main class="screen apage" id="readinessPage">${pageHead(L('Muscle recovery', 'Muskelrestitution'))}
-    <section class="rdcard" id="readyCard"><span class="rdk">${L('Muscle readiness', 'Muskelparathed')}</span><span class="rdv"><span class="cu" id="readyPct">${rd.pct}</span><small>%</small></span>
-      <span class="rds">${esc(sub)}</span><span class="rdbar dark"><span style="width:${rd.pct}%"></span></span></section>
+  const rd = readiness(), R = rd.R, now = Date.now(), nReady = BODY_MUSCLES.length - rd.tired.length;
+  const nd = nextDay(), fits = !nd ? '—' : !nd.day || nd.day.rest || !nd.day.ex.length ? L('Rest day', 'Hviledag') : nd.day.name;
+  const wd = (t) => L(WEEKDAYS[(new Date(t).getDay() + 6) % 7], PT_DAY_DA[(new Date(t).getDay() + 6) % 7]);
+  const whyTxt = (o) => { const t = o.readyAt - o.need * 3600000, n = o.hard, sets = L(`${n} hard ${n === 1 ? 'set' : 'sets'} on ${wd(t)}`, `${n} hårde sæt ${wd(t)}`);
+    return o.why === 'more' ? sets + L(', more than you usually do', ', mere end du plejer') : o.why === 'back' ? sets + L(', your first in a while', ', dine første i et stykke tid') : o.why === 'new' ? sets + L(', new for this muscle', ', nyt for denne muskel') : ''; };
+  const tired = rd.tired.slice().sort((x, y) => R[y].readyAt - R[x].readyAt), ready = BODY_MUSCLES.filter((m) => R[m].rec >= 1);
+  const rows = tired.map((m) => { const o = R[m], left = Math.max(0, (o.readyAt - now) / 3600000), w = Math.max(0, Math.min(100, (96 - left) / 96 * 100)), why = whyTxt(o);
+    return `<div class="krcrow"><div class="krch"><span class="krcn">${esc(mName(m))}</span><span class="krcv">${esc(fmtIn(o.readyAt - now))}</span></div><div class="krcbar"><span style="width:${w.toFixed(0)}%"></span></div>${why ? `<div class="krcw">${esc(why)}</div>` : ''}</div>`; }).join('')
+    + ready.map((m) => `<div class="krcrow"><div class="krch"><span class="krcn">${esc(mName(m))}</span><span class="krcr">${L('Ready', 'Klar')}</span></div></div>`).join('');
+  return `<main class="screen k42 krc" id="readinessPage">${kBack(L('Analysis', 'Analyse'))}
+    <header><h1 class="title">${L('Muscle recovery', 'Muskelrestitution')}</h1><div class="kintro">${L('From your sets, how hard they were and what you are used to. The bars run from 0 to 96 h.', 'Ud fra dine sæt, hvor hårde de var, og hvad du er vant til. Bjælkerne går fra 0 til 96 t.')}</div></header>
+    <div class="kagrid krcg"><div class="katile"><span class="kak">${L('Muscles ready', 'Muskler klar')}</span><span class="kav cu">${L(`${nReady} of ${BODY_MUSCLES.length}`, `${nReady} af ${BODY_MUSCLES.length}`)}</span></div><div class="katile"><span class="kak">${L('Fits today', 'Passer i dag')}</span><span class="kav">${esc(fits)}</span></div></div>
+    ${state.history.length ? `<div class="krcl" id="recRows">${rows}</div>` : `<div class="krvbox" style="margin-top:12px">${L('Log a workout to see how your muscles recover.', 'Log en træning for at se, hvordan dine muskler restituerer.')}</div>`}
     ${recoveryHtml()}
-    <p class="muted small" style="margin:0">${L(`Readiness is the average recovery of your ${BODY_MUSCLES.length} muscle groups. Each muscle needs 24 hours plus 6 per hard set, more if it was more than you are used to, plus half of any rest still left from before: between 24 and 96 hours.`, `Parathed er gennemsnittet af restitutionen i dine ${BODY_MUSCLES.length} muskelgrupper. Hver muskel skal bruge 24 timer plus 6 pr. hårdt sæt, mere hvis det var mere, end du er vant til, plus halvdelen af den hvile, der stadig mangler fra før: mellem 24 og 96 timer.`)}</p>
+    <section class="krvbox krcready" id="readyCard"><span class="kak">${L('Muscle readiness', 'Muskelparathed')}</span><span class="krcpct"><span class="cu" id="readyPct">${rd.pct}</span> %</span></section>
+    <p class="krvnote" style="margin:8px 0 0">${L(`Readiness is the average recovery of your ${BODY_MUSCLES.length} muscle groups. Each muscle needs 24 hours plus 6 per hard set, more if it was more than you are used to, plus half of any rest still left from before: between 24 and 96 hours.`, `Parathed er gennemsnittet af restitutionen i dine ${BODY_MUSCLES.length} muskelgrupper. Hver muskel skal bruge 24 timer plus 6 pr. hårdt sæt, mere hvis det var mere, end du er vant til, plus halvdelen af den hvile, der stadig mangler fra før: mellem 24 og 96 timer.`)}</p>
   </main>`;
 }
 
@@ -4911,29 +5176,44 @@ function bpFrom(r) {
   const now = Date.now(); if (r) return startOfDay(now - r * DAY);
   const ts = [...state.body.weights.map((w) => w.t), ...photos.map((x) => x.t)]; return startOfDay(ts.length ? Math.min(...ts) : now);
 }
-function vBodyProgress() {
+function vBodyProgress() { // 0.42: as the draft AppF4Body
   freshView();
-  const r = ui.bpRange ?? 30, now = Date.now(), from = bpFrom(r), b = state.body, W = chartW();
+  const r = ui.bpRange ?? 90, now = Date.now(), from = bpFrom(r), b = state.body, W = Math.min(chartW(), 390);
   const ws = b.weights.slice().sort((x, y) => x.t - y.t), inW = ws.filter((w) => w.t >= from), inP = photos.filter((x) => x.t >= from).slice().reverse();
-  const range = fmtDate(from) + ' – ' + fmtDate(now);
   const lw = inW[inW.length - 1] || ws[ws.length - 1], bf = bodyFat(b), bmi = lw ? bmiOf(lw.kg, b.height) : null;
   const dW = inW.length > 1 ? Math.round((inW[inW.length - 1].kg - inW[0].kg) * 10) / 10 : null;
-  const meas = (id, k, sub, v) => `<button class="mrow2" data-act="openBody" id="${id}"><span class="lmain"><span class="mk">${esc(k)}</span><span class="lsub">${esc(sub)}</span></span><span class="mv">${esc(v)}</span></button>`;
+  const vs = { 30: L('vs 30 days ago', 'mod for 30 dage siden'), 90: L('vs 3 months ago', 'mod for 3 måneder siden'), 365: L('vs a year ago', 'mod for et år siden'), 0: L('since the start', 'siden starten') }[r];
   const none = L('No measurement yet', 'Ingen måling endnu');
   const mt = b.measT ? L('Measured', 'Målt') + ' ' + fmtDate(b.measT) : '';
-  return `<main class="screen apage" id="bodyProgressPage">${pageHead(L('Body progress', 'Kropsudvikling'))}
-    <div class="ddwrap"><button class="ddbtn" id="bpRange" data-act="popMenu" data-id="bpRange" aria-haspopup="menu" aria-expanded="${ui.popMenu === 'bpRange'}">${esc(range)}<span class="chev">${ICON.chev}</span></button>
-      ${popHtml('bpRange', BP_RANGES.map((x) => ['bpRange', `data-r="${x}"`, bpName(x), r === x, fmtDate(bpFrom(x)) + ' – ' + fmtDate(now)]), 'down')}</div>
-    <section class="bpphotos" id="bpPhotos">${inP.length ? `<div class="pgrid">${inP.map((ph) => { const dt = fmtDate(ph.t); return `<button class="pthumb" data-act="openPhoto" data-id="${esc(ph.id)}" aria-label="${L('Progress photo from', 'Billede fra')} ${esc(dt)}"><img src="${esc(ph.data)}" alt=""><span>${esc(dt)}</span></button>`; }).join('')}</div>`
-      : `<div class="bpempty" id="bpNoPhotos">${ICO_PICS}<span>${L('No photos in this range', 'Ingen billeder i perioden')}</span></div>`}
-      <button class="btn bigbtn" data-act="addPhoto" id="takePhoto">${ICO_CAM}${L('Take progress photo', 'Tag et billede')}</button></section>
-    ${inW.length > 1 ? `<section class="secg" id="bpWeight"><div class="headrow"><h2 class="sh">${L('Body weight', 'Kropsvægt')}</h2><span class="muted small">${dW ? (dW > 0 ? '+' : '−') + fmtNum(Math.abs(dW)) + ' kg' : '±0 kg'}</span></div>
-      ${lineChartSvg({ pts: inW.map((w) => [w.t, w.kg]), t0: Math.min(from, inW[0].t), t1: now, W, H: 200, fmt: (v) => fmtNum(Math.round(v * 10) / 10), minSpan: 2, id: 'bpChart', anim: animIf('bpw', r), label: L('Body weight from', 'Kropsvægt fra') + ' ' + fmtNum(inW[0].kg) + ' kg ' + L('to', 'til') + ' ' + fmtNum(inW[inW.length - 1].kg) + ' kg' })}</section>` : ''}
-    <section class="llist" id="bpMeasure"><div class="headrow lhead"><h2 class="sh">${L('Measurements', 'Målinger')}</h2><button class="link-muted" data-act="openBody">${L('Update', 'Opdatér')}</button></div>
-      ${meas('bpW', L('Body weight', 'Kropsvægt'), lw ? fmtDate(lw.t) : none, lw ? fmtNum(lw.kg) + ' kg' : '—')}
-      ${meas('bpFat', L('Body fat', 'Fedtprocent'), bf ? (bf.est ? L('Estimated, U.S. Navy method', 'Skønnet, U.S. Navy-metoden') : mt || L('Entered by you', 'Indtastet af dig')) : none, bf ? (bf.est ? '≈ ' : '') + fmtNum(Math.round(bf.v * 10) / 10) + ' %' : '—')}
+  const meas = (id, k, sub, v) => `<button class="kbmrow" data-act="openBody" id="${id}"><span class="lmain"><span class="mk">${esc(k)}</span>${sub ? `<span class="lsub">${esc(sub)}</span>` : ''}</span><span class="mv">${esc(v)}</span><span class="chev" aria-hidden="true">${svg('<path d="M9 5l7 7-7 7"/>', 16, 1.8)}</span></button>`;
+  let chart = '';
+  if (inW.length > 1) {
+    const lo = Math.min(...inW.map((w) => w.kg)), hi = Math.max(...inW.map((w) => w.kg)), sp = Math.max(hi - lo, 0.5), t0 = inW[0].t, t1 = Math.max(inW[inW.length - 1].t, t0 + 1);
+    const pts = inW.map((w) => [10 + (w.t - t0) / (t1 - t0) * (W - 20), 82 - (w.kg - lo) / sp * 54]), e = pts[pts.length - 1];
+    chart = `<svg class="kbchart${animIf('bpw', r)}" id="bpChart" width="100%" height="110" viewBox="0 0 ${W} 110" preserveAspectRatio="none" role="img" aria-label="${esc(L('Body weight from', 'Kropsvægt fra') + ' ' + fmtNum(inW[0].kg) + ' kg ' + L('to', 'til') + ' ' + fmtNum(inW[inW.length - 1].kg) + ' kg')}"><line x1="0" x2="${W}" y1="100" y2="100" class="kbl"/><path class="sline" pathLength="1" d="${pts.map((q, i) => (i ? 'L' : 'M') + f1(q[0]) + ',' + f1(q[1])).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="5" fill="currentColor"/></svg>`;
+  }
+  const bmiC = bmi ? L(bmiClass(bmi).toLowerCase(), { Underweight: 'undervægt', 'Healthy weight': 'normalvægt', Overweight: 'overvægt', Obesity: 'svær overvægt' }[bmiClass(bmi)]) : '';
+  const hidden = !privacy().friends.body;
+  return `<main class="screen k42 kbd" id="bodyProgressPage">${kBack(L('Analysis', 'Analyse'), `<button class="kupd" data-act="openBody">${L('Update', 'Opdatér')}</button>`)}
+    <header><h1 class="title">${L('Body', 'Krop')}</h1></header>
+    <section id="bpWeight"><div class="kbtop"><button class="kbw" data-act="openBody" id="bpW"><span class="kak">${L('Body weight', 'Kropsvægt')}</span><span class="kabig cu">${lw ? fmtNum(lw.kg) + ' kg' : '—'}</span><span class="lsub vh">${lw ? esc(fmtDate(lw.t)) : none}</span></button>
+      <div class="ddwrap"><button class="kbw" id="bpRange" data-act="popMenu" data-id="bpRange" aria-haspopup="menu" aria-expanded="${ui.popMenu === 'bpRange'}"><span class="kak">${esc(vs)}<span class="chev" aria-hidden="true">${ICON.chev}</span></span><span class="kabig cu">${dW === null ? '—' : dW ? (dW > 0 ? '+' : '−') + fmtNum(Math.abs(dW)) + ' kg' : '±0 kg'}</span></button>
+      ${popHtml('bpRange', BP_RANGES.map((x) => ['bpRange', `data-r="${x}"`, bpName(x), r === x, fmtDate(bpFrom(x)) + ' – ' + fmtDate(now)]), 'down')}</div></div>
+      ${chart || `<div class="kbnochart">${L('Weigh yourself twice to see the line', 'Vej dig to gange for at se kurven')}</div>`}</section>
+    <div class="kagrid kbtiles"><button class="katile" data-act="openBody" id="bpFat"><span class="kak">${bf && bf.est ? L('Body fat, estimated', 'Fedtprocent, skønnet') : L('Body fat', 'Fedtprocent')}</span><span class="kav cu">${bf ? fmtNum(Math.round(bf.v * 10) / 10) + ' %' : '—'}</span></button>
+      <button class="katile" data-act="openBody" id="bpBmi"><span class="kak">BMI${bmi ? ', ' + esc(bmiC) : ''}</span><span class="kav cu">${bmi ? fmtNum(Math.round(bmi * 10) / 10) : '—'}</span></button></div>
+    <div class="krvnote">${bf && bf.est ? L('Body fat is estimated with the U.S. Navy method', 'Fedtprocenten er skønnet med U.S. Navy-metoden') : bf ? L('Body fat entered by you', 'Fedtprocent indtastet af dig') : !bmi ? L('BMI needs your height and weight', 'BMI kræver din højde og vægt') : L('Add waist and neck to estimate body fat', 'Tilføj talje og hals for at skønne fedtprocenten')}</div>
+    <h2 class="kah">${L('Measurements', 'Målinger')}</h2>
+    <section class="kbmeas" id="bpMeasure">
       ${meas('bpWaist', L('Waist', 'Talje'), b.waist ? mt || L('At the belly button', 'Ved navlen') : none, b.waist ? fmtNum(b.waist) + ' cm' : '—')}
-      ${meas('bpBmi', 'BMI', bmi ? L(bmiClass(bmi), { Underweight: 'Undervægt', 'Healthy weight': 'Normalvægt', Overweight: 'Overvægt', Obesity: 'Svær overvægt' }[bmiClass(bmi)]) : L('Needs height and weight', 'Kræver højde og vægt'), bmi ? fmtNum(Math.round(bmi * 10) / 10) : '—')}</section>
+      ${meas('bpNeck', L('Neck', 'Hals'), b.neck ? '' : none, b.neck ? fmtNum(b.neck) + ' cm' : '—')}
+      ${b.sex === 'female' ? meas('bpHip', L('Hips', 'Hofter'), b.hip ? '' : none, b.hip ? fmtNum(b.hip) + ' cm' : '—') : ''}
+      ${meas('bpHeight', L('Height', 'Højde'), b.height ? '' : none, b.height ? fmtNum(b.height) + ' cm' : '—')}</section>
+    <h2 class="kah">${L('Progress photos', 'Fremskridtsbilleder')}</h2>
+    <section class="kbphotos" id="bpPhotos">${inP.map((ph) => { const dt = fmtDate(ph.t); return `<button class="pthumb" data-act="openPhoto" data-id="${esc(ph.id)}" aria-label="${L('Progress photo from', 'Billede fra')} ${esc(dt)}"><img src="${esc(ph.data)}" alt=""><span>${esc(dt)}</span></button>`; }).join('')}
+      ${inP.length ? '' : `<div class="kbnoph" id="bpNoPhotos">${L('No photos in this range', 'Ingen billeder i perioden')}</div>`}
+      <button class="kbtake" data-act="addPhoto" id="takePhoto">${svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 22, 1.8)}${L('Take photo', 'Tag billede')}</button></section>
+    <div class="krvnote kblock">${svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 14, 1.8)}${hidden ? L('Body weight and photos are hidden from friends', 'Kropsvægt og billeder er skjult for venner') : L('Friends see your body weight. Photos stay hidden', 'Venner kan se din kropsvægt. Billeder er skjult')}</div>
   </main>`;
 }
 
@@ -5503,13 +5783,34 @@ function badgeProgress(b, S) {
   if (b.k === 'rank') return rankReady() ? L('Best so far', 'Bedst indtil nu') + ': ' + TIERS[cur].name : L('Add your weight and sex to unlock ranks', 'Tilføj vægt og køn for at låse ranks op');
   return Math.min(cur, b.n) + ' / ' + fmtNum(b.n);
 }
+// 0.42 achievements as stamps (draft AppF6Badges): a coloured ring with a short mark, the name under it
+const STAMP_COL = { workouts: ['#132623', '#7FD1C4'], volume: ['#132623', '#7FD1C4'], streak: ['#2A1D14', '#ff9f2e'], prs: ['#24183A', '#C9A2F5'], full: ['#24183A', '#C9A2F5'], km: ['#14261A', '#8FD9A8'], early: ['#1E2126', '#C9CFD8'], night: ['#16233F', '#9DB8F2'] };
+const BADGE_KINDS = () => [['all', L('All', 'Alle')], ['workouts', L('Workouts', 'Træninger')], ['streak', 'Streak'], ['prs', L('Records', 'Rekorder')], ['volume', L('Volume', 'Volumen')], ['rank', L('Ranks', 'Ranks')], ['other', L('Other', 'Andet')]];
+const badgeKind = (b) => (['km', 'early', 'night', 'full'].includes(b.k) ? 'other' : b.k);
+function stampMark(b) {
+  const per = (state.goal || {}).per || 'week';
+  switch (b.k) {
+    case 'streak': return per === 'month' ? L(`${b.n} mo`, `${b.n} md`) : L(`${b.n} wk`, `${b.n} u`);
+    case 'prs': return b.n === 1 ? 'PR' : String(b.n);
+    case 'volume': return fmtNum(b.n / 1000) + ' t';
+    case 'km': return b.n + ' km';
+    case 'early': return '7:00'; case 'night': return '21:00'; case 'full': return 'Ø';
+    default: return b.lbl;
+  }
+}
+function stampHtml(b, i) {
+  const on = !!state.badges[b.id], c = b.k === 'rank' ? [TIERS[b.n].fill, TIERS[b.n].ring] : STAMP_COL[b.k] || ['#1E2126', '#C9CFD8'], m = stampMark(b);
+  return `<button data-act="badgeInfo" data-id="${b.id}" class="bcell kst${on ? '' : ' off'}" style="--i:${Math.min(i, 14)}" aria-label="${esc(L(b.en, b.da))}${on ? '' : ', ' + L('locked', 'låst')}"><span class="kstc"${on ? ` style="background:${c[0]};border-color:${c[1]};color:${c[1]}"` : ''}><span${m.length > 4 ? ' class="sm"' : ''}>${esc(m)}</span></span><span class="kstn">${esc(L(b.en, b.da))}</span></button>`;
+}
 function vBadges() {
   syncBadges();
-  const n = BADGES.filter((b) => state.badges[b.id]).length;
-  return `<main class="screen">${backHtml(backLabel(L('Profile', 'Profil')))}
-    <header><h1 class="title">${L('Achievements', 'Præstationer')}</h1><div class="muted small">${n} ${L('of', 'af')} ${BADGES.length} ${L('unlocked', 'låst op')}</div></header>
-    ${(() => { const c = cardInfo(); return `<section class="kcoll" id="cardColl"><div class="label">${L(`Cards, ${c.n} of 11`, `Kort, ${c.n} af 11`)}</div><div class="kcgrid">${CARDS.map(([k]) => `<div class="kcc${k <= c.n ? ' kc' + k : ' off'}${k === c.n ? ' cur' : ''}" style="--d:${(k * 0.05).toFixed(2)}s">${k <= c.n ? miniCard(k, 'coll') : `<span class="kmini coll lock" aria-hidden="true"></span>`}<span class="kcn">${k}</span><span class="kcl2">${cardName(k)}</span></div>`).join('')}</div></section>`; })()}
-    <section><div class="bgrid" id="allBadges">${[...topBadges(), ...BADGES.filter((b) => !state.badges[b.id])].map((b) => badgeCell(b)).join('')}</div></section></main>`;
+  const n = BADGES.filter((b) => state.badges[b.id]).length, f = ui.badgeKind || 'all', c = cardInfo();
+  const list = [...topBadges(), ...BADGES.filter((b) => !state.badges[b.id])].filter((b) => f === 'all' || badgeKind(b) === f);
+  return `<main class="screen k42 kbg" id="badgesPage">${kBack(L('Profile', 'Profil'))}
+    <header><h1 class="title">${L('Achievements', 'Præstationer')}</h1><div class="kintro">${L(`${n} of ${BADGES.length} unlocked. Each one is a stamp on your card`, `${n} af ${BADGES.length} låst op. Hver af dem er et stempel på dit kort`)}</div></header>
+    <div class="kbgchips" role="group" aria-label="${L('Show', 'Vis')}">${BADGE_KINDS().map(([k, l]) => `<button class="kachip" data-act="badgeKind" data-k="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
+    <section><div class="bgrid kstgrid" id="allBadges">${list.map(stampHtml).join('')}</div></section>
+    <section class="kcoll" id="cardColl"><h2 class="kah">${L(`Cards, ${c.n} of 11`, `Kort, ${c.n} af 11`)}</h2><div class="kbcgrid">${CARDS.map(([k]) => `<div class="kbcc${k === c.n ? ' cur' : ''}${k > c.n ? ' off' : ''}" style="--i:${k}"><span class="kbcard${k <= c.n ? ' kc' + k : ''}" role="img" aria-label="${esc(L(`Card ${k}, ${cardName(k)}, ${k < c.n ? 'done' : k === c.n ? 'your card now' : 'locked'}`, `Kort ${k}, ${cardName(k)}, ${k < c.n ? 'fuldt' : k === c.n ? 'dit kort nu' : 'låst'}`))}">${k}${k <= c.n ? '<i aria-hidden="true"></i>' : ''}</span><span class="kbcn">${esc(cardName(k))}</span></div>`).join('')}</div></section></main>`;
 }
 
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
@@ -8150,6 +8451,7 @@ const A = {
   newGoal() { markTried('newGoal'); ui.goalDraft2 = { kind: 'lift', mode: 'fixed', exId: '', kg: '', reps: '1', pct: '', span: 'quarter', now: '', due: null }; go('goalEdit'); },
   goalMode(d) { ui.goalDraft2.mode = d.m; render(); },
   goalSpan(d) { ui.goalDraft2.span = d.s; render(); },
+  goalPctPick(d) { ui.goalDraft2.pct = d.v; render(); },
   editGoal2(d) { const g = (state.goals || []).find((x) => x.id === d.id); if (!g) return; ui.goalDraft2 = { id: g.id, kind: g.kind, mode: g.mode || 'fixed', exId: g.exId || '', kg: g.mode === 'pct' ? '' : fmtNum(g.kg), reps: String(g.reps || 1), pct: g.pct ? fmtNum(g.pct) : '', span: g.span || 'quarter', now: '', due: g.due || null }; go('goalEdit'); },
   goalKind2(d) { ui.goalDraft2.kind = d.k; render(); },
   saveGoal2() {
@@ -8653,7 +8955,9 @@ const A = {
   finSkip() { if (Date.now() - (window.__finT0 || 0) < 1200) return; finEnd(); },
   summaryDone() { ui.sumEx = false; ui.summary = null; ui.stack = []; ui.screen = 'today'; navDir = 'tab'; render(); window.scrollTo(0, 0); },
   // progress
-  period(d) { ui.period = Number(d.p); ui.popMenu = null; render(); },
+  period(d) { ui.period = Number(d.p); ui.anAll = false; ui.popMenu = null; render(); },
+  badgeKind(d) { ui.badgeKind = d.k; render(); },
+  anPer(d) { if (d.p === 'all') ui.anAll = true; else { ui.anAll = false; ui.period = Number(d.p); } render(); },
   // analysis pages
   openAn(d) { if (d.tab) ui.trTab = d.tab; go(d.s); },
   trTab(d) { ui.trTab = d.v; render(); },
@@ -8722,7 +9026,9 @@ const A = {
 const INPUT = {
   authEmail(el) { ui.login.email = el.value; { const e = document.getElementById('loginCardEmail'); if (e) { const f = nameFit(el.value).match(/--nf:(\d+)/); e.style.setProperty('--nf', f ? f[1] : 26); e.innerHTML = (el.value ? esc(el.value) : '<span class="kph2">you@example.com</span>') + '<i class="kcaret" aria-hidden="true"></i>'; } } const r = document.getElementById('pwRules'); if (r) r.innerHTML = pwRulesHtml(ui.login.pw, el.value); if (ui.login.tried) { const ok = emailOk(el.value); el.classList.toggle('err', !ok); const e = document.getElementById('authEmailErr'); if (e) e.hidden = ok; } },
   authPw(el) { ui.login.pw = el.value; const r = document.getElementById('pwRules'); if (r) r.innerHTML = pwRulesHtml(el.value, ui.login.email); if (ui.login.tried) el.classList.toggle('err', ui.login.mode === 'new' ? !pwStrong(el.value, ui.login.email) : !el.value); },
-  gdPct: (el) => { if (!ui.goalDraft2) return; ui.goalDraft2.pct = el.value; const line = document.getElementById('goalNowLine'); if (line) line.textContent = pctGoalLine(ui.goalDraft2); },
+  gdPct: (el) => { if (!ui.goalDraft2) return; ui.goalDraft2.pct = el.value; const line = document.getElementById('goalNowLine'); if (line) line.textContent = pctGoalLine(ui.goalDraft2);
+    const so = document.getElementById('goalSo'), S = ui.goalDraft2.exId ? liftSessions(ui.goalDraft2.exId) : []; if (so) so.textContent = goalSoTxt(ui.goalDraft2, S.length ? S[S.length - 1].b : null);
+    document.querySelectorAll('[data-act="goalPctPick"]').forEach((b) => b.setAttribute('aria-pressed', String(parseNum(el.value) === Number(b.dataset.v)))); },
   contactText: (el) => { if (ui.contact) ui.contact.text = el.value; },
   gdKg: (el) => { if (ui.goalDraft2) ui.goalDraft2.kg = el.value; },
   gdNow: (el) => { if (ui.goalDraft2) ui.goalDraft2.now = el.value; },
