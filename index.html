@@ -3290,7 +3290,7 @@ html[data-theme="light"] .arpv.pvpill{background:var(--fill)}
 .recap .rtile{margin-top:34px;padding:14px 16px;border-radius:18px;background:var(--rtile)}
 .recap .rtiles{margin-top:34px}
 .recap .rtile+.rtiles,.recap .rtile+.rtile{margin-top:10px}
-.recap .rtiles em{font-style:normal;font-size:13px;line-height:17px;color:var(--dmuted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recap .rtiles em{font-style:normal;font-size:13px;line-height:17px;color:var(--dmuted);margin-top:2px;overflow-wrap:anywhere}
 .recap .rtiles.r3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .recap .rtiles.r3>div{padding:14px 10px;align-items:center;text-align:center}
 .recap .rtiles.r3 b{font-size:20px;line-height:26px;margin:0}
@@ -3309,7 +3309,7 @@ html[data-theme="light"] .recap .rkc{box-shadow:0 18px 40px rgba(0,0,0,.18)}
 .recap .rtrack i{display:block;height:100%;border-radius:6px;background:var(--fg);transform-origin:left center}
 .recap .rbars3{display:flex;flex-direction:column;gap:16px}
 .recap .rblt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;line-height:19px}
-.recap .rblt span{color:var(--dmuted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recap .rblt span{color:var(--dmuted);min-width:0;overflow-wrap:anywhere}
 .recap .rblt small{font-size:13px}
 .recap .rblt b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .recap .rbl.top .rblt span{color:var(--fg);font-weight:600}
@@ -3327,7 +3327,6 @@ html[data-theme="light"] .recap .rkc{box-shadow:0 18px 40px rgba(0,0,0,.18)}
 .recap .rno{font-style:normal;width:24px;height:24px;border-radius:12px;background:var(--rtile);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .recap .rtier{height:24px;padding:0 10px;border-radius:12px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;white-space:nowrap}
 html[data-theme="light"] .recap .rhole:not(.on){border-color:#C7C7CC}
-html[data-theme="light"] .recap .prchip{background:#E3F4EF;color:#1B6E43}
 /* goals: one tile each */
 .recap .rgoals{margin-top:34px;gap:10px}
 .recap .rgoals .rtile{margin-top:0}
@@ -3360,11 +3359,15 @@ html[data-theme="light"] .recap .prchip{background:#E3F4EF;color:#1B6E43}
 @keyframes rkpunch{0%{transform:scale(0);box-shadow:0 0 0 0 rgba(255,255,255,.9)}60%{box-shadow:0 0 0 9px rgba(255,255,255,0)}100%{transform:scale(1)}}
 .recap.rplay .rhole.on{animation:rkpunch .45s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(.4s + var(--k,0) * 70ms)}
 .recap.rplay .rmdays .rhole.on{animation-delay:calc(.4s + var(--k,0) * 30ms)}
-.recap.rplay .rkpill{animation:rkpill .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.75s + var(--n,4) * 110ms)}
+.recap.rplay .rkpill{animation:rkpill .4s cubic-bezier(.3,1.6,.5,1) both;animation-delay:.3s}
 @keyframes rkpill{from{opacity:0;transform:scale(.6)}}
 .recap .rbars span{transition:background .3s}
 @media (max-width:359px){.recap .rtiles.r3 b{font-size:17px}.recap .rkchip{font-size:13px;gap:8px}.recap .rkpill{padding:0 12px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){.recap *,.recap{animation:none!important;transition:none!important}}
+/* line heights as the draft (normal), so tiles are 77 px and the card bar 63 px */
+.recap .rtiles span,.recap .rtiles b{line-height:normal}
+.recap .rcardbar b{line-height:19px}.recap .rcardbar span{line-height:16px}
+.recap .rtiles b,.recap .rblt b,.recap .rkpill{font-variant-numeric:tabular-nums}
 /* ==== END recap ==== */
 /* - */
 /* ==== GLOBAL as the drafts (0.42 review): the drafts use normal line height, ordinary wrapping and proportional digits ==== */
@@ -8507,7 +8510,7 @@ function recapCard(d) {
   const next = c.n < 11 ? cardName(c.n + 1) : L('the next star', 'næste stjerne');
   const cnt = `<b>${c.done} ${L('of', 'af')} ${PER_CARD}</b>, ${L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to ${next}`, `${c.left} klip til ${next}`)}`;
   let j = 0;
-  const html = cardBack(c, { noQr: true, ring: true, big: true, cls: 'rkc', countHtml: cnt }).replace(/<i class="on[^"]*"><\/i>|<i><\/i>/g, (m) => { const q = fresh.indexOf(j++); return q < 0 ? m : `<i class="on rnew" style="--k:${q}"></i>`; });
+  const html = cardBack(c, { noQr: true, ring: true, big: true, cls: 'rkc', countHtml: cnt }).replace(/<i class="on[^"]*"><\/i>|<i><\/i>/g, (m) => { const q = fresh.indexOf(j++); return q < 0 ? m : `<i class="on rnew" style="--k:${(q * Math.min(1, 8 / Math.max(1, fresh.length))).toFixed(2)}"></i>`; });
   return { html, k: fresh.length, c };
 }
 function recapSlides(d) {
@@ -8526,7 +8529,7 @@ function recapSlides(d) {
   const rc = recapCard(d);
   add('intro', `${rhead(wk ? L('Your week in review', 'Din uge i tal') : L('Your month in review', 'Din måned i tal'), dates, name ? esc(name) + ', ' + L('here’s how it went.', 'sådan gik det.') : L('Here’s how it went.', 'Sådan gik det.'))}
     <div class="rkwrap">${rc.html}</div>
-    <div class="rkchip"><span class="rkpill" style="--n:${rc.k}">${rn(n)} ${L(n === 1 ? 'new punch' : 'new punches', n === 1 ? 'nyt klip' : 'nye klip')}</span><span>${L(`Card ${rc.c.n}, ${cardName(rc.c.n)}`, `Kort ${rc.c.n}, ${cardName(rc.c.n)}`)}</span></div>`);
+    <div class="rkchip"><span class="rkpill" style="--n:${Math.min(rc.k, 8)}">${rn(n)} ${L(n === 1 ? 'new punch' : 'new punches', n === 1 ? 'nyt klip' : 'nye klip')}</span><span>${L(`Card ${rc.c.n}, ${cardName(rc.c.n)}`, `Kort ${rc.c.n}, ${cardName(rc.c.n)}`)}</span></div>`);
   // 2. the draft's overview: the dates, the punches, which days, four numbers and the card
   const tm = Math.round(d.time / 60000);
   const ups = d.stronger.filter((x) => !x.first), sp = ups.length ? ups.reduce((t, x) => t + x.pct, 0) / ups.length * 100 : null;
