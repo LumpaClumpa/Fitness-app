@@ -1731,6 +1731,11 @@ html:not([data-theme="light"]) .numpad .pk,html:not([data-theme="light"]) .numpa
 .sumv .sumtop{display:flex;flex-direction:column;gap:2px}
 .sumv .sumdone{margin:0;font-size:clamp(28px,8.6vw,34px);line-height:1.12;font-weight:800}
 .sumv .sumsub{font-size:14px;color:var(--muted)}
+/* ---- saving failed, and data that can't be read (0.44) ---- */
+.savewarn{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top) + 6px) 20px 6px;background:var(--fill);color:var(--fg);font-family:var(--kfont);font-size:15px;font-weight:700}
+.target .link-muted{white-space:nowrap;flex:none}
+.savewarn[hidden]{display:none}.savewarn button{min-height:44px;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+#rescue{gap:20px}#rescue section{display:flex;flex-direction:column;gap:12px}#rescue p{margin:0;font-size:16px;line-height:1.4}
 .sumstats.sum3{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px}
 .sum3>div{padding:12px 14px;border-radius:16px;background:var(--fill);display:flex;flex-direction:column;gap:2px;min-width:0}
 .sum3 .lab{font-size:13px;color:var(--muted)}.sum3 .val{font-size:clamp(17px,5.6vw,22px);font-weight:800;white-space:nowrap}
@@ -3495,6 +3500,7 @@ window.__splT = performance.now();
   const tc = document.querySelector('meta[name="theme-color"]'); if (tc) { tc.dataset.app = tc.content; tc.content = document.documentElement.dataset.theme === 'light' ? '#FFFFFF' : '#000000'; }
 })();
 </script>
+<div id="saveWarn" class="savewarn" role="alert" hidden></div>
 <div id="app" class="app"></div>
 <div id="modal"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -3531,7 +3537,7 @@ window.__splT = performance.now();
    localStorage after every change, so a crash or reload never
    loses an active workout.
    ============================================================ */
-const KEY = 'traeningsapp.v1';
+const KEY = 'traeningsapp.v1', RESCUE_KEY = KEY + '.damaged'; // the second: a copy of data the app could not read
 const DAY = 86400000;
 const $app = document.getElementById('app');
 const $modal = document.getElementById('modal');
@@ -3578,6 +3584,7 @@ const fmtNum = (n) => nf.format(n);
 const fmtPlate = (n) => new Intl.NumberFormat('da-DK', { maximumFractionDigits: 2 }).format(n); // 1,25 kg plates
 const fmtTime = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const fmtClock = (s) => s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : fmtTime(s);
+const durParts = (ms) => { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? [Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'), L(' h', ' t')] : [String(m), ' min']; }; // the number big, the unit small beside it
 const fmtDur = (ms) => { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'; };
 const startOfDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const median = (a) => { const s = [...a].sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -4160,6 +4167,7 @@ function baseState() {
     badges: {}
   };
 }
+const measOf = (b) => { const o = {}; ['waist', 'neck', 'hip', 'fatManual'].forEach((k) => { if (b[k] != null) o[k] = b[k]; }); return o; };
 function emptyBody() { return { sex: null, height: null, weights: [], fatMode: 'navy', fatManual: null, waist: null, neck: null, hip: null }; }
 function demoState() {
   const s = baseState();
@@ -4230,23 +4238,30 @@ function migrate(s) {
   }
   return s;
 }
+let loadBad = null, saveBad = null; // data that could not be read, and since when saving has failed
 function load() {
+  let raw = null;
   try {
-    const raw = localStorage.getItem(KEY);
+    raw = localStorage.getItem(KEY);
     if (raw) { const s = migrate(JSON.parse(raw)); if (s && s.v === 2 && Array.isArray(s.routines) && Array.isArray(s.history)) return s; }
   } catch (e) { console.warn('Could not read saved data', e); }
+  if (raw) loadBad = { raw }; // there is data, but it can't be read: nothing is written over it until you choose (vRescue)
   return baseState(); // a new user starts empty; demo data only on request (Settings → Load demo data)
 }
 let saveTimer = null;
 function save(now) {
   clearTimeout(saveTimer);
-  const write = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('Could not save', e); } };
+  const write = () => {
+    if (loadBad) return;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); if (saveBad) { saveBad = null; saveWarn(); } }
+    catch (e) { console.warn('Could not save', e); const first = !saveBad; saveBad = saveBad || Date.now(); saveWarn(first); }
+  };
   if (now) write(); else saveTimer = setTimeout(write, 250);
 }
 
 let state = load();
 const ui = {
-  screen: state.active ? 'workout' : 'today', stack: [], routineId: null, dayId: null, liftId: null, period: 90,
+  screen: loadBad ? 'rescue' : state.active ? 'workout' : 'today', stack: [], routineId: null, dayId: null, liftId: null, period: 90,
   q: '', pickFor: null, modal: null, finish: null, nameDraft: '',
   goalDraft: null, editExId: null, exDraft: null,
   countryDraft: guessCountry(), bioDraft: '', userDraft: '', profUser: '', profCountry: '',
@@ -4280,7 +4295,22 @@ function lastSets(exId) {
   }
   return null;
 }
-function clampNext(r) { if (!r) return; if (!r.days.length || r.next >= r.days.length || r.next < 0) r.next = 0; }
+// what you did last time in the same set: warm-ups are matched with warm-ups, working sets with working sets
+function prevSet(e, si, prev = lastSets(e.exId)) {
+  if (!prev || !prev.length) return null;
+  if (isCardio(e.exId)) return prev[Math.min(si, prev.length - 1)];
+  const w = isWarm(e.sets[si]), of = prev.filter((x) => isWarm(x) === w); if (!of.length) return w ? prev[Math.min(si, prev.length - 1)] : null; // your first warm-up starts from last time's set
+  return of[Math.min(e.sets.slice(0, si).filter((x) => isWarm(x) === w).length, of.length - 1)];
+}
+function clampNext(r) { if (!r) return; if (!r.days.length || r.next >= r.days.length || r.next < 0) r.next = 0; if (r.mode === 'cycle') restPassed(r); }
+// a rest day in a cycle is over when its day is over: r.rest is the day it began (the day after your last workout, or the day you chose it)
+function restPassed(r) {
+  const d = r.days; if (!d.length || !d[r.next].rest) return;
+  if (r.rest == null) { const w = [...state.history].reverse().find((x) => d.some((y) => y.id === x.dayId)); if (!w) return; r.rest = dayPlus(w.start, 1); } // from before 0.44
+  const today = startOfDay(Date.now());
+  for (let k = 0; k < d.length && d[r.next].rest && r.rest < today; k++) { r.next = (r.next + 1) % d.length; r.rest = dayPlus(r.rest, 1); }
+}
+const dayPlus = (t, n) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d.getTime(); };
 function nextDay() {
   const r = activeRoutine();
   if (!r) return null;
@@ -4347,6 +4377,34 @@ function toast(msg) { // springs up from the bottom; a second message while one 
   $toast.textContent = msg; $toast.classList.add('show');
   if (again && !calm()) { $toast.classList.remove('bump'); void $toast.offsetWidth; $toast.classList.add('bump'); }
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $toast.classList.remove('show', 'bump'), 2400);
+}
+/* The phone could not save (full, or storage is blocked): a strip at the top stays until a save works again, and the first time a sheet says what to do */
+function saveWarn(open) {
+  const el = document.getElementById('saveWarn'); if (!el) return;
+  el.hidden = !saveBad;
+  if (!saveBad) { if (document.getElementById('saveBadSheet')) closeModal(); return; }
+  el.innerHTML = `<span>${L('Not saved on this phone', 'Ikke gemt på telefonen')}</span><button data-act="saveBadOpen">${L('What to do', 'Hvad gør jeg?')}</button>`;
+  if (open && !ui.modal && ui.screen !== 'summary') saveBadSheet();
+}
+function saveBadSheet() {
+  const t = new Date(saveBad || Date.now()).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  ui.modal = {};
+  mountModal(`<div class="backdrop" data-act="modalCancel"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt" data-act="noop" id="saveBadSheet">
+    <h2 id="mt">${L('Your changes are not saved', 'Dine ændringer er ikke gemt')}</h2>
+    <p>${L(`Since ${t} the phone has not let KAJZEN save. It is usually out of space. Keep the app open, or what you did since then is lost.`, `Siden ${t} har telefonen ikke ladet KAJZEN gemme. Som regel mangler den plads. Hold appen åben, ellers går det tabt, du har lavet siden da.`)}</p>
+    <p>${L('Free up some space, then try again. You can also save your finished workouts as a file.', 'Frigør lidt plads, og prøv igen. Du kan også gemme dine færdige træninger som en fil.')}</p>
+    <button class="btn" data-act="saveRetry">${L('Try again', 'Prøv igen')}</button>
+    <button class="btn ghost" data-act="exportCsv">${L('Save workouts as a file', 'Gem træninger som en fil')}</button>
+    <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button></div></div>`);
+  $modal.querySelector('[data-act="saveRetry"]').focus();
+}
+function vRescue() { // the saved data can't be read: it is left alone until you decide
+  return `<main class="screen" id="rescue"><header><h1 class="title">${L('Your data could not be opened', 'Dine data kunne ikke åbnes')}</h1></header>
+    <section><p>${L('Something in the saved data is damaged, so KAJZEN can’t read it. Nothing is deleted, and the app has not written over it.', 'Noget i de gemte data er beskadiget, så KAJZEN kan ikke læse dem. Intet er slettet, og appen har ikke gemt oven i dem.')}</p>
+      <p>${L('Try again first. If it does not help, save the data as a file, so it can be repaired later.', 'Prøv først igen. Hjælper det ikke, så gem dataene som en fil, så de kan repareres senere.')}</p></section>
+    <section><button class="btn" data-act="rescueRetry">${L('Try again', 'Prøv igen')}</button>
+      <button class="btn ghost" data-act="rescueFile">${L('Save the data as a file', 'Gem dataene som en fil')}</button>
+      <button class="btn-quiet danger" data-act="rescueReset">${L('Start with an empty app', 'Start med en tom app')}</button></section></main>`;
 }
 function confirmSheet({ title, text, ok, danger, onOk }) {
   ui.modal = { onOk };
@@ -4655,6 +4713,7 @@ function rcSwipeEnd() {
   else { S.el.style.transform = ''; S.el.style.opacity = ''; }
 }
 document.addEventListener('pointerup', rcSwipeEnd); document.addEventListener('pointercancel', rcSwipeEnd);
+const daysToTrain = () => 7 - todayIndex() - (state.history.some((w) => w.start >= startOfDay(Date.now())) ? 1 : 0); // days left this week, one workout a day: a warning only when it can still be done
 function personalLine() {
   const a = state.active; const H = state.history; const g = state.goal; const st = streakInfo();
   const cur = goalPeriods().slice(-1)[0]; const last = H[H.length - 1]; const nd = nextDay();
@@ -4665,14 +4724,15 @@ function personalLine() {
   if (!H.length) return state.routines.length ? L('Your first workout is the hardest one to start. Let’s go.', 'Den første træning er den sværeste at starte. Kom så.') : L('Set up your split, then your first workout is one tap away.', 'Lav dit split, så er din første træning ét tryk væk.');
   const gap = last ? Math.floor((today - startOfDay(last.start)) / DAY) : 0;
   if (gap >= 5) return L(`It has been ${gap} days. One workout gets you rolling again.`, `Det er ${gap} dage siden. Én træning får dig i gang igen.`);
-  if (g && g.per === 'week' && st.n > 0) { const need = g.count - cur.n; const left = 7 - todayIndex();
-    if (need > 0 && left <= need + 1) return L(`${need} more this week keeps your ${fmtStreak(st)} streak alive.`, `${need} mere i denne uge holder din streak på ${fmtStreakL(st)} i live.`);
+  if (g && g.per === 'week' && st.n > 0) { const need = st.need - cur.n; const left = daysToTrain();
+    if (need > 0 && need <= left && left <= need + 1) return L(`${need} more this week keeps your ${fmtStreak(st)} streak alive.`, `${need} mere i denne uge holder din streak på ${fmtStreakL(st)} i live.`);
     if (need <= 0) return L(`Weekly goal done${st.n > 1 ? `, ${fmtStreak(st)} in a row` : ''}. Anything extra is a bonus.`, `Ugemålet er nået${st.n > 1 ? `, ${fmtStreakL(st)} i træk` : ''}. Alt ekstra er bonus.`); }
   if (rankReady()) { const r = rankAll().filter((x) => !x.none && x.gap).sort((x, y) => y.p - x.p)[0];
     if (r && r.p >= 0.7) return L(`${exName(r.exId)} is close to ${rankName(r.nextRank)}: ${rankGapText(r).replace(/ to .*/, '')} to go.`, `${exName(r.exId)} er tæt på ${rankName(r.nextRank)}: ${rankGapText(r)}.`); }
   if (nd && nd.day && !nd.day.rest && nd.day.ex.length) { const e0 = nd.day.ex[0]; const ls = lastSets(e0.exId); const w = ls && ls.find((x) => !isWarm(x) && isWeightSet(x));
     const t0 = nextTarget(e0.exId, e0);
     if (t0 && t0.stall) return L(`${nd.day.name} next. ${exName(e0.exId)} has stalled, so today aims for ${fmtTarget(t0)}: a lighter week to build back up.`, `${nd.day.name} er næste. ${exName(e0.exId)} står stille, så i dag sigter vi efter ${fmtTarget(t0)}: en lettere uge til at bygge op igen.`);
+    if (t0 && t0.back) return L(`${nd.day.name} next. Start lighter: ${exName(e0.exId)} at ${fmtTarget(t0)}.`, `${nd.day.name} er næste. Start lettere: ${exName(e0.exId)} med ${fmtTarget(t0)}.`);
     if (t0) return L(`${nd.day.name} next. Today's target for ${exName(e0.exId)} is ${fmtTarget(t0)}${t0.up ? ', more weight than last time' : ''}.`, `${nd.day.name} er næste. Dagens mål for ${exName(e0.exId)} er ${fmtTarget(t0)}${t0.up ? ', mere vægt end sidst' : ''}.`);
     if (w) return L(`${nd.day.name} next. Last time you did ${exName(e0.exId)} ${(w.kg > 0 ? fmtNum(w.kg) : 'BW') + ' × ' + w.reps}. Beat it.`, `${nd.day.name} er næste. Sidst tog du ${exName(e0.exId)} ${(w.kg > 0 ? fmtNum(w.kg) : 'BW') + ' × ' + w.reps}. Slå det.`); }
   return L(`${cur.n} workout${cur.n === 1 ? '' : 's'} this ${per} so far. Keep it rolling.`, `${cur.n} træning${cur.n === 1 ? '' : 'er'} i ${perDa} indtil nu. Bliv ved.`);
@@ -4743,10 +4803,10 @@ function streakPillHtml() {
 }
 const fmtStreakL = (st) => L(fmtStreak(st), st.n + ' ' + (st.per === 'week' ? (st.n === 1 ? 'uge' : 'uger') : (st.n === 1 ? 'måned' : 'måneder')));
 function bestStreak() { // the longest run of goal-reaching periods in your history
-  const g = state.goal; const per = g ? g.per : 'week'; const need = g ? g.count : 1;
+  const g = state.goal; const per = g ? g.per : 'week';
   const key = (t) => { const d = new Date(t); return per === 'week' ? weekKey(t) : d.getFullYear() * 12 + d.getMonth(); };
   const counts = {}; state.history.forEach((w) => { const k = key(w.start); counts[k] = (counts[k] || 0) + 1; });
-  const ok = Object.keys(counts).filter((k) => counts[k] >= need).map(Number).sort((x, y) => x - y);
+  const ok = Object.keys(counts).filter((k) => counts[k] >= (per === 'week' ? needIn(+k, +k + 7 * DAY) : needIn(new Date(Math.floor(k / 12), k % 12, 1).getTime(), new Date(Math.floor(k / 12), k % 12 + 1, 1).getTime()))).map(Number).sort((x, y) => x - y);
   const step = per === 'week' ? 7 * DAY : 1;
   let best = 0, run = 0, prev = null;
   ok.forEach((k) => { run = prev != null && Math.abs(k - prev - step) < DAY / 2 ? run + 1 : 1; best = Math.max(best, run); prev = k; });
@@ -4754,7 +4814,7 @@ function bestStreak() { // the longest run of goal-reaching periods in your hist
 }
 function sideHtml() {
   const s = state.settings; const st = streakInfo(); const g = state.goal;
-  const per = goalPeriods().slice(-8); const need = g ? g.count : 1;
+  const per = goalPeriods().slice(-8);
   const o = rankReady() ? overallRank(rankAll()) : null; const r = o && o.t != null ? o : null;
   const seen = state.notesSeen || 0; const notes = state.notes.slice(0, 3); const n = unreadNotes();
   const handle = s.username ? '@' + esc(s.username) : L('Your profile', 'Din profil');
@@ -4764,7 +4824,7 @@ function sideHtml() {
       <button class="shead" data-act="sideGo" data-to="profile"><span class="sidebtn">${avatarFace(s.name)}</span><span><span style="display:block;font-size:17px;font-weight:600" id="sideName">${esc(s.name || L('You', 'Dig'))}</span><span style="display:block;font-size:13px;color:var(--faint)">${handle}</span></span></button>
       <div class="slabel"><span>${L('Streak', 'Streak')}</span></div>
       <div class="sbox" id="sideStreak"><div class="sbig">${smallFlame(st.n > 0, 26)}<b>${st.n}</b><span class="muted">${L(st.per === 'week' ? (st.n === 1 ? 'week in a row' : 'weeks in a row') : (st.n === 1 ? 'month in a row' : 'months in a row'), st.per === 'week' ? 'uger i træk' : 'måneder i træk')}</span></div>
-        <div class="sweeks" style="grid-template-columns:repeat(${per.length},1fr)" aria-hidden="true">${per.map((x) => `<span class="${x.n >= need ? 'on' : ''}"></span>`).join('')}</div>
+        <div class="sweeks" style="grid-template-columns:repeat(${per.length},1fr)" aria-hidden="true">${per.map((x) => `<span class="${x.n >= x.need ? 'on' : ''}"></span>`).join('')}</div>
         <div class="muted small" style="margin-top:8px">${L('Best', 'Bedste')}: ${fmtStreakL({ n: bestStreak(), per: st.per })}</div></div>
       <div class="slabel"><span>${L('Rank', 'Rank')}</span></div>
       <button class="sbox" id="rankCorner" data-act="sideGo" data-to="openRanks" aria-label="${r ? L('Your rank: ', 'Din rank: ') + esc(rankName(r)) : L('Strength ranks', 'Styrke-ranks')}">
@@ -4789,7 +4849,7 @@ function setSide(open) { // slides without a re-render, so the slide plays; the 
   else if (b) b.focus({ preventScroll: true });
 }
 function setVal(e, si) { // what a set shows: typed values, else last time's
-  const s = e.sets[si]; const prev = lastSets(e.exId); const p = prev ? prev[Math.min(si, prev.length - 1)] : null;
+  const s = e.sets[si]; const prev = lastSets(e.exId); const p = prevSet(e, si, prev);
   const kg = s.kg !== '' && s.kg != null ? parseNum(s.kg) : p && isWeightSet(p) ? p.kg : null;
   const reps = s.reps !== '' && s.reps != null ? s.reps : p && isWeightSet(p) ? p.reps : null;
   return kg == null && reps == null ? '' : (kg == null ? '–' : kg > 0 ? fmtNum(kg) : 'BW') + ' × ' + (reps ?? '–');
@@ -4874,7 +4934,7 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
       h += `<div class="set-grid set-head"><span>${L('Set', 'Sæt')}</span><span>${L('Previous', 'Sidst')}</span><span>${eqOf(e.exId) === 'Bodyweight' ? '+kg' : 'kg'}</span><span>Reps</span><span></span></div>`;
       let work = 0;
       e.sets.forEach((st, si) => {
-        const p = prev ? prev[Math.min(si, prev.length - 1)] : null;
+        const p = prevSet(e, si, prev);
         const type = st.type || 'normal'; if (type !== 'warmup') work++;
         const kgVal = st.done && parseNum(st.kg) !== null ? fmtNum(parseNum(st.kg)) : st.kg;
         const pv = p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') + ' × ' + p.reps : '–';
@@ -4898,9 +4958,9 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
 function cleanSets(e) {
   // the sets of an active exercise that were ticked and are valid, in history format
   if (isCardio(e.exId)) {
-    return e.sets.filter((s) => s.done).map((s) => ({ min: parseNum(s.min), km: parseNum(s.km), inc: parseNum(s.inc) })).filter((s) => s.min !== null && s.min > 0);
+    return e.sets.filter((s) => s.done).map((s) => ({ min: parseNum(s.min), km: parseNum(s.km), inc: parseNum(s.inc), ...(s.at != null ? { at: s.at } : {}) })).filter((s) => s.min !== null && s.min > 0);
   }
-  return e.sets.filter((s) => s.done).map((s) => { const o = { kg: parseNum(s.kg), reps: parseNum(s.reps) }; if (s.type && s.type !== 'normal') o.type = s.type; return o; })
+  return e.sets.filter((s) => s.done).map((s) => { const o = { kg: parseNum(s.kg), reps: parseNum(s.reps) }; if (s.type && s.type !== 'normal') o.type = s.type; if (s.at != null) o.at = s.at; return o; })
     .filter((s) => s.kg !== null && s.reps !== null && s.reps >= 1);
 }
 function summarize(a) {
@@ -6271,17 +6331,40 @@ function exRange(exId) { // the rep range from your splits, active split first
 }
 function liftSessions(exId) {
   const out = [];
-  state.history.forEach((w) => { const e = w.ex.find((x) => x.exId === exId); if (!e) return; const ws = e.sets.filter((s) => isWeightSet(s) && !isWarm(s)); const b = bestSet(ws); if (b) out.push({ t: w.start, sets: ws, b, e: e1(b) }); });
+  state.history.forEach((w) => { const e = w.ex.find((x) => x.exId === exId); if (!e) return; const ws = e.sets.filter((s) => isWeightSet(s) && !isWarm(s)); const b = bestSet(ws); if (b) out.push({ t: w.start, sets: ws, b, e: e1(b), p: Math.max(...ws.map(e1)) }); }); // p: every set counts, also above 12 reps, so 12 → 15 reps is progress
   return out;
 }
-// stalled: the last 4 sessions, spread over 2+ weeks and recent, never beat your earlier best and did not rise
-function stallInfo(exId, S = liftSessions(exId)) {
-  if (S.length < 6) return null;
-  const rec = S.slice(-4), old = S.slice(0, -4);
-  if (rec[3].t - rec[0].t < 14 * DAY || Date.now() - rec[3].t > 35 * DAY) return null;
-  const peak = Math.max(...old.map((s) => s.e)), best = Math.max(...rec.map((s) => s.e));
-  if (best > peak * 1.005 || rec[3].e > rec[0].e * 1.005) return null;
+const topKg = (s) => Math.max(...s.sets.map((x) => x.kg));
+const BREAK = 21 * DAY; // this long without a lift is a break: what came before no longer says what you can do today
+// the sessions since the last break, and which of them were a lighter week (about 10% off): at most 2 in a row, a third is your new level
+function liftRun(S) {
+  let from = 0; for (let i = 1; i < S.length; i++) if (S[i].t - S[i - 1].t >= BREAK) from = i;
+  const run = S.slice(from), light = []; let base = [], n = 0;
+  run.forEach((s, i) => {
+    const kg = topKg(s), l = base.length > 0 && kg > 0 && kg <= Math.max(...base.map(topKg)) * 0.93 && s.p <= Math.max(...base.map((x) => x.p)) * 0.95;
+    n = l ? n + 1 : 0; light[i] = l && n < 3;
+    if (l && n >= 3) { base = [s]; n = 0; } else if (!l) base = [...base, s].slice(-6);
+  });
+  return { run, light };
+}
+// stalled: the last 4 sessions, spread over 2+ weeks and recent, never beat your earlier best and did not rise. A lighter week starts the count again
+function stallInfo(exId, S = liftSessions(exId), now = Date.now()) {
+  const { run, light } = liftRun(S);
+  if (run.length < 6 || run.length - 1 - light.lastIndexOf(true) < 4) return null;
+  const rec = run.slice(-4), old = run.filter((s, i) => i < run.length - 4 && !light[i]);
+  if (!old.length || rec[3].t - rec[0].t < 14 * DAY || now - rec[3].t > 35 * DAY) return null;
+  const peak = Math.max(...old.map((s) => s.p)), best = Math.max(...rec.map((s) => s.p));
+  const atTop = (s) => s.sets.filter((x) => x.kg === topKg(s)), reps = (s) => atTop(s).reduce((t, x) => t + x.reps, 0);
+  const more = topKg(rec[3]) === topKg(rec[0]) && atTop(rec[3]).length === atTop(rec[0]).length && reps(rec[3]) > reps(rec[0]) + 1; // more reps in all at the same weight
+  if (best > peak * 1.005 || rec[3].p > rec[0].p * 1.005 || more) return null;
   return { since: rec[0].t, n: rec.length, peak };
+}
+// a lighter week the app asked for: the stalled session to go back to, and whether the week is over
+function deloadInfo(exId, S) {
+  const { run, light } = liftRun(S); let k = run.length; while (k > 0 && light[k - 1]) k--;
+  if (k === run.length || k === 0) return null;
+  const stall = stallInfo(exId, run.slice(0, k), run[k].t);
+  return stall ? { stall, from: run[k - 1], over: startOfDay(Date.now()) - startOfDay(run[k].t) >= 6 * DAY } : null;
 }
 const fmtTarget = (t) => (t.kg > 0 ? fmtNum(t.kg) + ' kg' : 'BW') + ' × ' + t.reps;
 const fmtDay = (t) => new Date(t).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' });
@@ -6292,10 +6375,20 @@ function nextTarget(exId, range) {
     const kg = range && range.kg > 0 ? range.kg : null; if (kg === null) return null;
     return { kg, reps: range.min || 8, start: true, why: L('Starting weight from the split you imported. Change it if it feels too heavy.', 'Startvægt fra det split, du importerede. Ret den, hvis den føles for tung.') };
   }
-  const last = S[S.length - 1]; const r = range && range.min && range.max ? range : exRange(exId);
+  const dl = deloadInfo(exId, S);
+  const last = dl && dl.over ? dl.from : S[S.length - 1]; const r = range && range.min && range.max ? range : exRange(exId);
   const top = Math.max(...last.sets.map((s) => s.kg)); const atTop = last.sets.filter((s) => s.kg === top);
   const lo = Math.min(...atTop.map((s) => s.reps)), hi = Math.max(...atTop.map((s) => s.reps));
   const stall = stallInfo(exId, S); const step = top >= 20 ? 2.5 : 1; const kg = (v) => fmtNum(v) + ' kg';
+  const away = Date.now() - S[S.length - 1].t;
+  if (away >= BREAK) { // back after a break: lighter the longer it was, the same reps, then up again from there
+    const f = away < 28 * DAY ? 0.95 : away < 56 * DAY ? 0.9 : 0.8, wk = Math.round(away / (7 * DAY));
+    const why = L(`First time in ${wk} weeks. Start a little lighter, then build back up.`, `Første gang i ${wk} uger. Start lidt lettere, og byg så op igen.`);
+    if (top === 0) return { kg: 0, reps: Math.max(1, Math.round(hi * f)), back: true, why };
+    return { kg: Math.max(Math.min(roundKg(top * f), top - step), Math.min(top, step)), reps: r ? Math.min(r.max, Math.max(r.min, lo)) : lo, back: true, why };
+  }
+  if (dl && !dl.over) return { kg: top, reps: hi, stall: dl.stall, deload: true, why: L('Still your lighter week. Same weight and reps, then build back up.', 'Stadig din lettere uge. Samme vægt og reps, og byg så op igen.') };
+  if (dl) return { kg: top, reps: r ? Math.min(r.max, Math.max(r.min, lo)) : lo, up: true, why: L(`The lighter week is over. Go back to ${kg(top)} and build from there.`, `Den lettere uge er slut. Gå tilbage til ${kg(top)}, og byg videre derfra.`) };
   if (top === 0) return { kg: 0, reps: hi + 1, stall, why: L('One more rep than your best set last time.', 'Én rep mere end dit bedste sæt sidst.') };
   if (stall) return { kg: Math.min(roundKg(top * 0.9), top - step), reps: hi, stall, deload: true,
     why: L(`No progress in ${stall.n} sessions since ${fmtDay(stall.since)}. Take about 10% off at the same reps for a week, then build back up. Or try a new rep range.`,
@@ -6308,7 +6401,7 @@ function nextTarget(exId, range) {
 }
 function targetLineHtml(e, ei) {
   const t = nextTarget(e.exId, e); if (!t) return '';
-  return `<div class="target${t.stall ? ' stall' : ''}" id="tg-${ei}"><span>${t.stall ? L('Stalled · try', 'Står stille · prøv') : t.start ? L('Start at', 'Start med') : L('Target', 'Mål')} <span class="mono">${esc(fmtTarget(t))}</span>${t.up ? ` <span class="pos">${L('↑ heavier', '↑ tungere')}</span>` : ''}</span>
+  return `<div class="target${t.stall ? ' stall' : ''}" id="tg-${ei}"><span>${t.stall ? L('Stalled · try', 'Står stille · prøv') : t.back ? L('Start lighter', 'Start lettere') : t.start ? L('Start at', 'Start med') : L('Target', 'Mål')} <span class="mono">${esc(fmtTarget(t))}</span>${t.up ? ` <span class="pos">${L('↑ heavier', '↑ tungere')}</span>` : ''}</span>
     <button class="link-muted" data-act="useTarget" data-e="${ei}" aria-label="${L('Fill the open sets with', 'Udfyld de åbne sæt med')} ${esc(fmtTarget(t))}">${L('Use', 'Brug')}</button></div>`;
 }
 function nextSessionHtml(id) {
@@ -6986,15 +7079,33 @@ function vBodyProgress() { // 0.42: as the draft AppF4Body
   </main>`;
 }
 
+/* The goals you have had, so a new goal never judges the weeks before it. state.goalLog = [{ t, g }], oldest first; the last one is state.goal. */
+const sameGoal = (a, b) => (!a && !b) || (!!a && !!b && a.per === b.per && a.count === b.count);
+function goalLog() { const G = state.goalLog, l = G && G[G.length - 1]; return l && sameGoal(l.g, state.goal) ? G : [{ t: 0, g: state.goal ? { ...state.goal } : null }]; }
+function setGoal(g) {
+  const log = goalLog().slice(), now = Date.now();
+  if (!state.history.length) log.length = 0; // nothing to judge yet
+  else while (log.length && log[log.length - 1].t >= weekKey(now)) log.pop(); // changed your mind this week: only the last one counts
+  if (!log.length) log.push({ t: 0, g }); else if (!sameGoal(log[log.length - 1].g, g)) log.push({ t: now, g });
+  state.goal = g; state.goalLog = log;
+}
+const goalNeed = (g, per) => (!g ? (per === 'week' ? 1 : 4) : g.per === per ? g.count : per === 'week' ? Math.max(1, Math.floor(g.count / 4.5)) : g.count * 4); // a goal per week read as per month, and the other way
+function needIn(s, e) { // what a week or month needed: the goal at the time, and the lower one if you changed it on the way
+  const per = state.goal ? state.goal.per : 'week', log = goalLog();
+  if (log.length === 1) return state.goal ? state.goal.count : 1;
+  return Math.min(...log.filter((x, i) => x.t < e && (i + 1 >= log.length || log[i + 1].t > s)).map((x) => goalNeed(x.g, per)));
+}
+
 /* Streak: periods in a row where you hit your goal (or trained at least once without a goal).
    The current week/month only counts once it is hit, but it never breaks the streak before it is over. */
 function streakInfo() {
-  const g = state.goal; const per = g ? g.per : 'week'; const need = g ? g.count : 1;
+  const g = state.goal; const per = g ? g.per : 'week';
   const now = new Date(Date.now());
   const startOf = (k) => (per === 'week' ? startOfDay(Date.now() - todayIndex() * DAY) - k * 7 * DAY : new Date(now.getFullYear(), now.getMonth() - k, 1).getTime());
   const count = (k) => { const s = startOf(k), e = k === 0 ? Infinity : startOf(k - 1); return state.history.filter((w) => w.start >= s && w.start < e).length; };
+  const need = needIn(startOf(0), Date.now() + 1);
   let n = count(0) >= need ? 1 : 0; let k = 1;
-  while (k < 520 && count(k) >= need) { n++; k++; }
+  while (k < 520 && count(k) >= needIn(startOf(k), startOf(k - 1))) { n++; k++; }
   return { n, per, need };
 }
 const fmtStreak = (st) => st.n + ' ' + st.per + (st.n === 1 ? '' : 's');
@@ -7009,7 +7120,7 @@ function goalPeriods() {
     const now = new Date(Date.now());
     for (let k = 5; k >= 0; k--) { const s = new Date(now.getFullYear(), now.getMonth() - k, 1).getTime(); out.push({ s, e: new Date(now.getFullYear(), now.getMonth() - k + 1, 1).getTime(), label: k === 0 ? 'Now' : new Date(s).toLocaleDateString('en-GB', { month: 'short' }) }); }
   }
-  out.forEach((b) => { b.n = state.history.filter((w) => w.start >= b.s && w.start < b.e).length; });
+  out.forEach((b, i) => { b.n = state.history.filter((w) => w.start >= b.s && w.start < b.e).length; b.need = i === out.length - 1 ? (g ? g.count : 1) : needIn(b.s, b.e); });
   return out;
 }
 function goalStats() {
@@ -7018,8 +7129,8 @@ function goalStats() {
   const days = new Set(inRange.map((w) => startOfDay(w.start))).size;
   const weeks = Math.max(1, (Date.now() - from) / (7 * DAY));
   const done = P.slice(0, -1); // the current period is not over yet
-  const hit = g ? done.filter((b) => b.n >= g.count).length : 0;
-  const rate = g && done.length ? done.reduce((t, b) => t + Math.min(1, b.n / g.count), 0) / done.length : null;
+  const hit = g ? done.filter((b) => b.n >= b.need).length : 0;
+  const rate = g && done.length ? done.reduce((t, b) => t + Math.min(1, b.n / b.need), 0) / done.length : null;
   return { g, P, days, avg: inRange.length / weeks, hit, done: done.length, rate };
 }
 function goalNowHtml() {
@@ -7029,10 +7140,10 @@ function goalNowHtml() {
 }
 function goalChartHtml() {
   const st = goalStats(); const g = st.g; const unit = g ? g.per : 'week';
-  const max = g ? Math.max(1.5, ...st.P.map((b) => b.n / g.count)) : Math.max(1, ...st.P.map((b) => b.n));
+  const max = g ? Math.max(1.5, ...st.P.map((b) => b.n / b.need)) : Math.max(1, ...st.P.map((b) => b.n));
   const bars = st.P.map((b, i) => {
-    const v = g ? b.n / g.count : b.n; const h = Math.round(v / max * 100);
-    const isNow = i === st.P.length - 1; const ok = g && b.n >= g.count;
+    const v = g ? b.n / b.need : b.n; const h = Math.round(v / max * 100);
+    const isNow = i === st.P.length - 1; const ok = g && b.n >= b.need;
     return `<div class="gcol"><span class="gval">${g ? Math.round(v * 100) : b.n}</span><div class="gtrack"><div class="gbar${ok ? ' hit' : ''}${isNow ? ' now' : ''}" style="height:${h}%"></div></div><span class="glab">${b.label}</span></div>`;
   }).join('');
   const line = g ? `<div class="gline" style="bottom:calc(16px + ${(1 / max).toFixed(3)} * 118px)"><span>Goal</span></div>` : '';
@@ -7173,8 +7284,8 @@ function vSummary() {
   // records: the headline above already says how many
   if (S.upLifts) rows.push(['Weight', `+${fmtNum(Math.round(S.upKg * 10) / 10)} kg on ${S.upLifts} lift${S.upLifts > 1 ? 's' : ''}`]);
   if (S.cMin && S.volume > 0) rows.push(['Cardio', fmtCardio({ min: S.cMin, km: S.cKm })]);
-  const dm = fmtDur(S.dur).match(/^(\d+) min$/); // the number counts up, the unit stays small beside it (AppD4Summary)
-  const stats = [[dm ? dm[1] : fmtDur(S.dur), dm ? ' min' : '', L('Time', 'Tid')], [String(S.sets), '', L('Sets', 'Sæt')], S.volume > 0 ? [fmtNum(Math.round(S.volume)), ' kg', L('Volume', 'Volumen')] : S.cMin ? [fmtCardio({ min: S.cMin }), '', 'Cardio'] : null].filter(Boolean);
+  const stats = [[...durParts(S.dur), L('Time', 'Tid')], // the number counts up, the unit stays small beside it (AppD4Summary); 1:15 h from an hour on
+    [String(S.sets), '', L('Sets', 'Sæt')], S.volume > 0 ? [fmtNum(Math.round(S.volume)), ' kg', L('Volume', 'Volumen')] : S.cMin ? [fmtCardio({ min: S.cMin }), '', 'Cardio'] : null].filter(Boolean);
   const intro = S.intro && !window.__noFinFx; S.intro = false;
   if (intro) finStart();
   const n = S.count || state.history.length, c = cardInfo(n), before = S.streakBefore == null ? S.streak.n : S.streakBefore;
@@ -7499,7 +7610,8 @@ const monthKey = (t) => { const d = new Date(t); return new Date(d.getFullYear()
 // one pass over the history in time order: running totals, every PR, and when each badge was earned
 function historyScan() {
   const H = [...state.history].sort((a, b) => a.start - b.start);
-  const g = state.goal; const pkey = g && g.per === 'month' ? monthKey : weekKey; const need = g ? g.count : 1;
+  const g = state.goal; const pkey = g && g.per === 'month' ? monthKey : weekKey, needs = {};
+  const need = (k) => needs[k] || (needs[k] = needIn(k, pkey(k + (pkey === monthKey ? 32 : 8) * DAY)));
   const S = { workouts: 0, streak: 0, prs: 0, volume: 0, km: 0, early: 0, night: 0, full: 0, rank: 0, goalw: 0, card: 1, long: 0, bigday: 0, prday: 0, weekend: 0, newyear: 0, xmas: 0, fsplit: 0, friends: 0, og: 0 };
   const rsex = rankSex(); const rOk = !!rsex && state.body.weights.length > 0;
   const perN = {}, weeks = {}, best = {}, earned = {}, prs = [], wkDays = {}, wkSplit = {}, wkEnd = {};
@@ -7528,8 +7640,8 @@ function historyScan() {
     });
     if (wv >= 10000) S.bigday++; if (wp >= 3) S.prday++;
     if (groups.size >= 6) S.full = 1;
-    const pk = pkey(w.start); perN[pk] = (perN[pk] || 0) + 1; if (perN[pk] === need) S.goalw++;
-    let run = 0; for (let k = pk; perN[k] >= need; k = pkey(k - 3 * DAY)) run++;
+    const pk = pkey(w.start); perN[pk] = (perN[pk] || 0) + 1; if (perN[pk] === need(pk)) S.goalw++;
+    let run = 0; for (let k = pk; perN[k] >= need(k); k = pkey(k - 3 * DAY)) run++;
     S.streak = Math.max(S.streak, run);
     BADGES.forEach((b) => { if (!earned[b.id] && S[b.k] >= b.n) earned[b.id] = w.end || w.start; });
   });
@@ -7665,7 +7777,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.43';
+const FAQ_VERSION = '0.44';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -7688,11 +7800,11 @@ const FAQ = {
       'From your last sets of that exercise and the rep range in your split. Until every set reaches the top of the range, the target is one more rep. When they all do, the weight goes up.',
       'Ud fra dine sidste sæt i øvelsen og rep-intervallet i dit split. Indtil alle sæt når toppen af intervallet, er målet én rep mere. Når de alle gør, går vægten op.'],
     ['Why is a target lighter than last time?', 'Hvorfor er et mål lettere end sidst?',
-      'The lift has stalled: 4 sessions over at least 2 weeks without beating your earlier best. A week at about 10% less, with the same reps, usually gets it moving again.',
-      'Løftet står stille: 4 træninger over mindst 2 uger uden at slå dit tidligere bedste. En uge med cirka 10% mindre og de samme reps får det som regel i gang igen.'],
+      'Either the lift has stalled: 4 sessions over at least 2 weeks without beating your earlier best. Then you get one week at about 10% less, and after that you go back to the weight you had. Or it is 3 weeks or more since you did it: then you start 5 to 20% lighter, depending on how long it was, and build back up.',
+      'Enten står løftet stille: 4 træninger over mindst 2 uger uden at slå dit tidligere bedste. Så får du én uge med cirka 10% mindre, og derefter går du tilbage til den vægt, du havde. Eller også er det 3 uger eller mere siden, du lavede det: så starter du 5 til 20% lettere, alt efter hvor længe det var, og bygger op igen.'],
     ['How does the streak work?', 'Hvordan virker streaken?',
-      'The flame at the top counts how many weeks (or months) in a row you have reached your goal. Tap it for your best streak. Change the goal under Profile › Overview › Goal.',
-      'Flammen øverst tæller, hvor mange uger (eller måneder) i træk du har nået dit mål. Tryk på den for at se din bedste streak. Du ændrer målet under Profile › Overview › Goal.'],
+      'The flame at the top counts how many weeks (or months) in a row you have reached your goal. Tap it for your best streak. Change the goal under Profile › Overview › Goal: a new goal counts from now on, and earlier weeks keep the goal you had then.',
+      'Flammen øverst tæller, hvor mange uger (eller måneder) i træk du har nået dit mål. Tryk på den for at se din bedste streak. Du ændrer målet under Profile › Overview › Goal: et nyt mål gælder fra nu af, og tidligere uger beholder det mål, du havde dengang.'],
     ['Can I train another day than the one shown?', 'Kan jeg træne en anden dag end den viste?',
       'Yes. Tap Choose another day. To switch split, tap the split’s name on the card.',
       'Ja. Tryk Choose another day. For at skifte split, tryk på splittets navn på kortet.']
@@ -7717,8 +7829,8 @@ const FAQ = {
       'It fills the sets you haven’t ticked with today’s target. You can still change each number.',
       'Den udfylder de sæt, du ikke har afkrydset, med dagens mål. Du kan stadig rette hvert tal.'],
     ['How do warm-up, drop and failure sets work?', 'Hvordan virker opvarmnings-, drop- og failure-sæt?',
-      'Tap the set number to switch between a normal set, W (warm-up), D (drop set) and F (to failure). Warm-ups don’t count as hard sets.',
-      'Tryk på sætnummeret for at skifte mellem almindeligt sæt, W (opvarmning), D (drop-sæt) og F (til failure). Opvarmning tæller ikke som hårde sæt.'],
+      'Tap the set number to switch between a normal set, W (warm-up), D (drop set) and F (to failure). Warm-ups don’t count as hard sets. The sets in your split are working sets: next time your warm-ups come before them.',
+      'Tryk på sætnummeret for at skifte mellem almindeligt sæt, W (opvarmning), D (drop-sæt) og F (til failure). Opvarmning tæller ikke som hårde sæt. Sættene i dit split er arbejdssæt: næste gang ligger din opvarmning før dem.'],
     ['Where are superset, notes and the plate calculator?', 'Hvor er superset, noter og pladeberegneren?',
       'In the ⋯ menu on each exercise, together with history, moving the exercise, warm-up sets and removing it. Swipe the menu down to close it.',
       'I ⋯-menuen på hver øvelse sammen med historik, flyt øvelse, opvarmningssæt og fjern øvelse. Swipe menuen ned for at lukke den.'],
@@ -7734,8 +7846,8 @@ const FAQ = {
       'The days you train, each with its exercises, sets and rep ranges. Your active split decides the next workout on Today.',
       'De dage, du træner, hver med øvelser, sæt og rep-intervaller. Dit aktive split bestemmer den næste træning på I dag.'],
     ['What is the difference between Cycle and Weekdays?', 'Hvad er forskellen på Cyklus og Ugedage?',
-      'Cycle runs the days in order, whatever the weekday, and starts over at the end. Weekdays ties each day to a weekday, so Monday is always the same workout.',
-      'Cyklus kører dagene i rækkefølge uanset ugedag og starter forfra til sidst. Ugedage knytter hver dag til en ugedag, så mandag altid er den samme træning.'],
+      'Cycle runs the days in order, whatever the weekday, and starts over at the end. A rest day moves on by itself the next day. Weekdays ties each day to a weekday, so Monday is always the same workout.',
+      'Cyklus kører dagene i rækkefølge uanset ugedag og starter forfra til sidst. En hviledag går videre af sig selv næste dag. Ugedage knytter hver dag til en ugedag, så mandag altid er den samme træning.'],
     ['How do I share a split with a friend?', 'Hvordan deler jeg et split med en ven?',
       'Tap Share at the top of Routines, pick the split and tap Share split (or open the split and tap Share split). You choose whether your weights go with it, and send the file by Messages, AirDrop or mail. Your friend taps Share here, then Import a split, and picks the file.',
       'Tryk Del øverst på Routines, vælg splittet, og tryk Del split (eller åbn splittet, og tryk Del split). Du vælger, om dine vægte følger med, og sender filen med Beskeder, AirDrop eller mail. Din ven trykker Del her, så Importér et split, og vælger filen.'],
@@ -7840,6 +7952,9 @@ const FAQ = {
     ['Where is my data kept?', 'Hvor er mine data gemt?',
       'Only on this phone, in this browser. Nothing is sent anywhere. Read more in Settings › Privacy.',
       'Kun på denne telefon, i denne browser. Intet bliver sendt nogen steder hen. Læs mere under Settings › Privacy.'],
+    ['What does “Not saved on this phone” mean?', 'Hvad betyder “Ikke gemt på telefonen”?',
+      'The phone did not let the app save, usually because it is out of space. Keep the app open, free up space and tap What to do, then Try again. The line goes away when everything is saved.',
+      'Telefonen lod ikke appen gemme, som regel fordi den mangler plads. Hold appen åben, frigør plads, og tryk på Hvad gør jeg?, og så Prøv igen. Linjen forsvinder, når alt er gemt.'],
     ['How do I keep a backup or move to a new phone?', 'Hvordan tager jeg backup eller flytter til en ny telefon?',
       'Export all workouts as a CSV file under Exercises and data, and import it on the new phone with Import. Do it before you delete the app from the home screen: on iPhone that deletes its data too.',
       'Eksportér alle træninger som en CSV-fil under Exercises and data, og importér den på den nye telefon med Import. Gør det, før du sletter appen fra hjemmeskærmen: på iPhone sletter det også dens data.'],
@@ -8274,8 +8389,8 @@ function checkNotes() { // the day-based ones; safe to call often, every note ha
   if (H.length || state.routines.length) pushNote({ kind: 'quests', title: 'New quests this week', body: weekQuests().map((q) => q.title).join(' · '), act: 'openArena', key: 'quests:' + wk });
   const g = state.goal; const st = streakInfo();
   if (g && g.per === 'week' && st.n > 0) {
-    const need = g.count - goalPeriods().slice(-1)[0].n; const daysLeft = 7 - todayIndex();
-    if (need > 0 && daysLeft <= need + 1) pushNote({ kind: 'streak', title: `Your ${fmtStreak(st)} streak is at risk`, body: `${need} more workout${need === 1 ? '' : 's'} by Sunday keeps it going.`, act: 'tabToday', key: 'risk:' + wk });
+    const need = st.need - goalPeriods().slice(-1)[0].n; const left = daysToTrain();
+    if (need > 0 && need <= left && left <= need + 1) pushNote({ kind: 'streak', title: `Your ${fmtStreak(st)} streak is at risk`, body: L(`${need} more workout${need === 1 ? '' : 's'} by Sunday keeps it going.`, `${need} træning${need === 1 ? '' : 'er'} mere inden søndag er slut holder den i gang.`), act: 'tabToday', key: 'risk:' + wk });
   }
   checkGoals();
   // every Monday: how close you are to each goal you set before this week, and what last week added
@@ -8879,7 +8994,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.43' };
+const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.44' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -8888,6 +9003,8 @@ const PRIVACY = [
     [`KAJZEN Training Club is made by Tobias Sejer Lind and Victor Aaby Aaes. Contact: ${PRIVACY_CONTACT}`, `KAJZEN Training Club er lavet af Tobias Sejer Lind og Victor Aaby Aaes. Kontakt: ${PRIVACY_CONTACT}`]]],
   ['What the app keeps, and where', 'Hvad appen gemmer, og hvor', [
     ['Your name, username, country and bio; your sex, height, weight and body measurements; your goal, splits, workouts, notes and settings. They are kept in this browser’s storage on this phone.', 'Dit navn, brugernavn, land og bio; dit køn, din højde, vægt og dine kropsmål; dit mål, dine splits, træninger, noter og indstillinger. De gemmes i browserens lager på denne telefon.'],
+    ['For each workout, when it started and ended and when you ticked each set. When you change a body measurement, the earlier ones are kept with their dates.', 'For hver træning, hvornår den startede og sluttede, og hvornår du krydsede hvert sæt af. Når du ændrer et kropsmål, gemmes de tidligere med deres datoer.'],
+    ['If the saved data is damaged and you choose to start with an empty app, a copy of it stays on this phone until you delete all data.', 'Hvis de gemte data er beskadiget, og du vælger at starte med en tom app, bliver en kopi af dem på denne telefon, indtil du sletter alle data.'],
     ['Your profile picture, banner and progress photos. They are kept in the browser’s database on this phone.', 'Dit profilbillede, banner og dine fremskridtsbilleder. De gemmes i browserens database på denne telefon.'],
     ['The screen you were on, so a refresh keeps your place. It is forgotten when the app is closed.', 'Den skærm, du var på, så en opdatering holder din plads. Den glemmes, når appen lukkes.'],
     ['If you write your email on the sign-in screen, it is kept on this phone until accounts open. Your password is never saved. If you choose Apple, Google or Proton, only that choice is kept; nothing is sent to them.', 'Hvis du skriver din e-mail på login-skærmen, gemmes den på denne telefon, indtil konti åbner. Din adgangskode gemmes aldrig. Hvis du vælger Apple, Google eller Proton, gemmes kun det valg; der sendes intet til dem.'],
@@ -8923,8 +9040,22 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.43';
+const VERSION = '0.44';
 const CHANGELOG = [
+  ['0.44', [
+    ['The app tells you when the phone could not save, and what to do', 'Appen siger til, når telefonen ikke kunne gemme, og hvad du kan gøre'],
+    ['Saved data that is damaged is never written over: you can try again or save it as a file', 'Gemte data, der er beskadiget, bliver aldrig overskrevet: du kan prøve igen eller gemme dem som en fil'],
+    ['A stalled lift gets one lighter week, then you go back to the weight you had', 'Et løft, der står stille, får én lettere uge, og så går du tilbage til den vægt, du havde'],
+    ['After 3 weeks or more away from a lift, the target starts lighter', 'Efter 3 uger eller mere uden et løft starter målet lettere'],
+    ['More reps above 12 count as progress, so those lifts are no longer called stalled', 'Flere reps over 12 tæller som fremgang, så de løft bliver ikke længere kaldt gået i stå'],
+    ['Warm-ups come before your working sets and no longer take their place. The sets in a split are working sets', 'Opvarmning ligger før dine arbejdssæt og tager ikke længere deres plads. Sættene i et split er arbejdssæt'],
+    ['A new goal counts from now on: earlier weeks keep the goal you had then, and so does your streak', 'Et nyt mål gælder fra nu af: tidligere uger beholder det mål, du havde dengang, og det gør din streak også'],
+    ['A rest day in a cycle moves on by itself the next day', 'En hviledag i en cyklus går videre af sig selv næste dag'],
+    ['Streak warnings only come when you can still make it', 'Advarsler om din streak kommer kun, når du stadig kan nå det'],
+    ['Workouts of an hour or more show their whole time in the summary', 'Træninger på en time eller mere viser hele tiden i opsummeringen'],
+    ['The app opens after 3 seconds at most on a bad connection', 'Appen åbner efter højst 3 sekunder på en dårlig forbindelse'],
+    ['The app keeps the time of each set and your earlier body measurements, for later charts', 'Appen gemmer tidspunktet for hvert sæt og dine tidligere kropsmål til senere grafer']
+  ]],
   ['0.43', [
     ['Every screen now follows the approved design 1:1, from sign-in to settings', 'Alle skærme følger nu det godkendte design 1:1, fra login til indstillinger'],
     ['Your streak is on the front of your card everywhere', 'Din streak står på forsiden af dit kort overalt'],
@@ -9248,7 +9379,7 @@ function vChangelog() {
 }
 
 const VIEWS = { setAccount: vSetAccount, login: () => vLogin(true), contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, patterns: vPatterns, lift: vLift, tourIntro: vTourIntro, review: vReview, settings: vSettings, privacy: vPrivacy };
-Object.assign(VIEWS, { whoSees: vWhoSees }); FAQ_OF.whoSees = 'settings'; FAQ_OF.setAccount = FAQ_OF.setAccount || 'settings';
+Object.assign(VIEWS, { whoSees: vWhoSees, rescue: vRescue }); FAQ_OF.whoSees = 'settings'; FAQ_OF.setAccount = FAQ_OF.setAccount || 'settings';
 function translate() { /* replaced by the language layer */ }
 
 /* ---------- motion ----------
@@ -9268,7 +9399,7 @@ const CU_RE = /\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g;
 function countUp(el, delay = 0, dur = 620) { // the real number stays in the page; the counting one is drawn over it (::after)
   const txt = el.textContent, toks = []; let m; CU_RE.lastIndex = 0;
   while ((m = CU_RE.exec(txt))) { const t = m[0], dec = (t.split(',')[1] || '').length;
-    toks.push({ i: m.index, t, v: parseFloat(t.replace(/\./g, '').replace(',', '.')), f: new Intl.NumberFormat('da-DK', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: t.includes('.') }) }); }
+    toks.push({ i: m.index, t, v: parseFloat(t.replace(/\./g, '').replace(',', '.')), f: new Intl.NumberFormat('da-DK', { minimumFractionDigits: dec, maximumFractionDigits: dec, minimumIntegerDigits: txt[m.index - 1] === ':' ? 2 : 1, useGrouping: t.includes('.') }) }); }
   if (!toks.some((x) => x.v > 0)) return;
   const at = (p) => { let out = '', j = 0; toks.forEach((x) => { out += txt.slice(j, x.i) + x.f.format(x.v * p); j = x.i + x.t.length; }); return out + txt.slice(j); };
   el.dataset.cv = at(0); el.classList.add('counting');
@@ -9394,10 +9525,10 @@ function startWorkout(dayId) {
   const d = dayById(dayId);
   if (!d || d.rest || !d.ex.length) { toast('This day has no exercises'); return; }
   // Copy (snapshot) the plan so later routine edits never change this workout.
-  // Warm-up sets carry over from last time by position.
+  // The sets in a split are working sets: warm-ups from last time come before them, never instead of them.
   beginWorkout({ dayId: d.id, name: d.name,
-    ex: d.ex.map((e) => { const prev = lastSets(e.exId) || []; return { exId: e.exId, min: e.min, max: e.max, ss: e.ss || null, ...(e.kg > 0 ? { kg: e.kg } : {}), note: (state.exNotes || {})[e.exId] || '',
-      sets: Array.from({ length: Math.max(1, e.sets) }, (_, i) => emptySet(e.exId, prev[i] && prev[i].type)) }; }) });
+    ex: d.ex.map((e) => { const prev = lastSets(e.exId) || [], cd = isCardio(e.exId), warm = cd ? 0 : Math.min(6, prev.filter(isWarm).length), work = prev.filter((x) => !isWarm(x)); return { exId: e.exId, min: e.min, max: e.max, ss: e.ss || null, ...(e.kg > 0 ? { kg: e.kg } : {}), note: (state.exNotes || {})[e.exId] || '',
+      sets: [...Array.from({ length: warm }, () => emptySet(e.exId, 'warmup')), ...Array.from({ length: Math.max(1, e.sets) }, (_, i) => emptySet(e.exId, work[i] && work[i].type))] }; }) });
 }
 function repeatWorkout(histId) {
   const w = state.history.find((x) => x.id === histId); if (!w) return;
@@ -9491,11 +9622,12 @@ document.addEventListener('pointerdown', (ev) => { if (!PAD.el || PAD.el.hidden 
 document.addEventListener('focusin', (ev) => { const f = ev.target; if (f && f.matches && f.matches('input[data-pad]')) padOpen(f); else if (PAD.el && !PAD.el.hidden && !(PAD.el.contains(f))) padClose(); });
 document.addEventListener('focusout', (ev) => { if (!ev.target.matches || !ev.target.matches('input[data-pad]')) return; setTimeout(() => { const a = document.activeElement; if (a && a.matches && a.matches('input[data-pad]')) return; if (PAD.field && !document.contains(PAD.field)) return; padClose(); }, 0); }); // tapped somewhere else: the pad goes; a redraw keeps it (padSync)
 
+const setAt = (a) => Math.max(0, Math.round((Date.now() - a.start) / 1000)); // when a set was ticked, in seconds from the start of the workout
 function toggleSet(ei, si) {
   const a = state.active; const e = a && a.ex[ei]; const s = e && e.sets[si];
   if (!s) return;
-  if (s.done) { s.done = false; if (ui.openEx) delete ui.openEx[ei]; save(true); render(); return; }
-  const prev = lastSets(e.exId); const p = prev ? prev[Math.min(si, prev.length - 1)] : null;
+  if (s.done) { s.done = false; delete s.at; if (ui.openEx) delete ui.openEx[ei]; save(true); render(); return; }
+  const prev = lastSets(e.exId); const p = prevSet(e, si, prev);
   const bwEx = eqOf(e.exId) === 'Bodyweight';
   const pick = (k) => (s[k] !== '' && s[k] != null ? s[k] : (p && p[k] != null ? p[k] : k === 'kg' && !prev && e.kg > 0 && s.type !== 'warmup' ? String(e.kg) : k === 'kg' && bwEx ? '0' : '')); // never logged: the imported starting weight
   const markDone = () => { ui.pop = 'chk-' + ei + '-' + si; if (e.sets.every((x, k) => k === si || x.done)) { const card = document.getElementById('ex-' + ei); ui.foldFrom = card ? { ei, h: card.offsetHeight } : null; ui.justDone = ei; if (ui.openEx) delete ui.openEx[ei]; ui.pop = null; } };
@@ -9507,7 +9639,7 @@ function toggleSet(ei, si) {
     if (kmRaw !== '' && (km === null || km > 200)) bad.push('km');
     if (incRaw !== '' && (inc === null || inc > 40)) bad.push('inc');
     if (bad.length) { markErr(ei, si, bad); toast(bad.includes('min') ? 'Enter the time in minutes (up to 600)' : bad.includes('km') ? 'Distance must be 0–200 km' : 'Incline must be 0–40%'); return; }
-    s.min = String(min); s.km = km === null ? '' : String(km); s.inc = inc === null ? '' : String(inc); s.done = true; markDone();
+    s.min = String(min); s.km = km === null ? '' : String(km); s.inc = inc === null ? '' : String(inc); s.done = true; s.at = setAt(a); markDone();
     save(true); render(); ui.justDone = null; advanceIfDone(ei); return; // no rest timer after cardio
   }
   const kg = parseNum(pick('kg')); const reps = parseNum(pick('reps'));
@@ -9519,7 +9651,7 @@ function toggleSet(ei, si) {
     return;
   }
   // 1) save the set first, 2) start rest as an END TIME (survives sleep/reload)
-  s.kg = String(kg); s.reps = String(reps); s.done = true; markDone();
+  s.kg = String(kg); s.reps = String(reps); s.done = true; s.at = setAt(a); markDone();
   const nextInSuperset = e.ss && a.ex[ei + 1] && a.ex[ei + 1].ss === e.ss; // in a superset you rest after the last exercise
   a.readyAt = null;
   if (state.settings.rest.on && !nextInSuperset) { const r = restFor(e.exId); a.restEnd = Date.now() + r * 1000; a.restDur = r; a.restEx = ei; a.restMin = false; }
@@ -9612,7 +9744,7 @@ function upNext() { // the rest screen's Up next box, as the draft: "Set 4, Barb
   const a = state.active; if (!a) return ['', ''];
   for (let ei = 0; ei < a.ex.length; ei++) { const e = a.ex[ei]; const si = e.sets.findIndex((x) => !x.done); if (si < 0) continue;
     const t = `${L('Set', 'Sæt')} ${si + 1}, ${exName(e.exId)}`; if (isCardio(e.exId)) return [t, ''];
-    const s = e.sets[si]; const prev = lastSets(e.exId); const p = prev ? prev[Math.min(si, prev.length - 1)] : null;
+    const s = e.sets[si]; const prev = lastSets(e.exId); const p = prevSet(e, si, prev);
     const kg = s.kg !== '' && s.kg != null ? parseNum(s.kg) : p && isWeightSet(p) ? p.kg : !prev && e.kg > 0 ? e.kg : null;
     const reps = s.reps !== '' && s.reps != null ? s.reps : p && isWeightSet(p) ? p.reps : null;
     const v = kg == null && reps == null ? '' : (kg == null ? '–' : kg > 0 ? fmtNum(kg) + ' kg' : 'BW') + ' × ' + (reps ?? '–');
@@ -9654,8 +9786,8 @@ function saveWorkout() {
   const rankUps = ranksBefore ? rankUpsBetween(ranksBefore, rankAll(end)).filter((u) => ex.some((e) => e.exId === u.exId)) : [];
   const f = findDay(a.dayId);
   if (f) {
-    if (a.changed && ui.finish.updateRoutine) f.d.ex = a.ex.filter((e) => e.sets.length).map((e) => ({ exId: e.exId, sets: e.sets.length, min: e.min || 8, max: e.max || 12, ...(e.ss ? { ss: e.ss } : {}), ...(e.kg > 0 ? { kg: e.kg } : {}) }));
-    if (f.r.mode === 'cycle') f.r.next = (f.i + 1) % f.r.days.length; // move that split's pointer
+    if (a.changed && ui.finish.updateRoutine) f.d.ex = a.ex.filter((e) => e.sets.length).map((e) => ({ exId: e.exId, sets: Math.max(1, e.sets.filter((x) => !isWarm(x)).length), min: e.min || 8, max: e.max || 12, ...(e.ss ? { ss: e.ss } : {}), ...(e.kg > 0 ? { kg: e.kg } : {}) }));
+    if (f.r.mode === 'cycle') { f.r.next = (f.i + 1) % f.r.days.length; f.r.rest = dayPlus(a.start, 1); } // move that split's pointer
   }
   state.active = null;
   const newBadges = syncBadges();
@@ -9744,9 +9876,8 @@ function finFxHtml(S) {
   }
   { // the workout in numbers (AppD2Numbers): they count up, a tap counts again
     const reps = w ? w.ex.reduce((t, e) => t + (isCardio(e.exId) ? 0 : e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).reduce((u, x) => u + (Number(x.reps) || 0), 0)), 0) : 0;
-    const dm = fmtDur(S.dur).match(/^(\d+) min$/);
     const tiles = [[String(S.sets), '', L('Sets', 'Sæt')], S.volume > 0 ? [fmtNum(Math.round(S.volume)), ' kg', L('Volume', 'Volumen')] : null, [fmtNum(reps), '', 'Reps'],
-      dm ? [dm[1], ' min', L('Time', 'Tid')] : [fmtDur(S.dur), '', L('Time', 'Tid')], S.cMin ? [fmtCardio({ min: S.cMin }), '', 'Cardio'] : null].filter(Boolean);
+      [...durParts(S.dur), L('Time', 'Tid')], S.cMin ? [fmtCardio({ min: S.cMin }), '', 'Cardio'] : null].filter(Boolean);
     const vp = S.volPct != null && isFinite(S.volPct) ? Math.round(S.volPct * 100) : null;
     H.nums = `${head(S.name)}<h1 class="ffbig">${L('Your numbers', 'Dine tal')}</h1><p class="ffsub2">${L('Tap to count again', 'Tryk for at tælle igen')}</p>
       <button class="ffnums" data-act="finCount" aria-label="${L('Count the numbers again', 'Tæl tallene igen')}">${tiles.map(([v, u, k], i) => `<span class="ffn" style="--k:${i}"><b><span class="cu">${esc(v)}</span>${u ? `<small>${u}</small>` : ''}</b><span class="ffl">${k}</span></span>`).join('')}</button>
@@ -9855,16 +9986,17 @@ function parseCsv(text, sep) {
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
   return rows.filter((r) => r.some((x) => x.trim() !== ''));
 }
+function downloadFile(text, name, type) {
+  const url = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' })); const link = document.createElement('a');
+  link.href = url; link.download = name; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 function exportCsv() {
   const rows = [['Date', 'Workout Name', 'Exercise Name', 'Set Order', 'Weight', 'Reps', 'Distance', 'Seconds', 'Incline', 'Set Type']];
   state.history.forEach((w) => w.ex.forEach((e) => e.sets.forEach((s, i) => rows.push(isWeightSet(s)
     ? [new Date(w.start).toISOString(), w.name, exName(e.exId), i + 1, s.kg, s.reps, '', '', '', s.type || 'normal']
     : [new Date(w.start).toISOString(), w.name, exName(e.exId), i + 1, '', '', s.km ?? '', Math.round((s.min || 0) * 60), s.inc ?? '', 'cardio']))));
   if (rows.length === 1) { toast('Nothing to export yet'); return; }
-  const blob = new Blob([rows.map((r) => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob); const link = document.createElement('a');
-  link.href = url; link.download = 'kajzen-' + new Date(Date.now()).toISOString().slice(0, 10) + '.csv';
-  document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadFile(rows.map((r) => r.map(csvCell).join(',')).join('\n'), 'kajzen-' + new Date(Date.now()).toISOString().slice(0, 10) + '.csv', 'text/csv');
   toast('Exported ' + (rows.length - 1) + ' sets');
 }
 /* Hevy and Strong write "Bench Press (Barbell)": find our own exercise for it, so it keeps its muscles. Only a sure match; otherwise the name stays your own exercise */
@@ -10613,11 +10745,11 @@ const A = {
   goalPer(d) { const g = ui.goalDraft; if (g.per !== d.p) { g.per = d.p; g.count = d.p === 'week' ? Math.min(14, Math.max(1, Math.round(g.count / 4.3))) : Math.min(31, Math.round(g.count * 4.3)); } render(); },
   goalStep(d) { const g = ui.goalDraft; g.count = Math.min(g.per === 'week' ? 14 : 31, Math.max(1, g.count + Number(d.d))); render(); },
   saveGoal() {
-    state.goal = { ...ui.goalDraft }; ui.goalDraft = null;
+    setGoal({ ...ui.goalDraft }); ui.goalDraft = null;
     if (!state.settings.onboarded) { state.settings.onbStep = 3; save(true); ui.stack = []; render(); window.scrollTo(0, 0); return; } // next: your card is ready
     save(true); back(); toast('Goal saved');
   },
-  clearGoal() { state.goal = null; ui.goalDraft = null; save(true); back(); toast('Goal removed'); },
+  clearGoal() { setGoal(null); ui.goalDraft = null; save(true); back(); toast('Goal removed'); },
   openGoal() { ui.goalDraft = null; go('goal'); },
   openMyEx: () => go('myEx'),
   newCustom() {
@@ -10829,7 +10961,7 @@ const A = {
   editWorkout() {
     const w = state.history.find((x) => x.id === ui.workoutId); if (!w) return;
     const str = (v) => (v == null ? '' : String(v).replace('.', ',')); // decimals with a comma, as everywhere else in the app
-    ui.editW = { id: w.id, name: w.name, start: w.start, ex: w.ex.map((e) => ({ exId: e.exId, note: e.note, sets: e.sets.map((x) => (isWeightSet(x) ? { kg: str(x.kg), reps: str(x.reps), type: x.type || 'normal' } : { min: str(x.min), km: str(x.km), inc: str(x.inc) })) })) };
+    ui.editW = { id: w.id, name: w.name, start: w.start, ex: w.ex.map((e) => ({ exId: e.exId, note: e.note, sets: e.sets.map((x) => (isWeightSet(x) ? { kg: str(x.kg), reps: str(x.reps), type: x.type || 'normal', at: x.at } : { min: str(x.min), km: str(x.km), inc: str(x.inc), at: x.at })) })) };
     go('editWorkout');
   },
   ewType(d) { const st = ui.editW.ex[Number(d.e)].sets[Number(d.s)]; st.type = SET_TYPES[(SET_TYPES.indexOf(st.type || 'normal') + 1) % SET_TYPES.length]; render(); },
@@ -10844,11 +10976,11 @@ const A = {
         if (isCardio(e.exId)) {
           const min = parseNum(st.min), km = st.km === '' ? null : parseNum(st.km), inc = st.inc === '' ? null : parseNum(st.inc);
           if (min === null || min <= 0 || min > 600 || (st.km !== '' && (km === null || km > 200)) || (st.inc !== '' && (inc === null || inc > 40))) bad.push([ei, si]);
-          else sets.push({ min, km, inc });
+          else sets.push({ min, km, inc, ...(st.at != null ? { at: st.at } : {}) });
         } else {
           const kg = parseNum(st.kg), reps = parseNum(st.reps);
           if (kg === null || kg > 1000 || reps === null || !Number.isInteger(reps) || reps < 1 || reps > 200) bad.push([ei, si]);
-          else { const o = { kg, reps }; if (st.type && st.type !== 'normal') o.type = st.type; sets.push(o); }
+          else { const o = { kg, reps }; if (st.type && st.type !== 'normal') o.type = st.type; if (st.at != null) o.at = st.at; sets.push(o); }
         }
       });
       if (sets.length) ex.push({ exId: e.exId, sets, ...(e.note ? { note: e.note } : {}) });
@@ -10942,9 +11074,13 @@ const A = {
       const names = { height: 'height (100–250 cm)', weight: 'weight (25–400 kg)', fatManual: 'body fat (3–70%)', waist: 'waist (40–250 cm)', neck: 'neck (20–80 cm)', hip: 'hips (50–250 cm)' };
       toast('Check ' + bad.map((k) => names[k]).join(', ')); return;
     }
-    const b = state.body; const was = [b.fatMode, b.fatManual, b.waist, b.neck, b.hip].join();
+    const b = state.body; const was = [b.fatMode, b.fatManual, b.waist, b.neck, b.hip].join(), old = measOf(b), oldT = b.measT || null;
     b.sex = d.sex || null; b.height = out.height; b.fatMode = d.fatMode; b.fatManual = out.fatManual; b.waist = out.waist; b.neck = out.neck; b.hip = out.hip;
     if ([b.fatMode, b.fatManual, b.waist, b.neck, b.hip].join() !== was) b.measT = Date.now(); // shown on Body progress
+    { const now = measOf(b); // every measurement is kept with its date, one per day; t null: from before the app kept dates
+      if (JSON.stringify(now) !== JSON.stringify(old)) { const M = b.meas || (Object.keys(old).length ? [{ t: oldT, ...old }] : []), l = M[M.length - 1];
+        if (l && l.t && startOfDay(l.t) === startOfDay(Date.now())) M.pop();
+        b.meas = [...M, { t: Date.now(), ...now }]; } }
     if (out.weight != null) {
       const last = latestWeight(); const today = startOfDay(Date.now());
       if (last && startOfDay(last.t) === today) last.kg = out.weight;          // one entry per day
@@ -10958,7 +11094,7 @@ const A = {
   repeat: (d) => repeatWorkout(d.id),
   resume() { closeModal(); ui.stack = []; ui.screen = 'workout'; navDir = 'up'; render(); },
   minimize() { ui.stack = []; ui.screen = 'today'; navDir = 'tab'; render(); window.scrollTo(0, 0); },
-  skipTo(d) { const r = activeRoutine(); if (!r) return; r.next = Number(d.i); save(true); render(); },
+  skipTo(d) { const r = activeRoutine(); if (!r) return; r.next = Number(d.i); r.rest = startOfDay(Date.now()); save(true); render(); },
   // splits
   newRoutine() {
     ui.splitMenu = false;
@@ -11056,7 +11192,7 @@ const A = {
     r.days.push(d); save(true); ui.dayEdit = true; go('day', { dayId: d.id }); focusInput('dayname');
   },
   openDay: (d) => { ui.dayEdit = false; go('day', { dayId: d.id }); },
-  setNext(d) { const f = findDay(ui.dayId); if (!f) return; f.r.next = Number(d.i); save(true); render(); toast('Day ' + (Number(d.i) + 1) + ' is next'); },
+  setNext(d) { const f = findDay(ui.dayId); if (!f) return; f.r.next = Number(d.i); f.r.rest = startOfDay(Date.now()); save(true); render(); toast('Day ' + (Number(d.i) + 1) + ' is next'); },
   toggleRestDay() { const d = dayById(ui.dayId); if (!d) return; d.rest = !d.rest; save(true); render(); },
   setCount(d) { const day = dayById(ui.dayId); const e = day && day.ex[Number(d.k)]; if (!e) return; e.sets = Math.min(10, Math.max(1, e.sets + Number(d.d))); save(true); render(); },
   removeDayEx(d) { const day = dayById(ui.dayId); if (!day) return; const [e] = day.ex.splice(Number(d.k), 1); save(true); render(); if (e) toast(exName(e.exId) + ' removed'); },
@@ -11282,11 +11418,23 @@ const A = {
   useImported(d) { closeModal(); state.activeRoutineId = d.id; save(true); render(); toast(L(`${(routineById(d.id) || {}).name} is now your split`, `${(routineById(d.id) || {}).name} er nu dit split`)); },
   importClick() { const f = document.getElementById('importFile'); f.value = ''; f.click(); },
   exportCsv: () => exportCsv(),
+  saveBadOpen: () => saveBadSheet(),
+  saveRetry() { save(true); toast(saveBad ? L('Still no room to save', 'Der er stadig ikke plads til at gemme') : L('Saved', 'Gemt')); },
+  rescueRetry: () => location.reload(),
+  rescueFile() { if (loadBad) downloadFile(loadBad.raw, 'kajzen-data-' + new Date(Date.now()).toISOString().slice(0, 10) + '.json', 'application/json'); },
+  rescueReset() {
+    confirmSheet({ title: L('Start with an empty app?', 'Start med en tom app?'), text: L('A copy of the damaged data stays on this phone, but the app can’t show it. Save it as a file first if you want to be sure to keep it.', 'En kopi af de beskadigede data bliver på telefonen, men appen kan ikke vise den. Gem dem som en fil først, hvis du vil være sikker på at beholde dem.'), ok: L('Start empty', 'Start tom'), danger: true, onOk() {
+      const raw = loadBad.raw;
+      try { localStorage.removeItem(KEY); localStorage.setItem(RESCUE_KEY, raw); } // moved, not copied: there may not be room for both
+      catch (e) { try { localStorage.setItem(KEY, raw); } catch (e2) { /* it is still in loadBad */ } toast(L('Save the data as a file first', 'Gem dataene som en fil først')); return; }
+      loadBad = null; state = baseState(); save(true); ui.stack = []; ui.screen = 'today'; render(); window.scrollTo(0, 0);
+    } });
+  },
   openPrivacy: () => go('privacy'),
   openPrivacyPolicy: () => go('privacyPolicy'),
   askDeleteAll() {
     confirmSheet({ title: 'Delete all data?', text: 'Your name, body stats, splits, every workout and all settings are removed from this device. This cannot be undone.', ok: 'Delete everything', danger: true, onOk() {
-      try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+      try { localStorage.removeItem(KEY); localStorage.removeItem(RESCUE_KEY); } catch (e) { /* ignore */ }
       PDB.clear().catch(() => {}); photos = []; banner = null; avatar = null; ui.countryDraft = guessCountry(); ui.userDraft = ''; ui.userTouched = false; ui.nameDraft = '';
       state = baseState(); save(true); ui.stack = []; ui.screen = 'today'; ui.nameDraft = ''; render(); toast('All data deleted');
     } });
@@ -11541,7 +11689,7 @@ window.addEventListener('popstate', () => {
   try { history.pushState({ g: 1 }, ''); } catch (e) { /* see above */ }
   if (ui.modal) { closeModal(); return; }
   if (ui.screen === 'summary') { A.summaryDone(); return; }
-  if (ui.screen === 'welcome' || ui.screen === 'name') return;
+  if (ui.screen === 'welcome' || ui.screen === 'name' || ui.screen === 'rescue') return;
   const home = state.active ? 'workout' : 'today';
   if (ui.stack.length || ui.screen !== home) { back(); return; }
   askClose();
