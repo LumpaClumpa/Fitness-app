@@ -2419,6 +2419,13 @@ html:not([data-theme="light"]) .lftabs button.on{background:var(--fill2);box-sha
 .lfins{margin-top:6px}
 .lf2 .eximg-fig.on-page{margin-top:20px}
 .lf2 .list .row,.lf2 section.list{background:none}
+/* round 2: the drafts' greys, rows that touch, darker ink on white buttons */
+.wk-top,.wk-body,#restfull,.numpad,.pk2,.lf2{--muted:#8E8E93}
+html[data-theme="light"] :is(.wk-top,.wk-body,#restfull,.numpad,.pk2,.lf2){--muted:#6E6E73}
+.wk-body>.ex.card.wkx{gap:0}
+.wkx .target{margin-top:8px}
+html:not([data-theme="light"]) :is(.wk-finish,.numpad .pnext,#restfull .btn){color:#000}
+.lfstats .v.big{font-size:28px;font-weight:800;line-height:normal;font-family:var(--kfont);letter-spacing:0;margin:0}
 /* ==== END workout ==== */
 /* - */
 /* ==== SECTION results (0.42 drafts) ==== */
@@ -4152,7 +4159,7 @@ function back() {
   ui.screen = p.screen; ui.routineId = p.routineId; ui.dayId = p.dayId; ui.liftId = p.liftId; ui.workoutId = p.workoutId; ui.photoId = p.photoId; render(); window.scrollTo(0, p.y || 0);
 }
 const prevScreen = () => (ui.stack.length ? ui.stack[ui.stack.length - 1].screen : '');
-const backLabel = (fallback) => ({ notes: 'Notifications', picker: 'Back', leaderboard: 'Leaderboard', ranks: 'Ranks', arena: 'Arena', badges: 'Achievements', myEx: 'Your exercises', today: 'Today', routines: 'Routines', progress: 'Progress', review: L('Review', 'Gennemgang'), training: L('Training', 'Træning'), muscles: L('Muscle activity', 'Muskelaktivitet'), readiness: L('Muscle recovery', 'Muskelrestitution'), bodyProgress: L('Body progress', 'Kropsudvikling'), profile: L('Profile', 'Profil'), settings: L('Settings', 'Indstillinger'), summary: L('Workout', 'Træning'), goalEdit: L('Goal', 'Mål'), setLook: L('Appearance', 'Udseende'), setTraining: L('Training', 'Træning'), setData: L('Data', 'Data'), setPrivacy: L('Privacy', 'Privatliv'), contact: L('Contact us', 'Kontakt os'), setAbout: L('About', 'Om appen'), setNotify: L('Notifications', 'Notifikationer'), split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
+const backLabel = (fallback) => ({ workout: state.active ? state.active.name : null, notes: 'Notifications', picker: 'Back', leaderboard: 'Leaderboard', ranks: 'Ranks', arena: 'Arena', badges: 'Achievements', myEx: 'Your exercises', today: 'Today', routines: 'Routines', progress: 'Progress', review: L('Review', 'Gennemgang'), training: L('Training', 'Træning'), muscles: L('Muscle activity', 'Muskelaktivitet'), readiness: L('Muscle recovery', 'Muskelrestitution'), bodyProgress: L('Body progress', 'Kropsudvikling'), profile: L('Profile', 'Profil'), settings: L('Settings', 'Indstillinger'), summary: L('Workout', 'Træning'), goalEdit: L('Goal', 'Mål'), setLook: L('Appearance', 'Udseende'), setTraining: L('Training', 'Træning'), setData: L('Data', 'Data'), setPrivacy: L('Privacy', 'Privatliv'), contact: L('Contact us', 'Kontakt os'), setAbout: L('About', 'Om appen'), setNotify: L('Notifications', 'Notifikationer'), split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
 
 /* ---------- body: BMI + body fat ---------- */
 function latestWeight() { const w = state.body.weights; return w.length ? w[w.length - 1] : null; }
@@ -4679,7 +4686,7 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
       <div class="wk-nm"><button data-act="exHistory" data-e="${ei}" aria-label="${esc(exName(e.exId))}: ${L('show history', 'vis historik')}"><span class="ex-name" style="display:block">${esc(exName(e.exId))}</span></button>
       ${meta}${linked ? `<span class="wk-sub pos">${L('Superset with', 'Supersæt med')} ${esc(partners)}</span>` : ''}</div>
       <span class="wk-hr">${rk && !rk.none && rk.t != null ? `<span class="exrank">${krank(rk)}</span>` : ''}<button class="x wk-more" data-act="exMenu" data-e="${ei}" aria-label="${L('Options for', 'Valg for')} ${esc(exName(e.exId))}">${ICON.more}</button></span></div>
-      ${exImgHtml(e.exId, 'in-card')}${e.note ? `<button class="exnote" data-act="editNote" data-e="${ei}" aria-label="${L('Edit note', 'Ret note')}">${ICON.note}<span>${esc(e.note)}</span></button>` : ''}${cardio || allDone ? '' : targetLineHtml(e, ei)}`;
+      ${exImgHtml(e.exId, 'in-card')}${e.note ? `<button class="exnote" data-act="editNote" data-e="${ei}" aria-label="${L('Edit note', 'Ret note')}">${ICON.note}<span>${esc(e.note)}</span></button>` : ''}`;
     const chk = (st, si) => `<button class="check${st.done ? ' on' : ''}" id="chk-${ei}-${si}" data-act="toggleSet" data-e="${ei}" data-s="${si}" aria-pressed="${!!st.done}" aria-label="${L('Complete set', 'Færdig med sæt')} ${si + 1}">${WK_CHECK}</button>`;
     const nextSi = ei === cur ? e.sets.findIndex((x) => !x.done) : -1;
     if (cardio) {
@@ -4710,7 +4717,7 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
           ${chk(st, si)}</div>`;
       });
     }
-    h += `<div class="ex-actions"><button class="link wk-addset" data-act="addSet" data-e="${ei}">${L('+ Add set', '+ Tilføj sæt')}</button>${allDone ? `<button class="link-muted" data-act="fold" data-e="${ei}">${L('Fold', 'Fold sammen')}</button>` : ''}</div>`;
+    h += `<div class="ex-actions"><button class="link wk-addset" data-act="addSet" data-e="${ei}">${L('+ Add set', '+ Tilføj sæt')}</button>${allDone ? `<button class="link-muted" data-act="fold" data-e="${ei}">${L('Fold', 'Fold sammen')}</button>` : ''}</div>${cardio || allDone ? '' : targetLineHtml(e, ei)}`;
     if (ei === cur) { const ni = a.ex.findIndex((x, i) => i > ei && x.sets.some((y) => !y.done));
       if (ni >= 0) { const nx = a.ex[ni]; h += `<button class="wk-next" data-act="wkGoNext" data-e="${ni}"><span class="k">${L('Next', 'Næste')}</span><span class="n">${esc(exName(nx.exId))}</span><span class="k">${nx.sets.length} ${nx.sets.length === 1 ? L('set', 'sæt') : L('sets', 'sæt')}</span></button>`; } }
     h += `</section>`;
@@ -5091,7 +5098,7 @@ function vLift() {
   state.history.forEach((w) => { const e = w.ex.find((y) => y.exId === id); const b = e && bestSet(e.sets); if (b) ss.push({ t: w.start, b, sets: e.sets }); });
   const bw = ss.length && ss[ss.length - 1].b.kg === 0;
   const bestS = bestSet(ss.map((q) => q.b));
-  ss.forEach((q, i) => { q.e = e1(q.b); q.r = Math.max(q.e, i > 0 ? ss[i - 1].e : 0, i > 1 ? ss[i - 2].e : 0); }); // best of this session and the two before, so one off day does not pull it down
+  ss.forEach((q, i) => { q.e = e1(q.b); const w = [q, ss[i - 1], ss[i - 2]].filter(Boolean).reduce((m, y) => (y.e > m.e ? y : m)); q.r = w.e; q.rb = w.b; }); // best of this session and the two before, so one off day does not pull it down
   const tab = ui.liftTab || 'graph';
   const rk = RANK_STD[id] && rankReady() ? rankOf(id) : null;
   const mm = exMuscles(id); const mus = mm ? [...mm.main, ...mm.help.filter((m) => !mm.main.includes(m))].map(mName).map((m, i) => (i ? m.toLowerCase() : m)).join(', ') : (x ? mName(x.muscle) : '');
@@ -5110,7 +5117,7 @@ function vLift() {
     const val = (q) => (bw ? q.b.reps : q.r);
     const diff = cur && before && cur !== before ? Math.round(val(cur) - val(before)) : null;
     const unit = bw ? ' reps' : ' kg';
-    h += `<div class="lfstats"><div><div class="k">${bw ? L('Best reps', 'Flest reps') : L('Estimated 1 rep max', 'Anslået 1 rep max')}</div><div class="v">${cur ? fmtNum(Math.round(val(cur))) + unit : '—'}</div></div>
+    h += `<div class="lfstats"><div><div class="k">${bw ? L('Best reps', 'Flest reps') : L('Estimated 1 rep max', 'Anslået 1 rep max')}</div><div class="v big">${cur ? (bw ? fmtNum(cur.b.reps) + unit : fmtE1(cur.rb)) : '—'}</div></div>
       ${diff !== null ? `<div><div class="k">${ss[0].t < t0 ? L('vs 12 weeks ago', 'mod 12 uger siden') : L('since the first time', 'siden første gang')}</div><div class="v">${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${fmtNum(Math.abs(diff))}${unit}</div></div>` : ''}</div>`;
     if (pts.length >= 2) {
       const W = chartW(), H = 150, top = 14, bot = 30, px = 10;
