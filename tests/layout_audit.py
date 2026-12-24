@@ -172,6 +172,9 @@ S = [
     # splits
     ("split", "tab('routines'); go('split', { routineId: state.routines[0].id });"),
     ("split_week", "tab('routines'); go('split', { routineId: state.routines[1].id });"),
+    ("split_edit", "tab('routines'); go('split', { routineId: state.routines[0].id }); A.splitEdit();"),
+    ("day_edit", f"tab('routines'); go('split', {{ routineId: state.routines[0].id }}); go('day', {{ dayId: {PPL_DAY} }}); A.dayEdit();"),
+    ("sheet_scan", "tab('routines'); A.shareMenu(); A.scanSplit();"),
     ("sheet_share", "tab('routines'); go('split', { routineId: state.routines[0].id }); A.shareSplit();"),
     ("sheet_import", "tab('routines'); await readSplitFile(new File(['\\ufeff' + splitCsv(state.routines[0], true)], 'PPL-Arnold-split.csv', { type: 'text/csv' }));"),
     ("sheet_import_error", "tab('routines'); await readSplitFile(new File(['x'], 'split.xlsx', { type: '' }));"),
@@ -179,9 +182,9 @@ S = [
     ("day", f"tab('routines'); go('split', {{ routineId: state.routines[0].id }}); go('day', {{ dayId: {PPL_DAY} }});"),
     ("day_long", f"longEx(); state.routines[0].days[0].ex.splice(1, 0, {{ exId: 'longx', sets: 3, min: 10, max: 15 }}); state.routines[0].days[0].ex[0].kg = 0; tab('routines'); go('split', {{ routineId: state.routines[0].id }}); go('day', {{ dayId: {PPL_DAY} }});"),
     ("day_cardio", "tab('routines'); const d = state.routines[0].days.find((x) => x.ex.some((e) => e.exId === 'treadmill')); go('day', { dayId: d.id });"),
-    ("sheet_reprange", f"tab('routines'); go('day', {{ dayId: {PPL_DAY} }}); C('[data-act=repRange]');"),
-    ("picker", f"tab('routines'); go('day', {{ dayId: {PPL_DAY} }}); C('[data-act=pickForDay]');"),
-    ("picker_chip", f"longEx(); tab('routines'); go('day', {{ dayId: {PPL_DAY} }}); C('[data-act=pickForDay]'); C('[data-act=muscle][data-m=Triceps]');"),
+    ("sheet_reprange", f"tab('routines'); ui.dayEdit = true; go('day', {{ dayId: {PPL_DAY} }}); C('[data-act=repRange]');"),
+    ("picker", f"tab('routines'); ui.dayEdit = true; go('day', {{ dayId: {PPL_DAY} }}); C('[data-act=pickForDay]');"),
+    ("picker_chip", f"longEx(); tab('routines'); ui.dayEdit = true; go('day', {{ dayId: {PPL_DAY} }}); C('[data-act=pickForDay]'); C('[data-act=muscle][data-m=Triceps]');"),
     # workout
     ("workout", "startWorkout(state.routines[0].days[0].id);"),
     ("workout_long", "longEx(); state.routines[0].days[0].ex.splice(0, 0, { exId: 'longx', sets: 3, min: 10, max: 15 }); state.exNotes = { longx: 'Elbows tucked, slow on the way down, full stretch at the top' }; startWorkout(state.routines[0].days[0].id);"),
