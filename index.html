@@ -2971,6 +2971,8 @@ html:not([data-theme="light"]) .kbcc:not(.off) .kbcard:is(.kc1,.kc10,.kc11){box-
 /* settings and its screens, as the drafts AppH1-H7: a 44 px top row, the title, grouped rows on grey */
 .screen.sx{--sxm:var(--muted);--sxred:var(--danger);gap:0;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 40px)}
 html[data-theme="light"] .screen.sx{--sxm:#6E6E73;--sxred:#B3261E}
+html:not([data-theme="light"]) .screen.sx{--sxm:#8E8E93}
+.screen.sx,.screen.sx *{text-wrap:wrap}
 .sx .sxnav{display:flex;align-items:center;justify-content:space-between;height:44px;flex:none;gap:8px;min-width:0}
 .sx .sxnav .back{height:44px;min-height:44px;margin:0 0 0 -6px;gap:2px;font-size:17px;color:var(--fg);align-self:auto;min-width:0}
 .sx .sxnav .back svg{width:22px;height:22px;stroke-width:1.8}
@@ -2988,7 +2990,8 @@ html[data-theme="light"] .screen.sx{--sxm:#6E6E73;--sxred:#B3261E}
 .sx .sxl{flex:1 1 auto;display:flex;flex-direction:column}
 .sx .sxl>b{font-size:16px;line-height:normal;font-weight:600;overflow-wrap:break-word}
 .sx .sxl>.sub{margin-top:1px;font-size:13px;line-height:normal;color:var(--sxm)}
-.sx .sxv{font-size:15px;color:var(--sxm);white-space:nowrap;flex:0 1 auto;min-width:0;font-family:inherit;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+.sx .sxv{font-size:15px;color:var(--sxm);white-space:nowrap;flex:0 1 auto;min-width:0;font-family:inherit;max-width:60%}
+@media (max-width:389px){.sx .sxv{white-space:normal;text-align:right;overflow-wrap:break-word}}
 .sx .sxv.wrap{white-space:normal;text-align:right;flex:0 1 auto;line-height:19px;padding:6px 0;overflow-wrap:anywhere}
 .sx .sxr>svg:last-child{flex:none;color:var(--sxm)}
 .sx .sxr>.switch{flex:none}
@@ -3004,8 +3007,8 @@ html:not([data-theme="light"]) .sx .sxg .switch:not([aria-checked="true"]){backg
 /* settings: the card on top */
 #settings .kset{margin-top:12px}
 #settings .kset .kin2{padding:14px 16px;gap:14px}
-#settings .kset .ksett b{font-size:16px;line-height:normal;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#settings .kset .ksett>span{font-size:13px;line-height:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#settings .kset .ksett b{font-size:16px;line-height:normal;font-weight:700;overflow-wrap:break-word}
+#settings .kset .ksett>span{font-size:13px;line-height:normal;overflow-wrap:break-word}
 #settings .kset svg{flex:none;color:var(--cfg)}
 .sx .kmini.big{width:56px;height:34px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .sx .kmini.big i{left:7px;top:7px;width:20px;height:3px;min-height:0;border-radius:2px}
@@ -3064,11 +3067,11 @@ html:not([data-theme="light"]) :is(#membership .kmini.fan,.sx .kmini.big){box-sh
 .sx .clrow{display:flex;flex-direction:row;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
 .sx .clv{min-width:54px;flex:none;display:flex;flex-direction:column;align-items:flex-start}
 .sx .clv h2{margin:0;font-size:17px;line-height:normal;font-weight:800}
-.sx .clv .clnow{padding:0;background:none;border-radius:0;font-size:12px;line-height:normal;font-weight:700;color:var(--fg);white-space:nowrap}
+.sx .clv .clnow{display:block;margin-top:2px;padding:0;background:none;border-radius:0;font-size:12px;line-height:normal;font-weight:700;color:var(--fg);white-space:nowrap}
 .sx .clrow .cllist{flex:1;min-width:0;gap:6px}
-.sx .clrow .cllist li{padding-left:12px;font-size:15px;line-height:21px;color:var(--ink2);overflow-wrap:anywhere}
-.sx .clrow .cllist li::before{left:0;top:9px;width:4px;height:4px;border-radius:2px;background:var(--ink2)}
-.sx .clrow .cllist li b{font-weight:700;color:var(--fg)}
+.sx .clrow .cllist li{padding-left:0;font-size:15px;line-height:21px;color:var(--ink2);overflow-wrap:anywhere}
+.sx .clrow .cllist li::before{left:-9px;top:9px;width:4px;height:4px;border-radius:2px;background:var(--ink2)}
+.sx .clrow .cllist li b{font-weight:inherit;color:inherit}
 /* privacy policy: the same top */
 .screen.sx.sxdoc{gap:24px}
 .sxdoc>header .sxlead{font-size:13px;color:var(--sxm)}
@@ -5425,7 +5428,7 @@ function profileTagsHtml(s, withSplit = true) { // how and where you train, as o
 const PRIV_ITEMS = { workouts: 'Recent workouts', ranks: 'Ranks and records', badges: 'Achievements and overall rank', stats: 'Workouts and hours', body: 'Bodyweight' };
 const PRIV_DA = { workouts: 'Seneste træninger', ranks: 'Ranks og rekorder', badges: 'Præstationer og samlet rank', stats: 'Træninger og timer', body: 'Kropsvægt' };
 // what others see (show) and, since 0.37, what friends see (friends): you choose both. Bodyweight is off for both until you turn it on
-function privacy() { const p = state.settings.privacy || {}; return { private: !!p.private, show: { workouts: true, ranks: true, badges: true, stats: true, body: false, ...(p.show || {}) }, friends: { workouts: true, ranks: true, badges: true, stats: true, body: false, ...(p.friends || {}) } }; }
+function privacy() { const p = state.settings.privacy || {}; return { private: !!p.private, show: { workouts: true, ranks: true, badges: true, stats: true, body: false, splits: true, lifts: true, photos: false, ...(p.show || {}) }, friends: { workouts: true, ranks: true, badges: true, stats: true, body: false, splits: true, lifts: true, photos: false, ...(p.friends || {}) } }; } // splits, lifts and photos: chosen in Settings › Privacy › What friends see (0.42)
 function vPublicProfile() { // a friend's profile (an example friend until the server is live), or your own as others see it
   const s = state.settings; const H = state.history; const F = ui.pubFriend != null ? AR_FRIENDS[ui.pubFriend] : null;
   const mode = F ? 'friend' : ui.viewAs || 'public';
@@ -5444,9 +5447,9 @@ function vPublicProfile() { // a friend's profile (an example friend until the s
     c = cardInfo(); first = (s.name || L('They', 'De')).split(' ')[0];
     const ranked = rankReady() ? rankAll().filter((x) => !x.none).sort((a, b) => b.score - a.score) : [];
     if (can('stats')) rows.push(monthN(H.filter((w) => w.start >= monthKey(Date.now())).length));
-    if (can('ranks') && ranked[0]) rows.push([L('Best lift', 'Bedste løft'), `${exName(ranked[0].exId)}, ${rankName(ranked[0])}`]);
+    if (can('ranks') && can('lifts') && ranked[0]) rows.push([L('Best lift', 'Bedste løft'), `${exName(ranked[0].exId)}, ${rankName(ranked[0])}`]);
     const ar = activeRoutine(); const rs = [ar, ...state.routines.filter((r) => r !== ar)].filter(Boolean).slice(0, 3).map((r) => r.name);
-    if (can('workouts') && rs.length) rows.push(['Splits', rs.join(', ')]);
+    if (can('workouts') && can('splits') && rs.length) rows.push(['Splits', rs.join(', ')]);
     const w = state.body.weights.length ? state.body.weights[state.body.weights.length - 1] : null;
     bodyHtml = can('body') && w ? `<section id="pubBody">${row(L('Body weight', 'Kropsvægt'), fmtNum(w.kg) + ' kg')}</section>` : !friend && pv.private ? '' : lockLine(L(`${first} keeps their body weight to themselves`, `${first} holder sin kropsvægt for sig selv`));
   }
@@ -7209,21 +7212,25 @@ function vSetData() {
 function vSetSetup() { const t = TOUR.filter(tourTried).length; return setPage('setSetup', `${sxG(`${sxRow({ act: 'tourReplay', id: 'tourReplay', t: L('Take the tour', 'Tag rundvisningen'), s: L(`${t} of ${TOUR.length} things tried`, `${t} af ${TOUR.length} ting prøvet`) })}
       ${sxRow({ act: 'askRedoSetup', t: L('Go through setup again', 'Gennemgå opsætningen igen'), s: L('Name, username, country, body and goal', 'Navn, brugernavn, land, krop og mål') })}`)}`); }
 function vSetPrivacy() {
-  const f = privacy().friends, n = Object.values(f).filter(Boolean).length, all = Object.keys(PRIV_ITEMS).length;
+  const f = privacy().friends, n = WHO_ITEMS.filter(([k]) => f[k]).length, all = WHO_ITEMS.length;
   return setPage('setPrivacy', `${sxH('Friends', 'Venner')}${sxG(sxRow({ act: 'openWhoSees', id: 'whoSeesRow', t: L('What friends see', 'Hvad venner ser'), s: L(`Friends see ${n} of ${all}`, `Venner ser ${n} af ${all}`) + (f.body ? '' : L(' · bodyweight hidden', ' · kropsvægt skjult')) }))}
     ${sxH('Your privacy', 'Dit privatliv')}${sxG(`${sxRow({ act: 'openPrivacy', t: L('Privacy choices', 'Privatlivsvalg'), v: '' })}${sxRow({ act: 'openPrivacyPolicy', t: L('Privacy policy', 'Privatlivspolitik'), v: '' })}`)}
     ${sxH('Contact', 'Kontakt')}${sxG(sxRow({ act: 'openContact', id: 'contactRow', t: L('Contact us', 'Kontakt os'), s: L('Feedback, a bug or an idea', 'Feedback, en fejl eller en idé') }))}
     ${sxH('Delete', 'Slet')}${sxG(`<button class="sxdel" data-act="askDeleteAll">${L('Delete all data', 'Slet alle data')}</button>`)}`);
 }
-// What friends see: your card as they see it, and a switch for each part
+// What friends see: your card as they see it, and a switch for each part. [key, English, Danish, in the draft, second line]
+const WHO_ITEMS = [['workouts', 'Workouts and streak', 'Træninger og streak', 1], ['ranks', 'Strength ranks', 'Styrkeranks', 1], ['splits', 'Your splits', 'Dine splits', 1, ['Friends can copy them', 'Venner kan kopiere dem']], ['lifts', 'Lifts and records', 'Løft og rekorder', 1], ['body', 'Body weight', 'Kropsvægt', 1], ['photos', 'Progress photos', 'Fremskridtsbilleder', 1],
+  ['badges', 'Achievements and overall rank', 'Præstationer og samlet rank', 0], ['stats', 'Workouts this month', 'Træninger denne måned', 0]];
+const whoRow = ([k, en, da, , sub]) => { const f = privacy().friends; return sxRow({ t: L(en, da), s: sub ? L(...sub) : '', sw: switchHtml(!!f[k], 'whoFriend" data-k="' + k, L(en, da) + L(' shown to friends', ' vist for venner')) }); };
 function vWhoSees() {
   const f = privacy().friends;
   return `<main class="screen sx" id="whoSees">${sxTop(backLabel(L('Privacy', 'Privatliv')), helpBtn('settings'))}
     <h1 class="title sxt">${L('What friends see', 'Hvad venner ser')}</h1>
     <p class="sxlead">${L('You choose. Your card front is always shown to friends', 'Du vælger. Forsiden af dit kort vises altid for venner')}</p>
     <div class="sxwcard kpriv">${cardFront(cardInfo(), { cls: 'small', noRank: !f.ranks, workoutsHtml: f.workouts ? null : '–', streakHtml: f.workouts ? null : '–', label: L('Your card, as friends see it', 'Dit kort, som venner ser det') })}</div>
-    ${sxH('Shown to friends', 'Vist for venner')}${sxG(Object.keys(PRIV_ITEMS).map((k) => sxRow({ t: L(PRIV_ITEMS[k], PRIV_DA[k]), sw: switchHtml(f[k], 'whoFriend" data-k="' + k, L(PRIV_ITEMS[k], PRIV_DA[k]) + L(' shown to friends', ' vist for venner')) })).join(''), 'friendsSee')}
+    ${sxH('Shown to friends', 'Vist for venner')}${sxG(WHO_ITEMS.filter((x) => x[3]).map(whoRow).join(''), 'friendsSee')}
     <p class="sxnote">${L('Body weight is off from the start', 'Kropsvægt er slået fra fra start')}</p>
+    ${sxH('Also on your profile', 'Også på din profil')}${sxG(WHO_ITEMS.filter((x) => !x[3]).map(whoRow).join(''), 'friendsMore')}
   </main>`;
 }
 // Contact us: writes an email in your own mail app. The app itself sends nothing; you send it, or not.
@@ -10577,7 +10584,7 @@ const A = {
   profShow(d) { ui.profPriv.show[d.k] = !ui.profPriv.show[d.k]; render(); },
   profFriend(d) { if (!(d.k in PRIV_ITEMS)) return; ui.profPriv.friends[d.k] = !ui.profPriv.friends[d.k]; render(); },
   openWhoSees: () => go('whoSees'), // Settings › Privacy › What friends see: the card as friends see it, and a switch for each part
-  whoFriend(d) { if (!(d.k in PRIV_ITEMS)) return; const p = privacy(); p.friends[d.k] = !p.friends[d.k]; state.settings.privacy = p; save(true); render(); },
+  whoFriend(d) { if (!WHO_ITEMS.some((x) => x[0] === d.k)) return; const p = privacy(); p.friends[d.k] = !p.friends[d.k]; state.settings.privacy = p; save(true); render(); },
   viewAs() { ui.viewAs = 'public'; ui.pubFriend = null; go('publicProfile'); },
   viewAsMode(d) { ui.viewAs = d.v; render(); },
   previewRequest() { toast('This is a preview. Friend requests start with the server update'); },
