@@ -2072,6 +2072,184 @@ html:not([data-theme="light"]) .recap .rhole{border-color:rgba(255,255,255,.32)}
 /* - */
 /* ==== SECTION workout (0.42 drafts) ==== */
 /* keep this line */
+/* workout screen, as AppC1Workout / AppC1WorkoutDark */
+.wk-top{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.wk-head{display:grid;grid-template-columns:minmax(80px,auto) 1fr minmax(80px,auto);align-items:center;height:44px;box-sizing:content-box;padding:calc(env(safe-area-inset-top) + 16px) 20px 0}
+.wk-head .x{width:44px;height:44px;justify-content:flex-start;color:var(--fg)}
+.wk-title{text-align:center;line-height:1.1}.wk-title .t{font-size:16px;font-weight:700}
+.wk-title .muted{font-size:13px;color:var(--muted);font-family:var(--kfont)}
+.wk-acts{justify-self:end;display:flex;align-items:center}
+.wk-finish{height:36px;padding:0 16px;border-radius:18px;background:var(--fg);color:var(--on-fg);font-size:15px;font-weight:700;margin:0}
+.wk-prog{display:none}
+.wk-body{padding:0 20px calc(env(safe-area-inset-bottom) + 180px);display:flex;flex-direction:column;gap:0}
+body.padopen .wk-body{padding-bottom:calc(var(--padh,300px) + 24px)}
+.wk-body>.ex.card.wkx{background:none;border:0;border-radius:0;padding:0;margin:12px 0 0;box-shadow:none;scroll-margin-top:80px}
+.wk-body>.ex.card.wkx+.ex.card,.wk-body>.exfold+.ex.card.wkx{margin-top:28px}
+.wk-body>.exfold.card{margin-top:12px;min-height:52px;padding:0 16px;border-radius:14px;background:var(--fill);border:0;scroll-margin-top:80px}
+.wk-body>.exfold .nm{color:var(--fg);font-size:15px;font-weight:600}
+.wk-body>.exfold .mono{font-size:13px;color:var(--muted);font-family:var(--kfont)}
+.wk-body>.exfold .exprog{display:none}
+.wkx .exprog{left:0;right:0;top:-8px;height:2px;opacity:0;transition:opacity .2s}
+.wkx .exprog.rest,.wkx .exprog.flash{opacity:1}
+.wkx .ex-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0}
+.wkx .wk-nm{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.wkx .wk-nm>button:first-child{text-align:left;max-width:100%}
+.wkx .ex-name{font-size:22px;font-weight:800;line-height:normal;overflow-wrap:anywhere}
+.wkx .wk-sub{font-size:13px;color:var(--muted);line-height:normal;min-height:0;font-family:var(--kfont);text-align:left;position:static;padding:0}
+.wkx .wk-sub.pos{color:var(--accent-text)}
+.wkx .wk-hr{display:flex;align-items:center;gap:2px;flex:none}
+.wkx .exrank{align-self:center;margin:0}
+.wkx .exrank .krank{--u:1px;height:23.8px;padding:0 8.5px;border-radius:11.9px;font-size:11px;font-weight:600}
+.wkx .wk-more{width:28px;height:28px;margin:0 -6px 0 0;color:var(--muted)}
+.wkx .eximg-fig.in-card{margin:8px 0 0;flex-direction:row;align-items:center;gap:12px;padding:0 4px}
+.wkx .in-card .exfig .bodymap{width:40px}
+.wkx .in-card .exfig text{display:none}
+.wkx .exmleg{font-size:13px;color:var(--muted);gap:6px;line-height:normal}
+.wkx .exmleg span{line-height:normal}
+.wkx .exnote{margin-top:8px;padding:0 8px;font-size:13px;color:var(--muted)}
+.wkx .target{margin:8px 0 0;padding:0 8px;font-size:13px;color:var(--muted);min-height:24px}
+.wkx .target .mono{font-family:var(--kfont);color:var(--fg);font-weight:600}
+.wkx .target .link-muted{min-height:24px;font-size:13px;font-weight:600;color:var(--fg);margin-right:-8px}
+.wkx .set-grid{letter-spacing:0;display:grid;grid-template-columns:36px minmax(0,1fr) 70px 52px 36px;gap:0;align-items:center;min-height:46px;height:46px;padding:0 8px;border-radius:12px;font-size:16px;background:none;transition:background .25s}
+.wkx .set-grid.c{grid-template-columns:36px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 36px}
+.wkx .set-grid.set-head{margin-top:10px;height:auto;min-height:0;font-size:12px;color:var(--muted);font-family:var(--kfont);line-height:15px}
+.wkx .set-head>span,.wkx .set-head>span:first-child,.wkx .set-head>span:not(:first-child){padding:0;text-align:left;letter-spacing:0}
+.wkx .set-grid:not(.c).set-head>span:nth-child(4){text-align:center}
+.wkx .set-grid.c.set-head span{text-align:left}
+.wkx .set-grid.nextset{background:var(--fill)}
+.wkx .set-grid.isdone{background:none}
+.wkx .stype{width:36px;height:46px;font-size:16px;color:var(--muted);text-align:left;font-family:var(--kfont);padding:0}
+.wkx .stype.drop{color:#6A8FD8}.wkx .stype.failure{color:var(--danger)}
+.wkx .wk-prev{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.wkx .set-grid .num{width:100%;height:34px;padding:0;border:0;border-radius:9px;background:transparent;font-family:var(--kfont);font-size:16px;font-weight:700;color:var(--fg);text-align:center;box-shadow:none;outline:none}
+.wkx .set-grid:not(.c) .num[data-input="kg"]{width:72px;text-align:left}
+.wkx .set-grid .num::placeholder{color:var(--fg);opacity:1;font-weight:700}
+.wkx .set-grid .num:focus,.wkx .set-grid .num.padfocus{background:var(--bg);box-shadow:inset 0 0 0 2px var(--fg);padding:0 8px;text-align:center!important}
+.wkx .set-grid .num.err{box-shadow:inset 0 0 0 2px var(--danger)}
+.wkx .check{width:28px;height:28px;border-radius:50%;border:2px solid #C7C7CC;background:none;color:transparent;justify-self:end;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0}
+html:not([data-theme="light"]) .wkx .check{border-color:#636366}
+.wkx .check.on,html:not([data-theme="light"]) .wkx .check.on{background:var(--fg);border:0;color:var(--bg)}
+.wkx .check svg{width:15px;height:15px}
+.wkx .wk-speed{padding-left:44px;font-size:12px}
+.wkx .ex-actions{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;margin-top:6px}
+.wkx .wk-addset{display:flex;justify-content:center;width:100%;height:40px;border-radius:12px;background:var(--fill);color:var(--fg);font-size:14px;font-weight:600;text-align:center;min-height:0}
+.wkx .ex-actions .link-muted{align-self:flex-end}
+.wk-next{margin-top:10px;width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);text-align:left;box-sizing:border-box}
+.wk-next .k{font-size:13px;color:var(--muted);flex:none}.wk-next .n{font-size:15px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-end{margin-top:28px;display:flex;flex-direction:column;gap:10px}
+.wk-addex{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border-radius:14px;border:1.5px dashed #C7C7CC;font-size:15px;font-weight:600}
+html:not([data-theme="light"]) .wk-addex{border-color:#48484A}
+.wk-end .btn{margin-top:6px}
+.wk-help{align-self:center;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 8px;font-size:14px;color:var(--muted)}
+/* the number pad, as the draft: 1–9 , 0 ⌫ and a column of −2,5 +2,5 and Next */
+.numpad{background:var(--fill);border-top:0;padding:4px 8px max(24px,calc(env(safe-area-inset-bottom) + 8px));gap:4px}
+.numpad .padtop{height:32px;gap:4px}
+.numpad .pt{height:32px;min-width:40px;background:transparent;color:var(--fg);border-radius:10px}
+#numpad .padtop .pt{background:transparent}
+.numpad .pt.hide{color:var(--muted)}
+.numpad .pt.ok{background:transparent;color:var(--fg)}
+.numpad .pt.ok svg{width:20px;height:20px}
+.numpad .padlbl{text-align:center;font-size:13px;color:var(--muted);padding:0}
+.numpad .padgrid{display:grid;grid-template-columns:3fr 1fr;gap:6px}
+.numpad .padkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.numpad .pk{height:50px;border-radius:12px;background:var(--bg);color:var(--fg);font-size:22px;font-weight:600;font-family:var(--kfont)}
+.numpad .padside{display:grid;grid-template-rows:repeat(4,50px);gap:6px}
+.numpad .pstep,.numpad .pnext{display:flex;align-items:center;justify-content:center;text-align:center;padding:0}
+.numpad .pstep{height:50px;border-radius:12px;background:var(--bg);color:var(--fg);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.numpad .pnext{grid-row:span 2;border-radius:12px;background:var(--fg);color:var(--on-fg);font-size:17px;font-weight:700}
+html:not([data-theme="light"]) .numpad .pk,html:not([data-theme="light"]) .numpad .pstep{background:var(--fill2)}
+.numpad .pk:active,.numpad .pstep:active{background:var(--fill2)}
+html:not([data-theme="light"]) .numpad .pk:active,html:not([data-theme="light"]) .numpad .pstep:active{background:var(--line2)}
+/* rest, as AppC2Rest: comes up when a rest starts; drag it down (or Hide) and it is the bar at the bottom again; tap the bar to bring it back */
+#restfull{padding:calc(env(safe-area-inset-top) + 16px) 20px 0;max-width:430px;gap:0}
+#restfull .rfring svg{display:block}
+#restfull .rfgrab{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 6px);width:36px;height:5px;margin:0 0 0 -18px;border-radius:3px;background:var(--line2)}
+#restfull .rftop{height:44px;flex:none}
+#restfull .rftop span{font-size:15px;color:var(--muted)}
+#restfull .rftop button{font-size:15px;font-weight:600;height:44px;color:var(--fg)}
+#restfull .rft{margin:24px 0 0;font-size:32px;font-weight:800;line-height:normal;text-align:center}
+#restfull .rfring{margin:28px auto 0;width:min(280px,calc(100vw - 80px));aspect-ratio:1;flex:none}
+#restfull .rfbg{stroke:var(--fill);stroke-width:18}
+#restfull .rfarc{stroke:var(--fg);stroke-width:18}
+#restfull .rfin{stroke:var(--line);stroke-width:2}
+#restfull .rfc b{font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#restfull .rfc span{margin-top:6px;font-size:14px;color:var(--muted)}
+#restfull .rfbtns{margin-top:28px;gap:10px}
+#restfull .rfbtns .chip{height:48px;padding:0 18px;border-radius:24px;background:var(--fill);color:var(--fg);font-size:15px;font-weight:700}
+#restfull .rfnext{margin-top:28px;padding:14px 16px;border-radius:18px;background:var(--fill);gap:0;line-height:normal}
+#restfull .rfnext>*{line-height:normal}
+#restfull .rfnext>span:first-child{font-size:13px;color:var(--muted)}
+#restfull .rfnext b{font-size:17px;font-weight:700;margin-top:2px}
+#restfull .rfnext .rfn2{font-size:14px;color:var(--ink2)}
+#restfull .rfnext .rfn2:empty{display:none}
+#restfull .btn{margin:auto 0 max(24px,calc(env(safe-area-inset-bottom) + 8px));height:56px;border-radius:28px;font-size:17px;font-weight:700;flex:none}
+@media (max-height:700px){#restfull .rft{margin-top:8px}#restfull .rfring{margin-top:16px;width:min(240px,calc(100vw - 80px))}#restfull .rfbtns,#restfull .rfnext{margin-top:16px}#restfull .rfc b{font-size:56px}}
+#restbar{cursor:pointer}
+#restbar .restopen{display:block;text-align:left;padding:0;min-width:0}
+/* exercise picker, as AppC3Picker */
+.screen.pk2{gap:0;padding-top:calc(env(safe-area-inset-top) + 16px)}
+.pk2>.back,.lf2>.lfbar .back{height:44px;min-height:44px;margin:0 0 0 -6px;gap:2px;font-size:17px;color:var(--fg)}
+.pk2>.back svg,.lf2>.lfbar .back svg{width:22px;height:22px;stroke-width:1.8}
+.pk2 .title{margin:4px 0 0;font-size:32px;line-height:36px;font-weight:800}
+.pktop{display:flex;flex-direction:column;gap:0}
+.pksearch{margin-top:12px;height:44px;border-radius:12px;background:var(--fill);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--muted)}
+.pksearch svg{flex:none}
+.pksearch input{flex:1;min-width:0;height:44px;border:0;background:transparent;font-size:16px;color:var(--fg);outline:none;padding:0;-webkit-appearance:none;appearance:none}
+.pksearch input::placeholder{color:var(--muted)}
+.pksearch:focus-within{box-shadow:inset 0 0 0 2px var(--fg)}
+.pkchips{margin-top:12px;gap:8px;padding-bottom:0}
+.pkchips .chip{height:36px;padding:0 14px;border-radius:18px;background:var(--fill);color:var(--fg);font-size:14px;font-weight:600;white-space:nowrap;flex:none}
+.pkchips .chip.on{background:var(--fg);color:var(--on-fg)}
+#picklist{display:flex;flex-direction:column;gap:0}
+.pkgrp{display:flex;flex-direction:column;gap:0}
+.pkh{margin:16px 0 0;font-size:13px;font-weight:600;color:var(--muted);line-height:normal}
+.pkh .label{font:inherit;color:inherit;letter-spacing:0;text-transform:none;margin:0;padding:0}
+.pkrow{display:flex;align-items:center;gap:12px;height:58px;border-bottom:1px solid var(--line)}
+.pkic{width:40px;height:40px;border-radius:12px;background:var(--fill);display:flex;align-items:center;justify-content:center;flex:none;color:var(--fg)}
+.pkt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;height:100%;justify-content:center}
+.pkn{font-size:16px;font-weight:600;line-height:normal;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pks{font-size:13px;color:var(--muted);line-height:normal;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkrank .krank{--u:1px;height:22.4px;width:76px;box-sizing:border-box;padding:0 8px;justify-content:center;border-radius:11.2px;font-size:10.4px;font-weight:600}
+.pkplus{width:32px;height:32px;border-radius:50%;background:var(--fill);display:flex;align-items:center;justify-content:center;flex:none;color:var(--fg)}
+.pkrow.added .pkn{color:var(--muted)}
+.pkadded{font-size:13px;color:var(--muted);flex:none}
+.pkmake{display:block;width:100%;text-align:center;margin-top:12px;height:48px;border-radius:14px;border:1.5px dashed #C7C7CC;font-size:15px;font-weight:600;flex:none;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not([data-theme="light"]) .pkmake{border-color:#48484A}
+.pkempty{border-top:0;padding:16px 0 0}
+@media (max-width:359px){.pkrank .krank{width:auto}}
+/* lift page, as AppC4Lift */
+.screen.lf2{gap:0;padding-top:calc(env(safe-area-inset-top) + 16px)}
+.lfbar{display:flex;align-items:center;justify-content:space-between;height:44px;flex:none}
+.lfmore{width:44px;height:44px;justify-content:flex-end;color:var(--fg)}
+.lfmore svg{width:22px;height:22px}
+.lfhead{display:flex;flex-direction:column;gap:0}
+.lftr{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.lf2 .lftr .title{margin:0;font-size:32px;line-height:36px;font-weight:800;min-width:0;overflow-wrap:anywhere}
+.lftr .krank{--u:1px;height:28px;padding:0 10px;border-radius:14px;font-size:13px;font-weight:600;margin-bottom:4px}
+.lfsub{font-size:14px;color:var(--muted);margin-top:2px;line-height:normal}
+.lftabs{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;border-radius:13px;background:var(--fill)}
+.lftabs button{display:flex;align-items:center;justify-content:center;text-align:center;padding:0;height:36px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted)}
+.lftabs button.on{background:var(--bg);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+html:not([data-theme="light"]) .lftabs button.on{background:var(--fill2);box-shadow:none}
+.lfstats{margin-top:16px;display:flex;gap:20px;flex-wrap:wrap}
+.lfstats .k{font-size:13px;color:var(--muted);line-height:normal}
+.lfstats .v{font-size:28px;font-weight:800;line-height:normal}
+.lfchart{margin-top:10px}
+.lfchart svg{display:block;overflow:visible}
+.lfg{stroke:var(--line)}.lft{fill:var(--muted)}.lfl{stroke:var(--fg)}.lfd{fill:var(--fg)}
+.lfnext{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--fill);font-size:14px;line-height:19px}
+.lfh{margin:14px 0 0;font-size:13px;font-weight:600;color:var(--muted);line-height:normal}
+.lf2 .lfrow.row{padding:0;min-height:44px}
+.lfrow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:0;border-bottom:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}
+.lfrow>span:first-child{flex:none}
+.lfrow .v{color:var(--ink2);text-align:right;min-width:0}
+.lfempty{margin-top:16px;border-top:0}
+.lfnote{margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
+.lf2 #liftRank{margin-top:20px;display:flex;flex-direction:column;gap:8px}
+.lf2 #liftRank>.label,.lf2 #liftRank .label{font-size:13px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;margin:0}
+.lfins{margin-top:6px}
+.lf2 .eximg-fig.on-page{margin-top:20px}
+.lf2 .list .row,.lf2 section.list{background:none}
 /* ==== END workout ==== */
 /* - */
 /* ==== SECTION results (0.42 drafts) ==== */
@@ -2129,11 +2307,11 @@ window.__splT = performance.now();
   <div class="rfring"><svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="118" class="rfbg"/><circle cx="140" cy="140" r="118" class="rfarc" id="rfArc"/><circle cx="140" cy="140" r="78" class="rfin"/></svg>
     <div class="rfc"><b id="rfTime" role="timer">0:00</b><span id="rfOf"></span></div></div>
   <div class="rfbtns"><button class="chip" data-act="restMinus" aria-label="15 seconds less">−15 s</button><button class="chip" data-act="restPlus" aria-label="15 seconds more">+15 s</button></div>
-  <div class="rfnext"><span id="rfNextL">Up next</span><b id="rfNext"></b></div>
+  <div class="rfnext"><span id="rfNextL">Up next</span><b id="rfNext"></b><span class="rfn2" id="rfNext2"></span></div>
   <button class="btn" data-act="restSkip" id="rfSkip">Skip rest</button>
 </section>
-<aside id="restbar" hidden aria-label="Rest timer">
-  <div class="restrow"><div><span class="muted small">Rest</span><span class="restv" id="restlabel">0:00</span></div>
+<aside id="restbar" hidden aria-label="Rest timer" data-act="restShow">
+  <div class="restrow"><button class="restopen" data-act="restShow" aria-label="Show the rest timer"><span class="muted small">Rest</span><span class="restv" id="restlabel">0:00</span></button>
     <div class="restbtns"><button class="chip" data-act="restMinus" aria-label="15 seconds less">−15</button><button class="chip" data-act="restPlus" aria-label="15 seconds more">+15</button><button class="skip" data-act="restSkip">Skip</button></div></div>
   <div class="track"><div class="fill" id="restfill"></div></div>
   <div class="restnext" id="restnext"></div></aside>
@@ -3247,7 +3425,9 @@ function historySheetHtml(exId) { // the last sessions of one exercise, opened f
     <div class="hist" id="histList">${rows || '<div class="empty">No earlier sessions yet. This is the first time.</div>'}</div>
     <button class="btn-quiet" data-act="modalCancel">Close</button>`;
 }
-function vWorkout() {
+const WK_CHECK = svg('<path d="M5 12.5 10 17l9-10"/>', 15, 3);
+const restWords = (sec) => { const m = Math.floor(sec / 60), r = sec % 60; return m && r ? `${m} min ${r} s` : m ? `${m} min` : `${r} s`; };
+function vWorkout() { // 0.42: as the draft AppC1Workout
   const a = state.active;
   if (!a) { ui.screen = 'today'; return vToday(); }
   let total = 0, done = 0;
@@ -3256,12 +3436,12 @@ function vWorkout() {
   const pct = total ? done / total * 100 : 0;
   const cur = a.ex.findIndex((e) => e.sets.some((x) => !x.done));
   let h = `<div class="wk-top"><header class="wk-head">
-      <button class="x" data-act="minimize" aria-label="Minimize workout. It keeps running">${ICON.chev}</button>
-      <div class="wk-title"><div class="t">${esc(a.name)}</div><div class="muted small tnum"><span id="elapsed">${fmtClock(Math.floor((Date.now() - a.start) / 1000))}</span> · <span id="setcount">${done}/${total}</span> sets</div></div>
-      <span class="wk-acts">${helpBtn('workout')}<button class="iconbtn" data-act="pickForWorkout" aria-label="Add exercise">${ICON.plus}</button><button class="wk-finish" id="wkFinish" data-act="askFinish">${L('Finish', 'Afslut')}</button></span></header>
+      <button class="x" data-act="minimize" aria-label="${L('Minimise workout. It keeps running', 'Minimér træningen. Den kører videre')}">${svg('<path d="M6 9l6 6 6-6"/>', 24, 1.8)}</button>
+      <div class="wk-title"><div class="t">${esc(a.name)}</div><div class="muted small tnum"><span id="elapsed">${fmtClock(Math.floor((Date.now() - a.start) / 1000))}</span><span class="vh">, <span id="setcount">${done}/${total}</span> ${L('sets', 'sæt')}</span></div></div>
+      <span class="wk-acts"><button class="wk-finish" id="wkFinish" data-act="askFinish">${L('Finish', 'Afslut')}</button></span></header>
     <div class="wk-prog" aria-hidden="true"><span class="f" id="wkF" data-tw style="width:${pct.toFixed(1)}%"></span><span class="t" id="wkT" data-tw style="left:${pct.toFixed(1)}%"></span></div></div>
     <main class="wk-body">`;
-  if (!a.ex.length) h += `<div class="empty">No exercises yet. Tap + to add one.</div>`;
+  if (!a.ex.length) h += `<div class="empty">${L('No exercises yet. Tap Add exercise to add one.', 'Ingen øvelser endnu. Tryk på Tilføj øvelse.')}</div>`;
   ui.openEx = ui.openEx || {};
   a.ex.forEach((e, ei) => {
     const prev = lastSets(e.exId);
@@ -3272,48 +3452,59 @@ function vWorkout() {
     const allDone = e.sets.length > 0 && e.sets.every((x) => x.done);
     if (allDone && !ui.openEx[ei]) { // a finished exercise folds to one line; tap to open it again
       const best = cardio ? null : bestSet(cleanSets(e));
-      h += `<button class="exfold ex card done${ui.justDone === ei ? ' folded' : ''}" id="ex-${ei}" data-act="unfold" data-e="${ei}" aria-label="${esc(exName(e.exId))}, done. Tap to show sets">${exProgHtml(a, ei)}
+      h += `<button class="exfold ex card done${ui.justDone === ei ? ' folded' : ''}" id="ex-${ei}" data-act="unfold" data-e="${ei}" aria-label="${esc(exName(e.exId))}, ${L('done. Tap to show sets', 'færdig. Tryk for at se sættene')}">${exProgHtml(a, ei)}
         <span class="nm"><span class="okmark">${svg('<path d="M20 6 9 17l-5-5"/>', 14, 2)}</span><span>${esc(exName(e.exId))}</span></span>
-        <span class="mono">${e.sets.length} set${e.sets.length === 1 ? '' : 's'}${best ? ' · ' + esc((best.kg > 0 ? fmtNum(best.kg) : 'BW') + ' × ' + best.reps) : cardio ? ' · ' + esc(fmtCardio(cardioTotal(cleanSets(e)))) : ''}</span></button>`;
+        <span class="mono">${e.sets.length} ${e.sets.length === 1 ? L('set', 'sæt') : L('sets', 'sæt')}${best ? ', ' + esc((best.kg > 0 ? fmtNum(best.kg) : 'BW') + ' × ' + best.reps) : cardio ? ', ' + esc(fmtCardio(cardioTotal(cleanSets(e)))) : ''}</span></button>`;
       return;
     }
-    const range = e.min && e.max ? e.min + '–' + e.max + ' reps · ' : '';
-    const meta = cardio ? '<span class="link-muted">Cardio</span>'
-      : `<button class="link-muted" data-act="openRest">${range}${restOn ? (nextEx && e.ss && nextEx.ss === e.ss ? 'rest after superset' : fmtTime(restFor(e.exId))) : 'rest off'}</button>`;
-    h += `<section class="ex card${ei === cur ? ' cur' : ''}${allDone ? ' done' : ''}" id="ex-${ei}" aria-label="${esc(exName(e.exId))}${allDone ? ', done' : ''}">${exProgHtml(a, ei)}<div class="ex-head">
-      <button data-act="exHistory" data-e="${ei}" aria-label="${esc(exName(e.exId))}: show history"><span class="ex-name" style="display:block">${esc(exName(e.exId))}</span>
-      <span class="small muted exeq">${esc(eqOf(e.exId))}${linked ? ` · <span class="pos">Superset with ${esc(partners)}</span>` : ''}</span></button>${(() => { const rk = cardio ? null : rankOf(e.exId); return rk && !rk.none && rk.t != null ? `<span class="exrank">${krank(rk)}</span>` : ''; })()}
-      ${meta}<button class="x" style="width:36px;height:36px" data-act="exMenu" data-e="${ei}" aria-label="Options for ${esc(exName(e.exId))}">${ICON.more}</button></div>
-      ${exImgHtml(e.exId, 'in-card')}${e.note ? `<button class="exnote" data-act="editNote" data-e="${ei}" aria-label="Edit note">${ICON.note}<span>${esc(e.note)}</span></button>` : ''}${cardio || allDone ? '' : targetLineHtml(e, ei)}`;
+    const n = e.sets.length; const setsTxt = `${n} ${n === 1 ? L('set', 'sæt') : L('sets', 'sæt')}`;
+    const restTxt = restOn ? (nextEx && e.ss && nextEx.ss === e.ss ? L('rest after superset', 'pause efter supersæt') : L('rest ', 'pause ') + restWords(restFor(e.exId))) : L('rest off', 'pause slået fra');
+    const meta = cardio ? `<span class="wk-sub">${setsTxt}, ${L('cardio', 'kondition')}</span>`
+      : `<button class="wk-sub link-muted" data-act="openRest" aria-label="${esc(setsTxt + ', ' + restTxt)}. ${L('Change rest', 'Ret pausen')}">${setsTxt}, ${restTxt}</button>`;
+    const rk = cardio ? null : rankOf(e.exId);
+    h += `<section class="ex card wkx${ei === cur ? ' cur' : ''}${allDone ? ' done' : ''}" id="ex-${ei}" aria-label="${esc(exName(e.exId))}${allDone ? ', ' + L('done', 'færdig') : ''}">${exProgHtml(a, ei)}<div class="ex-head">
+      <div class="wk-nm"><button data-act="exHistory" data-e="${ei}" aria-label="${esc(exName(e.exId))}: ${L('show history', 'vis historik')}"><span class="ex-name" style="display:block">${esc(exName(e.exId))}</span></button>
+      ${meta}${linked ? `<span class="wk-sub pos">${L('Superset with', 'Supersæt med')} ${esc(partners)}</span>` : ''}</div>
+      <span class="wk-hr">${rk && !rk.none && rk.t != null ? `<span class="exrank">${krank(rk)}</span>` : ''}<button class="x wk-more" data-act="exMenu" data-e="${ei}" aria-label="${L('Options for', 'Valg for')} ${esc(exName(e.exId))}">${ICON.more}</button></span></div>
+      ${exImgHtml(e.exId, 'in-card')}${e.note ? `<button class="exnote" data-act="editNote" data-e="${ei}" aria-label="${L('Edit note', 'Ret note')}">${ICON.note}<span>${esc(e.note)}</span></button>` : ''}${cardio || allDone ? '' : targetLineHtml(e, ei)}`;
+    const chk = (st, si) => `<button class="check${st.done ? ' on' : ''}" id="chk-${ei}-${si}" data-act="toggleSet" data-e="${ei}" data-s="${si}" aria-pressed="${!!st.done}" aria-label="${L('Complete set', 'Færdig med sæt')} ${si + 1}">${WK_CHECK}</button>`;
+    const nextSi = ei === cur ? e.sets.findIndex((x) => !x.done) : -1;
     if (cardio) {
-      h += `<div class="set-grid c set-head"><span>Set</span><span>min</span><span>km</span><span>incline %</span><span></span></div>`;
+      h += `<div class="set-grid c set-head"><span>${L('Set', 'Sæt')}</span><span>min</span><span>km</span><span>${L('incline %', 'hældning %')}</span><span></span></div>`;
       e.sets.forEach((st, si) => {
         const p = prev ? prev[Math.min(si, prev.length - 1)] : null;
         const ph = (k, d) => (p && p[k] != null ? fmtNum(Math.round(p[k] * 100) / 100) : d);
-        h += `<div class="set-grid c${st.done ? ' isdone' : ''}"><span class="muted mono" style="text-align:center">${si + 1}</span>
+        h += `<div class="set-grid c${st.done ? ' isdone' : ''}${si === nextSi ? ' nextset' : ''}"><span class="muted mono">${si + 1}</span>
           <input class="num" inputmode="${padOn() ? 'none' : 'decimal'}" data-pad="decimal" autocomplete="off" maxlength="6" data-input="min" data-e="${ei}" data-s="${si}" value="${esc(st.min ?? '')}" placeholder="${ph('min', 'min')}" aria-label="Set ${si + 1} minutes">
           <input class="num" inputmode="${padOn() ? 'none' : 'decimal'}" data-pad="decimal" autocomplete="off" maxlength="6" data-input="km" data-e="${ei}" data-s="${si}" value="${esc(st.km ?? '')}" placeholder="${ph('km', 'km')}" aria-label="Set ${si + 1} distance in km">
           <input class="num" inputmode="${padOn() ? 'none' : 'decimal'}" data-pad="decimal" autocomplete="off" maxlength="4" data-input="inc" data-e="${ei}" data-s="${si}" value="${esc(st.inc ?? '')}" placeholder="${ph('inc', '%')}" aria-label="Set ${si + 1} incline in percent">
-          <button class="check${st.done ? ' on' : ''}" id="chk-${ei}-${si}" data-act="toggleSet" data-e="${ei}" data-s="${si}" aria-pressed="${!!st.done}" aria-label="Complete set ${si + 1}">${ICON.check}</button></div>`;
+          ${chk(st, si)}</div>`;
         const sp = st.done ? speedOf({ min: parseNum(st.min), km: parseNum(st.km) }) : null;
-        if (sp) h += `<div class="muted small mono" style="padding-left:44px">${fmtNum(Math.round(sp * 10) / 10)} km/h average</div>`;
+        if (sp) h += `<div class="muted small mono wk-speed">${fmtNum(Math.round(sp * 10) / 10)} ${L('km/h average', 'km/t i snit')}</div>`;
       });
     } else {
-      h += `<div class="set-grid set-head"><span>Set</span><span>${eqOf(e.exId) === 'Bodyweight' ? '+kg' : 'kg'}</span><span>Reps</span><span></span></div>`;
+      h += `<div class="set-grid set-head"><span>${L('Set', 'Sæt')}</span><span>${L('Previous', 'Sidst')}</span><span>${eqOf(e.exId) === 'Bodyweight' ? '+kg' : 'kg'}</span><span>Reps</span><span></span></div>`;
       let work = 0;
       e.sets.forEach((st, si) => {
         const p = prev ? prev[Math.min(si, prev.length - 1)] : null;
         const type = st.type || 'normal'; if (type !== 'warmup') work++;
         const kgVal = st.done && parseNum(st.kg) !== null ? fmtNum(parseNum(st.kg)) : st.kg;
-        h += `<div class="set-grid${st.done ? ' isdone' : ''}${ei === cur && si === e.sets.findIndex((x) => !x.done) ? ' nextset' : ''}"><button class="stype ${type}" data-act="setType" data-e="${ei}" data-s="${si}" aria-label="Set ${si + 1}: ${TYPE_NAME[type]}. Tap to change type">${TYPE_TAG[type] || work}</button>
+        const pv = p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') + ' × ' + p.reps : '–';
+        h += `<div class="set-grid${st.done ? ' isdone' : ''}${si === nextSi ? ' nextset' : ''}"><button class="stype ${type}" data-act="setType" data-e="${ei}" data-s="${si}" aria-label="Set ${si + 1}: ${TYPE_NAME[type]}. Tap to change type">${TYPE_TAG[type] || work}</button>
+          <span class="wk-prev">${esc(pv)}</span>
           <input class="num" inputmode="${padOn() ? 'none' : 'decimal'}" data-pad="decimal" autocomplete="off" maxlength="7" data-input="kg" data-e="${ei}" data-s="${si}" value="${esc(kgVal)}" placeholder="${p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') : !prev && e.kg > 0 && type !== 'warmup' ? fmtNum(e.kg) : eqOf(e.exId) === 'Bodyweight' ? 'BW' : 'kg'}" aria-label="Set ${si + 1} ${eqOf(e.exId) === 'Bodyweight' ? 'added weight in kg, empty for bodyweight' : 'weight in kg'}">
           <input class="num" inputmode="${padOn() ? 'none' : 'numeric'}" data-pad="numeric" autocomplete="off" maxlength="3" data-input="reps" data-e="${ei}" data-s="${si}" value="${esc(st.reps)}" placeholder="${p && isWeightSet(p) ? p.reps : 'reps'}" aria-label="Set ${si + 1} reps">
-          <button class="check${st.done ? ' on' : ''}" id="chk-${ei}-${si}" data-act="toggleSet" data-e="${ei}" data-s="${si}" aria-pressed="${!!st.done}" aria-label="Complete set ${si + 1}">${ICON.check}</button></div>`;
+          ${chk(st, si)}</div>`;
       });
     }
-    h += `<div class="ex-actions"><button class="link" data-act="addSet" data-e="${ei}">+ Add set</button>${allDone ? `<button class="link-muted" data-act="fold" data-e="${ei}">Fold</button>` : ''}</div></section>`;
+    h += `<div class="ex-actions"><button class="link wk-addset" data-act="addSet" data-e="${ei}">${L('+ Add set', '+ Tilføj sæt')}</button>${allDone ? `<button class="link-muted" data-act="fold" data-e="${ei}">${L('Fold', 'Fold sammen')}</button>` : ''}</div>`;
+    if (ei === cur) { const ni = a.ex.findIndex((x, i) => i > ei && x.sets.some((y) => !y.done));
+      if (ni >= 0) { const nx = a.ex[ni]; h += `<button class="wk-next" data-act="wkGoNext" data-e="${ni}"><span class="k">${L('Next', 'Næste')}</span><span class="n">${esc(exName(nx.exId))}</span><span class="k">${nx.sets.length} ${nx.sets.length === 1 ? L('set', 'sæt') : L('sets', 'sæt')}</span></button>`; } }
+    h += `</section>`;
   });
-  h += `<section style="padding-top:8px" id="finishArea"><button class="btn" data-act="askFinish">Finish workout</button><button class="btn-quiet danger" data-act="askDiscard">Discard workout</button></section></main>`;
+  h += `<section id="finishArea" class="wk-end"><button class="wk-addex" data-act="pickForWorkout">${L('+ Add exercise', '+ Tilføj øvelse')}</button>
+    <button class="btn" data-act="askFinish">${L('Finish workout', 'Afslut træning')}</button><button class="btn-quiet danger" data-act="askDiscard">${L('Discard workout', 'Kassér træning')}</button>
+    <button class="helpbtn wk-help" data-act="openHelp" data-s="workout">${svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.2h.01"/>', 18, 1.8)}<span>${L('Help and questions', 'Hjælp og spørgsmål')}</span></button></section></main>`;
   return h;
 }
 function cleanSets(e) {
@@ -3486,7 +3677,8 @@ function vDay() {
     </section></main>`;
 }
 
-function pickListHtml() {
+const PK_ICON = svg('<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>', 20, 1.8);
+function pickListHtml() { // 0.42: as the draft AppC3Picker
   const q = ui.q.trim().toLowerCase();
   const target = ui.pickFor === 'workout' ? (state.active ? state.active.ex : []) : ((dayById(ui.dayId) || { ex: [] }).ex);
   const added = new Set(target.map((e) => e.exId));
@@ -3494,24 +3686,29 @@ function pickListHtml() {
   const hits = state.lib.filter((x) => !x.hidden && (ui.muscle === 'All' || groupOf(x) === ui.muscle) && (!q || exMatch(x, q) || groupOf(x).toLowerCase().includes(q)));
   const exact = state.lib.some((x) => !x.hidden && normQ(x.name) === normQ(q));
   const newGroup = ui.muscle === 'All' ? 'Other' : ui.muscle;
-  let h = `<section class="list"><button class="row" data-act="newCustom"><span class="pos">+ ${q && !exact ? 'Create “' + esc(ui.q.trim().slice(0, 40)) + '”' : 'Create your own exercise'}</span><span class="right">${q && !exact ? 'in ' + esc(newGroup) : ''}</span></button></section>`;
+  const sub = (x) => { const mm = exMuscles(x.id); const ms = mm ? mm.main.map(mName) : [mName(groupOf(x))];
+    const t = ms.map((m, i) => (i ? m.toLowerCase() : m)).join(', '); return t + (x.custom ? ', ' + L('custom', 'egen') : ''); };
+  const rk = (x) => { if (isCardio(x.id) || !RANK_STD[x.id] || !rankReady()) return ''; const r = rankOf(x.id); return r && !r.none && r.t != null ? `<span class="pkrank">${krank(r)}</span>` : ''; };
+  let h = '';
   MUSCLES.forEach((m) => {
     const xs = hits.filter((x) => groupOf(x) === m).sort((a, b) => a.name.localeCompare(b.name));
     if (!xs.length) return;
-    h += `<section class="list" aria-label="${esc(m)}"><div class="label">${esc(m)}</div>` + xs.map((x) => added.has(x.id)
-      ? `<div class="row"><span class="muted">${esc(x.name)}</span><span class="right">Added</span></div>`
-      : `<button class="row" data-act="pick" data-id="${esc(x.id)}"><span style="min-width:0"><span class="row-main" style="display:block">${esc(x.name)}</span><span class="sub">${esc(x.eq || '')}${x.custom ? ' · Custom' : ''}</span></span><span class="right" aria-hidden="true">+</span></button>`).join('') + '</section>';
+    h += `<section class="pkgrp" aria-label="${esc(m)}"><h2 class="pkh"><span class="label">${esc(mName(m))}</span><span>, ${xs.length} ${xs.length === 1 ? L('exercise', 'øvelse') : L('exercises', 'øvelser')}</span></h2>` + xs.map((x) => added.has(x.id)
+      ? `<div class="pkrow added"><span class="pkic" aria-hidden="true">${PK_ICON}</span><span class="pkt"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></span><span class="pkadded">${L('Added', 'Tilføjet')}</span></div>`
+      : `<div class="pkrow"><span class="pkic" aria-hidden="true">${PK_ICON}</span><button class="pkt" data-act="pick" data-id="${esc(x.id)}"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></button>${rk(x)}<button class="pkplus" data-act="pick" data-id="${esc(x.id)}" tabindex="-1" aria-label="${L('Add', 'Tilføj')} ${esc(x.name)}">${svg('<path d="M12 5v14M5 12h14"/>', 16, 2.2)}</button></div>`).join('') + '</section>';
   });
-  if (!h) h = '<div class="empty">No exercises found.</div>';
+  if (!h) h = `<div class="empty pkempty">${L('No exercises found.', 'Ingen øvelser fundet.')}</div>`;
+  h += `<button class="pkmake" data-act="newCustom">${q && !exact ? `${L('Make', 'Lav')} “${esc(ui.q.trim().slice(0, 40))}” ${L('in', 'i')} ${esc(mName(newGroup))}` : L('Make your own exercise', 'Lav din egen øvelse')}</button>`;
   return h;
 }
 function vPicker() {
-  const chips = ['All', ...MUSCLES].map((m) => `<button class="chip${ui.muscle === m ? ' on' : ''}" data-act="muscle" data-m="${esc(m)}" aria-pressed="${ui.muscle === m}">${esc(m)}</button>`).join('');
-  return `<main class="screen">${backHtml('Back')}
-    <header><h1 class="title">Add exercise</h1></header>
-    <section><label class="label" for="search">Search</label><input id="search" class="text" type="search" autocomplete="off" maxlength="40" placeholder="Exercise name" data-input="search" value="${esc(ui.q)}">
-      <div class="hscroll" style="padding-top:4px" role="group" aria-label="Muscle group">${chips}</div></section>
-    <div id="picklist" style="display:flex;flex-direction:column;gap:32px">${pickListHtml()}</div></main>`;
+  const chips = ['All', ...MUSCLES].map((m) => `<button class="chip${ui.muscle === m ? ' on' : ''}" data-act="muscle" data-m="${esc(m)}" aria-pressed="${ui.muscle === m}">${esc(m === 'All' ? L('All', 'Alle') : mName(m))}</button>`).join('');
+  const backTo = ui.pickFor === 'workout' && state.active ? state.active.name : ui.pickFor === 'day' && dayById(ui.dayId) ? dayById(ui.dayId).name : backLabel('Back');
+  return `<main class="screen pk2">${backHtml(backTo)}
+    <header><h1 class="title">${L('Add exercise', 'Tilføj øvelse')}</h1></header>
+    <section class="pktop"><label class="vh" for="search">${L('Search', 'Søg')}</label><div class="pksearch">${svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', 18, 1.8)}<input id="search" type="search" autocomplete="off" maxlength="40" placeholder="${L('Search', 'Søg')}" data-input="search" value="${esc(ui.q)}"></div>
+      <div class="hscroll pkchips" role="group" aria-label="${L('Muscle group', 'Muskelgruppe')}">${chips}</div></section>
+    <div id="picklist">${pickListHtml()}</div></main>`;
 }
 
 function chartSvg(values, label) {
@@ -3583,27 +3780,78 @@ function vLift() {
     const last = cs[cs.length - 1]; const sp = last ? speedOf(last) : null;
     const rows = cs.slice(-12).reverse().map((c) => { const v = speedOf(c); return `<div class="row"><span>${new Date(c.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span><span class="right r2"><span>${fmtCardio(c)}</span>${v ? '<span>' + fmtNum(Math.round(v * 10) / 10) + ' km/h</span>' : ''}</span></div>`; }).join('') || '<div class="empty">No sessions yet.</div>';
     const useKm = cs.some((c) => c.km);
-    return `<main class="screen">${backHtml(backLabel('Progress'))}
-      <header><div class="muted small">Cardio</div><h1 class="title">${esc(x ? x.name : 'Cardio')}</h1></header>
+    return `<main class="screen lf2"><div class="lfbar">${backHtml(backLabel('Progress'))}<button class="x lfmore" data-act="liftMenu" aria-label="${L('More', 'Mere')}">${ICON.more}</button></div>
+      <header class="lfhead"><div class="lftr"><h1 class="title">${esc(x ? x.name : 'Cardio')}</h1></div><div class="lfsub">${L('Cardio', 'Kondition')}</div></header>
       <section><div class="label">Latest</div><div class="big">${last ? fmtCardio(last).split(' · ').slice(0, 2).join(' · ') : '—'}</div>
         ${sp ? `<div class="muted small">${fmtNum(Math.round(sp * 10) / 10)} km/h average</div>` : ''}
         ${chartSvg(cs.slice(-20).map((c) => (useKm ? c.km || 0 : c.min)), (useKm ? 'Distance' : 'Time') + ' per session')}</section>
       <section class="list"><div class="label">Recent sessions</div>${rows}</section></main>`;
   }
   const ss = [];
-  state.history.forEach((w) => { const e = w.ex.find((y) => y.exId === id); const b = e && bestSet(e.sets); if (b) ss.push({ t: w.start, b }); });
+  state.history.forEach((w) => { const e = w.ex.find((y) => y.exId === id); const b = e && bestSet(e.sets); if (b) ss.push({ t: w.start, b, sets: e.sets }); });
   const bw = ss.length && ss[ss.length - 1].b.kg === 0;
   const bestS = bestSet(ss.map((q) => q.b));
-  const recent = ss.slice(-12).reverse().map((q) => `<div class="row"><span>${new Date(q.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span><span class="right r2"><span>${fmtSet(q.b)}</span>${q.b.kg > 0 ? '<span>e1RM ' + fmtE1(q.b) + '</span>' : ''}</span></div>`).join('') || '<div class="empty">No sessions yet.</div>';
-  return `<main class="screen">${backHtml(backLabel('Progress'))}
-    <header><div class="muted small">${esc(x ? x.muscle : '')}</div><h1 class="title">${esc(x ? x.name : 'Exercise')}</h1></header>
-    ${exImgHtml(id, 'on-page')}
-    ${liftRankHtml(id)}
-    <section><div class="label">${bw ? 'Best reps' : 'Best estimated 1RM'}</div><div class="big cu">${!bestS ? '—' : bw ? bestS.reps : fmtE1(bestS)}</div>
-      ${chartSvg(ss.slice(-20).map((q) => e1(q.b)), 'Trend for ' + (x ? x.name : 'exercise'))}
-      ${bw ? '' : `<div class="muted small">Estimated with the Epley formula, using your best set of ${E1_MAX} reps or fewer. Values marked ≈ come from higher-rep sets and are rough.</div>`}</section>
-    ${nextSessionHtml(id)}
-    <section class="list"><div class="label">Recent sessions</div>${recent}</section></main>`;
+  ss.forEach((q, i) => { q.e = e1(q.b); q.r = Math.max(q.e, i > 0 ? ss[i - 1].e : 0, i > 1 ? ss[i - 2].e : 0); }); // best of this session and the two before, so one off day does not pull it down
+  const tab = ui.liftTab || 'graph';
+  const rk = RANK_STD[id] && rankReady() ? rankOf(id) : null;
+  const mm = exMuscles(id); const mus = mm ? [...mm.main, ...mm.help.filter((m) => !mm.main.includes(m))].map(mName).map((m, i) => (i ? m.toLowerCase() : m)).join(', ') : (x ? mName(x.muscle) : '');
+  const setsTxt = (sets) => sets.filter((y) => !isWarm(y)).map((y) => (y.kg > 0 ? fmtNum(y.kg) : 'BW') + ' × ' + y.reps).join(', ') || '—';
+  const dayTxt = (t) => new Date(t).toLocaleDateString(LOC(), { day: 'numeric', month: 'long', ...(new Date(t).getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
+  const rowsOf = (list) => list.map((q) => `<div class="lfrow"><span>${esc(dayTxt(q.t))}</span><span class="v">${esc(setsTxt(q.sets))}</span></div>`).join('');
+  const tabs = [['graph', L('Graph', 'Graf')], ['history', L('History', 'Historik')], ['records', L('Records', 'Rekorder')]];
+  let h = `<main class="screen lf2"><div class="lfbar">${backHtml(backLabel('Progress'))}<button class="x lfmore" data-act="liftMenu" aria-label="${L('More', 'Mere')}">${ICON.more}</button></div>
+    <header class="lfhead"><div class="lftr"><h1 class="title">${esc(x ? x.name : L('Exercise', 'Øvelse'))}</h1>${rk && !rk.none && rk.t != null ? krank(rk) : ''}</div><div class="lfsub">${esc(mus)}</div></header>
+    <div class="lftabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" data-act="liftTab" data-t="${k}"${tab === k ? ' class="on"' : ''}>${n}</button>`).join('')}</div>`;
+  if (tab === 'graph') {
+    const now = Date.now(), t0 = now - 84 * DAY;
+    let pts = ss.filter((q) => q.t >= t0); if (pts.length < 2) pts = ss.slice(-20);
+    const cur = ss.length ? ss[ss.length - 1] : null;
+    const before = [...ss].reverse().find((q) => q.t < t0) || ss[0];
+    const val = (q) => (bw ? q.b.reps : q.r);
+    const diff = cur && before && cur !== before ? Math.round(val(cur) - val(before)) : null;
+    const unit = bw ? ' reps' : ' kg';
+    h += `<div class="lfstats"><div><div class="k">${bw ? L('Best reps', 'Flest reps') : L('Estimated 1 rep max', 'Anslået 1 rep max')}</div><div class="v">${cur ? fmtNum(Math.round(val(cur))) + unit : '—'}</div></div>
+      ${diff !== null ? `<div><div class="k">${ss[0].t < t0 ? L('vs 12 weeks ago', 'mod 12 uger siden') : L('since the first time', 'siden første gang')}</div><div class="v">${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${fmtNum(Math.abs(diff))}${unit}</div></div>` : ''}</div>`;
+    if (pts.length >= 2) {
+      const W = chartW(), H = 150, top = 14, bot = 30, px = 10;
+      const vs = pts.map(val), lo0 = Math.min(...vs), hi0 = Math.max(...vs), pad = Math.max(1, (hi0 - lo0) * 0.12), lo = lo0 - pad, hi = hi0 + pad;
+      const ta = pts[0].t, tb = pts[pts.length - 1].t, span = Math.max(DAY, tb - ta);
+      const X = (t) => px + (t - ta) / span * (W - 2 * px), Y = (v) => top + (1 - (v - lo) / (hi - lo)) * (H - top - bot);
+      const step = [1, 2, 5, 10, 20, 25, 50].find((st) => (hi - lo) / st <= 3) || 100;
+      const grid = []; for (let g = Math.ceil(lo / step) * step; g <= hi; g += step) grid.push(g);
+      const gl = grid.length > 2 ? [grid[0], grid[grid.length - 1]] : grid;
+      const mon = (t) => new Date(t).toLocaleDateString(LOC(), { month: 'short' }).replace('.', '');
+      const d = pts.map((q, i) => (i ? 'L' : 'M') + X(q.t).toFixed(1) + ',' + Y(val(q)).toFixed(1)).join(' ');
+      const last = pts[pts.length - 1];
+      h += `<div class="lfchart"><svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc((bw ? L('Best reps', 'Flest reps') : L('Estimated 1 rep max', 'Anslået 1 rep max')) + ' ' + fmtNum(Math.round(val(pts[0]))) + ' → ' + fmtNum(Math.round(val(last))) + unit)}">
+        ${gl.map((g) => `<line x1="0" x2="${W}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" class="lfg"/><text x="${W}" y="${(Y(g) - 4).toFixed(1)}" text-anchor="end" font-size="11" class="lft">${fmtNum(g)}${unit}</text>`).join('')}
+        <path d="${d}" fill="none" class="lfl" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last.t).toFixed(1)}" cy="${Y(val(last)).toFixed(1)}" r="5" class="lfd"/>
+        <text x="${px}" y="${H}" font-size="11" class="lft">${esc(mon(ta))}</text><text x="${(W / 2).toFixed(1)}" y="${H}" font-size="11" class="lft" text-anchor="middle">${esc(mon(ta + span / 2))}</text><text x="${W - px}" y="${H}" font-size="11" class="lft" text-anchor="end">${esc(mon(tb))}</text></svg></div>`;
+    }
+    const t = nextTarget(id);
+    if (t) h += `<div class="lfnext" id="nextSession">${t.stall ? L('Stalled. Try', 'Står stille. Prøv') : L('Next time:', 'Næste gang:')} <b>${esc(fmtTarget(t))}</b>. ${esc(t.why)}</div>`;
+    h += ss.length ? `<h2 class="lfh">${L('Latest', 'Seneste')}</h2>${rowsOf(ss.slice(-3).reverse())}` : `<div class="empty lfempty">${L('No sessions yet.', 'Ingen træninger endnu.')}</div>`;
+  } else if (tab === 'history') {
+    h += ss.length ? `<h2 class="lfh">${L('All sessions', 'Alle træninger')}, ${ss.length}</h2>${rowsOf(ss.slice(-40).reverse())}` : `<div class="empty lfempty">${L('No sessions yet.', 'Ingen træninger endnu.')}</div>`;
+  } else {
+    h += `<div class="lfstats"><div><div class="k">${bw ? L('Best reps', 'Flest reps') : L('Best estimated 1RM', 'Bedste anslåede 1RM')}</div><div class="v cu">${!bestS ? '—' : bw ? bestS.reps : fmtE1(bestS)}</div></div>
+      ${bestS ? `<div><div class="k">${L('Best set', 'Bedste sæt')}</div><div class="v">${esc(fmtSet(bestS))}</div></div>` : ''}</div>
+      ${bw ? '' : `<p class="lfnote">${L(`Estimated with the Epley formula, using your best set of ${E1_MAX} reps or fewer. Values marked ≈ come from higher-rep sets and are rough.`, `Anslået med Epleys formel ud fra dit bedste sæt på ${E1_MAX} reps eller færre. Værdier med ≈ kommer fra sæt med flere reps og er grove.`)}</p>`}
+      ${liftRankHtml(id)}${liftInsightsHtml(id)}${exImgHtml(id, 'on-page')}`;
+  }
+  return h + '</main>';
+}
+function liftInsightsHtml(id) { // the four facts that sat under Next session before 0.42: now under Records
+  const t = nextTarget(id); if (!t) return '';
+  const S = liftSessions(id); const r = exRange(id);
+  const w8 = S.filter((q) => q.t >= Date.now() - 56 * DAY);
+  const trend = w8.length >= 2 ? w8[w8.length - 1].e / w8[0].e - 1 : null;
+  const status = t.stall ? `<span class="acc">${L('Stalled since', 'Står stille siden')} ${esc(fmtDay(t.stall.since))}</span>` : trend !== null && trend > 0.005 ? `<span class="pos">${L('Progressing', 'Går frem')}</span>` : L('Holding', 'Står stabilt');
+  return `<section id="liftInsights" class="lfins"><h2 class="lfh">${L('Insights', 'Indsigt')}</h2>
+      <div class="row lfrow"><span>${L('Status', 'Status')}</span><span class="v">${status}</span></div>
+      <div class="row lfrow"><span>${L('Last 8 weeks', 'Sidste 8 uger')}</span><span class="v">${trend === null ? '—' : (trend >= 0 ? '+' : '−') + fmtNum(Math.round(Math.abs(trend) * 1000) / 10) + '% e1RM'}</span></div>
+      <div class="row lfrow"><span>${L('Rep range', 'Rep-interval')}</span><span class="v">${r ? r.min + '–' + r.max + ' reps' : L('Not in a split', 'Ikke i et split')}</span></div>
+      <div class="row lfrow"><span>${L('Sessions', 'Træninger')}</span><span class="v">${S.length}</span></div></section>`;
 }
 
 /* Bodyweight over time: a chalk line with the first and latest weigh-in */
@@ -7296,12 +7544,13 @@ const PAD_ORDER = ['kg', 'reps', 'min', 'km', 'inc'];
 const padFields = () => [...document.querySelectorAll('input[data-pad]')];
 function padBuild() {
   if (PAD.el) return PAD.el;
-  const k = (v, lbl, cls) => `<button type="button" class="pk${cls ? ' ' + cls : ''}" data-k="${v}" aria-label="${esc(lbl)}">${v === 'del' ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="m11.5 9.5 5 5M16.5 9.5l-5 5"/></svg>' : esc(v === 'dec' ? ',' : v)}</button>`;
+  const k = (v, lbl, cls) => `<button type="button" class="pk${cls ? ' ' + cls : ''}" data-k="${v}" aria-label="${esc(lbl)}">${v === 'del' ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H8l-5 6 5 6h13zM12 9l6 6M18 9l-6 6"/></svg>' : esc(v === 'dec' ? ',' : v)}</button>`;
   const el = document.createElement('div'); el.id = 'numpad'; el.className = 'numpad'; el.setAttribute('role', 'group'); el.hidden = true;
   el.innerHTML = `<div class="padtop"><button type="button" class="pt hide" data-k="hide" aria-label="${L('Hide number pad', 'Skjul taltastatur')}">${ICON.chev}</button><span class="padlbl" id="padLbl"></span>
-      <button type="button" class="pt" data-k="next" aria-label="${L('Next field', 'Næste felt')}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <button type="button" class="pt ok" data-k="ok" aria-label="${L('Complete set', 'Færdig med sættet')}">${ICON.check}</button></div>
-    <div class="padkeys">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => k(d, d)).join('')}${k('dec', L('Decimal comma', 'Decimalkomma'), 'dec')}${k('0', '0')}${k('del', L('Delete', 'Slet'), 'del')}</div>`;
+    <div class="padgrid"><div class="padkeys">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => k(d, d)).join('')}${k('dec', L('Decimal comma', 'Decimalkomma'), 'dec')}${k('0', '0')}${k('del', L('Delete', 'Slet'), 'del')}</div>
+    <div class="padside"><button type="button" class="pstep" data-k="minus" id="padMinus">−2,5</button><button type="button" class="pstep" data-k="plus" id="padPlus">+2,5</button>
+      <button type="button" class="pnext" data-k="next" aria-label="${L('Next field', 'Næste felt')}">${L('Next', 'Næste')}</button></div></div>`;
   el.addEventListener('pointerdown', (ev) => { if (ev.target.closest('button')) ev.preventDefault(); }); // the field keeps its focus
   el.addEventListener('mousedown', (ev) => { if (ev.target.closest('button')) ev.preventDefault(); });
   el.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-k]'); if (b) padKey(b.dataset.k); });
@@ -7319,11 +7568,14 @@ function padOpen(f) {
   document.querySelectorAll('input.padfocus').forEach((x) => x !== f && x.classList.remove('padfocus')); f.classList.add('padfocus');
   el.querySelector('.dec').disabled = f.dataset.pad !== 'decimal';
   el.querySelector('#padLbl').textContent = padLabel(f);
+  const st = padStep(f), sl = fmtNum(st); el.querySelector('#padMinus').textContent = '−' + sl; el.querySelector('#padPlus').textContent = '+' + sl;
+  el.querySelector('#padMinus').setAttribute('aria-label', L('Minus ', 'Minus ') + sl); el.querySelector('#padPlus').setAttribute('aria-label', L('Plus ', 'Plus ') + sl);
   if (el.hidden) { el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
   document.body.classList.add('padopen'); document.documentElement.style.setProperty('--padh', el.offsetHeight + 'px');
   const r = f.getBoundingClientRect(), room = innerHeight - el.offsetHeight - 16; // keep the row you type in above the pad
   if (r.bottom > room) window.scrollBy({ top: r.bottom - room + 12, behavior: 'smooth' }); else if (r.top < 80) window.scrollBy({ top: r.top - 96, behavior: 'smooth' });
 }
+const padStep = (f) => ({ kg: 2.5, reps: 1, min: 1, km: 0.5, inc: 0.5 }[f.dataset.input] || 1);
 function padClose() {
   if (!PAD.el || PAD.el.hidden) return;
   PAD.el.hidden = true; PAD.field = null; PAD.key = null; document.body.classList.remove('padopen');
@@ -7334,6 +7586,10 @@ function padKey(k) {
   const f = PAD.field; if (!f || !document.contains(f)) { padClose(); return; }
   if (k === 'hide') { f.blur(); padClose(); return; }
   if (k === 'next') { padNext(f); return; }
+  if (k === 'minus' || k === 'plus') { // ±2,5 kg (±1 rep, ±1 min, ±0,5 km or %), from what is typed or else the faded suggestion
+    const st = padStep(f), base = parseNum(f.value !== '' ? f.value : f.placeholder) || 0;
+    const v = Math.max(0, Math.round((base + (k === 'plus' ? st : -st)) * 100) / 100);
+    PAD.fresh = false; padSet(f, f.dataset.pad === 'decimal' ? fmtNum(v) : String(Math.round(v))); return; }
   if (k === 'ok') { const ei = Number(f.dataset.e), si = Number(f.dataset.s); f.blur(); padClose(); toggleSetFromPad(ei, si); return; }
   let v = PAD.fresh ? '' : f.value; const dec = f.dataset.pad === 'decimal', max = Number(f.getAttribute('maxlength')) || 6;
   if (k === 'del') { v = PAD.fresh ? '' : v.slice(0, -1); }
@@ -7472,10 +7728,23 @@ function restFull(a, rem) {
   const arc = document.getElementById('rfArc'); arc.style.strokeDasharray = L2.toFixed(1); arc.style.strokeDashoffset = (L2 * (1 - rem / dur)).toFixed(1);
   document.getElementById('rfName').textContent = `${a.name}, ${fmtClock(Math.floor((Date.now() - a.start) / 1000))}`;
   document.getElementById('rfNextL').textContent = L('Up next', 'Næste');
-  const nx = nextSetText().replace(/^Next · /, ''); const el = document.getElementById('rfNext'); if (el.textContent !== nx) el.textContent = nx;
+  const nx = upNext(); const el = document.getElementById('rfNext'); if (el.textContent !== nx[0]) el.textContent = nx[0];
+  const el2 = document.getElementById('rfNext2'); if (el2.textContent !== nx[1]) el2.textContent = nx[1];
   document.getElementById('rfHide').textContent = L('Hide', 'Skjul'); document.getElementById('rfSkip').textContent = L('Skip rest', 'Spring pausen over');
   document.querySelector('#restfull .rft').textContent = L('Rest', 'Pause');
   return true;
+}
+function upNext() { // the rest screen's Up next box, as the draft: "Set 4, Barbell row" / "75 kg × 10, last time 75 × 10"
+  const a = state.active; if (!a) return ['', ''];
+  for (let ei = 0; ei < a.ex.length; ei++) { const e = a.ex[ei]; const si = e.sets.findIndex((x) => !x.done); if (si < 0) continue;
+    const t = `${L('Set', 'Sæt')} ${si + 1}, ${exName(e.exId)}`; if (isCardio(e.exId)) return [t, ''];
+    const s = e.sets[si]; const prev = lastSets(e.exId); const p = prev ? prev[Math.min(si, prev.length - 1)] : null;
+    const kg = s.kg !== '' && s.kg != null ? parseNum(s.kg) : p && isWeightSet(p) ? p.kg : !prev && e.kg > 0 ? e.kg : null;
+    const reps = s.reps !== '' && s.reps != null ? s.reps : p && isWeightSet(p) ? p.reps : null;
+    const v = kg == null && reps == null ? '' : (kg == null ? '–' : kg > 0 ? fmtNum(kg) + ' kg' : 'BW') + ' × ' + (reps ?? '–');
+    const last = p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') + ' × ' + p.reps : '';
+    return [t, [v, last ? L('last time ', 'sidst ') + last : ''].filter(Boolean).join(', ')]; }
+  return [L('All sets done', 'Alle sæt er færdige'), L('Finish when ready', 'Afslut, når du er klar')];
 }
 function updateRestBar() {
   const bar = document.getElementById('restbar'); if (!bar) return;
@@ -8827,6 +9096,8 @@ const A = {
   restMinus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd -= 15000; if (a.restEnd <= Date.now()) { a.restEnd = null; a.readyAt = Date.now(); } save(true); updateRestBar(); updateExBars(); },
   restPlus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd += 15000; a.restDur += 15; save(true); updateRestBar(); },
   restHide() { const a = state.active; if (!a) return; a.restMin = true; save(true); updateRestBar(); },
+  restShow() { const a = state.active; if (!a || !a.restEnd) return; a.restMin = false; save(true); updateRestBar(); }, // tap the bar: the rest screen comes up again
+  wkGoNext(d) { const el = document.getElementById('ex-' + d.e); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); },
   restSkip() { const a = state.active; if (!a) return; a.restEnd = null; a.readyAt = Date.now(); save(true); updateRestBar(); updateExBars(); },
   openRest: () => go('rest'),
   restOn() { state.settings.rest.on = !state.settings.rest.on; if (!state.settings.rest.on && state.active) state.active.restEnd = null; save(true); render(); },
@@ -8910,7 +9181,15 @@ const A = {
       photos = photos.filter((x) => x.id !== ui.photoId); back(); toast('Photo deleted');
     } });
   },
-  openLift: (d) => go('lift', { liftId: d.id }),
+  openLift: (d) => { ui.liftTab = 'graph'; go('lift', { liftId: d.id }); },
+  liftTab(d) { ui.liftTab = d.t; render(); },
+  liftMenu() { const id = ui.liftId; const x = exById(id); if (!x) return;
+    openSheet(`<h2 id="mt">${esc(x.name)}</h2><div class="list">
+      ${RANK_STD[id] ? `<button class="row" data-act="liftMenuGo" data-k="ranks"><span class="row-main">${L('All ranks', 'Alle ranks')}</span></button>` : ''}
+      <button class="row" data-act="liftMenuGo" data-k="records"><span class="row-main">${L('Records and insights', 'Rekorder og indsigt')}</span></button>
+      ${x.custom ? `<button class="row" data-act="liftMenuGo" data-k="edit"><span class="row-main">${L('Edit exercise', 'Ret øvelsen')}</span></button>` : ''}</div>
+      <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`, '#mt'); },
+  liftMenuGo(d) { closeModal(); if (d.k === 'ranks') A.openRanks(); else if (d.k === 'edit') A.editCustom({ id: ui.liftId }); else { ui.liftTab = 'records'; render(); } },
   // settings
   toggleHealth() { state.settings.health = !state.settings.health; save(true); render(); },
   toggleAnalytics() { state.settings.analytics = !state.settings.analytics; save(true); render(); },
@@ -8991,12 +9270,18 @@ document.addEventListener('click', (ev) => {
   const fn = A[el.dataset.act];
   if (fn) { ev.preventDefault(); ev.stopPropagation(); markTried(el.dataset.act); fn(el.dataset, el); }
 });
-(() => { // drag the rest screen down: past 90 px it goes down to the bar
-  let y0 = null, dy = 0; const f = () => document.getElementById('restfull');
-  document.addEventListener('pointerdown', (ev) => { const el = f(); if (!el || el.hidden || !el.contains(ev.target) || ev.target.closest('button')) return; y0 = ev.clientY; dy = 0; el.style.transition = 'none'; });
-  document.addEventListener('pointermove', (ev) => { if (y0 == null) return; dy = Math.max(0, ev.clientY - y0); f().style.transform = `translateY(${dy}px)`; });
-  const end = () => { if (y0 == null) return; const el = f(); el.style.transition = ''; y0 = null; if (dy > 90) A.restHide(); else el.style.transform = ''; };
+(() => { // drag the rest screen down: past 90 px it goes down to the bar. Drag the bar up (or tap it) and the screen comes back
+  let y0 = null, dy = 0, on = null; const f = () => document.getElementById('restfull'), bar = () => document.getElementById('restbar');
+  document.addEventListener('pointerdown', (ev) => { const el = f(), b = bar();
+    if (el && !el.hidden && el.classList.contains('show') && el.contains(ev.target) && !ev.target.closest('button')) { on = el; }
+    else if (b && !b.hidden && b.contains(ev.target) && !ev.target.closest('.restbtns')) { on = b; }
+    else return; y0 = ev.clientY; dy = 0; if (on === el) el.style.transition = 'none'; });
+  document.addEventListener('pointermove', (ev) => { if (y0 == null) return; dy = ev.clientY - y0; if (on === f()) on.style.transform = `translateY(${Math.max(0, dy)}px)`; });
+  const end = () => { if (y0 == null) return; const el = on; y0 = null; on = null;
+    if (el === f()) { el.style.transition = ''; if (dy > 90) A.restHide(); else el.style.transform = ''; }
+    else if (dy < -30) A.restShow(); };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('keydown', (ev) => { const el = f(); if (ev.key === 'Escape' && el && !el.hidden && el.classList.contains('show') && !ui.modal) A.restHide(); });
 })();
 document.addEventListener('input', (ev) => { const k = ev.target.dataset && ev.target.dataset.input; if (k && INPUT[k]) INPUT[k](ev.target); });
 document.addEventListener('change', (ev) => { const k = ev.target.dataset && ev.target.dataset.change; if (k && CHANGE[k]) CHANGE[k](ev.target); });
