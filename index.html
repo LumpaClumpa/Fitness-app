@@ -2390,6 +2390,10 @@ html:not([data-theme="light"]) .recap .rhole{border-color:rgba(255,255,255,.32)}
 .recap .rfoot .btn{height:56px;border-radius:28px;font-size:17px;font-weight:700;width:100%}
 .recap .rfoot .btn.rback{background:var(--rtile);color:var(--fg);border:0;box-shadow:none}
 @media (max-width:359px){.recap .rtiles b{font-size:22px}.recap .rh{font-size:34px;line-height:38px}.home .hero .tkmeta{white-space:normal}}
+/* 0.46 (draft B1/B2): the count holds old and new; a tap re-adds .pop and both roll again. Follow phone + Reduce Motion: only the new number */
+.ktoday:not(.pop) .kcnt .o{display:none}
+@media (prefers-reduced-motion:reduce){.kc.pop .kcnt .o{display:none}}
+html.nopunch .kc.pop .kcnt .o{display:none}
 /* ==== END today ==== */
 /* - */
 /* ==== SECTION workout (0.42 drafts) ==== */
@@ -3120,6 +3124,9 @@ html:not([data-theme="light"]) .kbcc:not(.off) .kbcard:is(.kc1,.kc10,.kc11,.kc12
   .kgchips .kachip{padding:0 11px}
   .kp42 .kclub .kcl{flex-wrap:wrap}
 }
+/* 0.46 (draft F6): a tap on the stamp grid (its empty space) stamps the badges and the cards again; .vh button for keyboard and VoiceOver */
+.kbg #allBadges{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kbg #badgeReplay:focus-visible{position:static!important;width:auto;height:auto;clip:auto;display:block;margin:12px 0 0;font-size:13px;font-weight:600;color:var(--fg);outline:2px solid var(--fg);outline-offset:2px}
 /* ==== END profile ==== */
 /* - */
 /* ==== SECTION arena (0.42 drafts) ==== */
@@ -4190,7 +4197,8 @@ addEventListener('resize', () => { const st = document.getElementById('kgStage')
 function cardTodayHtml(c) {
   const pop = !!(state.history.length && state.history[state.history.length - 1].start >= startOfDay(Date.now()) && ui.todayPop !== state.history.length);
   if (pop) ui.todayPop = state.history.length;
-  const cnt = pop && c.done > 0 ? `<b class="kcnt"><span class="o">${c.done - 1}</span><span class="n">${c.done}</span></b>` : `<b class="kcnt"><span>${c.done}</span></b>`;
+  // the count always holds the number before and after (draft B1: 35 rolls up to 36), so a tap on the card rolls it again; without .pop only .n shows
+  const cnt = `<b class="kcnt">${c.done > 0 ? `<span class="o" aria-hidden="true">${c.done - 1}</span>` : ''}<span class="n">${c.done}</span></b>`;
   return `<button class="kc kc${c.n} ktoday${pop ? ' pop' : ''}" id="todayCard" data-act="todayCard" aria-label="${esc(L(`Your card: card ${c.n}, ${cardName(c.n)}, ${c.done} of ${PER_CARD} punches, streak ${fmtStreak(c.st)}. ${nextCardText(c)}. Tap to see the last punch again`, `Dit kort: kort ${c.n}, ${cardName(c.n)}, ${c.done} af ${PER_CARD} klip, streak ${fmtStreakL(c.st)}. ${nextCardText(c)}. Tryk for at se det sidste klip igen`))}"><span class="kin">${KRING}
     <span class="ktop">${kword(kfamily(c))}<span class="kof">${cnt}<span> ${L('of', 'af')} ${PER_CARD}</span><span class="ktst" id="todayCardStreak">${KFLAME}${esc(streakShort(c.st))}</span></span></span>
     <span class="kname"${nameFit(c.name)}>${esc(c.name)}</span>
@@ -7995,7 +8003,7 @@ function vBadges() {
   return `<main class="screen k42 kbg" id="badgesPage">${kBack(L('Profile', 'Profil'))}
     <header><h1 class="title">${L('Achievements', 'Præstationer')}</h1><div class="kintro">${L(`${n} of ${BADGES.length} unlocked. Each one is a stamp on your card`, `${n} af ${BADGES.length} låst op. Hver af dem er et stempel på dit kort`)}</div></header>
     <div class="kbgchips" role="group" aria-label="${L('Show', 'Vis')}">${BADGE_KINDS().map(([k, l]) => `<button class="kachip" data-act="badgeKind" data-k="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
-    <section><div class="bgrid kstgrid" id="allBadges">${list.map(stampHtml).join('')}</div>${more || (f === 'all' && ui.badgeFull) ? `<button class="kbgmore" data-act="badgeFull">${ui.badgeFull ? L('Show your best', 'Vis dine bedste') : L(`See all ${BADGES.length}`, `Se alle ${BADGES.length}`)}</button>` : ''}</section>
+    <section><button class="vh" id="badgeReplay" data-act="badgeReplay">${L('Your stamps. Tap to stamp them again', 'Dine stempler. Tryk for at stemple dem igen')}</button><div class="bgrid kstgrid" id="allBadges" data-act="badgeReplay" title="${L('Tap to stamp them again', 'Tryk for at stemple dem igen')}">${list.map(stampHtml).join('')}</div>${more || (f === 'all' && ui.badgeFull) ? `<button class="kbgmore" data-act="badgeFull">${ui.badgeFull ? L('Show your best', 'Vis dine bedste') : L(`See all ${BADGES.length}`, `Se alle ${BADGES.length}`)}</button>` : ''}</section>
     <section class="kcoll" id="cardColl"><h2 class="kah">${L(`Cards, ${c.n} of ${TOP_CARD}`, `Kort, ${c.n} af ${TOP_CARD}`)}</h2>${cardCollHtml(c)}</section></main>`;
 }
 
@@ -10944,7 +10952,8 @@ const A = {
   walletOpen(d) { spWalletPull(d.id); },
   sumCardAgain() { const b = document.querySelector('#sumCard .kflipin'); if (!b) return; b.classList.remove('sumturn', 'wait'); void b.offsetWidth; b.classList.add('sumturn'); },
   // the card (0.42): tap Today's card to see the last punch again; tap the profile card to turn it
-  todayCard() { const el = document.getElementById('todayCard'); if (!el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); },
+  todayCard() { const el = document.getElementById('todayCard'); if (!el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }, // draft B1: replays the new punch and the count rolling up
+  badgeReplay() { const g = document.getElementById('badgesPage'); if (!g) return; g.classList.remove('kbg'); void g.offsetWidth; g.classList.add('kbg'); }, // draft F6: a tap on the stamps stamps them (and the cards) again
   flipCard(d, el) { ui.cardBack = !ui.cardBack; const b = el && el.closest('.kflipin') || document.getElementById('cardFlip'); if (!b) return render();
     b.classList.toggle('turned', ui.cardBack); b.setAttribute('aria-pressed', String(ui.cardBack));
     b.setAttribute('aria-label', ui.cardBack ? L('Your card, back: punches and friend code. Tap to turn', 'Dit kort, bagsiden: klip og vennekode. Tryk for at vende') : L('Your card. Tap to turn and show your friend code', 'Dit kort. Tryk for at vende og vise din vennekode'));
