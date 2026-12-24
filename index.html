@@ -2865,7 +2865,7 @@ html[data-theme="light"] :is(.k42,.kp42){--kpm:#6e6e73;--kpl:#e5e5ea;--kpi:#3a3a
 .krcready{margin-top:10px;display:flex;justify-content:space-between;align-items:baseline}
 .krcpct{font-size:22px;font-weight:800}
 /* Body (AppF4Body) */
-.kupd{height:36px;border-radius:18px;background:var(--fg);color:var(--bg);font-size:14px;font-weight:700;padding:0 14px;display:flex;align-items:center}
+.kbupd{height:36px;border-radius:18px;background:var(--fg);color:var(--bg);font-size:14px;font-weight:700;padding:0 14px;display:flex;align-items:center}
 .kbd #bpWeight{margin-top:12px}
 .kbtop{display:flex;gap:20px;align-items:flex-start}
 .kbw{display:flex;flex-direction:column;text-align:left;color:var(--fg)}
@@ -2897,12 +2897,12 @@ html[data-theme="light"] :is(.k42,.kp42){--kpm:#6e6e73;--kpl:#e5e5ea;--kpi:#3a3a
 .kbgchips{margin:12px -20px 0;padding:0 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .kbgchips::-webkit-scrollbar{display:none}
 .kbg .kstgrid{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px}
-.kst{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--fg);background:none;padding:0;border:0;min-width:0}
+.kbst{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--fg);background:none;padding:0;border:0;min-width:0}
 .kstc{width:72px;height:72px;border-radius:50%;border:3px dashed var(--kpd);background:var(--kpf);box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:var(--kpm);font-size:18px;font-weight:800;flex:none;border-style:dashed}
-.kst:not(.off) .kstc{border-style:solid}
+.kbst:not(.off) .kstc{border-style:solid}
 .kstc .sm{font-size:15px}
 .kstn{font-size:13px;font-weight:600;line-height:normal}
-.kst.off .kstn{font-weight:400;color:var(--kpm)}
+.kbst.off .kstn{font-weight:400;color:var(--kpm)}
 .kbg .kcoll .kah{margin:20px 0 8px}
 .kbcgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 6px}
 .kbcc{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
@@ -2914,10 +2914,10 @@ html:not([data-theme="light"]) .kbcc:not(.off) .kbcard:is(.kc1,.kc10,.kc11){box-
 .kbcc.cur .kbcard{outline:2px solid var(--fg);outline-offset:2px}
 .kbcn{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .kbcc.cur .kbcn{font-weight:700}.kbcc.off .kbcn{font-weight:400;color:var(--kpm)}
-.kbg .kst,.kbg .kbcc{animation:kstIn .45s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--i) * 50ms)}
+.kbg .kbst,.kbg .kbcc{animation:kstIn .45s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--i) * 50ms)}
 .kbg .kbcc{animation-delay:calc(600ms + var(--i) * 50ms)}
 @keyframes kstIn{from{opacity:0;transform:scale(1.6) rotate(-14deg)}}
-@media (prefers-reduced-motion:reduce){.kbg .kst,.kbg .kbcc{animation:none}}
+@media (prefers-reduced-motion:reduce){.kbg .kbst,.kbg .kbcc{animation:none}}
 /* New goal (AppF5Goal) */
 .kgoal .kah{margin:16px 0 6px;display:block}
 .kgoal>header+.kah{margin-top:14px}
@@ -2941,7 +2941,7 @@ html:not([data-theme="light"]) .kbcc:not(.off) .kbcard:is(.kc1,.kc10,.kc11){box-
 .kgoal #goalNowLine{margin:8px 0 0}
 .kgoal .text.kgfield,.kgoal .kgin .text{background:var(--kpf);border:0;border-radius:14px;height:48px;font-size:16px}
 .kggrid{display:grid;grid-template-columns:2fr 1fr;gap:12px}
-.kgcard{margin-top:16px;padding:16px 18px;border-radius:18px;border:1.5px dashed var(--kpd);background:var(--bg)}
+.kgoalc{margin-top:16px;padding:16px 18px;border-radius:18px;border:1.5px dashed var(--kpd);background:var(--bg)}
 .kgct{font-size:15px;font-weight:600;margin-top:2px}
 .kgsave{margin-top:auto;padding-top:24px;display:flex;flex-direction:column;gap:8px}
 .kgoal.screen{min-height:100vh;min-height:100dvh;box-sizing:border-box;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
@@ -3317,6 +3317,15 @@ html[data-theme="light"] .recap .prchip{background:#E3F4EF;color:#1B6E43}
 @media (prefers-reduced-motion:reduce){.recap *,.recap{animation:none!important;transition:none!important}}
 /* ==== END recap ==== */
 /* - */
+/* ==== GLOBAL as the drafts (0.42 review): the drafts use normal line height, ordinary wrapping and proportional digits ==== */
+body{line-height:normal;text-wrap:wrap}
+h1,h2,h3,.title,.sh,.at,.rh,.impname,.ak,.sub,.rp,.ws,.lbnote,.row .right,.big,.ktoday .knext{text-wrap:wrap}
+*{font-variant-numeric:normal}
+.cu,.kcnt3,.ffnum,.scn,[role=timer],#rfTime,.restv,.mb-clock,.mb-rest,.wk-clock{font-variant-numeric:tabular-nums}
+/* the drafts' greys everywhere: #6E6E73 on light, #8E8E93 on dark */
+:root{--muted:#8E8E93}
+html[data-theme="light"]{--muted:#6E6E73}
+/* ==== END GLOBAL ==== */
 </style>
 </head>
 <body>
@@ -5337,7 +5346,7 @@ function vGoalEdit() {
       <label class="kah" for="goalKg">${L('Goal weight', 'Målvægt')}</label>${unit('goalKg', lw ? fmtNum(Math.round(lw.kg - 3)) : '75', d.kg, 'gdKg', 'kg')}
       ${lw ? `<p class="krvnote" id="goalNowLine">${L('Your weight now', 'Din vægt nu')}: ${fmtNum(lw.kg)} kg</p>` : ''}`}
     ${d.kind === 'lift' && d.mode === 'pct' ? '' : `<label class="kah" for="goalDue">${L('By (optional)', 'Inden (valgfrit)')}</label><input id="goalDue" class="text kgfield" type="date" data-change="gdDue" value="${d.due ? new Date(d.due - new Date(d.due).getTimezoneOffset() * 60000).toISOString().slice(0, 10) : ''}">`}
-    <section class="kgcard"><div class="kak">${L('Every week', 'Hver uge')}</div><div class="kgct">${L('You get a note on how close you are', 'Du får en besked om, hvor tæt du er')}</div></section>
+    <section class="kgoalc"><div class="kak">${L('Every week', 'Hver uge')}</div><div class="kgct">${L('You get a note on how close you are', 'Du får en besked om, hvor tæt du er')}</div></section>
     <div class="kgsave"><button class="btn" data-act="saveGoal2">${L('Save goal', 'Gem mål')}</button>${d.id ? `<button class="btn-quiet danger" data-act="delGoal2">${L('Delete goal', 'Slet mål')}</button>` : ''}</div>
   </main>`;
 }
@@ -6787,7 +6796,7 @@ function vBodyProgress() { // 0.42: as the draft AppF4Body
   }
   const bmiC = bmi ? L(bmiClass(bmi).toLowerCase(), { Underweight: 'undervægt', 'Healthy weight': 'normalvægt', Overweight: 'overvægt', Obesity: 'svær overvægt' }[bmiClass(bmi)]) : '';
   const hidden = !privacy().friends.body;
-  return `<main class="screen k42 kbd" id="bodyProgressPage">${kBack(L('Analysis', 'Analyse'), `<button class="kupd" data-act="openBody">${L('Update', 'Opdatér')}</button>`)}
+  return `<main class="screen k42 kbd" id="bodyProgressPage">${kBack(L('Analysis', 'Analyse'), `<button class="kbupd" data-act="openBody">${L('Update', 'Opdatér')}</button>`)}
     <header><h1 class="title">${L('Body', 'Krop')}</h1></header>
     <section id="bpWeight"><div class="kbtop"><button class="kbw" data-act="openBody" id="bpW"><span class="kak">${L('Body weight', 'Kropsvægt')}</span><span class="kabig cu">${lw ? fmtNum(lw.kg) + ' kg' : '—'}</span><span class="lsub vh">${lw ? esc(fmtDate(lw.t)) : none}</span></button>
       <div class="ddwrap"><button class="kbw" id="bpRange" data-act="popMenu" data-id="bpRange" aria-haspopup="menu" aria-expanded="${ui.popMenu === 'bpRange'}"><span class="kak">${esc(vs)}<span class="chev" aria-hidden="true">${ICON.chev}</span></span><span class="kabig cu">${dW === null ? '—' : dW ? (dW > 0 ? '+' : '−') + fmtNum(Math.abs(dW)) + ' kg' : '±0 kg'}</span></button>
@@ -7418,7 +7427,7 @@ function stampMark(b) {
 }
 function stampHtml(b, i) {
   const on = !!state.badges[b.id], c = b.k === 'rank' ? [TIERS[b.n].fill, TIERS[b.n].ring] : STAMP_COL[b.k] || ['#1E2126', '#C9CFD8'], m = stampMark(b);
-  return `<button data-act="badgeInfo" data-id="${b.id}" class="bcell kst${on ? '' : ' off'}" style="--i:${Math.min(i, 14)}" aria-label="${esc(L(b.en, b.da))}${on ? '' : ', ' + L('locked', 'låst')}"><span class="kstc"${on ? ` style="background:${c[0]};border-color:${c[1]};color:${c[1]}"` : ''}><span${m.length > 4 ? ' class="sm"' : ''}>${esc(m)}</span></span><span class="kstn">${esc(L(b.en, b.da))}</span></button>`;
+  return `<button data-act="badgeInfo" data-id="${b.id}" class="bcell kbst${on ? '' : ' off'}" style="--i:${Math.min(i, 14)}" aria-label="${esc(L(b.en, b.da))}${on ? '' : ', ' + L('locked', 'låst')}"><span class="kstc"${on ? ` style="background:${c[0]};border-color:${c[1]};color:${c[1]}"` : ''}><span${m.length > 4 ? ' class="sm"' : ''}>${esc(m)}</span></span><span class="kstn">${esc(L(b.en, b.da))}</span></button>`;
 }
 function vBadges() {
   syncBadges();
