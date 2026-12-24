@@ -94,7 +94,7 @@ with sync_playwright() as p:
     page.locator("#country").select_option("DK")
     check(page.locator("#countryFlag svg").get_attribute("aria-label") == "Flag of Denmark", "flag preview updates when choosing a country")
     shot(page, "00a_welcome_country")
-    check(page.locator('label[for="firstname"]').inner_text() == "Name" and page.locator("#firstname").get_attribute("autocomplete") == "name", "setup asks for your name, not your first name")
+    check(page.locator('label[for="firstname"]').inner_text() == "Your name" and page.locator("#firstname").get_attribute("autocomplete") == "name", "setup asks for your name, not your first name")
     check("check that no one else has it" in page.locator("#userHint").inner_text(), "the username hint says it is checked once accounts arrive")
     check(st(page, "firstName('Tobias Sejer Lind')") == "Tobias" and st(page, "usernameFree.length") == 1, "the greeting uses the first word of your name; the username check is ready for the server")
     page.locator("#firstname").fill("Tobias")
@@ -2121,7 +2121,7 @@ with sync_playwright() as p:
     check("1 of" in tp.locator("#tourReplay").inner_text(), "Settings shows how many things you have tried (the streak opens the menu)")
     tp.locator("#tourReplay").click(); time.sleep(0.5)
     check(tp.locator("#tour .label").first.inner_text() == f"1 of {n}", "Take the tour in Settings starts it again")
-    act(tp, "tourJump") if False else tp.evaluate("() => tourGo(1)"); time.sleep(0.4)
+    act(tp, "tourJump") if False else tp.evaluate("() => tourGo(6)"); time.sleep(0.4)  # Settings: the menu (opened from the streak) is part of it
     check(tp.locator("#tour .tstate").inner_text().strip() == "Tried" and tp.locator("#tour .tstate.done").count() == 1, "a stop you have tried is marked Tried")
     act(tp, "tourEnd"); time.sleep(0.3)
     check(tp.locator("#tour").count() == 0, "End tour closes it")
@@ -2130,7 +2130,7 @@ with sync_playwright() as p:
     tp.locator("#helpTour").click(); time.sleep(0.5)
     check(tp.locator("#tour").is_visible() and not st(tp, "!!ui.modal"), "the help sheet can start the tour too")
     tp.evaluate("() => { state.settings.lang = 'da'; tourGo(0); }"); time.sleep(0.4)
-    check(tp.locator("#tour h2").inner_text() == "Din næste træning" and tp.locator("#tour .label").first.inner_text() == f"1 af {n}", "the tour is in Danish too")
+    check(tp.locator("#tour h2").inner_text() == "I dag: din næste træning" and tp.locator("#tour .label").first.inner_text() == f"1 af {n}", "the tour is in Danish too")
     tp.evaluate("() => { state.settings.lang = 'en'; }"); act(tp, "tourEnd")
     check(not terr, f"no errors during the tour {terr[:2]}")
     tctx.close()
@@ -2139,7 +2139,12 @@ with sync_playwright() as p:
     sctx = b.new_context(viewport={"width": 440, "height": 956}, device_scale_factor=2)
     sp_ = sctx.new_page(); serr = []
     sp_.on("pageerror", lambda e: serr.append(str(e)))
+    # the very first time, the whole card deck plays (I1Splash): every colour, then your black card, then the line about punches
+    sp_.goto(URL); time.sleep(0.3)
+    check(sp_.locator("#splash.first .spl-cf").count() == 12 and "One workout, one punch" in sp_.locator("#splash .spl-tag").inner_text(), "the first time, the intro shows all eleven card colours and how punches work")
+    sp_.evaluate("() => { state.settings.onboarded = true; save(true); }")
     t0 = time.time(); sp_.goto(URL)
+    check(sp_.locator("#splash.first").count() == 0, "after the first time, the intro is the short one")
     check(sp_.locator("#splash").is_visible() and sp_.locator("#splHi").get_attribute("aria-label") == "Welcome to" and "get started" in sp_.locator("#splGo").inner_text(), "the app opens on the intro: Welcome to KAJZEN, Let’s get started")
     check(sp_.locator("#splash .spl-l").count() == 6 and sp_.locator("#splash .spl-s").count() == 12, "the intro draws KAJZEN and TRAINING CLUB like the icon")
     check(sp_.evaluate("getComputedStyle(document.getElementById('splash')).backgroundColor") == "rgb(0, 0, 0)" and sp_.evaluate("getComputedStyle(document.querySelector('#splash .spl-mark')).fill") == "rgb(255, 255, 255)", "white on black, like the icon")
@@ -2190,7 +2195,7 @@ with sync_playwright() as p:
     check(rp.evaluate("getComputedStyle(document.querySelector('#splash .spl-l')).animationName") == "splLift" and rp.evaluate("getComputedStyle(document.querySelector('#splash .spl-floor')).display") != "none", "the intro plays in full even with Reduce Motion on")
     check(rp.evaluate("calm()") is False, "with Reduce Motion on in the phone, the app keeps its animations by default (Settings › Appearance › Animations › Always on)")
     shot(rp, "intro_reduce_motion")
-    rp.locator("#splash").wait_for(state="detached", timeout=3000)
+    rp.locator("#splash").wait_for(state="detached", timeout=10000)  # a first visit: the whole card deck plays
     check(time.time() - t0 < 3, "with Reduce Motion it is gone as quickly as always"); 
     rp.evaluate("() => { document.body.insertAdjacentHTML('afterbegin', '<div id=splash style=\\'position:fixed;inset:0\\'></div>'); }"); time.sleep(0.1)
     check(rp.evaluate("getComputedStyle(document.getElementById('splash')).animationName") == "splFailsafe", "with Reduce Motion the intro can still never get stuck"); rctx.close()
