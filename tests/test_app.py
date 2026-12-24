@@ -748,7 +748,7 @@ with sync_playwright() as p:
     check(page.locator('#recentWorkouts [data-act="openWorkout"]').count() == 3, "the 3 latest workouts show straight on the profile")
     rw = page.locator('#recentWorkouts .wrow').first
     check(rw.locator(".wdate b").inner_text().isdigit() and " sets" in rw.locator(".wm").inner_text() and rw.locator(".wn").inner_text() != "", f"each workout has a date tile, its name and time · sets ({rw.inner_text()!r})")
-    check(page.locator("#profileData > .fold").count() == 3 and page.locator("#profileData > .fold").first.evaluate("e => getComputedStyle(e).borderRadius") == "20px", "Goal, Body and Favourites are each their own card")
+    check(page.locator("#profileData > .fold").count() == 3 and page.locator("#profileData > .fold").first.evaluate("e => getComputedStyle(e).borderRadius") == "18px", "Goal, Body and Favourites are each their own card")
     check(page.locator('#fold-favs .fs').inner_text() not in ("", "Unknown exercise"), "favourite exercise named in its summary")
     check(page.locator('#fold-body .fs').inner_text().endswith("kg"), f"folded sections show a summary ({page.locator('#fold-body .fs').inner_text()})")
     shot(page, "14a_profile_folded")
@@ -767,8 +767,8 @@ with sync_playwright() as p:
     check(page.locator("#profileData").count() == 0 and page.locator('nav [data-s="profile"]').get_attribute("aria-current") == "page", "Analysis tab replaces the folds, Profile stays lit")
     check([b.inner_text() for b in page.locator('[data-act="profTab"]').all()] == ["Profile", "Analysis"], "the profile switch reads Profile | Analysis")
     check(all(page.locator(f"#{i}").count() == 1 for i in ["ovTraining", "ovStrength", "ovReady", "ovMuscles", "ovBody", "reviewCard"]), "Analysis has cards for Training, Strength, Readiness, Muscle activity, Body progress and Review")
-    ovv = page.locator("#ovVolume").inner_text()
-    check(re.match(r"^[\d.]+ kg$", ovv) is not None and page.locator("#ovTraining .abar").count() >= 10 and page.locator("#ovMap .bm").count() > 0 and "%" in page.locator("#ovReady").inner_text(), f"the cards show live previews ({ovv})")
+    ovv = page.locator("#ovTraining .kabars").get_attribute("aria-label")
+    check(re.match(r"^\d+(,\d)?$", page.locator("#ovWeek").inner_text()) is not None and page.locator("#ovTraining .kab").count() == 12 and page.locator("#ovMuscles .kav").inner_text().isdigit(), f"workouts a week with 12 bars and the four numbers, as the draft ({ovv})")
     check(page.get_by_text("Plus", exact=True).count() == 0 and "unlock" not in page.locator("#analysisTab").inner_text().lower(), "no paywall: every feature is simply there")
     shot(page, "14b_profile_analysis_tab")
     page.locator('[data-act="profTab"][data-v="profile"]').click(); expect(page.locator("#profileData")).to_be_visible(); ok("back to the Profile tab")
@@ -778,7 +778,7 @@ with sync_playwright() as p:
     check(page.locator(".anl-in").count() == 1, "the overview rises in when the tab opens")
     shot(page, "11_analysis_year")
     page.locator('#analysisTab [data-act="period"][data-p="30"]').click()
-    check(st(page, "ui.period") == 30 and page.locator("#ovVolume").inner_text() != ovv, f"Month filter changes the previews ({ovv} → {page.locator('#ovVolume').inner_text()})")
+    check(st(page, "ui.period") == 30 and page.locator("#ovTraining .kab").count() == 4, f"Month filter changes the bars to weeks ({page.locator('#ovTraining .kab').count()})")
     check(page.locator(".anl-in").count() == 0, "changing the period does not replay the opening animation")
     page.locator('#analysisTab [data-act="period"][data-p="90"]').click(); check(st(page, "ui.period") == 90, "3 mo filter")
 
@@ -991,10 +991,10 @@ with sync_playwright() as p:
     # Review: this period against the one before
     act(page, "openReview")
     expect(page.get_by_role("heading", name="Review")).to_be_visible()
-    check(page.locator("#reviewCompare .rvtile").count() == 6 and "before" in page.locator("#reviewCompare").inner_text(), "Review compares 6 numbers with the period before, as tiles")
+    check(page.locator("#reviewCompare .krvrow:not(.krvhd)").count() == 6 and "Before" in page.locator("#reviewCompare").inner_text(), "Review compares 6 numbers with the period before, as a table")
     check(page.locator("#reviewGains [data-act=openLift]").count() >= 1, f"Review lists biggest gains ({page.locator('#reviewGains [data-act=openLift]').count()})")
-    check(page.locator("#reviewStalled").count() == 1 and page.locator("#reviewNext .row").count() >= 1, "Review has stalled lifts and work on next")
-    check(page.locator("#reviewPatterns .row").count() == 4, "Review shows your patterns")
+    check(page.locator("#reviewStalled").count() == 1 and page.locator("#reviewNext .krvr2").count() >= 1, "Review has stalled lifts and work on next")
+    check(page.locator("#reviewPatterns .krvr2").count() == 4, "Review shows your patterns")
     shot(page, "17_review")
     page.locator('#review [data-act="period"][data-p="365"]').click()
     check(st(page, "ui.period") == 365 and page.get_by_role("heading", name="Review").is_visible(), "Review period switch stays on Review")
@@ -1078,11 +1078,11 @@ with sync_playwright() as p:
 
     # ---- Body progress (Analysis): photos and measurements for a date range
     page.evaluate("() => { ui.stack = []; ui.profTab = 'analysis'; tab('profile'); }")
-    check("83 kg" in page.locator("#ovBody").inner_text(), "the Body progress card shows the latest weight")
+    check(page.locator("#ovBody").inner_text().strip() == "Body", "Analysis has a Body button")
     page.locator("#ovBody").click()
-    expect(page.get_by_role("heading", name="Body progress")).to_be_visible(); ok("Body progress opens from its card")
+    expect(page.get_by_role("heading", name="Body", exact=True)).to_be_visible(); ok("Body opens from its button")
     rng = page.locator("#bpRange").inner_text().strip()
-    check(re.match(r"^\d+ \w+ \d{4} – \d+ \w+ \d{4}$", rng) is not None, f"the date range shows ({rng})")
+    check(rng.startswith("vs 3 months ago") and "kg" in rng, f"the change against the range shows ({rng})")
     check(page.locator("#bpPhotos .pthumb").count() == 1 and page.locator("#takePhoto").is_visible(), "this month's photo and a Take progress photo button")
     check("83 kg" in page.locator("#bpW").inner_text() and "16 %" in page.locator("#bpFat").inner_text() and "84 cm" in page.locator("#bpWaist").inner_text(), "measurements: weight, body fat and waist")
     check(re.search(r"\d+ \w+ \d{4}", page.locator("#bpW .lsub").inner_text()) is not None and "Measured" in page.locator("#bpWaist").inner_text(), "with the date they were taken")
@@ -1104,7 +1104,7 @@ with sync_playwright() as p:
     check(page.locator("#bpPhotos .pthumb").count() == 2 and st(page, "ui.screen") == "bodyProgress", "Take progress photo adds it right here")
     page.locator("#bpW").click()
     expect(page.get_by_role("heading", name="Body", exact=True)).to_be_visible(); ok("a measurement opens the Body screen to update it")
-    check(page.locator(".back").inner_text().strip() == "Body progress", "and goes back to Body progress")
+    check(page.locator(".back").inner_text().strip() == "Body", "and goes back to Body")
     act(page, "back"); act(page, "back")
     page.evaluate("() => { state.body.waist = 84; state.body.weights = [{ t: Date.now(), kg: 83 }]; save(true); }")
 
@@ -1743,7 +1743,7 @@ with sync_playwright() as p:
         H.push({ id: 'pt' + b, dayId: null, name: 'Full', start: d.getTime() + 1, end: d.getTime() + 3600000, ex: ['bench', 'squat', 'row'].map((id, i) => ({ exId: id, sets: [{ kg: (60 + i * 20) * f, reps: 6 }] })) }); }
       state.history = H; }"""
     page.evaluate(f"() => {{ ({PT})(0.05); ui.stack = []; ui.profTab = 'analysis'; tab('profile'); }}")
-    check("Monday, Wednesday, Friday and Saturday" in page.locator("#ovPattern").inner_text() and "Strongest at 18:00–21:00" in page.locator("#ovPattern").inner_text(), "Analysis has a Training pattern card with your days and strongest time")
+    check("Strongest at 18:00–21:00" in page.locator("#ovPattern").inner_text(), "Analysis has an insight with your strongest time")
     act_ov = page.locator("#ovPattern"); act_ov.click()
     check(page.locator("#patternsPage").is_visible() and re.search(r"\b(3,9|4|4,1) workouts a week", page.locator("#ptHabit").inner_text()) is not None, f"the pattern page shows how often you train ({page.locator('#ptHabit .ak').first.inner_text()})")
     ev = st(page, "ptData().time"); check(abs(ev["4"]["eff"] - 0.05) < 0.01 and ev["4"]["clear"] and abs(ev["0"]["eff"]) < 0.01, f"evenings 5 % stronger are found through 15 % of progress ({ev['4']['eff']:.3f})")
