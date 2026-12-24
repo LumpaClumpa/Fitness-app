@@ -3457,6 +3457,12 @@ html[data-theme="light"]{--faint:#6E6E73}
 .home .homechip{width:44px;height:44px;padding:0;margin-left:-10px;justify-content:center;background:none;border-radius:22px;color:var(--fg)}
 .home .homechip:active{background:var(--fill)}
 .home .homechip .streakpill.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+/* Profile: Settings is a gear at the top, right after the ? (Tobias, 0.43); the row above the title, as on Splits */
+.kp42 .kptop{display:flex;align-items:center;gap:8px;height:44px}
+.kp42 .kptop .iconbtn{position:relative;width:36px;height:36px;min-width:0;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;background:none;border-radius:18px;color:var(--fg)}
+.kp42 .kptop .helpbtn{margin-left:-6px}
+.kp42 .kptop .iconbtn::after{content:"";position:absolute;inset:-4px}
+.kp42 .kptop .iconbtn:active{background:var(--fill)}
 /* ==== END GLOBAL ==== */
 </style>
 </head>
@@ -5542,7 +5548,7 @@ function vProfile() {
   const moreTxt = c.n < 11 ? L(`${c.left} more for ${cardName(c.n + 1)}`, `${c.left} mere til ${cardName(c.n + 1)}`) : L(`${c.left} more for the next star`, `${c.left} mere til næste stjerne`);
   const nf = state.friends.length;
   return `<main class="screen tabbed prof kprof kp42">
-    <header class="kph"><div class="headrow"><h1 class="title">${L('Profile', 'Profil')}</h1><span class="kphr">${s.username ? `<span class="phandle" id="handle">@${esc(s.username)}</span>` : ''}</span></div></header>
+    <header class="kph"><div class="kptop">${helpBtn('profile')}<button class="iconbtn kpgear" data-act="openSettings" aria-label="${L('Settings', 'Indstillinger')}">${svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 20, 1.8)}</button></div><div class="headrow"><h1 class="title">${L('Profile', 'Profil')}</h1><span class="kphr">${s.username ? `<span class="phandle" id="handle">@${esc(s.username)}</span>` : ''}</span></div></header>
     <div class="ptabs"><div class="seg" role="group" aria-label="${L('Profile or analysis', 'Profil eller analyse')}">${[['profile', L('Profile', 'Profil')], ['analysis', L('Analysis', 'Analyse')]].map(([v, l]) => `<button data-act="profTab" data-v="${v}" aria-pressed="${(ui.profTab || 'profile') === v}">${l}</button>`).join('')}</div></div>
     ${ui.profTab === 'analysis' ? analysisHtml() : `
     <section class="kprofcard" aria-label="${L('Your card', 'Dit kort')}">${cardFlip(c)}
@@ -5560,8 +5566,7 @@ function vProfile() {
     `}
     ${ui.profTab === 'analysis' ? '' : `${goalsCardHtml()}<section class="list pcard" id="recentWorkouts"><div class="headrow" style="align-items:baseline"><h2 class="ph2">${L('Recent workouts', 'Seneste træninger')}</h2>${H.length > 3 ? `<button class="link-muted" data-act="toggleAll">${ui.showAll ? L('Show fewer', 'Vis færre') : L('Show all', 'Vis alle') + ' ' + H.length}</button>` : ''}</div>
       ${H.length ? (ui.showAll ? list : list.split('</button>').slice(0, 3).join('</button>') + '</button>') : `<div class="empty">${L('Your workouts show up here.', 'Dine træninger vises her.')}</div>`}</section>
-    <section class="folds" id="profileData"><h2 class="vh">${L('Overview', 'Overblik')}</h2>${profileFoldsHtml(list, favs)}</section>
-    <section class="kpmore" aria-label="${L('More', 'Mere')}"><button class="kprow" data-act="openSettings"><span>${L('Settings', 'Indstillinger')}</span><span class="chev" aria-hidden="true">${ICON.next}</span></button><button class="kprow helpbtn" data-act="openHelp" data-s="profile"><span>${L('Help and questions', 'Hjælp og spørgsmål')}</span><span class="chev" aria-hidden="true">${ICON.next}</span></button></section>`}
+    <section class="folds" id="profileData"><h2 class="vh">${L('Overview', 'Overblik')}</h2>${profileFoldsHtml(list, favs)}</section>`}
   </main>${tabsHtml()}`;
 }
 // the top of a profile, shared by Profile and View as so both read as one design:
