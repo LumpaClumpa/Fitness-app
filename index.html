@@ -3664,8 +3664,8 @@ html.nopunch :is(.ktool,.kburst,.kchad,.kshine,.kglow,.ffcard.up .ffgone){displa
 @keyframes kpFill{from{background:rgba(255,255,255,.18)}}
 .ffs-card.cur .kpold{animation:kpOut .9s .5s cubic-bezier(.5,0,.75,0) both}
 @keyframes kpOut{from{opacity:1;transform:none;filter:none}to{transform:translateY(-30px) scale(.86) rotate(-6deg);opacity:0;filter:blur(2px)}}
-.ffs-card.cur .kpro .kpnew{animation:kpIn 1s 1.3s cubic-bezier(.2,1.3,.4,1) both}
-@keyframes kpIn{from{transform:translateY(60px) scale(.7) rotateX(50deg);opacity:0}}
+.ffs-card.cur .kpro .kpnew{animation:kpNewIn 1s 1.3s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes kpNewIn{from{transform:translateY(60px) scale(.7) rotateX(50deg);opacity:0}} /* its own name: kpIn is the Achievements card-peek sheet's */
 .ffs-card.cur .kpro .kpburst{animation:kpBurst 1.1s 1.25s ease-out both}
 @keyframes kpBurst{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:scale(1.6);opacity:0}}
 .ffs.ffs-card.cur .ffcard .kpt1{animation:kpUp .5s 2.2s both}.ffs.ffs-card.cur .ffcard .kpt2{animation:kpUp .5s 2.5s both}.ffs.ffs-card.cur .ffcard .kpt3{animation:kpUp .5s 2.8s both}
@@ -3711,6 +3711,12 @@ html:not([data-theme="light"]) .kgal .kgin .kc.kface{box-shadow:0 30px 70px rgba
 #splash.first .spl-bar{animation:splTag .4s 6.8s ease-out both}
 #splash.first .spl-bar span{animation:splLoad 1s cubic-bezier(.4,0,.2,1) 6.8s forwards}
 /* ==== END anim ==== */
+/* ==== SECTION an-finish (0.46) ==== */
+/* the card screens after a workout: Play again top right, left of Skip (C3Finish, C7Upgrade, F3Promote, F4Galaxy) */
+.ffheadp{padding-right:calc(var(--skw,57px) - 12px);gap:4px}
+.ffheadp span{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ffreplay{height:44px;padding:0 8px;font-size:15px;font-weight:600;color:var(--fg);flex:none;white-space:nowrap}
+/* ==== END an-finish ==== */
 </style>
 </head>
 <body>
@@ -9637,7 +9643,7 @@ function countUp(el, delay = 0, dur = 620) { // the real number stays in the pag
     el.dataset.cv = at(1 - Math.pow(1 - p, 3)); requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-const countUps = (root, delay) => [...root.querySelectorAll('.cu')].slice(0, 12).forEach((el) => countUp(el, delay));
+const countUps = (root, delay, dur) => [...root.querySelectorAll('.cu')].slice(0, 12).forEach((el) => countUp(el, delay, dur));
 function enterScreen(prev) {
   const m = $app.querySelector('main'); if (!m) return;
   m.classList.add('enter');
@@ -10053,6 +10059,7 @@ function finFxHtml(S) {
   const roll = (a, b) => `<span class="ffnum${a !== b ? ' roll' : ''}" aria-label="${b}"><span class="o">${a}</span><span class="n">${b}</span></span>`;
   // the row under the dots, as in the drafts: what you trained on the left, Skip on the right
   const head = (t) => `<div class="ffhead"><span>${esc(t)}</span></div>`;
+  const headP = (t) => `<div class="ffhead ffheadp"><span>${esc(t)}</span><button class="ffreplay" id="finCardAgain" data-act="finCardAgain">${L('Play again', 'Afspil igen')}</button></div>`; // the card screens: Play again top right, as C3Finish, C7Upgrade, F3Promote and F4Galaxy
   const NW = L(['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'], ['', 'Ét', 'To', 'Tre', 'Fire', 'Fem', 'Seks', 'Syv', 'Otte', 'Ni', 'Ti']);
   const tierOf = (exId) => { const r = exId && RANK_STD[exId] && rankReady() ? rankOf(exId) : null; return TIERS[r && !r.none && r.t != null ? r.t : 4]; };
   const H = {}, GO = {}; // GO: the Continue button's words on a screen, when they are not Continue
@@ -10065,14 +10072,14 @@ function finFxHtml(S) {
     const front = (k, w, cls) => `<span class="kc kc${k} kface${cls ? ' ' + cls : ''}"><span class="kin">${cardFrontInner({ ...c, n: k, stars: k === TOP_CARD ? cardOf(w).stars : 0 }, { workouts: w })}</span></span>`;
     if (promo && c.n === TOP_CARD) { // Galaxy (F4Galaxy): rays, the card turns in, the stars to come
       GO.card = L('Show my card', 'Vis mit kort');
-      H.card = `${head(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kgal" style="--kg:${cardGlow(c.n)}">
+      H.card = `${headP(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kgal" style="--kg:${cardGlow(c.n)}">
         <div class="kpstage" role="img" aria-label="${esc(L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`))}"><span class="kgrays" aria-hidden="true"></span><div class="kgin">${front(c.n, n)}</div></div>
         <h1 class="ffbig kpt1">${esc(cardName(c.n))}</h1>
         <p class="kpsub kpt2">${esc(L(`${n} workouts. You reached the top card of the club.`, `${n} træninger. Du har nået klubbens øverste kort.`))}</p>
         <div class="kgstars kpt3"><span class="kgsrow" aria-hidden="true">${[0, 1, 2].map((i) => `<i${i === 0 ? ' class="on"' : ''}>${STAR}</i>`).join('')}</span><span>${L(`Every ${PER_CARD} more workouts adds a star`, `For hver ${PER_CARD} træninger mere får du en stjerne`)}</span></div></div>`;
     } else if (promo) { // a new family (F3Promote): the three steps fill, the old card lifts away, the new one flies in
       const fw = cardFamily(was.n), fn = cardFamily(c.n);
-      H.card = `${head(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kpro" style="--kg:${cardGlow(c.n)}">
+      H.card = `${headP(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kpro" style="--kg:${cardGlow(c.n)}">
         <div class="kpsteps"><span>${esc(L(`${fw.en}, all three steps`, `${fw.da}, alle tre trin`))}</span><span class="kpbars" aria-hidden="true"><i></i><i></i><i></i></span></div>
         <div class="kpstage" role="img" aria-label="${esc(L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`))}"><div class="kpold" aria-hidden="true">${front(was.n, n - 1)}</div><span class="kpburst" aria-hidden="true"></span><div class="kpnew">${front(c.n, n)}</div></div>
         <h1 class="ffbig kpt1">${esc(L(`Promoted to ${fn.en}`, `Forfremmet til ${fn.da}`))}</h1>
@@ -10080,14 +10087,14 @@ function finFxHtml(S) {
         <div class="kppill kpt3"><b>${esc(cardFamilyLabel(c.n))}</b><span>${esc(L(`${cardName(c.n + 1)} at ${cardStart(c.n + 1)}`, `${cardName(c.n + 1)} ved ${cardStart(c.n + 1)}`))}</span></div></div>`;
     } else if (full && c.n === TOP_CARD) { // after Galaxy: a small moment for each new star
       const k = c.stars, shown = Math.min(9, k + (k < 9 ? 1 : 0));
-      H.card = `${head(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kgal kstar" style="--kg:${cardGlow(c.n)}">
+      H.card = `${headP(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kgal kstar" style="--kg:${cardGlow(c.n)}">
         <div class="kpstage" role="img" aria-label="${esc(L(`${cardName(c.n)} with ${k} ${k === 1 ? 'star' : 'stars'}`, `${cardName(c.n)} med ${k} ${k === 1 ? 'stjerne' : 'stjerner'}`))}"><span class="kpburst" aria-hidden="true"></span><div class="kgin">${front(c.n, n)}</div></div>
         <h1 class="ffbig kpt1">${esc(L(`A new star on ${cardName(TOP_CARD)}`, `En ny stjerne på ${cardName(TOP_CARD)}`))}</h1>
         <p class="kpsub kpt2">${esc(L(`${n} workouts. ${k} ${k === 1 ? 'star' : 'stars'} on your ${cardName(TOP_CARD)} card.`, `${n} træninger. ${k} ${k === 1 ? 'stjerne' : 'stjerner'} på dit ${cardName(TOP_CARD)}-kort.`))}</p>
         <div class="kgstars kpt3"><span class="kgsrow" aria-hidden="true">${Array.from({ length: shown }, (_, i) => `<i class="${i < k ? 'on' : ''}${i === Math.min(k, 9) - 1 ? ' new' : ''}">${STAR}</i>`).join('')}</span><span>${L(`The next star comes at ${n + PER_CARD}`, `Næste stjerne kommer ved ${n + PER_CARD}`)}</span></div></div>`;
     } else if (full) {
       const old = { ...c, ...was, done: PER_CARD };
-      H.card = `${head(`${L('Workout', 'Træning')} ${n}, ${S.name}`)}<div class="ffcard up"><p class="ffline ffgone">${L(`The last punch on card ${was.n}`, `Det sidste klip på kort ${was.n}`)}</p>
+      H.card = `${headP(`${L('Workout', 'Træning')} ${n}, ${S.name}`)}<div class="ffcard up"><p class="ffline ffgone">${L(`The last punch on card ${was.n}`, `Det sidste klip på kort ${was.n}`)}</p>
         <h1 class="ffbig ffpopin">${c.n > was.n ? L(`Upgraded to ${cardName(c.n)}`, `Opgraderet til ${cardName(c.n)}`) : L(`A new star on ${cardName(TOP_CARD)}`, `En ny stjerne på ${cardName(TOP_CARD)}`)}</h1>
         <div class="kup" style="--kg:${cardGlow(c.n)}"><span class="kglow" aria-hidden="true"></span><div class="kupin">
           <span class="kc kc${was.n} kface kbk kback"><span class="kin">${cardBackInner(old, { punch: true, noQr: false, countHtml: `<b>${PER_CARD} ${L('of', 'af')} ${PER_CARD}</b>, ${L('the card is full', 'kortet er fuldt')}` })}</span></span>
@@ -10096,7 +10103,7 @@ function finFxHtml(S) {
         <div class="fflate"><b>${L(`Card ${c.n} of the club`, `Kort ${c.n} i klubben`)}</b><span>${esc(L(`${n} workouts done. `, `${n} træninger klaret. `) + (c.n < TOP_CARD ? L(`${cardName(c.n + 1)} comes at ${c.n * PER_CARD}`, `${cardName(c.n + 1)} kommer ved ${c.n * PER_CARD}`) : L(`The next star comes at ${n + PER_CARD}`, `Næste stjerne kommer ved ${n + PER_CARD}`)))}</span></div></div>`;
     } else {
       const left = c.n < TOP_CARD ? L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to your next card`, `${c.left} klip til dit næste kort`) : L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to the next star`, `${c.left} klip til næste stjerne`);
-      H.card = `${head(`${S.name}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}`)}<div class="ffcard"><h1 class="ffbig">${L('Workout complete', 'Træning færdig')}</h1><p class="ffline">${L('One more punch in your card', 'Et klip mere i dit kort')}</p>
+      H.card = `${headP(`${S.name}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}`)}<div class="ffcard"><h1 class="ffbig">${L('Workout complete', 'Træning færdig')}</h1><p class="ffline">${L('One more punch in your card', 'Et klip mere i dit kort')}</p>
         <div class="kc kc${c.n} kback kpunchin" role="img" aria-label="${esc(L(`Your card: ${c.done} of ${PER_CARD} punches`, `Dit kort: ${c.done} af ${PER_CARD} klip`))}"><span class="kin">${cardBackInner(c, { punch: true, countHtml: `<b class="kcnt2"><span class="o">${c.done - 1} ${L('of', 'af')} ${PER_CARD}</span><span class="n">${c.done} ${L('of', 'af')} ${PER_CARD}</span></b> ${L('on this card', 'på dette kort')}` })}</span></div>
         <div class="ffpill">${KFLAME}${L('Card updated', 'Kort opdateret')}</div>
         <p class="ffline fflate2">${esc(L(`Workout ${n}. `, `Træning ${n}. `) + left)}</p></div>`;
@@ -10192,7 +10199,8 @@ function finShow(i) {
   fx.dataset.k = sl[i].dataset.k;
   { const go = fx.querySelector('.ffgo'); if (go) go.textContent = sl[i].dataset.go || L('Continue', 'Fortsæt'); } // the Galaxy reveal says Show my card (F4Galaxy)
   fx.querySelectorAll('.ffdots i').forEach((d, k) => d.classList.toggle('on', k < i));
-  if (sl[i].dataset.k === 'nums' && !calm()) countUps(sl[i], 250);
+  { const sk = fx.querySelector('.ffskip'); if (sk) fx.style.setProperty('--skw', sk.offsetWidth + 'px'); } // the card screens' Play again sits just left of Skip
+  if (sl[i].dataset.k === 'nums' && !calm()) countUps(sl[i], 250, 1200); // 1.2 s, as AppD2Numbers
   window.__finAt = Date.now();
 }
 function finStart() {
@@ -11609,7 +11617,8 @@ const A = {
   sumEx() { ui.sumEx = !ui.sumEx; render(); },
   finNext() { if (Date.now() - (window.__finT0 || 0) < 1200 || Date.now() - (window.__finAt || 0) < 250) return; finShow(finI + 1); }, // the first 1.2 s keep a double tap on Finish from pressing anything
   finReplay() { if (!ui.summary) return; ui.summary.intro = true; window.scrollTo(0, 0); render(); },
-  finCount(d, el) { window.__finAt = Date.now(); const sl = el && el.closest('.ffs'); if (sl && !calm()) countUps(sl, 0); }, // Your numbers: a tap counts again (AppD2Numbers)
+  finCardAgain() { window.__finAt = Date.now(); const f = document.querySelector('#finFx .ffs-card .ffcard'); if (f) f.replaceWith(f.cloneNode(true)); }, // the card screens: Play again plays the card's animation from the start, the row on top stays (as the drafts)
+  finCount(d, el) { window.__finAt = Date.now(); const sl = el && el.closest('.ffs'); if (sl && !calm()) countUps(sl, 0, 1200); }, // Your numbers: a tap counts again (AppD2Numbers)
   finSkip() { if (Date.now() - (window.__finT0 || 0) < 1200) return; finEnd(); },
   summaryDone() { ui.sumEx = false; ui.summary = null; ui.stack = []; ui.screen = 'today'; navDir = 'tab'; render(); window.scrollTo(0, 0); },
   // progress

@@ -1834,6 +1834,11 @@ with sync_playwright() as p:
     check(fin["slides"] == ["done", "card", "streak", "prs", "nums", "goals"] and fin["cur"] == "done" and fin["held"] and fin["title"] == "Training finished", f"finishing shows Training finished first, then streak, records, numbers and goals, with the summary waiting behind ({fin['slides']})")
     page.wait_for_timeout(1700)
     check(page.evaluate("document.querySelector('#finFx').dataset.k") == "card" and page.locator(".ffs-card .kholes .kp").count() == 1, "Training finished goes on by itself to the card, which gets its punch (0.42)")
+    page.wait_for_timeout(1300); old = page.evaluate("(() => { window.__oldCard = document.querySelector('.ffs-card .ffcard'); return document.querySelector('#finCardAgain').textContent; })()")
+    page.locator("#finCardAgain").click(); page.wait_for_timeout(150)
+    ag = page.evaluate("(() => { const f = document.querySelector('.ffs-card .ffcard'), a = f.querySelector('.kpunchin').getAnimations().find((x) => x.animationName === 'kcardIn'); return { k: document.querySelector('#finFx').dataset.k, fresh: f !== window.__oldCard, t: a ? a.currentTime : -1, h: document.querySelector('#finCardAgain').getBoundingClientRect().height }; })()")
+    check(old == "Play again" and ag["k"] == "card" and ag["fresh"] and 0 <= ag["t"] < 400 and ag["h"] == 44, f"0.46: Play again top right on the card screen plays the card's animation from the start and stays on the card (C3Finish) ({ag})")
+    page.wait_for_timeout(300)
     page.locator("#finFx .ffgo").click(); page.wait_for_timeout(450)
     check(page.evaluate("document.querySelector('#finFx').dataset.k") == "streak" and page.locator(".ffs-streak .ffnum").get_attribute("aria-label") == str(st(page, "streakInfo().n")) and page.locator(".ffs-streak .ffd.today").count() == 1, "Training finished goes on by itself to the streak: the number and this week's days, today marked")
     shot(page, "90_finish_streak")
@@ -1842,11 +1847,13 @@ with sync_playwright() as p:
     page.mouse.click(195, 300); page.wait_for_timeout(450)
     nn = page.evaluate("[...document.querySelectorAll('.ffs-nums .ffn .ffl')].map(e => e.textContent)")
     check(page.evaluate("document.querySelector('#finFx').dataset.k") == "nums" and nn[:4] == ["Sets", "Volume", "Reps", "Time"] and page.locator(".ffs-nums .ffn .cu").count() >= 4 and "kg" in page.locator(".ffs-nums").inner_text() and " t\n" not in page.locator(".ffs-nums").inner_text() + "\n", f"a tap anywhere goes on: the workout in numbers counts up, sets, volume in kg, reps and time ({nn})")
+    page.wait_for_timeout(500)
+    check(page.locator(".ffs-nums .cu.counting").count() >= 1, "0.46: Your numbers count up in 1.2 s, as AppD2Numbers (still counting after about a second)")
     # 0.45: the card screen knows all 19 cards: a new family is a promotion (F3Promote), card 19 the Galaxy reveal (F4Galaxy), then a star every 45
     fcard = """(n) => { const S = { id: 'zz', count: n, name: 'Legs B', dur: 3000000, sets: 12, prs: [], volume: 1000, streak: streakInfo(), streakBefore: streakInfo().n };
       const d = document.createElement('div'); d.innerHTML = finFxHtml(S); const c = d.querySelector('.ffs-card'), f = c.querySelector('.ffcard');
       return { cls: f.className, h1: c.querySelector('h1').textContent, sub: (c.querySelector('.kpsub') || {}).textContent || '', pill: (c.querySelector('.kppill') || {}).textContent || '',
-        stars: (c.querySelector('.kgstars') || {}).textContent || '', on: c.querySelectorAll('.kgsrow i.on').length, go: c.dataset.go || '', steps: (c.querySelector('.kpsteps') || {}).textContent || '',
+        stars: (c.querySelector('.kgstars') || {}).textContent || '', again: (c.querySelector('.ffhead #finCardAgain') || {}).textContent || '', on: c.querySelectorAll('.kgsrow i.on').length, go: c.dataset.go || '', steps: (c.querySelector('.kpsteps') || {}).textContent || '',
         glow: (f.style.getPropertyValue('--kg') || (c.querySelector('.kup') ? c.querySelector('.kup').style.getPropertyValue('--kg') : '')).trim(), cards: [...c.querySelectorAll('.kc')].map((k) => [...k.classList].find((x) => /^kc\\d+$/.test(x))) }; }"""
     pr = page.evaluate(fcard, 540)
     check("kpro" in pr["cls"] and pr["h1"] == "Promoted to Gem" and pr["sub"] == "Card 13, Sapphire. A new family, so the card gets a new finish too." and pr["pill"] == "Gem IEmerald at 585" and pr["steps"] == "Night, all three steps" and pr["cards"] == ["kc12", "kc13"] and pr["glow"] == "60,120,255", f"workout 540 fills Night: Promoted to Gem, Eclipse lifts away, Sapphire flies in, Gem I and Emerald at 585 ({pr})")
@@ -1855,6 +1862,9 @@ with sync_playwright() as p:
     check("kgal" in gx["cls"] and gx["h1"] == "Galaxy" and gx["sub"] == "810 workouts. You reached the top card of the club." and gx["stars"] == "Every 45 more workouts adds a star" and gx["on"] == 1 and gx["go"] == "Show my card" and gx["cards"] == ["kc19"], f"workout 810 reveals Galaxy, with Show my card ({gx})")
     s2 = page.evaluate(fcard, 900)
     check("kstar" in s2["cls"] and s2["h1"] == "A new star on Galaxy" and s2["sub"] == "900 workouts. 2 stars on your Galaxy card." and s2["on"] == 2 and "900" not in page.evaluate(fcard, 901)["h1"] and "kgal" not in page.evaluate(fcard, 901)["cls"], f"after Galaxy every 45 workouts shows a new star ({s2})")
+    check(all(page.evaluate(fcard, k)["again"] == "Play again" for k in (306, 315, 405, 810, 855)), "0.46: every card screen (punch, upgrade, promotion, Galaxy, star) has Play again top right, as C3Finish, C7Upgrade, F3Promote and F4Galaxy")
+    kf = page.evaluate("""(() => { const n = []; const walk = (rs) => { for (const r of rs) { if (r.type === 7) n.push(r.name); else if (r.cssRules) walk(r.cssRules); } }; for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (e) {} } return { dup: n.filter((x, i) => n.indexOf(x) !== i), peek: n.includes('kpIn'), pro: n.includes('kpNewIn') }; })()""")
+    check(not kf["dup"] and kf["peek"] and kf["pro"], f"0.46: no @keyframes name is defined twice: the card peek sheet keeps kpIn, the promotion flies in with kpNewIn ({kf['dup']})")
     shot(page, "91_finish_numbers")
     page.mouse.click(195, 300); page.wait_for_timeout(300)
     check(page.evaluate("document.querySelector('#finFx').dataset.k") == "nums", "a tap on the numbers counts them again (AppD2Numbers)")
