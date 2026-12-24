@@ -98,8 +98,9 @@ with sync_playwright() as p:
     check("19 cards. You earn them one workout at a time. Yours starts black." in page.locator("#cardIntro .cdk-tag").inner_text(), "under the deck: 19 cards, one workout at a time, yours starts black")
     check(page.locator("#cardIntro .cdk-hi .cdk-mark").inner_text() == "KAJZEN" and page.locator("#cardIntro .cdk-hiw span").count() == len("Welcome to") and page.evaluate("getComputedStyle(document.querySelector('#cardIntro .cdk-hi')).animationName") == "splAway" and page.evaluate("getComputedStyle(document.querySelector('#cardIntro .cdk-stage')).animationDelay") == "2.1s", "I1Splash: it opens on Welcome to KAJZEN in the card spot, which flies away at 2 s as the deck fades in")
     check("get started" in page.locator("#cardIntroGo .cdk-lets").inner_text() and page.evaluate("getComputedStyle(document.querySelector('#cardIntroGo .cdk-bar span')).animationName") == "cdkBar", "in setup it ends on Let’s get started with a bar that fills")
+    page.evaluate("window.__cdkNoAuto = true")  # stay on the intro while the test looks at its end
     shot(page, "00_card_intro"); time.sleep(7.6); shot(page, "00_card_intro_end")
-    act(page, "cardIntroPlay"); time.sleep(0.2)
+    act(page, "cardIntroPlay"); time.sleep(0.2); page.evaluate("window.__cdkNoAuto = false")
     check(page.locator("#cardIntro .cdk-cf").count() == 20 and page.locator("#cardIntro .cdk-still.done").count() == 0, "Play again deals the cards again")
     act(page, "cardIntroNext")
     # ---- name screen
