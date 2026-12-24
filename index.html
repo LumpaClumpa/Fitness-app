@@ -1516,19 +1516,58 @@ html[data-theme="light"] .switch[aria-checked="true"]::after{background:#FFFFFF}
 .tabs{border-top:1px solid var(--line)}
 /* ---- the card ---- */
 .kc{--cbg:#000;--cfg:#fff;--csub:#AEAEB2;--cring:#fff;--cstr:#FF9F2E;display:block;width:100%;max-width:520px;aspect-ratio:350/214;container-type:inline-size;border-radius:6.286% / 10.28%;background:var(--cbg);color:var(--cfg);position:relative;overflow:hidden;text-align:left;flex:none}
-.kc2{--cbg:linear-gradient(135deg,#48484a,#2c2c2e);--csub:#C7C7CC}
-.kc3{--cbg:linear-gradient(135deg,#55626d,#2f3940);--csub:#D5DDE3;--cstr:#FFAD4D}
-.kc4{--cbg:linear-gradient(135deg,#1f3c6e,#0f1f3d);--csub:#B9C7E2}
-.kc5{--cbg:linear-gradient(135deg,#1d5a40,#0d2e20);--csub:#B5D6C6}
-.kc6{--cbg:linear-gradient(135deg,#7a1f33,#3d0c18);--csub:#E7B9C3;--cstr:#FFA94A}
-.kc7{--cbg:linear-gradient(135deg,#874524,#5a2a12 58%,#6f3619);--csub:#F3D2BF;--cstr:#FFC27A}
-.kc8{--cbg:linear-gradient(135deg,#e4e5e8,#a7aab0 55%,#d3d5d9);--cfg:#000;--csub:#2C2C2E;--cring:#000;--cstr:#7A2E00}
-.kc9{--cbg:linear-gradient(135deg,#ffffff,#e9e6f0 50%,#dfe9ec);--cfg:#000;--csub:#48484A;--cring:#000;--cstr:#8A3A00}
-.kc10{--cbg:repeating-linear-gradient(45deg,#1a1a1a 0 4px,#0b0b0b 4px 8px);--csub:#AEAEB2}
-.kc11{--cbg:linear-gradient(135deg,#0a0a0c,#1b1430 55%,#0c2a2e);--csub:#C9C2E8;--cring:#9B8CFF}
+/* 0.45: 19 cards, each with its own background pattern, as the approved draft (F6Patterns, "Et mønster for hvert kort").
+   Families: Start 1–3 materials, Club 4–6 cloth, Metal 7–9 metal, Night 10–12 dark stones, Gem 13–15 cut stones, Cosmos 16–18 space; 19 Galaxy.
+   --cbg is the background (also used by the small card and the tickets), --cfg the text, --csub the small text, --cring the ring and the pips, --cstr the streak */
+.kc1{--cbg:repeating-radial-gradient(circle at 0 0,rgba(255,255,255,.04) 0 1px,transparent 1px 3px),radial-gradient(circle at 30% 20%,#1c1c1e,#000 62%)} /* Matte */
+.kc2{--cbg:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 1px,transparent 1px 6px),linear-gradient(135deg,#48484a,#2c2c2e);--csub:#C7C7CC} /* Pencil */
+.kc3{--cbg:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 2px,rgba(0,0,0,.07) 2px 3px),linear-gradient(100deg,#3b4650,#6b7a86 40%,#2f3940 70%,#55626d);--csub:#D5DDE3;--cstr:#FFAD4D} /* Brushed steel */
+.kc4{--cbg:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 1px,transparent 1px 14px),linear-gradient(135deg,#1f3c6e,#0f1f3d);--csub:#B9C7E2} /* Pinstripe */
+.kc5{--cbg:repeating-radial-gradient(ellipse at 85% 115%,transparent 0 10px,rgba(255,255,255,.09) 10px 11px),repeating-radial-gradient(ellipse at 5% -25%,transparent 0 13px,rgba(255,255,255,.06) 13px 14px),linear-gradient(135deg,#1d5a40,#0d2e20);--csub:#B5D6C6} /* Contours */
+.kc6{--cbg:repeating-linear-gradient(45deg,rgba(0,0,0,.28) 0 1px,rgba(255,255,255,.05) 1px 2px,transparent 2px 22px),repeating-linear-gradient(-45deg,rgba(0,0,0,.28) 0 1px,rgba(255,255,255,.05) 1px 2px,transparent 2px 22px),radial-gradient(circle at 30% 30%,#9a2a42,#3d0c18 72%);--csub:#E7B9C3;--cstr:#FFA94A} /* Quilted leather */
+.kc7{--cbg:radial-gradient(circle at 30% 30%,rgba(255,220,190,.2) 0 22%,transparent 24%) 0 0/26px 24px,radial-gradient(circle at 70% 70%,rgba(0,0,0,.2) 0 24%,transparent 26%) 13px 12px/26px 24px,linear-gradient(135deg,#9c5530,#5a2a12 58%,#6f3619);--csub:#F3D2BF;--cstr:#FFB35C} /* Hammered copper */
+.kc8{--cbg:linear-gradient(115deg,#f4f5f7 0,#a7aab0 30%,#fbfbfc 46%,#7e828a 52%,#d3d5d9 70%,#9a9ea6 100%);--cfg:#000;--csub:#111113;--cring:#000;--cstr:#7A2E00} /* Mirror */
+.kc9{--cbg:conic-gradient(from 200deg at 70% 40%,#fff,#f1e6ff,#e0f2ff,#fdf0e6,#e8faf1,#fff);--cfg:#000;--csub:#48484A;--cring:#000;--cstr:#8A3A00} /* Mother of pearl */
+.kc10{--cbg:linear-gradient(115deg,rgba(255,255,255,.08),transparent 45%),conic-gradient(#1f1f1f 0 25%,#0c0c0c 0 50%,#1f1f1f 0 75%,#0c0c0c 0) 0 0/6px 6px;--csub:#AEAEB2} /* Carbon fibre */
+.kc11{--cbg:conic-gradient(from 30deg at 30% 60%,#0a0a0c,#1b1430 12%,#0a0a0c 20%,#241a3f 33%,#0c2a2e 45%,#0a0a0c 58%,#1b1430 72%,#0a0a0c);--csub:#C9C2E8;--cring:#9B8CFF} /* Volcanic glass */
+.kc12{--cbg:radial-gradient(circle at 78% 34%,#000 0 17%,#ffb35c 18.5%,#5a2a00 21%,#0b0b0d 34%,#000 70%);--csub:#C7C7CC;--cring:#FFB35C;--cstr:#FF9F2E} /* Eclipse */
+.kc13{--cbg:radial-gradient(ellipse 80% 60% at 30% 0%,rgba(150,190,255,.35),transparent 60%),radial-gradient(circle at 70% 45%,transparent 30%,rgba(4,12,50,.55) 90%),conic-gradient(from 20deg at 70% 45%,#1a49b8,#0d2a78 12%,#2a63d6 22%,#0f2f86 35%,#1d4fc4 48%,#0b2373 62%,#2759cc 76%,#102c80 88%,#1a49b8);--csub:#C9D8FF;--cstr:#FFB35C} /* Deep cut */
+.kc14{--cbg:linear-gradient(125deg,rgba(255,255,255,.14),transparent 45%),linear-gradient(#0f7d52,#0b6a45) center/70% 56% no-repeat,linear-gradient(#0b6a45,#0a5d3d) center/80% 70% no-repeat,linear-gradient(#0a5d3d,#08503a) center/90% 84% no-repeat,linear-gradient(135deg,#0c5e3e,#04382a);--csub:#C4F0DC;--cstr:#FFB35C} /* Step cut */
+.kc15{--cbg:repeating-conic-gradient(from 0deg at 65% 35%,rgba(255,255,255,.1) 0 2deg,transparent 2deg 60deg),radial-gradient(ellipse at 65% 35%,#ff6b85 0,#e0244a 18%,#7a0a1e 52%,#3d0410 82%);--csub:#FFD0DA;--cstr:#FFC070} /* Star ruby */
+.kc16{--cbg:repeating-linear-gradient(160deg,transparent 0 18px,rgba(255,255,255,.06) 18px 20px),linear-gradient(120deg,#08162e,#0f6b5c 30%,#3fd0a2 45%,#5b2a86 70%,#08162e);--csub:#CFEEE4;--cring:#9FF5D6;--cstr:#FFB35C} /* Northern lights */
+.kc17{--cbg:radial-gradient(circle at 25% 30%,#ff5fa2 0,transparent 38%),radial-gradient(circle at 80% 70%,#4b6bff 0,transparent 42%),radial-gradient(circle at 60% 20%,#9b4dff 0,transparent 35%),#0c0718;--csub:#E2D6FF;--cring:#FFB8E0;--cstr:#FFB35C} /* Nebula */
+.kc18{--cbg:repeating-conic-gradient(from 0deg at 74% 36%,rgba(255,255,255,.14) 0 3deg,transparent 3deg 14deg),radial-gradient(circle at 74% 36%,#fff 0,#ffe39a 9%,#ff7a2e 24%,#8a1640 46%,#1a0620 72%);--csub:#FFE0C2;--cring:#FFF1C9;--cstr:#FFF1C9} /* Starburst */
+.kc19{--cbg:radial-gradient(1.2px 1.2px at 8% 18%,#fff,transparent),radial-gradient(1.2px 1.2px at 17% 62%,#fff,transparent),radial-gradient(1.2px 1.2px at 26% 30%,#fff,transparent),radial-gradient(1.2px 1.2px at 33% 82%,#fff,transparent),radial-gradient(1.2px 1.2px at 41% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 47% 55%,#fff,transparent),radial-gradient(1.2px 1.2px at 55% 88%,#fff,transparent),radial-gradient(1.2px 1.2px at 61% 24%,#fff,transparent),radial-gradient(1.2px 1.2px at 72% 70%,#fff,transparent),radial-gradient(1.2px 1.2px at 79% 14%,#fff,transparent),radial-gradient(1.2px 1.2px at 86% 48%,#fff,transparent),radial-gradient(1.2px 1.2px at 92% 80%,#fff,transparent),radial-gradient(1.2px 1.2px at 96% 30%,#fff,transparent),radial-gradient(1.2px 1.2px at 14% 90%,#fff,transparent),radial-gradient(1.2px 1.2px at 38% 44%,#fff,transparent),radial-gradient(ellipse 60% 45% at 68% 42%,rgba(255,240,220,.95) 0,rgba(190,150,255,.6) 9%,rgba(80,70,200,.38) 24%,transparent 52%),radial-gradient(circle at 20% 80%,rgba(60,120,255,.25),transparent 40%),#05040d;--csub:#D9D2FF;--cring:#CFC4FF;--cstr:#FFB35C} /* Galaxy */
 .kc8,.kc9{box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
-html:not([data-theme="light"]) :is(.kc1,.kc2,.kc10,.kc11).kc:not(.kface){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-html:not([data-theme="light"]) .kface:is(.kc1,.kc2,.kc10,.kc11){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+/* in dark mode the near-black cards get a thin light edge so they do not melt into the black page */
+html:not([data-theme="light"]) :is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.kc17,.kc18,.kc19).kc:not(.kface){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+html:not([data-theme="light"]) .kface:is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.kc17,.kc18,.kc19){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+/* the slow effects (0.45), under the text: a shine that runs across the gem cards and Chrome, Aurora and Nebula drift,
+   Supernova glows, Galaxy turns and twinkles. Off with Reduce Motion (Settings › Animations › Follow phone), and on .kstill */
+.kc:is(.kc8,.kc13,.kc14,.kc15,.kc16,.kc17,.kc18,.kc19){isolation:isolate}
+.kc:is(.kc8,.kc13,.kc14,.kc15,.kc16,.kc17,.kc18,.kc19)::before,.kc.kc19::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
+.kc:is(.kc8,.kc13,.kc14,.kc15)::before{right:auto;width:60%;border-radius:0;background:linear-gradient(105deg,rgba(255,255,255,0) 15%,rgba(255,255,255,.2) 50%,rgba(255,255,255,0) 85%);transform:translateX(-120%);animation:kfxSweep 6s ease-in-out 1.2s infinite}
+.kc.kc8::before{background:linear-gradient(105deg,rgba(255,255,255,0) 15%,rgba(255,255,255,.6) 50%,rgba(255,255,255,0) 85%)}
+.kc.kc14::before{animation-delay:2s}.kc.kc15::before{animation-delay:2.8s}
+.kc:is(.kc16,.kc17)::before{inset:-10% -35%;border-radius:0;animation:kfxDrift 14s ease-in-out infinite alternate}
+.kc.kc16::before{background:radial-gradient(ellipse 30% 55% at 38% 50%,rgba(63,208,162,.32),transparent 70%),radial-gradient(ellipse 26% 50% at 66% 46%,rgba(91,42,134,.38),transparent 70%)}
+.kc.kc17::before{background:radial-gradient(ellipse 26% 48% at 36% 36%,rgba(255,95,162,.3),transparent 70%),radial-gradient(ellipse 28% 52% at 64% 64%,rgba(75,107,255,.3),transparent 70%);animation-duration:18s}
+.kc.kc18::before{background:radial-gradient(circle at 74% 36%,rgba(255,255,255,.75) 0,rgba(255,227,154,.5) 9%,rgba(255,122,46,.22) 22%,rgba(255,122,46,0) 40%);animation:kfxPulse 3.2s ease-in-out infinite}
+.kc.kc19::before{background:conic-gradient(from var(--kfa,0deg) at 68% 42%,transparent 0 8%,rgba(170,140,255,.32) 14%,transparent 24% 50%,rgba(120,190,255,.28) 62%,transparent 74%);
+  -webkit-mask:radial-gradient(ellipse 55% 60% at 68% 42%,#000 20%,transparent 75%);mask:radial-gradient(ellipse 55% 60% at 68% 42%,#000 20%,transparent 75%);animation:kfxSpin 14s linear infinite}
+.kc.kc19::after{background:radial-gradient(1.6px 1.6px at 22% 40%,#fff,transparent),radial-gradient(1.6px 1.6px at 52% 18%,#fff,transparent),radial-gradient(1.6px 1.6px at 84% 74%,#fff,transparent),radial-gradient(1.6px 1.6px at 12% 70%,#fff,transparent);animation:kfxTwinkle 2.8s ease-in-out infinite}
+@property --kfa{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes kfxSweep{0%{transform:translateX(-120%)}60%,100%{transform:translateX(240%)}}
+@keyframes kfxDrift{from{transform:translateX(-9%)}to{transform:translateX(9%)}}
+@keyframes kfxPulse{50%{opacity:.35}}
+@keyframes kfxSpin{to{--kfa:360deg}}
+@keyframes kfxTwinkle{50%{opacity:.2}}
+.kc.kstill::before,.kc.kstill::after{animation:none}
+/* text stays readable on the bright patterns: a soft dark shadow under the white text, and dark ink on Supernova's white core */
+.kc:is(.kc3,.kc7,.kc12,.kc13,.kc14,.kc15,.kc16,.kc17,.kc18,.kc19) :is(.kword,.kname,.kstats,.kof,.knext,.kuser,.kcount,.kqr span){text-shadow:0 1px 2px rgba(0,0,0,.4),0 0 calc(10 * var(--u)) rgba(0,0,0,.28)}
+.kc.kc18 :is(.kof,.kuser){--cfg:#2A0612;--csub:#4A1020;--cstr:#6A2400;color:var(--csub);text-shadow:0 0 calc(6 * var(--u)) rgba(255,240,200,.6)}
+.kc.kc18 .kof .kfl{fill:var(--cstr)}.kc.kc18 .ktst{color:var(--cstr)}
+@media (prefers-reduced-motion:reduce){.kc::before,.kc::after{animation:none!important}}
 .kin{--u:calc(100cqw / 350);position:absolute;inset:0;padding:calc(20 * var(--u)) calc(22 * var(--u));display:flex;flex-direction:column}
 .kback .kin{padding:calc(16 * var(--u)) calc(18 * var(--u))}
 .kring{position:absolute;right:calc(-78 * var(--u));bottom:calc(-64 * var(--u));width:calc(190 * var(--u));height:calc(190 * var(--u));opacity:.12;stroke:var(--cring);pointer-events:none}
@@ -1539,6 +1578,10 @@ html:not([data-theme="light"]) .kface:is(.kc1,.kc2,.kc10,.kc11){box-shadow:inset
 .kword>span{font-size:calc(10 * var(--u));letter-spacing:.32em;margin-top:calc(4 * var(--u));color:var(--csub);display:flex;align-items:center;gap:calc(6 * var(--u));white-space:nowrap}
 .kback .kword b{font-size:calc(15 * var(--u))}.kback .kword>span{font-size:calc(8 * var(--u));margin-top:calc(3 * var(--u))}
 .kstars{display:inline-flex;gap:2px;letter-spacing:0}.kstars svg{width:calc(12 * var(--u));height:calc(12 * var(--u));fill:var(--cring)}
+/* 0.45: the family and its step under KAJZEN (GEM I), and three small pips filled up to the step, like a rank's divisions */
+.kpips{display:inline-flex;gap:calc(3 * var(--u));margin-left:calc(2 * var(--u));letter-spacing:0}
+.kpips i{display:block;width:calc(10 * var(--u));height:calc(3 * var(--u));border-radius:calc(2 * var(--u));background:var(--cring);opacity:.3}
+.kpips i.on{opacity:1}
 .krank{height:calc(28 * var(--u));padding:0 calc(10 * var(--u));border-radius:calc(14 * var(--u));font-size:calc(13 * var(--u));font-weight:600;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
 .kname{--nf:26;margin-top:auto;font-size:calc(var(--nf) * var(--u));font-weight:700;line-height:1.15;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .kname[data-two]{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
@@ -1886,7 +1929,7 @@ html[data-theme="light"] :is(.mecard,.lbrow.me){background:var(--fill)}
 .kglist li{display:grid;grid-template-columns:104px 1fr;gap:10px;font-size:14px;line-height:1.35}
 .kglist b{font-weight:700}.kglist span{color:var(--ink2)}
 .kglabel{font-size:13px;font-weight:600;color:var(--muted);margin-top:4px}
-.kgcols{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.kgcols{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px 4px}
 .kgc{display:flex;flex-direction:column;align-items:center;gap:3px;animation:kstamp .45s calc(.6s + var(--d)) cubic-bezier(.3,1.7,.5,1) both}
 .kgc .kmini{width:100%;height:auto;aspect-ratio:350/214;border-radius:4px}
 .kgc b{font-size:10px;font-weight:600;color:var(--muted)}
@@ -1916,8 +1959,6 @@ html[data-theme="light"] :is(.mecard,.lbrow.me){background:var(--fill)}
 @media (prefers-reduced-motion:reduce){#restfull,.rfarc{transition:none}}
 
 /* ==== SECTION card (0.42 drafts) ==== */
-/* colours as in C6Colours / C1Card: Copper starts lighter and its streak is #FFB35C */
-.kc7{--cbg:linear-gradient(135deg,#9c5530,#5a2a12 58%,#6f3619);--csub:#F3D2BF;--cstr:#FFB35C}
 /* Today: your streak sits under "N of 45", in the card's streak colour */
 .ktoday .kof{position:relative}
 .ktst{position:absolute;right:0;top:100%;margin-top:calc(5 * var(--u));display:flex;align-items:center;justify-content:flex-end;gap:calc(4 * var(--u));font-size:calc(15 * var(--u));line-height:calc(18 * var(--u));font-weight:700;color:var(--cstr);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -2537,7 +2578,7 @@ html:not([data-theme="light"]) :is(.wk-finish,.numpad .pnext,#restfull .btn){col
 .ffs-streak .ffsub2{margin-top:6px;font-size:16px}
 :where(.ffticket,.ffstrip){--cbg:#000;--cfg:#fff;--csub:#AEAEB2;--cstr:#FF9F2E}
 .ffticket{--r:calc(min(350px,100vw - 40px) * .06286);position:relative;margin-top:22px;width:100%;max-width:350px;align-self:center;border-radius:var(--r);background:var(--cbg);color:var(--cfg);transform:rotate(-1.5deg);container-type:inline-size}
-html:not([data-theme="light"]) .ffticket:is(.kc1,.kc2,.kc10,.kc11){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+html:not([data-theme="light"]) .ffticket:is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.kc17,.kc18,.kc19){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .ffticket:is(.kc8,.kc9){box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .ffticket .ffttop{background:none;max-width:none;border-radius:var(--r) var(--r) 0 0;box-shadow:none!important}
 .ffticket .kstr span{font-size:inherit;color:inherit;display:inline}
@@ -2648,7 +2689,7 @@ html:not([data-theme="light"]) .sumv .sumbtns::before{background:linear-gradient
 .ffs-card .kback .kcount{font-size:calc(12 * var(--u))}
 .ffs-card .fflate{line-height:normal}
 .sumv .kupd{height:calc(24 * var(--u));padding:0 calc(10 * var(--u));border-radius:calc(12 * var(--u));background:#fff;color:#000;font-size:calc(12 * var(--u));font-weight:700;line-height:normal}
-.sumv .kc2 .kupd{color:#2c2c2e}.sumv .kc3 .kupd{color:#2f3940}.sumv .kc4 .kupd{color:#0f1f3d}.sumv .kc5 .kupd{color:#0d2e20}.sumv .kc6 .kupd{color:#3d0c18}.sumv .kc7 .kupd{color:#5a2a12}.sumv .kc10 .kupd{color:#0b0b0b}.sumv .kc11 .kupd{color:#1b1430}
+.sumv .kc2 .kupd{color:#2c2c2e}.sumv .kc3 .kupd{color:#2f3940}.sumv .kc4 .kupd{color:#0f1f3d}.sumv .kc5 .kupd{color:#0d2e20}.sumv .kc6 .kupd{color:#3d0c18}.sumv .kc7 .kupd{color:#5a2a12}.sumv .kc10 .kupd{color:#0b0b0b}.sumv .kc11 .kupd{color:#1b1430}.sumv .kc12 .kupd{color:#000}.sumv .kc13 .kupd{color:#0b2373}.sumv .kc14 .kupd{color:#05452b}.sumv .kc15 .kupd{color:#5c0616}.sumv .kc16 .kupd{color:#08162e}.sumv .kc17 .kupd{color:#0c0718}.sumv .kc18 .kupd{color:#8a1640}.sumv .kc19 .kupd{color:#05040d}
 .sumv :is(.kc8,.kc9) .kupd{background:#000;color:#fff}
 /* ==== END results ==== */
 /* - */
@@ -2993,7 +3034,7 @@ html[data-theme="light"] :is(.k42,.kp42){--kpm:#6e6e73;--kpl:#e5e5ea;--kpi:#3a3a
 :where(.kbcard){--cbg:#000;--cfg:#fff;--cring:#fff}
 .kbcard{width:50px;max-width:100%;height:31px;border-radius:6px;background:var(--cbg);color:var(--cfg);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;box-sizing:border-box}
 .kbcard i{position:absolute;right:-8px;bottom:-8px;width:24px;height:24px;border-radius:50%;border:2px solid var(--cring);opacity:.3}
-html:not([data-theme="light"]) .kbcc:not(.off) .kbcard:is(.kc1,.kc10,.kc11){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+html:not([data-theme="light"]) .kbcc:not(.off) .kbcard:is(.kc1,.kc10,.kc11,.kc12,.kc16,.kc17,.kc18,.kc19){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .kbcc.off .kbcard{background:var(--kpf);border:1.5px dashed var(--kpd);color:var(--kpm)}
 .kbcc.cur .kbcard{outline:2px solid var(--fg);outline-offset:2px}
 .kbcn{font-size:12px;font-weight:600;white-space:nowrap}
@@ -3290,7 +3331,7 @@ html[data-theme="light"] .ar{--arm:#6E6E73;--ark:#C7C7CC;--artrack:#E5E5EA;--ard
 .arpub .kpub{margin-top:4px}
 .arpub .kface{box-shadow:0 18px 40px rgba(0,0,0,.16)}
 html:not([data-theme="light"]) .arpub .kface{box-shadow:0 18px 40px rgba(0,0,0,.5)}
-html:not([data-theme="light"]) .arpub .kface:is(.kc1,.kc2,.kc10,.kc11){box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.14)}
+html:not([data-theme="light"]) .arpub .kface:is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.kc17,.kc18,.kc19){box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.14)}
 .arflipw{margin-top:12px;display:flex;justify-content:center}
 .arflipw .flipbtn{color:var(--fg)}
 .arsh{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:47px;padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -3763,20 +3804,43 @@ const QR = (() => {
   }
   return { encode, svg };
 })();
-/* ---------- The KAJZEN card (0.42) ----------
-   Every member has a card. One workout is one punch; 45 punches fill a card, and the next card comes in the next colour:
-   Black, Graphite, Steel, Navy, Forest, Bordeaux, Copper, Chrome, Pearl, Carbon and Obsidian. After Obsidian every 45 more
-   keeps Obsidian and adds a star. The front shows rank, name, member since and streak; the back the punches and a QR code
+/* ---------- The KAJZEN card (0.42; 19 cards in 0.45) ----------
+   Every member has a card. One workout is one punch; 45 punches fill a card, and the next card comes in the next colour.
+   0.45: 19 cards in six families of three, like the divisions of a ranked game (Start, Club, Metal, Night, Gem, Cosmos),
+   and Galaxy alone at the top (card 19, 810+ workouts). After Galaxy every 45 more keeps Galaxy and adds a star.
+   Every card has its own background pattern (.kc1 … .kc19 in the CSS) and the late ones a slow effect (.kfx).
+   The front shows the family and its step, rank, name, member since and streak; the back the punches and a QR code
    that opens the app on your username (#add=…). The rank badge and the streak keep their own colours on every card. */
 const PER_CARD = 45;
-const CARDS = [ // n, English, Danish; the colours live in CSS (.kc1 … .kc11)
+const CARDS = [ // n, English, Danish; the colours and patterns live in CSS (.kc1 … .kc19)
   [1, 'Black', 'Sort'], [2, 'Graphite', 'Grafit'], [3, 'Steel', 'Stål'], [4, 'Navy', 'Marine'], [5, 'Forest', 'Skov'], [6, 'Bordeaux', 'Bordeaux'],
-  [7, 'Copper', 'Kobber'], [8, 'Chrome', 'Krom'], [9, 'Pearl', 'Perle'], [10, 'Carbon', 'Karbon'], [11, 'Obsidian', 'Obsidian']];
+  [7, 'Copper', 'Kobber'], [8, 'Chrome', 'Krom'], [9, 'Pearl', 'Perle'], [10, 'Carbon', 'Karbon'], [11, 'Obsidian', 'Obsidian'], [12, 'Eclipse', 'Formørkelse'],
+  [13, 'Sapphire', 'Safir'], [14, 'Emerald', 'Smaragd'], [15, 'Ruby', 'Rubin'], [16, 'Aurora', 'Nordlys'], [17, 'Nebula', 'Tåge'], [18, 'Supernova', 'Supernova'],
+  [19, 'Galaxy', 'Galakse']];
+const TOP_CARD = CARDS.length; // 19, Galaxy: the last card; after it, stars
+// the families: three cards each, like Iron I–III; the card face says e.g. GEM I in English in both languages (like TRAINING CLUB and the rank names)
+const CARD_FAMILIES = [
+  { key: 'start', en: 'Start', da: 'Start', cards: [1, 2, 3] }, { key: 'club', en: 'Club', da: 'Klub', cards: [4, 5, 6] },
+  { key: 'metal', en: 'Metal', da: 'Metal', cards: [7, 8, 9] }, { key: 'night', en: 'Night', da: 'Nat', cards: [10, 11, 12] },
+  { key: 'gem', en: 'Gem', da: 'Ædelsten', cards: [13, 14, 15] }, { key: 'cosmos', en: 'Cosmos', da: 'Kosmos', cards: [16, 17, 18] },
+  { key: 'galaxy', en: 'Galaxy', da: 'Galakse', cards: [19] }];
+const ROMAN = ['I', 'II', 'III'];
 const cardName = (n) => L(CARDS[n - 1][1], CARDS[n - 1][2]);
-function cardOf(w) { // the card for w workouts: number, punches on it, stars after Obsidian
-  const n = Math.min(11, Math.floor(w / PER_CARD) + 1);
-  const on = n < 11 ? w - (n - 1) * PER_CARD : (w - 10 * PER_CARD) % PER_CARD;
-  return { n, done: on, stars: n < 11 ? 0 : Math.floor((w - 10 * PER_CARD) / PER_CARD), left: PER_CARD - on, w };
+// cardFamily(13) → { key: 'gem', name: 'Gem' (or Danish), en, da, step: 0, roman: 'I', cards: [13, 14, 15], first: true, last: false, face: 'GEM I' }
+// Galaxy: step null, roman '', face 'GALAXY'
+function cardFamily(n) {
+  const f = CARD_FAMILIES.find((x) => x.cards.includes(n)) || CARD_FAMILIES[CARD_FAMILIES.length - 1];
+  const step = f.cards.length > 1 ? f.cards.indexOf(n) : null;
+  return { key: f.key, name: L(f.en, f.da), en: f.en, da: f.da, step, roman: step == null ? '' : ROMAN[step], cards: f.cards,
+    first: n === f.cards[0], last: n === f.cards[f.cards.length - 1], face: f.en.toUpperCase() + (step == null ? '' : ' ' + ROMAN[step]) };
+}
+const cardFamilyLabel = (n) => { const f = cardFamily(n); return f.step == null ? f.name : `${f.name} ${f.roman}`; }; // Gem I / Ædelsten I, Galaxy / Galakse
+const cardStart = (n) => (n - 1) * PER_CARD; // workouts at which card n starts: 0, 45 … 810
+const cardFx = (n) => ({ 8: 'gem', 13: 'gem', 14: 'gem', 15: 'gem', 16: 'drift', 17: 'drift', 18: 'glow', 19: 'galaxy' })[n] || ''; // the slow effect on a card, '' for none
+function cardOf(w) { // the card for w workouts: number, punches on it, stars after Galaxy
+  const n = Math.min(TOP_CARD, Math.floor(w / PER_CARD) + 1);
+  const on = n < TOP_CARD ? w - cardStart(n) : (w - cardStart(TOP_CARD)) % PER_CARD;
+  return { n, done: on, stars: n < TOP_CARD ? 0 : Math.floor((w - cardStart(TOP_CARD)) / PER_CARD), left: PER_CARD - on, w };
 }
 function memberSince() {
   const s = state.settings; const first = state.history.length ? state.history[0].start : null;
@@ -3786,7 +3850,7 @@ function cardInfo(w = state.history.length) {
   const c = cardOf(w); const st = streakInfo(); const o = rankReady() ? overallRank(rankAll()) : null;
   return { ...c, name: state.settings.name || L('Your name', 'Dit navn'), user: state.settings.username || '', since: memberSince(), st, rank: o && o.t != null ? o : null };
 }
-const nextCardText = (c) => (c.n < 11 ? L(`${c.left} to ${cardName(c.n + 1)}`, `${c.left} til ${cardName(c.n + 1)}`) : L(`${c.left} to the next star`, `${c.left} til næste stjerne`));
+const nextCardText = (c) => (c.n < TOP_CARD ? L(`${c.left} to ${cardName(c.n + 1)}`, `${c.left} til ${cardName(c.n + 1)}`) : L(`${c.left} to the next star`, `${c.left} til næste stjerne`));
 const streakShort = (st) => (st.per === 'week' ? L(`${st.n} wk`, `${st.n} u`) : L(`${st.n} mo`, `${st.n} md`));
 // a long name gets smaller type, and past about 28 letters two lines, so it always fits on the card and is never cut
 function nameFit(n) { const l = [...(n || '')].length; if (l <= 18) return ''; const sz = Math.max(17, Math.round(26 * 18 / l));
@@ -3796,10 +3860,14 @@ const KRING = `<svg class="kring" viewBox="0 0 100 100" aria-hidden="true"><circ
 const kstars = (k) => (k ? `<span class="kstars" aria-label="${k} ${L(k === 1 ? 'star' : 'stars', k === 1 ? 'stjerne' : 'stjerner')}">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.8z"/></svg>'.repeat(Math.min(k, 9))}</span>` : '');
 const krank = (r) => (r ? `<span class="krank" style="background:${TIERS[r.t].fill};color:${TIERS[r.t].ring}">${esc(rankName(r))}</span>` : '');
 const kword = (sub) => `<div class="kword"><b>KAJZEN</b><span>${sub}</span></div>`;
+// three small steps after the family name, filled up to this card's step (like a rank's divisions); none on Galaxy
+const kpips = (step) => (step == null ? '' : `<span class="kpips" aria-hidden="true">${[0, 1, 2].map((i) => `<i${i <= step ? ' class="on"' : ''}></i>`).join('')}</span>`);
+// the line under KAJZEN on a front: GEM I and its pips (Galaxy: GALAXY), then the stars after Galaxy
+const kfamily = (c) => { const f = cardFamily(c.n); return `<span class="kfam">${f.face}</span>${kpips(f.step)}${kstars(c.stars)}`; };
 // the front, as approved: rank, name, workouts, member since, streak
 function cardFrontInner(c, o = {}) {
   const w = o.workouts != null ? o.workouts : c.w;
-  return `${KRING}<div class="ktop">${kword(L('TRAINING CLUB', 'TRAINING CLUB') + kstars(c.stars))}${o.noRank ? '' : krank(c.rank)}</div>
+  return `${KRING}<div class="ktop">${kword(kfamily(c))}${o.noRank ? '' : krank(c.rank)}</div>
     <div class="kname"${o.nameHtml ? '' : nameFit(c.name)}>${o.nameHtml || esc(c.name)}</div>
     <div class="kstats"><div><span>${L('Workouts', 'Træninger')}</span><b class="kw">${o.workoutsHtml || w}</b></div><div><span>${L('Member since', 'Medlem siden')}</span><b>${c.since}</b></div>
       <div class="kst"><span>Streak</span><b class="kstr">${KFLAME}${o.streakHtml || esc(streakShort(c.st))}</b></div></div>`;
@@ -3874,7 +3942,7 @@ function cardGuideHtml() {
       ${item(L('The back', 'Bagsiden'), L('45 punches fill a card, and your friend code that friends scan to add you', '45 klip fylder et kort, og din vennekode, som venner scanner for at tilføje dig'))}
     </ul>
     <div class="kglabel">${L('A new colour for every full card', 'En ny farve for hvert fuldt kort')}</div>
-    <div class="kgcols">${CARDS.map(([k]) => `<span class="kgc" style="--d:${(k * 0.06).toFixed(2)}s">${miniCard(k)}<b>${k === 11 ? (k - 1) * PER_CARD + '+' : (k - 1) * PER_CARD}</b></span>`).join('')}</div>
+    <div class="kgcols">${CARDS.map(([k]) => `<span class="kgc" style="--d:${(k * 0.06).toFixed(2)}s">${miniCard(k)}<b>${k === TOP_CARD ? cardStart(k) + '+' : cardStart(k)}</b></span>`).join('')}</div>
     <p class="kgnote">${L('From Black to Obsidian. At four workouts a week a card fills in about eleven weeks. After Obsidian every 45 more adds a star.', 'Fra Sort til Obsidian. Med fire træninger om ugen fyldes et kort på cirka elleve uger. Efter Obsidian giver hver 45. træning en stjerne.')}</p>
   </section>`;
 }
@@ -3984,7 +4052,7 @@ function cardTodayHtml(c) {
   if (pop) ui.todayPop = state.history.length;
   const cnt = pop && c.done > 0 ? `<b class="kcnt"><span class="o">${c.done - 1}</span><span class="n">${c.done}</span></b>` : `<b class="kcnt"><span>${c.done}</span></b>`;
   return `<button class="kc kc${c.n} ktoday${pop ? ' pop' : ''}" id="todayCard" data-act="todayCard" aria-label="${esc(L(`Your card: card ${c.n}, ${cardName(c.n)}, ${c.done} of ${PER_CARD} punches, streak ${fmtStreak(c.st)}. ${nextCardText(c)}. Tap to see the last punch again`, `Dit kort: kort ${c.n}, ${cardName(c.n)}, ${c.done} af ${PER_CARD} klip, streak ${fmtStreakL(c.st)}. ${nextCardText(c)}. Tryk for at se det sidste klip igen`))}"><span class="kin">${KRING}
-    <span class="ktop">${kword(L(`CARD ${c.n}, ${CARDS[c.n - 1][1].toUpperCase()}`, `KORT ${c.n}, ${CARDS[c.n - 1][2].toUpperCase()}`) + kstars(c.stars))}<span class="kof">${cnt}<span> ${L('of', 'af')} ${PER_CARD}</span><span class="ktst" id="todayCardStreak">${KFLAME}${esc(streakShort(c.st))}</span></span></span>
+    <span class="ktop">${kword(kfamily(c))}<span class="kof">${cnt}<span> ${L('of', 'af')} ${PER_CARD}</span><span class="ktst" id="todayCardStreak">${KFLAME}${esc(streakShort(c.st))}</span></span></span>
     <span class="kname"${nameFit(c.name)}>${esc(c.name)}</span>
     <span class="kbot">${holesHtml(c, { pop: true })}<span class="knext">${esc(nextCardText(c))}</span></span></span></button>`;
 }
@@ -5593,8 +5661,8 @@ function vProfile() {
       tag: privacy().private ? '<span id="privateTag" class="ptag">' + svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 12, 1.8) + ' Private</span>' : '',
       bio: !!s.bio, badges: profileBadgesHtml(), tags: profileTagsHtml(s),
       extra: !s.username || !s.bio || !(s.gym || s.style || s.city) ? `<button class="link" id="completeProfile" style="align-self:flex-start;min-height:32px" data-act="editProfile">+ Add ${[!s.username && 'a username', !(s.gym || s.style || s.city) && 'your gym', !s.bio && 'a bio'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1')}</button>` : '' };
-  const fullCards = c.n - 1 + (c.n === 11 ? c.stars : 0);
-  const moreTxt = c.n < 11 ? L(`${c.left} more for ${cardName(c.n + 1)}`, `${c.left} mere til ${cardName(c.n + 1)}`) : L(`${c.left} more for the next star`, `${c.left} mere til næste stjerne`);
+  const fullCards = c.n - 1 + (c.n === TOP_CARD ? c.stars : 0);
+  const moreTxt = c.n < TOP_CARD ? L(`${c.left} more for ${cardName(c.n + 1)}`, `${c.left} mere til ${cardName(c.n + 1)}`) : L(`${c.left} more for the next star`, `${c.left} mere til næste stjerne`);
   const nf = state.friends.length;
   return `<main class="screen tabbed prof kprof kp42">
     <header class="kph"><div class="hbrow"><span class="hbl">${helpTop('profile')}<button class="iconbtn kpgear" data-act="openSettings" aria-label="${L('Settings', 'Indstillinger')}">${svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 20, 1.8)}</button></span></div><div class="headrow"><h1 class="title">${L('Profile', 'Profil')}</h1><span class="kphr">${s.username ? `<span class="phandle" id="handle">@${esc(s.username)}</span>` : ''}</span></div></header>
@@ -5603,7 +5671,7 @@ function vProfile() {
     <section class="kprofcard" aria-label="${L('Your card', 'Dit kort')}">${cardFlip(c)}
       <button class="flipbtn" data-act="flipCard" aria-controls="cardFlip">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}<span id="flipText">${ui.cardBack ? L('Show the front', 'Vis forsiden') : L('Turn for your friend code', 'Vend for din vennekode')}</span></button></section>
     <button class="kclub" id="cardHistory" data-act="openBadges" aria-label="${esc(L(`Card ${c.n} of the club. ${moreTxt}. Your cards`, `Kort ${c.n} i klubben. ${moreTxt}. Dine kort`))}"><span class="kcl"><b>${L(`Card ${c.n} of the club`, `Kort ${c.n} i klubben`)}</b><span>${esc(moreTxt)}</span></span>
-      <span class="kminis">${Array.from({ length: c.n }, (_, i) => miniCard(i + 1)).join('')}${c.n < 11 ? '<span class="kmini next" aria-hidden="true"></span>' : ''}</span></button>
+      <span class="kminis">${Array.from({ length: c.n }, (_, i) => miniCard(i + 1)).join('')}${c.n < TOP_CARD ? '<span class="kmini next" aria-hidden="true"></span>' : ''}</span></button>
     <section class="statstrip st3" aria-label="${L('Your training', 'Din træning')}">
       <div><div class="stat-v cu">${fullCards}</div><div class="muted small">${L(fullCards === 1 ? 'full card' : 'full cards', fullCards === 1 ? 'fuldt kort' : 'fulde kort')}</div></div>
       <div><div class="stat-v cu">${fmtNum(hours)} ${L('h', 't')}</div><div class="muted small">${L('trained', 'trænet')}</div></div>
@@ -7244,7 +7312,7 @@ function vSummary() {
   // the card turns over after a moment: the streak on the front ticks up, then the new punch lands on the back
   const sumCard = `<div class="kflip sumflip" id="sumCard"><button class="kflipin sumturn${intro ? ' wait' : ''}" data-act="sumCardAgain" aria-label="${esc(L(`Card ${c.n}. Streak ${fmtStreak(S.streak)}, workout ${n} punched, ${c.done} of ${PER_CARD}. Tap to see it again`, `Kort ${c.n}. Streak ${fmtStreakL(S.streak)}, træning ${n} klippet, ${c.done} af ${PER_CARD}. Tryk for at se det igen`))}">
       <span class="kc kc${c.n} kface"><span class="kin">${cardFrontInner(c, { workouts: n, streakHtml: `<span class="kcnt3"><span class="o">${before}</span><span class="n" id="sumStreakN">${S.streak.n}</span></span><span>${S.streak.per === 'week' ? L('wk', 'u') : L('mo', 'md')}</span>` })}</span></span>
-      <span class="kc kc${c.n} kface kbk kback"><span class="kin">${cardBackInner(c, { noQr: true, big: true, pop: true, ring: true, badge: `<span class="kupd">${L('Card updated', 'Kort opdateret')}</span>`, countHtml: `<b><span class="kcnt3 p"><span class="o">${Math.max(0, c.done - 1)}</span><span class="n">${c.done}</span></span> ${L('of', 'af')} ${PER_CARD}</b>, ${esc(c.n < 11 ? L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to ${cardName(c.n + 1)}`, `${c.left} klip til ${cardName(c.n + 1)}`) : nextCardText(c))}` })}</span></span></button></div>`;
+      <span class="kc kc${c.n} kface kbk kback"><span class="kin">${cardBackInner(c, { noQr: true, big: true, pop: true, ring: true, badge: `<span class="kupd">${L('Card updated', 'Kort opdateret')}</span>`, countHtml: `<b><span class="kcnt3 p"><span class="o">${Math.max(0, c.done - 1)}</span><span class="n">${c.done}</span></span> ${L('of', 'af')} ${PER_CARD}</b>, ${esc(c.n < TOP_CARD ? L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to ${cardName(c.n + 1)}`, `${c.left} klip til ${cardName(c.n + 1)}`) : nextCardText(c))}` })}</span></span></button></div>`;
   // as AppD4Summary: the dots all filled, Workout complete, three numbers, the card, the exercises; everything else follows below
   return `${intro ? finFxHtml(S) : ''}
   <main class="screen sumv${intro ? ' sumhold' : ''}">
@@ -7687,7 +7755,8 @@ function badgeProgress(b, S) {
 const STAMP_COL = { workouts: ['#132623', '#7FD1C4'], volume: ['#132623', '#7FD1C4'], bigday: ['#132623', '#7FD1C4'], streak: ['#2A1D14', '#ff9f2e'], weekend: ['#2A1D14', '#ff9f2e'], prs: ['#24183A', '#C9A2F5'], prday: ['#24183A', '#C9A2F5'], full: ['#24183A', '#C9A2F5'], fsplit: ['#24183A', '#C9A2F5'],
   km: ['#14261A', '#8FD9A8'], xmas: ['#14261A', '#8FD9A8'], early: ['#1E2126', '#C9CFD8'], long: ['#1E2126', '#C9CFD8'], newyear: ['#1E2126', '#C9CFD8'], night: ['#16233F', '#9DB8F2'], goalw: ['#16233F', '#9DB8F2'], og: ['#16233F', '#9DB8F2'], friends: ['#16233F', '#9DB8F2'] };
 // a card stamp takes the card's own colours
-const CARD_STAMP = { 2: ['#2c2c2e', '#C7C7CC'], 3: ['#2f3940', '#D5DDE3'], 4: ['#0f1f3d', '#B9C7E2'], 5: ['#0d2e20', '#B5D6C6'], 6: ['#3d0c18', '#E7B9C3'], 7: ['#5a2a12', '#f3d2bf'], 8: ['#a7aab0', '#2C2C2E'], 9: ['#e9e6f0', '#48484A'], 10: ['#0b0b0b', '#AEAEB2'], 11: ['#1b1430', '#C9C2E8'] };
+const CARD_STAMP = { 2: ['#2c2c2e', '#C7C7CC'], 3: ['#2f3940', '#D5DDE3'], 4: ['#0f1f3d', '#B9C7E2'], 5: ['#0d2e20', '#B5D6C6'], 6: ['#3d0c18', '#E7B9C3'], 7: ['#5a2a12', '#f3d2bf'], 8: ['#a7aab0', '#2C2C2E'], 9: ['#e9e6f0', '#48484A'], 10: ['#0b0b0b', '#AEAEB2'], 11: ['#1b1430', '#C9C2E8'],
+  12: ['#0b0b0d', '#FFB35C'], 13: ['#0b2373', '#C9D8FF'], 14: ['#05452b', '#C4F0DC'], 15: ['#5c0616', '#FFD0DA'], 16: ['#0f3b4a', '#9FF5D6'], 17: ['#1a0e33', '#FFB8E0'], 18: ['#5a0f2e', '#FFF1C9'], 19: ['#05040d', '#CFC4FF'] };
 const BADGE_KINDS = () => [['all', L('All', 'Alle')], ['workout', L('Workout', 'Træning')], ['today', L('Today', 'I dag')], ['friends', L('Friends', 'Venner')], ['routines', L('Routines', 'Rutiner')], ['streak', 'Streak'], ['goals', L('Goals', 'Mål')], ['cards', L('Cards', 'Kort')]];
 const badgeKind = (b) => b.g;
 function stampMark(b) {
@@ -7720,15 +7789,15 @@ function cardPeekHtml(k) {
     : wk < 104 ? L(`about ${Math.round(wk / 4.35)} months`, `cirka ${Math.round(wk / 4.35)} måneder`) : L(`about ${Math.round(wk / 52)} years`, `cirka ${Math.round(wk / 52)} år`);
   const pct = cur ? c.done / PER_CARD * 100 : have ? 100 : Math.min(100, c.w / need * 100);
   const name = cardName(k);
-  const status = cur ? L(`Your card now. ${c.done} of ${PER_CARD} punches${k < 11 ? `, ${c.left} to ${cardName(k + 1)}` : ''}`, `Dit kort nu. ${c.done} af ${PER_CARD} klip${k < 11 ? `, ${c.left} til ${cardName(k + 1)}` : ''}`)
+  const status = cur ? L(`Your card now. ${c.done} of ${PER_CARD} punches${k < TOP_CARD ? `, ${c.left} to ${cardName(k + 1)}` : ''}`, `Dit kort nu. ${c.done} af ${PER_CARD} klip${k < TOP_CARD ? `, ${c.left} til ${cardName(k + 1)}` : ''}`)
     : have ? L('You have this card', 'Du har dette kort')
     : L(`${fmtNum(left)} ${left === 1 ? 'workout' : 'workouts'} to go${when ? ` (at your pace, ${when})` : ''}`, `${fmtNum(left)} ${left === 1 ? 'træning' : 'træninger'} til${when ? ` (i dit tempo, ${when})` : ''}`);
-  const front = cardFront({ ...c, n: k, stars: k === 11 ? c.stars : 0 }, { cls: 'kpfront', label: L(`Preview of card ${k}, ${name}, with your name, streak and rank`, `Forhåndsvisning af kort ${k}, ${name}, med dit navn, din streak og rank`) });
+  const front = cardFront({ ...c, n: k, stars: k === TOP_CARD ? c.stars : 0 }, { cls: 'kpfront', label: L(`Preview of card ${k}, ${name}, with your name, streak and rank`, `Forhåndsvisning af kort ${k}, ${name}, med dit navn, din streak og rank`) });
   return `<div class="kpeek" data-k="${k}"><div class="kpcard${have ? '' : ' lockd'}">${front}</div>
     <h2 id="mt" class="kpt">${L(`Card ${k}, ${name}`, `Kort ${k}, ${name}`)}</h2>
     <p class="kps" id="cardPeekLine">${esc(status)}</p>
     <div class="kpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}" aria-label="${L('How far you are', 'Hvor langt du er')}"><span style="width:${pct.toFixed(1)}%"></span></div>
-    <div class="kpnav"><button class="kpprev" data-act="cardPeek" data-k="${k - 1}" ${k <= 1 ? 'disabled' : ''} aria-label="${L('Previous card', 'Forrige kort')}">${svg('<path d="M15 5l-7 7 7 7"/>', 22, 1.8)}</button><span class="kpof">${k} ${L('of', 'af')} 11</span><button class="kpnext" data-act="cardPeek" data-k="${k + 1}" ${k >= 11 ? 'disabled' : ''} aria-label="${L('Next card', 'Næste kort')}">${svg('<path d="M9 5l7 7-7 7"/>', 22, 1.8)}</button></div>
+    <div class="kpnav"><button class="kpprev" data-act="cardPeek" data-k="${k - 1}" ${k <= 1 ? 'disabled' : ''} aria-label="${L('Previous card', 'Forrige kort')}">${svg('<path d="M15 5l-7 7 7 7"/>', 22, 1.8)}</button><span class="kpof">${k} ${L('of', 'af')} ${TOP_CARD}</span><button class="kpnext" data-act="cardPeek" data-k="${k + 1}" ${k >= TOP_CARD ? 'disabled' : ''} aria-label="${L('Next card', 'Næste kort')}">${svg('<path d="M9 5l7 7-7 7"/>', 22, 1.8)}</button></div>
     <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button></div>`;
 }
 function vBadges() {
@@ -7739,7 +7808,7 @@ function vBadges() {
     <header><h1 class="title">${L('Achievements', 'Præstationer')}</h1><div class="kintro">${L(`${n} of ${BADGES.length} unlocked. Each one is a stamp on your card`, `${n} af ${BADGES.length} låst op. Hver af dem er et stempel på dit kort`)}</div></header>
     <div class="kbgchips" role="group" aria-label="${L('Show', 'Vis')}">${BADGE_KINDS().map(([k, l]) => `<button class="kachip" data-act="badgeKind" data-k="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
     <section><div class="bgrid kstgrid" id="allBadges">${list.map(stampHtml).join('')}</div>${more || (f === 'all' && ui.badgeFull) ? `<button class="kbgmore" data-act="badgeFull">${ui.badgeFull ? L('Show your best', 'Vis dine bedste') : L(`See all ${BADGES.length}`, `Se alle ${BADGES.length}`)}</button>` : ''}</section>
-    <section class="kcoll" id="cardColl"><h2 class="kah">${L(`Cards, ${c.n} of 11`, `Kort, ${c.n} af 11`)}</h2><div class="kbcgrid">${CARDS.map(([k]) => `<button class="kbcc${k === c.n ? ' cur' : ''}${k > c.n ? ' off' : ''}" style="--i:${k}" data-act="cardPeek" data-k="${k}" aria-haspopup="dialog" aria-label="${esc(L(`Card ${k}, ${cardName(k)}, ${k < c.n ? 'done' : k === c.n ? 'your card now' : 'locked'}. See it`, `Kort ${k}, ${cardName(k)}, ${k < c.n ? 'fuldt' : k === c.n ? 'dit kort nu' : 'låst'}. Se det`))}"><span class="kbcard${k <= c.n ? ' kc' + k : ''}" aria-hidden="true">${k}${k <= c.n ? '<i></i>' : ''}</span><span class="kbcn">${esc(cardName(k))}</span></button>`).join('')}</div></section></main>`;
+    <section class="kcoll" id="cardColl"><h2 class="kah">${L(`Cards, ${c.n} of ${TOP_CARD}`, `Kort, ${c.n} af ${TOP_CARD}`)}</h2><div class="kbcgrid">${CARDS.map(([k]) => `<button class="kbcc${k === c.n ? ' cur' : ''}${k > c.n ? ' off' : ''}" style="--i:${k}" data-act="cardPeek" data-k="${k}" aria-haspopup="dialog" aria-label="${esc(L(`Card ${k}, ${cardName(k)}, ${k < c.n ? 'done' : k === c.n ? 'your card now' : 'locked'}. See it`, `Kort ${k}, ${cardName(k)}, ${k < c.n ? 'fuldt' : k === c.n ? 'dit kort nu' : 'låst'}. Se det`))}"><span class="kbcard${k <= c.n ? ' kc' + k : ''}" aria-hidden="true">${k}${k <= c.n ? '<i></i>' : ''}</span><span class="kbcn">${esc(cardName(k))}</span></button>`).join('')}</div></section></main>`;
 }
 
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
@@ -8343,8 +8412,8 @@ function notesAfterWorkout(w, S) { // called once a workout is saved
   if (S.quests && S.quests.length) pushNote({ kind: 'quests', title: S.quests.length === 1 ? 'Quest complete' : `${S.quests.length} quests complete`, body: S.quests.map((q) => q.title).join(' · '), act: 'openArena' });
   const g = state.goal; if (g && S.goalNow === g.count) pushNote({ kind: 'streak', title: `${g.per === 'week' ? 'Weekly' : 'Monthly'} goal reached`, body: `${g.count} workouts this ${g.per}. Streak: ${fmtStreak(S.streak)}.`, act: 'tabToday', key: 'goal:' + goalPeriods().slice(-1)[0].s });
   checkGoals();
-  { const nw = state.history.length; if (nw > 0 && nw % PER_CARD === 0 && nw / PER_CARD < 11) { const c = cardOf(nw);
-    pushNote({ kind: 'badges', card: c.n, title: L(`Card ${c.n} started`, `Kort ${c.n} er startet`), body: L(`Your card is ${cardName(c.n)} now. ${PER_CARD} punches to ${c.n < 11 ? cardName(c.n + 1) : L('the next star', 'næste stjerne')}`, `Dit kort er ${cardName(c.n)} nu. ${PER_CARD} klip til ${c.n < 11 ? cardName(c.n + 1) : 'næste stjerne'}`), act: 'tabToday', key: 'card:' + c.n }); } }
+  { const nw = state.history.length; if (nw > 0 && nw % PER_CARD === 0 && nw / PER_CARD < TOP_CARD) { const c = cardOf(nw);
+    pushNote({ kind: 'badges', card: c.n, title: L(`Card ${c.n} started`, `Kort ${c.n} er startet`), body: L(`Your card is ${cardName(c.n)} now. ${PER_CARD} punches to ${c.n < TOP_CARD ? cardName(c.n + 1) : L('the next star', 'næste stjerne')}`, `Dit kort er ${cardName(c.n)} nu. ${PER_CARD} klip til ${c.n < TOP_CARD ? cardName(c.n + 1) : 'næste stjerne'}`), act: 'tabToday', key: 'card:' + c.n }); } }
   if (S.badges && S.badges.length) pushNote({ kind: 'badges', title: S.badges.length === 1 ? 'New achievement' : `${S.badges.length} new achievements`, body: S.badges.map((id) => { const b = badgeById(id); return b ? badgeName(b) : id; }).join(' · '), act: 'openBadges' });
 }
 function checkNotes() { // the day-based ones; safe to call often, every note has a key
@@ -8722,7 +8791,7 @@ function recapCard(d) {
   const cur = cardInfo(), at = cardOf(wend);
   const c = at.n === cur.n && at.stars === cur.stars ? cur : cardInfo(wend);
   const fresh = []; for (let g = wend - n; g < wend; g++) { if (g < 0) continue; const o = cardOf(g + 1); if (o.n === c.n && o.stars === c.stars && o.done > 0) fresh.push(o.done - 1); }
-  const next = c.n < 11 ? cardName(c.n + 1) : L('the next star', 'næste stjerne');
+  const next = c.n < TOP_CARD ? cardName(c.n + 1) : L('the next star', 'næste stjerne');
   const cnt = `<b>${c.done} ${L('of', 'af')} ${PER_CARD}</b>, ${L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to ${next}`, `${c.left} klip til ${next}`)}`;
   let j = 0;
   const html = cardBack(c, { noQr: true, ring: true, big: true, cls: 'rkc', countHtml: cnt }).replace(/<i class="on[^"]*"><\/i>|<i><\/i>/g, (m) => { const q = fresh.indexOf(j++); return q < 0 ? m : `<i class="on rnew" style="--k:${(q * Math.min(1, 8 / Math.max(1, fresh.length))).toFixed(2)}"></i>`; });
@@ -8755,7 +8824,7 @@ function recapSlides(d) {
   if (wk) { const lt = L('MTWTFSS', 'MTOTFLS'); days = `<div class="rdays">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<div><span>${lt[i]}</span>${hole(daySet.has(startOfDay(d.r.s + i * DAY + DAY / 2)))}</div>`).join('')}</div>`; }
   else { const nd = Math.round((d.r.e - d.r.s) / DAY); days = `<div class="rmdays">${Array.from({ length: nd }, (_, i) => hole(daySet.has(startOfDay(d.r.s + i * DAY + DAY / 2)))).join('')}</div>`; }
   const c = cardInfo(), pace = wk ? n : n / 4.3, wks = pace > 0 ? Math.max(1, Math.round(c.left / pace)) : 0;
-  const nextNm = c.n < 11 ? cardName(c.n + 1) : L('The next star', 'Næste stjerne');
+  const nextNm = c.n < TOP_CARD ? cardName(c.n + 1) : L('The next star', 'Næste stjerne');
   const paceTxt = wks ? L(`${nextNm} in about ${wks} week${wks === 1 ? '' : 's'} at this pace`, `${nextNm} om cirka ${wks} uge${wks === 1 ? '' : 'r'} i dette tempo`) : nextCardText(c);
   add('workouts', `<div class="rdate">${dates}</div>
     <h2 class="rh rhead"><span id="recapCount">${n}</span> ${L(n === 1 ? 'punch' : 'punches', 'klip')}<br>${thisP}</h2>
@@ -9785,18 +9854,18 @@ function finFxHtml(S) {
   H.done = `<div class="ffcheck"><svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--fg)" stroke-width="3"/><path d="M20 33l8 8 16-17" fill="none" stroke="var(--fg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <h1 class="ffbig">${L('Training finished', 'Træning færdig')}</h1><p class="ffline">${esc(S.name)}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}</p>`;
   { // the card (C3Finish, C7Upgrade): one punch for this workout; the 45th fills the card and the next colour comes in
-    const full = c.n > was.n || (c.n === 11 && c.done === 0 && c.stars > was.stars);
+    const full = c.n > was.n || (c.n === TOP_CARD && c.done === 0 && c.stars > was.stars);
     if (full) {
       const old = { ...c, ...was, done: PER_CARD };
       H.card = `${head(`${L('Workout', 'Træning')} ${n}, ${S.name}`)}<div class="ffcard up"><p class="ffline ffgone">${L(`The last punch on card ${was.n}`, `Det sidste klip på kort ${was.n}`)}</p>
-        <h1 class="ffbig ffpopin">${c.n > was.n ? L(`Upgraded to ${cardName(c.n)}`, `Opgraderet til ${cardName(c.n)}`) : L('A new star on Obsidian', 'En ny stjerne på Obsidian')}</h1>
+        <h1 class="ffbig ffpopin">${c.n > was.n ? L(`Upgraded to ${cardName(c.n)}`, `Opgraderet til ${cardName(c.n)}`) : L(`A new star on ${cardName(TOP_CARD)}`, `En ny stjerne på ${cardName(TOP_CARD)}`)}</h1>
         <div class="kup"><span class="kglow kg${c.n}" aria-hidden="true"></span><div class="kupin">
           <span class="kc kc${was.n} kface kbk kback"><span class="kin">${cardBackInner(old, { punch: true, noQr: false, countHtml: `<b>${PER_CARD} ${L('of', 'af')} ${PER_CARD}</b>, ${L('the card is full', 'kortet er fuldt')}` })}</span></span>
           <span class="kc kc${was.n} kface"><span class="kin">${cardFrontInner({ ...c, n: was.n, stars: was.stars }, { workouts: n - 1 })}</span></span>
           <span class="kc kc${c.n} kface knew"><span class="kin">${cardFrontInner(c)}</span><span class="kshine"></span></span></div></div>
-        <div class="fflate"><b>${L(`Card ${c.n} of the club`, `Kort ${c.n} i klubben`)}</b><span>${esc(L(`${n} workouts done. `, `${n} træninger klaret. `) + (c.n < 11 ? L(`${cardName(c.n + 1)} comes at ${c.n * PER_CARD}`, `${cardName(c.n + 1)} kommer ved ${c.n * PER_CARD}`) : L(`The next star comes at ${n + PER_CARD}`, `Næste stjerne kommer ved ${n + PER_CARD}`)))}</span></div></div>`;
+        <div class="fflate"><b>${L(`Card ${c.n} of the club`, `Kort ${c.n} i klubben`)}</b><span>${esc(L(`${n} workouts done. `, `${n} træninger klaret. `) + (c.n < TOP_CARD ? L(`${cardName(c.n + 1)} comes at ${c.n * PER_CARD}`, `${cardName(c.n + 1)} kommer ved ${c.n * PER_CARD}`) : L(`The next star comes at ${n + PER_CARD}`, `Næste stjerne kommer ved ${n + PER_CARD}`)))}</span></div></div>`;
     } else {
-      const left = c.n < 11 ? L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to your next card`, `${c.left} klip til dit næste kort`) : L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to the next star`, `${c.left} klip til næste stjerne`);
+      const left = c.n < TOP_CARD ? L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to your next card`, `${c.left} klip til dit næste kort`) : L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to the next star`, `${c.left} klip til næste stjerne`);
       H.card = `${head(`${S.name}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}`)}<div class="ffcard"><h1 class="ffbig">${L('Workout complete', 'Træning færdig')}</h1><p class="ffline">${L('One more punch in your card', 'Et klip mere i dit kort')}</p>
         <div class="kc kc${c.n} kback kpunchin" role="img" aria-label="${esc(L(`Your card: ${c.done} of ${PER_CARD} punches`, `Dit kort: ${c.done} af ${PER_CARD} klip`))}"><span class="kin">${cardBackInner(c, { punch: true, countHtml: `<b class="kcnt2"><span class="o">${c.done - 1} ${L('of', 'af')} ${PER_CARD}</span><span class="n">${c.done} ${L('of', 'af')} ${PER_CARD}</span></b> ${L('on this card', 'på dette kort')}` })}</span></div>
         <div class="ffpill">${KFLAME}${L('Card updated', 'Kort opdateret')}</div>
@@ -11312,9 +11381,9 @@ const A = {
   period(d) { ui.period = Number(d.p); ui.anAll = false; ui.popMenu = null; render(); },
   badgeKind(d) { ui.badgeKind = d.k; render(); },
   badgeFull() { ui.badgeFull = !ui.badgeFull; render(); },
-  cardPeek(d) { const k = Math.max(1, Math.min(11, Number(d.k) || 1)), sh = $modal && $modal.querySelector('.sheet.kpsheet');
+  cardPeek(d) { const k = Math.max(1, Math.min(TOP_CARD, Number(d.k) || 1)), sh = $modal && $modal.querySelector('.sheet.kpsheet');
     if (sh) { const from = Number((sh.querySelector('.kpeek') || {}).dataset?.k) || k; sh.innerHTML = cardPeekHtml(k); sh.querySelector('.kpeek').classList.add(k > from ? 'fwd' : 'bwd'); translate($modal); const f = sh.querySelector(k > from ? '.kpnext:not([disabled])' : '.kpprev:not([disabled])') || sh.querySelector('.kpnext:not([disabled]), .kpprev:not([disabled])'); if (f) f.focus(); }
-    else openSheet(cardPeekHtml(k), k < 11 ? '.kpnext' : '.kpprev', 'kpsheet'); },
+    else openSheet(cardPeekHtml(k), k < TOP_CARD ? '.kpnext' : '.kpprev', 'kpsheet'); },
   rvPeriod(d) { ui.rvPeriod = Number(d.p); render(); },
   anPer(d) { if (d.p === 'all') ui.anAll = true; else { ui.anAll = false; ui.period = Number(d.p); } render(); },
   // analysis pages

@@ -163,6 +163,9 @@ with sync_playwright() as p:
     check(page.locator("#lastWorkout").count() == 0 and page.locator("#widgets").count() == 0, "Today holds only the next workout and the week")
     check(page.locator("#hero .splitname").inner_text() == "PPL / Arnold", "active split shown in the workout card")
     check(page.locator("#todayCard").is_visible() and page.locator("#todayCard .kholes i").count() == 45 and page.locator("#todayCard .kholes i.on").count() == st(page, "cardOf(state.history.length).done"), "Today shows the whole card with its punches (0.42)")
+    check(st(page, "[0,44,45,494,495,809,810,854,855,900].map(w => { const c = cardOf(w); return c.n + '/' + c.done + '/' + c.stars; }).join(' ')") == "1/0/0 1/44/0 2/0/0 11/44/0 12/0/0 18/44/0 19/0/0 19/44/0 19/0/1 19/0/2"
+          and st(page, "CARDS.length") == 19 and st(page, "[1,13,15,19].map(n => cardFamily(n).face).join(',')") == "START I,GEM I,GEM III,GALAXY", "19 cards in families of three, Galaxy at 810, then a star every 45 (0.45)")
+    check(page.locator("#todayCard .kpips i").count() == 3 and page.locator("#todayCard .kpips i.on").count() == st(page, "cardFamily(cardOf(state.history.length).n).step + 1"), "the Today card shows the family and its step as three pips (0.45)")
     check(page.locator("#weekBlock").count() == 0 and (page.locator("#todayGoals").count() == 1 or page.locator("#todayGoalAdd").count() == 1), "the old week block is gone from Today; your own goals are there (0.42)")
     check(page.locator("#recapCard").count() == 0 or page.locator("#recapCard .rct").inner_text().startswith("Your week, "), "the week to look back on is one row, Your week, 14–20 December, as in the draft")
     check(page.locator("#todayName").inner_text().startswith(st(page, "new Date().toLocaleDateString('en-GB', { weekday: 'long' })")), f"Today shows the real weekday ({page.locator('#todayName').inner_text()})")
