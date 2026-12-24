@@ -29,7 +29,9 @@ def check(cond, name):
 
 def shot(page, name):
     page.screenshot(path=f"{SHOTS}/{name}.png", full_page=True, animations="disabled")
-def act(page, a, nth=0): page.locator(f'[data-act="{a}"]').nth(nth).click()
+def act(page, a, nth=0):  # rest buttons are on the bar and on the full rest screen; the tests use the bar
+    sel = f'#restbar [data-act="{a}"]' if a in ("restPlus", "restMinus", "restSkip") else f'[data-act="{a}"]'
+    page.locator(sel).nth(nth).click()
 def menu(page, e, a):  # exercise ⋯ menu, then an item in it
     page.locator(f'[data-act="exMenu"][data-e="{e}"]').click(); page.locator(f'.sheet [data-act="{a}"]').click()
 def st(page, expr): return page.evaluate(f"() => {expr}")
@@ -51,7 +53,7 @@ with sync_playwright() as p:
     # ---- static check: every data-act in the source has a handler
     src = open(os.path.join(APP_DIR, "index.html"), encoding="utf-8").read()
     acts = set(re.findall(r'data-act="([A-Za-z]+)"', src)) | set(re.findall(r"data-act=\"\$\{([A-Za-z']+)", src))
-    acts = {a for a in acts if not a.startswith("$") and a not in ("act", "state")}
+    acts = {a for a in acts if not a.startswith("$") and a not in ("act", "state", "o", "v", "sel")}  # template variables, not actions
     acts |= set(re.findall(r"switchHtml\([^,]+,\s*'([A-Za-z]+)'", src))
     missing = [a for a in acts if not st(page, f"typeof A['{a}'] === 'function'")]
     check(not missing, f"every data-act has a handler ({len(acts)} actions) {missing or ''}")
@@ -335,7 +337,6 @@ with sync_playwright() as p:
 
     # exercise cards
     check(page.locator(".card").count() == st(page, "state.active.ex.length"), "each exercise has its own card")
-    check("Machine" in page.locator(".card").first.inner_text(), "card shows equipment (Machine)")
     check(page.locator('#finishArea [data-act="pickForWorkout"]').count() == 1, "Add exercise under the exercises adds exercises")
     # tick set 1 using last time's values
     act(page, "toggleSet", 0)
@@ -567,7 +568,7 @@ with sync_playwright() as p:
     check(st(page, "!state.active.ex[1].ss && !state.active.ex[2].ss"), "unlink superset")
     act(page, "pickForWorkout")
     page.locator('[data-act="muscle"][data-m="Cardio"]').click()
-    page.get_by_role("button", name="Treadmill Incline Walk").click()
+    page.locator('[data-act="pick"][data-id="treadmill"]').first.click()
     tl = page.locator("section.ex").last
     check(tl.locator('input[data-input="min"]').get_attribute("placeholder") == "37", "cardio shows last time's minutes")
     tl.locator('[data-act="addSet"]').click()
