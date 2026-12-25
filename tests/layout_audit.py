@@ -65,8 +65,8 @@ PPL_DAY = "state.routines[0].days[0].id"
 S = [
     # first run
     ("welcome", "state = baseState(); state.settings.lang = window.__lang; ui.screen = 'welcome'; render();"),
-    ("welcome_body", "state = baseState(); state.settings.lang = window.__lang; state.settings.onbStep = 1; ui.screen = 'welcome'; render();"),
-    ("welcome_goal", "state = baseState(); state.settings.lang = window.__lang; state.settings.onbStep = 2; ui.screen = 'welcome'; render();"),
+    ("welcome_card", "state = baseState(); state.settings.lang = window.__lang; state.account = { method: 'local' }; state.settings.cardIntro = true; ui.nameDraft = 'Tobias'; ui.screen = 'welcome'; render();"),
+    ("welcome_card_open", "state = baseState(); state.settings.lang = window.__lang; state.account = { method: 'local' }; state.settings.cardIntro = true; ui.idOpen = true; ui.screen = 'welcome'; render(); ui.idOpen = false;"),
     # tabs
     ("today", "tab('today');"),
     ("today_splitmenu", "tab('today'); C('.splitbtn');"),
@@ -131,8 +131,8 @@ S = [
     ("bodyProgress_menu", "tab('profile'); go('bodyProgress'); C('#bpRange');"),
     ("bodyProgress_empty", "empty(); tab('profile'); go('bodyProgress');"),
     ("review", "tab('profile'); go('review');"),
-    ("howCalc", "ui.howOpen = Object.fromEntries(HC_ROWS().map((r) => [r[0], true])); tab('profile'); go('howCalc');"),
-    ("howCalc_empty", "empty(); ui.howOpen = Object.fromEntries(HC_ROWS().map((r) => [r[0], true])); tab('profile'); go('howCalc');"),
+    ("howCalc", "ui.howOpen = Object.fromEntries(HC_ROWS().map((r) => [r[0], true])); tab('profile'); go('settings'); go('howCalc');"),
+    ("howCalc_empty", "empty(); ui.howOpen = Object.fromEntries(HC_ROWS().map((r) => [r[0], true])); tab('profile'); go('settings'); go('howCalc');"),
     ("patterns", "state.history.forEach((w, i) => { w.start += (i % 3 - 1) * 4 * 3600e3 + 1; w.ex.forEach((e) => e.sets.forEach((x) => { if (x.kg) x.kg *= i % 3 === 2 ? 1.05 : 1; })); }); tab('profile'); go('patterns');"),
     ("patterns_one", "tab('profile'); go('patterns');"),
     ("patterns_empty", "empty(); tab('profile'); go('patterns');"),

@@ -1,6 +1,6 @@
 /* KAJZEN Training Club service worker: keeps the app working offline.
    Bump CACHE on every release so phones pick up the new version. */
-const CACHE = 'traeningsapp-0.56';
+const CACHE = 'traeningsapp-0.57';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
