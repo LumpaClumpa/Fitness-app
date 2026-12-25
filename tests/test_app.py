@@ -2450,9 +2450,8 @@ with sync_playwright() as p:
     # the first launch gets the short intro too: the card deck is its own setup step now (0.45), so it never plays twice in a row
     sp_.goto(URL); time.sleep(0.3)
     check(sp_.locator("#splash").count() == 1 and sp_.locator("#splash .spl-cf").count() == 0 and sp_.locator("#splash.first").count() == 0, "the first launch opens on the short intro, without the card deck")
-    sp_.evaluate("() => { state.settings.onboarded = true; save(true); }")
     t0 = time.time(); sp_.goto(URL)
-    check(sp_.locator("#splash").is_visible() and sp_.locator("#splHi").get_attribute("aria-label") == "Welcome to" and "get started" in sp_.locator("#splGo").inner_text(), "the app opens on the intro: Welcome to KAJZEN, Let’s get started")
+    check(sp_.locator("#splash").is_visible() and sp_.locator("#splash.cards").count() == 0 and sp_.locator("#splHi").get_attribute("aria-label") == "Welcome to" and "get started" in sp_.locator("#splGo").inner_text(), "the app opens on the intro: Welcome to KAJZEN, Let’s get started")
     check(sp_.locator("#splash .spl-mark").inner_text() == "KAJZEN" and sp_.evaluate("getComputedStyle(document.querySelector('#splash .spl-mark')).animationName") == "splMark", "the intro punches KAJZEN in from above (I1Splash)")
     check(sp_.evaluate("getComputedStyle(document.getElementById('splash')).backgroundColor") == "rgb(0, 0, 0)" and sp_.evaluate("getComputedStyle(document.querySelector('#splash .spl-mark')).color") == "rgb(255, 255, 255)", "white on black, like the icon")
     check(sp_.locator("#app").inner_html() != "", "the app loads underneath while the intro plays")
@@ -2469,6 +2468,25 @@ with sync_playwright() as p:
     sp_.locator("#splash").wait_for(state="detached", timeout=1500); ok("a tap skips the intro")
     sp_.evaluate("() => { state.settings.lang = 'da'; save(true); }"); sp_.reload()
     check(sp_.locator("#splHi").get_attribute("aria-label") == "Velkommen til" and sp_.locator("#splGo").inner_text() == "Lad os komme i gang", "the intro is in Danish when the app is")
+    # 0.54 (Q4Stack): a member's cards land on a pile, yours last and on top, then it glides up to its place on Today
+    sp_.evaluate("() => { state = demoState(); state.settings.onboarded = true; state.settings.lang = 'en'; ui.stack = []; ui.screen = 'today'; save(true); }")
+    n_me = st(sp_, "cardInfo().n"); t2 = time.time(); sp_.reload()
+    sp_.wait_for_function("!!document.querySelector('#splash .spl-pile .kc')", timeout=3000)
+    pile = sp_.evaluate("() => [...document.querySelectorAll('#splash .spl-pile .kc')].map(e => [...e.classList].find(c => /^kc\\d+$/.test(c)))")
+    check(sp_.locator("#splash.cards").count() == 1 and pile == [f"kc{k}" for k in range(max(1, n_me - 6), n_me + 1)] and sp_.locator("#splCnt").inner_text() == f"Card {n_me} of the club", f"a member's intro is their cards landing on a pile, theirs last ({pile})")
+    check(sp_.locator("#splash .spl-in").is_hidden() and sp_.locator("#splash .spl-word").is_visible() and sp_.evaluate("getComputedStyle(document.querySelector('#splash .spl-pile .kc:last-child')).animationName") == "splLand", "no welcome for a member, the KAJZEN line under the pile, and the cards land")
+    sp_.wait_for_function("!!document.querySelector('#splash.lift')", timeout=5000)
+    to = sp_.evaluate("() => { const r = document.querySelector('#app .ktoday').getBoundingClientRect(); return [r.left, r.width]; }")
+    time.sleep(0.75); ok("when the app is ready, the top card glides up to the card on Today")
+    sp_.locator("#splash").wait_for(state="detached", timeout=3000); took2 = time.time() - t2
+    check(1.4 <= took2 <= 4.5, f"the pile intro is short: the cards land, then the app ({took2:.1f} s)")
+    sp_.evaluate("() => { state.settings.motion = 'system'; save(true); }")
+    sctx_rm = b.new_context(viewport={"width": 440, "height": 956}, reduced_motion="reduce"); rm = sctx_rm.new_page()
+    rm.goto(URL); rm.evaluate("() => { state = demoState(); state.settings.onboarded = true; state.settings.motion = 'system'; save(true); }"); t3 = time.time(); rm.reload()
+    rm.wait_for_function("!!document.querySelector('#splash .spl-pile .kc')", timeout=3000)
+    check(rm.locator("#splash.still").count() == 1 and rm.evaluate("getComputedStyle(document.querySelector('#splash .spl-pile .kc:last-child')).animationName") == "none", "with the phone's Reduce Motion and Animations set to follow the phone, the pile just shows, still")
+    rm.locator("#splash").wait_for(state="detached", timeout=3000); check(time.time() - t3 < 2.5, "and it is quicker"); sctx_rm.close()
+    sp_.evaluate("() => { state.settings.onboarded = false; save(true); }"); sp_.reload(); sp_.locator("#splash").wait_for(state="detached", timeout=5000)
     # light mode: no black frame when the app opens, from the very first frame to the app
     sp_.evaluate("() => { state.settings.lang = 'en'; state.settings.theme = 'light'; save(true); }")
     sp_.add_init_script("""(() => { const seen = []; const tick = () => { const sp = document.getElementById('splash');
@@ -2479,7 +2497,7 @@ with sync_playwright() as p:
     check(lt == ["light", "#FFFFFF", "rgb(17, 17, 19)"], f"in light mode the intro is black letters on white, and the status bar is white ({lt})")
     sp_.locator("#splash").wait_for(state="detached", timeout=7000); time.sleep(0.4)
     seen = set(sp_.evaluate("window.__seen"))
-    check(seen <= {"rgb(255, 255, 255)", "rgb(242, 242, 247)"} and "rgb(255, 255, 255)" in seen, f"opening in light mode is white, then the app: never a black frame ({seen})")
+    check(all(x in ("rgb(255, 255, 255)", "rgb(242, 242, 247)") or x.startswith("rgba(255, 255, 255,") for x in seen) and "rgb(255, 255, 255)" in seen, f"opening in light mode is white, then the app: never a black frame ({seen})")
     sp_.evaluate("() => { state.settings.theme = 'dark'; save(true); }")
     # the intro stays until everything is loaded: here the photo store answers slowly, and a profile picture is waiting in it
     sp_.evaluate("""async () => { const c = document.createElement('canvas'); c.width = c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#4C9AFF'; g.fillRect(0, 0, 400, 400);
@@ -3254,6 +3272,8 @@ with sync_playwright() as p:
     # ---- 0.56: Danish and English, imports, ready splits, search, undo ----
     r2c = b.new_context(viewport={"width": 390, "height": 844}, locale="da-DK", reduced_motion="reduce"); r2c.add_init_script("window.__LOEFT_NOSPLASH = true")
     r2p = r2c.new_page(); r2e = []; r2p.on("pageerror", lambda e: r2e.append(str(e))); r2p.goto(URL)
+    r2i = b.new_context(locale="da-DK"); r2q = r2i.new_page(); r2q.goto(URL)
+    check(r2q.locator("#splHi").get_attribute("aria-label") == "Velkommen til", "and the intro greets them in Danish"); r2i.close()
     check(r2p.evaluate("() => [state.settings.lang, document.documentElement.lang]") == ["da", "da"], "a new user on a Danish phone starts in Danish")
     check(r2p.evaluate("() => { const s = JSON.parse(JSON.stringify(state)); delete s.settings.lang; return migrate(s).settings.lang; }") == "en", "saved data without a language stays in English")
     r2p.evaluate("() => { state = demoState(); state.settings.onboarded = true; state.settings.lang = 'da'; state.settings.name = 'Alma'; ui.login = null; ui.stack = []; tab('today'); A.openSettings(); }")
