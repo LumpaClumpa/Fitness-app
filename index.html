@@ -1845,7 +1845,8 @@ html:not([data-theme="light"]) .splitcard.on .chip{background:#E5E5EA;color:#000
 @keyframes kblink{50%{opacity:0}}
 .logincard{margin-bottom:20px}
 .loginhead .loginmark{display:none}
-main.onb .knewm{margin-bottom:8px;animation:kcardIn .7s .1s cubic-bezier(.3,1.3,.5,1) both}
+main.onb .knewm{margin-bottom:8px}
+main.onbgo .knewm{animation:kcardIn .7s .1s cubic-bezier(.3,1.3,.5,1) both} /* only when the step opens, never again when you tap something on it */
 .kjoin{position:relative;border-radius:22px;overflow:hidden;margin-bottom:8px}
 .kjoinshine{position:absolute;inset:0;background:linear-gradient(110deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.35) 48%,rgba(255,255,255,0) 62%);transform:translateX(-120%);animation:kshine 1.2s .9s ease-in-out both;pointer-events:none}
 .kjointag{margin-top:8px;font-size:15px;color:var(--ink2)}
@@ -1883,7 +1884,7 @@ main.onb .knewm{margin-bottom:8px;animation:kcardIn .7s .1s cubic-bezier(.3,1.3,
 .kcc.kc8,.kcc.kc9{box-shadow:none}
 .kcc.off .kcl2{color:var(--muted);font-weight:500}
 .kcc.cur .kmini{outline:2px solid var(--fg);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.kfc,.kcc,.kjoinshine,main.onb .knewm{animation:none!important}.kcaret{animation:none}}
+@media (prefers-reduced-motion:reduce){.kfc,.kcc,.kjoinshine,main.onbgo .knewm{animation:none!important}.kcaret{animation:none}}
 
 /* ---- everywhere else (0.42): grey cards on white, no shadows, the same rounded shapes ---- */
 html[data-theme="light"] .rback{background:var(--fill);box-shadow:none}
@@ -1999,7 +2000,15 @@ main.obs .knewm{margin-bottom:0}
 .obcardw{margin-top:22px}.obcardw.obn{margin-top:24px}
 .obnew{height:calc(28 * var(--u));padding:0 calc(10 * var(--u));border-radius:calc(14 * var(--u));background:#2C2C2E;color:#D1D1D6;font-size:calc(13 * var(--u));font-weight:600;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
 .obsec{margin-top:20px;display:flex;flex-direction:column;gap:6px}
-.obsec.obname{margin-top:26px}
+/* the card you write on: the name line is a field with the card's own type */
+.obwrite{display:block;cursor:text}
+.obwrite:has(.obmail.err){box-shadow:0 0 0 2px var(--down)}
+.obnl{margin-top:auto;position:relative}
+.knewm .obnl .obmail{margin:0}
+.obnl .obmail:not(:focus)::placeholder{color:transparent}
+.obcue{display:none;position:absolute;inset:0;font-size:calc(26 * var(--u));line-height:calc(30 * var(--u));font-weight:500;color:var(--csub);white-space:nowrap;pointer-events:none}
+.obnl .obmail:placeholder-shown:not(:focus)~.obcue{display:block}
+.obcue .kcaret{height:calc(26 * var(--u));background:#FFFFFF;vertical-align:calc(-4 * var(--u))}
 .oblabel{display:block;font-size:15px;font-weight:600;color:var(--fg)}
 .obs .obinput{height:56px;border-radius:14px;border:1.5px solid var(--ob-bd);background:var(--bg);padding:0 16px;font-size:18px;color:var(--fg);max-width:none}
 .obs .obinput:focus,.obs .obinput:focus-within{border-color:var(--fg)}
@@ -2008,6 +2017,7 @@ main.obs .knewm{margin-bottom:0}
 .obs .atfield.obinput .text{height:52px;font-size:18px;padding-left:4px;background:transparent;border:0}
 .obcountry{display:flex;align-items:center;gap:12px}.obcountry select{flex:1}
 .obhint,.obs #userHint{margin-top:2px;font-size:13px;line-height:1.35;color:var(--ob-hint)}
+.obs .obnhint{margin-top:12px}
 .obs #userHint.danger{color:var(--danger)}
 .obfoot{margin-top:auto;padding-top:24px;display:flex;flex-direction:column;gap:6px}
 .obs .btn{height:56px;border-radius:28px;font-size:17px;font-weight:700}
@@ -2034,6 +2044,7 @@ html:not([data-theme="light"]) .obpick button[aria-pressed="true"] span{color:#6
 .obs .recotag{height:20px;padding:0 8px;border-radius:10px;background:var(--fill);color:var(--fg);font-size:11px;font-weight:700;display:inline-flex;align-items:center}
 .obmore{margin-top:20px;display:flex;align-items:center;gap:10px}
 .obmore .seg{flex:1;min-width:0}
+@media (max-width:359px){.obmore{flex-wrap:wrap;justify-content:center}.obmore .seg{flex:1 0 100%}}
 .obstep{display:flex;align-items:center;gap:2px;flex:none}
 .obstep button{width:40px;height:40px;border-radius:20px;background:var(--fill);font-size:20px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
 .obstep b{min-width:30px;text-align:center;font-size:17px;font-weight:700}
@@ -2096,6 +2107,18 @@ html:not([data-theme="light"]) .obtour .kpocket::before{background:repeating-lin
 .obtour.obph2 .obstops{animation:oblate .45s .35s ease-out backwards}
 .obtour.obph2.onbgo .obstops,.obtour.obph2.onbgo .obsb{animation:none}
 .obstops{display:block}
+/* phase 2: How your card works has the whole screen, as in Help; the first card lies on top of its card while they swap */
+.obtour .obfirst{position:relative}
+.obtour:not(.obph2) :is(#cardGuide,#guideFind){display:none}
+.obtour.obph2 :is(.obtop,.obsethead,.obstops){display:none}
+.obtour.obph2 #cardAdded{position:absolute;left:0;right:0;top:0;margin:0;opacity:0;visibility:hidden;pointer-events:none;z-index:5}
+.obtour .kgx{margin-top:0}
+.kgstage.wait :is(.kglines,.kgtags){visibility:hidden}
+.obtour.obph2:not(.onbgo) .kgx>:is(.kgh,.kghead){animation:oblate .4s .2s ease-out backwards}
+/* phase 3: You're set, the card and the tour */
+.obtour.obph3 .kwallet .kjoin{animation:none}.obtour.obph3 :is(.kpocket,.kadded,.kjoinshine){display:none}
+.obtour.obph3.obin :is(.obsethead,.obstops){animation:oblate .4s ease-out backwards}
+.obhint.obfind{margin:12px 0 0}
 .obstops h2{margin:24px 0 4px;font-size:13px;line-height:16px;font-weight:600;color:var(--ob-hint)}
 .obstops ol{margin:0;padding:0;list-style:none}
 .obstops li.row{display:flex;justify-content:flex-start;align-items:center;gap:12px;height:38px;min-height:0;padding:0;border:0;font-size:15px}
@@ -2168,8 +2191,8 @@ main.obs:has(>.obfirst)>.obafter{padding-bottom:calc(env(safe-area-inset-bottom)
 .obprinted{position:relative;border-radius:6.286% / 10.28%;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.25);animation:oblift .6s .1s cubic-bezier(.3,1.3,.5,1) both}
 @keyframes oblift{from{transform:scale(.92) rotate(-2deg)}to{transform:none}}
 .obsheen{position:absolute;inset:0;background:linear-gradient(110deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.28) 48%,rgba(255,255,255,0) 62%);transform:translateX(-120%);animation:kshine 1.2s .7s ease-in-out both;pointer-events:none}
-.obready .kcaret{display:none}
-.obready .knewm{animation:none}
+.obready .kcaret,#obCardGoal .kcaret{display:none} /* a caret only where you can write */
+main.obready .knewm{animation:none}
 .obchecks{margin:22px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
 .obchecks li{display:flex;align-items:center;gap:12px;font-size:16px;line-height:normal}
 .obchk{width:28px;height:28px;border-radius:14px;background:var(--fg);color:var(--on-fg);display:flex;align-items:center;justify-content:center;flex:none}
@@ -4198,7 +4221,7 @@ function kgDraw(st, side, t0, step = 650) { // one by one: the line from the car
   return t0 + n * step;
 }
 function kgPlay(st) {
-  kgLayout(st); // measured again now that it is on screen
+  st.classList.remove('wait'); kgLayout(st); // measured again now that it is on screen
   kgClear(); KG.played = true; KG.side = 'front'; st.classList.add('now'); st.dataset.side = 'front'; kgHide(st, 'front'); kgHide(st, 'back');
   requestAnimationFrame(() => requestAnimationFrame(() => st.classList.remove('now')));
   const tf = kgDraw(st, 'front', 350);
@@ -4765,6 +4788,15 @@ function obCard(name, id, label) {
   const h = newCardHtml(name, id, label);
   return /New member|Nyt medlem/.test(h) ? h : h.replace(kword('TRAINING CLUB'), kword('TRAINING CLUB') + `<span class="obnew">${L('New member', 'Nyt medlem')}</span>`);
 }
+// Make your card: you write your name straight on the card. The whole card is the field's label, so a tap anywhere on it starts writing.
+// Until then "Your name" stands there with a blinking caret, and your own caret takes over
+function nameCard(v) {
+  const ph = L('Your name', 'Dit navn');
+  return obCard('', 'obCardName').replace(/^<div class="kc kc1 knewm" role="img" aria-label="[^"]*">/, '<label class="kc kc1 knewm obwrite" for="firstname">').replace(/<\/div>$/, '</label>')
+    .replace(/<div class="kname kty"[\s\S]*?<\/div>/, () => `<div class="obnl"><input id="firstname" class="kname kty obmail" style="--nf:${nameNf(v)}" maxlength="40" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="done" data-input="nameDraft" value="${esc(v)}" placeholder="${ph}" aria-label="${ph}"><span class="obcue" aria-hidden="true">${ph}<i class="kcaret"></i></span></div>`);
+}
+// a field stays on one line, so a long name gets smaller type; 14 is the smallest, or the phone would zoom in on the field
+const nameNf = (v) => { const l = [...(v || '')].length; return l <= 18 ? 26 : Math.max(14, Math.round(26 * 18 / l)); };
 function vOnboarding() {
   const st = state.settings.onbStep || 0;
   if (st === 1) {
@@ -4791,7 +4823,7 @@ function goalRecoHtml(g) {
   const t = sweet ? L('Most people start with 3 or 4', 'De fleste starter med 3 eller 4')
     : w < 2.8 ? L('A good start. 3–4 a week is what we recommend to get stronger faster', 'En god start. Vi anbefaler 3–4 om ugen for at blive stærkere hurtigere')
       : L('For experienced lifters. Keep at least one or two rest days a week', 'Til øvede. Hold mindst en eller to hviledage om ugen');
-  return `<div class="goalreco" id="goalReco">${sweet ? `<span class="recotag">${L('Recommended', 'Anbefalet')}</span>` : ''}<span>${t}</span></div>`;
+  return `<div class="goalreco" id="goalReco"><span>${t}</span></div>`;
 }
 function vGoal(edit) {
   if (edit) return vGoal0(true); // the goal page from Profile stays as it is
@@ -4849,10 +4881,8 @@ function vName(edit) {
   return `<main class="screen onb obs obc${onbGo('name')}"><div class="obfirst">
     ${stepHtml(1, `<button class="obtopbtn" data-act="skipName">${L('Skip', 'Spring over')}</button>`)}
     <header><h1 class="title obh">${L('Make your card', 'Lav dit kort')}</h1><div class="obsub">${L('Everything you write goes on your card as you type.', 'Alt hvad du skriver, kommer på dit kort, mens du skriver.')}</div></header>
-    <div class="obcardw obn">${obCard(ui.nameDraft, 'obCardName', L('Your new card, with your name on it', 'Dit nye kort med dit navn på'))}</div>
-    <section class="obsec obname"><label class="oblabel" for="firstname">${L('Your name', 'Dit navn')}</label>
-      <input id="firstname" class="text obinput" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="done" data-input="nameDraft" value="${esc(ui.nameDraft)}" placeholder="${L('First and last name', 'Fornavn og efternavn')}">
-      <div class="obhint">${L('Member since fills in by itself', 'Medlem siden udfyldes af sig selv')}</div></section>
+    <div class="obcardw obn">${nameCard(ui.nameDraft)}</div>
+    <div class="obhint obnhint">${L('Tap the card and write your name. Member since fills in by itself.', 'Tryk på kortet, og skriv dit navn. Medlem siden udfyldes af sig selv.')}</div>
     <section class="obfoot"><button class="btn" data-act="saveName">${L('Continue', 'Fortsæt')}</button></section></div>
     <section class="obafter" aria-label="${L('Username and country', 'Brugernavn og land')}"><div class="obsec"><label class="oblabel" for="username">${L('Username', 'Brugernavn')}</label>
       <div class="atfield obinput"><span aria-hidden="true">@</span><input id="username" class="text" maxlength="21" autocomplete="username" autocapitalize="none" spellcheck="false" data-input="userDraft" value="${esc(ui.userDraft)}" placeholder="yourname"></div>
@@ -4863,15 +4893,14 @@ function vName(edit) {
 }
 // C5Onboard3: what goes on your card, before you join
 function vReady() {
-  const s = state.settings, g = state.goal, r = activeRoutine();
+  const s = state.settings, g = state.goal;
   const goalT = !g ? L('No training goal yet', 'Intet træningsmål endnu') : g.per === 'week' ? L(`${g.count} workouts a week`, `${g.count} træninger om ugen`) : L(`${g.count} workouts a month`, `${g.count} træninger om måneden`);
-  const split = r ? r.name : L(`${recoSplit().name}, suggested`, `${recoSplit().name}, foreslået`);
   const chk = (t) => `<li><span class="obchk" aria-hidden="true">${svg('<path d="M5 12.5 10 17l9-10"/>', 14, 3)}</span><span>${esc(t)}</span></li>`;
   return `<main class="screen onb obs obc obready${onbGo('ready')}" id="cardReady"><div class="obfirst">
     ${stepHtml(4)}
     <header><h1 class="title obh">${L('Your card is ready', 'Dit kort er klar')}</h1><div class="obsub">${L('Member since today. Your first punch comes with your first workout.', 'Medlem fra i dag. Dit første klip kommer med din første træning.')}</div></header>
     <div class="obcardw obprint"><div class="obprinted">${obCard(s.name, 'obCardReady', L('Your new card', 'Dit nye kort'))}<span class="obsheen" aria-hidden="true"></span></div></div>
-    <ul class="obchecks">${chk(s.name ? L(`Name: ${s.name}`, `Navn: ${s.name}`) : L('Name: not set yet', 'Navn: ikke sat endnu'))}${chk(goalT)}${chk(L(`Split: ${split}`, `Split: ${split}`))}</ul>
+    <ul class="obchecks">${chk(s.name ? L(`Name: ${s.name}`, `Navn: ${s.name}`) : L('Name: not set yet', 'Navn: ikke sat endnu'))}${chk(goalT)}</ul>
     <section class="obfoot objoin"><button class="btn obbig" data-act="onbJoin" id="onbJoin">${L('Join the club', 'Bliv medlem af klubben')}</button><button class="btn-quiet" data-act="onbChange" id="onbChange">${L('Change something', 'Ret noget')}</button></section></div>
   </main>`;
 }
@@ -7710,6 +7739,7 @@ function vSetData() {
 }
 function vSetSetup() { const t = TOUR.filter(tourTried).length; return setPage('setSetup', `${sxG(`${sxRow({ act: 'tourReplay', id: 'tourReplay', t: L('Take the tour', 'Tag rundvisningen'), s: L(`${t} of ${TOUR.length} things tried`, `${t} af ${TOUR.length} ting prøvet`) })}
       ${sxRow({ act: 'cardIntro', id: 'cardIntroRow', t: L('Watch the card intro', 'Se kort-introen'), s: L('From Galaxy down to your card', 'Fra Galakse ned til dit kort') })}
+      ${sxRow({ act: 'openCardGuide', id: 'cardGuideRow', t: L('How your card works', 'Sådan virker dit kort'), s: L('What everything on it means, front and back', 'Hvad det hele på det betyder, for og bag') })}
       ${sxRow({ act: 'askRedoSetup', t: L('Go through setup again', 'Gennemgå opsætningen igen'), s: L('Name, username, country, body and goal', 'Navn, brugernavn, land, krop og mål') })}`)}`); }
 function vSetPrivacy() {
   const f = privacy().friends, n = WHO_ITEMS.filter(([k]) => f[k]).length, all = WHO_ITEMS.length;
@@ -8033,7 +8063,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.49';
+const FAQ_VERSION = '0.50';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -8211,6 +8241,9 @@ const FAQ = {
     ['How do I see the tour again?', 'Hvordan ser jeg rundvisningen igen?',
       'Tap Take the tour under Setup. It also shows how many of the important things you have tried.',
       'Tryk Tag rundvisningen under Opsætning. Den viser også, hvor mange af de vigtige ting du har prøvet.'],
+    ['Where can I see what everything on my card means?', 'Hvor kan jeg se, hvad alt på mit kort betyder?',
+      'Tap How your card works at the bottom of this Help, or under Settings › Setup. Lines go out from the card to what each thing means, first on the front, then on the back. Tap the card to turn it.',
+      'Tryk på Sådan virker dit kort nederst her i Hjælp eller under Indstillinger › Opsætning. Der går linjer ud fra kortet til, hvad hver ting betyder, først på forsiden og så på bagsiden. Tryk på kortet for at vende det.'],
     ['Where is my data kept?', 'Hvor er mine data gemt?',
       'Only on this phone, in this browser. Nothing is sent anywhere. Read more in Settings › Privacy.',
       'Kun på denne telefon, i denne browser. Intet bliver sendt nogen steder hen. Læs mere under Settings › Privacy.'],
@@ -8307,28 +8340,42 @@ function vTourIntro() {
     <div class="kwallet" id="cardAdded"><div class="kjoin">${newCardHtml(state.settings.name, 'obCardDone', L('Card 1, black, is yours', 'Kort 1, sort, er dit'))}<span class="kjoinshine" aria-hidden="true"></span></div>
       <div class="kpocket" aria-hidden="true"></div>
       <div class="kadded" role="status">${svg('<path d="M5 12.5 10 17l9-10"/>', 16, 2.6)}${state.account && state.account.method === 'email' ? L('Added to your account', 'Tilføjet til din konto') : L('Added to your account on this phone', 'Tilføjet til din konto på denne telefon')}</div></div>
+    ${ph < 3 ? cardGuideHtml() : ''}
+    <p class="obhint obfind" id="guideFind">${L('See this again any time: tap ? on any screen, or go to Settings › Setup.', 'Se det igen når som helst: tryk på ? på en skærm, eller gå til Indstillinger › Opsætning.')}</p>
     <section class="obstops" aria-labelledby="tourListT"><h2 id="tourListT">${L('Stops on the tour', 'Stop på rundvisningen')}</h2><ol id="tourList">${TOUR.map((st, i) => `<li class="row tchip"><b>${i + 1}</b><span>${esc(L(...st.t))}</span></li>`).join('')}</ol></section>
-    <section class="obfoot obstick"><button class="btn" data-act="tourStart">${L('Take the tour', 'Tag rundvisningen')}</button><button class="btn-quiet" data-act="tourSkip">${L('Skip for now', 'Spring over')}</button></section></div>
-    ${cardGuideHtml()}
-    ${recoCardHtml()}
+    <section class="obfoot obstick">${ph < 3 ? `<button class="btn" data-act="guideNext" id="guideNext">${L('Continue', 'Fortsæt')}</button>` : `<button class="btn" data-act="tourStart">${L('Take the tour', 'Tag rundvisningen')}</button><button class="btn-quiet" data-act="tourSkip">${L('Skip for now', 'Spring over')}</button>`}</section></div>
+    ${ph < 3 ? '' : recoCardHtml()}
   </main>`;
 }
-// I2Added's Play again: the card drops into your account again from the start, then the tour list comes back as before
+// I2Added's Play again: the card drops into your account again from the start, then How your card works
 function addedPlay() {
-  const m = document.getElementById('tourIntro'); if (!m || calm()) return;
-  clearTimeout(introMorph.t); ui.introPh = 1;
-  [m.querySelector('.obsethead'), m.querySelector('#cardAdded')].forEach((e) => { if (e) { e.style.transition = ''; e.style.transform = ''; } });
-  m.classList.remove('obph1', 'obph2'); void m.offsetWidth; m.classList.add('obph1');
-  introMorph.t = setTimeout(introMorph, 4200);
+  if (calm() || !document.getElementById('tourIntro')) return;
+  clearTimeout(introMorph.t); kgClear(); KG.played = false; ui.introPh = 1; render(); window.scrollTo(0, 0);
 }
-// from I2Added to AppA2Tour: the title moves up, the card comes out of the account, the stops come in
+// Continue: the card animation can be cut short, then the guide, then the tour
+function guideNext() {
+  if (ui.introPh === 1) { clearTimeout(introMorph.t); introMorph(); return; }
+  kgClear(); ui.introPh = 3; render(); window.scrollTo(0, 0);
+  const m = document.getElementById('tourIntro'); if (m) m.classList.add('obin');
+}
+// the card comes out of the account and becomes the card in How your card works, and then the lines go out to what everything on it means
 function introMorph() {
-  const m = document.getElementById('tourIntro'); ui.introPh = 2;
-  if (!m || !m.classList.contains('obph1')) return;
-  const els = [m.querySelector('.obsethead'), m.querySelector('#cardAdded')], before = els.map((e) => e.getBoundingClientRect().top);
-  m.classList.replace('obph1', 'obph2');
-  els.forEach((e, i) => { e.style.transition = 'none'; e.style.transform = `translateY(${before[i] - e.getBoundingClientRect().top}px)`; });
-  requestAnimationFrame(() => requestAnimationFrame(() => els.forEach((e) => { e.style.transition = 'transform .6s cubic-bezier(.3,1.1,.4,1)'; e.style.transform = ''; })));
+  const m = document.getElementById('tourIntro'); if (!m || !m.classList.contains('obph1')) return;
+  ui.introPh = 2; window.scrollTo(0, 0);
+  const old = m.querySelector('#cardAdded'), st = m.querySelector('#kgStage');
+  const top = (e) => e.getBoundingClientRect().top, c0 = top(old.querySelector('.kc'));
+  m.classList.remove('onbgo'); m.classList.replace('obph1', 'obph2');
+  kgClear(); if (KG.io) { KG.io.disconnect(); KG.io = null; }
+  KG.played = false; st.dataset.ready = '1'; st.dataset.side = 'front'; kgHide(st, 'front'); kgHide(st, 'back'); st.classList.add('wait'); kgLayout(st);
+  const c1 = top(st.querySelector('.kgfront .kc')), dy = c0 - c1;
+  old.style.cssText = `top:${c1 - top(m.querySelector('.obfirst'))}px;opacity:1;visibility:visible;transition:none;transform:translateY(${dy}px)`;
+  st.style.transition = 'none'; st.style.transform = `translateY(${dy}px)`;
+  const mv = 'transform .6s cubic-bezier(.3,1.1,.4,1)';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    st.style.transition = mv; st.style.transform = '';
+    old.style.transition = mv + ',opacity .25s .4s,visibility 0s .7s'; old.style.transform = 'translateY(0)'; old.style.opacity = '0'; old.style.visibility = 'hidden';
+  }));
+  kgLater(800, () => { if (document.getElementById('kgStage') !== st) return; st.style.transition = ''; kgPlay(st); });
 }
 let tourEl = null;
 function tourGo(i) {
@@ -9270,7 +9317,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.49' };
+const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.50' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -9314,8 +9361,14 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.49';
+const VERSION = '0.50';
 const CHANGELOG = [
+  ['0.50', [
+    ['Make your card: tap the card and write your name straight on it. The separate name field under the card is gone', 'Lav dit kort: tryk på kortet, og skriv dit navn direkte på det. Navnefeltet under kortet er væk'],
+    ['How often will you train: the card only flies in when the step opens, not every time you tap a number, and the Recommended tag is gone', 'Hvor tit vil du træne: kortet flyver kun ind, når trinnet åbner, og ikke hver gang du trykker på et tal, og mærket Anbefalet er væk'],
+    ['Your card is ready no longer lists a suggested split', 'Dit kort er klar viser ikke længere et foreslået split'],
+    ['How your card works is now its own step in setup: lines go out from the card to what everything on it means, front and back. Find it again under ? or Settings › Setup', 'Sådan virker dit kort er nu sit eget trin i opsætningen: linjer går ud fra kortet til, hvad det hele betyder, for og bag. Find det igen under ? eller Indstillinger › Opsætning']
+  ]],
   ['0.49', [
     ['A more compact profile: Friend code and Scan a friend side by side under the card, the club and your four numbers in one box, one row about you, shorter workout rows, and Training goal, Body and Favourite exercises in one card. Nothing is removed: your name is on the card and is changed under Edit profile, and a tap on the rank on the card opens your ranks', 'En mere kompakt profil: Vennekode og Scan en ven side om side under kortet, klubben og dine fire tal i én boks, én række om dig, kortere træningsrækker, og Træningsmål, Krop og Favoritøvelser i ét kort. Intet er fjernet: dit navn står på kortet og rettes under Rediger profil, og et tryk på ranken på kortet åbner dine ranks']
   ]],
@@ -11221,6 +11274,7 @@ const A = {
   tourEnd() { tourClose(); ui.stack = []; tab('today'); window.scrollTo(0, 0); },
   cardIntro() { go('cardIntro'); },
   addedPlay() { addedPlay(); },
+  guideNext() { guideNext(); },
   openCardGuide() { KG.played = false; closeModal(); go('cardGuide'); window.scrollTo(0, 0); },
   cardIntroPlay() { const d = document.getElementById('cardDeck'); if (d) d.innerHTML = cardDeckHtml(ui.screen === 'cardIntro', deckStill()); }, // from the start again, the welcome too (the end at once when Animations follow a phone with Reduce Motion)
   cardIntroNext() { if (ui.screen === 'cardIntro') { back(); return; } state.settings.cardIntro = true; save(true); render(); window.scrollTo(0, 0); },
@@ -11786,7 +11840,7 @@ const INPUT = {
   ewField(el) { const st = ui.editW && ui.editW.ex[el.dataset.e].sets[el.dataset.s]; if (st) { st[el.dataset.f] = el.value; el.classList.remove('err'); } },
   ewName(el) { if (ui.editW) ui.editW.name = el.value; },
   nameDraft(el) {
-    ui.nameDraft = el.value; setLiveName('obCardName', el.value.trim());
+    ui.nameDraft = el.value; el.classList.remove('err'); if (el.closest('.obwrite')) el.style.setProperty('--nf', nameNf(el.value));
     const u = document.getElementById('username'); // suggest a username from the first name until the user types their own
     if (u && !ui.userTouched) { ui.userDraft = suggestUser(el.value); u.value = ui.userDraft; }
   },
