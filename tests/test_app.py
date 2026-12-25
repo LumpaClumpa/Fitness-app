@@ -3344,6 +3344,9 @@ with sync_playwright() as p:
     for what, openit, a_ in (("a day in a week plan", "const r = state.routines.find(x => x.mode === 'week') || state.routines[0]; ui.stack = []; tab('routines'); go('split', { routineId: r.id }); go('day', { dayId: r.days[0].id });", "askDeleteDay"), ("the active split", "ui.stack = []; tab('routines'); go('split', { routineId: state.activeRoutineId });", "askDeleteRoutine"),
                              ("a workout", "ui.stack = []; tab('profile'); go('workoutDetail', { workoutId: state.history[3].id });", "askDeleteWorkout")):
         got = r2p.evaluate(UNDO, [openit, a_]); check(got == [True, True, True], f"Undo after deleting {what} ({got})")
+    got = r2p.evaluate("""() => { ui.creatingId = null; ui.stack = []; const x = { id: 'c_undo', name: 'Min egen', muscle: 'Chest', custom: true }; state.lib.push(x); const d = state.routines[0].days[0]; d.ex.splice(1, 0, { exId: x.id, sets: 3, min: 8, max: 12 });
+      const f = () => JSON.stringify([state.routines, state.lib]); const a = f(); ui.editExId = x.id; A.askHideEx(); if (ui.modal && ui.modal.onOk) A.modalOk(); const gone = !!exById('c_undo').hidden && !d.ex.some((e) => e.exId === 'c_undo'); document.querySelector('#toast.undo button').click(); return [gone, f() === a]; }""")
+    check(got == [True, True], f"Undo after deleting your own exercise puts it back in the splits too ({got})")
     r2p.evaluate("() => { ui.creatingId = null; ui.stack = []; tab('today'); startWorkout(state.routines[0].days[0].id); }")
     got = r2p.evaluate("() => { const f = () => JSON.stringify(state.active.ex); const a = f(); A.removeExercise({ e: '1' }); A.modalOk(); const b = f(); document.querySelector('#toast.undo button').click(); return [a !== b, f() === a]; }")
     check(got == [True, True], "Undo after removing an exercise in a workout")
