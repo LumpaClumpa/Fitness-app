@@ -840,7 +840,7 @@ with sync_playwright() as p:
     check([b.inner_text() for b in page.locator('[data-act="profTab"]').all()] == ["Profile", "Analysis"], "the profile switch reads Profile | Analysis")
     check(all(page.locator(f"#{i}").count() == 1 for i in ["ovTraining", "ovStrength", "ovReady", "ovMuscles", "ovBody", "reviewCard"]), "Analysis has cards for Training, Strength, Readiness, Muscle activity, Body progress and Review")
     ovv = page.locator("#ovTraining .kabars").get_attribute("aria-label")
-    check(re.match(r"^\d+(,\d)?$", page.locator("#ovWeek").inner_text()) is not None and page.locator("#ovTraining .kab").count() == 12 and page.locator("#ovMuscles .kav").inner_text().isdigit(), f"workouts a week with 12 bars and the four numbers, as the draft ({ovv})")
+    check(re.match(r"^\d+(,\d)?$", page.locator("#ovWeek").inner_text()) is not None and page.locator("#ovTraining .kab").count() == 13 and page.locator("#ovMuscles .kav").inner_text().isdigit(), f"workouts a week with 13 bars and the four numbers, as the draft ({ovv})")
     check(page.get_by_text("Plus", exact=True).count() == 0 and "unlock" not in page.locator("#analysisTab").inner_text().lower(), "no paywall: every feature is simply there")
     shot(page, "14b_profile_analysis_tab")
     page.locator('[data-act="profTab"][data-v="profile"]').click(); expect(page.locator("#profileData")).to_be_visible(); ok("back to the Profile tab")
@@ -949,7 +949,7 @@ with sync_playwright() as p:
     act(page, "back"); expect(page.get_by_role("heading", name="Training", exact=True)).to_be_visible(); ok("lift back")
     # History: the calendar and the workouts in the period
     page.locator('[data-act="trTab"][data-v="history"]').click()
-    n_hist = st(page, "state.history.filter(w => w.start >= Date.now() - 90 * DAY).length")
+    n_hist = st(page, "state.history.filter(w => w.start >= periodOf(90).since).length")
     check(page.locator('#trHistory [data-act="openWorkout"]').count() == min(8, n_hist) and page.locator("#trHistory .ld").first.inner_text().split("\n")[0].endswith(" kg"), "History lists the period's workouts with their volume")
     check(page.locator(".cal").count() == 1, "History shows the training calendar")
     page.locator('.cald.on').first.click()
@@ -1043,7 +1043,7 @@ with sync_playwright() as p:
     page.locator("#recovery").screenshot(path=f"{SHOTS}/12b_recovery.png", animations="disabled")
     page.evaluate("() => window.scrollTo(0, 0)"); shot(page, "16_readiness")
     rr = page.evaluate("""() => { const T = Date.now() + 30 * DAY; state.history.push({ id: 'tmp', name: 'Legs', start: T - 3600000, end: T - 600000, ex: [{ exId: 'squat', sets: [1, 2, 3, 4].map(() => ({ kg: 100, reps: 5 })) }] });
-      recCache = null; const R = recovery(T); state.history.pop(); recCache = null; return { q: R.Quads.rec, c: R.Chest.rec, h: (R.Quads.readyAt - T) / 3600000, need: R.Quads.need }; }""")
+      numReset(); const R = recovery(T); state.history.pop(); numReset(); return { q: R.Quads.rec, c: R.Chest.rec, h: (R.Quads.readyAt - T) / 3600000, need: R.Quads.need }; }""")
     check(rr["q"] < 0.05 and rr["c"] == 1 and 24 <= rr["need"] <= 96 and abs(rr["h"] - (rr["need"] - 10 / 60)) < 0.05, f"4 hard squat sets: quads recovering for their need in whole hours, chest ready ({rr})")
     act(page, "back"); expect(page.get_by_role("heading", name="Muscle activity")).to_be_visible(); ok("readiness back to Muscle activity")
     act(page, "back"); expect(page.locator("#analysisTab")).to_be_visible(); ok("Muscle activity back to Analysis")
@@ -1706,10 +1706,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.52", "Settings shows version 0.52")
+    check(page.locator("#appVersion").inner_text() == "0.53", "Settings shows version 0.53")
     setgo(page, "setAbout"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_52").get_by_text("Current").is_visible() and page.locator("#v0_51").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_53").get_by_text("Current").is_visible() and page.locator("#v0_52").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.inner_text() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
@@ -1825,18 +1825,87 @@ with sync_playwright() as p:
     rm = page.evaluate("""() => { const keep = JSON.stringify(state); const T = Date.now(); const mk = (t, sets) => ({ id: 'r' + t, name: 'x', start: t - 3600000, end: t, ex: [{ exId: 'bench', sets }] });
       const S = (kg, type) => ({ kg: String(kg), reps: '8', done: true, ...(type ? { type } : {}) });
       const hb = hardByMuscle(mk(T, [S(40, 'warmup'), S(100), S(100, 'failure'), S(50)]));
-      state.history = [mk(T - 1000, [S(100), S(100), S(100), S(100)])]; recCache = null; const one = recovery(T)['Chest'];
-      state.history = [mk(T - 30 * DAY, [S(100), S(100)]), mk(T - 10 * DAY, [S(100), S(100)]), mk(T - 1000, [S(100), S(100), S(100), S(100), S(100), S(100), S(100), S(100)])]; recCache = null; const more = recovery(T)['Chest'];
-      state.history = [mk(T - 30 * DAY, [S(100), S(100), S(100), S(100)]), mk(T - 10 * DAY, [S(100), S(100), S(100), S(100)]), mk(T - 1000, [S(100), S(100), S(100), S(100)])]; recCache = null; const usual = recovery(T)['Chest'];
-      state.history = [mk(T - 30 * DAY, [S(100), S(100), S(100), S(100)]), mk(T - 10 * DAY, [S(100), S(100), S(100), S(100)]), mk(T - 26 * 3600000, [S(100), S(100), S(100), S(100)]), mk(T - 1000, [S(100), S(100), S(100), S(100)])]; recCache = null; const carry = recovery(T)['Chest'];
-      state.history = Array.from({ length: 3 }, (_, k) => mk(T - (20 - k) * DAY, Array.from({ length: 30 }, () => S(100)))); recCache = null; const big = recSessions(T)['Chest'].map((x) => x.h);
-      state = JSON.parse(keep); recCache = null; return { hb, one, more, usual, carry, big }; }""")
+      state.history = [mk(T - 1000, [S(100), S(100), S(100), S(100)])]; numReset(); const one = recovery(T)['Chest'];
+      state.history = [mk(T - 30 * DAY, [S(100), S(100)]), mk(T - 10 * DAY, [S(100), S(100)]), mk(T - 1000, [S(100), S(100), S(100), S(100), S(100), S(100), S(100), S(100)])]; numReset(); const more = recovery(T)['Chest'];
+      state.history = [mk(T - 30 * DAY, [S(100), S(100), S(100), S(100)]), mk(T - 10 * DAY, [S(100), S(100), S(100), S(100)]), mk(T - 1000, [S(100), S(100), S(100), S(100)])]; numReset(); const usual = recovery(T)['Chest'];
+      state.history = [mk(T - 30 * DAY, [S(100), S(100), S(100), S(100)]), mk(T - 10 * DAY, [S(100), S(100), S(100), S(100)]), mk(T - 26 * 3600000, [S(100), S(100), S(100), S(100)]), mk(T - 1000, [S(100), S(100), S(100), S(100)])]; numReset(); const carry = recovery(T)['Chest'];
+      state.history = Array.from({ length: 3 }, (_, k) => mk(T - (20 - k) * DAY, Array.from({ length: 30 }, () => S(100)))); numReset(); const big = recSessions(T)['Chest'].map((x) => x.h);
+      state = JSON.parse(keep); numReset(); return { hb, one, more, usual, carry, big }; }""")
     check(abs(rm["hb"]["Chest"] - 2.75) < 0.01, f"hard sets: a warm-up counts 0, a set to failure 1.25, a set under 60 % of the top weight 0.5 ({rm['hb']})")
     check(rm["one"]["need"] == 55 and rm["one"]["why"] == "new", f"4 hard sets the first time: (24 + 24) × 1,15 = 55 h ({rm['one']['need']})")
     check(rm["more"]["need"] > 72 and rm["more"]["why"] == "more", f"twice your usual sets needs more than 24 + 6 × 8 ({rm['more']['need']} h, {rm['more']['why']})")
     check(rm["usual"]["need"] == 48 and rm["usual"]["why"] == "", f"your usual 4 sets: 48 h ({rm['usual']['need']})")
     check(rm["carry"]["carry"] > 0 and rm["carry"]["need"] == 48 + rm["carry"]["carry"], f"training a muscle that still needed rest adds half of what was left ({rm['carry']})")
     check(all(24 <= h <= 96 for h in rm["big"]) and max(rm["big"]) == 96, f"rest stays between 24 and 96 hours ({rm['big']})")
+    # 0.53: hard sets are one number, wherever you look
+    HS = """(hist) => { const num = (t) => Number(String(t).replace(/[^0-9]/g, '')); const out = {};
+      const tab2 = (p, all) => { ui.stack = []; ui.period = p; ui.anAll = !!all; ui.profTab = 'analysis'; tab('profile'); };
+      const txt = (sel, i = 0) => (document.querySelectorAll(sel)[i] || {}).textContent;
+      for (const p of [30, 90, 365]) { const o = out[p] = {}; tab2(p); o.tile = num(txt('#ovSets .kav')); o.label = txt('#ovSets .kak');
+        A.openReview(); o.rv = ui.rvPeriod; o.review = num(document.querySelectorAll('#reviewCompare .krvc')[2].textContent);
+        ui.stack = []; ui.trTab = 'insights'; go('training'); o.ins = num(document.querySelectorAll('#insCompare .cmprow')[1].querySelector('b').textContent);
+        o.nums = num([...document.querySelectorAll('#metrics .metric')].find((x) => /Hard sets/.test(x.textContent)).querySelector('.v').textContent); }
+      tab2(30, true); out.all = num(txt('#ovSets .kav')); out.week = txt('#ovWeek'); ui.anAll = false; ui.trTab = 'graph'; return out; }"""
+    hs = page.evaluate("""() => { const keep = JSON.stringify(state); window.__keepHS = keep; const T = Date.now(), S = (kg, type) => ({ kg, reps: 8, type: type || 'normal' });
+      const w = { id: 'hs1', name: 'Push', start: T - 80 * 60000, end: T - 1000, ex: [
+        { exId: 'bench', sets: [S(40, 'warmup'), S(100), S(100, 'failure'), S(50), S(95), S(95)] },
+        { exId: 'squat', sets: [S(60, 'warmup'), S(120), S(120), S(120), S(120, 'failure'), S(60)] },
+        { exId: 'row', sets: [S(80), S(80), S(80), S(80, 'drop')] },
+        { exId: 'treadmill', sets: [{ min: 10, km: 1.5 }] }] };
+      state.history = [w]; numReset(); const out = (""" + HS + """)();
+      out.rest = sumMusclesHtml(w).match(/· ([0-9,]+) hard sets?/g).reduce((t, x) => t + Number(x.replace(/[^0-9]/g, '')), 0);
+      out.msum = (() => { const d = document.createElement('div'); d.innerHTML = weeklySetsHtml(); return [...d.querySelectorAll('.msrow > .tnum')].reduce((t, x) => t + Number(x.textContent.replace(',', '.')), 0); })();
+      out.recap = hardIn([w]); return out; }""")
+    check(all(hs[p][k] == 14 for p in ("30", "90", "365") for k in ("tile", "review", "ins", "nums")) and hs["all"] == 14 and hs["rest"] == 14 and hs["msum"] == 14, f"one workout with 14 hard sets says 14 on Analysis, Review, Insights, In numbers, Muscles and the summary ({hs})")
+    check(hs["week"] == "1", f"one workout in your first week is 1 a week, not 0.2 ({hs['week']})")
+    page.evaluate("() => { state = JSON.parse(window.__keepHS); numReset(); }")
+    hs = page.evaluate(HS)
+    check(all(hs[p]["tile"] == hs[p]["review"] == hs[p]["ins"] == hs[p]["nums"] > 0 and hs[p]["rv"] == int(p) for p in ("30", "90", "365")), f"with a long history too: the same number for Month, 3 months and Year ({hs})")
+    # 0.53: How it is calculated. Each number worked through with your own training must end in the number the app shows
+    HC = """(prep) => { window.__keepHC = window.__keepHC || JSON.stringify(state); eval(prep); numReset(); ui.stack = []; ui.anAll = false; ui.period = 30; ui.profTab = 'analysis'; tab('profile');
+      const g = (q) => { const e = document.querySelector(q); return e ? e.textContent.trim() : null; }, out = { bad: [], none: [], app: {}, page: {}, sums: [] }, num = (t) => Number(t.replace(/[^0-9,−-]/g, '').replace('−', '-').replace(',', '.'));
+      out.app.hcSets = g('#ovSets .kav'); out.app.hcWeek = g('#ovWeek'); out.app.hcStrength = g('#ovStrength .kav');
+      document.getElementById('ovHow').click(); out.screen = ui.screen; out.back = g('.back'); out.closed = document.querySelectorAll('.hch[aria-expanded="false"]').length;
+      [...document.querySelectorAll('.hch')].map((b) => b.dataset.id).forEach((k) => { document.querySelector('#hc-' + k + ' .hch').click(); const b = document.getElementById('hcb-' + k);
+        if (!b || document.querySelector('#hc-' + k + ' .hch').getAttribute('aria-expanded') !== 'true' || /NaN|undefined|null|Infinity|—/.test(b.innerText)) out.bad.push(k); if (b && b.querySelector('.hcnone')) out.none.push(k); });
+      out.wide = document.documentElement.scrollWidth > innerWidth; out.small = [...document.querySelectorAll('.hch')].filter((b) => b.getBoundingClientRect().height < 44).length;
+      document.querySelectorAll('.hcv[id]').forEach((e) => { out.page[e.id] = e.textContent; });
+      const list = (k, i = 0) => { const all = [[]]; document.querySelectorAll('#hcb-' + k + ' .hcn > *').forEach((r) => { const v = r.querySelector('.hcv'); if (r.matches('.hct')) { all[all.length - 1].push(num(v.textContent)); all.push([]); } else if (v) all[all.length - 1].push(num(v.textContent)); }); return all[i]; };
+      [['sets', 0], ['volume', 0], ['strength', 0], ['records', 1]].forEach(([k, i]) => { const a = list(k, i); if (!a || a.length < 2) return; const t = a.pop(); if (Math.abs(a.reduce((x, y) => x + y, 0) - t) > 1e-6) out.sums.push([k, a, t]); });
+      const vw = [...state.history].reverse().find((w) => wNum(w).vol > 0); if (vw) { go('workoutDetail', { workoutId: vw.id }); out.app.hcVolume = document.querySelectorAll('.stat-v')[2].textContent; }
+      if (out.page.hcE1) { const nm = state.lib.find((x) => HC_MINE.e1().s === x.name + ', ' + out.page.hcE1); ui.liftTab = 'records'; go('lift', { liftId: nm.id }); out.app.hcE1 = g('.lfstats .v'); ui.liftTab = 'graph'; }
+      if (out.page.hcReady) { go('readiness'); out.app.hcReady = g('.krcrow .krcv, .krcrow .krcr'); }
+      if (out.page.hcBmi) { go('bodyProgress'); out.app.hcBmi = g('#bpBmi .kav'); }
+      if (out.page.hcRank) { tab('arena'); out.app.hcRank = g('#overallRank .t2'); }
+      out.diff = Object.keys(out.page).filter((k) => out.app[k] !== undefined && out.app[k] !== out.page[k]).map((k) => [k, out.page[k], out.app[k]]); ui.howOpen = {}; ui.stack = []; return out; }"""
+    HC_ONE = """const T = Date.now(), S = (n, kg, reps) => Array.from({ length: n }, () => ({ kg, reps, type: 'normal' })); state.history = [{ id: 'hc1', name: 'Push', start: T - 80 * 60000, end: T - 1000, ex: [
+      { exId: 'bench', sets: [{ kg: 40, reps: 10, type: 'warmup' }, ...S(1, 80, 8), ...S(4, 77.5, 7)] }, { exId: 'ohp', sets: S(5, 50, 8) }, { exId: 'pushdown', sets: S(4, 30, 12) }] }];"""
+    page.set_viewport_size({"width": 320, "height": 568})
+    for lang in ("en", "da"):
+        h = {k: page.evaluate(HC, f"state.settings.lang = '{lang}';" + v) for k, v in (("demo", "state.history = demoState().history; state.body = { ...emptyBody(), sex: 'male', height: 180, waist: 85, neck: 38, weights: [{ t: Date.now() - 400 * DAY, kg: 82.4 }] };"), ("one", HC_ONE), ("empty", "state.history = []; state.body = emptyBody();"))}
+        page.evaluate("() => { state = JSON.parse(window.__keepHC); numReset(); }")
+        check(all(x["screen"] == "howCalc" and x["closed"] == 11 and x["bad"] == [] and not x["wide"] and x["small"] == 0 for x in h.values()), f"How it is calculated opens from Analysis, its 11 rows are closed, each opens with real numbers and nothing scrolls sideways at 320 px ({lang}: {[(k, x['bad'], x['wide']) for k, x in h.items()]})")
+        check(h["demo"]["back"] == ("Analyse" if lang == "da" else "Analysis") and h["demo"]["none"] == [], f"its back button goes to Analysis ({h['demo']['back']})")
+        check(all(x["diff"] == [] and x["sums"] == [] for x in h.values()) and len(h["demo"]["page"]) >= 18, f"every worked example adds up and ends in the number on Analysis, the workout, the lift, Muscle recovery, Body and the Arena ({[(x['diff'], x['sums']) for x in h.values()]})")
+        check(h["one"]["page"]["hcSets"] == "14" and h["one"]["page"]["hcE1"] == "101 kg" and h["one"]["page"]["hcWeek"] == "1", f"one workout: 14 hard sets and 80 kg × 8 is 101 kg ({h['one']['page']})")
+        check(h["empty"]["none"] == ["sets", "volume", "week", "e1", "strength", "records", "recovery", "streak", "rank", "body"], f"with nothing logged each row says what to log ({h['empty']['none']})")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.evaluate("() => { ui.stack = []; ui.period = 90; ui.profTab = 'profile'; numReset(); tab('today'); }")
+    # 0.53: one place for the numbers. They are kept, and thrown away the moment something changes
+    kp = page.evaluate("""() => { const keep0 = JSON.stringify(state), out = {}; const txt = (q) => (document.querySelector(q) || {}).textContent;
+      const at = (p) => { ui.stack = []; ui.period = p; ui.profTab = 'analysis'; tab('profile'); const o = { str: txt('#ovStrength .kav'), sets: txt('#ovSets .kav') }; ui.trTab = 'graph'; ui.tmetric = 'volume'; go('training'); o.str2 = txt('#strPct'); o.vol = txt('#trainTotal'); A.openReview();
+        const c = [...document.querySelectorAll('#reviewCompare .krvrow')].map((r) => (r.querySelector('.krvc') || {}).textContent); o.str3 = c[c.length - 1]; o.vol2 = c[3]; return o; };
+      for (const p of [30, 90, 365]) out[p] = at(p);
+      out.same = nums(0, Infinity) === nums(0, Infinity) && period(90) === period(90) && recordsAll() === recordsAll() && historyScan() === historyScan();
+      const w = state.history[state.history.length - 1], e = w.ex.find((x) => !isCardio(x.exId)), a = at(365), n0 = nums(0, Infinity).sets;
+      e.sets.push({ kg: 20, reps: 10 }); save(true); const b = at(365); out.edit = [n0, nums(0, Infinity).sets, a.vol, b.vol];
+      state.history.push({ id: 'kp', name: 'x', start: Date.now() - 5000, end: Date.now(), ex: [{ exId: 'bench', sets: [{ kg: 300, reps: 1 }] }] }); out.add = [nums(0, Infinity).sets, workoutPrs(state.history[state.history.length - 1]).length, Math.round(liftE1('bench'))];
+      state.history.pop(); out.del = nums(0, Infinity).sets; state = JSON.parse(keep0); out.back = nums(0, Infinity).sets; save(true); return out; }""")
+    check(all(kp[p]["str"] == kp[p]["str2"] == kp[p]["str3"] and kp[p]["vol"] == kp[p]["vol2"] for p in ("30", "90", "365")), f"strength and volume are the same on Analysis, Training and Review ({kp['30']}, {kp['90']}, {kp['365']})")
+    check(kp["same"], "a number is worked out once and then read, not worked out on every page")
+    check(kp["edit"][1] == kp["edit"][0] + 1 and kp["edit"][2] != kp["edit"][3], f"an edited workout gives new numbers at once ({kp['edit']})")
+    check(kp["add"] == [kp["edit"][1] + 1, 1, 310] and kp["del"] == kp["edit"][1] and kp["back"] == kp["edit"][0], f"so does a new, a deleted and a restored workout ({kp['add']}, {kp['del']}, {kp['back']})")
+    page.evaluate("() => { ui.stack = []; ui.period = 90; ui.profTab = 'profile'; tab('today'); }")
     # the recap in light mode, with goals and your top lifts
     page.evaluate("() => { state.goals = [{ id: 'rg', t: Date.now() - 40 * DAY, kind: 'lift', exId: 'bench', kg: 500, reps: 1, from: 50 }]; state.settings.theme = 'light'; applyTheme(); ui.recap = { per: 'week', i: 0 }; go('recap'); }")
     ids = st(page, "recapSlides(recapData('week')).map(x => x.id)")
@@ -1879,7 +1948,7 @@ with sync_playwright() as p:
     check("always start at 15:00–18:00" in page.locator("#ptTime").inner_text() and "around 17:30" in page.locator("#ptHabit").inner_text(), "always the same time: nothing to compare with, and the time is named")
     page.evaluate(f"() => {{ ({PT})(0, 'late'); render(); }}")
     check(re.search(r"around (23:[34]|00:[0-3])", page.locator("#ptHabit").inner_text()) and "Monday, Wednesday, Friday and Saturday" in page.locator("#ptHabit").inner_text() and st(page, "Object.keys(ptData().time).join()") == "5", f"23:30 and 00:30 are the same habit across midnight ({page.locator('#ptHabit h2').inner_text()})")
-    page.evaluate("() => { state.history.forEach((w) => { w.start = startOfDay(w.start); }); render(); }")
+    page.evaluate("() => { state.history.forEach((w) => { w.start = startOfDay(w.start); }); numReset(); render(); }")
     check(page.locator("#ptTime").count() == 0 and page.locator("#ptDay").is_visible(), "imported workouts without a time only count for the weekday")
     page.evaluate("() => { state.history = []; render(); }"); check(page.locator("#patternsPage .empty").is_visible(), "no workouts: the pattern page says what it needs")
     page.evaluate(f"() => {{ ({PT})(0.05); state.settings.lang = 'da'; render(); }}")
@@ -2170,7 +2239,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.52%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.52%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.53%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.53%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
@@ -3010,7 +3079,7 @@ with sync_playwright() as p:
     wide = page.evaluate("""() => { const keep = JSON.stringify(state); const out = [];
       state.settings.name = 'Ø'.repeat(30); state.settings.username = 'a'.repeat(21); state.settings.bio = 'W'.repeat(150); state.settings.gym = 'G'.repeat(40); state.settings.city = 'C'.repeat(40);
       state.routines.forEach(r => { r.name = 'R'.repeat(40); r.days.forEach(d => d.name = 'D'.repeat(40)); });
-      for (const sc of ['today', 'profile', 'publicProfile', 'friends', 'leaderboard', 'arena', 'routines', 'training', 'muscles', 'readiness', 'bodyProgress']) { ui.stack = []; ui.screen = sc; render();
+      for (const sc of ['today', 'profile', 'publicProfile', 'friends', 'leaderboard', 'arena', 'routines', 'training', 'muscles', 'readiness', 'bodyProgress', 'howCalc']) { ui.stack = []; ui.screen = sc; render();
         if (document.documentElement.scrollWidth > innerWidth + 1) out.push(sc); }
       state = JSON.parse(keep); ui.stack = []; ui.screen = 'today'; render(); return out; }""")
     check(wide == [], f"long names, bio, gym and city wrap on a 320 px screen ({wide})")
@@ -3039,7 +3108,7 @@ with sync_playwright() as p:
         ("profile", "ui.profTab = 'profile'; state.settings.profOpen = { favs: true, body: true, goal: true }; tab('profile')"),
         ("analysis", "ui.profTab = 'analysis'; tab('profile')"),
         ("training", "ui.trTab = 'graph'; go('training')"), ("training history", "ui.trTab = 'history'; go('training')"), ("training insights", "ui.trTab = 'insights'; go('training')"),
-        ("muscles", "go('muscles')"), ("readiness", "go('readiness')"), ("body progress", "go('bodyProgress')"), ("review", "go('review')"), ("patterns", "go('patterns')"),
+        ("muscles", "go('muscles')"), ("readiness", "go('readiness')"), ("body progress", "go('bodyProgress')"), ("review", "go('review')"), ("how it is calculated", "A.openHowCalc(); HC_ROWS().forEach((r) => A.howRow({ id: r[0] }))"), ("patterns", "go('patterns')"),
         ("split", "go('split', { routineId: state.routines[0].id })"), ("day", "go('day', { dayId: state.routines[0].days[0].id })"),
         ("rep range sheet", "go('day', { dayId: state.routines[0].days[0].id }); A.repRange({ k: '0' })"),
         ("share sheet", "go('split', { routineId: state.routines[0].id }); A.shareSplit()"),
