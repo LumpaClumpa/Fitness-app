@@ -142,6 +142,7 @@ S = [
     # settings
     ("settings", "tab('profile'); go('settings');"),
     ("settings_look", "tab('profile'); go('settings'); go('setLook');"),
+    ("settings_lang", "tab('profile'); go('settings'); go('setLang');"),
     ("settings_units", "tab('profile'); go('settings'); go('setUnits');"),
     ("settings_training", "tab('profile'); go('settings'); go('setTraining');"),
     ("settings_notify", "tab('profile'); go('settings'); go('setNotify');"),
@@ -186,6 +187,11 @@ S = [
     ("day_cardio", "tab('routines'); const d = state.routines[0].days.find((x) => x.ex.some((e) => e.exId === 'treadmill')); go('day', { dayId: d.id });"),
     ("sheet_reprange", f"tab('routines'); ui.dayEdit = true; go('day', {{ dayId: {PPL_DAY} }}); C('[data-act=repRange]');"),
     ("picker", f"tab('routines'); ui.dayEdit = true; go('day', {{ dayId: {PPL_DAY} }}); C('[data-act=pickForDay]');"),
+    ("picker_multi", f"tab('routines'); ui.dayEdit = true; go('day', {{ dayId: {PPL_DAY} }}); C('[data-act=pickForDay]'); C('.pkrow.sel:nth-of-type(3)'); C('.pkrow.sel:nth-of-type(5)');"),
+    ("split_ready", "tab('routines'); A.newRoutine(); document.activeElement.blur();"),
+    ("split_ready_used", "tab('routines'); A.newRoutine(); document.activeElement.blur(); C('[data-act=useReady][data-k=ul]');"),
+    ("undo_toast", f"longEx(); tab('routines'); ui.dayEdit = true; go('day', {{ dayId: {PPL_DAY} }}); C('[data-act=removeDayEx]');"),
+    ("sheet_import_history", "tab('profile'); go('settings'); go('setData'); await importCsv(new File(['Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds\\n2023-01-05 17:02:11,Legs,1h 5m,A very long exercise name that somebody typed (Barbell),1,225,5,0,0\\n2023-01-05 17:02:11,Legs,1h 5m,Squat,2,0,0,0,0'], 'strong.csv'));"),
     ("picker_chip", f"longEx(); tab('routines'); ui.dayEdit = true; go('day', {{ dayId: {PPL_DAY} }}); C('[data-act=pickForDay]'); C('[data-act=muscle][data-m=Triceps]');"),
     # workout
     ("workout", "startWorkout(state.routines[0].days[0].id);"),
