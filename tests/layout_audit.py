@@ -131,6 +131,8 @@ S = [
     ("bodyProgress_menu", "tab('profile'); go('bodyProgress'); C('#bpRange');"),
     ("bodyProgress_empty", "empty(); tab('profile'); go('bodyProgress');"),
     ("review", "tab('profile'); go('review');"),
+    ("howCalc", "ui.howOpen = Object.fromEntries(HC_ROWS().map((r) => [r[0], true])); tab('profile'); go('howCalc');"),
+    ("howCalc_empty", "empty(); ui.howOpen = Object.fromEntries(HC_ROWS().map((r) => [r[0], true])); tab('profile'); go('howCalc');"),
     ("patterns", "state.history.forEach((w, i) => { w.start += (i % 3 - 1) * 4 * 3600e3 + 1; w.ex.forEach((e) => e.sets.forEach((x) => { if (x.kg) x.kg *= i % 3 === 2 ? 1.05 : 1; })); }); tab('profile'); go('patterns');"),
     ("patterns_one", "tab('profile'); go('patterns');"),
     ("patterns_empty", "empty(); tab('profile'); go('patterns');"),

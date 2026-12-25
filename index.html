@@ -1762,7 +1762,7 @@ html:not([data-theme="light"]) .numpad .pk,html:not([data-theme="light"]) .numpa
 .sumv .sumtop{display:flex;flex-direction:column;gap:2px}
 .sumv .sumdone{margin:0;font-size:clamp(28px,8.6vw,34px);line-height:1.12;font-weight:800}
 .sumv .sumsub{font-size:14px;color:var(--muted)}
-/* ---- saving failed, and data that can't be read (0.53) ---- */
+/* ---- saving failed, and data that can't be read (0.54) ---- */
 .savewarn{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top) + 6px) 20px 6px;background:var(--fill);color:var(--fg);font-family:var(--kfont);font-size:15px;font-weight:700}
 .target .link-muted{white-space:nowrap;flex:none}
 .savewarn[hidden]{display:none}.savewarn button{min-height:44px;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
@@ -2429,7 +2429,7 @@ body.padopen .wk-body{padding-bottom:calc(var(--padh,300px) + 24px)}
 .wkx .wk-prev{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
 .wkx .set-grid .num{width:100%;height:34px;padding:0;border:0;border-radius:9px;background:transparent;font-family:var(--kfont);font-size:16px;font-weight:700;color:var(--fg);text-align:center;box-shadow:none;outline:none}
 .wkx .set-grid:not(.c) .num[data-input="kg"]{width:72px;text-align:left}
-.wkx .set-grid .num::placeholder{color:var(--muted);opacity:1;font-weight:500} /* a suggestion, not a value: only what you typed, filled in or ticked is bold (0.53) */
+.wkx .set-grid .num::placeholder{color:var(--muted);opacity:1;font-weight:500} /* a suggestion, not a value: only what you typed, filled in or ticked is bold (0.54) */
 .wkx .set-grid .num:focus,.wkx .set-grid .num.padfocus{background:var(--bg);box-shadow:inset 0 0 0 2px var(--fg);padding:0 8px;text-align:center!important}
 .wkx .set-grid .num.err{box-shadow:inset 0 0 0 2px var(--danger)}
 .wkx .check{width:28px;height:28px;border-radius:50%;border:2px solid #C7C7CC;background:none;color:transparent;justify-self:end;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0}
@@ -3009,6 +3009,30 @@ html[data-theme="light"] :is(.k42,.kp42){--kpm:#6e6e73;--kpl:#e5e5ea;--kpi:#3a3a
 .krc #recList{display:none}
 .krcready{margin-top:10px;display:flex;justify-content:space-between;align-items:baseline}
 .krcpct{font-size:22px;font-weight:800}
+/* How it is calculated (0.53): one grey card per number, closed until you tap it */
+.hcl{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.hci{border-radius:16px;background:var(--kpf);overflow:hidden}
+.hch.foldhead{min-height:60px;padding:10px 16px;justify-content:space-between;color:var(--fg)}
+.hcht{min-width:0;flex:1;overflow-wrap:anywhere}
+.hcht b{display:block;font-size:16px;line-height:21px;font-weight:700}
+.hcht span{display:block;font-size:13px;line-height:18px;color:var(--kpm)}
+.hci.open .chev{transform:rotate(180deg)}
+.hcb.foldbody{padding:0 16px 16px;gap:0;overflow-wrap:anywhere}
+.hcp,.hcf,.hcnone{margin:0;font-size:14px;line-height:20px;color:var(--kpi)}
+.hcf{color:var(--fg);font-weight:600}
+.hcb .kah{margin:14px 0 4px;line-height:18px}
+.hcr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--kpl);font-size:14px;line-height:19px;font-variant-numeric:tabular-nums}
+.hcn>.hcr:first-child{border-top:0}
+.hca{min-width:0}
+.hcs{display:block;font-size:13px;line-height:18px;color:var(--kpm)}
+.hcv{flex:none;white-space:nowrap;text-align:right}
+.hct{border-top-color:var(--kpd);font-weight:700}
+.hct .hcs{font-weight:400}
+.hcnote{margin:0;padding:6px 0;font-size:13px;line-height:18px;color:var(--kpm)}
+.hcgap{height:14px}
+.kalink.kahow{grid-column:1/-1;height:44px;border-radius:22px}
+.rvhow{display:inline-flex;align-items:center;gap:2px;align-self:flex-start;min-height:44px;font-size:14px;font-weight:600;color:var(--fg)}
+.rvhow svg{color:var(--kpm)}
 /* Body (AppF4Body) */
 .kbupd{height:36px;border-radius:18px;background:var(--fg);color:var(--bg);font-size:14px;font-weight:700;padding:0 14px;display:flex;align-items:center}
 .kbd #bpWeight{margin-top:12px}
@@ -3099,7 +3123,8 @@ html:not([data-theme="light"]) .kbcc:not(.off) .kbcard:is(.kc1,.kc10,.kc11,.kc12
 @media (max-width:359px){
   .kp42 .statstrip .muted.small{font-size:12px}
   .kav{font-size:19px}
-  .krvrow,.krvg{font-size:14px}.krvgs{font-size:13px}
+  .krvrow,.krvg{font-size:14px}.krvgs{font-size:13px;flex:0 1 84px}
+  .krvrow{font-size:13px}.krvrow .krvl{padding-right:0}.krvrow .krvc,.krvrow .krvp{font-size:12.5px;width:68px}.krvrow .krvd{width:47px}.krvrow.krvhd span{font-size:11px}
   .kgchips .kachip{padding:0 11px}
   .kp42 .kclub .kcl{flex-wrap:wrap}
 }
@@ -3879,11 +3904,10 @@ const isWeightSet = (s) => s.reps != null;
 function bestSet(sets) {
   const w = sets.filter((s) => isWeightSet(s) && !isWarm(s));
   const pool = w.filter((s) => s.reps <= E1_MAX);
-  return (pool.length ? pool : w).reduce((b, s) => (!b || e1(s) > e1(b) ? s : b), null);
+  return (pool.length ? pool : w).reduce((b, s) => (!b || (s.kg > 0 !== b.kg > 0 ? s.kg > 0 : e1(s) > e1(b)) ? s : b), null); // a set with weight on goes before the same lift with bodyweight alone
 }
 const lowConf = (s) => !!s && s.kg > 0 && s.reps > E1_MAX;
 const fmtE1 = (s) => (lowConf(s) ? '≈ ' : '') + Math.round(e1(s)) + ' kg';
-const volOf = (sets) => sets.reduce((t, s) => t + (isWeightSet(s) && !isWarm(s) ? s.kg * s.reps : 0), 0);
 const fmtCardio = (s) => [s.min != null ? fmtNum(Math.round(s.min * 10) / 10) + ' min' : '', s.km ? fmtNum(s.km) + ' km' : '', s.inc ? fmtNum(s.inc) + '% incline' : ''].filter(Boolean).join(' · ') || '—';
 const speedOf = (s) => (s.km && s.min ? s.km / (s.min / 60) : null);
 const fmtSet = (s) => !isWeightSet(s) ? fmtCardio(s) : (isWarm(s) ? 'Warm-up ' : '') + (s.kg > 0 ? fmtNum(s.kg) + ' kg' : 'BW') + ' × ' + s.reps;
@@ -4599,6 +4623,7 @@ function load() {
 }
 let saveTimer = null;
 function save(now) {
+  numReset(); // your data changed: work the numbers out again
   clearTimeout(saveTimer);
   const write = () => {
     if (loadBad) return;
@@ -4655,7 +4680,7 @@ function clampNext(r) { if (!r) return; if (!r.days.length || r.next >= r.days.l
 // a rest day in a cycle is over when its day is over: r.rest is the day it began (the day after your last workout, or the day you chose it)
 function restPassed(r) {
   const d = r.days; if (!d.length || !d[r.next].rest) return;
-  if (r.rest == null) { const w = [...state.history].reverse().find((x) => d.some((y) => y.id === x.dayId)); if (!w) return; r.rest = dayPlus(w.start, 1); } // from before 0.53
+  if (r.rest == null) { const w = [...state.history].reverse().find((x) => d.some((y) => y.id === x.dayId)); if (!w) return; r.rest = dayPlus(w.start, 1); } // from before 0.54
   const today = startOfDay(Date.now());
   for (let k = 0; k < d.length && d[r.next].rest && r.rest < today; k++) { r.next = (r.next + 1) % d.length; r.rest = dayPlus(r.rest, 1); }
 }
@@ -4675,7 +4700,7 @@ function nextTrainingAfter(r, i) {
 }
 function typicalMinutes(day) {
   const ws = state.history.filter((w) => w.dayId === day.id && w.end - w.start >= 5 * 60000).slice(-5); // ignore sessions shorter than 5 min
-  if (ws.length) return Math.round(ws.reduce((t, w) => t + (w.end - w.start), 0) / ws.length / 60000);
+  if (ws.length) return Math.round(ws.reduce((t, w) => t + durOf(w), 0) / ws.length / 60000);
   return day.ex.reduce((t, e) => t + e.sets * 3, 0);
 }
 
@@ -4692,7 +4717,7 @@ function back() {
   ui.screen = p.screen; ui.routineId = p.routineId; ui.dayId = p.dayId; ui.liftId = p.liftId; ui.workoutId = p.workoutId; ui.photoId = p.photoId; render(); window.scrollTo(0, p.y || 0);
 }
 const prevScreen = () => (ui.stack.length ? ui.stack[ui.stack.length - 1].screen : '');
-const backLabel = (fallback) => ({ workout: state.active ? state.active.name : null, notes: L('Notifications', 'Notifikationer'), picker: L('Back', 'Tilbage'), leaderboard: L('Leaderboard', 'Rangliste'), ranks: 'Ranks', arena: 'Arena', badges: L('Achievements', 'Præstationer'), myEx: L('Your exercises', 'Dine øvelser'), today: L('Today', 'I dag'), routines: 'Splits', progress: L('Progress', 'Fremgang'), review: L('Review', 'Gennemgang'), training: L('Training', 'Træning'), muscles: L('Muscle activity', 'Muskelaktivitet'), readiness: L('Muscle recovery', 'Muskelrestitution'), bodyProgress: L('Body progress', 'Kropsudvikling'), profile: L('Profile', 'Profil'), settings: L('Settings', 'Indstillinger'), summary: L('Workout', 'Træning'), goalEdit: L('Goal', 'Mål'), setLook: L('Appearance', 'Udseende'), setTraining: L('Training', 'Træning'), setData: L('Data', 'Data'), setPrivacy: L('Privacy', 'Privatliv'), contact: L('Contact us', 'Kontakt os'), setAbout: L('About', 'Om appen'), setNotify: L('Notifications', 'Notifikationer'), split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
+const backLabel = (fallback) => ({ workout: state.active ? state.active.name : null, notes: L('Notifications', 'Notifikationer'), picker: L('Back', 'Tilbage'), leaderboard: L('Leaderboard', 'Rangliste'), ranks: 'Ranks', arena: 'Arena', badges: L('Achievements', 'Præstationer'), myEx: L('Your exercises', 'Dine øvelser'), today: L('Today', 'I dag'), routines: 'Splits', progress: L('Progress', 'Fremgang'), review: L('Review', 'Gennemgang'), training: L('Training', 'Træning'), muscles: L('Muscle activity', 'Muskelaktivitet'), readiness: L('Muscle recovery', 'Muskelrestitution'), howCalc: L('How it is calculated', 'Sådan regnes det ud'), bodyProgress: L('Body progress', 'Kropsudvikling'), profile: L('Profile', 'Profil'), settings: L('Settings', 'Indstillinger'), summary: L('Workout', 'Træning'), goalEdit: L('Goal', 'Mål'), setLook: L('Appearance', 'Udseende'), setTraining: L('Training', 'Træning'), setData: L('Data', 'Data'), setPrivacy: L('Privacy', 'Privatliv'), contact: L('Contact us', 'Kontakt os'), setAbout: L('About', 'Om appen'), setNotify: L('Notifications', 'Notifikationer'), split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
 
 /* ---------- body: BMI + body fat ---------- */
 function latestWeight() { const w = state.body.weights; return w.length ? w[w.length - 1] : null; }
@@ -5063,7 +5088,7 @@ function weekBlockHtml() { // the week as segments toward your goal, with the st
 }
 // the recap to recommend today, going by the phone's date: last month's from the 1st (for a week), last week's from Monday; until you open or close it
 function recapDue() {
-  const has = (r) => state.history.some((w) => w.start >= r.s && w.start < r.e);
+  const has = (r) => nums(r.s, r.e).n > 0;
   const m = periodRange('month', 1), w = periodRange('week', 1);
   if (state.recapSeenM !== m.s && Date.now() - m.e < 7 * DAY && has(m)) return { per: 'month', r: m };
   if (state.recapSeen !== w.s && has(w)) return { per: 'week', r: w };
@@ -5073,7 +5098,7 @@ function recapPromptHtml() { return ''; } // the recap is recommended on its own
 function recapCardHtml() { // the week (or month) to look back on, as in the draft: one row; swipe it away (or × with the keyboard) to hide it
   const d = recapDue(); if (!d) return ''; // only while a recap is waiting, until you open it or swipe it away
   const per = d.per, r = d.r;
-  const n = state.history.filter((w) => w.start >= r.s && w.start < r.e).length, wk = per === 'week';
+  const n = nums(r.s, r.e).n, wk = per === 'week';
   return `<section class="recaprow due" id="recapCard" data-nodrag><button class="rcmain" id="recapHome" data-act="openRecap" data-p="${per}"><span class="rct">${wk ? L('Your week', 'Din uge') : L('Your month', 'Din måned')}, ${esc(rangeShort(per, r))}</span>
       <span class="rcn">${n} ${L(n === 1 ? 'punch' : 'punches', 'klip')}</span>${svg('<path d="M9 5l7 7-7 7"/>', 16, 1.8)}</button><button class="rcx" data-act="recapDismiss" data-p="${d.per}" aria-label="${L('Not now', 'Ikke nu')}">${ICON.x}</button></section>`;
 }
@@ -5351,28 +5376,28 @@ function cleanSets(e) {
     .filter((s) => s.kg !== null && s.reps !== null && s.reps >= 1);
 }
 function summarize(a) {
-  let sets = 0, volume = 0, unticked = 0, cMin = 0, cKm = 0, upKg = 0, upLifts = 0;
-  const prs = [];
+  let ticked = 0, volume = 0, unticked = 0, cMin = 0, cKm = 0, upKg = 0, upLifts = 0;
+  const prs = [], lifts = new Map([...byLift(a.ex.map((e) => ({ exId: e.exId, sets: cleanSets(e) })))].map(([id, x]) => [id, bestSet(x)]));
   a.ex.forEach((e) => {
     const good = cleanSets(e);
-    sets += good.length;
+    ticked += good.length;
     e.sets.forEach((s) => { if (!s.done && ['kg', 'reps', 'min', 'km'].some((k) => s[k] != null && s[k] !== '')) unticked++; });
     if (!good.length) return;
     if (isCardio(e.exId)) { good.forEach((s) => { cMin += s.min; cKm += s.km || 0; }); return; }
     volume += volOf(good);
-    const cur = bestSet(good); if (!cur) return;
-    const all = []; state.history.forEach((w) => w.ex.forEach((x) => { if (x.exId === e.exId) all.push(...x.sets); }));
-    const prior = bestSet(all);
-    if (prior && e1(cur) > e1(prior) + 0.01) {
-      const diff = cur.kg > 0 ? 'e1RM +' + fmtNum(Math.round((e1(cur) - e1(prior)) * 10) / 10) + ' kg' + (lowConf(cur) ? ' (rough)' : '') : '+' + (cur.reps - prior.reps) + ' reps';
+    const cur = lifts.get(e.exId), prior = bestOf(e.exId);
+    if (cur && prior && beats(cur, prior) && !prs.some((q) => q.exId === e.exId)) {
+      const diff = cur.kg > 0 && !(prior.kg > 0) ? '+' + fmtNum(cur.kg) + ' kg' : cur.kg > 0 ? 'e1RM +' + fmtNum(Math.round((e1(cur) - e1(prior)) * 10) / 10) + ' kg' + (lowConf(cur) ? ' (rough)' : '') : '+' + (cur.reps - prior.reps) + ' reps';
       prs.push({ name: exName(e.exId), exId: e.exId, set: cur, prior, diff });
     }
+    if (!cur) return;
     // heavier than last time? compare top working weight with the previous session of this exercise
     const last = lastSets(e.exId);
     const top = (xs) => Math.max(0, ...xs.filter((x) => isWeightSet(x) && !isWarm(x)).map((x) => x.kg));
     if (last && top(good) > top(last)) { upKg += top(good) - top(last); upLifts++; }
   });
-  return { sets, volume, unticked, prs, cMin, cKm, upKg, upLifts };
+  const sets = setsOf({ ex: a.ex.map((e) => ({ exId: e.exId, sets: cleanSets(e) })) }); // counted like everywhere else: warm-ups are not in it
+  return { sets, ticked, volume, unticked, prs, cMin, cKm, upKg, upLifts };
 }
 
 function vRest() {
@@ -5645,57 +5670,27 @@ function chartSvg(values, label) {
   return `<svg width="100%" height="96" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}"><line x1="0" y1="${h - 1}" x2="${w}" y2="${h - 1}" stroke="rgba(237,237,235,.12)"/><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${pts}"/><path class="cdots" d="${dots}" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`; // the line takes the text colour: white in dark, near-black in light
 }
 const cardioTotal = (sets) => ({ min: sets.reduce((t, s) => t + (s.min || 0), 0), km: sets.reduce((t, s) => t + (s.km || 0), 0) || null });
-/* Estimated strength over time. Each lift counts with its best e1RM over its last 3 sessions, so one off day does not pull it down,
-   carried forward between sessions and set against where it stood when the period began: its rolling best at or just before the start,
-   else its first session in the period. The curve is the average over every lift that has such a starting point. */
-function liftRolling(upto) { // id -> sessions before upto: [{ t, e, r }], r = best e1RM of this session and the 2 before it
-  const per = {};
-  state.history.forEach((w) => { if (w.start >= upto) return; w.ex.forEach((e) => { if (isCardio(e.exId)) return; const b = bestSet(e.sets); if (b && b.kg > 0) (per[e.exId] = per[e.exId] || []).push({ t: w.start, e: e1(b) }); }); });
-  Object.values(per).forEach((a) => { a.sort((x, y) => x.t - y.t); a.forEach((q, i) => { q.r = Math.max(q.e, i > 0 ? a[i - 1].e : 0, i > 1 ? a[i - 2].e : 0); }); });
-  return per;
-}
-function strengthCurve(t0, t1, n) { // the average change at n + 1 points from t0 to t1, and each lift's change at t1
-  const per = liftRolling(t1 + 1), ids = [], base = {}, pos = {}, byId = {}, series = [];
-  Object.keys(per).forEach((id) => { const a = per[id], i0 = a.findIndex((q) => q.t >= t0); if (i0 < 0 || (i0 === 0 && a.length < 2)) return; // not trained in the period, or one session and nothing to compare with
-    base[id] = i0 > 0 ? a[i0 - 1].r : a[0].r; pos[id] = -1; ids.push(id); byId[id] = a[a.length - 1].r / base[id] - 1; });
-  for (let k = 0; k <= n; k++) { const t = t0 + (t1 - t0) * k / n;
-    series.push(ids.length ? ids.reduce((sum, id) => { const a = per[id]; while (pos[id] + 1 < a.length && a[pos[id] + 1].t <= t) pos[id]++; return sum + (pos[id] >= 0 ? a[pos[id]].r : base[id]) / base[id] - 1; }, 0) / ids.length : 0); }
-  return { series, byId, count: ids.length };
-}
-function strength(days, n = 16) { // pct is the curve's last point, so the headline and the line always agree
-  const now = Date.now(), C = strengthCurve(now - days * DAY, now, n);
-  return { pct: C.count ? C.series[n] : null, count: C.count, series: C.series, byId: C.byId };
-}
 let PG = { groups: {}, pct: {} }; // exercises per muscle group on Progress, and each group's strength change
 function metricsHtml(since, p) { // ten honest numbers for the chosen period
-  const W = state.history.filter((w) => w.start >= since); if (!W.length) return '';
-  const from = Math.max(since, startOfDay(state.history[0].start)); // a new user is measured from their first workout, not a whole year
-  const weeks = Math.max(1, (Date.now() - from) / (7 * DAY));
-  const sets = W.reduce((t, w) => t + w.ex.reduce((u, e) => u + e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).length, 0), 0);
-  const reps = W.reduce((t, w) => t + w.ex.reduce((u, e) => u + e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).reduce((a, x) => a + (x.reps || 0), 0), 0), 0);
-  const vol = W.reduce((t, w) => t + w.ex.reduce((u, e) => u + volOf(e.sets), 0), 0);
-  const avgMin = W.reduce((t, w) => t + (w.end - w.start), 0) / W.length;
-  const prs = W.reduce((t, w) => t + workoutPrs(w).length, 0);
+  const now = numNow(), { W, sets, reps, vol, avg, prs, heavy, by: mus } = nums(since, now + 1); if (!W.length) return '';
+  const from = Math.max(since, startOfDay(state.history[0].start)), weeks = weeksFrom(since); // a new user is measured from their first workout, not a whole year
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']; const dc = Array(7).fill(0); W.forEach((w) => dc[(new Date(w.start).getDay() + 6) % 7]++);
   const fav = dc.indexOf(Math.max(...dc));
-  const heavy = W.reduce((m, w) => w.ex.reduce((mm, e) => e.sets.reduce((k, x) => (isWeightSet(x) && x.kg > (k ? k.kg : 0) ? { kg: x.kg, id: e.exId } : k), mm), m), null);
-  const mus = {}; W.forEach((w) => w.ex.forEach((e) => { const m = (exById(e.exId) || {}).muscle; if (m) mus[m] = (mus[m] || 0) + e.sets.filter((x) => !isWarm(x)).length; }));
   const topM = Object.entries(mus).sort((a, b) => b[1] - a[1])[0];
   const g = state.goal; let cons = null;
-  if (g && g.per === 'week') { const wkS = weekKey(from); const ks = []; for (let k = wkS; k < Date.now(); k += 7 * DAY) ks.push(k); const hit = ks.filter((k) => W.filter((w) => w.start >= k && w.start < k + 7 * DAY).length >= g.count).length; cons = Math.round(hit / Math.max(1, ks.length) * 100); }
+  if (g && g.per === 'week') { const wkS = weekKey(from); const ks = []; for (let k = wkS; k < Date.now(); k = weekBack(k, -1)) ks.push(k); const ok = ks.map((k) => nums(k, weekBack(k, -1)).n >= g.count); if (ok.length > 1 && !ok[ok.length - 1]) ok.pop(); cons = Math.round(ok.filter(Boolean).length / Math.max(1, ok.length) * 100); } // this week is not over: it only counts once the goal is reached
+  const wkTxt = (v) => v + ' ' + L('a week', 'om ugen'), nW = (n) => n + ' ' + L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger');
   const m = [
-    ['Workouts', fmtNum(W.length), fmtNum(Math.round(W.length / weeks * 10) / 10) + ' a week'],
-    ['Average session', fmtDur(avgMin), 'From start to finish'],
-    ['Records', fmtNum(prs), 'Personal records set'],
-    ['Favourite day', days[fav], dc[fav] + ' workouts']
-  ];
-  m.push(
-    ['Working sets', fmtNum(Math.round(sets / weeks)) + ' a week', fmtNum(sets) + ' in total'],
-    ['Volume', fmtNum(Math.round(vol / weeks / 100) / 10) + ' t a week', fmtNum(Math.round(vol / 1000)) + ' t in total'],
-    ['Average reps', sets ? fmtNum(Math.round(reps / sets * 10) / 10) : '—', 'Per working set'],
-    ['Heaviest lift', heavy ? fmtNum(heavy.kg) + ' kg' : '—', heavy ? exName(heavy.id) : ''],
-    ['Most trained', topM ? topM[0] : '—', topM ? topM[1] + ' sets' : ''],
-    ['Consistency', cons === null ? '—' : cons + '%', cons === null ? 'Set a weekly goal' : 'Weeks on goal']);
+    [L('Workouts', 'Træninger'), fmtNum(W.length), wkTxt(fmtNum(Math.round(W.length / weeks * 10) / 10))],
+    [L('Average session', 'Gennemsnitlig træning'), fmtHM(avg), L('From start to finish', 'Fra start til slut')],
+    [L('Records', 'Rekorder'), fmtNum(prs), L('Personal records set', 'Personlige rekorder sat')],
+    [L('Favourite day', 'Yndlingsdag'), L(days[fav], PT_DAY_DA[fav][0].toUpperCase() + PT_DAY_DA[fav].slice(1)), nW(dc[fav])],
+    [L('Hard sets', 'Hårde sæt'), fmtNum(sets), wkTxt(fmtNum(Math.round(sets / weeks)))],
+    [L('Volume', 'Volumen'), fmtNum(Math.round(vol)) + ' kg', wkTxt(fmtNum(Math.round(vol / weeks)) + ' kg')],
+    [L('Average reps', 'Gennemsnitlige reps'), sets ? fmtNum(Math.round(reps / sets * 10) / 10) : '—', L('Per hard set', 'Pr. hårdt sæt')],
+    [L('Heaviest lift', 'Tungeste løft'), heavy ? fmtNum(heavy.kg) + ' kg' : '—', heavy ? exName(heavy.id) : ''],
+    [L('Most trained', 'Mest trænet'), topM ? mName(topM[0]) : '—', topM ? topM[1] + ' ' + L(topM[1] === 1 ? 'set' : 'sets', 'sæt') : ''],
+    [L('Consistency', 'Stabilitet'), cons === null ? '—' : cons + '%', cons === null ? L('Set a weekly goal', 'Sæt et ugemål') : L('Weeks on goal', 'Uger med målet nået')]];
   return `<section id="metrics" class="secg"><h2 class="sh">${L('In numbers', 'I tal')}</h2><div class="mgrid">${m.map(([k, v, sub]) => `<div class="metric"><span class="k">${k}</span><span class="v">${esc(v)}</span><span class="s">${esc(sub)}</span></div>`).join('')}</div></section>`;
 }
 function vLift() {
@@ -5714,10 +5709,11 @@ function vLift() {
       <section class="list"><div class="label">Recent sessions</div>${rows}</section></main>`;
   }
   const ss = [];
-  state.history.forEach((w) => { const e = w.ex.find((y) => y.exId === id); const b = e && bestSet(e.sets); if (b) ss.push({ t: w.start, b, sets: e.sets }); });
+  state.history.forEach((w) => { const sets = w.ex.filter((y) => y.exId === id).flatMap((y) => y.sets), b = bestSet(sets); if (b) ss.push({ t: w.start, b, sets }); });
   const bw = ss.length && ss[ss.length - 1].b.kg === 0;
   const bestS = bestSet(ss.map((q) => q.b));
-  ss.forEach((q, i) => { q.e = e1(q.b); const w = [q, ss[i - 1], ss[i - 2]].filter(Boolean).reduce((m, y) => (y.e > m.e ? y : m)); q.r = w.e; q.rb = w.b; }); // best of this session and the two before, so one off day does not pull it down
+  const gs = bw ? ss : ss.filter((q) => q.b.kg > 0); // the graph: bodyweight-only sessions are reps, not kilos
+  gs.forEach((q, i) => { q.e = e1(q.b); const w = [q, gs[i - 1], gs[i - 2]].filter(Boolean).reduce((m, y) => (y.e > m.e ? y : m)); q.r = w.e; q.rb = w.b; }); // best of this session and the two before, so one off day does not pull it down
   const tab = ui.liftTab || 'graph';
   const rk = RANK_STD[id] && rankReady() ? rankOf(id) : null;
   const mm = exMuscles(id); const mus = mm ? [...mm.main, ...mm.help.filter((m) => !mm.main.includes(m))].map(mName).map((m, i) => (i ? m.toLowerCase() : m)).join(', ') : (x ? mName(x.muscle) : '');
@@ -5730,14 +5726,14 @@ function vLift() {
     <div class="lftabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" data-act="liftTab" data-t="${k}"${tab === k ? ' class="on"' : ''}>${n}</button>`).join('')}</div>`;
   if (tab === 'graph') {
     const now = Date.now(), t0 = now - 84 * DAY;
-    let pts = ss.filter((q) => q.t >= t0); if (pts.length < 2) pts = ss.slice(-20);
-    const cur = ss.length ? ss[ss.length - 1] : null;
-    const before = [...ss].reverse().find((q) => q.t < t0) || ss[0];
+    let pts = gs.filter((q) => q.t >= t0); if (pts.length < 2) pts = gs.slice(-20);
+    const cur = gs.length ? gs[gs.length - 1] : null;
+    const before = [...gs].reverse().find((q) => q.t < t0) || gs[0];
     const val = (q) => (bw ? q.b.reps : q.r);
     const diff = cur && before && cur !== before ? Math.round(val(cur) - val(before)) : null;
     const unit = bw ? ' reps' : ' kg';
     h += `<div class="lfstats"><div><div class="k">${bw ? L('Best reps', 'Flest reps') : L('Estimated 1 rep max', 'Anslået 1 rep max')}</div><div class="v big">${cur ? (bw ? fmtNum(cur.b.reps) + unit : fmtE1(cur.rb)) : '—'}</div></div>
-      ${diff !== null ? `<div><div class="k">${ss[0].t < t0 ? L('vs 12 weeks ago', 'mod 12 uger siden') : L('since the first time', 'siden første gang')}</div><div class="v">${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${fmtNum(Math.abs(diff))}${unit}</div></div>` : ''}</div>`;
+      ${diff !== null ? `<div><div class="k">${gs[0].t < t0 ? L('vs 12 weeks ago', 'mod 12 uger siden') : L('since the first time', 'siden første gang')}</div><div class="v">${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${fmtNum(Math.abs(diff))}${unit}</div></div>` : ''}</div>`;
     if (pts.length >= 2) {
       const W = chartW(), H = 150, top = 14, bot = 30, px = 10;
       const vs = pts.map(val), lo0 = Math.min(...vs), hi0 = Math.max(...vs), pad = Math.max(1, (hi0 - lo0) * 0.12), lo = lo0 - pad, hi = hi0 + pad;
@@ -5770,12 +5766,11 @@ function vLift() {
 function liftInsightsHtml(id) { // the four facts that sat under Next session before 0.42: now under Records
   const t = nextTarget(id); if (!t) return '';
   const S = liftSessions(id); const r = exRange(id);
-  const w8 = S.filter((q) => q.t >= Date.now() - 56 * DAY);
-  const trend = w8.length >= 2 ? w8[w8.length - 1].e / w8[0].e - 1 : null;
+  const t8 = strengthCurve(Date.now() - 56 * DAY, Date.now(), 1).byId[id], trend = t8 === undefined ? null : t8; // the same way as every other strength change
   const status = t.stall ? `<span class="acc">${L('Stalled since', 'Står stille siden')} ${esc(fmtDay(t.stall.since))}</span>` : trend !== null && trend > 0.005 ? `<span class="pos">${L('Progressing', 'Går frem')}</span>` : L('Holding', 'Står stabilt');
   return `<section id="liftInsights" class="lfins"><h2 class="lfh">${L('Insights', 'Indsigt')}</h2>
       <div class="row lfrow"><span>${L('Status', 'Status')}</span><span class="v">${status}</span></div>
-      <div class="row lfrow"><span>${L('Last 8 weeks', 'Sidste 8 uger')}</span><span class="v">${trend === null ? '—' : (trend >= 0 ? '+' : '−') + fmtNum(Math.round(Math.abs(trend) * 1000) / 10) + '% e1RM'}</span></div>
+      <div class="row lfrow"><span>${L('Last 8 weeks', 'Sidste 8 uger')}</span><span class="v">${trend === null ? '—' : fmtPct(trend) + ' e1RM'}</span></div>
       <div class="row lfrow"><span>${L('Rep range', 'Rep-interval')}</span><span class="v">${r ? r.min + '–' + r.max + ' reps' : L('Not in a split', 'Ikke i et split')}</span></div>
       <div class="row lfrow"><span>${L('Sessions', 'Træninger')}</span><span class="v">${S.length}</span></div></section>`;
 }
@@ -5860,18 +5855,12 @@ function vBody() {
 // one workout in a list: a small date tile, the name, and weekday · time · sets underneath (the year too if it is not this year)
 function wRowHtml(w) {
   const d = new Date(w.start); const other = d.getFullYear() !== new Date(Date.now()).getFullYear();
-  const sets = w.ex.reduce((t, e) => t + e.sets.length, 0);
+  const sets = setsOf(w);
   return `<button class="row wrow" data-act="openWorkout" data-id="${esc(w.id)}"><span class="wdate" aria-hidden="true"><b>${d.getDate()}</b><i>${d.toLocaleDateString('en-GB', { month: 'short' })}</i></span><span class="wt"><span class="wn">${esc(w.name)}</span><span class="wm"><span class="vh">${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} · </span><span class="wwd">${d.toLocaleDateString('en-GB', { weekday: 'short' })}${other ? ' ' + d.getFullYear() : ''} · </span>${fmtDur(w.end - w.start)} · ${sets} set${sets === 1 ? '' : 's'}</span></span><span class="wchev" aria-hidden="true">${svg('<path d="m9 6 6 6-6 6"/>', 16, 1.8)}</span></button>`;
 }
 /* ---------- your own goals ----------
    Two kinds: a lift (a weight in an exercise, for a number of reps) and a body weight (down or up).
    Kept in state.goals. Reached goals stay in the list with their date. A note each Monday says how close you are. */
-// your best estimated one-rep max in an exercise (Epley), from sets with weight; between from and until
-function liftE1(exId, until = Infinity, from = -Infinity) {
-  let b = 0;
-  state.history.forEach((w) => { if (w.start >= until || w.start < from) return; w.ex.forEach((e) => { if (e.exId !== exId) return; e.sets.forEach((x) => { if (isWeightSet(x) && !isWarm(x) && x.kg > 0 && x.reps > 0) b = Math.max(b, e1(x)); }); }); });
-  return b;
-}
 const GOAL_SPANS = { month: [30, ['in a month', 'på en måned'], ['Month', 'Måned']], quarter: [91, ['in 3 months', 'på 3 måneder'], ['Quarter', 'Kvartal']], half: [182, ['in 6 months', 'på 6 måneder'], ['6 months', '6 måneder']], year: [365, ['in a year', 'på et år'], ['Year', 'År']] };
 function liftBest(exId, reps = 1, until = Infinity) {
   let b = 0;
@@ -5913,7 +5902,7 @@ function goalsCardHtml() {
     ${gs.length ? `<div class="goallist">${gs.map((g) => goalRowHtml(g)).join('')}</div>` : `<p class="muted small goalempty">${L('Set your own goal, like 100 kg in bench press or a body weight. You get a note every week on how close you are.', 'Sæt dit eget mål, fx 100 kg i bænkpres eller en kropsvægt. Du får en besked hver uge om, hvor tæt du er.')}</p>`}</section>`;
 }
 // marks goals you have just reached, with a note; called after a workout, after logging your weight and when the day turns over
-function checkGoals() {
+function checkGoals() { numReset(); // a goal or your weight may just have changed
   const now = [];
   (state.goals || []).forEach((g) => { if (!g.hit && goalDone(g)) { g.hit = Date.now(); now.push(g); } });
   if (now.length) pushNote({ kind: 'goals', title: now.length === 1 ? L('Goal reached', 'Mål nået') : L(`${now.length} goals reached`, `${now.length} mål nået`), body: now.map(goalTitle).join(' · '), act: 'openGoals', key: 'goalhit:' + now.map((g) => `${g.id}:${g.kind}:${g.mode || ''}:${g.exId || ''}:${g.kg}:${g.reps || 1}`).join(',') });
@@ -5971,7 +5960,7 @@ function goalSoTxt(d, lb) {
 function vProfile() {
   const s = state.settings; const H = state.history;
   const now = new Date(Date.now()); const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-  const hours = Math.round(H.reduce((t, w) => t + (w.end - w.start), 0) / 3600000);
+  const hours = Math.round(H.reduce((t, w) => t + durOf(w), 0) / 3600000);
   const list = (ui.showAll ? H.slice().reverse() : H.slice(-5).reverse()).map(wRowHtml).join('') || '<div class="empty">No workouts yet.</div>';
   const favs = exerciseSessions(0).slice(0, 3);
   syncBadges(); const c = cardInfo(); const nb = Object.keys(state.badges || {}).length; const top5 = topBadges().slice(0, 5);
@@ -6078,7 +6067,7 @@ function vPublicProfile() { // a friend's profile (an example friend until the s
     ${shares}${btns}
   </main>${arTabs('arena')}`;
   // your own profile as others see it: the same page, then the rest of what they see
-  const hours = Math.round(H.reduce((t, w) => t + (w.end - w.start), 0) / 3600000);
+  const hours = Math.round(H.reduce((t, w) => t + durOf(w), 0) / 3600000);
   const ranked = rankReady() ? rankAll().filter((x) => !x.none).sort((a, b) => b.score - a.score).slice(0, 3) : [];
   const recent = H.slice(-5).reverse().map((w) => `<div class="row"><span><span class="row-main" style="display:block">${esc(w.name)}</span><span class="sub">${new Date(w.start).toLocaleDateString(L('en-GB', 'da-DK'), { weekday: 'short', day: 'numeric', month: 'short' })}</span></span><span class="right">${w.ex.length} ${L('exercises', 'øvelser')}</span></div>`).join('');
   return `<main class="screen tabbed ar arpub">${arBar(backLabel(L('Profile', 'Profil')), more, undefined, 'profile')}
@@ -6272,9 +6261,9 @@ function arPeriod(per) {
 }
 // friends and you on one board: workouts or volume in the period, or the streak in weeks
 function arBoard(metric, per) {
-  const p = arPeriod(per); const H = state.history.filter((w) => w.start >= p.s);
+  const p = arPeriod(per), N = nums(p.s, numNow() + 1);
   const st = streakInfo(); const myStreak = st.n;
-  const mine = metric === 'workouts' ? H.length : metric === 'volume' ? Math.round(H.reduce((t, w) => t + w.ex.reduce((u, x) => u + volOf(x.sets), 0), 0)) : myStreak;
+  const mine = metric === 'workouts' ? N.n : metric === 'volume' ? Math.round(N.vol) : myStreak;
   const list = AR_FRIENDS.map((f, i) => ({ i, name: f.name, n: cardOf(f.w).n, v: metric === 'workouts' ? Math.round(f.rate * p.wk) : metric === 'volume' ? Math.round(f.rate * p.wk) * f.kg : f.streak }));
   list.push({ you: true, name: L('You', 'Dig'), n: cardOf(state.history.length).n, v: mine });
   list.sort((a, b) => b.v - a.v || (a.you ? -1 : b.you ? 1 : 0)); list.forEach((e, k) => (e.pos = k + 1));
@@ -6337,13 +6326,6 @@ function vFriends() {
 /* Charts shared by the summary and Progress */
 const SPLIT_DARK = ['#EDEDEB', '#B9B9BC', '#8A8A8F', '#66666B', '#4A4A4F', '#3A3A3D', '#2C2C2F'], SPLIT_LIGHT = ['#111113', '#3A3A3E', '#5E5E64', '#86868C', '#A9A9AE', '#C4C4C9', '#DADADE'];
 const splitCol = () => (themeNow() === 'light' ? SPLIT_LIGHT : SPLIT_DARK);
-function muscleSplit(workouts) {
-  const by = {}; let total = 0;
-  workouts.forEach((w) => w.ex.forEach((e) => { const n = e.sets.filter((x) => !isWarm(x)).length; if (!n) return; const m = (exById(e.exId) || {}).muscle || 'Other'; by[m] = (by[m] || 0) + n; total += n; }));
-  let parts = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([label, n]) => ({ label, n }));
-  if (parts.length > 7) { const rest = parts.slice(6).reduce((t, x) => t + x.n, 0); parts = parts.slice(0, 6).concat([{ label: 'Other', n: rest }]); }
-  return { parts, total };
-}
 function donutHtml(split, label) {
   const { parts, total } = split; if (!total) return '<div class="empty">No sets logged yet.</div>';
   const r = 52, C = 2 * Math.PI * r; let off = 0;
@@ -6380,12 +6362,11 @@ function exerciseSessions(since) {
 const sessionRow = ([id, n]) => `<button class="row" data-act="openLift" data-id="${esc(id)}"><span><span class="row-main" style="display:block">${esc(exName(id))}</span><span class="sub">${esc(eqOf(id))}</span></span><span class="fcount"><b>${n}</b> <i>session${n === 1 ? '' : 's'}</i></span></button>`;
 function weeklySetsHtml() {
   // average hard (non warm-up) sets per muscle per week over the last 4 weeks; cardio is left out
-  const since = Date.now() - 28 * DAY; const by = {};
-  state.history.forEach((w) => { if (w.start < since) return; w.ex.forEach((e) => { if (isCardio(e.exId)) return; const m = (exById(e.exId) || {}).muscle || 'Other'; by[m] = (by[m] || 0) + e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).length; }); });
-  const rows = MUSCLES.filter((m) => m !== 'Cardio' && m !== 'Other').map((m) => ({ m, v: (by[m] || 0) / 4 }));
+  const since = numNow() - 28 * DAY, by = nums(since, numNow() + 1).by;
+  const rows = MUSCLES.filter((m) => m !== 'Cardio' && m !== 'Other').map((m) => ({ m, v: (by[m] || 0) / weeksFrom(since) }));
   if (!rows.some((r) => r.v)) return '';
   const max = 25;
-  return `<section class="list" id="weeklySets"><h2 class="sh">${L('Hard sets per week', 'Hårde sæt om ugen')}</h2><div class="ak" style="padding:4px 0 12px">${L('Per muscle, average of the last 4 weeks', 'Per muskel, gennemsnit af de sidste 4 uger')}</div>
+  return `<section class="list" id="weeklySets"><h2 class="sh">${L('Hard sets per week', 'Hårde sæt om ugen')}</h2><div class="ak" style="padding:4px 0 12px">${weeksFrom(since) < 4 ? L('Per muscle, average since your first workout', 'Per muskel, gennemsnit siden din første træning') : L('Per muscle, average of the last 4 weeks', 'Per muskel, gennemsnit af de sidste 4 uger')}</div>
     ${rows.map((r) => `<div class="row msrow"><span style="width:104px;flex:none">${esc(mName(r.m))}</span>
       <span class="msbar" aria-hidden="true"><span class="msfill${r.v >= 10 ? ' ok' : ''}" style="width:${Math.min(100, r.v / max * 100).toFixed(1)}%"></span><span class="mstick" style="left:${10 / max * 100}%"></span></span>
       <span class="tnum" style="width:36px;text-align:right;flex:none${r.v >= 10 ? ';color:var(--fg)' : ';color:var(--faint)'}" aria-label="${fmtNum(Math.round(r.v * 10) / 10)} sets per week">${fmtNum(Math.round(r.v * 10) / 10)}</span></div>`).join('')}
@@ -6422,31 +6403,19 @@ function calendarHtml() {
 
 /* ---- Training: volume, reps or time per week (per month on Year) ---- */
 const TMETRIC = {
-  volume: { name: () => L('Volume', 'Volumen'), of: (w) => w.ex.reduce((t, e) => t + (isCardio(e.exId) ? 0 : volOf(e.sets)), 0) },
-  reps: { name: () => L('Reps', 'Reps'), of: (w) => w.ex.reduce((t, e) => t + e.sets.reduce((u, s) => u + (isWeightSet(s) && !isWarm(s) ? s.reps : 0), 0), 0) },
-  time: { name: () => L('Time', 'Tid'), of: (w) => Math.max(0, (w.end || w.start) - w.start) / 60000 }
+  volume: { name: () => L('Volume', 'Volumen'), of: (w) => wNum(w).vol },
+  reps: { name: () => L('Reps', 'Reps'), of: (w) => wNum(w).reps },
+  time: { name: () => L('Time', 'Tid'), of: (w) => wNum(w).ms / 60000 }
 };
 const fmtMetric = (m, v) => m === 'volume' ? fmtNum(Math.round(v)) + ' kg' // volume always in kg, never tonnes (0.40)
   : m === 'reps' ? fmtNum(Math.round(v)) + ' reps' : (v >= 120 ? fmtNum(Math.round(v / 6) / 10) + ' h' : Math.round(v) + ' min');
-const workoutsIn = (a, b) => state.history.filter((w) => w.start >= a && w.start < b);
-function trainBuckets(p) {
-  const now = Date.now(); const out = [];
-  if (p > 120) {
-    const d = new Date(now);
-    for (let k = 11; k >= 0; k--) { const s = new Date(d.getFullYear(), d.getMonth() - k, 1).getTime(); out.push({ s, e: new Date(d.getFullYear(), d.getMonth() - k + 1, 1).getTime(), label: new Date(s).toLocaleDateString(LOC(), { month: 'short' }) }); }
-  } else {
-    const n = p <= 31 ? 5 : 13; const wk = weekKey(now);
-    for (let k = n - 1; k >= 0; k--) { const s = wk - k * 7 * DAY; out.push({ s, e: s + 7 * DAY, label: new Date(s).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' }) }); }
-  }
-  return out;
-}
+const monthLong = (t) => { const x = new Date(t).toLocaleDateString(LOC(), { month: 'long' }); return DA() ? x : x[0].toUpperCase() + x.slice(1); };
 // change against the period just before, only when your history covers all of it
 function periodChange(cur, prev, p) {
-  const first = state.history.length ? state.history[0].start : Infinity;
-  if (!prev || first > Date.now() - 2 * p * DAY) return null;
+  if (!prev || !hasBefore(p)) return null;
   return cur / prev - 1;
 }
-const periodWord = (p) => ({ 30: L('the 30 days before', 'de 30 dage før'), 90: L('the 3 months before', 'de 3 måneder før'), 365: L('the year before', 'året før') }[p] || L('the period before', 'perioden før'));
+const periodWord = (p) => ({ 30: monthLong(periodOf(30).before), 90: L('the 3 months before', 'de 3 måneder før'), 365: L('the year before', 'året før') }[p] || L('the period before', 'perioden før'));
 
 /* ---- Body map: an anatomical front and back figure, one shape group per muscle ---- */
 // The figure is generated by tools/body_figure.py. Each entry is [kind, path, fibres, whole]: kind is a muscle group (coloured by
@@ -6641,7 +6610,7 @@ function bodyMapHtml(fill, label, id, tags, tap, side) { // side: 'f' or 'b' sho
 }
 
 /* ---- Recovery (0.40): how many hours each muscle needs, from three things ----
-   1. Hard sets today. A warm-up counts 0, a set to failure 1.25, a set far lighter than your top set in that exercise (under 60%) 0.5,
+   1. Hard sets today, weighed. A warm-up counts 0, a set to failure 1.25, a set far lighter than your top set in that exercise (under 60%) 0.5,
       any other set 1. Need = 24 h + 6 h per hard set.
    2. What you are used to: today's hard sets against your usual for that muscle (median of your sessions the 6 weeks before).
       Less than usual → down to ×0.85, the same → ×1, double → ×1.3. First time, or after 3 weeks off → ×1.15.
@@ -6649,38 +6618,36 @@ function bodyMapHtml(fill, label, id, tags, tap, side) { // side: 'f' or 'b' sho
    The result is kept between 24 and 96 hours, in whole hours. Sleep, food and stress count too, so it is a guide. */
 const REC_MIN = 24, REC_MAX = 96;
 const setLoad = (s, top) => (!isWeightSet(s) || isWarm(s) ? 0 : s.type === 'failure' ? 1.25 : top > 0 && Number(s.kg) > 0 && Number(s.kg) < top * 0.6 ? 0.5 : 1);
-function hardByMuscle(w) { // hard sets per muscle in one workout
+function hardByMuscle(w) { // the same sets weighed for rest: see setLoad
   const by = {};
   w.ex.forEach((e) => { if (isCardio(e.exId)) return; const m = (exById(e.exId) || {}).muscle; if (!BODY_MUSCLES.includes(m)) return;
     const top = Math.max(0, ...e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).map((x) => Number(x.kg) || 0));
     const n = e.sets.reduce((t, x) => t + setLoad(x, top), 0); if (n) by[m] = (by[m] || 0) + n; });
   return by;
 }
-let recCache = null;
-function recSessions(now) { // every session per muscle in the last 9 weeks, with its rest need worked out in order
-  const key = state.history.length + ':' + (state.history.length ? state.history[state.history.length - 1].end || state.history[state.history.length - 1].start : 0) + ':' + Math.floor(now / 60000);
-  if (recCache && recCache.key === key) return recCache.v;
+const recSessions = (now) => { const kept = numNow(); return now >= kept && now - kept < 3600000 ? keep('rest', recSessionsAt) : recSessionsAt(now); };
+function recSessionsAt(now) { // every session per muscle in the last 9 weeks, with its rest need worked out in order
   const from = now - 63 * DAY, S = {}; BODY_MUSCLES.forEach((m) => { S[m] = []; });
   state.history.filter((w) => { const t = w.end || w.start; return t >= from && t <= now; }).sort((a, b) => (a.end || a.start) - (b.end || b.start)).forEach((w) => {
-    const t = w.end || w.start;
+    const t = w.end || w.start, count = hardCount(w);
     Object.entries(hardByMuscle(w)).forEach(([m, n]) => {
       const prev = S[m], before = prev.filter((x) => x.t >= t - 42 * DAY && x.t < t), lastT = prev.length ? prev[prev.length - 1].t : 0;
-      let factor = 1, why = '';
+      let factor = 1, why = '', usual = null;
       if (!before.length) { factor = 1.15; why = lastT ? 'back' : 'new'; }
-      else { const usual = Math.max(1, median(before.map((x) => x.n))), ratio = n / usual; factor = Math.min(1.3, Math.max(0.85, 0.7 + 0.3 * ratio)); why = ratio >= 1.25 ? 'more' : ratio <= 0.75 ? 'less' : '';
+      else { usual = Math.max(1, median(before.map((x) => x.n))); const ratio = n / usual; factor = Math.min(1.3, Math.max(0.85, 0.7 + 0.3 * ratio)); why = ratio >= 1.25 ? 'more' : ratio <= 0.75 ? 'less' : '';
         if (t - lastT > 21 * DAY) { factor *= 1.15; why = 'back'; } }
       const left = Math.max(0, ...prev.map((x) => x.readyAt - t)) / 3600000; // hours that muscle still needed from earlier workouts
       const h = Math.round(Math.min(REC_MAX, Math.max(REC_MIN, (24 + 6 * n) * factor + 0.5 * left)));
-      prev.push({ t, n, h, readyAt: t + h * 3600000, carry: Math.round(0.5 * left), why });
+      prev.push({ t, n, count: count[m] || 0, h, readyAt: t + h * 3600000, carry: Math.round(0.5 * left), why, f: factor, half: 0.5 * left, usual }); // f, half and usual: for How it is calculated
     });
   });
-  recCache = { key, v: S }; return S;
+  return S;
 }
 function recovery(now = Date.now()) {
   const out = {}, S = recSessions(now);
   BODY_MUSCLES.forEach((m) => { const o = out[m] = { rec: 1, readyAt: 0, last: 0, need: 0, hard: 0, why: '', carry: 0 };
     S[m].forEach((x) => { if (x.readyAt <= now - 0) { o.last = Math.max(o.last, x.t); return; } const r = Math.min(1, Math.max(0, (now - x.t) / (x.h * 3600000)));
-      if (x.readyAt > o.readyAt) { o.readyAt = x.readyAt; o.need = x.h; o.hard = x.n; o.why = x.why; o.carry = x.carry; } o.rec = Math.min(o.rec, r); o.last = Math.max(o.last, x.t); }); });
+      if (x.readyAt > o.readyAt) { o.readyAt = x.readyAt; o.need = x.h; o.hard = x.count; o.why = x.why; o.carry = x.carry; } o.rec = Math.min(o.rec, r); o.last = Math.max(o.last, x.t); }); });
   return out;
 }
 const fmtIn = (ms) => { const h = Math.max(1, Math.round(ms / 3600000)); return L('ready in ' + h + ' h', 'klar om ' + h + ' t'); }; // always hours, never days
@@ -6695,7 +6662,7 @@ function recoveryHtml() {
   const label = L('Recovery map. Recovering: ', 'Restitutionskort. Restituerer: ') + (tired.length ? tired.map(mName).join(', ') : L('none', 'ingen')) + '. ' + L('Ready: ', 'Klar: ') + ready.map(mName).join(', ');
   const head = tired.length ? L(tired.length === 1 ? '1 muscle needs rest' : tired.length + ' muscles need rest', tired.length === 1 ? '1 muskel skal hvile' : tired.length + ' muskler skal hvile') : L('All muscles are ready', 'Alle muskler er klar');
   if (ui.bmTags) {
-    const per = { 30: L('this month', 'denne måned'), 90: L('the last 3 months', 'de sidste 3 måneder'), 365: L('this year', 'i år') }[ui.period] || '';
+    const per = { 30: L('this month', 'denne måned'), 90: L('the last 3 months', 'de sidste 3 måneder'), 365: L('the last 12 months', 'de sidste 12 måneder') }[ui.period] || '';
     const gfill = (m) => { const v = PG.pct[m]; return v === null || v === undefined ? '#2C2C2F' : v > 0.0005 ? mixHex('#6E6E72', '#E6E6E3', Math.min(1, v * 12)) : '#4A4A4F'; };
     const up = BODY_MUSCLES.filter((m) => PG.pct[m] > 0.0005).length;
     return `<section id="recovery" class="recblock">${bmSeg()}
@@ -6720,11 +6687,6 @@ function exRange(exId) { // the rep range from your splits, active split first
   for (const r of rs) for (const d of r.days) { const e = d.ex.find((x) => x.exId === exId && x.min && x.max); if (e) return { min: e.min, max: e.max }; }
   return null;
 }
-function liftSessions(exId) {
-  const out = [];
-  state.history.forEach((w) => { const e = w.ex.find((x) => x.exId === exId); if (!e) return; const ws = e.sets.filter((s) => isWeightSet(s) && !isWarm(s)); const b = bestSet(ws); if (b) out.push({ t: w.start, sets: ws, b, e: e1(b), p: Math.max(...ws.map(e1)) }); }); // p: every set counts, also above 12 reps, so 12 → 15 reps is progress
-  return out;
-}
 const topKg = (s) => Math.max(...s.sets.map((x) => x.kg));
 const BREAK = 21 * DAY; // this long without a lift is a break: what came before no longer says what you can do today
 // the sessions since the last break, and which of them were a lighter week (about 10% off): at most 2 in a row, a third is your new level
@@ -6738,6 +6700,7 @@ function liftRun(S) {
   });
   return { run, light };
 }
+const stalledIn = (p) => keep('st' + p, () => Object.keys(period(p).cur.ex).filter((id) => !isCardio(id)).map((id) => ({ id, s: stallInfo(id) })).filter((x) => x.s).sort((x, y) => x.s.since - y.s.since));
 // stalled: the last 4 sessions, spread over 2+ weeks and recent, never beat your earlier best and did not rise. A lighter week starts the count again
 function stallInfo(exId, S = liftSessions(exId), now = Date.now()) {
   const { run, light } = liftRun(S);
@@ -6811,40 +6774,23 @@ function nextSessionHtml(id) {
 }
 
 /* ---- Review: this period against the one before, and what to work on next ---- */
-function periodStats(a, b) {
-  const W = workoutsIn(a, b);
-  const sets = W.reduce((t, w) => t + w.ex.reduce((u, e) => u + e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).length, 0), 0);
-  const ms = W.reduce((t, w) => t + Math.max(0, (w.end || w.start) - w.start), 0);
-  return { n: W.length, sets, vol: W.reduce((t, w) => t + TMETRIC.volume.of(w), 0), min: ms / 60000, avg: W.length ? ms / W.length / 60000 : 0 };
-}
-function liftChanges(a, b) { // e1RM change from first to last session inside [a, b)
-  const per = {};
-  state.history.forEach((w) => { if (w.start < a || w.start >= b) return; w.ex.forEach((e) => { const s = bestSet(e.sets); if (s && s.kg > 0) (per[e.exId] = per[e.exId] || []).push({ t: w.start, s }); }); });
-  return Object.entries(per).filter(([, v]) => v.length >= 2).map(([id, v]) => ({ id, pct: e1(v[v.length - 1].s) / e1(v[0].s) - 1, from: v[0].s, to: v[v.length - 1].s }));
-}
-function vReview() { // Month is the calendar month against the one before (as far into it as this one has come); 3 mo and Year are rolling
-  const p = ui.rvPeriod || 30, now = Date.now(), cal = p === 30;
-  const since = cal ? monthKey(now) : now - p * DAY, before = cal ? monthKey(since - DAY) : since - p * DAY, bEnd = cal ? Math.min(since, before + (now - since) + 1) : since;
-  const A = periodStats(since, now + 1), B = periodStats(before, bEnd);
-  const monthName = (t) => { const x = new Date(t).toLocaleDateString(LOC(), { month: 'long' }); return DA() ? x : x[0].toUpperCase() + x.slice(1); };
-  const full = state.history.length && state.history[0].start <= before;
-  const ch = liftChanges(since, now + 1); const chB = liftChanges(before, bEnd);
-  const sMed = ch.length ? median(ch.map((x) => x.pct)) : null, sMedB = chB.length ? median(chB.map((x) => x.pct)) : null;
+function vReview() {
+  const p = ui.rvPeriod || 30, cal = p === 30;
+  const { now, since, before, bEnd, cur: A, prev: B, full, weeks, str: SA, prevStr: SB } = period(p);
+  const monthName = monthLong;
+  const ch = liftChanges(SA);
   const gains = ch.filter((x) => x.pct > 0.001).sort((x, y) => y.pct - x.pct).slice(0, 3);
-  const ids = [...new Set(state.history.filter((w) => w.start >= since).flatMap((w) => w.ex.map((e) => e.exId)))].filter((id) => !isCardio(id));
-  const stalled = ids.map((id) => ({ id, s: stallInfo(id) })).filter((x) => x.s).sort((x, y) => x.s.since - y.s.since);
-  const weeks = Math.max(1, (now - Math.max(since, state.history.length ? startOfDay(state.history[0].start) : since)) / (7 * DAY));
-  const by = {}; workoutsIn(since, now + 1).forEach((w) => w.ex.forEach((e) => { const m = (exById(e.exId) || {}).muscle; if (BODY_MUSCLES.includes(m)) by[m] = (by[m] || 0) + e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).length; }));
+  const stalled = stalledIn(p);
+  const by = A.by;
   const low = BODY_MUSCLES.map((m) => ({ m, v: (by[m] || 0) / weeks })).filter((x) => x.v < 10).sort((x, y) => x.v - y.v).slice(0, 4);
   const R = recovery(); const readyNow = BODY_MUSCLES.filter((m) => R[m].rec >= 1);
   // patterns: when and how you train
-  const W = workoutsIn(since, now + 1);
+  const W = A.W;
   const dayN = [0, 0, 0, 0, 0, 0, 0], tod = { m: 0, a: 0, e: 0 }; W.forEach((w) => { const d = new Date(w.start); dayN[(d.getDay() + 6) % 7]++; const h = d.getHours(); tod[h < 12 ? 'm' : h < 17 ? 'a' : 'e']++; });
   const DAYS_DA = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'];
   const bestDay = dayN.indexOf(Math.max(...dayN)); const todK = Object.keys(tod).sort((x, y) => tod[y] - tod[x])[0];
   let gap = 0; for (let i = 1; i < W.length; i++) gap = Math.max(gap, startOfDay(W[i].start) - startOfDay(W[i - 1].start));
-  const pctTxt = (v) => (v >= 0 ? '+' : '−') + fmtNum(Math.round(Math.abs(v) * 1000) / 10) + '%';
-  const fmtHm = (min) => { const t = Math.round(min), h = Math.floor(t / 60), m = t % 60; return h ? `${fmtNum(h)} ${L('h', 't')} ${m} m` : `${m} min`; };
+    const fmtHm = (min) => { const t = Math.round(min), h = Math.floor(t / 60), m = t % 60; return h ? `${fmtNum(h)} ${L('h', 't')} ${m} m` : `${m} min`; };
   const chgAbs = (c, q) => { if (!full) return '—'; const d = Math.round(c - q); return d > 0 ? '+' + fmtNum(d) : d < 0 ? '−' + fmtNum(-d) : '0'; };
   const chgPct = (c, q) => { if (!full || !q) return '—'; const r = Math.round((c / q - 1) * 100); return r > 0 ? `+${r}%` : r < 0 ? `−${-r}%` : '0'; };
   const row = (lab, c, q, f, ch) => `<div class="krvrow"><span class="krvl">${lab}</span><span class="krvc">${f(c)}</span><span class="krvp">${full ? f(q) : '—'}</span><span class="krvd">${ch}</span></div>`;
@@ -6863,11 +6809,12 @@ function vReview() { // Month is the calendar month against the one before (as f
       ${row(L('Hard sets', 'Hårde sæt'), A.sets, B.sets, (v) => fmtNum(v), chgPct(A.sets, B.sets))}
       ${row(L('Volume', 'Volumen'), A.vol, B.vol, (v) => fmtMetric('volume', v), chgPct(A.vol, B.vol))}
       ${row(L('Time training', 'Tid i træning'), A.min, B.min, fmtHm, chgPct(A.min, B.min))}
-      ${row(L('Average session', 'Gennemsnitlig træning'), A.avg, B.avg, (v) => Math.round(v) + ' min', chgPct(A.avg, B.avg))}
-      <div class="krvrow"><span class="krvl">${L('Strength', 'Styrke')}</span><span class="krvc">${sMed === null ? '—' : pctTxt(sMed)}</span><span class="krvp">${full && sMedB !== null ? pctTxt(sMedB) : '—'}</span><span class="krvd krvn">${ch.length} ${L('lifts', 'løft')}</span></div>
-      ${full ? (partNote ? `<div class="krvnote">${esc(partNote)}</div>` : '') : `<div class="krvnote rvnote">${L('No earlier period to compare with yet', 'Ingen tidligere periode at sammenligne med endnu')}</div>`}</section>
+      ${row(L('Average session', 'Gennemsnitlig træning'), A.avg, B.avg, fmtHm, chgPct(A.avg, B.avg))}
+      <div class="krvrow"><span class="krvl">${L('Strength', 'Styrke')}</span><span class="krvc">${fmtPct(SA.pct)}</span><span class="krvp">${full ? fmtPct(SB.pct) : '—'}</span><span class="krvd krvn">${ch.length} ${L('lifts', 'løft')}</span></div>
+      ${full ? (partNote ? `<div class="krvnote">${esc(partNote)}</div>` : '') : `<div class="krvnote rvnote">${L('No earlier period to compare with yet', 'Ingen tidligere periode at sammenligne med endnu')}</div>`}
+      <button class="rvhow" data-act="openHowCalc" id="rvHow">${L('How it is calculated', 'Sådan regnes det ud')}${svg('<path d="M9 5l7 7-7 7"/>', 16, 1.8)}</button></section>
     <section id="reviewGains"><h2 class="kah">${L('Biggest gains', 'Største fremgang')}</h2>
-      ${gains.length ? gains.map((g) => `<button class="krvg" data-act="openLift" data-id="${esc(g.id)}"><span class="krvgn">${esc(exName(g.id))}</span><span class="krvgs">${esc(fmtSet(g.from) + ' → ' + fmtSet(g.to))}</span><span class="krvgp">${(g.pct >= 0 ? '+' : '−') + Math.round(Math.abs(g.pct) * 100)}%</span></button>`).join('') : `<div class="krvbox">${L('Train a lift twice in this period to see it here.', 'Træn et løft to gange i perioden for at se det her.')}</div>`}</section>
+      ${gains.length ? gains.map((g) => `<button class="krvg" data-act="openLift" data-id="${esc(g.id)}"><span class="krvgn">${esc(exName(g.id))}</span><span class="krvgs">${esc(fmtSet(g.from) + ' → ' + fmtSet(g.to))}</span><span class="krvgp">${fmtPct(g.pct)}</span></button>`).join('') : `<div class="krvbox">${L('Train a lift twice in this period to see it here.', 'Træn et løft to gange i perioden for at se det her.')}</div>`}</section>
     <section id="reviewStalled"><h2 class="kah">${L('Stalled lifts', 'Løft der står stille')}</h2>
       <div class="krvst">${stalled.length ? stalled.map((x) => { const t = nextTarget(x.id), ts = topSet(x.id); return `<button class="krvbox" data-act="openLift" data-id="${esc(x.id)}"><b>${esc(exName(x.id))}</b> ${ts ? esc(fmtSet(ts)) + ' ' : ''}${L('since', 'siden')} ${esc(new Date(x.s.since).toLocaleDateString(LOC(), { day: 'numeric', month: 'long' }))}.${t ? ' ' + L('Try', 'Prøv') + ' ' + esc(fmtTarget(t)) + ' ' + L('next time', 'næste gang') + '.' : ''}</button>`; }).join('')
         : `<div class="krvbox">${L('Nothing has stalled. Every lift beat its earlier best within its last 4 sessions.', 'Intet står stille. Alle løft har slået deres tidligere bedste inden for de sidste 4 træninger.')}</div>`}</div></section>
@@ -6932,16 +6879,146 @@ function popHtml(id, items, where) {
   return `<button class="popshade" data-act="popMenu" data-id="${id}" aria-label="${L('Close menu', 'Luk menuen')}" tabindex="-1"></button>
     <div class="menu pmenu ap ${where}" role="menu" id="pm-${id}">${items.map(([act, attrs, label, on, sub]) => `<button class="mitem" role="menuitemradio" aria-checked="${!!on}" data-act="${act}" ${attrs}><span style="min-width:0"><span style="display:block">${esc(label)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</span>${on ? `<span class="ddcheck">${ICON.check}</span>` : ''}</button>`).join('')}</div>`;
 }
-const perRange = (p) => { const now = Date.now(), f = p > 300 ? fmtDate : fmtDM; return f(now - p * DAY) + ' – ' + f(now); };
+const perRange = (p) => { const now = Date.now(), f = p > 300 ? fmtDate : fmtDM; return f(periodOf(p, now).since) + ' – ' + f(now); };
 const periodItems = (fmt) => PERS.map((p) => ['period', `data-p="${p}"`, fmt(p), ui.period === p, perRange(p)]);
 
-/* ---- numbers behind the pages ---- */
-function trainSums(m, p) {
-  const M = TMETRIC[m], now = Date.now(), since = now - p * DAY;
-  const sum = (a, b) => workoutsIn(a, b).reduce((t, w) => t + M.of(w), 0);
-  const B = trainBuckets(p); B.forEach((b) => { b.v = sum(b.s, b.e); });
-  return { cur: sum(since, now + 1), prev: sum(since - p * DAY, since), B };
+/* ================= The numbers: one place (0.53) =================
+   Every number about your training is worked out here and nowhere else. It is worked out once and kept; the pages only read it, so the same
+   number cannot differ between two pages.
+     wNum(w)      one workout: hard sets, reps, volume, time, sets per muscle, heaviest set
+     nums(a, b)   everything between two times, added up from wNum
+     period(p)    Month, 3 months, Year or 'all': the dates, this period, the one before, averages a week and strength
+     recordsAll, strengthCurve, liftSessions, bestOf ... use keep() in the same way
+   keep(name, work) returns the kept number, or works it out the first time. Everything kept is thrown away when your data changes:
+   save() does it, and so does a new workout, another goal or another account. It is also renewed every hour, because "this week" and
+   "this month" move with the clock. New page with a number? Read it from here; do not add up state.history on the page. */
+const NUM = { box: new Map(), sig: null, now: 0 };
+const numReset = () => { NUM.box.clear(); NUM.sig = null; };
+function numNow() { // the moment the kept numbers were worked out at; empties them first if something has changed
+  const t = Date.now(), H = state.history, g = state.goal, b = state.body || {}, G = state.goals || [];
+  const sig = [state, H, H.length, H[H.length - 1], Math.floor(t / 3600000), startOfDay(t), state.settings.lang, g, g && g.count, g && g.per, b.sex, (b.weights || []).length, G.length, G.reduce((n, x) => n + (x.hit ? 1 : 0), 0), (state.friends || []).length];
+  if (!NUM.sig || t < NUM.now || sig.some((x, i) => x !== NUM.sig[i])) { NUM.box.clear(); NUM.sig = sig; NUM.now = t; }
+  return NUM.now;
 }
+function keep(name, work) { const now = numNow(); if (!NUM.box.has(name)) NUM.box.set(name, work(now)); return NUM.box.get(name); }
+
+// --- one set, one exercise. A hard set is a set that is not a warm-up; cardio has none. Only the rest calculation weighs sets (setLoad), and that number is never shown
+const volOf = (sets) => sets.reduce((t, s) => t + (isWeightSet(s) && !isWarm(s) ? s.kg * s.reps : 0), 0);
+const hardOf = (e) => (isCardio(e.exId) ? 0 : e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).length);
+const durOf = (w) => Math.max(0, (w.end || w.start) - w.start);
+const byLift = (ex) => { const m = new Map(); ex.forEach((e) => { if (!isCardio(e.exId)) m.set(e.exId, (m.get(e.exId) || []).concat(e.sets)); }); return m; }; // the same lift twice in a workout is one lift
+// --- one workout
+function wNum(w) {
+  const M = keep('w', () => new WeakMap()); let o = M.get(w); if (o) return o;
+  o = { sets: 0, any: 0, reps: 0, vol: 0, ms: durOf(w), km: 0, by: {}, byAny: {}, ex: {}, heavy: null };
+  w.ex.forEach((e) => {
+    const m = (exById(e.exId) || {}).muscle || 'Other', any = e.sets.filter((x) => !isWarm(x)).length, n = hardOf(e);
+    if (any) { o.any += any; o.byAny[m] = (o.byAny[m] || 0) + any; o.ex[e.exId] = (o.ex[e.exId] || 0) + any; }
+    if (isCardio(e.exId)) { e.sets.forEach((x) => { o.km += x.km || 0; }); return; }
+    if (n) { o.sets += n; o.by[m] = (o.by[m] || 0) + n; }
+    o.vol += volOf(e.sets);
+    e.sets.forEach((x) => { if (!isWeightSet(x) || isWarm(x)) return; o.reps += x.reps; if (x.kg > (o.heavy ? o.heavy.kg : 0)) o.heavy = { kg: x.kg, id: e.exId }; });
+  });
+  o.shown = o.sets || o.any; // the sets shown for a workout: its hard sets, or its cardio sets when that is all it had
+  M.set(w, o); return o;
+}
+const setsOf = (w) => wNum(w).shown;
+const hardIn = (ws) => ws.reduce((t, w) => t + wNum(w).sets, 0);
+const bodyOnly = (by) => { const o = {}; Object.keys(by).forEach((m) => { if (BODY_MUSCLES.includes(m)) o[m] = by[m]; }); return o; };
+const hardCount = (w) => bodyOnly(wNum(w).by); // hard sets per muscle in one workout
+// --- several workouts
+const workoutsIn = (a, b) => state.history.filter((w) => w.start >= a && w.start < b);
+const nums = (a, b) => keep(`n${a}|${b}`, () => {
+  const W = workoutsIn(a, b), R = recordsAll(), o = { W, n: W.length, sets: 0, reps: 0, vol: 0, ms: 0, km: 0, prs: 0, by: {}, byAny: {}, ex: {}, heavy: null };
+  const add = (to, x) => Object.keys(x).forEach((k) => { to[k] = (to[k] || 0) + x[k]; });
+  W.forEach((w) => { const q = wNum(w); ['sets', 'reps', 'vol', 'ms', 'km'].forEach((k) => { o[k] += q[k]; }); ['by', 'byAny', 'ex'].forEach((k) => add(o[k], q[k])); o.prs += R.get(w).length; if (q.heavy && q.heavy.kg > (o.heavy ? o.heavy.kg : 0)) o.heavy = q.heavy; });
+  o.min = o.ms / 60000; o.avg = o.n ? o.min / o.n : 0; o.days = new Set(W.map((w) => startOfDay(w.start))).size;
+  return o;
+});
+/* One period for every page (0.53), so a total, a list, a graph and a strength change always cover the same days.
+   Month is this calendar month. 3 months is the last 13 weeks, Monday to Sunday, with this week. Year is the last 12 calendar months, with this month.
+   The period before has the same length and stops as far into it as this one has come. */
+const weekBack = (k, n) => { const d = new Date(k); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7 * n).getTime(); }; // by date, so a clock change does not move Monday
+function periodOf(p, now = numNow()) {
+  const d = new Date(now), m = (k) => new Date(d.getFullYear(), d.getMonth() - k, 1).getTime();
+  const [since, before] = p === 30 ? [m(0), m(1)] : p === 365 ? [m(11), m(23)] : [weekBack(weekKey(now), 12), weekBack(weekKey(now), 25)];
+  return { since, before, bEnd: Math.min(since, before + (now - since) + 1) };
+}
+// weeks to divide by for "a week": from your first workout if it is inside the period, and never less than one week
+const weeksFrom = (since, now = numNow()) => Math.max(1, (now - Math.max(since, state.history.length ? startOfDay(state.history[0].start) : since)) / (7 * DAY));
+const period = (p) => keep('p' + p, (now) => {
+  const H = state.history, first = H.length ? H[0].start : now, all = p === 'all', { since, before, bEnd } = all ? { since: startOfDay(first), before: 0, bEnd: 0 } : periodOf(p, now);
+  const cur = nums(since, now + 1), prev = nums(before, bEnd), weeks = weeksFrom(since, now);
+  return { now, since, before, bEnd, cur, prev, weeks, full: !all && H.length > 0 && first <= before, // full: your history covers all of the period before
+    perWeek: cur.n / weeks, prevPerWeek: prev.n / Math.max(1, (bEnd - before) / (7 * DAY)), str: strengthCurve(since, now, 1), prevStr: strengthCurve(before, bEnd, 1) };
+});
+const hasBefore = (p) => period(p).full;
+function trainBuckets(p) { // weeks, or months on Year. Month shows at least 5 weeks; what lies before the 1st is drawn lighter and is not in the total
+  const now = numNow(), out = [], since = periodOf(p, now).since;
+  if (p === 365) {
+    const d = new Date(now);
+    for (let k = 11; k >= 0; k--) { const s = new Date(d.getFullYear(), d.getMonth() - k, 1).getTime(); out.push({ s, e: new Date(d.getFullYear(), d.getMonth() - k + 1, 1).getTime(), label: new Date(s).toLocaleDateString(LOC(), { month: 'short' }) }); }
+  } else {
+    const wk = weekKey(now), n = p === 30 ? Math.max(5, Math.round((wk - weekKey(since)) / (7 * DAY)) + 1) : 13;
+    for (let k = n - 1; k >= 0; k--) { const s = weekBack(wk, k); out.push({ s, e: weekBack(wk, k - 1), label: new Date(s).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' }) }); }
+  }
+  return out;
+}
+const trainSums = (m, p) => keep(`t${m}|${p}`, () => { // the total, the period before and the bars, for volume, reps or time
+  const { since, cur, prev } = period(p), of = (o) => o[{ volume: 'vol', reps: 'reps', time: 'min' }[m]], B = trainBuckets(p);
+  B.forEach((b) => { b.v = of(nums(b.s, b.e)); b.in = b.s >= since ? b.v : of(nums(Math.max(b.s, since), Math.max(b.e, since))); });
+  return { cur: of(cur), prev: of(prev), B };
+});
+const setsPerMuscle = (since) => bodyOnly(nums(since, numNow() + 1).by);
+function muscleSplit(workouts) {
+  const by = {}; let total = 0;
+  const hard = hardIn(workouts) > 0; // hard sets, so the ring adds up to the same number as Analysis; cardio only when there is nothing else
+  workouts.forEach((w) => Object.entries(hard ? wNum(w).by : wNum(w).byAny).forEach(([m, n]) => { by[m] = (by[m] || 0) + n; total += n; }));
+  let parts = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([label, n]) => ({ label, n }));
+  if (parts.length > 7) { const rest = parts.slice(6).reduce((t, x) => t + x.n, 0); parts = parts.slice(0, 6).concat([{ label: 'Other', n: rest }]); }
+  return { parts, total };
+}
+// --- one lift
+const liftSessions = (exId) => keep('l' + exId, () => {
+  const out = [];
+  state.history.forEach((w) => { const xs = w.ex.filter((x) => x.exId === exId).flatMap((x) => x.sets); if (!xs.length) return; const ws = xs.filter((s) => isWeightSet(s) && !isWarm(s)); const b = bestSet(ws); if (b) out.push({ t: w.start, sets: ws, b, e: e1(b), p: Math.max(...ws.map(e1)) }); }); // p: every set counts, also above 12 reps, so 12 → 15 reps is progress
+  return out;
+});
+const bestOf = (exId, until = Infinity, from = -Infinity) => keep(`b${exId}|${until}|${from}`, () => bestSet(workoutsIn(from, until).flatMap((w) => w.ex.filter((e) => e.exId === exId).flatMap((e) => e.sets)))); // the best set, as on the lift's page
+// your best estimated one-rep max in an exercise (Epley), from sets with weight; between from and until
+const liftE1 = (exId, until, from) => { const b = bestOf(exId, until, from); return b && b.kg > 0 ? e1(b) : 0; };
+/* Records (0.53): one pass over your history, used by the finish, Today, Analysis, the recap, quests and achievements.
+   A record beats the best of everything before it. Warm-ups never count, sets of up to 12 reps go before higher ones, and a set with weight on
+   goes before the same lift without. */
+const beats = (a, b) => (a.kg > 0 !== b.kg > 0 ? a.kg > 0 : e1(a) > e1(b) + 0.01);
+const recordsAll = () => keep('rec', () => { // workout -> its records
+  const out = new Map(), best = {};
+  [...state.history].sort((a, b) => a.start - b.start).forEach((w) => { const rs = []; byLift(w.ex).forEach((sets, id) => { const cur = bestSet(sets); if (!cur) return;
+    const prior = best[id]; if (prior && beats(cur, prior)) rs.push({ exId: id, set: cur, prior }); best[id] = prior ? bestSet([prior, cur]) : cur; }); out.set(w, rs); });
+  return out;
+});
+const workoutPrs = (w) => recordsAll().get(w) || [];
+/* Estimated strength over time. Each lift counts with its best e1RM over its last 3 sessions, so one off day does not pull it down,
+   carried forward between sessions and set against where it stood when the period began: its rolling best at or just before the start,
+   else its first session in the period. The curve is the average over every lift that has such a starting point. */
+const liftRolling = () => keep('roll', () => { // id -> its sessions: [{ t, e, s, r, rs }], r = best e1RM of this session and the 2 before it, rs = the set it came from
+  const per = {};
+  state.history.forEach((w) => { byLift(w.ex).forEach((sets, id) => { const e = { exId: id }, b = bestSet(sets); if (b && b.kg > 0) (per[e.exId] = per[e.exId] || []).push({ t: w.start, e: e1(b), s: b }); }); });
+  Object.values(per).forEach((a) => { a.sort((x, y) => x.t - y.t); a.forEach((q, i) => { const m = [q, a[i - 1], a[i - 2]].filter(Boolean).reduce((x, y) => (y.e > x.e ? y : x)); q.r = m.e; q.rs = m.s; }); });
+  return per;
+});
+const strengthCurve = (t0, t1, n) => keep(`s${t0}|${t1}|${n}`, () => { // the average change at n + 1 points from t0 to t1, and each lift's change at t1
+  const roll = liftRolling(), per = {}, ids = [], base = {}, pos = {}, byId = {}, from = {}, to = {}, series = [];
+  Object.keys(roll).forEach((id) => { const a = per[id] = roll[id].filter((q) => q.t <= t1), i0 = a.findIndex((q) => q.t >= t0); if (i0 < 0 || (i0 === 0 && a.length < 2)) return; // not trained in the period, or one session and nothing to compare with
+    const q0 = a[Math.max(0, i0 - 1)]; base[id] = q0.r; from[id] = q0.rs; to[id] = a[a.length - 1].rs; pos[id] = -1; ids.push(id); byId[id] = a[a.length - 1].r / base[id] - 1; });
+  for (let k = 0; k <= n; k++) { const t = t0 + (t1 - t0) * k / n;
+    series.push(ids.length ? ids.reduce((sum, id) => { const a = per[id]; while (pos[id] + 1 < a.length && a[pos[id] + 1].t <= t) pos[id]++; return sum + (pos[id] >= 0 ? a[pos[id]].r : base[id]) / base[id] - 1; }, 0) / ids.length : 0); }
+  return { series, byId, from, to, count: ids.length, pct: ids.length ? series[n] : null };
+});
+// the strength change of a period: pct is the curve's last point, so the headline, the line, Review and the recap always agree
+const strength = (p, n = 16, now = numNow()) => strengthCurve(periodOf(p, now).since, now, n);
+const liftChanges = (C) => Object.keys(C.byId).map((id) => ({ id, pct: C.byId[id], from: C.from[id], to: C.to[id] })); // each lift's change in a strength curve, with the two sets behind it
+/* ================= End of the numbers ================= */
 function changeLine(c, p) {
   if (c === null) return `<span>${L('Nothing earlier to compare with yet', 'Intet tidligere at sammenligne med endnu')}</span>`;
   const r = Math.round(c * 100);
@@ -6949,18 +7026,21 @@ function changeLine(c, p) {
   return `<span class="chg">${r > 0 ? ICON.up : ICON.down}${Math.abs(r)}%</span> <span>${r > 0 ? L('more than', 'mere end') : L('less than', 'mindre end')} ${esc(periodWord(p))}</span>`;
 }
 // every exercise trained in the period: its latest best set and how it changed; also the groups for the body map
-function liftGroups(p) {
-  const since = Date.now() - p * DAY; const st = strength(p);
+const liftGroups = (p) => { const G = keep('g' + p, () => liftGroupsOf(p)); PG = G.PG; return G; };
+function liftGroupsOf(p) {
+  const { since, str: st } = period(p);
   const map = {};
   state.history.forEach((w) => { if (w.start < since) return; w.ex.forEach((e) => { const b = bestSet(e.sets); if (b) (map[e.exId] = map[e.exId] || []).push({ t: w.start, b }); }); });
   const items = Object.keys(map).filter((id) => !isCardio(id)).map((id) => {
-    const a = map[id], f = a[0].b, l = a[a.length - 1].b;
-    let d = L('New', 'Ny'), up = true;
-    if (a.length > 1) {
+    const a = map[id], known = st.byId[id] !== undefined, f0 = known ? st.from[id] : a[0].b, l = known ? st.to[id] : a[a.length - 1].b;
+    const old = !known && state.history.some((w) => w.start < since && w.ex.some((e) => e.exId === id)); // a bodyweight lift you also did before the period
+    let d = old ? '±0' : L('New', 'Ny'), up = !old; const f = f0;
+    if (known || a.length > 1) {
       if (l.kg === f.kg) { const x = l.reps - f.reps; d = x === 0 ? '±0' : (x > 0 ? '+' : '−') + Math.abs(x) + (Math.abs(x) === 1 ? ' rep' : ' reps'); up = x > 0; }
       else { const x = Math.round((l.kg - f.kg) * 10) / 10; d = (x > 0 ? '+' : '−') + fmtNum(Math.abs(x)) + ' kg'; up = x > 0; }
+      if (known) up = st.byId[id] > 0.0005;
     }
-    return { id, up, t: a[a.length - 1].t, last: fmtSet(l), d, pct: st.byId[id] };
+    return { id, up, t: a[a.length - 1].t, last: fmtSet(a[a.length - 1].b), d, pct: st.byId[id] };
   });
   // cardio: total time and distance per session
   const cmap = {};
@@ -6972,14 +7052,9 @@ function liftGroups(p) {
     items.push({ id, up, t: l.t, last: fmtCardio(l), d, cardio: true });
   });
   const groups = {}; items.forEach((x) => { const m = x.cardio ? 'Cardio' : ((exById(x.id) || {}).muscle || 'Other'); (groups[m] = groups[m] || []).push(x); });
-  PG = { groups, pct: {} };
+  const PG = { groups, pct: {} };
   Object.keys(groups).forEach((m) => { const c = groups[m].map((x) => st.byId[x.id]).filter((v) => v !== undefined); PG.pct[m] = c.length ? c.reduce((s, x) => s + x, 0) / c.length : null; });
-  return { st, items, groups };
-}
-function setsPerMuscle(since) {
-  const by = {};
-  state.history.forEach((w) => { if (w.start < since) return; w.ex.forEach((e) => { const m = (exById(e.exId) || {}).muscle; if (!BODY_MUSCLES.includes(m)) return; by[m] = (by[m] || 0) + e.sets.filter((x) => !isWarm(x)).length; }); });
-  return by;
+  return { st, items, groups, PG };
 }
 // more sets = lighter; never trained stays dark
 // Muscle activity: more sets, more contrast with the figure. Dark mode: dark grey to chalk white; light mode: light grey to near black.
@@ -7025,7 +7100,7 @@ function barChartSvg(B, m, p, W, H, anim) {
   const y = (v) => base - v / hi * (base - top);
   const grid = [0, 1, 2, 3].map((i) => `<line x1="0" x2="${f1(pw + 6)}" y1="${f1(y(step * i))}" y2="${f1(y(step * i))}" stroke="rgba(237,237,235,${i ? '.09' : '.2'})"/><text x="${f1(pw + 10)}" y="${f1(y(step * i) + 4)}" font-size="12" fill="#8E8E93">${esc(axis(step * i))}</text>`).join('');
   const bars = B.map((b, i) => { if (!vals[i]) return ''; const h = Math.max(2, base - y(vals[i])), x = i * slot + (slot - bw) / 2;
-    return `<path class="abar" d="${barTop(x, base - h, bw, h, Math.min(5, bw / 4))}" fill="#DCDCDA" style="animation-delay:${Math.min(i, 14) * 26}ms"><title>${esc(p > 120 ? monS(b.s) : fmtDM(b.s))}: ${esc(fmtTotal(m, b.v))}</title></path>`; }).join('');
+    return `<path class="abar" d="${barTop(x, base - h, bw, h, Math.min(5, bw / 4))}" fill="#DCDCDA" style="animation-delay:${Math.min(i, 14) * 26}ms"${b.in < b.v ? ' opacity=".28"' : ''}><title>${esc(p > 120 ? monS(b.s) : fmtDM(b.s))}: ${esc(fmtTotal(m, b.v))}</title></path>${b.in > 0 && b.in < b.v ? (() => { const hh = Math.max(2, base - y(b.in * k)); return `<path class="abar2" d="${barTop(x, base - hh, bw, hh, 0)}" fill="#DCDCDA"/>`; })() : ''}`; }).join('');
   const ticks = [];
   const lab = (b) => (p > 120 ? monS(b.s) : fmtDM(b.s));
   if (p > 120) B.forEach((b, i) => { if ((n - 1 - i) % 3 === 0) ticks.push([i * slot + slot / 2, lab(b)]); });
@@ -7083,36 +7158,33 @@ function splitDonutHtml(split, anim) {
 function anBuckets(p, since, now) { // bars of workouts a week: weeks for Month and 3 months, 12 equal parts for Year and All
   const H = state.history, out = [];
   if (p <= 120) {
-    const n = Math.max(2, Math.floor(p / 7)), wk = weekKey(now);
-    for (let i = n - 1; i >= 0; i--) { const a = wk - i * 7 * DAY, b = a + 7 * DAY; out.push({ a, v: H.filter((w) => w.start >= a && w.start < b).length, cur: i === 0 }); }
+    const wk = weekKey(now), n = Math.max(4, Math.round((wk - weekKey(since)) / (7 * DAY)) + 1); // every week the period touches
+    for (let i = n - 1; i >= 0; i--) { const a = weekBack(wk, i), b = weekBack(wk, i - 1); out.push({ a, v: nums(a, b).n, cur: i === 0 }); }
   } else {
     const n = 12, span = (now - since) / n;
-    for (let i = 0; i < n; i++) { const a = since + i * span, b = a + span; out.push({ a, v: H.filter((w) => w.start >= a && w.start < b).length / (span / (7 * DAY)), cur: i === n - 1 }); }
+    for (let i = 0; i < n; i++) { const a = since + i * span, b = a + span; out.push({ a, v: nums(a, b).n / (span / (7 * DAY)), cur: i === n - 1 }); }
   }
   let last = -1, lastI = -9; out.forEach((x, i) => { const m = new Date(x.a).getMonth(); if (m !== last && i - lastI >= 3) { x.lab = MONS[DA() ? 'da' : 'en'][m].replace('.', ''); lastI = i; } last = m; });
   return out;
 }
 function analysisHtml() {
   const fresh = lastView !== 'profile' || !ANIM._anl; if (fresh) ANIM = { _anl: 1 };
-  const now = Date.now(), H = state.history, first = H.length ? H[0].start : now;
-  const all = !!ui.anAll, p = all ? Math.max(14, Math.ceil((now - first) / DAY) + 1) : ui.period, since = now - p * DAY, before = since - p * DAY;
-  const P = periodStats(since, now + 1), Pb = periodStats(before, since), weeks = p / 7;
-  const wa = P.n / weeks, wb = Pb.n / weeks, full = H.length && first <= before;
+  const H = state.history, P0 = period(ui.anAll ? 'all' : ui.period), { now, since, before, cur: P, full, perWeek: wa, prevPerWeek: wb, str: st } = P0, first = H.length ? H[0].start : now;
+  const all = !!ui.anAll, p = all ? Math.max(14, Math.ceil((now - first) / DAY) + 1) : ui.period;
   const d1 = Math.round((wa - wb) * 10) / 10;
   const vsTxt = all ? (H.length ? L('since', 'siden') + ' ' + monS(first).replace('.', '') + ' ' + new Date(first).getFullYear() : '')
     : !full ? L('Nothing earlier to compare with yet', 'Intet tidligere at sammenligne med endnu')
-    : `${d1 > 0 ? '+' : d1 < 0 ? '−' : '±'}${fmtNum(Math.abs(d1))} ${{ 30: L('vs the month before', 'mod måneden før'), 90: L('vs the 3 months before', 'mod de 3 måneder før'), 365: L('vs the year before', 'mod året før') }[p] || ''}`;
+    : `${d1 > 0 ? '+' : d1 < 0 ? '−' : '±'}${fmtNum(Math.abs(d1))} ${{ 30: L('vs ', 'mod ') + monthLong(before), 90: L('vs the 3 months before', 'mod de 3 måneder før'), 365: L('vs the year before', 'mod året før') }[p] || ''}`;
   const B = anBuckets(p, since, now), mx = Math.max(1e-9, ...B.map((x) => x.v));
   const cur = B[B.length - 1];
-  const st = strength(p, 40), by = setsPerMuscle(since), nMus = BODY_MUSCLES.filter((m) => (by[m] || 0) > 0).length;
+  const by = setsPerMuscle(since), nMus = BODY_MUSCLES.filter((m) => (by[m] || 0) > 0).length;
   // your best time: the weekday you lift heaviest on, at the time you usually start
   const D = ptData(), Hb = ptHabit(), V = ptVerdict(D);
   const days = Object.keys(D.day || {}).map(Number).filter((k) => D.day[k].eff !== null && D.day[k].eff !== undefined);
   const bd = days.length ? days.sort((x, y) => D.day[y].eff - D.day[x].eff)[0] : (Hb.usual && Hb.usual.length ? Hb.usual[0] : null);
   const at = bd !== null && Hb.times && Hb.times[bd] ? Hb.times[bd].at : Hb.time ? Hb.time.at : '';
   const best = bd === null ? '—' : (L(WEEKDAYS[bd].slice(0, 3), PT_DAY_DA[bd].slice(0, 3)) + (at ? ' ' + at : ''));
-  const ids = [...new Set(H.filter((w) => w.start >= since).flatMap((w) => w.ex.map((e) => e.exId)))].filter((id) => !isCardio(id));
-  const stall = ids.map((id) => ({ id, s: stallInfo(id) })).filter((x) => x.s).sort((x, y) => x.s.since - y.s.since)[0];
+  const stall = stalledIn(all ? 'all' : p)[0];
   const tile = (id, s2, tab, k, v) => `<button class="katile" data-act="openAn" data-s="${s2}"${tab ? ` data-tab="${tab}"` : ''} id="${id}"><span class="kak">${k}</span><span class="kav cu">${v}</span></button>`;
   const ins = (id, act, extra, t, x) => `<button class="kains" data-act="${act}"${extra} id="${id}"><span class="kait">${t}</span><span class="kaix">${x}</span></button>`;
   const per = [[30, L('Month', 'Måned')], [90, L('3 mo', '3 mdr')], [365, L('Year', 'År')], ['all', L('All', 'Alt')]];
@@ -7123,14 +7195,14 @@ function analysisHtml() {
       <span class="kabars${animIf('ovBars', String(p) + all)}" role="img" aria-label="${esc(L(`Workouts per week, ${perLast(p) || L('all your training', 'al din træning')}. ${p <= 120 ? 'This week' : 'Lately'} ${fmtNum(Math.round(cur.v * 10) / 10)}`, `Træninger om ugen, ${perLast(p) || 'al din træning'}. ${p <= 120 ? 'Denne uge' : 'For nylig'} ${fmtNum(Math.round(cur.v * 10) / 10)}`))}">${B.map((x, i) => `<span class="kab"><span class="kabw"><span class="kabf${x.cur ? ' cur' : ''}" style="height:${x.v ? Math.max(2, x.v / mx * 100).toFixed(1) : 0}%;animation-delay:${i * 22}ms"></span></span><span class="kabl">${x.lab || ''}</span></span>`).join('')}</span></button>
     <div class="kagrid">
       ${tile('ovStrength', 'training', 'graph', L('Estimated strength', 'Estimeret styrke'), st.pct === null ? '—' : esc(fmtPct(st.pct)))}
-      ${tile('ovSets', 'training', '', L('Hard sets a week', 'Hårde sæt om ugen'), fmtNum(Math.round(P.sets / weeks)))}
+      ${tile('ovSets', 'training', '', !all && p === 30 ? L(`Hard sets in ${monthLong(now)}`, `Hårde sæt i ${monthLong(now)}`) : L('Hard sets', 'Hårde sæt'), fmtNum(P.sets))}
       ${tile('ovBest', 'patterns', '', L('Your best time', 'Dit bedste tidspunkt'), esc(best))}
       ${tile('ovMuscles', 'muscles', '', L('Muscles trained', 'Muskler trænet'), nMus)}</div>
     <h2 class="kah">${L('Insights', 'Indsigt')}</h2>
     <div class="kainsl">${ins('ovPattern', 'openAn', ' data-s="patterns"', ptEsc(V[0]), esc(V[1]))}
-      ${stall ? ins('ovStall', 'openLift', ` data-id="${esc(stall.id)}"`, esc(L(`${exName(stall.id)} has stalled`, `${exName(stall.id)} står stille`)), esc(L(`Since ${fmtDM(stall.s.since)}. Try ${fmtTarget(nextTarget(stall.id))} next time`, `Siden ${fmtDM(stall.s.since)}. Prøv ${fmtTarget(nextTarget(stall.id))} næste gang`)))
+      ${stall ? ins('ovStall', 'openLift', ` data-id="${esc(stall.id)}"`, esc(L(`${exName(stall.id)} has stalled`, `${exName(stall.id)} står stille`)), esc(L(`Since ${fmtDM(stall.s.since)}. Try ${fmtTarget(nextTarget(stall.id))} next time`, `Siden ${fmtDM(stall.s.since).replace(/\.$/, '')}. Prøv ${fmtTarget(nextTarget(stall.id))} næste gang`)))
         : ins('ovHabit', 'openAn', ' data-s="patterns"', L('Your rhythm', 'Din rytme'), esc(ptHabitText(Hb)))}</div>
-    <div class="kalinks"><button class="kalink" data-act="openReview" id="reviewCard">${L('Review', 'Gennemgang')}</button><button class="kalink" data-act="openAn" data-s="readiness" id="ovReady">${L('Muscles', 'Muskler')}</button><button class="kalink" data-act="openAn" data-s="bodyProgress" id="ovBody">${L('Body', 'Krop')}</button></div>
+    <div class="kalinks"><button class="kalink" data-act="openReview" id="reviewCard">${L('Review', 'Gennemgang')}</button><button class="kalink" data-act="openAn" data-s="readiness" id="ovReady">${L('Muscles', 'Muskler')}</button><button class="kalink" data-act="openAn" data-s="bodyProgress" id="ovBody">${L('Body', 'Krop')}</button><button class="kalink kahow" data-act="openHowCalc" id="ovHow">${L('How it is calculated', 'Sådan regnes det ud')}</button></div>
     ${widgetsHtml()}
     ${lastWorkoutHtml()}</section>`;
 }
@@ -7142,14 +7214,14 @@ const reviewNavHtml = () => `<button class="acard rvcard" data-act="openReview" 
 let EXL = { items: [], st: { pct: null, count: 0, byId: {} } }; // the lift list behind the search field
 function vTraining() {
   freshView();
-  const p = ui.period, m = ui.tmetric || 'volume', tb = ui.trTab || 'graph', now = Date.now(), since = now - p * DAY, W = chartW();
+  const p = ui.period, m = ui.tmetric || 'volume', tb = ui.trTab || 'graph', since = periodOf(p).since, W = chartW();
   const T = trainSums(m, p), G = liftGroups(p); EXL = { items: G.items, st: G.st };
   const pane = tb === 'history' ? historyPaneHtml(since) : tb === 'insights' ? insightsPaneHtml(p, since, W) : graphPaneHtml(p, since, W);
   const chip = `<div class="hchip"><button class="pchip" id="perChip" data-act="popMenu" data-id="trPerTop" aria-haspopup="menu" aria-expanded="${ui.popMenu === 'trPerTop'}" aria-label="${L('Period', 'Periode')}: ${esc(perName(p))}">${esc(perName(p))}<span class="chev">${ICON.chev}</span></button>${popHtml('trPerTop', periodItems(perName), 'down right')}</div>`;
   return `<main class="screen apage" id="trainingPage">${pageHead(L('Training', 'Træning'), chip)}
     <section class="trhead" id="trainChart"><div class="hnum cu" id="trainTotal">${esc(fmtTotal(m, T.cur))}</div><div class="hsub" id="trainChange">${changeLine(periodChange(T.cur, T.prev, p), p)}</div></section>
     <div class="pseg" role="group" aria-label="${L('What to show', 'Hvad der vises')}">${Object.keys(TMETRIC).map((k) => `<button data-act="tmetric" data-m="${k}" aria-pressed="${m === k}">${TMETRIC[k].name()}</button>`).join('')}</div>
-    <div class="chartbox">${state.history.length ? barChartSvg(T.B, m, p, W, 264, animIf('bars', m + p)) : `<div class="empty">${L('Log a workout to see your training here.', 'Log en træning for at se din træning her.')}</div>`}</div>
+    <div class="chartbox">${state.history.length ? barChartSvg(T.B, m, p, W, 264, animIf('bars', m + p)) + (T.B.some((b) => b.in < b.v) ? `<div class="ak trlight">${L(`Lighter: before ${monthLong(since)}, not in the total`, `Lysere: før ${monthLong(since)}, ikke med i tallet`)}</div>` : '') : `<div class="empty">${L('Log a workout to see your training here.', 'Log en træning for at se din træning her.')}</div>`}</div>
     ${reviewNavHtml()}
     <section class="strhead"><span class="hnum2 cu" id="strPct">${G.st.pct === null ? '—' : esc(fmtPct(G.st.pct))}</span><span class="hsub2">${G.st.count ? L('across', 'over') + ' ' + G.st.count + ' ' + L(G.st.count === 1 ? 'lift' : 'lifts', 'løft') : L('No strength change to show yet', 'Ingen styrkeændring at vise endnu')}</span></section>
     <div class="pseg" role="tablist" aria-label="${L('Strength views', 'Visninger')}">${[['graph', L('Graph', 'Graf')], ['history', L('History', 'Historik')], ['insights', L('Insights', 'Indsigt')]].map(([v, l]) => `<button role="tab" data-act="trTab" data-v="${v}" aria-pressed="${tb === v}" aria-selected="${tb === v}">${l}</button>`).join('')}</div>
@@ -7157,11 +7229,11 @@ function vTraining() {
   </main>${periodPillHtml()}`;
 }
 const periodPillHtml = () => `<div class="ppwrap${ui.pillOn || ui.popMenu === 'trPer' ? '' : ' off'}">${popHtml('trPer', periodItems(perName), 'up')}<button class="ppill" id="periodPill" data-act="popMenu" data-id="trPer" aria-haspopup="menu" aria-expanded="${ui.popMenu === 'trPer'}" aria-label="${L('Period', 'Periode')}: ${esc(perName(ui.period))}">${esc(perName(ui.period))}</button></div>`;
-function graphPaneHtml(p, since, W) {
-  const st = strength(p, Math.min(p, 120)), now = Date.now(); // a point a day (every third day on Year): flat between sessions, a step when a lift moves
+function graphPaneHtml(p, _since, W) {
+  const st = strength(p, Math.min(p, 120)), { now, since } = period(p); // a point a day (every third day on Year): flat between sessions, a step when a lift moves
   const chart = st.pct === null ? `<div class="empty">${L('Needs at least two sessions of a lift in this period.', 'Kræver mindst to træninger af et løft i perioden.')}</div>`
     : lineChartSvg({ pts: st.series.map((v, i) => [since + (now - since) * i / (st.series.length - 1), v]), t0: since, t1: now, W, H: 240, zero: true, minSpan: 0.03, id: 'strChart',
-      fmt: (v) => (v < 0 ? '−' : '') + fmtNum(Math.abs(Math.round(v * 1000) / 10)) + '%', anim: animIf('line', 'g' + p), label: L('Estimated strength, median change since the start of the period', 'Estimeret styrke, medianændring siden periodens start') });
+      fmt: (v) => (v < 0 ? '−' : '') + fmtNum(Math.abs(Math.round(v * 1000) / 10)) + '%', anim: animIf('line', 'g' + p), label: L('Estimated strength, average change since the start of the period', 'Estimeret styrke, gennemsnitlig ændring siden periodens start') });
   return `${chart}
     <div class="exsearch"><label class="sfield">${ICO_SEARCH}<input id="exQ" type="search" placeholder="${L('Search exercises', 'Søg i øvelser')}" value="${esc(ui.exQ || '')}" data-input="exSearch" autocomplete="off" autocapitalize="off" enterkeyhint="search" aria-label="${L('Search exercises', 'Søg i øvelser')}"></label>
       <button class="fbtn" data-act="exFilter" aria-label="${L('Sort exercises', 'Sortér øvelser')}">${ICO_SORT}</button></div>
@@ -7181,8 +7253,8 @@ function exListHtml() {
   return `<div class="llist" data-sort="${sort}">${all}${rows}${none}</div>${more}`;
 }
 function historyPaneHtml(since) {
-  const W = state.history.filter((w) => w.start >= since).slice().reverse(), cap = ui.histAll ? W.length : 8;
-  const rows = W.slice(0, cap).map((w) => { const v = TMETRIC.volume.of(w), n = w.ex.reduce((t, e) => t + e.sets.filter((x) => !isWarm(x)).length, 0);
+  const W = nums(since, numNow() + 1).W.slice().reverse(), cap = ui.histAll ? W.length : 8;
+  const rows = W.slice(0, cap).map((w) => { const v = TMETRIC.volume.of(w), n = setsOf(w);
     return `<button class="lrow" data-act="openWorkout" data-id="${esc(w.id)}"><span class="lmain"><span class="lname">${esc(w.name)}</span><span class="lsub">${esc(fmtWDM(w.start))} · ${esc(fmtHM((w.end - w.start) / 60000))}</span></span>
       <span class="ld"><span style="display:block">${v ? fmtNum(Math.round(v)) + ' kg' : '—'}</span><span class="lsub">${n} ${L(n === 1 ? 'set' : 'sets', 'sæt')}</span></span></button>`; }).join('');
   return `${calendarHtml()}
@@ -7191,7 +7263,7 @@ function historyPaneHtml(since) {
     ${W.length > 8 ? `<div class="morewrap"><button class="morebtn" data-act="histAll">${ui.histAll ? L('Show fewer', 'Vis færre') : L('Show all', 'Vis alle') + ' ' + W.length}</button></div>` : ''}`;
 }
 function insightsPaneHtml(p, since, W) {
-  const now = Date.now(), d = new Date(now), mS = new Date(d.getFullYear(), d.getMonth(), 1).getTime(), mE = new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime(), pS = new Date(d.getFullYear(), d.getMonth() - 1, 1).getTime();
+  const now = numNow(), d = new Date(now), mS = new Date(d.getFullYear(), d.getMonth(), 1).getTime(), mE = new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime(), pS = new Date(d.getFullYear(), d.getMonth() - 1, 1).getTime();
   const a = monthCurve(mS, mE, now + 1), b = monthCurve(pS, mS, mS);
   let mvm = `<div class="empty">${L('Train a lift this month to compare it with last month.', 'Træn et løft i denne måned for at sammenligne med sidste måned.')}</div>`;
   if (a) {
@@ -7214,11 +7286,10 @@ function insightsPaneHtml(p, since, W) {
       <div class="mvmleg"><span><i style="background:#F4F4F2"></i>${L('This month', 'Denne måned')}</span>${b ? `<span><i style="background:#8E8E93"></i>${L('Last month', 'Sidste måned')}</span>` : ''}</div>
       <div><div class="mvmbig" id="mvmNow">${esc(fmtPct(A1))} ${L('this month', 'denne måned')}</div><div class="ak">${esc(rel)}</div></div>`;
   }
-  const ch = liftChanges(since, now + 1), gains = ch.filter((x) => x.pct > 0.001).sort((x, y) => y.pct - x.pct).slice(0, 5);
-  const ids = [...new Set(workoutsIn(since, now + 1).flatMap((w) => w.ex.map((e) => e.exId)))].filter((id) => !isCardio(id));
-  const stalled = ids.map((id) => ({ id, s: stallInfo(id) })).filter((x) => x.s).sort((x, y) => x.s.since - y.s.since);
+  const { cur: A, prev: B, full, str } = period(p);
+  const gains = liftChanges(str).filter((x) => x.pct > 0.001).sort((x, y) => y.pct - x.pct).slice(0, 5);
+  const ids = Object.keys(A.ex).filter((id) => !isCardio(id)), stalled = stalledIn(p);
   const row = (id, right, sub, cls) => `<button class="lrow" data-act="openLift" data-id="${esc(id)}"><span class="lmain"><span class="lname">${esc(exName(id))}</span><span class="lsub">${sub}</span></span><span class="ld${cls ? ' ' + cls : ''}">${right}</span></button>`;
-  const A = periodStats(since, now + 1), B = periodStats(since - p * DAY, since), full = state.history.length && state.history[0].start <= since - p * DAY;
   const cmp = [[L('Workouts', 'Træninger'), A.n, B.n, (v) => fmtNum(v)], [L('Hard sets', 'Hårde sæt'), A.sets, B.sets, (v) => fmtNum(v)], [L('Volume', 'Volumen'), A.vol, B.vol, (v) => fmtNum(Math.round(v)) + ' kg'], [L('Time', 'Tid'), A.min, B.min, (v) => fmtHM(v)]];
   return `<div class="insintro"><h2>${L('Find your training patterns', 'Find dine træningsmønstre')}</h2><p>${L('Your biggest gains, your plateaus and how your training compares over time.', 'Din største fremgang, hvor du står stille, og hvordan din træning udvikler sig over tid.')}</p></div>
     ${patternCardHtml('insPattern')}
@@ -7229,7 +7300,7 @@ function insightsPaneHtml(p, since, W) {
       ${stalled.length ? stalled.slice(0, ui.plAll ? stalled.length : 5).map((x) => { const t = nextTarget(x.id); return row(x.id, `<span class="acc">${L('try', 'prøv')} ${esc(fmtTarget(t))}</span>`, L('No progress since', 'Ingen fremgang siden') + ' ' + esc(fmtDM(x.s.since))); }).join('')
         : `<div class="empty">${ids.length ? L('Nothing has stalled. Every lift beat its earlier best within its last 4 sessions.', 'Intet står stille. Alle løft har slået deres tidligere bedste inden for de sidste 4 træninger.') : L('Log a few sessions of a lift to spot plateaus.', 'Log et par træninger af et løft for at se, om noget står stille.')}</div>`}</section>
     ${stalled.length > 5 ? `<div class="morewrap" style="margin-top:-12px"><button class="morebtn" data-act="plAll">${ui.plAll ? L('Show fewer', 'Vis færre') : L('Show all', 'Vis alle') + ' ' + stalled.length}</button></div>` : ''}
-    <section class="acard static" id="insCompare"><span><span class="at">${L('Against the period before', 'Mod perioden før')}</span><span class="ak" style="display:block">${esc(perName(p))} ${L('against', 'mod')} ${esc(periodWord(p))}</span></span>
+    <section class="acard static" id="insCompare"><span><span class="at">${L('Against the period before', 'Mod perioden før')}</span><span class="ak" style="display:block">${p === 30 ? esc(L(`${monthLong(now)} against ${monthLong(period(p).before)}`, `${monthLong(now)} mod ${monthLong(period(p).before)}`)) : `${esc(perName(p))} ${L('against', 'mod')} ${esc(periodWord(p))}`}</span></span>
       ${cmp.map(([k, a, b, f]) => { const mx = Math.max(a, full ? b : 0, 1e-9); return `<div class="cmprow"><div class="cmphead"><span>${esc(k)}</span><span><b>${esc(f(a))}</b>${full ? ` <span class="muted">${L('vs', 'mod')} ${esc(f(b))}</span>` : ''}</span></div>
         <span class="cmpbar"><span class="now" style="width:${(a / mx * 100).toFixed(1)}%"></span></span>${full ? `<span class="cmpbar"><span style="width:${(b / mx * 100).toFixed(1)}%"></span></span>` : ''}</div>`; }).join('')}
       ${full ? `<div class="mvmleg"><span><i style="background:#EDEDEB"></i>${esc(perName(p))}</span><span><i style="background:#5C5C61"></i>${L('Before', 'Før')}</span></div>` : `<div class="ak">${L('Nothing earlier to compare with yet', 'Intet tidligere at sammenligne med endnu')}</div>`}</section>
@@ -7282,7 +7353,8 @@ function ptLight(H, lifts) { // planned light workouts: at least 7% under what t
   const d = H.map(() => []); lifts.forEach((a) => a.forEach((x, j) => { const near = a.slice(Math.max(0, j - 4), j + 5).filter((y) => y !== x && Math.abs(y.t - x.t) <= PT_NEAR); if (near.length > 2) d[x.i].push(x.v - median(near.map((y) => y.v))); }));
   return d.map((a) => a.length > 0 && median(a) <= -0.07);
 }
-function ptData(now = Date.now()) { // { n, time, day, often, finds }: the clearest difference is found first and taken out, then the rest is looked at again. So one weak Monday does not make the other days look strong
+const ptData = (now) => (now === undefined ? keep('pt', ptDataAt) : ptDataAt(now));
+function ptDataAt(now) { // { n, time, day, often, finds }: the clearest difference is found first and taken out, then the rest is looked at again. So one weak Monday does not make the other days look strong
   const all = state.history.filter((w) => w.start <= now).sort((a, b) => a.start - b.start), H = all.filter((w) => w.start >= now - PT_DAYS * DAY), lifts = ptLifts(H), light = ptLight(H, lifts), cut = all.length - H.length;
   const dn = all.map((w) => { const d = new Date(ptDate(w.start)); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY; }), K = { time: H.map((w) => ptTime(w.start)), day: H.map((w) => ptDay(w.start)) };
   K.often = H.map((w, i) => { if (light[i]) return null; let n = 1; for (let j = cut + i - 1; j >= 0 && dn[j] > dn[cut + i] - 7; j--) n++; return Math.max(2, Math.min(6, n)); }); // workouts in the 7 days up to and with this one; an easy week also has fewer workouts, and that is not the days' fault
@@ -7304,7 +7376,8 @@ function ptUsual(H) { // the usual start time: a workout time with most of the o
   const rel = ms.map((m) => (m - from + 1440) % 1440), mid = median(rel), near = rel.filter((m) => Math.abs(m - mid) <= 75).length;
   return { at: ptClock((Math.round((mid + from) / 15) * 15) % 1440), steady: near / rel.length >= 0.65 };
 }
-function ptHabit(now = Date.now()) { // the last 8 weeks, or since you came back from a break of 3 weeks or more: how often, which days, what time
+const ptHabit = (now) => (now === undefined ? keep('pth', ptHabitAt) : ptHabitAt(now));
+function ptHabitAt(now) { // the last 8 weeks, or since you came back from a break of 3 weeks or more: how often, which days, what time
   const today = ptDate(now + 1), from = new Date(today); from.setDate(from.getDate() - 55);
   let W = state.history.filter((w) => w.start <= now).sort((a, b) => a.start - b.start), b = 0; for (let i = 1; i < W.length; i++) if (ptDate(W[i].start) - ptDate(W[i - 1].start) >= 20.9 * DAY) b = i;
   const s0 = W.length ? Math.max(from.getTime(), ptDate(W[b].start)) : 0; W = W.filter((w) => ptDate(w.start) >= s0);
@@ -7375,8 +7448,8 @@ function vPatterns() {
 /* ---- Muscle activity: where your sets went ---- */
 function vMuscles() {
   freshView();
-  const p = ui.period, now = Date.now(), since = now - p * DAY, G = liftGroups(p), by = setsPerMuscle(since), rd = readiness();
-  const split = muscleSplit(workoutsIn(since, now + 1)), anyM = BODY_MUSCLES.some((m) => by[m]);
+  const p = ui.period, { since, cur } = period(p), G = liftGroups(p), by = setsPerMuscle(since), rd = readiness();
+  const split = muscleSplit(cur.W), anyM = BODY_MUSCLES.some((m) => by[m]);
   return `<main class="screen apage" id="musclesPage">${pageHead(L('Muscle activity', 'Muskelaktivitet'))}
     <div class="ddwrap"><button class="ddbtn" id="musPer" data-act="popMenu" data-id="musPer" aria-haspopup="menu" aria-expanded="${ui.popMenu === 'musPer'}">${esc(perOver(p))}<span class="chev">${ICON.chev}</span></button>${popHtml('musPer', periodItems(perOver), 'down')}</div>
     <section class="actbody">${bodyMapHtml(actFill(by), L('Sets per muscle on the body: ', 'Sæt per muskel på kroppen: ') + (anyM ? BODY_MUSCLES.filter((m) => by[m]).map((m) => mName(m) + ' ' + by[m]).join(', ') : L('none', 'ingen')), 'actMap', null, true)}
@@ -7417,8 +7490,194 @@ function vReadiness() {
     <div class="kagrid krcg"><div class="katile"><span class="kak">${L('Muscles ready', 'Muskler klar')}</span><span class="kav cu">${L(`${nReady} of ${BODY_MUSCLES.length}`, `${nReady} af ${BODY_MUSCLES.length}`)}</span></div><div class="katile"><span class="kak">${L('Fits today', 'Passer i dag')}</span><span class="kav">${esc(fits)}</span></div></div>
     ${state.history.length ? `<div class="krcl" id="recRows">${rows}</div>` : `<div class="krvbox" style="margin-top:12px">${L('Log a workout to see how your muscles recover.', 'Log en træning for at se, hvordan dine muskler restituerer.')}</div>`}
     ${recoveryHtml()}
-    <section class="krvbox krcready" id="readyCard"><span class="kak">${L('Muscle readiness', 'Muskelparathed')}</span><span class="krcpct"><span class="cu" id="readyPct">${rd.pct}</span> %</span></section>
+    <section class="krvbox krcready" id="readyCard"><span class="kak">${L('Muscle readiness', 'Muskelparathed')}</span><span class="krcpct"><span class="cu" id="readyPct">${rd.pct}</span>%</span></section>
     <p class="krvnote" style="margin:8px 0 0">${L(`Readiness is the average recovery of your ${BODY_MUSCLES.length} muscle groups. Each muscle needs 24 hours plus 6 per hard set, more if it was more than you are used to, plus half of any rest still left from before: between 24 and 96 hours.`, `Parathed er gennemsnittet af restitutionen i dine ${BODY_MUSCLES.length} muskelgrupper. Hver muskel skal bruge 24 timer plus 6 pr. hårdt sæt, mere hvis det var mere, end du er vant til, plus halvdelen af den hvile, der stadig mangler fra før: mellem 24 og 96 timer.`)}</p>
+  </main>`;
+}
+
+/* ---- How it is calculated (0.53): one row per number, each worked through with your own training ----
+   The numbers come from "The numbers: one place" above, never from state.history. A line shows as few decimals as it takes for the lines to
+   give the total you can see; more than 5 lines become "and N more" with their sum. */
+const HC_F = {}, HC_MAX = 5;
+const hcR = (n, d) => Math.round((n + Number.EPSILON) * 10 ** d) / 10 ** d + 0; // rounded, and never −0
+const hcN = (n, d = 2) => (HC_F[d] = HC_F[d] || new Intl.NumberFormat('da-DK', { maximumFractionDigits: d })).format(hcR(n, d));
+const hcD = (a, b, fits) => { for (let d = a; d < b; d++) if (fits(d)) return d; return b; }; // the fewest decimals, from a to b, that make the sum fit
+const hcSum = (vals, d) => hcR(vals.reduce((t, v) => t + hcR(v, d), 0), d); // adds up what is shown, not what is behind it
+const hcPct = (v, d) => { const x = hcR(v * 100, d); return x ? (x > 0 ? '+' : '−') + hcN(Math.abs(x), d) + '%' : '±0%'; };
+const hcSet = (s) => (s.kg > 0 ? hcN(s.kg, 3) + ' kg' : 'BW') + ' × ' + s.reps;
+const hcE1 = (s) => (s.kg > 0 ? `${hcN(s.kg, 3)} kg × (1 + ${s.reps} ÷ 30)` : `${s.reps} reps`);
+const hcRow = (a, v, sub, id) => `<div class="hcr"><span class="hca">${esc(a)}${[].concat(sub || []).map((x) => `<span class="hcs">${esc(x)}</span>`).join('')}</span>${v == null ? '' : `<span class="hcv"${id ? ` id="${id}"` : ''}>${esc(v)}</span>`}</div>`;
+const hcTot = (a, v, id, sub) => hcRow(a, v, sub, id).replace('class="hcr"', 'class="hcr hct"');
+const hcNote = (t) => `<p class="hcnote">${esc(t)}</p>`;
+const hcCap = (items, sum, more) => items.slice(0, HC_MAX).map((x) => hcRow(x.a, x.v, x.s)).join('') + (items.length > HC_MAX ? hcRow(more(items.length - HC_MAX), sum(items.slice(HC_MAX))) : ''); // [{ a, v, s }]
+const hcWk = (n) => n + ' ' + L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger');
+const hcMoreW = (n) => L(`and ${n} more ${n === 1 ? 'workout' : 'workouts'}`, `og ${hcWk(n)} mere`);
+const hcPer = (ok) => [30, 90, 365, 'all'].find((p) => ok(period(p))); // this month, or the shortest period that has something in it
+const hcIn = (p) => (p === 30 ? L('in ', 'i ') + monthLong(numNow()) : p === 90 ? L('in the last 3 months', 'i de seneste 3 måneder') : p === 365 ? L('in the last 12 months', 'i de seneste 12 måneder') : L('in all your training', 'i al din træning'));
+const hcChip = (p) => (p === 'all' ? L('All', 'Alt') : p === 90 ? L('3 mo', '3 mdr') : perName(p)); // as the choice reads on Analysis
+const hcOn = (p) => L(`The same number is on Analysis when you choose ${hcChip(p)}.`, `Det samme tal står under Analyse, når du vælger ${hcChip(p)}.`);
+// each returns { s: the line under the title, h: your numbers }, or { none: what to log }
+const HC_MINE = {
+  sets() {
+    const p = hcPer((P) => P.cur.sets); if (!p) return { none: L('Log a workout with weights to see your hard sets worked out here.', 'Log en træning med vægte for at se dine hårde sæt regnet ud her.') };
+    const { W, sets } = period(p).cur, ws = W.filter((w) => wNum(w).sets).reverse(), one = ws.length === 1;
+    const lines = one ? [...byLift(ws[0].ex)].map(([id, x]) => { const n = hardOf({ exId: id, sets: x }), warm = x.filter(isWarm).length; return { a: exName(id), n, v: fmtNum(n), s: warm ? L(`${x.length} sets, ${warm} ${warm === 1 ? 'is a warm-up' : 'are warm-ups'}`, `${x.length} sæt, heraf ${warm} opvarmning`) : '' }; })
+      : ws.map((w) => { const n = wNum(w).sets; return { a: w.name, n, v: fmtNum(n), s: fmtWDM(w.start) }; });
+    return { s: L(`${fmtNum(sets)} ${hcIn(p)}`, `${fmtNum(sets)} ${hcIn(p)}`),
+      h: (one ? hcNote(`${ws[0].name}, ${fmtWDM(ws[0].start)}`) : '') + hcCap(lines, (r) => fmtNum(hcSum(r.map((x) => x.n), 0)), one ? (n) => L(`and ${n} more ${n === 1 ? 'exercise' : 'exercises'}`, `og ${n} ${n === 1 ? 'øvelse' : 'øvelser'} mere`) : hcMoreW)
+        + hcTot(L('Hard sets ', 'Hårde sæt ') + hcIn(p), fmtNum(sets), 'hcSets') + hcNote(hcOn(p)) };
+  },
+  volume() {
+    const w = [...period('all').cur.W].reverse().find((x) => wNum(x).vol > 0); if (!w) return { none: L('Log a set with weight on to see the volume worked out here.', 'Log et sæt med vægt på for at se volumen regnet ud her.') };
+    const vol = wNum(w).vol, X = [...byLift(w.ex)].map(([id, x]) => ({ id, warm: x.filter(isWarm).length, x: x.filter((s) => isWeightSet(s) && !isWarm(s)) })).filter((e) => volOf(e.x) > 0);
+    const one = (s, d) => hcR(hcR(s.kg, d) * s.reps, d), of = (e, d) => hcSum(e.x.map((s) => one(s, d)), d), all = (d) => hcR(X.reduce((t, e) => t + of(e, d), 0), d);
+    const d = hcD(2, 5, (k) => Math.round(all(k)) === Math.round(vol)), kg = (v) => hcN(v, d) + ' kg', e = X[0], rest = X.slice(1), total = all(d), whole = total === Math.round(total);
+    const tot = fmtNum(Math.round(vol)) + ' kg', name = L('The whole workout', 'Hele træningen');
+    return { s: L(`${tot} in your last workout`, `${tot} i din seneste træning`),
+      h: hcNote(`${exName(e.id)} ${L('from', 'fra')} ${w.name}, ${fmtWDM(w.start)}`)
+        + hcCap(e.x.map((s) => ({ a: `${hcN(s.kg, d)} kg × ${s.reps}`, n: one(s, d), v: kg(one(s, d)) })), (r) => kg(hcSum(r.map((x) => x.n), d)), (n) => L(`and ${n} more ${n === 1 ? 'set' : 'sets'}`, `og ${n} sæt mere`))
+        + (e.warm ? hcNote(L(`${e.warm} warm-up ${e.warm === 1 ? 'set is' : 'sets are'} left out`, `${e.warm} opvarmningssæt er ikke talt med`)) : '')
+        + (rest.length ? hcTot(exName(e.id), kg(of(e, d))) + hcCap(rest.map((q) => ({ a: exName(q.id), n: of(q, d), v: kg(of(q, d)) })), (r) => kg(hcSum(r.map((x) => x.n), d)), (n) => L(`and ${n} more ${n === 1 ? 'exercise' : 'exercises'}`, `og ${n} ${n === 1 ? 'øvelse' : 'øvelser'} mere`)) : '')
+        + (whole ? hcTot(name, tot, 'hcVolume') : hcTot(name, kg(total)) + hcRow(L('Shown in whole kg', 'Vises i hele kg'), tot, '', 'hcVolume'))
+        + hcNote(L('The same number is on the workout.', 'Det samme tal står på træningen.')) };
+  },
+  days() {
+    const any = state.history.length > 0;
+    const rows = PERS.map((p) => { const P = period(p), f = (t) => (p === 365 ? fmtDate(t) : fmtDM(t)).replace(/ /g, '\u00a0'); // a date stays on one line
+      return hcRow(perName(p), any ? hcWk(P.cur.n) : null, [`${f(P.since)} – ${f(P.now)}`, `${L('Before that', 'Perioden før')}: ${f(P.before)} – ${f(P.bEnd - 1)}${P.full ? ', ' + hcWk(P.prev.n) : ''}`], 'hcDays' + p); }).join('');
+    const A = period('all');
+    return { s: `${perName(30)}: ${fmtDM(period(30).since)} – ${fmtDM(numNow())}`,
+      h: rows + (any ? hcRow(L('All', 'Alt'), hcWk(A.cur.n), L(`From your first workout, ${fmtDate(A.since)}`, `Fra din første træning, ${fmtDate(A.since)}`), 'hcDaysall') : '') };
+  },
+  week() {
+    const p = hcPer((P) => P.cur.n); if (!p) return { none: L('Log a workout to see your averages a week worked out here.', 'Log en træning for at se dine gennemsnit om ugen regnet ud her.') };
+    const P = period(p), { now, weeks, cur: { n, sets } } = P, from = Math.max(P.since, startOfDay(state.history[0].start)), days = (now - from) / DAY, short = days <= 7;
+    const r1 = (v) => fmtNum(Math.round(v * 10) / 10), a = r1(P.perWeek), b = fmtNum(Math.round(sets / weeks));
+    const d = short ? 0 : hcD(1, 5, (k) => r1(n / hcR(weeks, k)) === a && fmtNum(Math.round(sets / hcR(weeks, k))) === b), dd = hcD(1, 6, (k) => hcR(hcR(days, k) / 7, d) === hcR(weeks, d)), wk = hcN(weeks, d);
+    return { s: L(`${a} ${a === '1' ? 'workout' : 'workouts'} a week`, `${a} ${a === '1' ? 'træning' : 'træninger'} om ugen`),
+      h: hcRow(L('Workouts ', 'Træninger ') + hcIn(p), fmtNum(n)) + (sets ? hcRow(L('Hard sets ', 'Hårde sæt ') + hcIn(p), fmtNum(sets)) : '')
+        + (short ? hcRow(L('Weeks', 'Uger'), '1', L(`${fmtDM(from)} is less than a week ago, so it counts as 1`, `Der er under en uge siden ${fmtDM(from)}, så det regnes som 1`)) : hcRow(L(`Weeks since ${fmtDM(from)}`, `Uger siden ${fmtDM(from)}`), wk, L(`${hcN(days, dd)} days ÷ 7`, `${hcN(days, dd)} dage ÷ 7`)))
+        + hcTot(L('Workouts a week', 'Træninger om ugen'), a, 'hcWeek', `${fmtNum(n)} ÷ ${wk}`) + (sets ? hcTot(L('Hard sets a week', 'Hårde sæt om ugen'), b, 'hcWeekSets', `${fmtNum(sets)} ÷ ${wk}`) : '')
+        + hcNote(L(`Workouts a week is on Analysis when you choose ${hcChip(p)}.`, `Træninger om ugen står under Analyse, når du vælger ${hcChip(p)}.`) + (sets && p !== 'all' ? L(' Hard sets a week is under Training › Insights › In numbers.', ' Hårde sæt om ugen står under Træning › Indsigt › I tal.') : '')) };
+  },
+  e1() {
+    const id = Object.keys(liftRolling()).filter((x) => exById(x) && !isCardio(x)).sort((a, b) => lowConf(bestOf(a)) - lowConf(bestOf(b)) || liftSessions(b).length - liftSessions(a).length || liftE1(b) - liftE1(a))[0];
+    if (!id) return { none: L('Log a set with weight on to see your estimated 1RM worked out here.', 'Log et sæt med vægt på for at se din anslåede 1RM regnet ud her.') };
+    const b = bestOf(id), A = liftRolling()[id], c = A[A.length - 1].rs, kg = (s) => hcN(e1(s), 1) + ' kg';
+    const calc = (t, s, i) => hcRow(t, hcSet(s)) + (kg(s) === fmtE1(s) ? '' : hcRow(hcE1(s), kg(s))) + hcTot(kg(s) === fmtE1(s) ? hcE1(s) : L('Shown in whole kg', 'Vises i hele kg'), fmtE1(s), i);
+    return { s: `${exName(id)}, ${fmtE1(b)}`,
+      h: hcNote(L(`${exName(id)}, one of the lifts you do most`, `${exName(id)}, et af de løft, du laver mest`)) + calc(L('Your best set ever', 'Dit bedste sæt nogensinde'), b, 'hcE1')
+        + (fmtE1(c) === fmtE1(b) ? '' : calc(L('Your best set from the last 3 times', 'Dit bedste sæt fra de seneste 3 gange'), c, 'hcE1now'))
+        + hcNote(L('On the page for the lift, Graph shows the best of the last 3 times and Records shows the best ever.', 'På siden for løftet viser Graf det bedste fra de seneste 3 gange, og Rekorder viser det bedste nogensinde.')) };
+  },
+  strength() {
+    const p = hcPer((P) => P.str.count); if (!p) return { none: L('Do the same lift with weight in two workouts to see your strength worked out here.', 'Lav det samme løft med vægt i to træninger for at se din styrke regnet ud her.') };
+    const C = period(p).str, X = liftChanges(C).sort((a, b) => b.pct - a.pct), n = X.length, avg = fmtPct(C.pct), sum = (r, k) => hcSum(r.map((x) => x.pct * 100), k);
+    const d = hcD(1, 5, (k) => fmtPct(sum(X, k) / n / 100) === avg), pc = (r) => hcPct(sum(r, d) / 100, d);
+    const q = X[0], ea = e1(q.from), eb = e1(q.to), k = hcD(1, 5, (j) => hcPct(hcR(eb, j) / hcR(ea, j) - 1, d) === hcPct(q.pct, d));
+    return { s: `${avg} ${hcIn(p)}`,
+      h: hcCap(X.map((x) => ({ a: exName(x.id), pct: x.pct, v: hcPct(x.pct, d), s: `${fmtSet(x.from)} → ${fmtSet(x.to)}` })), pc, (m) => L(`and ${m} more ${m === 1 ? 'lift' : 'lifts'}, together`, `og ${m} løft mere, lagt sammen`))
+        + (n > 1 ? hcTot(L('Added together', 'Lagt sammen'), pc(X)) : '') + hcTot(L('Strength ', 'Styrke ') + hcIn(p), avg, 'hcStrength', n > 1 ? L(`${pc(X)} ÷ ${n} lifts`, `${pc(X)} ÷ ${n} løft`) : L('Only one lift so far', 'Kun ét løft indtil nu'))
+        + hcNote(L(`${exName(q.id)} gets its ${hcPct(q.pct, d)} from an estimated 1RM that went from ${hcN(ea, k)} kg to ${hcN(eb, k)} kg.`, `${exName(q.id)} får sine ${hcPct(q.pct, d)}, fordi den anslåede 1RM er gået fra ${hcN(ea, k)} kg til ${hcN(eb, k)} kg.`)) + hcNote(hcOn(p)) };
+  },
+  records() {
+    const p = hcPer((P) => P.cur.prs); if (!p) return { none: L('Beat your best set in a lift you have done before to see a record worked out here.', 'Slå dit bedste sæt i et løft, du har lavet før, for at se en rekord regnet ud her.') };
+    const { W, prs } = period(p).cur, ws = W.filter((w) => workoutPrs(w).length).reverse(), w = ws[0], R = workoutPrs(w);
+    const r = R.find((x) => x.set.kg > 0 && x.prior.kg > 0) || R[0], bw = !(r.set.kg > 0), first = !bw && !(r.prior.kg > 0), a = e1(r.prior), b = e1(r.set), d = bw ? 0 : hcD(1, 5, (k) => hcR(a, k) !== hcR(b, k)), u = (v) => (bw ? null : hcN(v, d) + ' kg');
+    return { s: L(`${fmtNum(prs)} ${hcIn(p)}`, `${fmtNum(prs)} ${hcIn(p)}`),
+      h: hcNote(L(`Your latest: ${exName(r.exId)}, ${fmtWDM(w.start)}`, `Din seneste: ${exName(r.exId)}, ${fmtWDM(w.start)}`))
+        + hcRow(L('Best before', 'Bedst før'), first ? null : u(a), hcE1(r.prior)) + hcRow(L('New best set', 'Nyt bedste sæt'), u(b), hcE1(r.set))
+        + hcTot(first ? L('With weight beats without', 'Med vægt slår uden vægt') : bw ? L(`${b} is more than ${a}`, `${b} er flere end ${a}`) : L(`${hcN(b, d)} is more than ${hcN(a, d)}`, `${hcN(b, d)} er mere end ${hcN(a, d)}`), L('Record', 'Rekord'))
+        + `<div class="hcgap"></div>` + hcCap(ws.map((x) => { const n = workoutPrs(x).length; return { a: x.name, n, v: fmtNum(n), s: fmtWDM(x.start) }; }), (y) => fmtNum(hcSum(y.map((x) => x.n), 0)), hcMoreW)
+        + hcTot(L('Records ', 'Rekorder ') + hcIn(p), fmtNum(prs), 'hcRecords') + (p === 'all' ? '' : hcNote(L(`The same number is under Training › Insights › In numbers when you choose ${perName(p)}.`, `Det samme tal står under Træning › Indsigt › I tal, når du vælger ${perName(p)}.`))) };
+  },
+  recovery() {
+    const now = Date.now(), R = recovery(now), S = recSessions(now), last = (m) => S[m].reduce((x, y) => (!x || y.readyAt > x.readyAt ? y : x), null);
+    const tired = BODY_MUSCLES.filter((m) => R[m].rec < 1).sort((a, b) => R[b].readyAt - R[a].readyAt)[0], m = tired || BODY_MUSCLES.filter((k) => S[k].length).sort((a, b) => last(b).readyAt - last(a).readyAt)[0];
+    if (!m) return { none: L('Log a workout with weights to see how the rest is worked out here.', 'Log en træning med vægte for at se, hvordan hvilen regnes ud her.') };
+    const x = last(m), base = 24 + 6 * x.n, cap = (v) => Math.min(REC_MAX, Math.max(REC_MIN, v)), h = (v, d = 2) => hcN(v, d) + ' ' + L('h', 't');
+    const d = hcD(2, 5, (k) => Math.round(cap(hcR(hcR(base * hcR(x.f, k), k) + hcR(x.half, k), k))) === x.h), a = hcR(base * hcR(x.f, d), d), sum = hcR(a + hcR(x.half, d), d);
+    const why = x.usual == null ? (x.why === 'back' ? L('Your first in a while for this muscle', 'Din første i et stykke tid for denne muskel') : L('New for this muscle', 'Nyt for denne muskel'))
+      : L(`You usually do ${hcN(x.usual)} for this muscle, now ${hcN(x.n)}`, `Du plejer ${hcN(x.usual)} for denne muskel, nu ${hcN(x.n)}`) + (x.why === 'back' ? L('. It is also your first in over 3 weeks', '. Det er også din første i over 3 uger') : '');
+    const el = (now - x.t) / 3600000, left = fmtIn(x.readyAt - now), e = hcD(0, 4, (k) => fmtIn((x.h - hcR(el, k)) * 3600000) === left), nm = mName(m);
+    return { s: tired ? `${nm}, ${left}` : L('Every muscle is ready', 'Alle muskler er klar'),
+      h: hcNote((tired ? L(`${nm}: the most rest left. `, `${nm} skal hvile længst. `) : L(`Every muscle is ready. The last one was ${nm}. `, `Alle muskler er klar. ${nm} blev det til sidst. `)) + L(`Trained ${fmtWDM(x.t)}`, `Trænet ${fmtWDM(x.t)}`))
+        + hcRow(L('Hard sets', 'Hårde sæt'), fmtNum(x.count)) + (x.n !== x.count ? hcRow(L('Weighed count, only for rest', 'Vægtet antal, kun til hvile'), hcN(x.n), L('A set to failure weighs 1,25 and a light set 0,5', 'Et sæt til failure vejer 1,25 og et let sæt 0,5')) : '')
+        + hcRow(`24 + 6 × ${hcN(x.n)}`, h(base)) + hcRow(`${hcN(base)} × ${hcN(x.f, d)}`, h(a, d), why) + (hcR(x.half, d) > 0 ? hcRow(L('Half of the rest still left from before', 'Halvdelen af den hvile, der manglede fra før'), '+' + h(x.half, d)) : '')
+        + hcTot(L('Rest in whole hours', 'Hvile i hele timer'), h(x.h, 0), 'hcRest', sum > REC_MAX ? L(`${h(sum, d)}, but never more than 96`, `${h(sum, d)}, men aldrig mere end 96`) : sum < REC_MIN ? L(`${h(sum, d)}, but never less than 24`, `${h(sum, d)}, men aldrig mindre end 24`) : '')
+        + hcRow(L('Time since the workout', 'Tid siden træningen'), tired && hcR(el, e) ? '−' + h(el, e) : h(el, 0)) + hcTot(nm, tired ? left : L('Ready', 'Klar'), 'hcReady') + hcNote(L('The same time is under Muscle recovery.', 'Den samme tid står under Muskelrestitution.')) };
+  },
+  streak() {
+    if (!state.history.length) return { none: L('Log a workout to start a streak and see it counted here.', 'Log en træning for at starte en streak og se den talt op her.') };
+    const st = streakInfo(), wk = weekKey(numNow()), here = nums(wk, weekBack(wk, -1)).n > 0, A = [];
+    for (let i = 0; i < st.n; i++) { const s = weekBack(wk, i + (here ? 0 : 1)), e = weekBack(s, -1); A.push({ a: rangeShort('week', { s, e }), v: hcWk(nums(s, e).n) }); }
+    const n = (k) => fmtStreakL({ n: k, per: 'week' }), last = period('all').cur.W;
+    return { s: n(st.n), h: hcCap(A, () => '', (k) => L(`and ${k} more ${k === 1 ? 'week' : 'weeks'} in a row`, `og ${k} ${k === 1 ? 'uge' : 'uger'} mere i træk`)).replace('<span class="hcv"></span>', '')
+      + hcTot(L('Streak', 'Streak'), n(st.n), 'hcStreak') + (st.n && here ? '' : hcNote(st.n ? L('You have not trained this week yet. The week is not over, so your streak is still alive.', 'Du har ikke trænet i denne uge endnu. Ugen er ikke slut, så din streak er stadig i live.')
+        : L(`Your last workout was ${fmtDM(last[last.length - 1].start)}. One workout this week starts a new streak.`, `Din seneste træning var ${fmtDM(last[last.length - 1].start)}. Én træning i denne uge starter en ny streak.`))) };
+  },
+  rank() {
+    const all = rankReady() ? rankAll() : [], X = all.filter((x) => !x.none).sort((a, b) => b.score - a.score);
+    if (!X.length) return { none: rankReady() ? L('Log a set in a ranked lift, like Bench Press or Squat, to see your rank worked out here.', 'Log et sæt i et løft med rank, fx Bench Press eller Squat, for at se din rank regnet ud her.') : L('Add your weight and sex, and log a lift like Bench Press or Squat, to see your rank worked out here.', 'Tilføj din vægt og dit køn, og log et løft som Bench Press eller Squat, for at se din rank regnet ud her.') };
+    const o = overallRank(all), x = X[0], { set, bw, e1: load } = x.best, std = RANK_STD[x.exId], th = rankThresholds(x.exId, rankSex()), b = [th[0] * 0.5, ...th, th[5] * 1.2];
+    const from = x.t + x.div === 1 ? 0 : b[x.t] + (b[x.t + 1] - b[x.t]) * (x.div - 1) / 3, f = std.bw ? 1 : rankScale(bw, rankSex());
+    const d = hcD(2, 6, (k) => { const v = hcR(hcR(hcR(load, 1) / bw, k) * hcR(f, 3), k); return hcR(from, k) <= v && (!x.next || v < hcR(x.next, k)); }), q = hcR(hcR(load, 1) / bw, d);
+    const cut = (v, k) => Math.floor(v * 10 ** k + 1e-6) / 10 ** k, sum = (r, k) => hcR(r.reduce((t, y) => t + cut(y.score, k), 0), k); // cut, not rounded: 9,97 is not yet step 10
+    const k = o.t == null ? 1 : hcD(1, 5, (j) => X.every((y) => Math.floor(cut(y.score, j)) === Math.floor(y.score)) && Math.floor(hcR(sum(X, j) / X.length, j)) === Math.floor(o.score)), step = o.t == null ? 0 : o.t * 3 + o.div - 1;
+    return { s: o.t == null ? L(`${exName(x.exId)}, ${rankName(x)}`, `${exName(x.exId)}, ${rankName(x)}`) : rankName(o),
+      h: hcNote(L(`${exName(x.exId)}, your best rank`, `${exName(x.exId)}, din bedste rank`)) + hcRow(std.bw ? `(${hcN(bw)} kg${set.kg > 0 ? ' + ' + hcN(set.kg, 3) + ' kg' : ''}) × (1 + ${set.reps} ÷ 30)` : hcE1(set), hcN(load, 1) + ' kg', std.bw ? L('Your body weight is part of the weight', 'Din kropsvægt er en del af vægten') : '')
+        + hcRow(`${hcN(load, 1)} ÷ ${hcN(bw)}`, hcN(q, d), L('Compared with your body weight that day', 'Sammenlignet med din kropsvægt den dag')) + (std.bw ? '' : hcRow(`${hcN(q, d)} × ${hcN(f, 3)}`, hcN(q * hcR(f, 3), d), L('Evens out light and heavy lifters', 'Udligner forskellen på lette og tunge løftere')))
+        + hcTot(x.next ? L(`From ${hcN(from, d)} to ${hcN(x.next, d)}`, `Fra ${hcN(from, d)} til ${hcN(x.next, d)}`) : L(`${hcN(from, d)} or more`, `${hcN(from, d)} eller mere`), rankName(x), 'hcRank1') + `<div class="hcgap"></div>`
+        + hcNote(L('Your lifts in points', 'Dine løft i point')) + hcCap(X.map((y) => ({ a: exName(y.exId), score: y.score, v: hcN(cut(y.score, k), k), s: rankName(y) })), (r) => hcN(sum(r, k), k), (n) => L(`and ${n} more ${n === 1 ? 'lift' : 'lifts'}, together`, `og ${n} løft mere, lagt sammen`))
+        + (o.t == null ? hcNote(L(`Your overall rank needs ${3 - o.count} more ranked ${3 - o.count === 1 ? 'lift' : 'lifts'}.`, `Din samlede rank kræver ${3 - o.count} løft mere med rank.`))
+          : hcTot(L('Added together', 'Lagt sammen'), hcN(sum(X, k), k)) + hcRow(`${hcN(sum(X, k), k)} ÷ ${X.length} ${L('lifts', 'løft')}`, hcN(sum(X, k) / X.length, k)) + hcTot(step === 20 ? L('From 20 points', 'Fra 20 point') : L(`From ${step} to ${step + 1} points`, `Fra ${step} til ${step + 1} point`), rankName(o), 'hcRank')
+            + hcNote(L('The same rank is in the Arena.', 'Den samme rank står i Arena.'))) };
+  },
+  body() {
+    const b = state.body, w = b.weights.reduce((x, y) => (!x || y.t >= x.t ? y : x), null), bmi = w ? bmiOf(w.kg, b.height) : null, bf = bodyFat(b), fem = b.sex === 'female';
+    if (!bmi && !bf) return { none: L('Add your height, weight and sex, and measure your waist and neck, to see it worked out here.', 'Tilføj din højde, vægt og dit køn, og mål din talje og hals, for at se det regnet ud her.') };
+    const B = bmi ? fmtNum(Math.round(bmi * 10) / 10) : '', F = bf ? fmtNum(Math.round(bf.v * 10) / 10) + '%' : '', m = b.height / 100, c = fem ? b.waist + b.hip - b.neck : b.waist - b.neck;
+    const K = fem ? ['1,29579', '0,35004', '0,221'] : ['1,0324', '0,19077', '0,15456'], hip = fem ? ` + ${hcN(b.hip)}` : '';
+    return { s: [bf ? L(`Body fat ${F}`, `Fedtprocent ${F}`) : '', bmi ? `BMI ${B}` : ''].filter(Boolean).join(', '),
+      h: (bmi ? hcRow(L('Height × height, in metres', 'Højde × højde, i meter'), hcN(m * m, 4), `${hcN(m, 3)} × ${hcN(m, 3)}`) + hcTot('BMI', B, 'hcBmi', `${hcN(w.kg)} kg ÷ ${hcN(m * m, 4)}`) : hcNote(L('BMI needs your height and weight.', 'BMI kræver din højde og vægt.'))) + `<div class="hcgap"></div>`
+        + (!bf ? hcNote(L('Add your sex, waist and neck, and hips for women, to see your body fat worked out.', 'Tilføj køn, talje og hals, og hofter for kvinder, for at se din fedtprocent regnet ud.')) : !bf.est ? hcTot(L('Body fat, entered by you', 'Fedtprocent, skrevet af dig'), F, 'hcFat')
+          : hcRow(fem ? L('Waist + hips − neck', 'Talje + hofter − hals') : L('Waist − neck', 'Talje − hals'), hcN(c) + ' cm', `${hcN(b.waist)}${hip} − ${hcN(b.neck)}`) + hcTot(L('Body fat', 'Fedtprocent'), F, 'hcFat', `495 ÷ (${K[0]} − ${K[1]} × log ${hcN(c)} + ${K[2]} × log ${hcN(b.height)}) − 450`)
+            + hcNote(L('Log is the log button on a calculator. The fixed numbers belong to the U.S. Navy method.', 'Log er log-knappen på en lommeregner. De faste tal hører til U.S. Navy-metoden.')))
+        + hcNote(L('The same numbers are under Analysis › Body.', 'De samme tal står under Analyse › Krop.')) };
+  }
+};
+// key, title, what it is, how it is worked out
+const HC_ROWS = () => [
+  ['sets', L('Hard sets', 'Hårde sæt'), L('Every set you finish that is not a warm-up. Cardio is not counted.', 'Alle de sæt, du gennemfører, og som ikke er opvarmning. Cardio tæller ikke med.'),
+    L('All your sets, without the warm-ups', 'Alle dine sæt uden opvarmning')],
+  ['volume', L('Volume', 'Volumen'), L('How much weight you have lifted in all. Warm-ups do not count, and a set without weight gives 0 kg.', 'Hvor meget vægt du har løftet i alt. Opvarmning tæller ikke med, og et sæt uden vægt giver 0 kg.'),
+    L('Weight × reps for each set, added together', 'Vægt × reps for hvert sæt, lagt sammen')],
+  ['days', L('Which days a period covers', 'Hvilke dage en periode dækker'), L('Month, 3 months and Year cover the same days on every page. A change is measured against the period before, up to the same point in it.', 'Måned, 3 måneder og År dækker de samme dage på alle sider. En ændring måles mod perioden før, frem til samme tidspunkt i den.'),
+    L('Month is this calendar month, 3 months is the last 13 weeks from Monday to Sunday, and Year is the last 12 calendar months', 'Måned er denne kalendermåned, 3 måneder er de seneste 13 uger fra mandag til søndag, og År er de seneste 12 kalendermåneder')],
+  ['week', L('Averages a week', 'Gennemsnit om ugen'), L('How much you train in an ordinary week. The weeks count from your first workout if it is in the period, and there is always at least 1.', 'Hvor meget du træner i en almindelig uge. Ugerne regnes fra din første træning, hvis den ligger i perioden, og der er altid mindst 1.'),
+    L('The number for the period ÷ weeks', 'Tallet for perioden ÷ antal uger')],
+  ['e1', L('Estimated 1RM', 'Anslået 1RM'), L('What you could probably lift once, estimated from a set with more reps. Sets of up to 12 reps are used first, because many reps give a rougher number.', 'Det, du nok kan løfte én gang, anslået ud fra et sæt med flere reps. Sæt på op til 12 reps bruges først, fordi mange reps giver et mere usikkert tal.'),
+    L('Weight × (1 + reps ÷ 30)', 'Vægt × (1 + reps ÷ 30)')],
+  ['strength', L('Strength', 'Styrke'), L('How much stronger you have become in the lifts you trained in the period. A lift counts with its best of the last 3 times, so one bad day does not pull it down.', 'Hvor meget stærkere du er blevet i de løft, du har trænet i perioden. Et løft tæller med det bedste fra de seneste 3 gange, så én dårlig dag ikke trækker ned.'),
+    L('Estimated 1RM now against when the period began, as an average of all the lifts', 'Anslået 1RM nu mod da perioden begyndte, som gennemsnit af alle løftene')],
+  ['records', L('Records', 'Rekorder'), L('A lift gets a record when its best set beats every workout before it. The first time does not count, and a lift gives at most one per workout.', 'Et løft får en rekord, når dets bedste sæt slår alle træninger før. Første gang tæller ikke, og et løft giver højst én pr. træning.'),
+    L('New estimated 1RM higher than the best before. Without weight: more reps', 'Ny anslået 1RM højere end den bedste før. Uden vægt: flere reps')],
+  ['recovery', L('Muscle recovery', 'Muskelrestitution'), L('How many hours a muscle needs before it is ready again. It is an estimate: sleep, food and stress count too.', 'Hvor mange timer en muskel skal bruge, før den er klar igen. Det er et skøn: søvn, mad og stress tæller også.'),
+    L('24 hours + 6 per hard set, turned up or down by what you are used to, + half of any rest still left from before. Always between 24 and 96 hours', '24 timer + 6 pr. hårdt sæt, ganget op eller ned efter, hvad du er vant til, + halvdelen af den hvile, der mangler fra før. Altid mellem 24 og 96 timer')],
+  ['streak', 'Streak', L('Weeks in a row with at least one workout. A week runs from Monday to Sunday.', 'Uger i træk med mindst én træning. En uge går fra mandag til søndag.'),
+    L('Count back week by week until one without a workout. This week counts from its first workout and never breaks the streak before it is over', 'Tæl baglæns uge for uge, til der kommer en uden træning. Denne uge tæller med fra første træning og bryder aldrig din streak, før den er slut')],
+  ['rank', 'Rank', L(`How strong you are for your body weight, from Iron 1 to Master 3. It uses your best set from the last 12 months in ${RANKED.length} lifts.`, `Hvor stærk du er i forhold til din kropsvægt, fra Iron 1 til Master 3. Den bruger dit bedste sæt fra de seneste 12 måneder i ${RANKED.length} løft.`),
+    L('Estimated 1RM ÷ body weight gives each lift a rank. A step is 1 point, and your overall rank is the average of at least 3 lifts', 'Anslået 1RM ÷ kropsvægt giver hvert løft en rank. Et trin er 1 point, og din samlede rank er gennemsnittet af mindst 3 løft')],
+  ['body', L('Body fat and BMI', 'Fedtprocent og BMI'), L('BMI compares your weight with your height and cannot tell muscle from fat. Body fat is estimated from a tape measure.', 'BMI sammenligner din vægt med din højde og kan ikke se forskel på muskler og fedt. Fedtprocenten er et skøn ud fra et målebånd.'),
+    L('BMI: weight ÷ (height × height). Body fat: height, waist and neck, and hips for women', 'BMI: vægt ÷ (højde × højde). Fedtprocent: højde, talje og hals, og hofter for kvinder')]
+];
+function vHowCalc() {
+  const open = ui.howOpen || {};
+  return `<main class="screen k42 khc" id="howCalc">${kBack(L('Analysis', 'Analyse'))}
+    <header><h1 class="title">${L('How it is calculated', 'Sådan regnes det ud')}</h1><div class="kintro">${L('Tap a number to see it worked out with your own training.', 'Tryk på et tal for at se det regnet ud med din egen træning.')}</div></header>
+    <div class="hcl">${HC_ROWS().map(([k, t, what, how]) => { const on = !!open[k], q = HC_MINE[k]();
+      return `<div class="hci${on ? ' open' : ''}" id="hc-${k}" data-glide><button class="hch foldhead" data-act="howRow" data-id="${k}" aria-expanded="${on}"${on ? ` aria-controls="hcb-${k}"` : ''}><span class="hcht"><b>${esc(t)}</b><span>${esc(q.none ? L('No numbers yet', 'Ingen tal endnu') : q.s)}</span></span><span class="chev" aria-hidden="true">${svg('<path d="m6 9 6 6 6-6"/>', 18, 1.5)}</span></button>
+        ${on ? `<div class="hcb foldbody ap" id="hcb-${k}"><p class="hcp">${esc(what)}</p><h2 class="kah">${L('How', 'Sådan')}</h2><p class="hcf">${esc(how)}</p><h2 class="kah">${L('Your numbers', 'Dine tal')}</h2>${q.none ? `<p class="hcnone">${esc(q.none)}</p>` : `<div class="hcn">${q.h}</div>`}</div>` : ''}</div>`; }).join('')}</div>
   </main>`;
 }
 
@@ -7491,36 +7750,35 @@ function needIn(s, e) { // what a week or month needed: the goal at the time, an
    This week counts from its first workout, and it never breaks the streak before it is over. */
 const trainedWeeks = () => new Set(state.history.map((w) => weekKey(w.start)));
 const weekBefore = (k) => weekKey(k - 3 * DAY);
-function streakInfo() {
+const streakInfo = () => keep('streak', () => {
   const wk = trainedWeeks(); let k = weekKey(Date.now()), n = wk.has(k) ? 1 : 0;
   while (wk.has(k = weekBefore(k))) n++;
   return { n, per: 'week', need: 1 };
-}
+});
 const fmtStreak = (st) => st.n + ' ' + st.per + (st.n === 1 ? '' : 's');
 
 /* Goals: how often you hit the target you set */
-function goalPeriods() {
+const goalPeriods = () => keep('gp', () => {
   const g = state.goal; const per = g ? g.per : 'week'; const out = [];
   if (per === 'week') {
-    const mon = startOfDay(Date.now() - todayIndex() * DAY);
-    for (let k = 11; k >= 0; k--) { const s = mon - k * 7 * DAY; out.push({ s, e: s + 7 * DAY, label: k === 0 ? 'Now' : new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'numeric' }).replace('/', '.') }); }
+    const mon = weekKey(Date.now());
+    for (let k = 11; k >= 0; k--) { const s = weekBack(mon, k); out.push({ s, e: weekBack(mon, k - 1), label: k === 0 ? 'Now' : new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'numeric' }).replace('/', '.') }); }
   } else {
     const now = new Date(Date.now());
     for (let k = 5; k >= 0; k--) { const s = new Date(now.getFullYear(), now.getMonth() - k, 1).getTime(); out.push({ s, e: new Date(now.getFullYear(), now.getMonth() - k + 1, 1).getTime(), label: k === 0 ? 'Now' : new Date(s).toLocaleDateString('en-GB', { month: 'short' }) }); }
   }
-  out.forEach((b, i) => { b.n = state.history.filter((w) => w.start >= b.s && w.start < b.e).length; b.need = i === out.length - 1 ? (g ? g.count : 1) : needIn(b.s, b.e); });
+  out.forEach((b, i) => { b.n = nums(b.s, b.e).n; b.need = i === out.length - 1 ? (g ? g.count : 1) : needIn(b.s, b.e); });
   return out;
-}
-function goalStats() {
+});
+const goalStats = () => keep('gs', () => {
   const g = state.goal; const P = goalPeriods(); const from = P[0].s;
-  const inRange = state.history.filter((w) => w.start >= from);
-  const days = new Set(inRange.map((w) => startOfDay(w.start))).size;
-  const weeks = Math.max(1, (Date.now() - from) / (7 * DAY));
-  const done = P.slice(0, -1); // the current period is not over yet
+  const { n, days } = nums(from, numNow() + 1);
+  const weeks = weeksFrom(from);
+  const first = state.history.length ? state.history[0].start : 0, done = P.slice(0, -1).filter((b) => b.e > first); // the current period is not over yet, and the weeks before your first workout are not misses
   const hit = g ? done.filter((b) => b.n >= b.need).length : 0;
   const rate = g && done.length ? done.reduce((t, b) => t + Math.min(1, b.n / b.need), 0) / done.length : null;
-  return { g, P, days, avg: inRange.length / weeks, hit, done: done.length, rate };
-}
+  return { g, P, days, avg: n / weeks, hit, done: done.length, rate };
+});
 function goalNowHtml() {
   const g = state.goal; if (!g) return '';
   const cur = goalPeriods().slice(-1)[0];
@@ -7611,7 +7869,7 @@ const fmtRestFor = (ms, long) => { const h = Math.max(1, Math.round(ms / 3600000
 const fmtWhen = (t) => new Date(t).toLocaleString(LOC(), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 const REC_WHY = { more: ['more than usual', 'mere end normalt'], less: ['less than usual', 'mindre end normalt'], new: ['new for you', 'nyt for dig'], back: ['first in a while', 'første gang i et stykke tid'] };
 function sumMusclesHtml(w) {
-  const by = hardByMuscle(w);
+  const by = hardCount(w);
   const ms = BODY_MUSCLES.filter((m) => by[m]); if (!ms.length) return '';
   const R = recovery(), now = Date.now();
   ms.sort((x, y) => R[y].readyAt - R[x].readyAt);
@@ -7619,7 +7877,7 @@ function sumMusclesHtml(w) {
   const fill = (m) => (!by[m] ? '#3A3A3E' : R[m].rec < 1 ? mixHex('#8E4A42', REST_COL, Math.min(1, (1 - R[m].rec) * 1.4)) : '#6E6E72'); // only what you trained today
   const most = REC_MAX * 3600000; // every bar on the same scale, 0 to 96 hours, so a bar means the same after every workout
   const row = (m) => { const r = R[m], left = r.readyAt - now;
-    return `<div class="row restrow"><span class="rrmain"><span class="rrname">${esc(mName(m))} <span class="muted small">· ${fmtNum(Math.round(by[m] * 10) / 10)} ${L(by[m] === 1 ? 'hard set' : 'hard sets', 'hårde sæt')}${r.why && REC_WHY[r.why] ? ' · ' + L(...REC_WHY[r.why]) : ''}${r.carry ? ' · ' + L(`+${r.carry} h from before`, `+${r.carry} t fra før`) : ''}</span></span><span class="rrbar" aria-hidden="true"><i style="width:${(Math.max(0, Math.min(1, left / most)) * 100).toFixed(1)}%"></i></span></span>
+    return `<div class="row restrow"><span class="rrmain"><span class="rrname">${esc(mName(m))} <span class="muted small">· ${fmtNum(by[m])} ${L(by[m] === 1 ? 'hard set' : 'hard sets', 'hårde sæt')}${r.why && REC_WHY[r.why] ? ' · ' + L(...REC_WHY[r.why]) : ''}${r.carry ? ' · ' + L(`+${r.carry} h from before`, `+${r.carry} t fra før`) : ''}</span></span><span class="rrbar" aria-hidden="true"><i style="width:${(Math.max(0, Math.min(1, left / most)) * 100).toFixed(1)}%"></i></span></span>
       <span class="rrright">${left > 0 ? `<b>${esc(fmtRestFor(left))}</b><span>${esc(fmtWhen(r.readyAt))}</span>` : `<b class="pos">${L('Ready', 'Klar')}</b>`}</span></div>`; };
   return `<section id="sumMuscles" class="sumcard"><div class="label">${L('Rest before next time', 'Hvile før næste gang')}</div>
     <div class="resthead" id="restHead">${last > now ? `<span class="rhbig">${esc(fmtRestFor(last - now, true))}</span><span class="rhtxt">${L('until everything you trained today is recovered', 'til alt, du trænede i dag, er restitueret')} · ${esc(fmtWhen(last))}</span>` : `<span class="rhbig">${L('Ready', 'Klar')}</span><span class="rhtxt">${L('The muscles you trained are already recovered', 'Musklerne du trænede, er allerede restitueret')}</span>`}</div>
@@ -7771,12 +8029,12 @@ function vEditWorkout() {
 function vWorkoutDetail() {
   const w = state.history.find((x) => x.id === ui.workoutId);
   if (!w) { ui.screen = 'profile'; return vProfile(); }
-  const vol = w.ex.reduce((t, e) => t + volOf(e.sets), 0);
+  const { vol } = wNum(w);
   return `<main class="screen">${backHtml('Profile')}
     <header><div class="muted small">${new Date(w.start).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div><h1 class="title">${esc(w.name)}</h1></header>
     <section><div class="stats">
       <div><div class="muted small">Time</div><div class="stat-v">${fmtDur(w.end - w.start)}</div></div>
-      <div><div class="muted small">Sets</div><div class="stat-v">${w.ex.reduce((t, e) => t + e.sets.length, 0)}</div></div>
+      <div><div class="muted small">Sets</div><div class="stat-v">${setsOf(w)}</div></div>
       <div><div class="muted small">Volume</div><div class="stat-v">${fmtNum(Math.round(vol))} kg</div></div></div></section>
     <section class="list"><div class="label">Exercises</div>${w.ex.map((e) => `<div class="row" style="align-items:flex-start;padding:12px 0"><span>${esc(exName(e.exId))}</span><span class="right" style="flex:1;max-width:60%">${e.sets.map(fmtSet).join('<br>')}</span></div>`).join('')}</section>
     <section><button class="btn" data-act="repeat" data-id="${esc(w.id)}">Repeat this workout</button>
@@ -7932,7 +8190,8 @@ function vContact() {
 }
 function vSetAbout() { return setPage('setAbout', `${sxG(`${sxRow({ id: 'madeBy', t: L('Made by', 'Lavet af'), v: 'Tobias Sejer Lind &amp; Victor Aaby Aaes', vcls: 'wrap' })}
       ${sxRow({ t: L('Version', 'Version'), v: VERSION, vid: 'appVersionAbout' })}
-      ${sxRow({ act: 'openChangelog', t: L('Changelog', 'Ændringslog'), v: L('What’s new', 'Nyheder') })}`)}`); }
+      ${sxRow({ act: 'openChangelog', t: L('Changelog', 'Ændringslog'), v: L('What’s new', 'Nyheder') })}
+      ${sxRow({ act: 'openHowCalc', id: 'howCalcRow', t: L('How it is calculated', 'Sådan regnes det ud'), s: L('Every number, with your own training', 'Hvert tal, med din egen træning') })}`)}`); }
 function vPrivacy() {
   return `<main class="screen sx" id="privacyChoices">${sxTop(backLabel(L('Settings', 'Indstillinger')))}
     <h1 class="title sxt">${L('Privacy choices', 'Privatlivsvalg')}</h1>
@@ -8006,14 +8265,14 @@ const GROUP_OF = { Traps: 'back', 'Inner thighs': 'legs', Chest: 'chest', Back: 
 const weekKey = (t) => startOfDay(t - ((new Date(t).getDay() + 6) % 7) * DAY);
 const monthKey = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); };
 // one pass over the history in time order: running totals, every PR, and when each badge was earned
-function historyScan() {
+const historyScan = () => keep('scan', () => {
   const H = [...state.history].sort((a, b) => a.start - b.start);
   const g = state.goal; const pkey = g && g.per === 'month' ? monthKey : weekKey, needs = {};
   const need = (k) => needs[k] || (needs[k] = needIn(k, pkey(k + (pkey === monthKey ? 32 : 8) * DAY)));
   const trained = new Set();
   const S = { workouts: 0, streak: 0, prs: 0, volume: 0, km: 0, early: 0, night: 0, full: 0, rank: 0, goalw: 0, card: 1, long: 0, bigday: 0, prday: 0, weekend: 0, newyear: 0, xmas: 0, fsplit: 0, friends: 0, og: 0 };
   const rsex = rankSex(); const rOk = !!rsex && state.body.weights.length > 0;
-  const perN = {}, weeks = {}, best = {}, earned = {}, prs = [], wkDays = {}, wkSplit = {}, wkEnd = {};
+  const R = recordsAll(), perN = {}, weeks = {}, earned = {}, prs = [], wkDays = {}, wkSplit = {}, wkEnd = {};
   H.forEach((w) => {
     S.workouts++; S.card = cardOf(S.workouts).n;
     const d0 = new Date(w.start), h = d0.getHours(); if (h < 7) S.early++; if (h >= 21) S.night++;
@@ -8032,11 +8291,8 @@ function historyScan() {
       const v = volOf(e.sets); S.volume += v; wv += v;
       if (rOk && RANK_STD[e.exId]) { const bw = weightAt(w.start); if (bw) e.sets.forEach((x) => { const v = rankLoad(e.exId, x, bw); if (!v) return;
         const ratio = RANK_STD[e.exId].bw ? v / bw : v / bw * rankScale(bw, rsex); S.rank = Math.max(S.rank, rankFromRatio(ratio, rankThresholds(e.exId, rsex)).t); }); }
-      const cur = bestSet(e.sets); if (!cur) return;
-      const prior = best[e.exId];
-      if (prior && e1(cur) > e1(prior) + 0.01) { S.prs++; wp++; prs.push({ t: w.start, wid: w.id, exId: e.exId, set: cur }); }
-      if (!prior || e1(cur) > e1(prior)) best[e.exId] = cur;
     });
+    R.get(w).forEach((q) => { S.prs++; wp++; prs.push({ t: w.start, wid: w.id, exId: q.exId, set: q.set }); });
     if (wv >= 10000) S.bigday++; if (wp >= 3) S.prday++;
     if (groups.size >= 6) S.full = 1;
     const pk = pkey(w.start); perN[pk] = (perN[pk] || 0) + 1; if (perN[pk] === need(pk)) S.goalw++;
@@ -8052,7 +8308,7 @@ function historyScan() {
     if (b.k === 'friends' && S.friends >= b.n) earned[b.id] = Math.min(kept[b.id] || now, now);
     if (b.k === 'og' && S.og >= b.n) earned[b.id] = Math.min(hits[b.n - 1], now); });
   return { S, earned, prs };
-}
+});
 // store unlock dates; returns the badges that are new since last time
 function syncBadges() {
   if (!state.badges) state.badges = {};
@@ -8167,7 +8423,7 @@ function badgeShowList(f) {
 function cardPeekHtml(k) {
   const c = cardInfo(), H = state.history, now = Date.now(), have = k <= c.n, cur = k === c.n;
   const need = (k - 1) * PER_CARD, left = Math.max(0, need - c.w);
-  const pace = H.filter((w) => w.start >= now - 56 * DAY).length / 8; // workouts a week, last 8 weeks
+  const pace = H.filter((w) => w.start >= now - 56 * DAY).length / weeksFrom(now - 56 * DAY, now); // workouts a week, last 8 weeks, or since your first one
   const wk = pace > 0 ? Math.ceil(left / pace) : null;
   const when = wk === null ? '' : wk <= 10 ? L(`about ${wk} ${wk === 1 ? 'week' : 'weeks'}`, `cirka ${wk} ${wk === 1 ? 'uge' : 'uger'}`)
     : wk < 104 ? L(`about ${Math.round(wk / 4.35)} months`, `cirka ${Math.round(wk / 4.35)} måneder`) : L(`about ${Math.round(wk / 52)} years`, `cirka ${Math.round(wk / 52)} år`);
@@ -8209,7 +8465,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.53';
+const FAQ_VERSION = '0.54';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -8349,9 +8605,24 @@ const FAQ = {
     ['What is under Analysis?', 'Hvad er der under Analyse?',
       'Your progress: estimated strength, training volume, reps and time per week, muscle recovery, muscle activity on the body, your training pattern and a review that compares periods.',
       'Din fremgang: estimeret styrke, træningsvolumen, reps og tid per uge, muskelrestitution, muskelaktivitet på kroppen, dit træningsmønster og en gennemgang, der sammenligner perioder.'],
+    ['Which days do Month, 3 months and Year cover?', 'Hvilke dage dækker Måned, 3 måneder og År?',
+      'Month is this calendar month. 3 months is the last 13 weeks, Monday to Sunday, with this week as the last. Year is the last 12 calendar months. It is the same on every page. A change is measured against the period before, up to the same point in it, so a month that has just begun is not compared with a whole one.',
+      'Måned er denne kalendermåned. 3 måneder er de seneste 13 uger, mandag til søndag, med denne uge som den sidste. År er de seneste 12 kalendermåneder. Det er det samme på alle sider. En ændring måles mod perioden før, frem til samme tidspunkt i den, så en måned, der lige er begyndt, ikke sammenlignes med en hel.'],
+    ['How is strength worked out?', 'Hvordan regnes styrke ud?',
+      'From your best set in each workout we estimate what you could lift once (weight × (1 + reps ÷ 30)). Each lift counts with its best estimate from the last 3 times you did it, and is compared with where it stood when the period began, or with your first time if you started it later. The percentage is the average of your lifts. A lift counts from its second workout.',
+      'Ud fra dit bedste sæt i hver træning anslår vi, hvad du kan løfte én gang (vægt × (1 + reps ÷ 30)). Hvert løft tæller med sit bedste skøn fra de seneste 3 gange, du lavede det, og sammenlignes med, hvor det stod, da perioden begyndte, eller med din første gang, hvis du begyndte på det senere. Procenten er gennemsnittet af dine løft. Et løft tæller med fra anden træning.'],
+    ['What counts as a record?', 'Hvad tæller som en rekord?',
+      'A lift gets a record when its best set in a workout gives a higher estimated 1RM than every workout before it. For lifts without weight it is more reps. The first time you do a lift is not a record, and a lift gives at most one per workout.',
+      'Et løft får en rekord, når dets bedste sæt i en træning giver en højere anslået 1RM end alle træninger før. For løft uden vægt er det flere reps. Første gang du laver et løft er ikke en rekord, og et løft giver højst én pr. træning.'],
+    ['How are hard sets counted?', 'Hvordan tælles hårde sæt?',
+      'Every set you finish that is not a warm-up is one hard set. Cardio is not counted. The number is the total for the period, and Month is this calendar month, so it is the same under Analysis, Training and Review.',
+      'Hvert sæt, du gennemfører, og som ikke er opvarmning, er ét hårdt sæt. Cardio tæller ikke med. Tallet er det samlede antal i perioden, og Måned er denne kalendermåned, så det er det samme under Analyse, Træning og Gennemgang.'],
+    ['Where can I see how a number is calculated?', 'Hvor kan jeg se, hvordan et tal regnes ud?',
+      'Tap How it is calculated under Analysis, in Review, or under Settings › About. Each number opens with what it is, how it is worked out, and the sum done with your own training, so it ends in the number you see in the app.',
+      'Tryk på Sådan regnes det ud under Analyse, i Gennemgang eller under Indstillinger › Om appen. Hvert tal åbner med, hvad det er, hvordan det regnes ud, og regnestykket lavet med din egen træning, så det ender på det tal, du ser i appen.'],
     ['How is recovery estimated?', 'Hvordan bliver restitution skønnet?',
-      'In whole hours, for each muscle: 24 hours plus 6 per hard set. A warm-up counts 0, a set to failure 1.25 and a set under 60% of your top weight in that exercise 0.5. Then it compares with what you are used to (your usual hard sets for that muscle the 6 weeks before): less than usual takes it down to ×0.85, double up to ×1.3, and a first time or the first in 3 weeks ×1.15. Half of any rest the muscle still needed from earlier workouts is added. The result is between 24 and 96 hours. Sleep, food and stress count too, so treat it as a guide.',
-      'I hele timer, for hver muskel: 24 timer plus 6 pr. hårdt sæt. Et opvarmningssæt tæller 0, et sæt til failure 1,25 og et sæt under 60% af din tungeste vægt i øvelsen 0,5. Så sammenlignes med, hvad du er vant til (dine normale hårde sæt for musklen de 6 uger før): mindre end normalt trækker ned til ×0,85, det dobbelte op til ×1,3, og første gang eller første gang i 3 uger ×1,15. Halvdelen af den hvile, musklen stadig manglede fra tidligere træninger, lægges til. Resultatet ligger mellem 24 og 96 timer. Søvn, mad og stress tæller også, så brug det som en rettesnor.'],
+      'In whole hours, for each muscle: 24 hours plus 6 per hard set. In this sum only, a set to failure weighs 1.25 and a set under 60% of your top weight in that exercise 0.5; the number of hard sets you see is always the plain count. Then it compares with what you are used to (your usual hard sets for that muscle the 6 weeks before): less than usual takes it down to ×0.85, double up to ×1.3, and a first time or the first in 3 weeks ×1.15. Half of any rest the muscle still needed from earlier workouts is added. The result is between 24 and 96 hours. Sleep, food and stress count too, so treat it as a guide.',
+      'I hele timer, for hver muskel: 24 timer plus 6 pr. hårdt sæt. Kun i den beregning vejer et sæt til failure 1,25 og et sæt under 60% af din tungeste vægt i øvelsen 0,5; antallet af hårde sæt, du ser, er altid det rene antal. Så sammenlignes med, hvad du er vant til (dine normale hårde sæt for musklen de 6 uger før): mindre end normalt trækker ned til ×0,85, det dobbelte op til ×1,3, og første gang eller første gang i 3 uger ×1,15. Halvdelen af den hvile, musklen stadig manglede fra tidligere træninger, lægges til. Resultatet ligger mellem 24 og 96 timer. Søvn, mad og stress tæller også, så brug det som en rettesnor.'],
     ['How can I fix a workout I logged wrong?', 'Hvordan retter jeg en træning, jeg har logget forkert?',
       'Open it from Recent workouts and tap Edit workout. You can change weights, reps and set types, and add or remove sets and exercises.',
       'Åbn den fra Recent workouts, og tryk Edit workout. Du kan rette vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
@@ -8421,7 +8692,7 @@ const FAQ = {
 };
 // which FAQ section a screen belongs to
 const FAQ_OF = { cardGuide: 'profile', today: 'today', workout: 'workout', routines: 'routines', split: 'routines', day: 'routines', arena: 'arena', ranks: 'arena', leaderboard: 'arena', badges: 'profile', recap: 'arena',
-  friends: 'friends', profile: 'profile', lift: 'profile', review: 'profile', patterns: 'profile', publicProfile: 'profile', settings: 'settings', privacy: 'settings', changelog: 'settings', setLook: 'settings', setUnits: 'settings', setTraining: 'settings', setNotify: 'settings', setData: 'settings', setSetup: 'settings', setPrivacy: 'settings', setAbout: 'settings', contact: 'settings' };
+  friends: 'friends', profile: 'profile', lift: 'profile', review: 'profile', howCalc: 'profile', patterns: 'profile', publicProfile: 'profile', settings: 'settings', privacy: 'settings', changelog: 'settings', setLook: 'settings', setUnits: 'settings', setTraining: 'settings', setNotify: 'settings', setData: 'settings', setSetup: 'settings', setPrivacy: 'settings', setAbout: 'settings', contact: 'settings' };
 const helpBtn = (sec, round) => `<button class="iconbtn${round ? ' round' : ''} helpbtn" data-act="openHelp" data-s="${sec}" aria-label="${L('Help and questions', 'Hjælp og spørgsmål')}">${svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.2h.01"/>', 20, 1.8)}</button>`;
 // the ? in its one place on every screen: first in the top row, as on Splits (0.43)
 const helpTop = (sec) => helpBtn(sec || FAQ_OF[ui.screen] || 'today').replace('class="iconbtn helpbtn"', 'class="iconbtn helpbtn hbtop"');
@@ -8712,11 +8983,11 @@ function hasBadWords(t) {
    Shown on Today and in the summary: records, muscles worked and anything unusual about the session. */
 function workoutCallouts(w) {
   const out = []; const H = state.history.filter((x) => x.id !== w.id && x.start < w.start);
-  const vol = w.ex.reduce((t, e) => t + volOf(e.sets), 0); const dur = w.end - w.start;
+  const vol = wNum(w).vol; const dur = w.end - w.start;
   const same = H.filter((x) => (w.dayId && x.dayId === w.dayId) || x.name === w.name).slice(-5);
   const avg = (a) => a.reduce((t, x) => t + x, 0) / a.length;
   if (same.length >= 2 && vol > 0) {
-    const v0 = avg(same.map((x) => x.ex.reduce((t, e) => t + volOf(e.sets), 0)));
+    const v0 = avg(same.map((x) => wNum(x).vol));
     const d = v0 > 0 ? (vol - v0) / v0 : 0;
     if (Math.abs(d) >= 0.25) out.push({ up: d > 0, p: 4, text: `Volume ${Math.round(Math.abs(d) * 100)}% ${d > 0 ? 'above' : 'below'} your usual ${w.name}` });
     const t0 = avg(same.map((x) => x.end - x.start));
@@ -8737,18 +9008,12 @@ function workoutCallouts(w) {
   const day = w.dayId && dayById(w.dayId);
   if (day && !day.rest) { const miss = day.ex.filter((x) => !w.ex.some((y) => y.exId === x.exId)).length; if (miss) out.push({ up: false, p: 2, text: `Skipped ${miss} planned exercise${miss === 1 ? '' : 's'} from ${day.name}` }); }
   const hr = new Date(w.start).getHours(); if (hr >= 22 || hr < 5) out.push({ up: null, p: 8, text: 'A late session. Sleep counts as training too' });
-  const work = w.ex.reduce((t, e) => t + e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).length, 0);
+  const work = hardIn([w]);
   if (work > 0 && work < 6 && w.ex.some((e) => !isCardio(e.exId))) out.push({ up: false, p: 5, text: `Only ${work} working set${work === 1 ? '' : 's'}. A short one` });
   return out.sort((x, y) => x.p - y.p).slice(0, 3); // the three that matter most
 }
-function workoutPrs(w) { // records set in this workout
-  const out = []; const before = {};
-  state.history.forEach((x) => { if (x.start >= w.start || x.id === w.id) return; x.ex.forEach((e) => { const b = bestSet(e.sets); if (b && (!before[e.exId] || e1(b) > e1(before[e.exId]))) before[e.exId] = b; }); });
-  w.ex.forEach((e) => { if (isCardio(e.exId)) return; const b = bestSet(e.sets); const p = before[e.exId]; if (b && p && e1(b) > e1(p) + 0.01) out.push({ exId: e.exId, set: b }); });
-  return out;
-}
 function musclesHtml(w) { // muscles worked: one bar split by share, the legend is the list
-  const by = {}; w.ex.forEach((e) => { const n = e.sets.filter((x) => !isWarm(x)).length; if (!n) return; const m = (exById(e.exId) || {}).muscle || 'Other'; by[m] = (by[m] || 0) + n; });
+  const q = wNum(w), by = q.sets ? q.by : q.byAny; // the same sets as the number on the workout
   const rows = Object.entries(by).sort((a, b) => b[1] - a[1]); if (!rows.length) return '';
   const top = rows.slice(0, 5); const rest = rows.slice(5).reduce((t, r) => t + r[1], 0); if (rest) top.push(['Other', rest]);
   const total = top.reduce((t, r) => t + r[1], 0); const shade = [1, .72, .52, .38, .28, .2];
@@ -8776,13 +9041,13 @@ const WIDGETS = {
   rank: { name: 'Overall rank', html() { if (!rankReady()) return ['Rank', '—', 'Add weight and sex']; const o = overallRank(rankAll()); return o.t == null ? ['Rank', 'Unranked', `${o.count} of 3 lifts`] : ['Rank', rankName(o), o.nextRank ? 'Next ' + rankName(o.nextRank) : 'Top rank', TIERS[o.t].ring]; }, act: 'openRanks' },
   quests: { name: 'Weekly quests', html() { const q = weekQuests(); const n = q.filter((x) => x.done).length; return ['Quests', `${n} of 3`, n === 3 ? 'All done this week' : q.find((x) => !x.done).title]; }, act: 'openArena' },
   volume: { name: 'Volume this week', html() {
-    const wk = weekKey(Date.now()); const v = (a, b) => state.history.filter((w) => w.start >= a && w.start < b).reduce((t, w) => t + w.ex.reduce((u, e) => u + volOf(e.sets), 0), 0);
-    const into = Date.now() - wk; const now = v(wk, Infinity), last = v(wk - 7 * DAY, wk - 7 * DAY + into); // same point in last week, so Monday morning is no −100%
+    const wk = weekKey(Date.now()); const v = (a, b) => nums(a, b).vol;
+    const into = numNow() - wk; const now = v(wk, Infinity), last = v(weekBack(wk, 1), weekBack(wk, 1) + into); // same point in last week, so Monday morning is no −100%
     const pct = last > 0 && now > 0 ? Math.round((now / last - 1) * 100) : null;
     return ['Volume', fmtNum(Math.round(now)) + ' kg', pct === null ? (now ? 'This week' : 'Nothing lifted yet this week') : `${pct >= 0 ? '+' : '−'}${Math.abs(pct)}% vs this time last week`]; }, act: 'openArena' },
   weight: { name: 'Bodyweight', html() { const ws = state.body.weights; if (!ws.length) return ['Weight', '—', 'Log your weight']; const l = ws[ws.length - 1]; const f = ws.find((x) => x.t >= l.t - 30 * DAY) || ws[0]; const d = Math.round((l.kg - f.kg) * 10) / 10; return ['Weight', fmtNum(l.kg) + ' kg', d ? `${d > 0 ? '+' : '−'}${fmtNum(Math.abs(d))} kg in 30 days` : 'Steady']; }, act: 'openBody' },
-  prs: { name: 'Records this month', html() { const m = new Date(Date.now()); m.setDate(1); m.setHours(0, 0, 0, 0); const n = state.history.filter((w) => w.start >= m.getTime()).reduce((t, w) => t + workoutPrs(w).length, 0); return ['Records', String(n), 'This month']; }, act: 'openProgress' },
-  hours: { name: 'Time trained', html() { const wk = weekKey(Date.now()); const ms = state.history.filter((w) => w.start >= wk).reduce((t, w) => t + (w.end - w.start), 0); return ['Time', fmtDur(ms) || '0 min', 'This week']; }, act: 'openProgress' }
+  prs: { name: 'Records this month', html() { const m = new Date(Date.now()); m.setDate(1); m.setHours(0, 0, 0, 0); const n = nums(m.getTime(), Infinity).prs; return ['Records', String(n), 'This month']; }, act: 'openProgress' },
+  hours: { name: 'Time trained', html() { const wk = weekKey(Date.now()); const ms = nums(wk, Infinity).ms; return ['Time', fmtDur(ms) || '0 min', 'This week']; }, act: 'openProgress' }
 };
 const DEFAULT_WIDGETS = ['quests', 'volume'];
 function widgetsHtml() {
@@ -8861,7 +9126,7 @@ function notesAfterWorkout(w, S) { // called once a workout is saved
 function checkNotes() { // the day-based ones; safe to call often, every note has a key
   if (!state.settings.onboarded) return;
   const wk = weekKey(Date.now()); const H = state.history;
-  if (H.some((w) => w.start >= wk - 7 * DAY && w.start < wk)) pushNote({ kind: 'recaps', title: 'Your week in review is ready', body: 'See what last week added up to.', act: 'openRecap', p: 'week', key: 'recap:' + wk });
+  if (H.some((w) => w.start >= weekBack(wk, 1) && w.start < wk)) pushNote({ kind: 'recaps', title: 'Your week in review is ready', body: 'See what last week added up to.', act: 'openRecap', p: 'week', key: 'recap:' + wk });
   const lm = periodRange('month', 1); // on the 1st: last month's recap
   if (Date.now() - lm.e < 7 * DAY && H.some((w) => w.start >= lm.s && w.start < lm.e)) pushNote({ kind: 'recaps', title: L('Your month in review is ready', 'Din måned i tal er klar'), body: L('See what last month added up to.', 'Se hvad sidste måned blev til.'), act: 'openRecap', p: 'month', key: 'recapm:' + lm.e });
   if (H.length || state.routines.length) pushNote({ kind: 'quests', title: 'New quests this week', body: weekQuests().map((q) => q.title).join(' · '), act: 'openArena', key: 'quests:' + wk });
@@ -8871,7 +9136,7 @@ function checkNotes() { // the day-based ones; safe to call often, every note ha
   // every Monday: how close you are to each goal you set before this week, and what last week added
   const open = (state.goals || []).filter((g) => !g.hit && g.t < wk);
   if (open.length) pushNote({ kind: 'goals', title: open.length === 1 ? L('Your goal this week', 'Dit mål denne uge') : L('Your goals this week', 'Dine mål denne uge'), act: 'openGoals', key: 'goalswk:' + wk,
-    body: open.map((g) => { const v = goalVal(g), b = goalVal(g, wk - 7 * DAY), dv = v != null && b != null ? Math.round((g.kind === 'lift' || !goalDown(g) ? v - b : b - v) * 10) / 10 : 0;
+    body: open.map((g) => { const v = goalVal(g), b = goalVal(g, weekBack(wk, 1)), dv = v != null && b != null ? Math.round((g.kind === 'lift' || !goalDown(g) ? v - b : b - v) * 10) / 10 : 0;
       const dp = g.mode === 'pct' && v && b ? Math.round((v / b - 1) * 1000) / 10 : 0;
       return `${goalTitle(g)}: ${Math.round(goalPct(g, v) * 100)}%${g.mode === 'pct' ? (dp > 0 ? ` (+${fmtNum(dp)}% ${L('last week', 'sidste uge')})` : '') : dv > 0 ? ` (${g.kind === 'lift' || !goalDown(g) ? '+' : '−'}${fmtNum(dv)} kg ${L('last week', 'sidste uge')})` : ''}`; }).join(' · ') });
   const last = H[H.length - 1];
@@ -8936,11 +9201,11 @@ function vNotes() {
    3) alternating weeks: set a personal record, or lift more volume than last week. */
 const QUEST_GROUPS = { chest: 'chest', back: 'back', shoulders: 'shoulders', arms: 'arms', legs: 'legs' };
 function weekQuests(wk = weekKey(Date.now()), until = Infinity) {
-  const end = wk + 7 * DAY; const H = state.history.filter((w) => w.start < Math.min(end, until));
+  const end = weekBack(wk, -1); const H = state.history.filter((w) => w.start < Math.min(end, until));
   const inWeek = H.filter((w) => w.start >= wk);
   const g = state.goal; const times = g ? (g.per === 'week' ? g.count : Math.max(1, Math.round(g.count / 4.3))) : 3;
-  const hardSets = (ws, grp) => ws.reduce((t, w) => t + w.ex.reduce((u, e) => u + (GROUP_OF[(exById(e.exId) || {}).muscle] === grp && !isCardio(e.exId) ? e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).length : 0), 0), 0);
-  const before = H.filter((w) => w.start >= wk - 28 * DAY && w.start < wk);
+  const hardSets = (ws, grp) => ws.reduce((t, w) => t + w.ex.reduce((u, e) => u + (GROUP_OF[(exById(e.exId) || {}).muscle] === grp ? hardOf(e) : 0), 0), 0);
+  const before = H.filter((w) => w.start >= weekBack(wk, 4) && w.start < wk);
   const seed = Math.round(wk / DAY);
   const groups = Object.keys(QUEST_GROUPS);
   const avg = groups.map((grp, i) => ({ grp, v: hardSets(before, grp) / 4, i: (i + seed) % groups.length })).sort((a, b) => a.v - b.v || a.i - b.i);
@@ -8950,15 +9215,13 @@ function weekQuests(wk = weekKey(Date.now()), until = Infinity) {
     { id: 'focus', grp: focus.grp, title: `${setsTarget} hard sets for ${focus.grp}`, cur: hardSets(inWeek, focus.grp), target: setsTarget, unit: ' sets' }
   ];
   if (Math.floor(seed / 7) % 2 === 0) { // a personal record this week
-    const best = {}; let prs = 0;
-    [...H].sort((a, b) => a.start - b.start).forEach((w) => w.ex.forEach((e) => { if (isCardio(e.exId)) return; const cur = bestSet(e.sets); if (!cur) return;
-      const prior = best[e.exId]; if (w.start >= wk && prior && e1(cur) > e1(prior) + 0.01) prs++; if (!prior || e1(cur) > e1(prior)) best[e.exId] = cur; }));
+    const R = recordsAll(), prs = inWeek.reduce((t, w) => t + R.get(w).length, 0);
     q.push({ id: 'pr', title: 'Set a personal record', cur: prs, target: 1, unit: '' });
   } else { // beat last week's volume
-    const vol = (ws) => ws.reduce((t, w) => t + w.ex.reduce((u, x) => u + volOf(x.sets), 0), 0);
-    const last = vol(H.filter((w) => w.start >= wk - 7 * DAY && w.start < wk));
+    const vol = (ws) => ws.reduce((t, w) => t + wNum(w).vol, 0);
+    const last = vol(H.filter((w) => w.start >= weekBack(wk, 1) && w.start < wk));
     const target = last > 0 ? Math.ceil(last * 1.05 / 100) * 100 : 5000;
-    q.push({ id: 'volume', title: last > 0 ? 'Lift 5% more than last week' : 'Lift 5 000 kg this week', cur: Math.round(vol(inWeek)), target, unit: ' kg' });
+    q.push({ id: 'volume', title: last > 0 ? 'Lift 5% more than last week' : 'Lift 5.000 kg this week', cur: Math.round(vol(inWeek)), target, unit: ' kg' });
   }
   return q.map((x) => ({ ...x, done: x.cur >= x.target }));
 }
@@ -9036,18 +9299,20 @@ function rankFromRatio(r, th) {
   const max = t === 6 && div === 3;
   return { t, div, score: t * 3 + frac * 3, p: max ? 1 : frac * 3 - (div - 1), next: max ? null : lo + (hi - lo) * div / 3, nextRank: max ? null : div < 3 ? { t, div: div + 1 } : { t: t + 1, div: 1 } };
 }
-function rankOf(exId, at = Date.now()) {
+const rankOf = (exId, at = numNow()) => keep(`r${exId}|${at}`, () => {
   const sex = rankSex(); if (!sex || !RANK_STD[exId] || !state.body.weights.length) return null;
-  const std = RANK_STD[exId]; let best = null;
+  const std = RANK_STD[exId]; let best = null, high = null; // sets of 13 reps or more only count when there is nothing better to go by, like the estimated 1RM on the lift's page
   state.history.forEach((w) => {
     if (w.start > at || w.start < at - RANK_WINDOW) return;
     const bw = weightAt(w.start); if (!bw) return;
     w.ex.forEach((e) => { if (e.exId !== exId) return; e.sets.forEach((s) => {
       const e1v = rankLoad(exId, s, bw); if (!e1v) return;
       const ratio = std.bw ? e1v / bw : e1v / bw * rankScale(bw, sex);
-      if (!best || ratio > best.ratio) best = { ratio, e1: e1v, bw, set: s, t: w.start };
+      const q = { ratio, e1: e1v, bw, set: s, t: w.start };
+      if (!std.bw && s.reps > E1_MAX) { if (!high || ratio > high.ratio) high = q; } else if (!best || ratio > best.ratio) best = q;
     }); });
   });
+  best = best || high;
   if (!best) return { exId, none: true };
   const r = rankFromRatio(best.ratio, rankThresholds(exId, sex));
   let gap = null;
@@ -9059,7 +9324,7 @@ function rankOf(exId, at = Date.now()) {
     } else gap = { kg: Math.max(0.5, Math.ceil((r.next * best.bw / rankScale(best.bw, sex) - best.e1) * 2) / 2) };
   }
   return { exId, ...r, best, gap };
-}
+});
 const rankAll = (at) => RANKED.map((id) => rankOf(id, at)).filter(Boolean);
 function overallRank(all) { // the average of every ranked lift; needs at least three
   const got = all.filter((x) => !x.none);
@@ -9177,21 +9442,15 @@ function heavyLike(kg) {
   const n = fmtNum(Math.round(kg / h[0] * 10) / 10);
   return L(`About the weight of ${n} × ${h[1]}`, `Det svarer til ${n} × ${h[2]}`);
 }
-function recapData(per) {
+const recapData = (per) => keep('recap' + per, () => {
   const r = periodRange(per, 1), p = periodRange(per, 2);
-  const W = state.history.filter((w) => w.start >= r.s && w.start < r.e).sort((a, b) => a.start - b.start);
-  const P = state.history.filter((w) => w.start >= p.s && w.start < p.e);
-  const volW = (ws) => ws.reduce((t, w) => t + w.ex.reduce((u, x) => u + volOf(x.sets), 0), 0);
-  const exSets = {}; let sets = 0, km = 0;
-  W.forEach((w) => w.ex.forEach((x) => {
-    if (isCardio(x.exId)) { x.sets.forEach((z) => { km += z.km || 0; }); }
-    const n = x.sets.filter((z) => !isWarm(z)).length; sets += n; if (n) exSets[x.exId] = (exSets[x.exId] || 0) + n;
-  }));
+  const W = nums(r.s, r.e).W.slice().sort((a, b) => a.start - b.start), P = nums(p.s, p.e).W;
+  const N = nums(r.s, r.e), exSets = N.ex;
   const buckets = [0, 0, 0]; W.forEach((w) => { const h = new Date(w.start).getHours(); buckets[h < 12 ? 0 : h < 18 ? 1 : 2]++; });
   return {
-    per, r, W, P, sets, km, vol: volW(W), pvol: volW(P),
-    time: W.reduce((t, w) => t + (w.end - w.start), 0),
-    days: new Set(W.map((w) => startOfDay(w.start))).size,
+    per, r, W, P, sets: N.sets, km: N.km, vol: N.vol, pvol: nums(p.s, p.e).vol,
+    time: N.ms,
+    days: N.days,
     topEx: Object.entries(exSets).sort((a, b) => b[1] - a[1]).slice(0, 3),
     prs: historyScan().prs.filter((q) => q.t >= r.s && q.t < r.e),
     tod: buckets.indexOf(Math.max(...buckets)),
@@ -9205,12 +9464,12 @@ function recapData(per) {
     goals: (state.goals || []).filter((g) => g.t < r.e && (!g.hit || g.hit >= r.s)).map((g) => { const end = Math.min(r.e, Date.now() + 1), v = goalVal(g, end), b = goalVal(g, r.s), pct = goalPct(g, v);
       return { g, pct: g.hit && g.hit < end ? 1 : pct, moved: pct - (b == null ? 0 : goalPct(g, b)), hitNow: !!g.hit && g.hit >= r.s && g.hit < r.e }; })
   };
-}
+});
 const RECAP_BG = ['#000000']; // black as in the draft
 const RECAP_BG_LIGHT = ['#FFFFFF']; // the recap in light mode: the same layout in white and grey
 /* the recap in the 0.42 design (AppB4Recap): every slide starts with the dates or a small line, a big heading,
    then tiles, bars and rows like Today, the summary and Review. Numbers roll up, holes punch in, bars fill. */
-const rsp = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); // 48 210 kg, as in the draft
+const rsp = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); // 48.210 kg, like everywhere else
 function rfmt(v, k) {
   if (k === 'hm') { const m = Math.round(v); return `${Math.floor(m / 60)} ${L('h', 't')} ${String(m % 60).padStart(2, '0')} m`; }
   if (k === 'd1') { const s = (Math.round(Math.abs(v) * 10) / 10).toFixed(1).split('.'); return rsp(s[0]) + (s[1] === '0' ? '' : ',' + s[1]); }
@@ -9255,7 +9514,7 @@ function recapSlides(d) {
     <div class="rkchip"><span class="rkpill" style="--n:${Math.min(rc.k, 8)}">${rn(n)} ${L(n === 1 ? 'new punch' : 'new punches', n === 1 ? 'nyt klip' : 'nye klip')}</span><span>${L(`Card ${rc.c.n}, ${cardName(rc.c.n)}`, `Kort ${rc.c.n}, ${cardName(rc.c.n)}`)}</span></div>`);
   // 2. the draft's overview: the dates, the punches, which days, four numbers and the card
   const tm = Math.round(d.time / 60000);
-  const ups = d.stronger.filter((x) => !x.first), sp = ups.length ? ups.reduce((t, x) => t + x.pct, 0) / ups.length * 100 : null;
+  const sp0 = strengthCurve(d.r.s, Math.min(d.r.e - 1, Date.now()), 1).pct, sp = sp0 === null ? null : sp0 * 100; // counted like Analysis and Review
   const spTxt = sp == null ? '–' : (sp > 0.05 ? '+' : sp < -0.05 ? '−' : '±') + rn(Math.abs(Math.round(sp * 10) / 10), 'd1') + '%';
   const daySet = new Set(d.W.map((w) => startOfDay(w.start))); let hk = 0;
   const hole = (on) => `<span class="rhole${on ? ' on' : ''}"${on ? ` style="--k:${hk++}"` : ''}></span>`;
@@ -9304,11 +9563,11 @@ function recapSlides(d) {
   }
   // 7. which muscles
   if (d.split.total) {
-    const top = d.split.parts[0], pmax = top.n;
-    add('muscle', `${rhead(L('Most trained', 'Mest trænet'), esc(mName(top.label)), `${Math.round(top.n / d.split.total * 100)}% ${L('of your sets', 'af dine sæt')}`)}
-      <div class="rtile rbars3 rsplit" role="img" aria-label="${esc(L('Training split', 'Træningsfordeling'))}: ${d.split.parts.map((p) => esc(mName(p.label)) + ' ' + Math.round(p.n / d.split.total * 100) + '%').join(', ')}">
+    const top = d.split.parts[0], pmax = top.n, sPct = splitPcts(d.split.parts, d.split.total);
+    add('muscle', `${rhead(L('Most trained', 'Mest trænet'), esc(mName(top.label)), `${sPct[0]}% ${L('of your sets', 'af dine sæt')}`)}
+      <div class="rtile rbars3 rsplit" role="img" aria-label="${esc(L('Training split', 'Træningsfordeling'))}: ${d.split.parts.map((p, i) => esc(mName(p.label)) + ' ' + sPct[i] + '%').join(', ')}">
         <div class="rsplith"><span>${L('Training split', 'Træningsfordeling')}</span><span>${rn(d.split.total)} ${L('sets', 'sæt')}</span></div>
-        ${d.split.parts.map((p, i) => `<div class="rbl${i ? '' : ' top'}"><div class="rblt"><span>${esc(mName(p.label))}</span><b>${Math.round(p.n / d.split.total * 100)}%</b></div>${rtrack(p.n / pmax * 100, i)}</div>`).join('')}</div>`);
+        ${d.split.parts.map((p, i) => `<div class="rbl${i ? '' : ' top'}"><div class="rblt"><span>${esc(mName(p.label))}</span><b>${sPct[i]}%</b></div>${rtrack(p.n / pmax * 100, i)}</div>`).join('')}</div>`);
   }
   // 8. records
   if (d.prs.length) {
@@ -9386,7 +9645,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') { e.preventDefault(); A.recapNext(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); A.recapPrev(); } else if (e.key === 'Escape') A.closeRecap();
 });
 function recapRowsHtml() {
-  const row = (per, label) => { const r = periodRange(per, 1); const n = state.history.filter((w) => w.start >= r.s && w.start < r.e).length;
+  const row = (per, label) => { const r = periodRange(per, 1); const n = nums(r.s, r.e).n;
     return `<button class="row" data-act="openRecap" data-p="${per}"><span><span class="row-main" style="display:block">${label}</span><span class="sub">${esc(rangeLabel(per, r))}</span></span><span class="right">${n} ${L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger')}</span></button>`; };
   return `<section class="list"><div class="label">${L('Recaps', 'Opsummeringer')}</div>${row('week', L('Last week', 'Sidste uge'))}${row('month', L('Last month', 'Sidste måned'))}</section>`;
 }
@@ -9470,7 +9729,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '25 December 2026', da: '25. december 2026', v: '0.53' };
+const PRIVACY_UPDATED = { en: '25 December 2026', da: '25. december 2026', v: '0.54' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -9517,9 +9776,9 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.53';
+const VERSION = '0.54';
 const CHANGELOG = [
-  ['0.53', [
+  ['0.54', [
     ['Numbers that are only a suggestion are grey in a workout. They turn bold when you type them, tap Use or tick the set', 'Tal, der kun er forslag, er grå i en træning. De bliver fede, når du skriver dem, trykker Brug eller krydser sættet af'],
     ['The app tells you when the phone could not save, and what to do', 'Appen siger til, når telefonen ikke kunne gemme, og hvad du kan gøre'],
     ['Saved data that is damaged is never written over: you can try again or save it as a file', 'Gemte data, der er beskadiget, bliver aldrig overskrevet: du kan prøve igen eller gemme dem som en fil'],
@@ -9533,6 +9792,18 @@ const CHANGELOG = [
     ['Workouts of an hour or more show their whole time in the summary', 'Træninger på en time eller mere viser hele tiden i opsummeringen'],
     ['The app opens after 3 seconds at most on a bad connection', 'Appen åbner efter højst 3 sekunder på en dårlig forbindelse'],
     ['The app keeps the time of each set and your earlier body measurements, for later charts', 'Appen gemmer tidspunktet for hvert sæt og dine tidligere kropsmål til senere grafer']
+  ]],
+  ['0.53', [
+    ['Hard sets are the same number everywhere. Analysis shows the total for the period, like Review, instead of an average a week that got far too low in your first month', 'Hårde sæt er det samme tal overalt. Analyse viser det samlede antal i perioden, som Gennemgang, i stedet for et gennemsnit om ugen, der blev alt for lavt i din første måned'],
+    ['How it is calculated: a new page under Analysis works out each number with your own training, step by step, from hard sets and strength to recovery and rank', 'Sådan regnes det ud: en ny side under Analyse regner hvert tal ud med din egen træning, trin for trin, fra hårde sæt og styrke til restitution og rank'],
+    ['Every number is now worked out in one place, kept, and read from there by all pages. It is only worked out again when something changes', 'Alle tal regnes nu ud ét sted, gemmes og hentes derfra af alle sider. De regnes kun ud igen, når noget ændrer sig'],
+    ['Averages a week count from your first workout, so one workout in your first week is 1 a week and not 0.2', 'Gennemsnit om ugen regnes fra din første træning, så én træning i din første uge er 1 om ugen og ikke 0,2'],
+    ['Month, 3 months and Year now cover the same days on every page: this calendar month, the last 13 weeks and the last 12 calendar months. The comparison is with the same number of days just before', 'Måned, 3 måneder og År dækker nu de samme dage på alle sider: denne kalendermåned, de seneste 13 uger og de seneste 12 kalendermåneder. Der sammenlignes med lige så mange dage i perioden før'],
+    ['Strength is worked out in one way in Analysis, Training, Review, the recap and on each lift, so the percentage is the same', 'Styrke regnes på én måde i Analyse, Træning, Gennemgang, dit recap og på hvert løft, så procenten er den samme'],
+    ['Records follow one rule, so the finish screen, your statistics, weekly quests and achievements count the same ones', 'Rekorder følger én regel, så afslutningen, din statistik, ugens quests og præstationer tæller de samme'],
+    ['Warm-ups are left out wherever you see a number of sets: history, your profile, the workout and the finish screen', 'Opvarmning tælles ikke med nogen steder, hvor du ser et antal sæt: historik, din profil, træningen og afslutningen'],
+    ['Volume is in kg everywhere, and the muscle rings add up to 100%', 'Volumen står i kg overalt, og muskelringene giver 100% i alt'],
+    ['Review opens on the period you were looking at', 'Gennemgang åbner på den periode, du var i gang med at se på']
   ]],
   ['0.52', [
     ['Your streak is now weeks in a row with at least one workout. It no longer depends on your training goal', 'Din streak er nu uger i træk med mindst én træning. Den afhænger ikke længere af dit træningsmål'],
@@ -9904,7 +10175,7 @@ function vChangelog() {
       <ul class="cllist">${items.map(([en, da]) => `<li class="cl">${clText(L(en, da))}</li>`).join('')}</ul></section>`).join('')}</div></main>`;
 }
 
-const VIEWS = { cardIntro: () => vCardIntro(true), cardGuide: vCardGuide, setAccount: vSetAccount, login: () => vLogin(true), contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, patterns: vPatterns, lift: vLift, tourIntro: vTourIntro, review: vReview, settings: vSettings, privacy: vPrivacy };
+const VIEWS = { cardIntro: () => vCardIntro(true), cardGuide: vCardGuide, setAccount: vSetAccount, login: () => vLogin(true), contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, patterns: vPatterns, lift: vLift, tourIntro: vTourIntro, review: vReview, howCalc: vHowCalc, settings: vSettings, privacy: vPrivacy };
 Object.assign(VIEWS, { whoSees: vWhoSees, rescue: vRescue }); FAQ_OF.whoSees = 'settings'; FAQ_OF.setAccount = FAQ_OF.setAccount || 'settings';
 function translate() { /* replaced by the language layer */ }
 
@@ -10346,7 +10617,7 @@ function finFxHtml(S) {
   const st = S.streak, before = S.streakBefore == null ? st.n : S.streakBefore, up = st.n > before;
   const w = state.history.find((x) => x.id === S.id), slides = finSlides(S);
   const n = S.count || state.history.length, c = cardInfo(n), was = cardOf(n - 1);
-  const inPerW = state.history.filter((x) => x.start >= weekKey(Date.now())), inPer = inPerW.length;
+  const inPerW = nums(weekKey(Date.now()), Infinity).W, inPer = inPerW.length;
   const roll = (a, b) => `<span class="ffnum${a !== b ? ' roll' : ''}" aria-label="${b}"><span class="o">${a}</span><span class="n">${b}</span></span>`;
   // the row under the dots, as in the drafts: what you trained on the left, Skip on the right
   const head = (t) => `<div class="ffhead"><span>${esc(t)}</span></div>`;
@@ -11649,7 +11920,7 @@ const A = {
     if (!ex.length) { toast('Keep at least one set, or delete the workout instead'); return; }
     const w = state.history.find((x) => x.id === W.id); if (!w) return;
     w.name = (W.name.replace(/[<>]/g, '').trim() || w.name).slice(0, 40); w.ex = ex; ui.editW = null;
-    syncBadges(true); save(true); back(); toast('Workout updated');
+    numReset(); syncBadges(); save(true); back(); toast('Workout updated'); // the sets changed: new numbers before the achievements are checked
   },
   askRedoSetup() {
     confirmSheet({ title: 'Go through setup again?', text: 'You step through name, username, country, body and goal again, with your current answers filled in. Workouts, splits and photos stay as they are.', ok: 'Start setup', onOk() {
@@ -11820,7 +12091,7 @@ const A = {
   bmGroup(d, el) { const m = d.m, a = (PG.groups[m] || []).slice().sort((x, y) => (y.t || 0) - (x.t || 0)), v = PG.pct[m];
     const map = el && el.closest && el.closest('svg.bodymap'); // the tapped muscle lights up for a moment as its sheet comes up
     if (map) map.querySelectorAll('.bm').forEach((p) => { if (p.dataset.m !== m) return; p.classList.add('bmsel'); if (calm()) return; p.classList.remove('bmhit'); void p.getBoundingClientRect(); p.classList.add('bmhit'); setTimeout(() => p.classList.remove('bmhit'), 700); });
-    const per = { 30: L('this month', 'denne måned'), 90: L('last 3 months', 'sidste 3 måneder'), 365: L('this year', 'i år') }[ui.period] || '';
+    const per = { 30: L('this month', 'denne måned'), 90: L('last 3 months', 'sidste 3 måneder'), 365: L('the last 12 months', 'de sidste 12 måneder') }[ui.period] || '';
     const R = BODY_MUSCLES.includes(m) ? recovery()[m] : null, now = Date.now();
     const val = v === null || v === undefined ? L('Not enough sessions to compare yet', 'Ikke nok træninger at sammenligne endnu') : Math.abs(v) < 0.0005 ? L('No change in strength', 'Ingen ændring i styrke') + ' · ' + per : fmtPct(v) + ' ' + L(v > 0 ? 'stronger' : 'weaker', v > 0 ? 'stærkere' : 'svagere') + ' · ' + per;
     const when = (t) => { const n = Math.floor((startOfDay(now) - startOfDay(t)) / DAY); return n === 0 ? L('today', 'i dag') : n === 1 ? L('yesterday', 'i går') : n < 7 ? L(n + ' days ago', 'for ' + n + ' dage siden') : new Date(t).toLocaleDateString(DA() ? 'da-DK' : 'en-GB', { day: 'numeric', month: 'short' }); };
@@ -11834,6 +12105,8 @@ const A = {
     if (hit && sh) requestAnimationFrame(() => { const room = innerHeight - sh.offsetHeight, r = hit.getBoundingClientRect(), y = r.top + r.height / 2 - room / 2;
       if (room > 80 && (r.top < 8 || r.bottom > room - 8)) window.scrollBy({ top: y, behavior: calm() ? 'auto' : 'smooth' }); }); },
   sheetLift(d) { closeModal(); go('lift', { liftId: d.id }); },
+  openHowCalc() { ui.howOpen = {}; go('howCalc'); },
+  howRow(d) { ui.howOpen = { ...ui.howOpen, [d.id]: !(ui.howOpen || {})[d.id] }; render(); },
   exGroup(d) { ui.exGroups = ui.exGroups || {}; if (ui.exGroups[d.m]) delete ui.exGroups[d.m]; else ui.exGroups[d.m] = true; render(); },
   dayMenu(d) { const o = !(ui.dayMenu || {})[d.r]; ui.dayMenu = {}; if (o) ui.dayMenu[d.r] = true; const b = document.getElementById('spBelow'); if (ui.screen === 'routines' && b) { const t = document.createElement('div'); t.innerHTML = vRoutines(); const nb = t.querySelector('#spBelow'); if (nb) { b.innerHTML = nb.innerHTML; return; } } render(); },
   mode(d) { const r = routineById(ui.routineId); if (!r) return; r.mode = d.m; save(true); render(); },
@@ -11996,7 +12269,7 @@ const A = {
     ui.modal = { onOk: null };
     mountModal(`<div class="backdrop" data-act="modalCancel"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt" data-act="noop">
       <h2 id="mt">Finish workout?</h2>
-      <p>${sm.sets} of ${total} sets done${sm.unticked ? `. ${sm.unticked} set${sm.unticked > 1 ? 's' : ''} with numbers but not ticked won't be saved` : ''}.</p>
+      <p>${sm.ticked} of ${total} sets done${sm.unticked ? `. ${sm.unticked} set${sm.unticked > 1 ? 's' : ''} with numbers but not ticked won't be saved` : ''}.</p>
       ${a.changed && f ? `<section id="splitChoice" style="gap:8px"><div class="label" style="color:var(--fg)">You changed the exercises. Keep them in ${esc(f.d.name)}?</div>
         <div class="seg" role="radiogroup" aria-label="Keep exercise changes in your split">
           <button role="radio" data-act="finUpdate" data-v="1" aria-pressed="${ui.finish.updateRoutine === true}" aria-checked="${ui.finish.updateRoutine === true}">Keep in split</button>
@@ -12050,7 +12323,7 @@ const A = {
   },
   calOpen(d) { closeModal(); A.openWorkout(d); },
   tmetric(d) { ui.tmetric = d.m; render(); },
-  openReview: () => go('review'),
+  openReview: () => { ui.rvPeriod = ui.anAll ? 365 : ui.period; go('review'); }, // the same period as the page you came from
   useTarget(d) {
     const e = state.active && state.active.ex[Number(d.e)]; if (!e) return;
     const t = nextTarget(e.exId, e); if (!t) return;
@@ -12337,7 +12610,7 @@ $modal.addEventListener('touchcancel', () => { if (sheetDrag.sheet) sheetDragEnd
    One history entry sits above the app, so the phone's back gesture steps back inside the app instead of leaving it.
    The screen you are on is kept for this session, so pulling down to refresh keeps you where you were. */
 const NAV_KEY = 'traeningsapp-nav';
-const NAV_SAFE = ['setAccount', 'contact', 'setLook', 'setUnits', 'setTraining', 'setNotify', 'setData', 'setSetup', 'setPrivacy', 'setAbout', 'today', 'routines', 'arena', 'friends', 'profile', 'progress', 'split', 'day', 'lift', 'workoutDetail', 'settings', 'myEx', 'badges', 'ranks', 'leaderboard', 'notes', 'body', 'privacy', 'privacyPolicy', 'changelog', 'review', 'workout', 'training', 'muscles', 'readiness', 'bodyProgress', 'patterns'];
+const NAV_SAFE = ['setAccount', 'contact', 'setLook', 'setUnits', 'setTraining', 'setNotify', 'setData', 'setSetup', 'setPrivacy', 'setAbout', 'today', 'routines', 'arena', 'friends', 'profile', 'progress', 'split', 'day', 'lift', 'workoutDetail', 'settings', 'myEx', 'badges', 'ranks', 'leaderboard', 'notes', 'body', 'privacy', 'privacyPolicy', 'changelog', 'review', 'workout', 'training', 'muscles', 'readiness', 'bodyProgress', 'patterns', 'howCalc'];
 function saveNav() {
   try { sessionStorage.setItem(NAV_KEY, JSON.stringify({ screen: ui.screen, routineId: ui.routineId, dayId: ui.dayId, liftId: ui.liftId, workoutId: ui.workoutId, profTab: ui.profTab, y: window.scrollY,
     stack: ui.stack.filter((p) => NAV_SAFE.includes(p.screen)) })); } catch (e) { /* private mode: nothing to keep */ }
