@@ -3469,6 +3469,70 @@ html[data-theme="light"] .recap .rhole:not(.on){border-color:#C7C7CC}
 .recap .rtiles b,.recap .rblt b,.recap .rkpill{font-variant-numeric:tabular-nums}
 /* ==== END recap ==== */
 /* - */
+/* ==== SECTION profile compact (0.49 P1Compact, P2CompactDark) ==== */
+.kp49.kprof{gap:12px}
+.kp49 .kph .hbrow{display:flex;align-items:center;justify-content:space-between}
+.kp49 .kph .kphr{display:flex;align-items:center;gap:6px}
+.kp49 .kph .kphr .flag{width:18px;height:auto;border-radius:3px}
+.kp49 .kptitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px}
+.kp49 .kptitle .title{margin:0;font-size:28px;line-height:34px}
+.kp49 .kptitle .ptabs{position:static;margin:0;padding:0;width:190px;flex:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.kp49 .kptitle .seg button{min-height:32px;height:32px}
+.kp49 .kprofcard{margin-top:12px;align-items:stretch;gap:10px}
+.kpflipw{position:relative;width:100%}
+.kprank{position:absolute;top:calc(var(--u, 1px) * 12);right:calc(var(--u, 1px) * 12);width:44%;height:calc(var(--u, 1px) * 44);border-radius:22px}
+.kpflipw:has(.kflipin.turned) .kprank{display:none}
+.kpacts2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kp49 .kpacts2>button{height:40px;padding:0 12px;border-radius:20px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.kp49 .kpacts2 .flipbtn{background:var(--kpf)}
+.kp49 .kpacts2 .kpscan{background:var(--fg);color:var(--bg);font-weight:700}
+.kpclub{padding:14px 16px;border-radius:18px;background:var(--kpf)}
+.kp49 .kpclub .kclub{display:block;margin:0;padding:0;border-radius:0;background:none;width:100%}
+.kp49 .kpclub .kcl{flex-direction:row;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.kp49 .kpclub .kcl b{font-size:15px}.kp49 .kpclub .kcl span{font-size:13px;color:var(--kpm);white-space:nowrap}
+.kp49 .kpclub .statstrip.st4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:12px;padding:12px 0 0;border:0;border-top:1px solid var(--kpl);border-radius:0;background:none}
+.kp49 .kpclub .statstrip>*{background:none;border-radius:0;padding:0 0 0 12px;text-align:left;align-items:flex-start;gap:2px;min-width:0}
+.kp49 .kpclub .statstrip>*:first-child{padding-left:0}
+.kp49 .kpclub .statstrip>*+*{border-left:1px solid var(--kpl)}
+.kp49 .kpclub .stat-v{font-size:19px;line-height:22px;font-weight:800;white-space:nowrap}
+.kp49 .kpclub .statstrip .small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kp49 .kpme{margin-top:0;display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:var(--kpf)}
+.kp49 .kpme .avbtn{flex:none}
+.kp49 .kpme .avatar.big{width:40px;height:40px;font-size:16px}
+.kp49 .kpme .pid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.kp49 .kpme .ptags{margin:0;font-size:15px;font-weight:600;color:var(--fg);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp49 .kpme .ptags.kpnone{color:var(--kpm);font-weight:500}
+.kp49 .kpme .bio{margin:0;font-size:13px;color:var(--kpm);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kp49 .kpme #completeProfile{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:24px;font-size:13px;font-weight:500;color:var(--kpm);text-align:left}
+.kp49 .kpme .ptag{font-size:12px}
+.kp49 .kpme .pacts{display:flex;gap:6px;flex:none}
+.kp49 .kpme .chip{height:32px;min-height:32px;padding:0 12px;font-size:13px;font-weight:600;border-radius:16px;background:none;box-shadow:inset 0 0 0 1.5px var(--kpl)}
+.kp49 .kpme .chip.kpedit{background:var(--fg);color:var(--bg);box-shadow:none;font-weight:700}
+.kp49 #goalsCard,.kp49 #recentWorkouts{margin-top:8px;padding:0;background:none;border-radius:0}
+.kp49 #goalsCard>.headrow,.kp49 #recentWorkouts>.headrow{padding:0 0 6px}
+.kp49 :is(#goalsCard,#recentWorkouts) .ph2{font-size:17px}
+.kp49 #goalsCard .goallist,.kp49 #goalsCard .goalempty{background:var(--kpf);border-radius:18px;padding:0 16px;margin:0}
+.kp49 #goalsCard .goalempty{padding:12px 16px}
+.kp49 #recentWorkouts>.wrow{border:0!important;background:var(--kpf);min-height:48px;padding:0 16px;gap:12px;border-radius:0}
+.kp49 #recentWorkouts>.wrow:first-of-type{border-radius:18px 18px 0 0}
+.kp49 #recentWorkouts>.wrow:last-of-type{border-radius:0 0 18px 18px}
+.kp49 #recentWorkouts>.wrow:only-of-type{border-radius:18px}
+.kp49 #recentWorkouts>.wrow+.wrow{box-shadow:inset 0 1px 0 var(--kpl)}
+.kp49 #recentWorkouts .wdate{width:48px;height:auto;background:none;border-radius:0;flex-direction:row;justify-content:flex-start;align-items:baseline;gap:3px;color:var(--kpm)}
+.kp49 #recentWorkouts .wdate b{font-size:13px;font-weight:400}.kp49 #recentWorkouts .wdate i{font-size:13px;margin:0;color:inherit}
+.kp49 #recentWorkouts .wt{flex:1;min-width:0;display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:8px}
+.kp49 #recentWorkouts .wn{font-size:15px;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp49 #recentWorkouts .wwd{display:none}
+.kp49 #recentWorkouts .wm{font-size:13px;color:var(--kpm);white-space:nowrap;margin:0}
+.kp49 #recentWorkouts>.empty{background:var(--kpf);border-radius:18px;padding:12px 16px}
+.kp49 #profileData.folds{margin-top:0;gap:0;padding:0 16px;border-radius:18px;background:var(--kpf)}
+.kp49 #profileData>.fold{background:none;border-radius:0;padding:0}
+.kp49 #profileData>.fold+.fold{border-top:1px solid var(--kpl)!important}
+.kp49 #profileData .foldhead{min-height:48px}
+.kp49 #profileData .foldhead .ft{font-size:15px;font-weight:600}
+.kp49 #profileData .foldhead .fs{font-size:14px}
+#nameEdit .row{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left}
+/* ==== END profile compact ==== */
 /* ==== GLOBAL as the drafts (0.42 review): the drafts use normal line height, ordinary wrapping and proportional digits ==== */
 body{line-height:normal;text-wrap:wrap}
 h1,h2,h3,.title,.sh,.at,.rh,.impname,.ak,.sub,.rp,.ws,.lbnote,.row .right,.big,.ktoday .knext{text-wrap:wrap}
@@ -5672,7 +5736,7 @@ function vBody() {
 function wRowHtml(w) {
   const d = new Date(w.start); const other = d.getFullYear() !== new Date(Date.now()).getFullYear();
   const sets = w.ex.reduce((t, e) => t + e.sets.length, 0);
-  return `<button class="row wrow" data-act="openWorkout" data-id="${esc(w.id)}"><span class="wdate" aria-hidden="true"><b>${d.getDate()}</b><i>${d.toLocaleDateString('en-GB', { month: 'short' })}</i></span><span class="wt"><span class="wn">${esc(w.name)}</span><span class="wm"><span class="vh">${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} · </span>${d.toLocaleDateString('en-GB', { weekday: 'short' })}${other ? ' ' + d.getFullYear() : ''} · ${fmtDur(w.end - w.start)} · ${sets} set${sets === 1 ? '' : 's'}</span></span><span class="wchev" aria-hidden="true">${svg('<path d="m9 6 6 6-6 6"/>', 16, 1.8)}</span></button>`;
+  return `<button class="row wrow" data-act="openWorkout" data-id="${esc(w.id)}"><span class="wdate" aria-hidden="true"><b>${d.getDate()}</b><i>${d.toLocaleDateString('en-GB', { month: 'short' })}</i></span><span class="wt"><span class="wn">${esc(w.name)}</span><span class="wm"><span class="vh">${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} · </span><span class="wwd">${d.toLocaleDateString('en-GB', { weekday: 'short' })}${other ? ' ' + d.getFullYear() : ''} · </span>${fmtDur(w.end - w.start)} · ${sets} set${sets === 1 ? '' : 's'}</span></span><span class="wchev" aria-hidden="true">${svg('<path d="m9 6 6 6-6 6"/>', 16, 1.8)}</span></button>`;
 }
 /* ---------- your own goals ----------
    Two kinds: a lift (a weight in an exercise, for a number of reps) and a body weight (down or up).
@@ -5785,34 +5849,36 @@ function vProfile() {
   const hours = Math.round(H.reduce((t, w) => t + (w.end - w.start), 0) / 3600000);
   const list = (ui.showAll ? H.slice().reverse() : H.slice(-5).reverse()).map(wRowHtml).join('') || '<div class="empty">No workouts yet.</div>';
   const favs = exerciseSessions(0).slice(0, 3);
-  const c = cardInfo(); const nb = Object.keys(state.badges || {}).length;
+  syncBadges(); const c = cardInfo(); const nb = Object.keys(state.badges || {}).length; const top5 = topBadges().slice(0, 5);
   const P = {
       bar: `<h1>Profile</h1><span style="display:flex;gap:8px">${helpBtn('profile', true)}<button class="iconbtn round" data-act="openSettings" aria-label="Settings">${ICON.gear}</button></span>`,
       avatar: `<button class="avbtn" id="profAvatar" data-act="avatarMenu" aria-label="${avatar ? L('Change or remove your profile picture', 'Skift eller fjern dit profilbillede') : L('Add a profile picture', 'Tilføj et profilbillede')}"><span class="avatar big${avatar ? ' has' : ''}">${avatarFace(s.name)}</span>${avatar ? '' : `<span class="avbadge" aria-hidden="true">${svg('<path d="M12 5v14M5 12h14"/>', 16, 2)}</span>`}</button>`,
-      actions: `<button class="chip" data-act="viewAs" aria-label="See your profile as others see it">View as</button><button class="chip" data-act="editProfile">Edit profile</button>`,
+      actions: `<button class="chip" data-act="viewAs" aria-label="${L('See your profile as others see it', 'Se din profil, som andre ser den')}">${L('View as', 'Vis som')}</button><button class="chip kpedit" data-act="editProfile" aria-label="${L('Edit profile', 'Rediger profil')}">${L('Edit', 'Rediger')}</button>`,
       name: `<button class="uw" data-act="editName">${s.name ? esc(s.name) : 'Add your name'}</button>`,
       tag: privacy().private ? '<span id="privateTag" class="ptag">' + svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 12, 1.8) + ' Private</span>' : '',
       bio: !!s.bio, badges: profileBadgesHtml(), tags: profileTagsHtml(s),
-      extra: !s.username || !s.bio || !(s.gym || s.style || s.city) ? `<button class="link" id="completeProfile" style="align-self:flex-start;min-height:32px" data-act="editProfile">+ Add ${[!s.username && 'a username', !(s.gym || s.style || s.city) && 'your gym', !s.bio && 'a bio'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1')}</button>` : '' };
+      extra: !s.username || !s.bio || !(s.gym || s.style || s.city) ? `<button class="link" id="completeProfile" data-act="editProfile">+ ${L('Add', 'Tilføj')} ${[!s.username && L('username', 'brugernavn'), !(s.gym || s.style || s.city) && L('gym', 'gym'), !s.bio && L('bio', 'bio')].filter(Boolean).join(', ').replace(/, ([^,]*)$/, L(' and $1', ' og $1'))}</button>` : '' };
   const fullCards = c.n - 1 + (c.n === TOP_CARD ? c.stars : 0);
   const moreTxt = c.n < TOP_CARD ? L(`${c.left} more for ${cardName(c.n + 1)}`, `${c.left} mere til ${cardName(c.n + 1)}`) : L(`${c.left} more for the next star`, `${c.left} mere til næste stjerne`);
   const nf = state.friends.length;
-  return `<main class="screen tabbed prof kprof kp42">
-    <header class="kph"><div class="hbrow"><span class="hbl">${helpTop('profile')}<button class="iconbtn kpgear" data-act="openSettings" aria-label="${L('Settings', 'Indstillinger')}">${svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 20, 1.8)}</button></span></div><div class="headrow"><h1 class="title">${L('Profile', 'Profil')}</h1><span class="kphr">${s.username ? `<span class="phandle" id="handle">@${esc(s.username)}</span>` : ''}</span></div></header>
-    <div class="ptabs"><div class="seg" role="group" aria-label="${L('Profile or analysis', 'Profil eller analyse')}">${[['profile', L('Profile', 'Profil')], ['analysis', L('Analysis', 'Analyse')]].map(([v, l]) => `<button data-act="profTab" data-v="${v}" aria-pressed="${(ui.profTab || 'profile') === v}">${l}</button>`).join('')}</div></div>
+  const ro = rankReady() ? overallRank(rankAll()) : null, rr = ro && ro.t != null ? ro : null;
+  const rankBtn = rr && !ui.cardBack ? `<button class="kprank" id="profRank" data-act="openRanks" aria-label="${esc(L('Overall rank', 'Samlet rank') + ': ' + rankName(rr))}"><span class="vh">${esc(rankName(rr))}</span></button>` : '';
+  return `<main class="screen tabbed prof kprof kp42 kp49">
+    <header class="kph"><div class="hbrow"><span class="hbl">${helpTop('profile')}<button class="iconbtn kpgear" data-act="openSettings" aria-label="${L('Settings', 'Indstillinger')}">${svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 20, 1.8)}</button></span><span class="kphr">${s.country ? flagSvg(s.country, 18) : ''}${s.username ? `<span class="phandle" id="handle">@${esc(s.username)}</span>` : ''}</span></div>
+      <div class="headrow kptitle"><h1 class="title">${L('Profile', 'Profil')}</h1><div class="ptabs"><div class="seg" role="group" aria-label="${L('Profile or analysis', 'Profil eller analyse')}">${[['profile', L('Profile', 'Profil')], ['analysis', L('Analysis', 'Analyse')]].map(([v, l]) => `<button data-act="profTab" data-v="${v}" aria-pressed="${(ui.profTab || 'profile') === v}">${l}</button>`).join('')}</div></div></div></header>
     ${ui.profTab === 'analysis' ? analysisHtml() : `
-    <section class="kprofcard" aria-label="${L('Your card', 'Dit kort')}">${cardFlip(c)}
-      <button class="flipbtn" data-act="flipCard" aria-controls="cardFlip">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}<span id="flipText">${ui.cardBack ? L('Show the front', 'Vis forsiden') : L('Turn for your friend code', 'Vend for din vennekode')}</span></button></section>
-    <button class="kclub" id="cardHistory" data-act="openBadges" aria-label="${esc(L(`Card ${c.n} of the club. ${moreTxt}. Your cards`, `Kort ${c.n} i klubben. ${moreTxt}. Dine kort`))}"><span class="kcl"><b>${L(`Card ${c.n} of the club`, `Kort ${c.n} i klubben`)}</b><span>${esc(moreTxt)}</span></span>
+    <section class="kprofcard" aria-label="${L('Your card', 'Dit kort')}"><div class="kpflipw">${cardFlip(c)}${rankBtn}</div>
+      <div class="kpacts2"><button class="flipbtn" data-act="flipCard" aria-controls="cardFlip">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}<span id="flipText">${ui.cardBack ? L('Show the front', 'Vis forsiden') : L('Friend code', 'Vennekode')}</span></button>
+      <button class="kpscan" id="addFriend" data-act="tab" data-s="friends" aria-label="${L('Scan a friend: turn your card and let them scan it, or scan theirs', 'Scan en ven: vend dit kort, og lad dem scanne det, eller scan deres')}">${svg('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>', 16, 2)}${L('Scan a friend', 'Scan en ven')}</button></div></section>
+    <section class="kpclub" aria-label="${L('The club', 'Klubben')}"><button class="kclub" id="cardHistory" data-act="openBadges" aria-label="${esc(L(`Card ${c.n} of the club. ${moreTxt}. Your cards`, `Kort ${c.n} i klubben. ${moreTxt}. Dine kort`))}"><span class="kcl"><b>${L(`Card ${c.n} of the club`, `Kort ${c.n} i klubben`)}</b><span>${esc(moreTxt)}</span></span>
       <span class="kminis kmfams${c.n > 9 ? ' many' : ''}">${CARD_FAMILIES.filter((f) => f.cards[0] <= Math.min(TOP_CARD, c.n + 1)).map((f) => `<span class="kmfam">${f.cards.filter((k) => k <= c.n).map((k) => miniCard(k)).join('')}${f.cards.includes(c.n + 1) ? '<span class="kmini next" aria-hidden="true"></span>' : ''}</span>`).join('')}</span></button>
-    <section class="statstrip st3" aria-label="${L('Your training', 'Din træning')}">
+      <div class="statstrip st4" aria-label="${L('Your training', 'Din træning')}">
       <div><div class="stat-v cu">${fullCards}</div><div class="muted small">${L(fullCards === 1 ? 'full card' : 'full cards', fullCards === 1 ? 'fuldt kort' : 'fulde kort')}</div></div>
       <div><div class="stat-v cu">${fmtNum(hours)} ${L('h', 't')}</div><div class="muted small">${L('trained', 'trænet')}</div></div>
-      <button data-act="openBadges" aria-label="${esc(L(`${nb} achievements`, `${nb} præstationer`))}"><div class="stat-v cu">${nb}</div><div class="muted small">${L(nb === 1 ? 'achievement' : 'achievements', nb === 1 ? 'præstation' : 'præstationer')}</div></button></section>
-    <section class="kaddf" id="addFriend" aria-label="${L('Friends', 'Venner')}"><div><b>${L('Add a friend', 'Tilføj en ven')}</b><span>${L('Turn your card and let them scan it, or scan theirs', 'Vend dit kort, og lad dem scanne det, eller scan deres')}</span></div><button class="btn-sm" data-act="tab" data-s="friends">${L('Scan', 'Scan')}</button></section>
-    <section class="pid2 kpbox" aria-label="${L('About you', 'Om dig')}"><div class="pavrow">${P.avatar}<div class="pid"><div class="pname">${P.name}${s.country ? flagSvg(s.country, 22) : ''}${P.tag || ''}</div><div class="kpsub">${fmtNum(H.length)} ${L(H.length === 1 ? 'workout' : 'workouts', H.length === 1 ? 'træning' : 'træninger')}</div></div></div>
-      <span class="pacts">${P.actions}<button class="chip" data-act="tab" data-s="friends"><span id="friendCount">${nf}</span>&nbsp;${L(nf === 1 ? 'friend' : 'friends', nf === 1 ? 'ven' : 'venner')}</button></span>
-      ${P.bio && s.bio ? `<p class="bio">${esc(s.bio)}</p>` : ''}${P.badges || ''}${P.tags || ''}${P.extra || ''}</section>
+      <button id="profBadgeStack" data-act="openBadges" aria-label="${esc(L(`${nb} of ${BADGES.length} achievements`, `${nb} af ${BADGES.length} præstationer`) + (top5.length ? '. ' + L('Best', 'Bedste') + ': ' + top5.map((x) => badgeName(x)).join(', ') : ''))}"><div class="stat-v cu">${nb}/${BADGES.length}</div><div class="muted small">${L(nb === 1 ? 'badge' : 'badges', nb === 1 ? 'badge' : 'badges')}</div></button>
+      <button data-act="tab" data-s="friends" aria-label="${esc(nf + ' ' + L(nf === 1 ? 'friend' : 'friends', nf === 1 ? 'ven' : 'venner'))}"><div class="stat-v cu" id="friendCount">${nf}</div><div class="muted small">${L(nf === 1 ? 'friend' : 'friends', nf === 1 ? 'ven' : 'venner')}</div></button></div></section>
+    <section class="pid2 kpbox kpme" aria-label="${L('About you', 'Om dig')}">${P.avatar}<div class="pid">${P.tags || `<p class="ptags kpnone">${L('No split yet', 'Intet split endnu')}</p>`}${P.tag || ''}${P.bio && s.bio ? `<p class="bio">${esc(s.bio)}</p>` : ''}${P.extra || ''}</div>
+      <span class="pacts">${P.actions}</span></section>
     `}
     ${ui.profTab === 'analysis' ? '' : `${goalsCardHtml()}<section class="list pcard" id="recentWorkouts"><div class="headrow" style="align-items:baseline"><h2 class="ph2">${L('Recent workouts', 'Seneste træninger')}</h2>${H.length > 3 ? `<button class="link-muted" data-act="toggleAll">${ui.showAll ? L('Show fewer', 'Vis færre') : L('Show all', 'Vis alle') + ' ' + H.length}</button>` : ''}</div>
       ${H.length ? (ui.showAll ? list : list.split('</button>').slice(0, 3).join('</button>') + '</button>') : `<div class="empty">${L('Your workouts show up here.', 'Dine træninger vises her.')}</div>`}</section>
@@ -5932,9 +5998,9 @@ function profileFoldsHtml(list, favs) {
   const custom = state.lib.filter((x) => x.custom && !x.hidden).length;
   ui.foldAnim = ui.foldAnim || null;
   const out = [
-    foldHtml('goal', 'Goal', g ? `${cur.n} of ${g.count} this ${g.per}${st.n ? ' · ' + flameIcon(12) + ' ' + esc(fmtStreak(st)) : ''}` : 'No goal', goalChartHtml() || `<section class="list"><button class="row" data-act="openGoal"><span class="row-main">Set a training goal</span><span class="pos small">Add</span></button></section>`),
-    foldHtml('body', 'Body', w ? fmtNum(w.kg) + ' kg' : '—', bodySectionHtml()),
-    foldHtml('favs', 'Favourite exercises', favs.length ? esc(exName(favs[0][0])) : '—', `<section class="list"><div class="label">Favourite exercises</div>${favs.length ? favs.map(sessionRow).join('') : '<div class="empty">Your most trained exercises show up here.</div>'}</section>`)
+    foldHtml('goal', L('Training goal', 'Træningsmål'), g ? `${cur.n} of ${g.count} this ${g.per}${st.n ? ' · ' + flameIcon(12) + ' ' + esc(fmtStreak(st)) : ''}` : 'No goal', goalChartHtml() || `<section class="list"><button class="row" data-act="openGoal"><span class="row-main">Set a training goal</span><span class="pos small">Add</span></button></section>`),
+    foldHtml('body', L('Body', 'Krop'), w ? fmtNum(w.kg) + ' kg' : '—', bodySectionHtml()),
+    foldHtml('favs', L('Favourite exercises', 'Favoritøvelser'), favs.length ? esc(exName(favs[0][0])) : '—', `<section class="list"><div class="label">Favourite exercises</div>${favs.length ? favs.map(sessionRow).join('') : '<div class="empty">Your most trained exercises show up here.</div>'}</section>`)
   ].join('');
   ui.foldAnim = null;
   return out;
@@ -7475,6 +7541,7 @@ function vEditProfile() {
   const s = state.settings;
   return `<main class="screen">${backHtml('Profile')}
     <header><h1 class="title">Edit profile</h1></header>
+    <section class="list" id="nameEdit"><button class="row" data-act="editName"><span>${L('Name', 'Navn')}</span><span class="muted">${s.name ? esc(s.name) : L('Add your name', 'Tilføj dit navn')}</span></button></section>
     <section id="avatarEdit"><div class="label">${L('Profile picture', 'Profilbillede')}</div>
       <div class="avedit"><button class="avbtn" data-act="avatarMenu" aria-label="${avatar ? L('Change or remove your profile picture', 'Skift eller fjern dit profilbillede') : L('Add a profile picture', 'Tilføj et profilbillede')}"><span class="avatar big${avatar ? ' has' : ''}">${avatarFace(s.name)}</span></button>
         <div class="aveditr"><div style="display:flex;gap:16px;flex-wrap:wrap"><button class="link" data-act="pickAvatar">${avatar ? L('Change photo', 'Skift billede') : L('+ Add a photo', '+ Tilføj et billede')}</button>${avatar ? `<button class="link-muted" data-act="askRemoveAvatar">${L('Remove photo', 'Fjern billede')}</button>` : ''}</div>
@@ -7966,7 +8033,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.48';
+const FAQ_VERSION = '0.49';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -8085,6 +8152,9 @@ const FAQ = {
       'Ja, under Edit profile. Når konti kommer, tjekker appen, at ingen andre har det.']
   ],
   profile: [
+    ['How do I change my name?', 'Hvordan ændrer jeg mit navn?',
+      'Your name is on your card. Tap Edit on your profile and then Name. It changes on the card, the home screen and in your recaps.',
+      'Dit navn står på dit kort. Tryk Rediger på din profil og derefter Navn. Det ændres på kortet, forsiden og i dine opsummeringer.'],
     ['How does the app find my training pattern?', 'Hvordan finder appen mit træningsmønster?',
       'Under Analysis › Training pattern. Your usual days and time come from the last 8 weeks. Your strength at each time, weekday and pace comes from the last 12 months: each lift is compared with the same lift just before and after at another time, so getting stronger does not skew it.',
       'Under Analyse › Træningsmønster. Dine faste dage og tidspunkt kommer fra de sidste 8 uger. Din styrke på hvert tidspunkt, hver ugedag og i hvert tempo kommer fra de sidste 12 måneder: hvert løft sammenlignes med det samme løft lige før og efter på et andet tidspunkt, så det ikke bliver skævt af, at du bliver stærkere.'],
@@ -9200,7 +9270,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.48' };
+const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.49' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -9244,8 +9314,11 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.48';
+const VERSION = '0.49';
 const CHANGELOG = [
+  ['0.49', [
+    ['A more compact profile: Friend code and Scan a friend side by side under the card, the club and your four numbers in one box, one row about you, shorter workout rows, and Training goal, Body and Favourite exercises in one card. Nothing is removed: your name is on the card and is changed under Edit profile, and a tap on the rank on the card opens your ranks', 'En mere kompakt profil: Vennekode og Scan en ven side om side under kortet, klubben og dine fire tal i én boks, én række om dig, kortere træningsrækker, og Træningsmål, Krop og Favoritøvelser i ét kort. Intet er fjernet: dit navn står på kortet og rettes under Rediger profil, og et tryk på ranken på kortet åbner dine ranks']
+  ]],
   ['0.48', [
     ['Card 7, Copper, is now brushed, polished copper with a warm band of light', 'Kort 7, Kobber, er nu børstet, poleret kobber med et varmt lysbånd']
   ]],
@@ -10943,7 +11016,7 @@ const A = {
   flipCard(d, el) { ui.cardBack = !ui.cardBack; const b = el && el.closest('.kflipin') || document.getElementById('cardFlip'); if (!b) return render();
     b.classList.toggle('turned', ui.cardBack); b.setAttribute('aria-pressed', String(ui.cardBack));
     b.setAttribute('aria-label', ui.cardBack ? L('Your card, back: punches and friend code. Tap to turn', 'Dit kort, bagsiden: klip og vennekode. Tryk for at vende') : L('Your card. Tap to turn and show your friend code', 'Dit kort. Tryk for at vende og vise din vennekode'));
-    const t = document.getElementById('flipText'); if (t) t.textContent = ui.cardBack ? L('Show the front', 'Vis forsiden') : L('Turn for your friend code', 'Vend for din vennekode'); },
+    const t = document.getElementById('flipText'); if (t) t.textContent = ui.cardBack ? L('Show the front', 'Vis forsiden') : L('Friend code', 'Vennekode'); },
   closeSide: () => setSide(false),
   sideGo(d) { // a choice in the side menu closes it, then goes
     ui.side = false;
