@@ -411,6 +411,7 @@ html[data-theme="light"] .sfield input::placeholder{color:#8E8E93}
 .faqi[open] summary .chev{transform:rotate(180deg)}
 .faqi p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
 .helpsecs{margin:0 -20px}
+.pfrows .row{min-height:40px;padding-top:8px;padding-bottom:8px}
 /* the muscle group over each part of the exercise list */
 .list>.mgh{margin:0;padding-bottom:12px;font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.015em;color:var(--fg)}
 /* more than one muscle on an exercise: which one is the main one */
@@ -1591,7 +1592,7 @@ html:not([data-theme="light"]) .kface:is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.kc17
 .kqr span{font-size:calc(11 * var(--u));color:var(--csub)}
 .kqr.none{width:calc(92 * var(--u));text-align:center}.kqr.none span{font-size:calc(11 * var(--u));line-height:1.3}
 /* Today: the whole card, punches on the front */
-.ktoday{cursor:pointer}
+.ktoday{cursor:pointer;transition:transform .16s ease-out}.ktoday:active:not(:disabled){transform:scale(1.03)}
 .ktoday .ktop{align-items:center}
 .kof{text-align:right;color:var(--csub);font-size:calc(17 * var(--u))}
 .kcnt{display:inline-grid;overflow:hidden;font-size:calc(28 * var(--u));height:calc(32 * var(--u));line-height:calc(32 * var(--u));color:var(--cfg);vertical-align:bottom}
@@ -2363,7 +2364,7 @@ html:not([data-theme="light"]) .recap .rhole{border-color:rgba(255,255,255,.32)}
 .recap .rfoot .btn{height:56px;border-radius:28px;font-size:17px;font-weight:700;width:100%}
 .recap .rfoot .btn.rback{background:var(--rtile);color:var(--fg);border:0;box-shadow:none}
 @media (max-width:359px){.recap .rtiles b{font-size:22px}.recap .rh{font-size:34px;line-height:38px}.home .hero .tkmeta{white-space:normal}}
-/* 0.46 (draft B1/B2): the count holds old and new; a tap re-adds .pop and both roll again. Follow phone + Reduce Motion: only the new number */
+/* 0.46 (draft B1/B2): the count holds old and new; both roll once after a workout. Follow phone + Reduce Motion: only the new number */
 .ktoday:not(.pop) .kcnt .o{display:none}
 @media (prefers-reduced-motion:reduce){.kc.pop .kcnt .o{display:none}}
 html.nopunch .kc.pop .kcnt .o{display:none}
@@ -3799,6 +3800,7 @@ window.__splT = performance.now();
   <div class="track"><div class="fill" id="restfill"></div></div>
   <div class="restnext" id="restnext"></div></aside>
 <input type="file" id="importFile" accept=".csv,text/csv" hidden data-change="import">
+<input type="file" id="profileFile" accept=".json,application/json" hidden data-change="profileFile">
 <input type="file" id="splitFile" accept=".csv,text/csv" hidden data-change="splitFile">
 <input type="file" id="photoFile" accept="image/*" hidden data-change="photo">
 <input type="file" id="bannerFile" accept="image/*" hidden data-change="banner">
@@ -4120,7 +4122,7 @@ function cardGuideHtml() {
     <h2 class="kgh" id="cardGuideT">${L('How your card works', 'Sådan virker dit kort')}</h2>
     <div class="kgstage" id="kgStage" data-side="front" data-act="cardGuideFlip" aria-hidden="true">${side('front', kgFrontHtml(c))}${side('back', cardBack(c))}</div>
     <ul class="vh">
-      ${item(L('The front', 'Forsiden'), L(`${cardFamilyLabel(c.n)} under KAJZEN is your card’s family and its step, like the divisions of a rank; your card now is card ${c.n}, ${cardName(c.n)}. How many workouts are on this card, of 45, your name, one punch for every workout, how many are left to the next card, and your streak: weeks in a row you hit your goal.`, `${cardFamilyLabel(c.n)} under KAJZEN er dit korts familie og trin, som inddelingerne i en rank; dit kort nu er kort ${c.n}, ${cardName(c.n)}. Hvor mange træninger der er på kortet, af 45, dit navn, ét klip for hver træning, hvor mange der er tilbage til næste kort, og din streak: uger i træk, hvor du når dit mål.`))}
+      ${item(L('The front', 'Forsiden'), L(`${cardFamilyLabel(c.n)} under KAJZEN is your card’s family and its step, like the divisions of a rank; your card now is card ${c.n}, ${cardName(c.n)}. How many workouts are on this card, of 45, your name, one punch for every workout, how many are left to the next card, and your streak: weeks in a row with at least one workout.`, `${cardFamilyLabel(c.n)} under KAJZEN er dit korts familie og trin, som inddelingerne i en rank; dit kort nu er kort ${c.n}, ${cardName(c.n)}. Hvor mange træninger der er på kortet, af 45, dit navn, ét klip for hver træning, hvor mange der er tilbage til næste kort, og din streak: uger i træk med mindst én træning.`))}
       ${item(L('Rank', 'Rank'), L('Your strength rank, from your best sets against your body weight. Lift more to go up, Iron to Master', 'Din styrkerank ud fra dine bedste sæt mod din kropsvægt. Løft mere for at stige, fra Iron til Master'))}
       ${item(L('The back', 'Bagsiden'), L('45 punches fill a card, and your friend code that friends scan to add you', '45 klip fylder et kort, og din vennekode, som venner scanner for at tilføje dig'))}
     </ul>
@@ -4235,9 +4237,9 @@ function vCardGuide() { return `<main class="screen kgpage" id="cardGuidePage">$
 function cardTodayHtml(c) {
   const pop = !!(state.history.length && state.history[state.history.length - 1].start >= startOfDay(Date.now()) && ui.todayPop !== state.history.length);
   if (pop) ui.todayPop = state.history.length;
-  // the count always holds the number before and after (draft B1: 35 rolls up to 36), so a tap on the card rolls it again; without .pop only .n shows
+  // the count always holds the number before and after (draft B1: 35 rolls up to 36); it rolls once, the first time you see the card after a workout. Without .pop only .n shows
   const cnt = `<b class="kcnt">${c.done > 0 ? `<span class="o" aria-hidden="true">${c.done - 1}</span>` : ''}<span class="n">${c.done}</span></b>`;
-  return `<button class="kc kc${c.n} ktoday${pop ? ' pop' : ''}" id="todayCard" data-act="todayCard" aria-label="${esc(L(`Your card: card ${c.n}, ${cardName(c.n)}, ${c.done} of ${PER_CARD} punches, streak ${fmtStreak(c.st)}. ${nextCardText(c)}. Tap to see the last punch again`, `Dit kort: kort ${c.n}, ${cardName(c.n)}, ${c.done} af ${PER_CARD} klip, streak ${fmtStreakL(c.st)}. ${nextCardText(c)}. Tryk for at se det sidste klip igen`))}"><span class="kin">${KRING}
+  return `<button class="kc kc${c.n} ktoday${pop ? ' pop' : ''}" id="todayCard" data-act="todayCard" aria-label="${esc(L(`Your card: card ${c.n}, ${cardName(c.n)}, ${c.done} of ${PER_CARD} punches, streak ${fmtStreak(c.st)}. ${nextCardText(c)}.`, `Dit kort: kort ${c.n}, ${cardName(c.n)}, ${c.done} af ${PER_CARD} klip, streak ${fmtStreakL(c.st)}. ${nextCardText(c)}.`))}"><span class="kin">${KRING}
     <span class="ktop">${kword(kfamily(c))}<span class="kof">${cnt}<span> ${L('of', 'af')} ${PER_CARD}</span><span class="ktst" id="todayCardStreak">${KFLAME}${esc(streakShort(c.st))}</span></span></span>
     <span class="kname"${nameFit(c.name)}>${esc(c.name)}</span>
     <span class="kbot">${holesHtml(c, { pop: true })}<span class="knext">${esc(nextCardText(c))}</span></span></span></button>`;
@@ -4868,7 +4870,7 @@ function vGoal(edit) {
   const dots = Array.from({ length: Math.min(g.count, wk ? 7 : 8) }, () => '<i></i>').join('');
   return `<main class="screen${edit ? '' : ' onb obs obc' + onbGo('goal')}">
     ${edit ? backHtml(backLabel('Profile')) : stepHtml(3, `<button class="obtopbtn" data-act="onbSkip">${L('Skip', 'Spring over')}</button>`)}
-    <header><h1 class="title${edit ? '' : ' obh'}">${edit ? L('Training goal', 'Træningsmål') : L('How often will you train?', 'Hvor tit vil du træne?')}</h1><div class="${edit ? 'muted' : 'obsub'}"${edit ? ' style="margin-top:8px"' : ''}>${edit ? L('How often do you want to train? You can change it any time.', 'Hvor ofte vil du træne? Du kan ændre det når som helst.') : L('Hit it every week and your streak grows on the card.', 'Nå det hver uge, så vokser din streak på kortet.')}</div></header>
+    <header><h1 class="title${edit ? '' : ' obh'}">${edit ? L('Training goal', 'Træningsmål') : L('How often will you train?', 'Hvor tit vil du træne?')}</h1><div class="${edit ? 'muted' : 'obsub'}"${edit ? ' style="margin-top:8px"' : ''}>${edit ? L('How often do you want to train? You can change it any time.', 'Hvor ofte vil du træne? Du kan ændre det når som helst.') : L('A goal just for you. One workout a week keeps your streak.', 'Et mål til dig selv. Én træning om ugen holder din streak.')}</div></header>
     ${edit ? '' : `<div class="obcardw">${obCard(state.settings.name || ui.nameDraft, 'obCardGoal')}</div>`}
     <div class="obweek" id="goalWeek"><span>${wk ? L(`Your week, ${g.count} punches`, `Din uge, ${g.count} klip`) : L(`Your month, ${g.count} punches`, `Din måned, ${g.count} klip`)}</span><span class="obdots" aria-hidden="true">${dots}</span></div>
     <div class="obpick" role="group" aria-label="${L('Workouts a week', 'Træninger om ugen')}">${[2, 3, 4, 5].map((n) => `<button data-act="goalPick" data-n="${n}" aria-pressed="${wk && g.count === n}"><b>${n}</b><span>${L('a week', 'om ugen')}</span></button>`).join('')}</div>
@@ -4985,9 +4987,8 @@ function splitMenuHtml(day) {
       <button class="mitem" role="menuitem" data-act="newRoutine"><span class="pos">+ New split</span></button>
       <button class="mitem" role="menuitem" data-act="editSplits"><span>Edit splits</span></button></div>` : ''}</div>`;
 }
-function streakText(st, g) {
-  const unit = st.per + (st.n === 1 ? '' : 's');
-  return st.n ? `${st.n} ${unit} in a row${st.need > 1 ? ' on goal' : ''}` : g ? `Hit ${g.count} this ${g.per} to light your streak` : 'Train this week to light your streak';
+function streakText(st) {
+  return st.n ? `${st.n} ${st.per}${st.n === 1 ? '' : 's'} in a row` : 'Train this week to light your streak';
 }
 function weekBlockHtml() { // the week as segments toward your goal, with the streak beside it
   const st = streakInfo(); const g = state.goal; const cur = goalPeriods().slice(-1)[0];
@@ -5053,9 +5054,11 @@ function personalLine() {
   if (!H.length) return state.routines.length ? L('Your first workout is the hardest one to start. Let’s go.', 'Den første træning er den sværeste at starte. Kom så.') : L('Set up your split, then your first workout is one tap away.', 'Lav dit split, så er din første træning ét tryk væk.');
   const gap = last ? Math.floor((today - startOfDay(last.start)) / DAY) : 0;
   if (gap >= 5) return L(`It has been ${gap} days. One workout gets you rolling again.`, `Det er ${gap} dage siden. Én træning får dig i gang igen.`);
-  if (g && g.per === 'week' && st.n > 0) { const need = g.count - cur.n; const left = 7 - todayIndex();
-    if (need > 0 && left <= need + 1) return L(`${need} more this week keeps your ${fmtStreak(st)} streak alive.`, `${need} mere i denne uge holder din streak på ${fmtStreakL(st)} i live.`);
-    if (need <= 0) return L(`Weekly goal done${st.n > 1 ? `, ${fmtStreak(st)} in a row` : ''}. Anything extra is a bonus.`, `Ugemålet er nået${st.n > 1 ? `, ${fmtStreakL(st)} i træk` : ''}. Alt ekstra er bonus.`); }
+  const left = 7 - todayIndex();
+  if (st.n > 0 && left <= 2 && !trainedWeeks().has(weekKey(Date.now()))) return L(`One workout by Sunday keeps your ${fmtStreak(st)} streak alive.`, `Én træning inden søndag er slut holder din streak på ${fmtStreakL(st)} i live.`);
+  if (g && g.per === 'week') { const need = g.count - cur.n;
+    if (need > 0 && cur.n > 0 && left <= need + 1) return L(`${need} more this week reaches your goal of ${g.count}.`, `${need} mere i denne uge, så når du dit mål på ${g.count}.`);
+    if (need <= 0) return L('Weekly goal done. Anything extra is a bonus.', 'Ugemålet er nået. Alt ekstra er bonus.'); }
   if (rankReady()) { const r = rankAll().filter((x) => !x.none && x.gap).sort((x, y) => y.p - x.p)[0];
     if (r && r.p >= 0.7) return L(`${exName(r.exId)} is close to ${rankName(r.nextRank)}: ${rankGapText(r).replace(/ to .*/, '')} to go.`, `${exName(r.exId)} er tæt på ${rankName(r.nextRank)}: ${rankGapText(r)}.`); }
   if (nd && nd.day && !nd.day.rest && nd.day.ex.length) { const e0 = nd.day.ex[0]; const ls = lastSets(e0.exId); const w = ls && ls.find((x) => !isWarm(x) && isWeightSet(x));
@@ -5104,7 +5107,7 @@ function vToday() {
   }
   const n = unreadNotes(); const c = cardInfo(); const st = c.st;
   const chip = `<button class="homechip" id="sideBtn" data-act="openSide" aria-haspopup="dialog" aria-expanded="${!!ui.side}" aria-controls="side" aria-label="${L('Menu: streak, rank and notifications', 'Menu: streak, rank og notifikationer')}${n ? L(`, ${n} new`, `, ${n} nye`) : ''}">
-      ${svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 22, 2)}<span class="streakpill sr" id="streakHome" aria-label="${L('Streak', 'Streak')}: ${esc(streakText(st, state.goal))}">${smallFlame(st.n > 0, 16)}<span>${st.n}</span></span></button>`; // 0.43: three lines open the menu; the streak is on the card
+      ${svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 22, 2)}<span class="streakpill sr" id="streakHome" aria-label="${L('Streak', 'Streak')}: ${esc(streakText(st))}">${smallFlame(st.n > 0, 16)}<span>${st.n}</span></span></button>`; // 0.43: three lines open the menu; the streak is on the card
   const bell = `<button class="iconbtn bellbtn" id="bellBtn" data-act="openNotes" aria-label="${L('Notifications', 'Notifikationer')}${n ? L(`, ${n} new`, `, ${n} nye`) : ''}">${svg('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>', 22, 1.8)}${n ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`;
   return `<main class="home">
     <header class="homehead"><div class="home-bar">${chip}${helpTop('today')}<span class="grow"></span>${bell}</div>
@@ -5126,23 +5129,18 @@ function todayGoalsHtml() {
 const sideBtnHtml = (n) => `<button class="sidebtn" id="sideBtn" data-act="openSide" aria-haspopup="dialog" aria-expanded="${!!ui.side}" aria-controls="side" aria-label="${L('Menu: streak, rank and notifications', 'Menu: streak, rank og notifikationer')}${n ? L(`, ${n} new`, `, ${n} nye`) : ''}">${svg('<path d="M4 7h16M4 12h16M4 17h10"/>', 22, 2)}${n ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`;
 const smallFlame = (on, h = 18) => `<svg class="sflame" width="${Math.round(h * 0.8)}" height="${h}" viewBox="0 0 64 80" aria-hidden="true"><path d="${FLAME_OUT}" fill="${on ? 'var(--streak)' : '#3A3A3C'}"/><path d="${FLAME_IN}" fill="#FFF" fill-opacity="${on ? 0.45 : 0.1}"/></svg>`;
 function streakPillHtml() {
-  const st = streakInfo(); const txt = streakText(st, state.goal);
+  const st = streakInfo(); const txt = streakText(st);
   return `<button class="streakpill" id="streakHome" data-act="openSide" aria-label="${L('Streak', 'Streak')}: ${esc(txt)}">${smallFlame(st.n > 0)}<span>${st.n ? fmtStreakL(st) : L('No streak yet', 'Ingen streak endnu')}</span></button>`;
 }
 const fmtStreakL = (st) => L(fmtStreak(st), st.n + ' ' + (st.per === 'week' ? (st.n === 1 ? 'uge' : 'uger') : (st.n === 1 ? 'måned' : 'måneder')));
-function bestStreak() { // the longest run of goal-reaching periods in your history
-  const g = state.goal; const per = g ? g.per : 'week'; const need = g ? g.count : 1;
-  const key = (t) => { const d = new Date(t); return per === 'week' ? weekKey(t) : d.getFullYear() * 12 + d.getMonth(); };
-  const counts = {}; state.history.forEach((w) => { const k = key(w.start); counts[k] = (counts[k] || 0) + 1; });
-  const ok = Object.keys(counts).filter((k) => counts[k] >= need).map(Number).sort((x, y) => x - y);
-  const step = per === 'week' ? 7 * DAY : 1;
-  let best = 0, run = 0, prev = null;
-  ok.forEach((k) => { run = prev != null && Math.abs(k - prev - step) < DAY / 2 ? run + 1 : 1; best = Math.max(best, run); prev = k; });
-  return Math.max(best, streakInfo().n);
+function bestStreak() { // the most weeks in a row you have trained
+  const wk = trainedWeeks(); let best = 0;
+  wk.forEach((k) => { if (wk.has(weekKey(k + 10 * DAY))) return; let n = 0; for (let x = k; wk.has(x); x = weekBefore(x)) n++; best = Math.max(best, n); }); // counted back from the last week of each run
+  return best;
 }
+function lastWeeks(m) { const wk = trainedWeeks(), out = []; let k = weekKey(Date.now()); while (out.length < m) { out.unshift(wk.has(k)); k = weekBefore(k); } return out; }
 function sideHtml() {
-  const s = state.settings; const st = streakInfo(); const g = state.goal;
-  const per = goalPeriods().slice(-8); const need = g ? g.count : 1;
+  const s = state.settings; const st = streakInfo(); const per = lastWeeks(8);
   const o = rankReady() ? overallRank(rankAll()) : null; const r = o && o.t != null ? o : null;
   const seen = state.notesSeen || 0; const notes = state.notes.slice(0, 3); const n = unreadNotes();
   const handle = s.username ? '@' + esc(s.username) : L('Your profile', 'Din profil');
@@ -5152,7 +5150,7 @@ function sideHtml() {
       <button class="shead" data-act="sideGo" data-to="profile"><span class="sidebtn">${avatarFace(s.name)}</span><span><span style="display:block;font-size:17px;font-weight:600" id="sideName">${esc(s.name || L('You', 'Dig'))}</span><span style="display:block;font-size:13px;color:var(--faint)">${handle}</span></span></button>
       <div class="slabel"><span>${L('Streak', 'Streak')}</span></div>
       <div class="sbox" id="sideStreak"><div class="sbig">${smallFlame(st.n > 0, 26)}<b>${st.n}</b><span class="muted">${L(st.per === 'week' ? (st.n === 1 ? 'week in a row' : 'weeks in a row') : (st.n === 1 ? 'month in a row' : 'months in a row'), st.per === 'week' ? 'uger i træk' : 'måneder i træk')}</span></div>
-        <div class="sweeks" style="grid-template-columns:repeat(${per.length},1fr)" aria-hidden="true">${per.map((x) => `<span class="${x.n >= need ? 'on' : ''}"></span>`).join('')}</div>
+        <div class="sweeks" style="grid-template-columns:repeat(${per.length},1fr)" aria-hidden="true">${per.map((on) => `<span class="${on ? 'on' : ''}"></span>`).join('')}</div>
         <div class="muted small" style="margin-top:8px">${L('Best', 'Bedste')}: ${fmtStreakL({ n: bestStreak(), per: st.per })}</div></div>
       <div class="slabel"><span>${L('Rank', 'Rank')}</span></div>
       <button class="sbox" id="rankCorner" data-act="sideGo" data-to="openRanks" aria-label="${r ? L('Your rank: ', 'Din rank: ') + esc(rankName(r)) : L('Strength ranks', 'Styrke-ranks')}">
@@ -5792,7 +5790,7 @@ function vBody() {
     <section><button class="btn" data-act="saveBody">Save</button></section>
     <section class="list"><div class="headrow"><span class="label">Progress photos</span><button class="link" style="min-height:32px" data-act="addPhoto">+ Add photo</button></div>
       ${photos.length ? `<div class="pgrid">${photos.slice().reverse().map((ph) => { const dt = new Date(ph.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); return `<button class="pthumb" data-act="openPhoto" data-id="${esc(ph.id)}" aria-label="Progress photo from ${dt}"><img src="${esc(ph.data)}" alt=""><span>${dt}</span></button>`; }).join('')}</div>`
-        : '<div class="empty">No photos yet. Photos are kept only on this device and are not part of the export.</div>'}</section>
+        : `<div class="empty">${L('No photos yet. Photos are kept only on this device, and only leave it if you export your whole profile.', 'Ingen billeder endnu. Billeder gemmes kun på denne enhed og forlader den kun, hvis du eksporterer hele din profil.')}</div>`}</section>
     ${hist ? `<section class="list"><div class="label">Weight history</div>${chartSvg(state.body.weights.slice(-20).map((w) => w.kg), 'Weight trend')}${hist}</section>` : ''}
   </main>`;
 }
@@ -6064,7 +6062,7 @@ function profileFoldsHtml(list, favs) {
   const custom = state.lib.filter((x) => x.custom && !x.hidden).length;
   ui.foldAnim = ui.foldAnim || null;
   const out = [
-    foldHtml('goal', L('Training goal', 'Træningsmål'), g ? `${cur.n} of ${g.count} this ${g.per}${st.n ? ' · ' + flameIcon(12) + ' ' + esc(fmtStreak(st)) : ''}` : 'No goal', goalChartHtml() || `<section class="list"><button class="row" data-act="openGoal"><span class="row-main">Set a training goal</span><span class="pos small">Add</span></button></section>`),
+    foldHtml('goal', L('Training goal', 'Træningsmål'), g ? `${cur.n} of ${g.count} this ${g.per}` : 'No goal', goalChartHtml() || `<section class="list"><button class="row" data-act="openGoal"><span class="row-main">Set a training goal</span><span class="pos small">Add</span></button></section>`),
     foldHtml('body', L('Body', 'Krop'), w ? fmtNum(w.kg) + ' kg' : '—', bodySectionHtml()),
     foldHtml('favs', L('Favourite exercises', 'Favoritøvelser'), favs.length ? esc(exName(favs[0][0])) : '—', `<section class="list"><div class="label">Favourite exercises</div>${favs.length ? favs.map(sessionRow).join('') : '<div class="empty">Your most trained exercises show up here.</div>'}</section>`)
   ].join('');
@@ -6214,7 +6212,7 @@ function arPeriod(per) {
 // friends and you on one board: workouts or volume in the period, or the streak in weeks
 function arBoard(metric, per) {
   const p = arPeriod(per); const H = state.history.filter((w) => w.start >= p.s);
-  const st = streakInfo(); const myStreak = st.per === 'week' ? st.n : Math.round(st.n * 4.3);
+  const st = streakInfo(); const myStreak = st.n;
   const mine = metric === 'workouts' ? H.length : metric === 'volume' ? Math.round(H.reduce((t, w) => t + w.ex.reduce((u, x) => u + volOf(x.sets), 0), 0)) : myStreak;
   const list = AR_FRIENDS.map((f, i) => ({ i, name: f.name, n: cardOf(f.w).n, v: metric === 'workouts' ? Math.round(f.rate * p.wk) : metric === 'volume' ? Math.round(f.rate * p.wk) * f.kg : f.streak }));
   list.push({ you: true, name: L('You', 'Dig'), n: cardOf(state.history.length).n, v: mine });
@@ -7378,16 +7376,14 @@ function vBodyProgress() { // 0.42: as the draft AppF4Body
   </main>`;
 }
 
-/* Streak: periods in a row where you hit your goal (or trained at least once without a goal).
-   The current week/month only counts once it is hit, but it never breaks the streak before it is over. */
+/* Streak (0.52): weeks in a row with at least one workout. Your training goal has nothing to do with it.
+   This week counts from its first workout, and it never breaks the streak before it is over. */
+const trainedWeeks = () => new Set(state.history.map((w) => weekKey(w.start)));
+const weekBefore = (k) => weekKey(k - 3 * DAY);
 function streakInfo() {
-  const g = state.goal; const per = g ? g.per : 'week'; const need = g ? g.count : 1;
-  const now = new Date(Date.now());
-  const startOf = (k) => (per === 'week' ? startOfDay(Date.now() - todayIndex() * DAY) - k * 7 * DAY : new Date(now.getFullYear(), now.getMonth() - k, 1).getTime());
-  const count = (k) => { const s = startOf(k), e = k === 0 ? Infinity : startOf(k - 1); return state.history.filter((w) => w.start >= s && w.start < e).length; };
-  let n = count(0) >= need ? 1 : 0; let k = 1;
-  while (k < 520 && count(k) >= need) { n++; k++; }
-  return { n, per, need };
+  const wk = trainedWeeks(); let k = weekKey(Date.now()), n = wk.has(k) ? 1 : 0;
+  while (wk.has(k = weekBefore(k))) n++;
+  return { n, per: 'week', need: 1 };
 }
 const fmtStreak = (st) => st.n + ' ' + st.per + (st.n === 1 ? '' : 's');
 
@@ -7611,7 +7607,7 @@ function vEditProfile() {
     <section id="avatarEdit"><div class="label">${L('Profile picture', 'Profilbillede')}</div>
       <div class="avedit"><button class="avbtn" data-act="avatarMenu" aria-label="${avatar ? L('Change or remove your profile picture', 'Skift eller fjern dit profilbillede') : L('Add a profile picture', 'Tilføj et profilbillede')}"><span class="avatar big${avatar ? ' has' : ''}">${avatarFace(s.name)}</span></button>
         <div class="aveditr"><div style="display:flex;gap:16px;flex-wrap:wrap"><button class="link" data-act="pickAvatar">${avatar ? L('Change photo', 'Skift billede') : L('+ Add a photo', '+ Tilføj et billede')}</button>${avatar ? `<button class="link-muted" data-act="askRemoveAvatar">${L('Remove photo', 'Fjern billede')}</button>` : ''}</div>
-        <div class="muted small">${L(`JPEG, PNG, WebP or HEIC, up to ${AVATAR_MAX_MB} MB. Kept only on this device and not part of the export, like your progress photos.`, `JPEG, PNG, WebP eller HEIC, op til ${AVATAR_MAX_MB} MB. Gemmes kun på denne enhed og kommer ikke med i eksporten, ligesom dine fremgangsbilleder.`)}</div></div></div></section>
+        <div class="muted small">${L(`JPEG, PNG, WebP or HEIC, up to ${AVATAR_MAX_MB} MB. Kept only on this device, and only leaves it if you export your whole profile.`, `JPEG, PNG, WebP eller HEIC, op til ${AVATAR_MAX_MB} MB. Gemmes kun på denne enhed og forlader den kun, hvis du eksporterer hele din profil.`)}</div></div></div></section>
     <section><div class="label">Banner</div>
       <div class="banner preview${banner ? ' has' : ''}" style="position:relative${banner && banner.a ? `;height:auto;aspect-ratio:${Number(banner.a).toFixed(4)}` : ''}">${banner ? `<img src="${esc(banner.data)}" alt="${L('Your banner', 'Dit banner')}">` : bannerArt(s.bannerStyle, 110)}</div>
       <div style="display:flex;gap:16px;flex-wrap:wrap"><button class="link" data-act="pickBanner">${banner ? L('Change photo', 'Skift billede') : L('+ Upload a photo', '+ Upload et billede')}</button>${banner && banner.src ? `<button class="link" data-act="adjustBanner">${L('Adjust', 'Juster udsnit')}</button>` : ''}${banner ? `<button class="link-muted" data-act="removeBanner">${L('Remove photo', 'Fjern billede')}</button>` : ''}</div>
@@ -7771,7 +7767,8 @@ function vSetData() {
   return setPage('setData', `<div id="dataSettings"><button class="sxtk" data-act="importClick" id="importTicket">      <span class="sxtkh"><span class="sxtki">${svg('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>', 22, 1.8)}</span><span class="sxtkt"><b>${L('Import from Hevy or Strong', 'Importér fra Hevy eller Strong')}</b><span>${L('Your history, your split and your punches', 'Din historik, dit split og dine klip')}</span></span></span>
       <span class="sxtkcut" aria-hidden="true"><span class="sxtkn l"></span><span class="sxtkn r"></span><span class="sxtkl"></span></span><span class="sxtkp">${L('Every imported workout is a punch on your card, and 45 punches fill a card.', 'Hver importeret træning er et klip i dit kort, og 45 klip fylder et kort.')}</span></button>
     ${sxH('Your exercises', 'Dine øvelser')}${sxG(`${sxRow({ act: 'openMyEx', t: L('Your custom exercises', 'Dine egne øvelser'), v: n })}${sxRow({ act: 'newCustom', t: L('Make an exercise', 'Lav en øvelse'), v: '' })}`)}
-    ${sxH('Export', 'Eksport')}${sxG(sxRow({ act: 'exportCsv', t: L('Export all workouts', 'Eksportér alle træninger'), v: 'CSV' }))}
+    ${sxH('Your whole profile', 'Hele din profil')}${sxG(`${sxRow({ act: 'askExportProfile', id: 'exportProfileRow', t: L('Export your whole profile', 'Eksportér hele din profil'), s: L('Workouts, splits, weight, goals and pictures in one file', 'Træninger, splits, vægt, mål og billeder i én fil') })}${sxRow({ act: 'pickProfileFile', id: 'restoreProfileRow', t: L('Restore from a file', 'Gendan fra en fil'), s: L('On a new phone, or if the app was deleted', 'På en ny telefon, eller hvis appen blev slettet') })}`, 'profileFileBox')}
+    ${sxH('Export', 'Eksport')}${sxG(sxRow({ act: 'exportCsv', t: L('Export all workouts', 'Eksportér alle træninger'), v: '<span style="white-space:nowrap">CSV</span>' }))}
     ${sxH('Delete', 'Slet')}${sxG(`<button class="sxdel" data-act="askDeleteAll">${L('Delete all data', 'Slet alle data')}</button>`)}</div>`);
 }
 function vSetSetup() { const t = TOUR.filter(tourTried).length; return setPage('setSetup', `${sxG(`${sxRow({ act: 'tourReplay', id: 'tourReplay', t: L('Take the tour', 'Tag rundvisningen'), s: L(`${t} of ${TOUR.length} things tried`, `${t} af ${TOUR.length} ting prøvet`) })}
@@ -7864,9 +7861,8 @@ const BADGES = (() => {
   add({ id: 'full', k: 'full', s: 'full', g: 'routines', n: 1, w: 19, lbl: 'ALL', m: 'ALL', en: 'Full body week', da: 'Hele kroppen' });
   return B;
 })();
-// streak and goal names follow your goal: weeks or months
-const streakBadgeName = (b) => { const per = (state.goal || {}).per || 'week', n = b.n;
-  if (per === 'month') return L(`Streak, ${n} months`, `Streak, ${n} måneder`);
+// the streak is always in weeks; goal names follow your goal, weeks or months
+const streakBadgeName = (b) => { const n = b.n;
   return { 4: L('Streak, a month', 'Streak, en måned'), 12: L('Streak, 3 months', 'Streak, 3 måneder'), 26: L('Streak, half a year', 'Streak, et halvt år'), 52: L('Streak, a year', 'Streak, et år'), 104: L('Streak, 2 years', 'Streak, 2 år') }[n] || L(`Streak, ${n} weeks`, `Streak, ${n} uger`); };
 const badgeName = (b) => (b.k === 'streak' ? streakBadgeName(b) : b.k === 'goalw' ? L(`Goal, ${b.n} ${perWord((state.goal || {}).per || 'week', b.n)}`, `Mål, ${b.n} ${perWord((state.goal || {}).per || 'week', b.n)}`) : L(b.en, b.da));
 const perWord = (per, n) => (per === 'week' ? (n === 1 ? L('week', 'uge') : L('weeks', 'uger')) : (n === 1 ? L('month', 'måned') : L('months', 'måneder')));
@@ -7874,7 +7870,7 @@ function badgeDesc(b) {
   const per = (state.goal || {}).per || 'week';
   switch (b.k) {
     case 'workouts': return b.n === 1 ? L('Finish your first workout', 'Gennemfør din første træning') : L(`Finish ${fmtNum(b.n)} workouts`, `Gennemfør ${fmtNum(b.n)} træninger`);
-    case 'streak': return L(`Hit your goal ${b.n} ${perWord(per, b.n)} in a row`, `Nå dit mål ${b.n} ${perWord(per, b.n)} i træk`);
+    case 'streak': return L(`Train at least once a week, ${b.n} weeks in a row`, `Træn mindst én gang om ugen, ${b.n} uger i træk`);
     case 'prs': return b.n === 1 ? L('Beat one of your personal records', 'Slå en af dine personlige rekorder') : L(`Set ${b.n} personal records`, `Sæt ${b.n} personlige rekorder`);
     case 'volume': return L(`Lift ${fmtNum(b.n)} kg in total`, `Løft ${fmtNum(b.n)} kg i alt`);
     case 'km': return L(`Log ${b.n} km of cardio in total`, `Log ${b.n} km cardio i alt`);
@@ -7902,6 +7898,7 @@ const monthKey = (t) => { const d = new Date(t); return new Date(d.getFullYear()
 function historyScan() {
   const H = [...state.history].sort((a, b) => a.start - b.start);
   const g = state.goal; const pkey = g && g.per === 'month' ? monthKey : weekKey; const need = g ? g.count : 1;
+  const trained = new Set();
   const S = { workouts: 0, streak: 0, prs: 0, volume: 0, km: 0, early: 0, night: 0, full: 0, rank: 0, goalw: 0, card: 1, long: 0, bigday: 0, prday: 0, weekend: 0, newyear: 0, xmas: 0, fsplit: 0, friends: 0, og: 0 };
   const rsex = rankSex(); const rOk = !!rsex && state.body.weights.length > 0;
   const perN = {}, weeks = {}, best = {}, earned = {}, prs = [], wkDays = {}, wkSplit = {}, wkEnd = {};
@@ -7931,7 +7928,7 @@ function historyScan() {
     if (wv >= 10000) S.bigday++; if (wp >= 3) S.prday++;
     if (groups.size >= 6) S.full = 1;
     const pk = pkey(w.start); perN[pk] = (perN[pk] || 0) + 1; if (perN[pk] === need) S.goalw++;
-    let run = 0; for (let k = pk; perN[k] >= need; k = pkey(k - 3 * DAY)) run++;
+    trained.add(wk); let run = 0; for (let k = wk; trained.has(k); k = weekBefore(k)) run++;
     S.streak = Math.max(S.streak, run);
     BADGES.forEach((b) => { if (!earned[b.id] && S[b.k] >= b.n) earned[b.id] = w.end || w.start; });
   });
@@ -8035,7 +8032,7 @@ const CARD_STAMP = { 2: ['#2c2c2e', '#C7C7CC'], 3: ['#2f3940', '#D5DDE3'], 4: ['
 const BADGE_KINDS = () => [['all', L('All', 'Alle')], ['workout', L('Workout', 'Træning')], ['today', L('Today', 'I dag')], ['friends', L('Friends', 'Venner')], ['routines', L('Routines', 'Rutiner')], ['streak', 'Streak'], ['goals', L('Goals', 'Mål')], ['cards', L('Cards', 'Kort')]];
 const badgeKind = (b) => b.g;
 function stampMark(b) {
-  if (b.k === 'streak') { const per = (state.goal || {}).per || 'week'; return per === 'month' ? L(`${b.n} mo`, `${b.n} md`) : b.n >= 104 ? L(`${b.n / 52} yr`, `${b.n / 52} år`) : L(`${b.n} wk`, `${b.n} u`); }
+  if (b.k === 'streak') return b.n >= 104 ? L(`${b.n / 52} yr`, `${b.n / 52} år`) : L(`${b.n} wk`, `${b.n} u`);
   return b.m || b.lbl;
 }
 function stampHtml(b, i) {
@@ -8100,7 +8097,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.51';
+const FAQ_VERSION = '0.52';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -8108,8 +8105,8 @@ const FAQ = {
       'Yes. It comes after setup, and you can take it again from Settings or with the button below. Seven short stops light up the essentials on the real screens and mark what you have not tried yet.',
       'Ja. Den kommer efter opsætningen, og du kan tage den igen fra Indstillinger eller med knappen nedenfor. Syv korte stop lyser det vigtigste op på de rigtige skærme og markerer, hvad du ikke har prøvet endnu.'],
     ['What is on Today?', 'Hvad er der på I dag?',
-      'Your KAJZEN card with this card’s punches, your next workout as a ticket with its first exercises and a Start button, and your own goals. Tap the card to see the last punch again.',
-      'Dit KAJZEN-kort med kortets klip, din næste træning som en billet med de første øvelser og en Start-knap, og dine egne mål. Tryk på kortet for at se det sidste klip igen.'],
+      'Your KAJZEN card with this card’s punches, your next workout as a ticket with its first exercises and a Start button, and your own goals.',
+      'Dit KAJZEN-kort med kortets klip, din næste træning som en billet med de første øvelser og en Start-knap, og dine egne mål.'],
     ['What is the KAJZEN card?', 'Hvad er KAJZEN-kortet?',
       'Your member card. The front shows your card’s family and step, your rank, name, workouts, member since and streak. The back is a punch card: every workout is one punch, and 45 punches fill a card. A full card is followed by the next one, each with its own pattern: 19 cards from Black to Galaxy. At four workouts a week a card takes about eleven weeks, and Galaxy comes after about four years. After Galaxy every 45 more adds a star.',
       'Dit medlemskort. Forsiden viser dit korts familie og trin, din rank, dit navn, træninger, medlem siden og streak. Bagsiden er et klippekort: hver træning er ét klip, og 45 klip fylder et kort. Efter et fuldt kort kommer det næste, hvert med sit eget mønster: 19 kort fra Sort til Galakse. Med fire træninger om ugen tager et kort cirka elleve uger, og Galakse kommer efter cirka fire år. Efter Galakse giver hver 45. træning en stjerne.'],
@@ -8129,8 +8126,8 @@ const FAQ = {
       'The lift has stalled: 4 sessions over at least 2 weeks without beating your earlier best. A week at about 10% less, with the same reps, usually gets it moving again.',
       'Løftet står stille: 4 træninger over mindst 2 uger uden at slå dit tidligere bedste. En uge med cirka 10% mindre og de samme reps får det som regel i gang igen.'],
     ['How does the streak work?', 'Hvordan virker streaken?',
-      'The flame at the top counts how many weeks (or months) in a row you have reached your goal. Tap it for your best streak. Change the goal under Profile › Overview › Goal.',
-      'Flammen øverst tæller, hvor mange uger (eller måneder) i træk du har nået dit mål. Tryk på den for at se din bedste streak. Du ændrer målet under Profile › Overview › Goal.'],
+      'It counts how many weeks in a row you have done at least one workout. Weeks run from Monday to Sunday. Your training goal has nothing to do with it. The streak is on your card, and your best one is in the menu on Today.',
+      'Den tæller, hvor mange uger i træk du har trænet mindst én gang. Ugen går fra mandag til søndag. Dit træningsmål har intet med den at gøre. Streaken står på dit kort, og din bedste står i menuen på I dag.'],
     ['Can I train another day than the one shown?', 'Kan jeg træne en anden dag end den viste?',
       'Yes. Tap Choose another day. To switch split, tap the split’s name on the card.',
       'Ja. Tryk Choose another day. For at skifte split, tryk på splittets navn på kortet.']
@@ -8288,8 +8285,8 @@ const FAQ = {
       'Only on this phone, in this browser. Nothing is sent anywhere. Read more in Settings › Privacy.',
       'Kun på denne telefon, i denne browser. Intet bliver sendt nogen steder hen. Læs mere under Settings › Privacy.'],
     ['How do I keep a backup or move to a new phone?', 'Hvordan tager jeg backup eller flytter til en ny telefon?',
-      'Export all workouts as a CSV file under Exercises and data, and import it on the new phone with Import. Do it before you delete the app from the home screen: on iPhone that deletes its data too.',
-      'Eksportér alle træninger som en CSV-fil under Exercises and data, og importér den på den nye telefon med Import. Gør det, før du sletter appen fra hjemmeskærmen: på iPhone sletter det også dens data.'],
+      'Settings › Data › Export your whole profile saves one file with everything: workouts, splits, weight, goals, settings and pictures. On the new phone, tap Restore your profile from a file on the first screen, or Restore from a file in the same place in Settings. Do it before you delete the app from the home screen: on iPhone that deletes its data too.',
+      'Indstillinger › Data › Eksportér hele din profil gemmer én fil med det hele: træninger, splits, vægt, mål, indstillinger og billeder. På den nye telefon trykker du på Gendan din profil fra en fil på den første skærm eller på Gendan fra en fil samme sted i Indstillinger. Gør det, før du sletter appen fra hjemmeskærmen: på iPhone sletter det også dens data.'],
     ['Can I bring my history from Hevy or Strong?', 'Kan jeg tage min historik med fra Hevy eller Strong?',
       'Yes. Export a CSV from that app and use Import from Hevy or Strong under Settings › Exercises and data. Your split comes along: the workouts you came back to in your last 8 weeks become its days, in your order, with their exercises, sets and reps. If you have no split yet, it becomes your split; otherwise you choose.',
       'Ja. Eksportér en CSV fra den app, og brug Importér fra Hevy eller Strong under Indstillinger › Øvelser og data. Dit split kommer med: de træninger, du kom tilbage til de sidste 8 uger, bliver dets dage, i din rækkefølge, med øvelser, sæt og reps. Har du intet split endnu, bliver det dit split; ellers vælger du selv.'],
@@ -8339,7 +8336,7 @@ function helpSheetHtml(sec) {
 const TOUR = [ // seven short stops, as listed on "You're set": the essentials, nothing more
   { s: 'today', sel: '#hero', t: ['Today: your next workout', 'I dag: din næste træning'], empty: ['Start here: build your split, the days you train. Then this card shows your next workout.', 'Start her: byg dit split, de dage du træner. Så viser kortet her din næste træning.'], x: ['Tap Start when you are at the gym, or pick another day.', 'Tryk Start, når du er i fitness, eller vælg en anden dag.'], live: ['Your workout is running. Tap here to go back to it.', 'Din træning kører. Tryk her for at gå tilbage til den.'], tried: ['start', 'chooseDay'] },
   { s: 'today', sel: '[data-act="start"]', alt: '#hero', t: ['Log sets with the number pad', 'Log sæt med taltastaturet'], x: ['In a workout, type weight and reps on the number pad and tick each set. The rest timer starts by itself.', 'Under træningen skriver du vægt og reps på taltastaturet og sætter flueben ved hvert sæt. Pausetimeren starter af sig selv.'], live: ['In your workout, type weight and reps on the number pad and tick each set. The rest timer starts by itself.', 'I din træning skriver du vægt og reps på taltastaturet og sætter flueben ved hvert sæt. Pausetimeren starter af sig selv.'], tried: ['toggleSet'] },
-  { s: 'today', sel: '#todayCard', t: ['Your card gets a punch', 'Dit kort får et klip'], x: ['Every workout is one punch. 45 fill a card, and the next comes with its own pattern, up the families to Galaxy. Reach your weekly goal to keep the streak on it going.', 'Hver træning er ét klip. 45 fylder et kort, og det næste kommer med sit eget mønster, op gennem familierne til Galakse. Nå dit ugemål for at holde streaken på det i gang.'], tried: ['todayCard', 'openRecap', 'flipCard'] },
+  { s: 'today', sel: '#todayCard', t: ['Your card gets a punch', 'Dit kort får et klip'], x: ['Every workout is one punch. 45 fill a card, and the next comes with its own pattern, up the families to Galaxy. One workout a week keeps the streak on it going.', 'Hver træning er ét klip. 45 fylder et kort, og det næste kommer med sit eget mønster, op gennem familierne til Galakse. Én træning om ugen holder streaken på det i gang.'], tried: ['todayCard', 'openRecap', 'flipCard'] },
   { s: 'routines', sel: '#activeSplit', alt: '[data-act="newRoutine"]', t: ['Splits you can share', 'Splits, du kan dele'], x: ['The days you train. Tap Edit to change them, or share a split with a friend. Swipe left or right to switch tabs.', 'De dage du træner. Tryk Edit for at ændre dem, eller del et split med en ven. Swipe til venstre eller højre for at skifte fane.'], noSplit: ['A split is the days you train. Make your first one here, and share it when you like. Swipe left or right to switch tabs.', 'Et split er de dage, du træner. Lav dit første her, og del det, når du vil. Swipe til venstre eller højre for at skifte fane.'], tried: ['openRoutine', 'newRoutine', 'shareSplit'] },
   { s: 'arena', sel: '#rankSection', t: ['Arena, ranks and friends', 'Arena, ranks og venner'], x: ['A rank for every lift, the leaderboard, this week’s quests and your friends.', 'En rank for hvert løft, ranglisten, ugens quests og dine venner.'], tried: ['openRanks', 'openLift'] },
   { s: 'profile', sel: '#goalsCard', alt: '[data-act="editProfile"]', t: ['Profile and analysis', 'Profil og analyse'], x: ['Your card, your goals and how your training is going. Set your own goals, like a weight in bench press. Tap ? on any screen for help.', 'Dit kort, dine mål og hvordan din træning går. Sæt dine egne mål, fx en vægt i bænkpres. Tryk ? på en skærm for hjælp.'], tried: ['newGoal', 'openHelp'] },
@@ -8540,7 +8537,7 @@ function vLogin(edit) {
         <button class="pwshow" data-act="authShow" aria-label="${d.show ? L('Hide password', 'Skjul adgangskode') : L('Show password', 'Vis adgangskode')}" aria-pressed="${d.show}">${d.show ? L('Hide', 'Skjul') : L('Show', 'Vis')}</button></div>
       ${isNew ? `<div id="pwRules">${pwRulesHtml(d.pw, d.email)}</div>` : `<button class="link" style="align-self:flex-start;min-height:36px" data-act="authForgot" id="authForgot">${L('Forgot password?', 'Glemt adgangskode?')}</button>`}</section>
     <section class="loginfoot obfoot"><button class="btn" data-act="authGo" id="authGo">${isNew ? L('Create account', 'Opret konto') : L('Log in', 'Log ind')}</button><button class="btn-quiet" data-act="authSkip" id="authSkip">${edit ? L('Not now', 'Ikke nu') : L('Start without an account', 'Start uden konto')}</button></section></div>
-    <section class="obafter"><p class="obnote" id="authNote">${L('Accounts open with our server. Until then your training stays on this phone, and your password is never saved.', 'Konti åbner sammen med vores server. Indtil da bliver din træning på denne telefon, og din adgangskode gemmes aldrig.')}</p></section>
+    <section class="obafter"><p class="obnote" id="authNote">${L('Accounts open with our server. Until then your training stays on this phone, and your password is never saved.', 'Konti åbner sammen med vores server. Indtil da bliver din træning på denne telefon, og din adgangskode gemmes aldrig.')}</p>${edit ? '' : `<button class="link" data-act="pickProfileFile" id="authRestore" style="align-self:center;min-height:44px">${L('Restore your profile from a file', 'Gendan din profil fra en fil')}</button>`}</section>
   </main>`;
 }
 function loginDemo() { const t = document.querySelector('#login .kdt'); if (t) t.style.setProperty('--w', t.scrollWidth + 'px'); } // the typing ends exactly at the text's width
@@ -8735,7 +8732,7 @@ function notesAfterWorkout(w, S) { // called once a workout is saved
   if (S.prs.length) pushNote({ kind: 'records', title: S.prs.length === 1 ? 'New record' : `${S.prs.length} new records`, body: S.prs.slice(0, 3).map((q) => `${q.name} ${fmtSet(q.set)}`).join(' · '), act: 'openWorkout', id: w.id });
   if (S.rankUps && S.rankUps.length) pushNote({ kind: 'ranks', title: S.rankUps.length === 1 ? `${exName(S.rankUps[0].exId)}: ${rankName(S.rankUps[0].to)}` : `${S.rankUps.length} rank ups`, body: S.rankUps.slice(0, 3).map((u) => `${exName(u.exId)} ${u.from ? rankName(u.from) + ' → ' : ''}${rankName(u.to)}`).join(' · '), act: 'openRanks', rank: [...S.rankUps].sort((a, b) => rankLevel(b.to) - rankLevel(a.to))[0].to });
   if (S.quests && S.quests.length) pushNote({ kind: 'quests', title: S.quests.length === 1 ? 'Quest complete' : `${S.quests.length} quests complete`, body: S.quests.map((q) => q.title).join(' · '), act: 'openArena' });
-  const g = state.goal; if (g && S.goalNow === g.count) pushNote({ kind: 'streak', title: `${g.per === 'week' ? 'Weekly' : 'Monthly'} goal reached`, body: `${g.count} workouts this ${g.per}. Streak: ${fmtStreak(S.streak)}.`, act: 'tabToday', key: 'goal:' + goalPeriods().slice(-1)[0].s });
+  const g = state.goal; if (g && S.goalNow === g.count) pushNote({ kind: 'streak', title: `${g.per === 'week' ? 'Weekly' : 'Monthly'} goal reached`, body: `${g.count} workouts this ${g.per}.`, act: 'tabToday', key: 'goal:' + goalPeriods().slice(-1)[0].s });
   checkGoals();
   { const nw = state.history.length; if (nw > 0 && nw % PER_CARD === 0 && nw / PER_CARD < TOP_CARD) { const c = cardOf(nw);
     pushNote({ kind: 'badges', card: c.n, title: L(`Card ${c.n} started`, `Kort ${c.n} er startet`), body: L(`Your card is ${cardName(c.n)} now. ${PER_CARD} punches to ${c.n < TOP_CARD ? cardName(c.n + 1) : L('the next star', 'næste stjerne')}`, `Dit kort er ${cardName(c.n)} nu. ${PER_CARD} klip til ${c.n < TOP_CARD ? cardName(c.n + 1) : 'næste stjerne'}`), act: 'tabToday', key: 'card:' + c.n }); }
@@ -8750,11 +8747,8 @@ function checkNotes() { // the day-based ones; safe to call often, every note ha
   const lm = periodRange('month', 1); // on the 1st: last month's recap
   if (Date.now() - lm.e < 7 * DAY && H.some((w) => w.start >= lm.s && w.start < lm.e)) pushNote({ kind: 'recaps', title: L('Your month in review is ready', 'Din måned i tal er klar'), body: L('See what last month added up to.', 'Se hvad sidste måned blev til.'), act: 'openRecap', p: 'month', key: 'recapm:' + lm.e });
   if (H.length || state.routines.length) pushNote({ kind: 'quests', title: 'New quests this week', body: weekQuests().map((q) => q.title).join(' · '), act: 'openArena', key: 'quests:' + wk });
-  const g = state.goal; const st = streakInfo();
-  if (g && g.per === 'week' && st.n > 0) {
-    const need = g.count - goalPeriods().slice(-1)[0].n; const daysLeft = 7 - todayIndex();
-    if (need > 0 && daysLeft <= need + 1) pushNote({ kind: 'streak', title: `Your ${fmtStreak(st)} streak is at risk`, body: `${need} more workout${need === 1 ? '' : 's'} by Sunday keeps it going.`, act: 'tabToday', key: 'risk:' + wk });
-  }
+  const st = streakInfo(); // Saturday and Sunday, if you have not trained this week
+  if (st.n > 0 && todayIndex() >= 5 && !trainedWeeks().has(wk)) pushNote({ kind: 'streak', title: `Your ${fmtStreak(st)} streak is at risk`, body: 'One workout by Sunday keeps it going.', act: 'tabToday', key: 'risk:' + wk });
   checkGoals();
   // every Monday: how close you are to each goal you set before this week, and what last week added
   const open = (state.goals || []).filter((g) => !g.hit && g.t < wk);
@@ -9219,8 +9213,8 @@ function recapSlides(d) {
         ${rtrack(x.pct * 100, i)}<span class="rgline">${x.moved > 0.0005 ? `<span class="rup">${Math.round(x.moved * 100)}% ${L('closer', 'tættere')}</span> ${thisP}` : wk ? L('No change this week', 'Ingen ændring denne uge') : L('No change this month', 'Ingen ændring denne måned')}</span></div>`).join('')}</div>`);
   }
   // 11. the streak
-  add('streak', `${rhead(L('Consistency', 'Stabilitet'), st.n ? `${rn(st.n)} ${perWord(st.per, st.n)} ${L('in a row', 'i træk')}` : L('Your next streak starts now', 'Din næste streak starter nu'), goalLine)}
-    <div class="rtile rflame">${flameHtml(st.n, st.n + ' ' + perWord(st.per, st.n), 72)}<div><b>${L('Streak', 'Streak')}</b><span>${st.per === 'week' ? L('Weeks in a row you hit your goal', 'Uger i træk, hvor du når dit mål') : L('Months in a row you hit your goal', 'Måneder i træk, hvor du når dit mål')}</span></div></div>`);
+  add('streak', `${rhead(L('Consistency', 'Stabilitet'), st.n ? `${rn(st.n)} ${perWord(st.per, st.n)} ${L('in a row', 'i træk')}` : L('Your next streak starts now', 'Din næste streak starter nu'), '')}
+    <div class="rtile rflame">${flameHtml(st.n, st.n + ' ' + perWord(st.per, st.n), 72)}<div><b>${L('Streak', 'Streak')}</b><span>${L('Weeks in a row with at least one workout', 'Uger i træk med mindst én træning')}</span></div></div>`);
   // 12. achievements
   if (d.badges.length) {
     add('badges', `${rhead(L('Unlocked', 'Låst op'), d.badges.length === 1 ? L('New achievement', 'Ny præstation') : L(`${d.badges.length} new achievements`, `${d.badges.length} nye præstationer`))}
@@ -9358,7 +9352,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.51' };
+const PRIVACY_UPDATED = { en: '25 December 2026', da: '25. december 2026', v: '0.52' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -9382,7 +9376,8 @@ const PRIVACY = [
     ['The web version does not connect to Apple Health.', 'Webversionen forbinder ikke til Apple Health.'],
     ['Features with friends need a server and are not live yet. This policy will be updated before any of them sends data.', 'Funktioner med venner kræver en server og er ikke slået til endnu. Politikken bliver opdateret, før nogen af dem sender data.']]],
   ['Files you share', 'Filer, du deler', [
-    ['When you export your workouts or share a split, you get a CSV file and decide yourself where it goes. When you import a file, it is read on the phone.', 'Når du eksporterer dine træninger eller deler et split, får du en CSV-fil og bestemmer selv, hvor den skal hen. Når du importerer en fil, bliver den læst på telefonen.']]],
+    ['When you export your workouts or share a split, you get a CSV file and decide yourself where it goes. When you import a file, it is read on the phone.', 'Når du eksporterer dine træninger eller deler et split, får du en CSV-fil og bestemmer selv, hvor den skal hen. Når du importerer en fil, bliver den læst på telefonen.'],
+    ['Export your whole profile makes one file with everything the app keeps about you: profile, body weight and measurements, goals, splits, workouts, notes, settings and, if you want, your pictures. The file is not encrypted, and it is made on the phone. You decide where it goes. How you signed in is not in it. When you restore from a file, it is read on the phone and replaces what is there.', 'Eksportér hele din profil laver én fil med alt, hvad appen gemmer om dig: profil, kropsvægt og mål, dine mål, splits, træninger, noter, indstillinger og, hvis du vil, dine billeder. Filen er ikke krypteret, og den laves på telefonen. Du bestemmer selv, hvor den skal hen. Den viser ikke, hvordan du er logget ind. Når du gendanner fra en fil, bliver den læst på telefonen og erstatter det, der er der.']]],
   ['Contact us', 'Kontakt os', [
     ['Contact us writes an email in your own mail app. Nothing is sent unless you send it. If you tick it, the email also holds the app version and your phone and browser model, never your workouts. Your address and message are used only to answer you.', 'Kontakt os skriver en mail i din egen mail-app. Intet bliver sendt, medmindre du sender den. Hvis du slår det til, indeholder mailen også appversionen og din telefon- og browsermodel, aldrig dine træninger. Din adresse og besked bruges kun til at svare dig.']]],
   ['Hosting', 'Hosting', [
@@ -9402,8 +9397,13 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.51';
+const VERSION = '0.52';
 const CHANGELOG = [
+  ['0.52', [
+    ['Your streak is now weeks in a row with at least one workout. It no longer depends on your training goal', 'Din streak er nu uger i træk med mindst én træning. Den afhænger ikke længere af dit træningsmål'],
+    ['Tap your card on Today and it only gets a little bigger. The animations are not played again', 'Tryk på dit kort på I dag, og det bliver kun lidt større. Animationerne afspilles ikke igen'],
+    ['Export your whole profile as one file: workouts, splits, weight, goals, settings and pictures. Restore it on a new phone from the first screen, or under Settings › Data', 'Eksportér hele din profil som én fil: træninger, splits, vægt, mål, indstillinger og billeder. Gendan den på en ny telefon fra den første skærm eller under Indstillinger › Data']
+  ]],
   ['0.51', [
     ['Four built-in splits from the first time you open the app: Push / Pull / Legs, Arnold A, Arnold B, and PPL / Arnold with all three in 12 days. Your own active split stays active', 'Fire indbyggede splits fra første gang du åbner appen: Push / Pull / Legs, Arnold A, Arnold B og PPL / Arnold med alle tre på 12 dage. Dit eget aktive split bliver ved med at være aktivt'],
     ['19 new exercises, like Machine Lateral Raise, Incline Cable Flye and Machine High Row', '19 nye øvelser, fx Machine Lateral Raise, Incline Cable Flye og Machine High Row']
@@ -10207,12 +10207,10 @@ function finSlides(S) {
   return out;
 }
 function finFxHtml(S) {
-  const st = S.streak, before = S.streakBefore == null ? st.n : S.streakBefore, up = st.n > before, per = st.per;
+  const st = S.streak, before = S.streakBefore == null ? st.n : S.streakBefore, up = st.n > before;
   const w = state.history.find((x) => x.id === S.id), slides = finSlides(S);
   const n = S.count || state.history.length, c = cardInfo(n), was = cardOf(n - 1);
-  const mon = startOfDay(Date.now() - todayIndex() * DAY);
-  const perStart = per === 'week' ? mon : new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
-  const inPerW = state.history.filter((x) => x.start >= perStart), inPer = inPerW.length, need = st.need || 1;
+  const inPerW = state.history.filter((x) => x.start >= weekKey(Date.now())), inPer = inPerW.length;
   const roll = (a, b) => `<span class="ffnum${a !== b ? ' roll' : ''}" aria-label="${b}"><span class="o">${a}</span><span class="n">${b}</span></span>`;
   // the row under the dots, as in the drafts: what you trained on the left, Skip on the right
   const head = (t) => `<div class="ffhead"><span>${esc(t)}</span></div>`;
@@ -10268,23 +10266,21 @@ function finFxHtml(S) {
   }
   { // the streak (K2Finish): the week is stamped on the card's stub, and the streak on the card goes up
     const wd = L(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], ['Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør', 'Søn']);
-    const slots = Math.min(7, Math.max(need, inPer)), done = inPerW.slice(-slots);
+    const slots = Math.min(7, Math.max(1, inPer)), done = inPerW.slice(-slots);
     const stamps = Array.from({ length: slots }, (_, k) => { const x = done[k]; const today = x && x.id === S.id;
-      const lab = !x ? '' : today ? L('Today', 'I dag') : per === 'week' ? wd[(new Date(x.start).getDay() + 6) % 7] : fmtDM(x.start);
+      const lab = !x ? '' : today ? L('Today', 'I dag') : wd[(new Date(x.start).getDay() + 6) % 7];
       return `<span class="ffd${x ? ' on' : ''}${today ? ' today' : ''}"><i>${x ? ICON.check : ''}</i><b>${esc(lab)}</b></span>`; }).join('');
-    const unitL = per === 'week' ? L(st.n === 1 ? 'week' : 'weeks', st.n === 1 ? 'uge' : 'uger') : L(st.n === 1 ? 'month' : 'months', st.n === 1 ? 'måned' : 'måneder');
-    const pw = per === 'week' ? L('week', 'uge') : L('month', 'måned');
-    const sub = inPer > need ? L(`${inPer} this ${pw}, more than your goal of ${need}, so your streak is ${st.n} ${unitL}.`, `${inPer} denne ${pw}, mere end dit mål på ${need}, så din streak er ${st.n} ${unitL}.`)
-      : inPer >= need ? L(`${inPer} of ${need} this ${pw}, so your streak is ${st.n} ${unitL}.`, `${inPer} af ${need} denne ${pw}, så din streak er ${st.n} ${unitL}.`)
-      : L(`${inPer} of ${need} this ${pw}. ${need - inPer} more keeps your streak going.`, `${inPer} af ${need} denne ${pw}. ${need - inPer} mere holder din streak i gang.`);
+    const unitL = L(st.n === 1 ? 'week' : 'weeks', st.n === 1 ? 'uge' : 'uger');
+    const sub = inPer > 1 ? L(`${inPer} workouts this week. One is enough, so your streak is ${st.n} ${unitL}.`, `${inPer} træninger denne uge. Én er nok, så din streak er ${st.n} ${unitL}.`)
+      : L(`Your first workout this week, so your streak is ${st.n} ${unitL}.`, `Din første træning denne uge, så din streak er ${st.n} ${unitL}.`);
     const prs = S.prs.length, vol = S.volume > 0 ? fmtNum(Math.round(S.volume)) + ' kg' : null;
     const tiles = [[String(S.sets), L('sets', 'sæt')], vol ? [vol, L('volume', 'volumen')] : [fmtDur(S.dur), L('time', 'tid')],
       prs ? [`${prs} ${prs === 1 ? 'PR' : 'PRs'}`, (() => { const two = S.prs.slice(0, 2).map((q) => q.name).join(', '); if (prs <= 2 && two.length <= 18) return two; const sh = S.prs.map((q) => q.name).sort((a, b) => a.length - b.length)[0]; return sh + (prs > 1 ? ` +${prs - 1}` : ''); })(), 'pr'] : vol ? [fmtDur(S.dur), L('time', 'tid')] : [fmtNum(n), L('workouts', 'træninger')]];
-    H.streak = `${head(`${S.name}, ${fmtDur(S.dur)}`)}<h1 class="ffbig">${per === 'week' ? L('Week stamped.', 'Ugen er stemplet.') : L('Month stamped.', 'Måneden er stemplet.')}</h1>
+    H.streak = `${head(`${S.name}, ${fmtDur(S.dur)}`)}<h1 class="ffbig">${L('Week stamped.', 'Ugen er stemplet.')}</h1>
       <p class="ffsub2" id="ffSub">${esc(sub)}</p>
-      <div class="ffticket kc${c.n}" role="img" aria-label="${esc(L(`Your card: ${n} workouts, streak ${fmtStreak(st)}. This ${pw}: ${inPer} of ${need}`, `Dit kort: ${n} træninger, streak ${fmtStreakL(st)}. Denne ${pw}: ${inPer} af ${need}`))}">
-        <div class="kc kc${c.n} ffttop"><div class="kin">${cardFrontInner(c, { workouts: n, workoutsHtml: `${n} <span class="ffplus">+1</span>`, streakHtml: `${roll(up ? before : st.n, st.n)}<span>${per === 'week' ? L('wk', 'u') : L('mo', 'md')}</span>` })}</div></div>
-        <div class="ffstub"><i class="ffnotch" aria-hidden="true"></i><i class="ffnotch r" aria-hidden="true"></i><div class="ffstubt"><b>${per === 'week' ? L('This week', 'Denne uge') : L('This month', 'Denne måned')}</b><span>${inPer > need ? L(`${inPer} stamps, goal ${need}`, `${inPer} stempler, mål ${need}`) : `${inPer} ${L('of', 'af')} ${need} ${L(need === 1 ? 'stamp' : 'stamps', need === 1 ? 'stempel' : 'stempler')}`}</span></div><div class="ffweek">${stamps}</div></div></div>
+      <div class="ffticket kc${c.n}" role="img" aria-label="${esc(L(`Your card: ${n} workouts, streak ${fmtStreak(st)}. Workouts this week: ${inPer}`, `Dit kort: ${n} træninger, streak ${fmtStreakL(st)}. Træninger denne uge: ${inPer}`))}">
+        <div class="kc kc${c.n} ffttop"><div class="kin">${cardFrontInner(c, { workouts: n, workoutsHtml: `${n} <span class="ffplus">+1</span>`, streakHtml: `${roll(up ? before : st.n, st.n)}<span>${L('wk', 'u')}</span>` })}</div></div>
+        <div class="ffstub"><i class="ffnotch" aria-hidden="true"></i><i class="ffnotch r" aria-hidden="true"></i><div class="ffstubt"><b>${L('This week', 'Denne uge')}</b><span>${inPer} ${L(inPer === 1 ? 'stamp' : 'stamps', inPer === 1 ? 'stempel' : 'stempler')}</span></div><div class="ffweek">${stamps}</div></div></div>
       <div class="fftiles">${tiles.map(([v, k, cl]) => `<div${cl ? ` class="${cl}"` : ''}><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>`;
   }
   if (S.prs.length) { // new records (AppD1Records): a stamp with how many, then each lift and what it was
@@ -10422,6 +10418,102 @@ function exportCsv() {
   document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast('Exported ' + (rows.length - 1) + ' sets');
 }
+/* ---------- your whole profile as one file (0.52) ----------
+   Until there is a server, this is the backup and the way to a new phone: everything in the app's storage
+   (profile, body weight and measurements, goals, splits, your own exercises, workouts, notes, settings, achievements)
+   and the pictures. How you signed in stays on the phone and is not in the file. Restoring replaces what is on the phone. */
+const PROFILE_FORMAT = 1;
+const profilePics = () => [avatar, banner, ...photos].filter(Boolean);
+const profileFileName = () => { const d = new Date(Date.now()), z = (n) => String(n).padStart(2, '0'); return `kajzen-${L('profile', 'profil')}-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.json`; };
+function profileJson(pics) {
+  const { account, ...rest } = state; // the sign-in is left out
+  return JSON.stringify({ app: 'KAJZEN Training Club', kind: 'profile', format: PROFILE_FORMAT, version: VERSION, exported: new Date(Date.now()).toISOString(), state: rest, pictures: pics ? profilePics() : [] });
+}
+const cntTxt = (n, en, enP, da, daP) => `${fmtNum(n)} ${L(n === 1 ? en : enP, n === 1 ? da : daP)}`;
+function profileRowsHtml(st, pics) { // what is in the file, as one list
+  const own = st.lib.filter((x) => x.custom && !x.hidden).length;
+  const rows = [[L('Workouts', 'Træninger'), fmtNum(st.history.length)], [L('Splits', 'Splits'), fmtNum(st.routines.length)], [L('Your own exercises', 'Dine egne øvelser'), fmtNum(own)],
+    [L('Body weight', 'Kropsvægt'), cntTxt(st.body.weights.length, 'weigh-in', 'weigh-ins', 'vejning', 'vejninger')], [L('Goals', 'Mål'), fmtNum((st.goals || []).length + (st.goal ? 1 : 0))], [L('Pictures', 'Billeder'), pics == null ? L('Not included', 'Ikke med') : fmtNum(pics)]];
+  return `<div class="list pfrows">${rows.map(([k, v]) => `<div class="row"><span>${k}</span><span class="right">${v}</span></div>`).join('')}</div>`;
+}
+function exportProfileHtml() {
+  const on = ui.exPics !== false, n = profilePics().length;
+  return `<h2 id="mt">${L('Export your whole profile', 'Eksportér hele din profil')}</h2>
+    <p>${L('One file with everything: your profile, body measurements, workouts, splits, goals, notes and settings. Use it as a backup, or to move to a new phone.', 'Én fil med det hele: din profil, dine kropsmål, træninger, splits, mål, noter og indstillinger. Brug den som backup, eller når du skifter telefon.')}</p>
+    ${profileRowsHtml(state, on ? n : null)}
+    ${n ? `<div class="list"><div class="row"><span>${L('Include pictures', 'Tag billeder med')}</span>${switchHtml(on, 'exPics', L('Include pictures', 'Tag billeder med'))}</div></div>` : ''}
+    <p class="muted small">${L('Anyone who gets the file can read it, also your weight and pictures. Keep it somewhere only you can open.', 'Alle, der får filen, kan læse den, også din vægt og dine billeder. Gem den et sted, kun du kan åbne.')}</p>
+    <button class="btn" data-act="exportProfile" id="exportProfileGo">${L('Export', 'Eksportér')}</button><button class="btn-quiet" data-act="modalCancel">${L('Cancel', 'Annuller')}</button>`;
+}
+// iPhone: the share sheet (Save to Files, AirDrop, Mail). Elsewhere: a download
+async function exportProfile() {
+  const name = profileFileName(), blob = new Blob([profileJson(ui.exPics !== false)], { type: 'application/json' });
+  let file = null, can = false; try { file = new File([blob], name, { type: 'application/json' }); can = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { can = false; }
+  closeModal();
+  if (can) {
+    try { await navigator.share({ files: [file], title: name }); toast(L('Profile exported', 'Profil eksporteret')); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; } // closed without saving
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+  toast(L('Saved ' + name, 'Gemt ' + name));
+}
+// a file can come from anyone, so nothing in it is trusted: no HTML can get through, and only the fields a picture has are read
+function cleanIn(v, depth = 0) {
+  if (typeof v === 'string') return v.slice(0, 20000).replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”');
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  if (v === null || typeof v === 'boolean') return v;
+  if (depth > 12 || typeof v !== 'object') return null;
+  if (Array.isArray(v)) return v.map((x) => cleanIn(x, depth + 1));
+  const o = {}; Object.keys(v).forEach((k) => { if (!['__proto__', 'constructor', 'prototype'].includes(k)) o[cleanIn(k)] = cleanIn(v[k], depth + 1); }); return o;
+}
+const picOk = (d) => typeof d === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d);
+function cleanPic(p) {
+  if (!p || !/^[\w-]{1,64}$/.test(p.id) || !picOk(p.data)) return null;
+  const n = (x, d) => (typeof x === 'number' && isFinite(x) ? x : d), o = { id: p.id, t: n(p.t, 0), data: p.data };
+  if (p.id === 'banner') { o.a = n(p.a, 3); if (picOk(p.src)) o.src = p.src; if (p.pos) o.pos = { z: n(p.pos.z, 1), x: n(p.pos.x, 0.5), y: n(p.pos.y, 0.5) }; }
+  return o;
+}
+function profileStateOk(s) {
+  const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), txt = (x) => typeof x === 'string', num = (x) => typeof x === 'number', all = (a, f) => Array.isArray(a) && a.every(f);
+  const ex = (e) => obj(e) && txt(e.exId);
+  return obj(s) && s.v === 2 && obj(s.settings) && obj(s.settings.rest) && obj(s.settings.rest.per) && all(s.lib, (x) => obj(x) && txt(x.id) && txt(x.name))
+    && all(s.routines, (r) => obj(r) && txt(r.id) && txt(r.name) && Array.isArray(r.week) && all(r.days, (d) => obj(d) && txt(d.id) && txt(d.name) && all(d.ex, ex)))
+    && all(s.history, (w) => obj(w) && txt(w.id) && num(w.start) && num(w.end) && txt(w.name) && all(w.ex, (e) => ex(e) && all(e.sets, obj)))
+    && obj(s.body) && all(s.body.weights, (w) => obj(w) && num(w.t) && num(w.kg)) && (s.active == null || (obj(s.active) && num(s.active.start) && all(s.active.ex, (e) => ex(e) && all(e.sets, obj))));
+}
+const profileBad = (title, text) => openSheet(`<h2 id="mt">${title}</h2><p id="profileErr">${text}</p><button class="btn" data-act="modalCancel">OK</button>`, '.sheet .btn');
+async function readProfileFile(file) {
+  if (!file) return;
+  let f = null; try { f = JSON.parse(await file.text()); } catch (e) { f = null; }
+  if (!f || f.kind !== 'profile' || !f.state) { profileBad(L('Not a KAJZEN profile', 'Ikke en KAJZEN-profil'), L('Choose the file you got from Export your whole profile. Its name starts with kajzen-profile.', 'Vælg den fil, du fik fra Eksportér hele din profil. Navnet starter med kajzen-profil.')); return; }
+  if (!(f.format <= PROFILE_FORMAT)) { profileBad(L('The file is from a newer version', 'Filen er fra en nyere version'), L('Close the app, open it again to update it, and try once more.', 'Luk appen, åbn den igen, så den opdateres, og prøv en gang til.')); return; }
+  let s = cleanIn(f.state), ok = profileStateOk(s);
+  if (ok) { // draw the main screens with it once before anything is replaced
+    const keep = state;
+    try { s = migrate(s); s.account = keep.account || { method: 'local', at: Date.now() }; s.settings.onboarded = true; state = s; [vToday, vRoutines, vArena, vProfile].forEach((v) => v()); historyScan(); } catch (e) { console.warn(e); ok = false; }
+    state = keep;
+  }
+  if (!ok) { profileBad(L('The file is damaged', 'Filen er beskadiget'), L('Nothing on this phone has changed. Export the profile again and try with the new file.', 'Intet på denne telefon er ændret. Eksportér profilen igen, og prøv med den nye fil.')); return; }
+  const pics = (Array.isArray(f.pictures) ? f.pictures : []).map(cleanPic).filter(Boolean), d = new Date(f.exported), here = state.history.length;
+  ui.restore = { s, pics };
+  openSheet(`<h2 id="mt">${s.settings.name ? L(`Restore ${esc(s.settings.name)}?`, `Gendan ${esc(s.settings.name)}?`) : L('Restore this profile?', 'Gendan denne profil?')}</h2>
+    <p>${isNaN(d) ? '' : L(`Exported ${esc(fmtDate(+d))}. `, `Eksporteret ${esc(fmtDate(+d))}. `)}${L('It replaces everything on this phone, and that cannot be undone.', 'Den erstatter alt på denne telefon, og det kan ikke fortrydes.')}</p>
+    ${profileRowsHtml(s, pics.length)}
+    ${here ? `<p class="muted small" id="restoreWarn">${L(`This phone has ${cntTxt(here, 'workout', 'workouts', 'træning', 'træninger')} now. Export them first if you want to keep them.`, `Denne telefon har ${cntTxt(here, 'workout', 'workouts', 'træning', 'træninger')} nu. Eksportér dem først, hvis du vil beholde dem.`)}</p>` : ''}
+    <button class="btn${here ? ' red' : ''}" data-act="restoreProfile" id="restoreGo">${here ? L('Replace and restore', 'Erstat og gendan') : L('Restore', 'Gendan')}</button><button class="btn-quiet" data-act="modalCancel">${L('Cancel', 'Annuller')}</button>`, '#mt');
+}
+const setPics = (list) => PDB.run('readwrite', (st) => { st.clear(); list.forEach((p) => st.put(p)); }); // one transaction: all of them or none
+async function restoreProfile() {
+  const R = ui.restore; if (!R) return; ui.restore = null;
+  let old = null;
+  try {
+    clearTimeout(saveTimer); old = (await PDB.all()) || [];
+    await setPics(R.pics);
+    try { localStorage.setItem(KEY, JSON.stringify(R.s)); } catch (e) { await setPics(old); throw e; }
+  } catch (e) { console.warn(e); profileBad(L('Could not restore', 'Kunne ikke gendanne'), L('There is not enough room on this phone. Nothing has changed.', 'Der er ikke plads nok på denne telefon. Intet er ændret.')); return; }
+  state = R.s; closeModal(); ui.login = null; ui.finish = null; ui.summary = null; ui.todayPop = state.history.length; ui.stack = []; ui.screen = 'today'; applyTheme(); await loadPhotos(); render(); window.scrollTo(0, 0);
+  toast(L('Your profile is back', 'Din profil er tilbage'));
+}
 /* Hevy and Strong write "Bench Press (Barbell)": find our own exercise for it, so it keeps its muscles. Only a sure match; otherwise the name stays your own exercise */
 const IMP_BASE = { squat: { barbell: 'Back Squat' }, 'bicep curl': { dumbbell: 'Dumbbell Curl', barbell: 'Barbell Curl', cable: 'Cable Curl', 'ez bar': 'EZ-Bar Curl' }, 'biceps curl': { dumbbell: 'Dumbbell Curl', barbell: 'Barbell Curl', cable: 'Cable Curl' },
   'shoulder press': { dumbbell: 'Seated Dumbbell Press', barbell: 'Overhead Press', machine: 'Machine Shoulder Press' }, 'overhead press': { dumbbell: 'Seated Dumbbell Press', machine: 'Machine Shoulder Press' },
@@ -10505,7 +10597,8 @@ function importedSplitHtml(res, n, sets) {
 async function importCsv(file) {
   if (!file) return;
   if (file.size > 5 * 1024 * 1024) { toast('File is too large (max 5 MB)'); return; }
-  const rows = parseCsv(await file.text());
+  const text = await file.text(); if (/^\s*\{/.test(text)) { await readProfileFile(file); return; } // a whole profile, chosen in the wrong place
+  const rows = parseCsv(text);
   if (rows.length < 2) { toast('No rows found in that file'); return; }
   const head = rows[0].map((h) => h.trim().toLowerCase().replace(/^﻿/, ''));
   const col = (...k) => head.findIndex((h) => k.includes(h));
@@ -10879,7 +10972,7 @@ function importSplitPlan(p) {
 /* ---------- progress photos: downscaled, kept in IndexedDB on this device only ---------- */
 let photos = [];
 let banner = null; // { id: 'banner', data } kept in the same on-device store
-let avatar = null; // { id: 'avatar', data }: your profile picture, a 512 × 512 JPEG, same store (not in the export, like photos and the banner)
+let avatar = null; // { id: 'avatar', data }: your profile picture, a 512 × 512 JPEG, same store (in the whole-profile file, not in the CSV)
 const PDB = {
   db: null,
   open() {
@@ -11108,8 +11201,8 @@ const A = {
   fanAgain() { const f = document.getElementById('cardFan'); if (!f) return; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); },
   walletOpen(d) { spWalletPull(d.id); },
   sumCardAgain() { const b = document.querySelector('#sumCard .kflipin'); if (!b) return; b.classList.remove('sumturn', 'wait'); void b.offsetWidth; b.classList.add('sumturn'); },
-  // the card (0.42): tap Today's card to see the last punch again; tap the profile card to turn it
-  todayCard() { const el = document.getElementById('todayCard'); if (!el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }, // draft B1: replays the new punch and the count rolling up
+  // the card: a tap on Today's card only makes it a little bigger for a moment (0.52); tap the profile card to turn it
+  todayCard() { const el = document.getElementById('todayCard'); if (el && el.animate && !calm()) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out', id: 'kgrow' }); },
   badgeReplay() { const g = document.getElementById('badgesPage'); if (!g) return; g.classList.remove('kbg'); void g.offsetWidth; g.classList.add('kbg'); }, // draft F6: a tap on the stamps stamps them (and the cards) again
   flipCard(d, el) { ui.cardBack = !ui.cardBack; const b = el && el.closest('.kflipin') || document.getElementById('cardFlip'); if (!b) return render();
     b.classList.toggle('turned', ui.cardBack); b.setAttribute('aria-pressed', String(ui.cardBack));
@@ -11848,6 +11941,11 @@ const A = {
   useImported(d) { closeModal(); state.activeRoutineId = d.id; save(true); render(); toast(L(`${(routineById(d.id) || {}).name} is now your split`, `${(routineById(d.id) || {}).name} er nu dit split`)); },
   importClick() { const f = document.getElementById('importFile'); f.value = ''; f.click(); },
   exportCsv: () => exportCsv(),
+  askExportProfile() { ui.exPics = true; openSheet(exportProfileHtml(), '#mt'); },
+  exPics() { ui.exPics = ui.exPics === false; openSheet(exportProfileHtml(), '[data-act="exPics"]'); },
+  exportProfile() { exportProfile(); },
+  pickProfileFile() { const f = document.getElementById('profileFile'); f.value = ''; f.click(); },
+  restoreProfile() { restoreProfile(); },
   openPrivacy: () => go('privacy'),
   openPrivacyPolicy: () => go('privacyPolicy'),
   askDeleteAll() {
@@ -11914,6 +12012,7 @@ const CHANGE = {
   profCountry(el) { ui.profCountry = el.value; const f = document.getElementById('countryFlag'); if (f) f.innerHTML = flagSvg(el.value, 30); },
   photo(el) { addPhoto(el.files && el.files[0]).catch((e) => { console.warn(e); toast('Could not add that photo'); }); },
   import(el) { importCsv(el.files && el.files[0]).catch((e) => { console.warn(e); toast('Could not read that file'); }); },
+  profileFile(el) { const f = el.files && el.files[0]; el.value = ''; readProfileFile(f).catch((e) => { console.warn(e); toast(L('Could not read that file', 'Filen kunne ikke læses')); }); },
   splitFile(el) { const f = el.files && el.files[0]; el.value = ''; /* the same file again must count as a new choice */ readSplitFile(f).catch(() => splitImportError(L('Could not read that file. Save it again and try once more.', 'Filen kunne ikke læses. Gem den igen, og prøv en gang til.'))); }
 };
 
