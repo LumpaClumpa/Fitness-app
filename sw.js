@@ -1,6 +1,6 @@
 /* KAJZEN Training Club service worker: keeps the app working offline.
    Bump CACHE on every release so phones pick up the new version. */
-const CACHE = 'traeningsapp-0.54';
+const CACHE = 'traeningsapp-0.56';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -15,10 +15,15 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     // network first, past the browser's own cache (GitHub Pages lets it keep a page 10 minutes), so a new version arrives the next time you open the app; the cached app when offline
     // when the site is down the server still answers, with an error page: never keep that one, and show the saved app instead
-    e.respondWith(fetch(req, { cache: 'no-cache' }).then((res) => {
-      if (!res.ok) return caches.match('./index.html').then((hit) => hit || res);
-      const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); return res;
-    }).catch(() => caches.match('./index.html')));
+    // on a connection that hangs, the saved app opens after 3 seconds, and the new version is still fetched and kept for next time
+    const saved = () => caches.match('./index.html');
+    const net = fetch(req, { cache: 'no-cache' }).then((res) => {
+      if (!res.ok) return saved().then((hit) => hit || res);
+      const copy = res.clone(); return caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {}).then(() => res);
+    });
+    const late = new Promise((done) => setTimeout(done, 3000)).then(saved).then((hit) => hit || net);
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(Promise.race([net, late]).catch(saved));
     return;
   }
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
