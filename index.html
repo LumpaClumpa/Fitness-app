@@ -1516,7 +1516,7 @@ html[data-theme="light"] .switch[aria-checked="true"]::after{background:#FFFFFF}
 .kc4{--cbg:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 1px,transparent 1px 14px),linear-gradient(135deg,#1f3c6e,#0f1f3d);--csub:#B9C7E2} /* Pinstripe */
 .kc5{--cbg:repeating-radial-gradient(ellipse at 85% 115%,transparent 0 10px,rgba(255,255,255,.09) 10px 11px),repeating-radial-gradient(ellipse at 5% -25%,transparent 0 13px,rgba(255,255,255,.06) 13px 14px),linear-gradient(135deg,#1d5a40,#0d2e20);--csub:#B5D6C6} /* Contours */
 .kc6{--cbg:repeating-linear-gradient(45deg,rgba(0,0,0,.28) 0 1px,rgba(255,255,255,.05) 1px 2px,transparent 2px 22px),repeating-linear-gradient(-45deg,rgba(0,0,0,.28) 0 1px,rgba(255,255,255,.05) 1px 2px,transparent 2px 22px),radial-gradient(circle at 30% 30%,#9a2a42,#3d0c18 72%);--csub:#E7B9C3;--cstr:#FFA94A} /* Quilted leather */
-.kc7{--cbg:radial-gradient(circle at 30% 30%,rgba(255,220,190,.2) 0 22%,transparent 24%) 0 0/26px 24px,radial-gradient(circle at 70% 70%,rgba(0,0,0,.2) 0 24%,transparent 26%) 13px 12px/26px 24px,linear-gradient(135deg,#9c5530,#5a2a12 58%,#6f3619);--csub:#F3D2BF;--cstr:#FFB35C} /* Hammered copper */
+.kc7{--cbg:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 2px,rgba(0,0,0,.08) 2px 3px),linear-gradient(110deg,#6e3418 0%,#b8693c 28%,#f2b98f 40%,#a85a30 52%,#5a2a12 76%,#8c4a26 100%);--csub:#F3D2BF;--cstr:#FFB35C} /* Brushed copper */
 .kc8{--cbg:linear-gradient(115deg,#f4f5f7 0,#a7aab0 30%,#fbfbfc 46%,#7e828a 52%,#d3d5d9 70%,#9a9ea6 100%);--cfg:#000;--csub:#111113;--cring:#000;--cstr:#7A2E00} /* Mirror */
 .kc9{--cbg:conic-gradient(from 200deg at 70% 40%,#fff,#f1e6ff,#e0f2ff,#fdf0e6,#e8faf1,#fff);--cfg:#000;--csub:#48484A;--cring:#000;--cstr:#8A3A00} /* Mother of pearl */
 .kc10{--cbg:linear-gradient(115deg,rgba(255,255,255,.08),transparent 45%),conic-gradient(#1f1f1f 0 25%,#0c0c0c 0 50%,#1f1f1f 0 75%,#0c0c0c 0) 0 0/6px 6px;--csub:#AEAEB2} /* Carbon fibre */
@@ -7966,7 +7966,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.47';
+const FAQ_VERSION = '0.48';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -9200,7 +9200,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.47' };
+const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.48' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -9244,8 +9244,11 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.47';
+const VERSION = '0.48';
 const CHANGELOG = [
+  ['0.48', [
+    ['Card 7, Copper, is now brushed, polished copper with a warm band of light', 'Kort 7, Kobber, er nu børstet, poleret kobber med et varmt lysbånd']
+  ]],
   ['0.47', [
     ['The card intro is a fast deal from Galaxy down to your card: the cards fly past from right to left, overlapping, and yours snaps in. From Settings › Setup it ends on your card now', 'Kort-introen er en hurtig gennemgang fra Galakse ned til dit kort: kortene flyver forbi fra højre mod venstre, oven i hinanden, og dit eget smækker på plads. Fra Indstillinger › Opsætning ender den på dit kort nu']
   ]],
