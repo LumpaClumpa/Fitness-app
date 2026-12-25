@@ -91,25 +91,22 @@ with sync_playwright() as p:
     acc = st(page, "state.account")
     check(acc and acc["method"] == "email" and acc["email"] == "tobias@kajzen.dk" and acc.get("pending"), f"the email is kept on the phone, lower case ({acc})")
     check("Str0ng" not in page.evaluate("() => JSON.stringify(localStorage)") and st(page, "ui.login") is None, "the password is never saved, not even in memory afterwards")
-    # ---- the card intro (0.47, I4Deck): a fast deal from Galaxy down to Graphite, overlapping, then your black card snaps in
-    expect(page.locator("#cardIntro")).to_be_visible()
-    order = page.evaluate("[...document.querySelectorAll('#cardIntro .dk.dkfly')].map(e => +e.className.match(/kc(\\d+)/)[1])")
-    check(order == list(range(19, 1, -1)) and page.locator("#cardIntro .dk.you.kc1").count() == 1, f"before Make your card, the cards fly past from Galaxy down to Graphite and it ends on your black card ({order})")
-    fly = page.evaluate("(() => { const a = [...document.querySelectorAll('#cardIntro .dk.dkfly')].map(e => getComputedStyle(e)); return [a[0].animationName, a[0].animationDuration, a[0].animationDelay, a[1].animationDelay, a[0].animationTimingFunction, getComputedStyle(document.querySelector('#cardIntro .dk.you')).animationName, getComputedStyle(document.querySelector('#cardIntro .dk.you')).animationDuration]; })()")
-    check(fly == ["dkFly", "0.62s", "0.25s", "0.36s", "cubic-bezier(0.3, 0.05, 0.6, 0.95)", "dkSnap", "0.5s"], f"a card every .11 s, each crossing from right to left in .62 s (5–6 at once), then yours snaps in ({fly})")
-    check(page.evaluate("getComputedStyle(document.querySelector('#cardIntro .dk.dkfly'), '::before').animationName") == "none" and page.locator("#cardIntro .dk.you .cdk-flash").count() == 1 and page.locator("#cardIntro .cdk-glow").count() == 1, "the card effects rest while the cards fly; your card gets a glow and a light sweep")
-    check(page.locator("#cardDeckCnt").inner_text() == "Card 1 of 19 · Start I" and page.locator("#cardDeckTag").inner_text() == "19 cards. You earn them one workout at a time. Yours starts black.", "then Card 1 of 19 · Start I and the line: 19 cards, one workout at a time, yours starts black")
-    check(page.locator("#cardIntro .cdk-fams, #cardIntro .cdk-hi, #cardIntroGo").count() == 0, "as the approved draft: no family grid, no welcome, no Let’s get started bar")
-    shot(page, "00_card_intro"); time.sleep(3.2); shot(page, "00_card_intro_end")
-    check(page.locator("#cardIntro").is_visible(), "the intro waits for Continue")
-    act(page, "cardIntroPlay"); time.sleep(0.2)
-    check(page.locator("#cardIntro .dk").count() == 19 and page.locator("#cardIntro .cdk-mid.done").count() == 0, "Play again deals the cards again")
-    act(page, "cardIntroNext")
-    # ---- name screen
+    # ---- 0.54: make your card, all on one screen. The cards deal past from Galaxy down to Graphite, and the last one to land is the card you write on
+    expect(page.locator("#makeCard")).to_be_visible()
+    order = page.evaluate("[...document.querySelectorAll('#makeCard .dk.dkfly')].map(e => +e.className.match(/kc(\\d+)/)[1])")
+    check(order == list(range(19, 1, -1)), f"the cards fly past from Galaxy down to Graphite ({order})")
+    fly = page.evaluate("(() => { const a = [...document.querySelectorAll('#makeCard .dk.dkfly')].map(e => getComputedStyle(e)), k = getComputedStyle(document.querySelector('#makeCard .obwrite')); return [a[0].animationName, a[0].animationDuration, a[0].animationDelay, a[1].animationDelay, k.animationName, k.animationDuration, k.animationDelay]; })()")
+    check(fly == ["dkFly", "0.62s", "0.25s", "0.36s", "dkSnap", "0.5s", "2.28s"], f"a card every .11 s, then yours snaps in, in the same place ({fly})")
+    shot(page, "00_card_intro"); time.sleep(3.6)
     expect(page.get_by_role("heading", name="Make your card")).to_be_visible()
+    fit = page.evaluate("(() => { const b = document.getElementById('onbJoin').getBoundingClientRect(), v = (q) => getComputedStyle(document.querySelector(q)).opacity; return [b.bottom <= innerHeight - 20, v('.obmh'), v('.obdealh'), v('.obpick'), document.documentElement.scrollWidth <= innerWidth]; })()")
+    check(fit == [True, "1", "0", "1", True], f"name, goal and Join the club fit on one screen, nothing to scroll ({fit})")
     shot(page, "00_welcome")
-    act(page, "saveName")
-    expect(page.get_by_role("heading", name="Make your card")).to_be_visible(); ok("empty name is not accepted")
+    act(page, "onbJoin")
+    expect(page.locator("#makeCard")).to_be_visible(); ok("empty name is not accepted")
+    check(page.locator("#makeCard .dkfly").count() == 18, "a tap that changes nothing leaves the screen alone")
+    act(page, "idToggle"); time.sleep(0.2)
+    check(page.locator("#makeCard .dkfly").count() == 0 and page.evaluate("document.getAnimations().filter(a => /dkFly|dkSnap|dkUp/.test(a.animationName || '')).length") == 0, "the cards deal once, never again when you tap something")
     check(page.locator("#country").input_value() == st(page, "guessCountry()"), f"country preselected from the phone's language ({st(page, 'guessCountry()') or 'none'})")
     page.locator("#country").select_option("DK")
     check(page.locator("#countryFlag svg").get_attribute("aria-label") == "Flag of Denmark", "flag preview updates when choosing a country")
@@ -128,8 +125,8 @@ with sync_playwright() as p:
     check(page.locator("#username").input_value() == "tobias", "username suggested from first name")
     page.locator("#username").fill("to")
     check("at least 3" in page.locator("#userHint").inner_text(), "too-short username flagged live")
-    act(page, "saveName")
-    check(page.get_by_role("heading", name="Make your card").is_visible(), "invalid username blocks Continue")
+    act(page, "idToggle"); act(page, "onbJoin")
+    check(page.locator("#makeCard").is_visible() and page.locator("#username").is_visible() and "err" in page.locator("#username").get_attribute("class"), "an invalid username stops Join the club and opens the username again")
     bad_u = ["sexyboy", "porn.king", "pussy_slayer", "x_x_x", "kajzen_official", "admin", "support", "mod", "hitler88", "nazi", "fuuuck", "b1tch", "big.dick", "onlyfans.me", "nudes4u", "kajzen", "milfhunter"]
     bad_r = {u: st(page, f"userError('{u}')") for u in bad_u}
     check(all(bad_r.values()), f"offensive, sexual and reserved usernames are refused ({[u for u, e in bad_r.items() if not e]})")
@@ -139,49 +136,42 @@ with sync_playwright() as p:
     check(not any(ok_r.values()), f"ordinary usernames stay fine ({ {u: e for u, e in ok_r.items() if e} })")
     check(st(page, "hasBadWords('I love porn')") and st(page, "hasBadWords('Tjek mit onlyfans')") and not st(page, "hasBadWords('Leg day, then pizza')"), "the same rule keeps names and bios free of pornographic words")
     page.locator("#username").fill("@Tobias.Sejer")
-    page.locator("#firstname").press("Enter")
-    # step 2: sex, height, weight
-    expect(page.get_by_role("heading", name="About you")).to_be_visible(); ok("step 2 asks about you")
-    shot(page, "00b_about")
-    page.locator('[data-act="bodySex"][data-v="male"]').click()
-    page.locator("#height").fill("50"); act(page, "onbBodyNext")
-    check("err" in page.locator("#height").get_attribute("class"), "onboarding rejects a 50 cm height")
-    page.locator("#height").fill("183"); page.locator("#weight").fill("82,5"); act(page, "onbBodyNext")
-    check(st(page, "state.body.height") == 183 and st(page, "state.body.sex") == "male" and st(page, "state.body.weights[0].kg") == 82.5, "onboarding saves sex, height, weight")
+    check(page.locator("#idUser").inner_text() == "@tobias.sejer", "the line under the card shows your username")
+    page.locator("#firstname").press("Enter"); check(page.locator("#makeCard").is_visible() and page.evaluate("document.activeElement.id") != "firstname", "Enter closes the keyboard, so you see the rest")
+    eta = lambda: page.locator("#obEta").inner_text()
+    e4 = eta(); page.locator('[data-act="goalPick"][data-n="5"]').click(); e5 = eta()
+    check("Graphite, your next card, around" in e4 and e4 != e5 and st(page, "fmtDM(cardEta(5, { per: 'week', count: 5 }))") in e5 and st(page, "Math.round((cardEta(5, { per: 'week', count: 5 }) - Date.now()) / DAY)") == 7, f"your goal shows when your next card comes: 5 workouts at 5 a week is 7 days ({e4} / {e5})")
+    check(page.locator('[data-act="goalPick"][aria-pressed="true"]').inner_text() == "5", "5 a week is picked")
+    shot(page, "00c_goal")
+    act(page, "onbJoin")
     check(st(page, "state.settings.country") == "DK", "country saved at first run")
     check(st(page, "state.settings.username") == "tobias.sejer", "username saved (lower-case, without @)")
-    # step 3: goal
-    expect(page.get_by_role("heading", name="How often will you train?")).to_be_visible(); ok("step 3 asks for a goal")
-    page.locator('[data-act="goalStep"][data-d="1"]').click()
-    check(page.locator("#goalCount").inner_text() == "5", "goal stepper +1 (4 -> 5)")
-    page.locator('[data-act="goalPer"][data-p="month"]').click()
-    check(st(page, "ui.goalDraft.per") == "month" and st(page, "ui.goalDraft.count") == 22, "switching to per month converts 5/week -> 22/month")
-    page.locator('[data-act="goalPer"][data-p="week"]').click()
-    shot(page, "00c_goal")
-    act(page, "saveGoal")
-    expect(page.locator("#cardReady")).to_be_visible()
-    check("Name: Tobias" in page.locator("#cardReady .obchecks").inner_text() and "5 workouts a week" in page.locator("#cardReady .obchecks").inner_text() and page.locator("#cardReady .obchecks li").count() == 2, "step 4 shows your card is ready: name and goal, no split")
-    act(page, "onbJoin")
+    check(st(page, "[state.body.height, state.body.sex, state.body.weights.length].join()") == ",,0" and st(page, "state.settings.onboarded"), "setup asks nothing about your body")
     expect(page.locator("#tourIntro")).to_be_visible()
-    check(page.locator("#tourIntro .label").first.inner_text() == "Step 5 of 5" and page.locator("nav.tabs").count() == 0, "setup ends on a welcome screen in the setup's style (step 5 of 5, no tab bar)")
-    check(page.locator("#guideNext").is_visible() and page.locator("#tourIntro [data-act=tourStart]").count() == 0, "first the card goes into your account, with one Continue")
+    check(page.locator("nav.tabs").count() == 0 and page.locator("#guideNext").is_visible() and not page.locator("#startTraining").is_visible(), "first the card goes into your account, with one Continue")
     page.wait_for_function("document.querySelector('#tourIntro').classList.contains('obph2')", timeout=9000); time.sleep(0.9)
     gd = page.evaluate("""(() => { const m = document.getElementById('tourIntro'), v = (q) => { const e = m.querySelector(q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }, a = m.querySelector('.kgfront .kc').getBoundingClientRect();
         return [v('#cardGuideT'), v('#cardGuidePlay'), v('.kgcols'), v('.kgnote'), a.top > 0 && a.bottom < innerHeight - 120, v('.obh'), v('#tourList'), v('#cardAdded'), v('#recoCard')]; })()""")
     check(gd == [True] * 5 + [False] * 4, f"then How your card works has the screen to itself, as in Help ({gd})")
-    page.wait_for_function("document.querySelectorAll('#tourIntro .kgfront .kgt.on').length >= 6 && document.querySelectorAll('#tourIntro .kgfront .kgl.on').length >= 6", timeout=9000)
-    check("Your streak" in page.locator("#tourIntro .kgfront .kgtags").inner_text() and "One punch per workout" in page.locator("#tourIntro .kgfront .kgtags").inner_text(), "lines go out from the card to what everything on it means")
+    page.wait_for_function("document.querySelectorAll('#tourIntro .kgfront .kgt.on').length >= 5 && document.querySelectorAll('#tourIntro .kgfront .kgl.on').length >= 5", timeout=9000)
+    gt = page.locator("#tourIntro .kgfront .kgtags").inner_text()
+    check(all(x in gt for x in ("Family and step", "Your name", "All your workouts", "The year you joined", "Weeks in a row")), f"lines go out from the card to what everything on it means ({gt!r})")
     shot(page, "00d_tour_intro")
     page.wait_for_function("document.querySelector('#kgStage').dataset.side === 'back'", timeout=9000); ok("then the card turns and explains the back")
     check("Settings › Setup" in page.locator("#guideFind").inner_text(), "it says where to find it again")
-    act(page, "guideNext"); time.sleep(0.5)
-    check(page.locator("#tourIntro [data-act=tourStart]").is_visible() and page.locator("#tourIntro [data-act=tourSkip]").is_visible() and page.locator("#tourList").is_visible() and page.locator("#cardGuide").count() == 0, "Continue: You’re set offers the tour, or skip")
-    act(page, "addedPlay"); time.sleep(0.1)
+    check(page.locator("#startTraining").is_visible() and page.locator("#tourIntro [data-act=tourStart]").is_visible() and not page.locator("#guideNext").is_visible(), "and it ends there: Start training, or take the tour")
+    page.evaluate("A.addedPlay()"); time.sleep(0.1)
     check("obph1" in page.locator("#tourIntro").get_attribute("class") and page.evaluate("document.getAnimations().some(a => a.animationName === 'obinto')"), "I2Added: Play again drops the card into your account again")
     act(page, "guideNext"); time.sleep(0.2)
     check("obph2" in page.locator("#tourIntro").get_attribute("class"), "Continue cuts the card animation short and goes on to the guide")
-    act(page, "guideNext")
     act(page, "tourSkip")
+    # the body is asked for where it is used: from Profile
+    page.evaluate("() => { tab('profile'); A.openBody(); }")
+    page.locator('[data-act="bodySex"][data-v="male"]').click(); page.locator("#height").fill("50"); act(page, "saveBody")
+    check("err" in page.locator("#height").get_attribute("class"), "a 50 cm height is refused")
+    page.locator("#height").fill("183"); page.locator("#weight").fill("82,5"); act(page, "saveBody")
+    check(st(page, "state.body.height") == 183 and st(page, "state.body.sex") == "male" and st(page, "state.body.weights[0].kg") == 82.5, "sex, height and weight are saved from Profile › Body")
+    page.evaluate("() => { ui.stack = []; tab('today'); }")
     check(st(page, "state.settings.tourSeen") is True, "skipping the tour is remembered")
     expect(page.locator("#greeting")).to_be_visible()
     check(st(page, "state.goal.per") == "week" and st(page, "state.goal.count") == 5, "goal saved (5 per week)")
@@ -207,21 +197,42 @@ with sync_playwright() as p:
     check("exercise" in page.locator("#hero #heroTime").inner_text() and "min" in page.locator("#hero #heroTime").inner_text(), "the ticket says how long it takes, as in the draft (6 exercises, 55 min)")
     check(page.locator("#lastWorkout").count() == 0 and page.locator("#widgets").count() == 0, "Today holds only the next workout and the week")
     check(page.locator("#hero .splitname").inner_text() == "PPL / Arnold", "active split shown in the workout card")
-    check(page.locator("#todayCard").is_visible() and page.locator("#todayCard .kholes i").count() == 45 and page.locator("#todayCard .kholes i.on").count() == st(page, "cardOf(state.history.length).done"), "Today shows the whole card with its punches (0.42)")
-    check(st(page, "[0,44,45,494,495,809,810,854,855,900].map(w => { const c = cardOf(w); return c.n + '/' + c.done + '/' + c.stars; }).join(' ')") == "1/0/0 1/44/0 2/0/0 11/44/0 12/0/0 18/44/0 19/0/0 19/44/0 19/0/1 19/0/2"
-          and st(page, "CARDS.length") == 19 and st(page, "[1,13,15,19].map(n => cardFamily(n).face).join(',')") == "START I,GEM I,GEM III,GALAXY", "19 cards in families of three, Galaxy at 810, then a star every 45 (0.45)")
+    fr = page.evaluate("(() => { const d = document.createElement('div'); d.innerHTML = cardFront(cardInfo()); const n = (e) => e.innerHTML.replace(/\\s+/g, ' '), t = document.querySelector('#todayCard'); const f = t.querySelector('.kface:not(.kbk)'); return [n(f.querySelector('.kin')) === n(d.querySelector('.kin')), f.querySelectorAll('.kholes').length, / of \\d/.test(f.textContent), f.querySelector('.kw').textContent === String(state.history.length)]; })()")
+    check(page.locator("#todayCard").is_visible() and fr == [True, 0, False, True], f"0.55: the card on Today has the same front as everywhere, name, workouts, member since and streak, and no counter; only the back counts ({fr})")
+    steps = st(page, "[0,4,5,14,15,29,30,75,209,210,239,240,280,329,330,359,360,390].map(w => { const c = cardOf(w); return c.n + '/' + c.done + '-' + c.size + '/' + c.stars; }).join(' ')")
+    check(steps == "1/0-5/0 1/4-5/0 2/0-10/0 2/9-10/0 3/0-15/0 3/14-15/0 4/0-10/0 7/0-10/0 15/19-20/0 16/0-30/0 16/29-30/0 17/0-40/0 18/0-50/0 18/49-50/0 19/0-30/0 19/29-30/0 19/0-30/1 19/0-30/2"
+          and st(page, "CARDS.length") == 19 and st(page, "CARD_SIZES.join()") == "5,10,15," + ",".join(["10,15,20"] * 4) + ",30,40,50" and st(page, "[1,13,15,19].map(n => cardFamily(n).face).join(',')") == "START I,GEM I,GEM III,GALAXY", f"0.57: 5, 10 and 15 punches on the first three cards, then 10, 15 and 20 in every family, Cosmos is hard with 30, 40 and 50, Galaxy at 330 and a star every 30 ({steps})")
+    pd = page.evaluate("""() => { const keep = JSON.stringify(state.history), today = startOfDay(Date.now()), now = Date.now(); state.history = state.history.filter((w) => startOfDay(w.start) < today); numReset(); const a = punchCount(), out = [punchedToday()];
+        for (let i = 0; i < 40; i++) state.history.push({ id: 'sp' + i, dayId: null, name: 'Spam', start: Math.max(today, now - (41 - i) * 6e4), end: now, ex: [{ exId: 'bench', sets: [{ kg: 20, reps: 5 }] }] }); numReset();
+        const n = state.history.length, c = cardInfo(); out.push(punchCount() - a, c.w - a, c.total === n, historyScan().S.card === cardOf(a + 1).n, punchedToday());
+        const S = { id: 'sp39', count: n, punches: punchCount(), punch: false, name: 'Spam', dur: 6e4, sets: 1, prs: [], volume: 100, streak: streakInfo(), streakBefore: streakInfo().n }, d = document.createElement('div'); d.innerHTML = finFxHtml(S);
+        const f = d.querySelector('.ffs-card'); out.push(f.querySelectorAll('.kp').length, f.textContent.includes('One punch a day'), !f.querySelector('.ffpill')); state.history = JSON.parse(keep); numReset(); return out; }""")
+    check(pd == [False, 1, 1, True, True, True, 0, True, True], f"one punch a day: 40 workouts in a day move the card by one, count as 40 workouts on the front, and the second one says so ({pd})")
+    hf = page.evaluate("""() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;top:0;width:350px'; document.body.appendChild(d); const bad = [], st0 = state.settings.username; state.settings.username = 'tobias';
+        [0, 4, 9, 20, 28, 37, 52, 74, 239, 279, 329, 340].forEach((w) => [['back', {}], ['big', { noQr: true, big: true }]].forEach(([k, o]) => { const c = cardInfo(w); d.innerHTML = cardBack(c, o);
+          const b = d.querySelector('.kc').getBoundingClientRect(), h = d.querySelector('.kholes').getBoundingClientRect(), qr = d.querySelector('.kqr'), top = d.querySelector('.ktop').getBoundingClientRect(), n = d.querySelectorAll('.kholes i').length;
+          if (n !== c.size || h.left < b.left + 10 || h.right > (qr ? qr.getBoundingClientRect().left - 8 : b.right - 10) || h.top < top.bottom + 6 || h.bottom > b.bottom - 20) bad.push([w, k, n]); }));
+        state.settings.username = st0; d.remove(); return bad; }""")
+    check(hf == [], f"5, 10, 15, 20, 30, 40 and 50 holes all fit on the back, clear of the title and the friend code ({hf})")
     fx = page.evaluate("""() => { const d = document.createElement('div'); d.innerHTML = [7, 8, 13, 14, 15, 16, 18, 19].map(n => cardFront({ ...cardInfo(), n })).join('') + cardFront({ ...cardInfo(), n: 13 }, { cls: 'kstill' }); document.body.appendChild(d);
         const r = [...d.querySelectorAll('.kc')].map(k => { const a = getComputedStyle(k, '::after'), b = getComputedStyle(k, '::before'); return a.animationName + ' ' + a.animationDuration + '/' + b.animationName; }); d.remove(); return r.join(','); }""")
     check(fx == "none 0s/none,kfxSpin 14s/none,kfxSpin 14s/none,kfxSpin 14s/none,kfxSpin 14s/none,none 0s/kfxDrift,none 0s/kfxPulse,kfxSpin 14s/kfxTwinkle,none 0s/none"
           and "kfxSweep" not in src, "the gem cards and Chrome turn the drafts' slow conic sheen (14 s), Galaxy turns and twinkles, .kstill stops it (0.46)")
-    check(page.locator("#todayCard .kpips i").count() == 3 and page.locator("#todayCard .kpips i.on").count() == st(page, "cardFamily(cardOf(state.history.length).n).step + 1"), "the Today card shows the family and its step as three pips (0.45)")
-    done = st(page, "cardOf(state.history.length).done")
-    page.evaluate("() => { document.getElementById('todayCard').classList.remove('pop'); }"); page.wait_for_timeout(300)
-    page.evaluate("() => { window.__an0 = new Set(document.getElementById('todayCard').getAnimations({ subtree: true })); }") # the screen's own entrance may still be on; only what the tap starts counts
-    page.locator("#todayCard").click(); page.wait_for_timeout(90)
-    tap = page.evaluate("(() => { const c = document.getElementById('todayCard'); return { w: new DOMMatrix(getComputedStyle(c).transform).a, pop: c.classList.contains('pop'), ids: c.getAnimations({ subtree: true }).filter(a => !window.__an0.has(a)).map(a => a.id || a.animationName || a.transitionProperty) }; })()")
-    page.wait_for_timeout(500); rest = page.evaluate("new DOMMatrix(getComputedStyle(document.getElementById('todayCard')).transform).a")
-    check(1.005 < tap["w"] <= 1.031 and rest == 1 and not tap["pop"] and set(tap["ids"]) <= {"kgrow", "transform"}, f"a tap on the Today card makes it a little bigger for a moment and plays nothing again ({tap}, {rest})")
+    pips = page.evaluate("[340, 80].map((w) => { const d = document.createElement('div'); d.innerHTML = cardTodayHtml(cardInfo(w)); return [d.querySelectorAll('.kpips i').length, d.querySelectorAll('.kpips i.on').length, d.querySelector('.kfam').textContent].join(); })")
+    check(pips == ["0,0,GALAXY", "3,1,METAL I"], f"the Today card shows the family and its step as three pips, none on Galaxy (0.45) ({pips})")
+    done = st(page, "cardOf(punchCount()).done")
+    page.evaluate("() => { const h = state.history[state.history.length - 1]; window.__h0 = [h.start, h.end]; h.start = Date.now() - 36e5; h.end = Date.now() - 6e4; numReset(); render(); }"); page.wait_for_timeout(1800)
+    page.evaluate("() => { window.__an0 = new Set(document.querySelector('#app .ktoday').getAnimations({ subtree: true })); }") # the screen's own entrance may still be on; only what the tap starts counts
+    page.locator("#todayCard").click(); page.wait_for_timeout(120)
+    tap = page.evaluate("document.querySelector('#app .ktoday').getAnimations({ subtree: true }).filter(a => !window.__an0.has(a)).map(a => a.id || a.animationName || a.transitionProperty)")
+    page.wait_for_timeout(900)
+    bk = page.evaluate("(() => { const k = document.querySelector('#todayCard .kbk'), c = cardInfo(), r = k.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [document.getElementById('todayCard').classList.contains('turned'), k.querySelectorAll('.kholes i').length === c.size, k.querySelectorAll('.kholes i.on').length === c.done, !!k.querySelector('.kqr'), !!t.closest('.kbk')]; })()")
+    check(tap == ["transform"] and bk == [True] * 5, f"a tap on the Today card turns it to the back with the punches and the friend code, and nothing else plays, also right after a workout ({tap}, {bk})")
+    page.evaluate("render()"); check(page.locator("#todayCard.turned").count() == 1, "it stays turned while you are on Today")
+    page.locator("#todayCard").click(); page.wait_for_timeout(900); check(page.locator("#todayCard.turned").count() == 0, "another tap shows the front again")
+    page.locator("#todayCard").click(); page.evaluate("() => { tab('profile'); tab('today'); }"); check(page.locator("#todayCard.turned").count() == 0, "coming back to Today starts with the front")
+    page.evaluate("() => { const h = state.history[state.history.length - 1]; [h.start, h.end] = window.__h0; numReset(); save(true); render(); }")
+    check(st(page, "[updateNowOk(), (ui.stack.push({ screen: 'today' }), updateNowOk()), (ui.stack.pop(), state.active = { start: 1, ex: [] }, updateNowOk()), (state.active = null, updateNowOk())].join()") == "true,false,false,true", "a new version only takes over on a main screen, never during a workout or on the way through something")
     check(page.locator("#weekBlock").count() == 0 and (page.locator("#todayGoals").count() == 1 or page.locator("#todayGoalAdd").count() == 1), "the old week block is gone from Today; your own goals are there (0.42)")
     check(page.locator("#recapCard").count() == 0 or page.locator("#recapCard .rct").inner_text().startswith("Your week, "), "the week to look back on is one row, Your week, 14–20 December, as in the draft")
     check(page.locator("#todayName").inner_text().startswith(st(page, "new Date().toLocaleDateString('en-GB', { weekday: 'long' })")), f"Today shows the real weekday ({page.locator('#todayName').inner_text()})")
@@ -261,6 +272,9 @@ with sync_playwright() as p:
     check(page.locator("#sideStreak b").inner_text() == str(n_st) and "Best" in page.locator("#sideStreak").inner_text(), "the menu shows your streak and your best")
     check(page.locator("#rankCorner .srank > svg").count() == 2 and "rank" in page.locator("#rankCorner").get_attribute("aria-label").lower(), "and your rank")
     check(page.locator("#sideNotes #notifBell").count() == 1, "and your notifications")
+    rc = page.locator("#sideRecaps .snote"); rt = [rc.nth(i).inner_text() for i in range(rc.count())]
+    check(len(rt) == 2 and "Last week" in rt[0] and "Last month" in rt[1] and all(re.search(r"\d+ workouts?", x) for x in rt), f"and last week's and last month's recap ({rt})")
+    check(page.evaluate("() => document.querySelector('#sideNotes').getBoundingClientRect().bottom < document.querySelector('#sideRecaps').getBoundingClientRect().top"), "the recaps are right under the notifications")
     shot(page, "01a_side_menu")
     page.keyboard.press("Escape"); page.wait_for_timeout(400)
     check(not page.locator("#side").is_visible(), "Escape closes it")
@@ -582,7 +596,7 @@ with sync_playwright() as p:
     check("Personal records" not in sm and ("Weight" in sm) == (S0["u"] > 0) and "in a row" in page.locator("#streakLabel").inner_text() and "None this time" not in sm and "Same as last time" not in sm, "summary shows weight only when there is news, records in the headline, and the streak")
     check(page.locator("#sumCard .kfl").count() >= 1 and page.locator("#sumStreakN").inner_text() == str(st(page, "ui.summary.streak.n")), "the card's flame with the streak number (0.42)")
     check(page.locator("#sumMap .bm").count() == BM_PATHS and page.locator("#sumMuscles .row").count() >= 1, f"summary shows the body with trained muscles and their rest ({page.locator('#sumMuscles .row').count()} muscles)")
-    check(page.locator(".sumstats > div").count() == 3 and page.locator("#sumCard .kholes i").count() == 45 and page.locator("#sumExercises .row").count() >= 1, "time, sets and volume up top, the card that gets its punch, and the exercises (0.42)")
+    check(page.locator(".sumstats > div").count() == 3 and page.locator("#sumCard .kholes i").count() == st(page, "cardOf(punchCount()).size") and page.locator("#sumExercises .row").count() >= 1, "time, sets and volume up top, the card that gets its punch, and the exercises (0.42)")
     shot(page, "06b_summary")
     act(page, "summaryDone")
     expect(page.locator("#greeting")).to_be_visible()
@@ -821,9 +835,15 @@ with sync_playwright() as p:
     # ---- Profile data folds, and Progress inside Profile
     page.locator('nav [data-s="profile"]').click()
     check(page.locator("#profileData .fold").count() == 3 and page.locator("#profileData .foldbody").count() == 0, "profile overview starts folded (goal, body, favourites)")
-    check(page.locator('#recentWorkouts [data-act="openWorkout"]').count() == 3, "the 3 latest workouts show straight on the profile")
+    check(page.locator("#recentWorkouts").count() == 0 and page.locator(".kpacts2, #addFriend").count() == 0 and page.locator("#turnCard svg").count() == 1, "0.55: no recent workouts and no Friend code or Scan buttons on the profile; round arrows on the card show it can be turned")
+    page.locator("#turnCard").click(); page.wait_for_timeout(900); tc = [page.locator("#cardFlip.turned").count(), page.locator(".kpworks").is_visible()]; page.locator("#turnCard").click(); page.wait_for_timeout(900)
+    check(tc == [1, False] and page.locator("#cardFlip.turned").count() == 0, f"the arrows turn the card and back ({tc})")
+    wb = page.evaluate("(() => { const a = document.querySelector('.kpworks').getBoundingClientRect(), b = document.querySelector('#cardFlip .kface:not(.kbk) .kw').getBoundingClientRect(); return a.left <= b.left && a.right >= b.right && a.top <= b.top && a.bottom >= b.bottom; })()")
+    page.locator(".kpworks").click(); page.wait_for_timeout(500)
+    check(wb and page.locator("#workoutsPage").is_visible() and page.locator('#recentWorkouts [data-act="openWorkout"]').count() == min(30, st(page, "state.history.length")) and page.locator(".back").first.inner_text().strip() == "Profile", "a tap on Workouts on your card opens Recent workouts")
     rw = page.locator('#recentWorkouts .wrow').first
     check(rw.locator(".wdate b").inner_text().isdigit() and " sets" in rw.locator(".wm").inner_text() and rw.locator(".wn").inner_text() != "", f"each workout has a date tile, its name and time · sets ({rw.inner_text()!r})")
+    act(page, "back"); page.wait_for_timeout(300)
     check(page.locator("#profileData > .fold").count() == 3 and page.locator("#profileData").evaluate("e => getComputedStyle(e).borderRadius") == "18px" and page.locator("#fold-goal .ft").inner_text() == "Training goal", "0.49: Training goal, Body and Favourites are one card with three rows (P1Compact)")
     check(page.locator('#fold-favs .fs').inner_text() not in ("", "Unknown exercise"), "favourite exercise named in its summary")
     check(page.locator('#fold-body .fs').inner_text().endswith("kg"), f"folded sections show a summary ({page.locator('#fold-body .fs').inner_text()})")
@@ -1230,8 +1250,13 @@ with sync_playwright() as p:
     check(page.locator("#handle").inner_text() == "@tobias.sejer", "username under the name on the profile")
     favs = page.locator('section:has-text("Favourite exercises") [data-act="openLift"]').count()
     check(favs == 3, f"top 3 favourite exercises ({favs})")
-    check(page.locator('#recentWorkouts [data-act="openWorkout"]').count() == 3, "3 most recent workouts on the profile")
-    act(page, "toggleAll"); check(page.locator('#recentWorkouts [data-act="openWorkout"]').count() == st(page, "state.history.length"), "Show all lists every workout"); act(page, "toggleAll")
+    page.evaluate("() => { tab('today'); setSide(true); }"); page.wait_for_timeout(500)
+    sw = page.evaluate("[...document.querySelectorAll('#side .slabel')].map(e => e.innerText.trim().split('\\n')[0])")
+    check(sw[-3:] == ["Notifications", "Recaps", "Recent workouts"] and page.locator('#sideWorkouts [data-to="openWorkout"]').count() == 3, f"the side menu ends with Notifications, Recaps and the three latest workouts ({sw})")
+    page.locator("#sideAllWorkouts").click(); page.wait_for_timeout(400)
+    act(page, "toggleAll"); check(page.locator('#recentWorkouts [data-act="openWorkout"]').count() == st(page, "state.history.length"), "Show all lists every workout"); act(page, "toggleAll"); act(page, "back")
+    check(st(page, "ui.screen") == "today" and not st(page, "!!ui.side"), "back goes to Today with the menu closed")
+    page.locator("#todayCard").click(position={"x": 200, "y": 40}); page.wait_for_timeout(900); check(page.locator("#todayCard.turned").count() == 1, "a tap elsewhere on the card turns it"); page.evaluate("tab('profile')"); page.wait_for_timeout(300)
     act(page, "editProfile")
     expect(page.get_by_role("heading", name="Edit profile")).to_be_visible()
     page.locator("#puser").fill("bad name!"); act(page, "saveProfile")
@@ -1425,6 +1450,7 @@ with sync_playwright() as p:
     act(page, "back"); act(page, "back"); act(page, "back")
     shot(page, "14_profile")
     n_h = st(page, "state.history.length")
+    page.evaluate("A.openWorkouts()"); page.wait_for_timeout(300)
     act(page, "toggleAll"); check(page.locator('[data-act="openWorkout"]').count() == n_h, "Show all workouts")
     act(page, "toggleAll")
     page.locator('[data-act="openWorkout"]').first.click()
@@ -1432,13 +1458,14 @@ with sync_playwright() as p:
     shot(page, "14b_workout_detail")
     act(page, "askDeleteWorkout"); act(page, "modalOk")
     check(st(page, "state.history.length") == n_h - 1, "delete a past workout")
-    expect(page.get_by_role("heading", name="Profile")).to_be_visible(); ok("back to Profile after delete")
+    expect(page.get_by_role("heading", name="Recent workouts")).to_be_visible(); ok("back to Recent workouts after delete")
     page.locator('[data-act="openWorkout"]').first.click()
     wname = st(page, "state.history.find(w => w.id === ui.workoutId).name")
     act(page, "repeat")
     expect(page.locator(".wk-title .t")).to_have_text(wname); ok("Repeat from workout detail")
     act(page, "askDiscard"); act(page, "modalOk")
     page.locator('nav [data-s="profile"]').click()
+    page.evaluate("() => { ui.stack = []; tab('profile'); }")
     act(page, "openBody"); expect(page.get_by_role("heading", name="Body")).to_be_visible(); act(page, "back"); ok("Body from Profile")
     act(page, "openSettings"); setgo(page, "setData")
     with page.expect_download() as dl:
@@ -1491,7 +1518,7 @@ with sync_playwright() as p:
     check(st(page, "state.settings.name") == "Tobi", "edit first name from Profile › Edit › Name")
     act(page, "openSettings")
     expect(page.get_by_role("heading", name="Settings")).to_be_visible(); ok("gear opens Settings")
-    check(page.locator("#setMain .setrow").count() == 5 and page.locator(".setrow").count() == 10 and page.locator("#setAccRow #setCard").count() == 1 and page.locator('[data-act="toggleHealth"]').count() == 0, "Settings is a short list of 10 rows in three groups, under your card (account on it), each opening its own screen (0.42)")
+    check(page.locator("#setMain .setrow").count() == 5 and page.locator(".setrow").count() == 11 and page.locator("#howCalcRow").count() == 1 and page.locator("#setAccRow #setCard").count() == 1 and page.locator('[data-act="toggleHealth"]').count() == 0, "Settings is a short list of 11 rows in three groups, under your card (account on it), each opening its own screen (0.42)")
     shot(page, "14c_settings")
     setgo(page, "setTraining"); expect(page.get_by_role("heading", name="Training")).to_be_visible()
     check(page.locator(".back").inner_text().strip() == "Settings", "a settings screen goes back to Settings")
@@ -1500,14 +1527,12 @@ with sync_playwright() as p:
     # redo onboarding from settings, keeping data
     n_hist = st(page, "state.history.length")
     act(page, "askRedoSetup"); act(page, "modalOk")
-    expect(page.get_by_role("heading", name="Make your card")).to_be_visible(); ok("Settings can restart setup")
+    expect(page.get_by_role("heading", name="Make your card")).to_be_visible(); check(page.locator("#makeCard .dkfly").count() == 18, "Settings can restart setup, and the cards deal past again")
+    act(page, "idToggle")
     check(page.locator("#firstname").input_value() == "Tobi" and page.locator("#username").input_value() == "tobi_lifts" and page.locator("#country").input_value() == "SE", "setup is prefilled with current answers")
-    act(page, "saveName")
-    check(page.locator("#height").input_value() == "183", "body step prefilled")
-    act(page, "onbBodyNext")
-    check(page.locator("#goalCount").inner_text() == "4", "goal step prefilled")
-    page.locator('[data-act="goalStep"][data-d="1"]').click(); act(page, "saveGoal"); act(page, "onbJoin")
-    expect(page.locator("#tourIntro")).to_be_visible(); ok("setup again also ends on the welcome screen"); act(page, "guideNext"); act(page, "guideNext"); act(page, "tourSkip")
+    check(page.locator('[data-act="goalPick"][aria-pressed="true"]').inner_text() == "4", "goal prefilled")
+    page.locator('[data-act="goalPick"][data-n="5"]').click(); act(page, "onbJoin")
+    expect(page.locator("#tourIntro")).to_be_visible(); ok("setup again also ends on How your card works"); act(page, "guideNext"); act(page, "tourSkip")
     expect(page.locator("#greeting")).to_be_visible()
     check(st(page, "state.history.length") == n_hist and st(page, "state.goal.count") == 5 and st(page, "state.settings.username") == "tobi_lifts", "setup again keeps workouts, updates goal")
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings"); setgo(page, "setTraining")
@@ -1526,9 +1551,8 @@ with sync_playwright() as p:
     time.sleep(0.3); check(st(page, "photos.length") == 0 and page.evaluate("async () => (await PDB.all()).length") == 0, "Delete all also removes photos")
     expect(page.get_by_role("heading", name="Create your account")).to_be_visible(); ok("after delete, the sign-in screen shows again")
     act(page, "authSkip"); check(st(page, "state.account.method") == "local", "Start without an account goes on, on this phone")
-    act(page, "cardIntroNext")
     expect(page.get_by_role("heading", name="Make your card")).to_be_visible(); ok("after delete, name screen shows again")
-    act(page, "skipName"); act(page, "onbSkip"); act(page, "onbSkip"); act(page, "guideNext"); act(page, "guideNext"); act(page, "tourSkip")
+    act(page, "skipName"); act(page, "guideNext"); act(page, "tourSkip")
     check(st(page, "state.goal") is None, "skipping all steps leaves no goal")
     check(page.locator("#greeting").is_visible(), "skip through onboarding")
     check(page.locator("#sideName").text_content() == "You", "the menu says You without a name after Skip")
@@ -1591,13 +1615,13 @@ with sync_playwright() as p:
     check({"intro", "workouts", "time", "streak", "outro"} <= seen, f"recap slides seen: {sorted(seen)}")
     expect(page.locator("#greeting")).to_be_visible(); ok("Done on the last slide closes the recap")
     check(page.locator("#recapHome").count() == 0, "recap prompt hidden once seen")
-    # monthly recap from the Arena, close button
-    page.locator('nav [data-s="arena"]').click()
-    page.locator('[data-act="openRecap"][data-p="month"]').click()
-    check(page.get_by_text("Monthly recap").is_visible() and st(page, "ui.recap.per") == "month", "monthly recap opens from the Arena")
+    # monthly recap from the side menu, close button
+    page.locator("#sideBtn").click(); page.wait_for_timeout(400)
+    page.locator('#sideRecaps [data-p="month"]').click()
+    check(page.get_by_text("Monthly recap").is_visible() and st(page, "ui.recap.per") == "month" and not st(page, "!!ui.side"), "monthly recap opens from the side menu, which closes")
     shot(page, "73_recap_month")
     act(page, "closeRecap")
-    expect(page.get_by_role("heading", name="Arena")).to_be_visible(); ok("close returns to the Arena")
+    expect(page.locator("#greeting")).to_be_visible(); check(st(page, "ui.screen") == "today" and not page.locator("#side").is_visible(), "close returns to Today with the menu closed")
     # empty period
     page.evaluate("() => { state.history = state.history.filter(w => w.start >= periodRange('week', 1).e); ui.recap = {per:'week', i:0}; go('recap'); }")
     check(page.locator("#recapSlide").get_attribute("data-slide") == "empty" and st(page, "ui.recap.n") == 1, "recap for a week with no workouts is one friendly slide")
@@ -1605,7 +1629,7 @@ with sync_playwright() as p:
 
     # achievements: at the top of the profile
     got, total = st(page, "Object.keys(state.badges).length"), st(page, "BADGES.length")
-    check(page.locator("#profBadgeStack .stat-v").inner_text() == f"{got}/{total}", f"profile shows {got} of {total} achievements")
+    check(page.locator("#profBadgeStack .pbl").inner_text() == f"{got}/{total}", f"profile shows {got} of {total} achievements")
     check(st(page, "Object.values(state.badges).every(t => t > 0 && t <= Date.now())"), "earned achievements dated from history")
     check(st(page, "state.badges.first === state.history.slice().sort((a,b)=>a.start-b.start)[0].end"), "'First workout' dated to the first workout")
     act(page, "openBadges")
@@ -1621,11 +1645,12 @@ with sync_playwright() as p:
     check(order == sorted(order) and page.locator("#allBadges .bcell").nth(got).get_attribute("class").endswith("off"), "achievements screen: unlocked first, best on the left, then the locked ones")
     # the profile shows the overall rank and the best achievements stacked by the tags; tapping the stack opens them all
     page.evaluate("() => { state.body.sex = 'male'; state.body.weights = [{ t: Date.now() - 400 * DAY, kg: 83 }]; state.settings.city = 'Aarhus'; save(true); ui.stack = []; ui.profTab = 'profile'; tab('profile'); }")
-    check(page.locator("#profBadgeStack .stat-v").inner_text() == f"{st(page, 'Object.keys(state.badges).length')}/{st(page, 'BADGES.length')}" and page.locator("#profBadgeStack").evaluate("e => !!e.closest('.kpclub .statstrip')"), "0.49: achievements are one of the four numbers in the club box (P1Compact)")
-    old_bio = st(page, "state.settings.bio || ''"); page.evaluate("() => { state.settings.bio = 'Lifting since 2019.'; render(); }")
-    order = page.evaluate("""() => ['.pid2 #trainLine', '.pid2 .bio'].map(q => { const e = document.querySelector(q); return e ? e.getBoundingClientRect().top : null; })""")
-    check(None not in order and order == sorted(order) and page.locator(".pid2 .pname").count() == 0, f"0.49: the row about you has your split and tags, then the bio; the name is only on the card ({order})")
-    page.evaluate("(b) => { state.settings.bio = b; render(); }", old_bio)
+    check(page.locator("#profBadgeStack .pbl").inner_text() == f"{st(page, 'Object.keys(state.badges).length')}/{st(page, 'BADGES.length')}" and page.locator("#aboutMe #profBadgeStack .bst").count() == 5 and page.locator(".kpclub .statstrip > *").count() == 3, "0.55: your five best achievements stand by your name; the club box has full cards, hours and friends")
+    old_bio = st(page, "state.settings.bio || ''"); page.evaluate("() => { state.settings.bio = 'Lifting since 2019.'; window.__un = state.settings.username; state.settings.username = 'tobias'; render(); }")
+    order = page.evaluate("""() => ['#cardFlip', '#aboutMe .pname', '#aboutMe #handle', '#aboutMe .bio', '#aboutMe #profBadgeStack', '#aboutMe #trainLine', '#aboutMe .pacts', '.kpclub'].map(q => { const e = document.querySelector(q); return e ? e.getBoundingClientRect().top : null; })""")
+    big = page.evaluate("[...document.querySelectorAll('#aboutMe .bio, #aboutMe #trainLine')].map(e => [parseFloat(getComputedStyle(e).fontSize) >= 15, getComputedStyle(e).color === getComputedStyle(document.querySelector('.title')).color])")
+    check(None not in order and order == sorted(order) and big == [[True, True]] * 2 and page.locator("#handle").count() == 1, f"0.55: under the card stand your name, username, bio, achievements and how you train, in full colour, as in View as ({order}, {big})")
+    page.evaluate("(b) => { state.settings.bio = b; state.settings.username = window.__un; render(); }", old_bio)
     check(page.locator("#profRank").count() == 1 and st(page, "rankName(overallRank(rankAll()))") in page.locator("#profRank").inner_text(), f"the overall rank is next to it ({page.locator('#profRank').inner_text()})")
     shot(page, "74b_profile_badges")
     page.locator("#profBadgeStack").click()
@@ -1720,7 +1745,7 @@ with sync_playwright() as p:
     check(st(page, "dayById(ui.dayId).ex[0].exId") == a0, "day editor: and back up")
 
     # edit a past workout
-    page.evaluate("() => { state.settings.profOpen = { recent: true }; ui.stack = []; tab('profile'); }")
+    page.evaluate("() => { ui.stack = []; tab('today'); A.openWorkouts(); }")
     page.locator('[data-act="openWorkout"]').first.click()
     wid = st(page, "ui.workoutId")
     act(page, "editWorkout")
@@ -1750,10 +1775,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.56", "Settings shows version 0.56")
-    setgo(page, "setAbout"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
+    check(page.locator("#appVersion").inner_text() == "0.57", "Settings shows version 0.57")
+    setgo(page, "setAbout"); check(page.locator("#howCalcRow").count() == 0, "How it is calculated is on the main Settings page, not in About too"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_56").get_by_text("Current").is_visible() and page.locator("#v0_55").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_57").get_by_text("Current").is_visible() and page.locator("#v0_56").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.inner_text() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
@@ -1909,7 +1934,7 @@ with sync_playwright() as p:
     HC = """(prep) => { window.__keepHC = window.__keepHC || JSON.stringify(state); eval(prep); numReset(); ui.stack = []; ui.anAll = false; ui.period = 30; ui.profTab = 'analysis'; tab('profile');
       const g = (q) => { const e = document.querySelector(q); return e ? e.textContent.trim() : null; }, out = { bad: [], none: [], app: {}, page: {}, sums: [] }, num = (t) => Number(t.replace(/[^0-9,−-]/g, '').replace('−', '-').replace(',', '.'));
       out.app.hcSets = g('#ovSets .kav'); out.app.hcWeek = g('#ovWeek'); out.app.hcStrength = g('#ovStrength .kav');
-      document.getElementById('ovHow').click(); out.screen = ui.screen; out.back = g('.back'); out.closed = document.querySelectorAll('.hch[aria-expanded="false"]').length;
+      out.onAn = document.querySelectorAll('#analysisTab [data-act="openHowCalc"]').length; go('settings'); document.getElementById('howCalcRow').click(); out.screen = ui.screen; out.back = g('.back'); out.closed = document.querySelectorAll('.hch[aria-expanded="false"]').length;
       [...document.querySelectorAll('.hch')].map((b) => b.dataset.id).forEach((k) => { document.querySelector('#hc-' + k + ' .hch').click(); const b = document.getElementById('hcb-' + k);
         if (!b || document.querySelector('#hc-' + k + ' .hch').getAttribute('aria-expanded') !== 'true' || /NaN|undefined|null|Infinity|—/.test(b.innerText)) out.bad.push(k); if (b && b.querySelector('.hcnone')) out.none.push(k); });
       out.wide = document.documentElement.scrollWidth > innerWidth; out.small = [...document.querySelectorAll('.hch')].filter((b) => b.getBoundingClientRect().height < 44).length;
@@ -1928,8 +1953,8 @@ with sync_playwright() as p:
     for lang in ("en", "da"):
         h = {k: page.evaluate(HC, f"state.settings.lang = '{lang}';" + v) for k, v in (("demo", "state.history = demoState().history; state.body = { ...emptyBody(), sex: 'male', height: 180, waist: 85, neck: 38, weights: [{ t: Date.now() - 400 * DAY, kg: 82.4 }] };"), ("one", HC_ONE), ("empty", "state.history = []; state.body = emptyBody();"))}
         page.evaluate("() => { state = JSON.parse(window.__keepHC); numReset(); }")
-        check(all(x["screen"] == "howCalc" and x["closed"] == 11 and x["bad"] == [] and not x["wide"] and x["small"] == 0 for x in h.values()), f"How it is calculated opens from Analysis, its 11 rows are closed, each opens with real numbers and nothing scrolls sideways at 320 px ({lang}: {[(k, x['bad'], x['wide']) for k, x in h.items()]})")
-        check(h["demo"]["back"] == ("Analyse" if lang == "da" else "Analysis") and h["demo"]["none"] == [], f"its back button goes to Analysis ({h['demo']['back']})")
+        check(all(x["screen"] == "howCalc" and x["closed"] == 11 and x["bad"] == [] and not x["wide"] and x["small"] == 0 for x in h.values()), f"How it is calculated opens from Settings, its 11 rows are closed, each opens with real numbers and nothing scrolls sideways at 320 px ({lang}: {[(k, x['bad'], x['wide']) for k, x in h.items()]})")
+        check(h["demo"]["back"] == ("Indstillinger" if lang == "da" else "Settings") and h["demo"]["onAn"] == 0 and h["demo"]["none"] == [], f"its back button goes to Settings, and there is no button for it on Analysis ({h['demo']['back']})")
         check(all(x["diff"] == [] and x["sums"] == [] for x in h.values()) and len(h["demo"]["page"]) >= 18, f"every worked example adds up and ends in the number on Analysis, the workout, the lift, Muscle recovery, Body and the Arena ({[(x['diff'], x['sums']) for x in h.values()]})")
         check(h["one"]["page"]["hcSets"] == "14" and h["one"]["page"]["hcE1"] == "101 kg" and h["one"]["page"]["hcWeek"] == "1", f"one workout: 14 hard sets and 80 kg × 8 is 101 kg ({h['one']['page']})")
         check(h["empty"]["none"] == ["sets", "volume", "week", "e1", "strength", "records", "recovery", "streak", "rank", "body"], f"with nothing logged each row says what to log ({h['empty']['none']})")
@@ -2020,12 +2045,12 @@ with sync_playwright() as p:
         act(page, "summaryDone")
     page.emulate_media(reduced_motion="no-preference")
     # ---- the finish screens you tap through (0.40)
-    fin = page.evaluate("""() => { state.settings.motion = 'on'; applyMotion(); const d = state.routines[0].days.find((x) => !x.rest); state.goal = { per: 'week', count: 9 };
+    fin = page.evaluate("""() => { state.settings.motion = 'on'; applyMotion(); state.history = state.history.filter((w) => startOfDay(w.start) < startOfDay(Date.now())); numReset(); /* the first workout of the day gives the punch */ const d = state.routines[0].days.find((x) => !x.rest); state.goal = { per: 'week', count: 9 };
       state.goals = [{ id: 'gT', kind: 'lift', mode: 'fixed', exId: d.ex[0].exId, kg: 400, reps: 1, created: Date.now() - 30 * DAY }];
       ui.finish = null; startWorkout(d.id); state.active.ex.forEach((e, i) => e.sets.forEach((s) => Object.assign(s, { kg: String(i === 0 ? 300 : 40), reps: '8', done: true })));
       saveWorkout(); return { slides: [...document.querySelectorAll('#finFx .ffs')].map((x) => x.dataset.k), cur: document.querySelector('#finFx .ffs.cur').dataset.k,
         held: !!document.querySelector('main.sumhold'), title: document.querySelector('.ffs-done h1').textContent }; }""")
-    check(fin["slides"] == ["done", "card", "streak", "prs", "nums", "goals"] and fin["cur"] == "done" and fin["held"] and fin["title"] == "Training finished", f"finishing shows Training finished first, then streak, records, numbers and goals, with the summary waiting behind ({fin['slides']})")
+    check(fin["slides"] == ["done", "card", "prs", "nums", "goals"] and fin["cur"] == "done" and fin["held"] and fin["title"] == "Training finished", f"finishing shows Training finished first, then the card, records, numbers and goals, no week stamp screen, with the summary waiting behind ({fin['slides']})")
     page.wait_for_timeout(1700)
     check(page.evaluate("document.querySelector('#finFx').dataset.k") == "card" and page.locator(".ffs-card .kholes .kp").count() == 1, "Training finished goes on by itself to the card, which gets its punch (0.42)")
     page.wait_for_timeout(1300); old = page.evaluate("(() => { window.__oldCard = document.querySelector('.ffs-card .ffcard'); return document.querySelector('#finCardAgain').textContent; })()")
@@ -2033,9 +2058,6 @@ with sync_playwright() as p:
     ag = page.evaluate("(() => { const f = document.querySelector('.ffs-card .ffcard'), a = f.querySelector('.kpunchin').getAnimations().find((x) => x.animationName === 'kcardIn'); return { k: document.querySelector('#finFx').dataset.k, fresh: f !== window.__oldCard, t: a ? a.currentTime : -1, h: document.querySelector('#finCardAgain').getBoundingClientRect().height }; })()")
     check(old == "Play again" and ag["k"] == "card" and ag["fresh"] and 0 <= ag["t"] < 400 and ag["h"] == 44, f"0.46: Play again top right on the card screen plays the card's animation from the start and stays on the card (C3Finish) ({ag})")
     page.wait_for_timeout(300)
-    page.locator("#finFx .ffgo").click(); page.wait_for_timeout(450)
-    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "streak" and page.locator(".ffs-streak .ffnum").get_attribute("aria-label") == str(st(page, "streakInfo().n")) and page.locator(".ffs-streak .ffd.today").count() == 1, "Training finished goes on by itself to the streak: the number and this week's days, today marked")
-    shot(page, "90_finish_streak")
     page.locator("#finFx .ffgo").click(); page.wait_for_timeout(450)
     check(page.evaluate("document.querySelector('#finFx').dataset.k") == "prs" and page.locator(".ffs-prs .ffpr").count() >= 1 and "Bench" in page.locator(".ffs-prs").inner_text() or page.locator(".ffs-prs .ffpr").count() >= 1, "Continue shows the new records")
     page.mouse.click(195, 300); page.wait_for_timeout(450)
@@ -2049,14 +2071,14 @@ with sync_playwright() as p:
       return { cls: f.className, h1: c.querySelector('h1').textContent, sub: (c.querySelector('.kpsub') || {}).textContent || '', pill: (c.querySelector('.kppill') || {}).textContent || '',
         stars: (c.querySelector('.kgstars') || {}).textContent || '', again: (c.querySelector('.ffhead #finCardAgain') || {}).textContent || '', on: c.querySelectorAll('.kgsrow i.on').length, go: c.dataset.go || '', steps: (c.querySelector('.kpsteps') || {}).textContent || '',
         glow: (f.style.getPropertyValue('--kg') || (c.querySelector('.kup') ? c.querySelector('.kup').style.getPropertyValue('--kg') : '')).trim(), cards: [...c.querySelectorAll('.kc')].map((k) => [...k.classList].find((x) => /^kc\\d+$/.test(x))) }; }"""
-    pr = page.evaluate(fcard, 540)
-    check("kpro" in pr["cls"] and pr["h1"] == "Promoted to Gem" and pr["sub"] == "Card 13, Sapphire. A new family, so the card gets a new finish too." and pr["pill"] == "Gem IEmerald at 585" and pr["steps"] == "Night, all three steps" and pr["cards"] == ["kc12", "kc13"] and pr["glow"] == "60,120,255", f"workout 540 fills Night: Promoted to Gem, Eclipse lifts away, Sapphire flies in, Gem I and Emerald at 585 ({pr})")
-    check(all("kpro" in page.evaluate(fcard, k)["cls"] for k in (135, 270, 405, 675)) and "up" in page.evaluate(fcard, 585)["cls"].split() and page.evaluate(fcard, 585)["glow"] == "35,200,130", "every new family (135, 270, 405, 540, 675) is a promotion; a card inside a family is the upgrade, with a glow in the new card's light")
-    gx = page.evaluate(fcard, 810)
-    check("kgal" in gx["cls"] and gx["h1"] == "Galaxy" and gx["sub"] == "810 workouts. You reached the top card of the club." and gx["stars"] == "Every 45 more workouts adds a star" and gx["on"] == 1 and gx["go"] == "Show my card" and gx["cards"] == ["kc19"], f"workout 810 reveals Galaxy, with Show my card ({gx})")
-    s2 = page.evaluate(fcard, 900)
-    check("kstar" in s2["cls"] and s2["h1"] == "A new star on Galaxy" and s2["sub"] == "900 workouts. 2 stars on your Galaxy card." and s2["on"] == 2 and "900" not in page.evaluate(fcard, 901)["h1"] and "kgal" not in page.evaluate(fcard, 901)["cls"], f"after Galaxy every 45 workouts shows a new star ({s2})")
-    check(all(page.evaluate(fcard, k)["again"] == "Play again" for k in (306, 315, 405, 810, 855)), "0.46: every card screen (punch, upgrade, promotion, Galaxy, star) has Play again top right, as C3Finish, C7Upgrade, F3Promote and F4Galaxy")
+    pr = page.evaluate(fcard, 165)
+    check("kpro" in pr["cls"] and pr["h1"] == "Promoted to Gem" and pr["sub"] == "Card 13, Sapphire. A new family, so the card gets a new finish too." and pr["pill"] == "Gem IEmerald at 175" and pr["steps"] == "Night, all three steps" and pr["cards"] == ["kc12", "kc13"] and pr["glow"] == "60,120,255", f"workout 165 fills Night: Promoted to Gem, Eclipse lifts away, Sapphire flies in, Gem I and Emerald at 175 ({pr})")
+    check(all("kpro" in page.evaluate(fcard, k)["cls"] for k in (30, 75, 120, 210)) and "up" in page.evaluate(fcard, 175)["cls"].split() and page.evaluate(fcard, 175)["glow"] == "35,200,130", "every new family (30, 75, 120, 165, 210) is a promotion; a card inside a family is the upgrade, with a glow in the new card's light")
+    gx = page.evaluate(fcard, 330)
+    check("kgal" in gx["cls"] and gx["h1"] == "Galaxy" and gx["sub"] == "330 punches. You reached the top card of the club." and gx["stars"] == "Every 30 more punches adds a star" and gx["on"] == 1 and gx["go"] == "Show my card" and gx["cards"] == ["kc19"], f"punch 330 reveals Galaxy, with Show my card ({gx})")
+    s2 = page.evaluate(fcard, 390)
+    check("kstar" in s2["cls"] and s2["h1"] == "A new star on Galaxy" and s2["sub"] == "390 punches. 2 stars on your Galaxy card." and s2["on"] == 2 and "star" not in page.evaluate(fcard, 391)["h1"] and "kgal" not in page.evaluate(fcard, 391)["cls"], f"after Galaxy every 30 workouts shows a new star ({s2})")
+    check(all(page.evaluate(fcard, k)["again"] == "Play again" for k in (77, 85, 120, 330, 360)), "0.46: every card screen (punch, upgrade, promotion, Galaxy, star) has Play again top right, as C3Finish, C7Upgrade, F3Promote and F4Galaxy")
     kf = page.evaluate("""(() => { const n = []; const walk = (rs) => { for (const r of rs) { if (r.type === 7) n.push(r.name); else if (r.cssRules) walk(r.cssRules); } }; for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (e) {} } return { dup: n.filter((x, i) => n.indexOf(x) !== i), peek: n.includes('kpIn'), pro: n.includes('kpNewIn') }; })()""")
     check(not kf["dup"] and kf["peek"] and kf["pro"], f"0.46: no @keyframes name is defined twice: the card peek sheet keeps kpIn, the promotion flies in with kpNewIn ({kf['dup']})")
     shot(page, "91_finish_numbers")
@@ -2065,7 +2087,14 @@ with sync_playwright() as p:
     page.mouse.click(195, 680); page.wait_for_timeout(450)
     gl = page.locator(".ffs-goals").inner_text()
     check(page.evaluate("document.querySelector('#finFx').dataset.k") == "goals" and "One workout closer" in gl and "more and you are there" in gl and page.locator(".ffs-goals .ffseg i.new").count() == 1, f"the goals screen (AppD3Goal): your own goal big with how many kg are left, and one workout closer to the weekly goal")
-    check(page.locator("#finFx .ffdots i.on").count() == 5 and page.locator("#finFx .ffdots i").count() == 6, "the dots at the top show how far you are: on the last screen all but the summary's")
+    sk = page.evaluate("(() => { const e = [...document.querySelectorAll('#ffStreak')]; return { n: e.length, on: e[0].closest('.ffs').dataset.k, num: +e[0].querySelector('.ffnum').getAttribute('aria-label'), sub: e[0].querySelector('.ffstkt > span').textContent, after: e[0].previousElementSibling.classList.contains('ffnote') }; })()")
+    wk_n = st(page, "nums(weekKey(Date.now()), Infinity).W.length")
+    check(sk["n"] == 1 and sk["on"] == "goals" and sk["num"] == st(page, "streakInfo().n") and sk["sub"] == (f"{wk_n} workouts this week" if wk_n > 1 else "Your first workout this week") and sk["after"], f"your streak is one line right under the goal, shown once ({sk})")
+    shot(page, "90_finish_goals")
+    hit = page.evaluate("""(() => { const g = state.goal, gs = state.goals; state.goal = { per: 'week', count: 1 }; state.goals = []; const d = document.createElement('div'); d.innerHTML = finFxHtml({ ...ui.summary, goalNow: 1 });
+      const x = d.querySelector('.ffs-goals'), o = [x.querySelector('h1').textContent, !!x.querySelector('#ffStreak'), d.querySelectorAll('#ffStreak').length]; state.settings.lang = 'da'; d.innerHTML = finFxHtml({ ...ui.summary, goalNow: 1 }); o.push(d.querySelector('#ffStreak').textContent.replace(/\\s+/g, ' ')); state.settings.lang = 'en'; state.goal = g; state.goals = gs; return o; })()""") if st(page, "!!ui.summary") else None
+    check(hit and hit[:3] == ["Goal reached", True, 1] and ("uger i træk" in hit[3] or "uge i træk" in hit[3]) and "denne uge" in hit[3], f"it is there under Goal reached too, and in Danish ({hit})")
+    check(page.locator("#finFx .ffdots i.on").count() == 4 and page.locator("#finFx .ffdots i").count() == 5, "the dots at the top show how far you are: on the last screen all but the summary's")
     page.locator("#finFx .ffgo").click(); page.wait_for_timeout(700)
     check(page.locator("#finFx").count() == 0 and page.locator("main.sumin #sumTop .sumdone").is_visible() and page.locator("main.sumhold").count() == 0, "the last Continue opens the summary, with Workout complete at the top")
     check(page.evaluate("parseFloat(getComputedStyle(document.querySelector('#sumTop .sumdone')).fontSize)") >= 24, "Workout complete is big")
@@ -2075,7 +2104,7 @@ with sync_playwright() as p:
     act(page, "summaryDone")
     nofin = page.evaluate("""() => { state.goal = null; state.goals = []; const d = state.routines[0].days.find((x) => !x.rest); ui.finish = null; startWorkout(d.id); const s = state.active.ex[0].sets[0]; Object.assign(s, { kg: '1', reps: '1', done: true });
       saveWorkout(); return [...document.querySelectorAll('#finFx .ffs')].map((x) => x.dataset.k); }""")
-    check(nofin == ["done", "card", "streak", "nums"], f"no records and no goals: those screens are left out ({nofin})")
+    check(nofin == ["done", "card", "nums"] and page.locator(".ffs-nums #ffStreak").count() == 1 and page.locator("#ffStreak").count() == 1, f"no records and no goals: those screens are left out, and the streak is under the numbers instead ({nofin})")
     page.wait_for_timeout(1300); page.locator("#finFx .ffskip").click(); page.wait_for_timeout(400); act(page, "summaryDone")
     page.evaluate("() => { window.__noFinFx = true; }")
     page.evaluate("() => { state = JSON.parse(window.__keepPt); [ui.profTab, ui.trTab] = window.__keepUi; ui.summary = null; ui.finish = null; ui.stack = []; save(true); tab('today'); }")
@@ -2115,6 +2144,34 @@ with sync_playwright() as p:
     page.evaluate("() => { ui.stack = []; ui.screen = 'workout'; render(); }")
     check(st(page, "document.querySelector('input[data-input=reps]').inputMode") == "numeric", "with it off, the phone's own number keyboard is used")
     page.evaluate("() => { state.settings.numpad = true; state.active = JSON.parse(window.__padKeep); window.__noPad = true; save(true); ui.stack = []; tab('today'); }")
+
+    # ---- suggested kg and reps are faded until you type them or tick the set (0.55)
+    page.evaluate("""() => { closeModal(); window.__sgKeep = JSON.stringify([state.active, state.history]); ui.stack = []; ui.openEx = {};
+      state.history.push({ id: 'sgh', dayId: null, name: 'Sugg', start: Date.now() - 864e5, end: Date.now() - 86e6, ex: [{ exId: 'bench', sets: [{ kg: 60, reps: 6 }, { kg: 60, reps: 6 }] }] });
+      state.active = { id: 'sgw', start: Date.now() - 60000, restEnd: null, restDur: 0, name: 'Sugg test', ex: [{ exId: 'bench', min: 8, max: 12, sets: [emptySet('bench'), emptySet('bench'), emptySet('bench')] }] };
+      ui.screen = 'workout'; save(true); render(); }""")
+    sgc = """([k, i]) => { const e = document.querySelector(`#ex-0 input[data-input="${k}"][data-s="${i}"]`), probe = document.createElement('i'); probe.style.color = 'var(--sug)'; e.parentNode.appendChild(probe); const faded = getComputedStyle(probe).color; probe.remove();
+      return [e.value === '' ? getComputedStyle(e, '::placeholder').color === faded : getComputedStyle(e).color === faded, /, suggested$/.test(e.getAttribute('aria-label')), e.value || e.placeholder]; }"""
+    sgi = lambda k, i: page.locator(f'#ex-0 input[data-input="{k}"][data-s="{i}"]')
+    check(page.evaluate(sgc, ["kg", 0]) == [True, True, "60"] and page.evaluate(sgc, ["reps", 0]) == [True, True, "6"], "a suggested kg and reps are faded, and a screen reader hears suggested")
+    sgi("kg", 0).fill("60")
+    check(page.evaluate(sgc, ["kg", 0]) == [False, False, "60"] and page.evaluate(sgc, ["reps", 0])[0], "typing makes the cell strong, also when it is the suggested number, and the other cell stays faded")
+    sgi("kg", 0).fill("")
+    check(page.evaluate(sgc, ["kg", 0]) == [True, True, "60"], "clearing the cell shows the faded suggestion again")
+    act(page, "addSet"); sgi("kg", 3).fill("70"); act(page, "addSet")
+    check(page.evaluate(sgc, ["kg", 4]) == [True, True, "70"] and sgi("kg", 4).input_value() == "70" and not page.evaluate(sgc, ["kg", 3])[0], "a new set's copied weight is faded, the one you typed is not")
+    page.wait_for_timeout(350)
+    sga = page.evaluate("() => { save(true); state = load(); render(); return state.active.ex[0].sets.map((x) => x.sugg || null); }")
+    check(sga[4] == ["kg"] and sga[3] is None and page.evaluate(sgc, ["kg", 4])[0] and not page.evaluate(sgc, ["kg", 3])[0], f"typed and suggested are still told apart after a reload ({sga})")
+    check(st(page, "/sugg/.test(JSON.stringify(state.active))") and not st(page, "/sugg/.test(profileJson(false))"), "the mark is not in the exported file")
+    page.locator('#tg-0 [data-act="useTarget"]').click()
+    check(page.evaluate(sgc, ["reps", 1])[:2] == [False, False] and sgi("reps", 1).input_value() != "", "Use takes the target: the numbers are yours now, so they are strong")
+    page.evaluate("() => { const x = state.active.ex[0].sets[0]; Object.assign(x, { kg: '60', reps: '6', sugg: ['kg', 'reps'] }); render(); }")
+    check(page.evaluate(sgc, ["kg", 0])[0] and page.evaluate(sgc, ["reps", 0])[0], "numbers the app filled in, like warm-up sets, are faded")
+    act(page, "toggleSet", 0)
+    check(not page.evaluate(sgc, ["kg", 0])[0] and not page.evaluate(sgc, ["reps", 0])[0] and st(page, "!('sugg' in state.active.ex[0].sets[0])"), "ticking the set makes both strong")
+    check(not st(page, "/sugg/.test(JSON.stringify(cleanSets(state.active.ex[0])))") and st(page, "cleanSets(state.active.ex[0]).length") == 1, "and the mark is never in what is saved to history")
+    page.evaluate("() => { [state.active, state.history] = JSON.parse(window.__sgKeep); ui.openEx = {}; save(true); ui.stack = []; tab('today'); }")
 
     # ---- Settings › Account: how you signed in, and the sign-in screen any time (0.37)
     page.evaluate("() => { window.__acc = JSON.stringify(state.account); state.account = { method: 'email', email: 'tobias@kajzen.dk', pending: true }; closeModal(); ui.stack = []; tab('profile'); go('settings'); }")
@@ -2201,26 +2258,19 @@ with sync_playwright() as p:
     page.evaluate("() => { ui.stack = []; tab('today'); }")
 
     # ---- setup: quick steps with a progress bar, a recommended goal and a recommended first split
-    page.evaluate("() => { window.__keepOnb0 = JSON.stringify(state); state.settings.onboarded = false; state.settings.onbStep = 1; ui.stack = []; ui.screen = 'welcome'; render(); }")
-    first = page.evaluate("() => [...document.querySelectorAll('main > *')].map(e => getComputedStyle(e).animationName)")
-    page.locator('[data-act="bodySex"][data-v="female"]').click()
-    after = page.evaluate("() => [...document.querySelectorAll('main > *')].map(e => getComputedStyle(e).animationName).concat([getComputedStyle(document.querySelector('main')).animationName])")
-    check("onbIn" in first and all(a == "none" for a in after) and st(page, "state.settings.onbStep") == 1, f"a step animates when you arrive, not again when you tap on it ({first} / {after})")
-    page.evaluate("() => { state = JSON.parse(window.__keepOnb0); ui.stack = []; ui.screen = 'today'; save(true); render(); }")
     check(st(page, "['Traps', 'Inner thighs'].every(m => MUSCLES.includes(m) && BODY_MUSCLES.includes(m))") and st(page, "exById('shrug').muscle") == "Traps" and st(page, "exById('adduction').muscle") == "Inner thighs", "traps and inner thighs are their own muscle groups")
     check(st(page, "(() => { const d = document.createElement('div'); d.innerHTML = bodyMapHtml(() => '#000', '', 'tq'); const c = (m) => d.querySelectorAll('[data-m=\"' + m + '\"]').length; return c('Traps') >= 2 && c('Inner thighs') >= 4 && c('Back') >= 4; })()"), "the figure has shapes for traps and inner thighs")
     check(st(page, "exMuscles('shrug').main[0]") == "Traps" and st(page, "mName('Inner thighs')") == "Inner thighs", "Shrug works the traps")
-    page.evaluate("() => { window.__keepOnb = JSON.stringify(state); state.settings.onboarded = false; state.settings.onbStep = 2; ui.goalDraft = { per: 'week', count: 4 }; ui.stack = []; ui.screen = 'welcome'; render(); }")
-    check(page.locator(".onbprog i").count() == 5 and page.locator(".onbprog i.on").count() == 3 and page.locator(".onbprog i.now").count() == 1, "setup shows a 5-part progress bar, filled up to this step")
-    check(page.locator("#goalReco").inner_text() == "Most people start with 3 or 4", "4 a week: most people start with 3 or 4, with no Recommended tag")
-    check(page.locator("main.onb > *").first.evaluate("e => getComputedStyle(e).animationName") == "onbIn" and page.locator("main.onb > *").first.evaluate("e => parseFloat(getComputedStyle(e).animationDuration)") <= 0.4, "the steps come in fast, like the intro")
+    page.evaluate("() => { window.__keepOnb = JSON.stringify(state); state.settings.onboarded = false; state.settings.cardIntro = true; state.account = { method: 'local' }; ui.goalDraft = { per: 'month', count: 14 }; ui.stack = []; ui.screen = 'welcome'; render(); }")
+    check(page.locator("main.onb > *").first.evaluate("e => getComputedStyle(e).animationName") == "onbIn" and page.locator("main.onb > *").first.evaluate("e => parseFloat(getComputedStyle(e).animationDuration)") <= 0.4, "setup comes in fast, like the intro")
+    check(page.locator("#makeCard").is_visible() and page.locator("#makeCard .dkfly").count() == 0 and page.locator('[data-act="goalPick"][aria-pressed="true"]').count() == 0, "a goal a month is kept until you pick another")
     fly = "() => document.getAnimations().filter(a => a.animationName === 'kcardIn').length"
     f0 = page.evaluate(fly); ft = []
-    for q in ('[data-act="goalPick"][data-n="2"]', '[data-act="goalPick"][data-n="5"]', '[data-act="goalStep"][data-d="1"]', '[data-act="goalPer"][data-p="month"]', '[data-act="goalPer"][data-p="week"]'):
+    for q in ('[data-act="goalPick"][data-n="2"]', '[data-act="goalPick"][data-n="5"]', '#idToggle'):
         page.locator(q).click(); ft.append(page.evaluate(fly))
-    check(f0 >= 1 and ft == [0] * 5, f"the card flies in when the step opens, never again when you tap a number ({f0}, {ft})")
-    page.evaluate("() => { ui.goalDraft.count = 6; render(); }")
-    check(page.locator("#goalReco .recotag").count() == 0 and "experienced" in page.locator("#goalReco").inner_text(), "6 a week gets advice to keep rest days")
+    check(f0 >= 1 and ft == [0] * 3, f"the card flies in when the screen opens, never again when you tap a number ({f0}, {ft})")
+    reco = st(page, "[4, 6].map(n => goalRecoHtml({ per: 'week', count: n })).join()")
+    check("Most people start with 3 or 4" in reco and "experienced" in reco and "recotag" not in reco, "the goal page says what most people start with, and 6 a week gets advice to keep rest days")
     page.evaluate("() => { state.routines = []; state.activeRoutineId = null; state.goal = { per: 'week', count: 4 }; ui.stack = []; ui.screen = 'tourIntro'; render(); A.guideNext(); A.guideNext(); }")
     check(page.locator("#recoCard").is_visible() and "Upper / Lower" in page.locator("#recoCard").inner_text() and page.locator("#tourList .tchip").count() == st(page, "TOUR.length"), "the last step recommends a split that fits 4 a week, and lists the tour stops")
     check([st(page, f"(state.goal = {{ per: 'week', count: {n} }}, recoSplit().name)") for n in (2, 3, 4, 5, 6)] == ["Full body", "Full body", "Upper / Lower", "Push / Pull / Legs", "Push / Pull / Legs"], "the recommendation follows how often you train")
@@ -2283,7 +2333,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.56%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.56%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.57%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.57%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
@@ -2361,9 +2411,15 @@ with sync_playwright() as p:
     act(page, "back"); time.sleep(0.3)
     page.evaluate("() => { state.settings.lang = 'en'; closeModal(); ui.stack = []; tab('today'); }")
     # achievement icons: a drawn symbol for each kind, the colours kept
-    check(st(page, "BADGES.every(b => BADGE_GLYPH[b.k]) && BADGES.every(b => badgeIcon(b, true).includes('stroke-linecap'))"), "every achievement has a drawn symbol")
-    check(st(page, "badgeIcon(badgeById('s12'), true).includes(BADGE_COL.streak) && badgeIcon(badgeById('w10'), true).includes(BADGE_COL.workouts) && badgeIcon(badgeById('pr10'), true).includes(BADGE_COL.prs) && badgeIcon(badgeById('rk4'), true).includes(TIERS[4].ring) && badgeIcon(badgeById('w10'), false).includes('#3A3A3E')"), "achievements are coloured by kind, ranks keep their tier colour, locked ones are grey")
-    check(st(page, "Object.values(BADGE_COL).every(c => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return !(r > 200 && g > 160 && b < 90); })"), "none of the achievement colours is yellow")
+    sf = page.evaluate("""() => { const d = document.createElement('div'), bad = []; document.body.appendChild(d); BADGES.forEach((b) => [34, 64, 72, 104].forEach((z) => { d.innerHTML = stampFace(b, true, z); const c = d.firstElementChild, i = c.firstElementChild.getBoundingClientRect(), o = c.getBoundingClientRect(), s = getComputedStyle(c);
+        if (Math.abs(o.width - z) > 1 || i.width > o.width - 4 || !i.width || s.borderTopStyle !== 'solid' || s.color !== s.borderTopColor) bad.push([b.id, z, Math.round(i.width)]); })); d.remove(); return [bad, typeof badgeIcon]; }""")
+    check(sf == [[], "undefined"], f"0.55: every achievement is drawn in one way, the stamp, in every size, with its mark inside the ring ({sf})")
+    page.evaluate("() => { ui.stack = []; tab('profile'); A.openBadges(); }"); time.sleep(0.8)
+    same = page.evaluate("""() => { const out = []; [...document.querySelectorAll('#allBadges .bcell')].forEach((c) => { const k = c.querySelector('.kstc'), a = getComputedStyle(k), m = k.textContent; A.badgeInfo({ id: c.dataset.id }); const z = document.querySelector('.sheet #badgeBig .kstc'), y = getComputedStyle(z);
+        if (z.textContent !== m || y.borderTopStyle !== a.borderTopStyle || (!c.classList.contains('off') && (y.color !== a.color || y.backgroundColor !== a.backgroundColor))) out.push(c.dataset.id); closeModal(); }); return out; }""")
+    check(same == [] and page.locator(".sheet svg.flame").count() == 0, f"the achievement you open looks like the stamp you tapped ({same})")
+    page.evaluate("() => { ui.stack = []; tab('today'); }")
+    check(st(page, "Object.values(STAMP_COL).concat(Object.values(CARD_STAMP).slice(0, 16)).every(([, c]) => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return !(r > 200 && g > 160 && b < 90); })"), "none of the achievement colours is yellow")
 
     # Tour: welcome after setup, coach marks on the real screens, tried marks, replay
     tctx = b.new_context(viewport={"width": 440, "height": 956}, device_scale_factor=2)
@@ -2371,9 +2427,10 @@ with sync_playwright() as p:
     tp = tctx.new_page(); terr = []
     tp.on("pageerror", lambda e: terr.append(str(e)))
     tp.goto(URL); tp.evaluate("localStorage.clear()"); tp.reload()
-    act(tp, "authSkip"); act(tp, "cardIntroNext"); tp.fill("#firstname", "Tobias Sejer Lind"); act(tp, "saveName"); act(tp, "onbSkip"); act(tp, "onbSkip")
-    expect(tp.locator("#tourIntro")).to_be_visible(); act(tp, "guideNext"); act(tp, "guideNext")
-    check("Tobias" in tp.locator("#tourIntro h1").inner_text() and tp.locator("#tourList .row").count() == st(tp, "TOUR.length"), "the welcome screen greets you and lists every stop")
+    act(tp, "authSkip"); tp.fill("#firstname", "Tobias Sejer Lind"); act(tp, "onbJoin")
+    expect(tp.locator("#tourIntro")).to_be_visible()
+    check("Tobias" in tp.locator("#tourIntro h1").inner_text(), "the end of setup greets you by your first name")
+    act(tp, "guideNext"); time.sleep(0.3)
     act(tp, "tourStart"); time.sleep(0.5)
     expect(tp.locator("#tour")).to_be_visible()
     n = st(tp, "TOUR.length")
@@ -2418,12 +2475,12 @@ with sync_playwright() as p:
     yn = st(tp, "cardInfo().n")
     check(tp.locator("#cardIntro").is_visible() and tp.locator("#cardIntro .dk.dkfly").count() == (19 - yn if yn < 19 else 9) and tp.locator(f"#cardIntro .dk.you.kc{yn}").count() == 1, f"Settings › Setup opens the card intro: Galaxy down to the card above yours, then your card {yn}")
     check(tp.locator("#cardDeckTag").inner_text().startswith(f"Your card now: {st(tp, 'cardName(cardInfo().n)')}.") and st(tp, "cardInfo().name") in tp.locator("#cardIntro .dk.you").inner_text(), "it ends on your card now, with your name and stats, and how many workouts to the next")
-    pc = tp.evaluate("""() => { const h = state.history.slice(); while (state.history.length < 305) state.history.push({ ...h[h.length - 1], id: 'dk' + state.history.length }); state.history = state.history.slice(0, 305); const r = document.createElement('div'); r.innerHTML = cardDeckHtml(true, false);
+    pc = tp.evaluate("""() => { const h = state.history.slice(); state.history = Array.from({ length: 75 }, (_, i) => ({ ...h[h.length - 1], id: 'dk' + i, start: Date.now() - (75 - i) * DAY })); numReset(); const r = document.createElement('div'); r.innerHTML = cardDeckHtml(true, false);
       const out = [r.querySelectorAll('.dkfly').length, r.querySelector('.dk.you').className.match(/kc(\\d+)/)[1], r.querySelector('#cardDeckCnt').textContent, r.querySelector('#cardDeckTag').textContent];
-      state.settings.lang = 'da'; r.innerHTML = cardDeckHtml(true, false); out.push(r.querySelector('#cardDeckCnt').textContent, r.querySelector('#cardDeckTag').textContent); state.settings.lang = 'en'; state.history = h; return out; }""")
-    check(pc == [12, "7", "Card 7 of 19 · Metal I", "Your card now: Copper. 10 workouts to Chrome.", "Kort 7 af 19 · Metal I", "Dit kort nu: Kobber. 10 træninger til Krom."], f"on Copper (305 workouts): Galaxy down to Chrome, then Copper, 10 workouts to Chrome, in English and Danish ({pc})")
-    gx = tp.evaluate("""() => { const h = state.history.slice(); while (state.history.length < 900) state.history.push({ ...h[h.length - 1], id: 'dg' + state.history.length }); const r = document.createElement('div'); r.innerHTML = cardDeckHtml(true, false);
-      const out = [[...r.querySelectorAll('.dkfly')].map(e => +e.className.match(/kc(\\d+)/)[1]).join(','), r.querySelector('.dk.you').className.match(/kc(\\d+)/)[1], r.querySelector('#cardDeckTag').textContent]; state.history = h; return out; }""")
+      state.settings.lang = 'da'; r.innerHTML = cardDeckHtml(true, false); out.push(r.querySelector('#cardDeckCnt').textContent, r.querySelector('#cardDeckTag').textContent); state.settings.lang = 'en'; state.history = h; numReset(); return out; }""")
+    check(pc == [12, "7", "Card 7 of 19 · Metal I", "Your card now: Copper. 10 workouts to Chrome.", "Kort 7 af 19 · Metal I", "Dit kort nu: Kobber. 10 træninger til Krom."], f"on Copper (75 workouts): Galaxy down to Chrome, then Copper, 10 workouts to Chrome, in English and Danish ({pc})")
+    gx = tp.evaluate("""() => { const h = state.history.slice(); state.history = Array.from({ length: 400 }, (_, i) => ({ ...h[h.length - 1], id: 'dg' + i, start: Date.now() - (400 - i) * DAY })); numReset(); const r = document.createElement('div'); r.innerHTML = cardDeckHtml(true, false);
+      const out = [[...r.querySelectorAll('.dkfly')].map(e => +e.className.match(/kc(\\d+)/)[1]).join(','), r.querySelector('.dk.you').className.match(/kc(\\d+)/)[1], r.querySelector('#cardDeckTag').textContent]; state.history = h; numReset(); return out; }""")
     check(gx[0] == "18,17,16,15,14,13,12,11,10" and gx[1] == "19" and "to the next star" in gx[2], f"on Galaxy with stars: a short pass of the cards, then Galaxy ({gx})")
     act(tp, "cardIntroNext"); time.sleep(0.4)
     check(st(tp, "ui.screen") == "setSetup" and tp.locator("#tourReplay").is_visible(), "Continue on the card intro goes back to Setup")
@@ -2522,9 +2579,10 @@ with sync_playwright() as p:
     shot(rp, "intro_reduce_motion")
     rp.locator("#splash").wait_for(state="detached", timeout=4000)
     rp.evaluate("() => { state.account = { method: 'local', at: Date.now() }; render(); }"); time.sleep(0.3)
-    check(rp.locator("#cardIntro .cdk-mid.done").count() == 0 and rp.evaluate("getComputedStyle(document.querySelector('#cardIntro .dk.dkfly')).animationName") == "dkFly", "with Reduce Motion on in the phone, the card intro still deals the cards (the app keeps its animations)")
+    check(rp.evaluate("getComputedStyle(document.querySelector('#makeCard .dk.dkfly')).animationName") == "dkFly", "with Reduce Motion on in the phone, the card intro still deals the cards (the app keeps its animations)")
     rp.evaluate("() => { state.settings.motion = 'system'; save(true); applyMotion(); render(); }"); time.sleep(0.3)
-    check(rp.locator("#cardIntro .cdk-mid.done").count() == 1 and rp.locator("#cardIntro .dk").count() == 1 and rp.locator("#cardIntro .dk.you.kc1").count() == 1 and rp.evaluate("getComputedStyle(document.querySelector('#cardDeckTag')).opacity") == "1", "with Animations › Follow phone and Reduce Motion, it shows the end at once: your black card and its line")
+    rp.evaluate("() => { onbSeen = ''; render(); }"); time.sleep(0.2)
+    check(rp.locator("#makeCard .dkfly").count() == 0 and rp.locator("#makeCard .obwrite").is_visible() and rp.evaluate("getComputedStyle(document.querySelector('#makeCard .obmh')).opacity") == "1" and st(rp, "(() => { const d = document.createElement('div'); d.innerHTML = vCardIntro(); return d.querySelectorAll('.cdk-mid.done .dk').length; })()") == 1, "with Animations › Follow phone and Reduce Motion, it shows the end at once")
     rp.evaluate("() => { state.settings.motion = 'on'; save(true); applyMotion(); }")
     check(time.time() - t0 < 10, "with Reduce Motion the first-visit intro still ends in time"); 
     rp.evaluate("() => { document.body.insertAdjacentHTML('afterbegin', '<div id=splash style=\\'position:fixed;inset:0\\'></div>'); }"); time.sleep(0.1)
@@ -2572,7 +2630,7 @@ with sync_playwright() as p:
     check(re.search(r" from (Iron|Bronze|Silver|Gold|Platinum|Diamond|Master) [123]", ov) is not None, "the Arena rank card says which lift is closest to its next rank (0.42)")
     ar = page.locator("main").inner_text()
     check(page.locator("main svg.flame, main .bcell, main [data-act=openBadges]").count() == 0 and "in a row" not in ar and "chievement" not in ar, "no streak and no achievements in the Arena: they are in the menu and on the profile (0.39)")
-    check(page.locator('[data-act="openRecap"]').count() == 2, "Arena holds the recaps")
+    check(page.locator('[data-act="openRecap"], [data-to="openRecap"]').count() == 0 and "Last month" not in ar, "the recaps are no longer in the Arena: they are in the side menu (0.55)")
     shot(page, "83_arena")
     # ---- leaderboard (example players until the server is live; your own position is real)
     check(page.locator("#lbCard .armrow").count() == 3 and page.locator("#lbCard .armrow.me").count() == 1, "Arena shows the friends board for this week with your own row (0.42)")
@@ -2873,7 +2931,7 @@ with sync_playwright() as p:
     check(page.locator("#privateTag").count() == 1, "profile says Private")
     settled = "() => document.getAnimations().every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity)"  # screen-enter motion done
     page.wait_for_function(settled)
-    av = page.locator(".pid2 .avatar").bounding_box(); cf = page.locator("#cardFlip").bounding_box()
+    av = page.locator("#aboutMe .avatar").bounding_box(); cf = page.locator("#cardFlip").bounding_box()
     check(cf is not None and av is not None and av["y"] > cf["y"] + cf["height"] and abs(cf["x"] - 20) < 1 and abs(cf["width"] - 350) < 1, "0.42: the card on top, full width with 20 px padding, then your picture and name")
     act(page, "viewAs"); page.wait_for_function(settled)
     flag = page.locator(".phead .pname svg.flag")
@@ -2888,7 +2946,13 @@ with sync_playwright() as p:
     check("Fitness World" in page.locator(".phead").inner_text(), "name, picture and gym still show")
     shot(page, "97_view_as_public_private")
     page.locator('[data-act="viewAsMode"][data-v="friend"]').click()
-    check(page.locator("#pubWorkouts .row").count() == min(5, st(page, "state.history.length")) and page.locator("#lockedCard").count() == 0, "friends see recent workouts by default")
+    check(page.locator("#pubWorkouts").count() == 0 and page.locator("#pubShowW .pubsa").inner_text() == "Show all" and page.locator("#lockedCard").count() == 0, "0.55: in View as the recent workouts sit under Workouts, with Show all")
+    page.locator("#pubShowW").click(); page.wait_for_timeout(200)
+    gap = page.evaluate("document.getElementById('pubWorkouts').previousElementSibling.id")
+    check(page.locator("#pubWorkouts .row").count() == min(30, st(page, "state.history.length")) and page.locator("#pubShowW .pubsa").inner_text() == "Hide" and gap == "pubStats", f"Show all opens them right under the numbers ({gap})")
+    page.locator("#pubShowW").click(); page.wait_for_timeout(200); check(page.locator("#pubWorkouts").count() == 0, "and Hide closes them")
+    one = page.evaluate("(() => { const e = [...document.querySelectorAll('.arsh.one b')][0]; return !e || [e.textContent === activeRoutine().name, e.getBoundingClientRect().height < 30]; })()")
+    check(one == [True, True] or one is True, f"the split you share is one line, only the one you follow ({one})")
     check(page.locator("#pubBody").count() == 0 and "only what you chose" in page.locator("#viewAsNote").inner_text(), "bodyweight is hidden from friends until you turn it on")
     act(page, "back"); act(page, "editProfile")
     check(page.locator("#friendsEdit .row").count() == 5 and page.locator('[data-act="profFriend"][data-k="body"]').get_attribute("aria-checked") == "false", "Edit profile has What friends see, item by item, with bodyweight off")
@@ -2904,6 +2968,9 @@ with sync_playwright() as p:
     page.locator('[data-act="whoFriend"][data-k="body"]').click()
     act(page, "back"); act(page, "back"); page.evaluate("() => { ui.stack = []; tab('profile'); }"); act(page, "viewAs")
     page.locator('[data-act="viewAsMode"][data-v="friend"]').click()
+    pill = page.evaluate("""() => { const p = document.querySelector('#pubAbout .pfriend'); const mid = (r) => r.top + r.height / 2; const t = document.createRange(); t.selectNodeContents([...p.childNodes].filter((n) => n.textContent.trim()).pop());
+      const c = mid(p.getBoundingClientRect()); return [mid(p.querySelector('svg').getBoundingClientRect()) - c, mid(t.getBoundingClientRect()) - c]; }""")
+    check(abs(pill[0]) <= 1 and abs(pill[1]) <= 1, f"Friends pill: the check mark and the text sit in the middle of the pill (icon {pill[0]:.1f}, text {pill[1]:.1f} px off)")
     shot(page, "98_view_as_friend")
     act(page, "back")
     act(page, "editProfile"); page.locator('[data-act="profPrivate"]').click()
@@ -3205,7 +3272,7 @@ with sync_playwright() as p:
         const o = JSON.parse(JSON.stringify(s)); delete o.settings.starters; o.routines[0].name = 'PPL / Arnold'; o.lib = o.lib.filter(x => x.id !== 'machlat'); o.lib.push({ id: 'c_9', name: 'Machine lateral raise', muscle: 'Shoulders', type: 'weight', eq: 'Machine', custom: true });
         const m = migrate(o); return [kept, m.routines.map(r => r.name).join(), m.routines[1].days[0].ex[3].exId]; }""")
     check(once == [1, "PPL / Arnold,PPL / Arnold (KAJZEN),Push / Pull / Legs,Arnold A,Arnold B", "c_9"], f"a deleted built-in split stays deleted, a name you use is kept apart, your own exercise is used ({once})")
-    act(page, "authSkip"); act(page, "cardIntroNext"); act(page, "skipName"); act(page, "onbSkip"); act(page, "onbSkip"); act(page, "guideNext"); act(page, "guideNext"); act(page, "tourSkip")
+    act(page, "authSkip"); act(page, "skipName"); act(page, "guideNext"); act(page, "tourSkip")
     check(page.locator(".hero-day").inner_text() == "Push", "migrated split works on home")
 
     # keyboard: every interactive element reachable
@@ -3214,7 +3281,7 @@ with sync_playwright() as p:
 
     # ---- 0.31: the muscle figure in a workout has a dark and a light version
     fp = b.new_context(viewport={"width": 390, "height": 844}); fp.add_init_script("window.__LOEFT_NOSPLASH = true"); fpg = fp.new_page(); fpg.goto(URL)
-    act(fpg, "authSkip"); act(fpg, "cardIntroNext"); act(fpg, "skipName"); act(fpg, "onbSkip"); act(fpg, "onbSkip"); act(fpg, "guideNext"); act(fpg, "guideNext"); act(fpg, "tourSkip")
+    act(fpg, "authSkip"); act(fpg, "skipName"); act(fpg, "guideNext"); act(fpg, "tourSkip")
     fpg.evaluate("""() => { state.active = { id: 'wf', start: Date.now() - 60000, name: 'Fig', ex: [{ exId: 'bench', sets: [{ kg: 60, reps: 8 }] }] }; save(true); ui.screen = 'workout'; render(); }""")
     figcol = """() => { const f = document.querySelector('.eximg-fig.in-card .exfig'); const g = (sel) => getComputedStyle(f.querySelector(sel)).fill;
       return { sil: g('.bmsil'), rest: g('g[fill="#4A4A4F"]'), main: getComputedStyle(f.querySelector('.bm[data-m="Chest"]')).fill, card: getComputedStyle(f.closest('.card-s, .excard, section, div')).backgroundColor }; }"""
@@ -3246,7 +3313,7 @@ with sync_playwright() as p:
     vctx.add_init_script("""window.__LOEFT_NOSPLASH = true; Object.defineProperty(navigator, 'standalone', { get: () => window.__standalone !== false });
       Object.defineProperty(screen, 'width', { get: () => 414 }); Object.defineProperty(screen, 'height', { get: () => window.__screenH || 896 });""")
     vp = vctx.new_page(); vp.on("pageerror", lambda e: errors.append(f"pageerror: {e}")); vp.goto(URL)
-    act(vp, "authSkip"); act(vp, "cardIntroNext"); act(vp, "skipName"); act(vp, "onbSkip"); act(vp, "onbSkip"); act(vp, "guideNext"); act(vp, "guideNext"); act(vp, "tourSkip")
+    act(vp, "authSkip"); act(vp, "skipName"); act(vp, "guideNext"); act(vp, "tourSkip")
     check(st(vp, "vfix") == 0, "no fix without a status bar to account for (a desktop browser)")
     vp.evaluate("() => { window.safeTopPx = () => 48; fitScreen(); }")  # Chromium has no notch: stand in for the iPhone's 48 pt
     tb = vp.locator(".tabs").bounding_box()
