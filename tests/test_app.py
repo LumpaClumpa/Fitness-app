@@ -363,7 +363,7 @@ with sync_playwright() as p:
     check(first_kg.get_attribute("placeholder") == "60", "faded previous weight shown as placeholder (60)")
     check(page.locator('input[data-input="reps"]').first.get_attribute("placeholder") == "6", "faded previous reps shown (6)")
     ph = first_kg.evaluate("e => { const p = getComputedStyle(e, '::placeholder'), v = getComputedStyle(e); return [p.color, +p.fontWeight, v.color, +v.fontWeight]; }")
-    check(ph[0] != ph[2] and ph[1] < ph[3], f"a suggested number is fainter than one you typed (0.54, {ph})")
+    check(ph[0] != ph[2] and ph[1] < ph[3], f"a suggested number is fainter than one you typed (0.55, {ph})")
     shot(page, "02_workout")
     # 0.17: a target for today on each exercise, and Use fills the open sets with it
     tline = page.locator("#tg-0")
@@ -758,7 +758,7 @@ with sync_playwright() as p:
     page.locator('[data-act="muscle"][data-m="Chest"]').click()
     labels = [x.split(",")[0].strip() for x in page.locator("#picklist .mgh").all_inner_texts()]  # 0.43: "Chest, 9 exercises"
     check(labels == ["Chest"], f"Chest chip shows only Chest ({labels})")
-    page.locator('[data-act="pick"]').first.click()
+    page.locator('[data-act="pick"]').first.click(); act(page, "addPicked")
     check(exb := st(page, "exById(dayById(ui.dayId).ex[0].exId).muscle") == "Chest", "picked a chest exercise")
     act(page, "pickForDay")
     page.locator('[data-act="muscle"][data-m="Quads"]').click()
@@ -800,7 +800,7 @@ with sync_playwright() as p:
     e0 = st(page, "dayById(ui.dayId).ex.length")
     page.locator('[data-act="removeDayEx"]').last.click()
     check(st(page, "dayById(ui.dayId).ex.length") == e0 - 1, "remove exercise from day")
-    act(page, "pickForDay"); page.locator("#search").fill("hammer"); page.locator('[data-act="pick"]').first.click()
+    act(page, "pickForDay"); page.locator("#search").fill("hammer"); page.locator('[data-act="pick"]').first.click(); act(page, "addPicked")
     check(st(page, "dayById(ui.dayId).ex[dayById(ui.dayId).ex.length-1].exId") == "hammer", "add exercise to day via search")
     act(page, "toggleRestDay"); check(st(page, "dayById(ui.dayId).rest") is True, "rest day on")
     act(page, "toggleRestDay"); check(st(page, "dayById(ui.dayId).rest") is False, "rest day off")
@@ -1064,7 +1064,7 @@ with sync_playwright() as p:
     check(tg["stall"]["stall"] and tg["stall"]["kg"] == 72.5 and tg["stall"]["reps"] == 8, f"4 sessions over 3 weeks without beating the old best: stalled, about 10 % lighter at the same reps ({tg['stall']['kg']} × {tg['stall']['reps']})")
     check(page.evaluate("() => { const keep = state.history; const T0 = Date.now(); state.history = [6, 5, 4, 3, 2, 1].map((w) => ({ id: 'd' + w, name: 'x', start: T0 - w * 7 * DAY, end: T0 - w * 7 * DAY + 3600000, ex: [{ exId: 'bench', sets: [{ kg: 60, reps: 6 }, { kg: 55, reps: 7 }] }] })); const t = nextTarget('bench', { min: 6, max: 10 }); state.history = keep; return t.stall && e1(t) < e1({ kg: 60, reps: 6 }); }"), "a stalled lift's target is easier than last time")
     check(not tg["rising"], "a rising lift is not flagged as stalled")
-    # 0.54: one lighter week, then back; a break; 12 -> 15 reps is progress
+    # 0.55: one lighter week, then back; a break; 12 -> 15 reps is progress
     tg2 = page.evaluate("""() => { const keep = state.history, real = Date.now, T0 = real(), R = { min: 6, max: 10 }, o = { week: [] };
       const add = (t, kg, reps) => state.history.push({ id: 'z' + t, name: 'x', start: t, end: t + 3600000, ex: [{ exId: 'bench', sets: reps.map((q) => ({ kg, reps: q })) }] });
       state.history = []; let t = T0 - 200 * DAY; [8, 8, 7, 7, 7, 7].forEach((q) => { add(t, 100, [q, q, q]); t += 7 * DAY; });
@@ -1076,13 +1076,13 @@ with sync_playwright() as p:
     check(tg2["week"][:5] == [90, 100, 100, 100, 100] and min(tg2["week"]) == 90, f"a stalled lift gets one lighter week and goes back to its weight, never further down ({tg2['week']})")
     check(tg2["brk"] == [[132.5, 9, True], [125, 9, True], [112.5, 9, True]] and tg2["near"] == 140, f"after a break the target starts lighter, the longer the lighter ({tg2['brk']})")
     check(not tg2["high"], "going from 12 to 15 reps at the same weight is not a stall")
-    # 0.54: warm-ups come on top of the split's working sets, and last time's sets are matched by kind
+    # 0.55: warm-ups come on top of the split's working sets, and last time's sets are matched by kind
     wu = page.evaluate("""() => { const keep = [state.history, state.active], o = {}; const day = state.routines.flatMap((r) => r.days).find((d) => !d.rest && d.ex.length && !isCardio(d.ex[0].exId)), id = day.ex[0].exId, beg = beginWorkout; let made;
       state.active = null; state.history = [{ id: 'q', dayId: day.id, name: day.name, start: Date.now() - DAY, end: Date.now() - DAY + 3600000, ex: [{ exId: id, sets: [{ kg: 20, reps: 8, type: 'warmup' }, { kg: 40, reps: 5, type: 'warmup' }, { kg: 60, reps: 3, type: 'warmup' }, { kg: 80, reps: 8 }] }] }];
       beginWorkout = (w) => { made = w; }; startWorkout(day.id); beginWorkout = beg; const e = made.ex[0];
       o.types = e.sets.map((x) => x.type || 'normal'); o.plan = day.ex[0].sets; o.prev = [0, 3, 4].map((i) => prevSet(e, i).kg); [state.history, state.active] = keep; return o; }""")
     check(wu["types"][:3] == ["warmup"] * 3 and len(wu["types"]) == 3 + wu["plan"] and "warmup" not in wu["types"][3:] and wu["prev"] == [20, 80, 80], f"warm-ups come before the working sets, never instead of them ({wu})")
-    # 0.54: a new goal does not judge earlier weeks
+    # 0.55: a new goal does not judge earlier weeks
     gl = page.evaluate("""() => { const keep = [state.history, state.goal, state.goalLog], real = Date.now; const mon = weekKey(real()); state.goalLog = undefined; state.goal = { per: 'week', count: 3 };
       state.history = []; for (let w = 27; w >= 1; w--) for (let d = 0; d < 3; d++) { const t = mon - w * 7 * DAY + d * 2 * DAY + 17 * 3600000; state.history.push({ id: 'g' + t, name: 'x', start: t, end: t + 3600000, ex: [] }); }
       const o = [historyScan().S.goalw]; setGoal({ per: 'week', count: 4 }); o.push(streakInfo().n, goalPeriods()[0].need, goalPeriods().slice(-1)[0].need, historyScan().S.goalw);
@@ -1092,15 +1092,15 @@ with sync_playwright() as p:
       const line = (d) => { Date.now = () => mon + d * DAY + 12 * 3600000; const l = personalLine(); Date.now = real; return /goal of 3|mål på 3/.test(l); }; o.push(line(4), line(6));
       [state.history, state.goal, state.goalLog] = keep; return o; }""")
     check(gl == [27, 27, 3, 4, 27, 4, True, False], f"a new goal counts from now on, earlier weeks keep theirs, and the goal hint only comes while it can be reached ({gl})")
-    # 0.54: a rest day in a cycle is over when its day is over
+    # 0.55: a rest day in a cycle is over when its day is over
     rd2 = page.evaluate("""() => { const keep = state.history, real = Date.now, T = real(), o = []; const r = newRoutine('c', 'cycle'); r.days = makeDays([['A', ['bench', 3, 6, 10]], ['Rest'], ['Rest'], ['B', ['row', 3, 6, 10]]]);
       state.history = [{ id: 'c1', dayId: r.days[0].id, name: 'A', start: T, end: T, ex: [] }];
       [0, 1, 2, 3, 6].forEach((d) => { r.next = 1; delete r.rest; Date.now = () => dayPlus(T, d) + 12 * 3600000; clampNext(r); o.push(r.next); }); Date.now = real; state.history = keep; return o; }""")
     check(rd2 == [1, 1, 2, 3, 3], f"rest days pass by themselves, one a day ({rd2})")
-    # 0.54: earlier measurements and the time of each set are kept
+    # 0.55: earlier measurements and the time of each set are kept
     ms = page.evaluate("""() => { const b = { ...emptyBody(), waist: 90, neck: 38, measT: 5 }; return [measOf(b), cleanSets({ exId: 'bench', sets: [{ kg: '60', reps: '8', done: true, at: 95 }] })]; }""")
     check(ms == [{"waist": 90, "neck": 38}, [{"kg": 60, "reps": 8, "at": 95}]], f"a set keeps when it was ticked ({ms})")
-    # 0.54: the summary shows hours
+    # 0.55: the summary shows hours
     check(st(page, "[durParts(58 * 60000).join(''), durParts(75 * 60000).join(''), durParts(125 * 60000).join('')]") == ["58 min", "1:15 h", "2:05 h"], "the summary writes 58 min and 1:15 h")
     # Review: this period against the one before
     act(page, "openReview")
@@ -1445,7 +1445,7 @@ with sync_playwright() as p:
         act(page, "exportCsv")
     path = f"{SHOTS}/export.csv"; dl.value.save_as(path)
     lines = open(path, encoding="utf-8").read().splitlines()
-    check(lines[0] == "Date,Workout Name,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Incline,Set Type" and len(lines) > 100, f"Export CSV ({len(lines)-1} sets)")
+    check(lines[0] == "Date,Workout Name,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Incline,Set Type,End Time" and len(lines) > 100, f"Export CSV ({len(lines)-1} sets)")
     # 0.52: the whole profile as one file, and back again on an empty phone
     page.evaluate("""async () => { state.body.weights = [{ t: Date.now() - 9 * DAY, kg: 84.5 }, { t: Date.now() - DAY, kg: 83.2 }]; state.goals = state.goals || []; state.lib.push({ id: 'c_prof', name: 'My "own" <lift>', muscle: 'Back', type: 'weight', eq: 'Machine', custom: true });
         state.exNotes.bench = 'Elbows in'; window.__pk = photos.slice(); window.__av = avatar;
@@ -1491,7 +1491,7 @@ with sync_playwright() as p:
     check(st(page, "state.settings.name") == "Tobi", "edit first name from Profile › Edit › Name")
     act(page, "openSettings")
     expect(page.get_by_role("heading", name="Settings")).to_be_visible(); ok("gear opens Settings")
-    check(page.locator("#setMain .setrow").count() == 4 and page.locator(".setrow").count() == 9 and page.locator("#setAccRow #setCard").count() == 1 and page.locator('[data-act="toggleHealth"]').count() == 0, "Settings is a short list of 9 rows in three groups, under your card (account on it), each opening its own screen (0.42)")
+    check(page.locator("#setMain .setrow").count() == 5 and page.locator(".setrow").count() == 10 and page.locator("#setAccRow #setCard").count() == 1 and page.locator('[data-act="toggleHealth"]').count() == 0, "Settings is a short list of 10 rows in three groups, under your card (account on it), each opening its own screen (0.42)")
     shot(page, "14c_settings")
     setgo(page, "setTraining"); expect(page.get_by_role("heading", name="Training")).to_be_visible()
     check(page.locator(".back").inner_text().strip() == "Settings", "a settings screen goes back to Settings")
@@ -1538,7 +1538,7 @@ with sync_playwright() as p:
     act(page, "openSettings"); setgo(page, "setData")
     with page.expect_file_chooser() as fc:
         act(page, "importClick")
-    fc.value.set_files(path); time.sleep(0.6)
+    fc.value.set_files(path); time.sleep(0.6); page.locator("#importGo").click(); time.sleep(0.6)
     check(st(page, "state.history.length") > 100, "Import our own CSV")
     imp = page.evaluate("() => ({ n: state.routines.filter(r => !r.starter).length, act: !!activeRoutine() && !activeRoutine().starter, days: activeRoutine() ? activeRoutine().days.map(d => d.name) : [], linked: state.history.filter(w => w.dayId && findDay(w.dayId)).length, all: state.history.length, sheet: !!document.querySelector('#impSplit') })")
     check(imp["n"] == 1 and imp["act"] and len(imp["days"]) >= 2 and imp["sheet"], f"importing your old workouts brings your split along and makes it active ({imp['days']})")
@@ -1553,6 +1553,8 @@ with sync_playwright() as p:
     with page.expect_file_chooser() as fc:
         act(page, "importClick")
     fc.value.set_files(hevy); time.sleep(0.6)
+    check(st(page, "state.history.length") == n_imp and page.locator("#importGo").is_visible() and "<img" not in page.locator("#impLead").inner_html(), "an import is shown first; nothing is added before you tap Import (0.56)")
+    page.locator("#importGo").click(); time.sleep(0.4)
     check(st(page, "state.history.length") == n_imp + 3, "Hevy CSV import incl. cardio")
     check(st(page, "state.lib.some(x => x.name === 'Outdoor Run' && x.type === 'cardio') && state.history.some(w => w.name === 'Cardio day' && w.ex[0].sets[0].min === 30 && w.ex[0].sets[0].km === 5)"), "imported cardio: 30 min, 5 km")
     check(page.locator("img").count() == 0, "imported HTML is escaped (no XSS)")
@@ -1748,10 +1750,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.54", "Settings shows version 0.54")
+    check(page.locator("#appVersion").inner_text() == "0.56", "Settings shows version 0.56")
     setgo(page, "setAbout"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_54").get_by_text("Current").is_visible() and page.locator("#v0_53").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_56").get_by_text("Current").is_visible() and page.locator("#v0_55").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.inner_text() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
@@ -2157,7 +2159,7 @@ with sync_playwright() as p:
     csv1 = hevy_rows(ppl)
     r1 = page.evaluate("""async (csv) => { window.__snap = JSON.stringify(state);
       const keep = newRoutine('My own split', 'cycle'); keep.days = [{ id: uid(), name: 'Full body', rest: false, ex: [] }]; state.routines = [keep]; state.activeRoutineId = keep.id; state.history = [];
-      await importCsv(new File([csv], 'hevy.csv', { type: 'text/csv' }));
+      await importCsv(new File([csv], 'hevy.csv', { type: 'text/csv' })); importGo();
       const r = state.routines.find(x => x.imported === 'Hevy'); const exn = (d) => d.ex.map(e => exName(e.exId) + (exById(e.exId).custom ? '*' : '') + ':' + e.sets + ':' + e.min + '-' + e.max);
       return { n: state.routines.length, name: r && r.name, mode: r && r.mode, days: r && r.days.map(d => d.name), ex: r && r.days.map(exn), next: r && r.days[r.next].name,
         last: state.history[state.history.length - 1].name, activeKept: state.activeRoutineId === keep.id, linked: state.history.filter(w => w.dayId && r.days.some(d => d.id === w.dayId)).length, hist: state.history.length,
@@ -2172,17 +2174,17 @@ with sync_playwright() as p:
     check(r1["activeKept"] and r1["sheet"] and r1["use"] and r1["keep"] == "Keep my current split", "with a split already active you choose: use the imported one, or keep yours")
     page.locator('.sheet [data-act="useImported"]').click(); time.sleep(0.2)
     check(st(page, "activeRoutine().name") == "Push / Pull / Legs", "Use this split makes it your active split")
-    r2 = page.evaluate("""async (csv) => { const n = state.routines.length, h = state.history.length; await importCsv(new File([csv], 'hevy.csv')); return [state.routines.length - n, state.history.length - h]; }""", csv1)
+    r2 = page.evaluate("""async (csv) => { const n = state.routines.length, h = state.history.length; await importCsv(new File([csv], 'hevy.csv')); importGo(); return [state.routines.length - n, state.history.length - h]; }""", csv1)
     check(r2 == [0, 0], f"importing the same file again adds no workouts and no second split ({r2})")
     def wkplan(wk): return [(0, "Push", PUSH), (2, "Pull", PULL), (4, "Legs", LEGS)]
-    r3 = page.evaluate("""async (csv) => { state.routines = []; state.activeRoutineId = null; state.history = []; await importCsv(new File([csv.replaceAll('"Push"','"Bryst"').replaceAll('"Pull"','"Ryg"').replaceAll('"Legs"','"Ben"')], 's.csv'));
+    r3 = page.evaluate("""async (csv) => { state.routines = []; state.activeRoutineId = null; state.history = []; await importCsv(new File([csv.replaceAll('"Push"','"Bryst"').replaceAll('"Pull"','"Ryg"').replaceAll('"Legs"','"Ben"')], 's.csv')); importGo();
       const r = activeRoutine(); return { mode: r.mode, week: r.week.map(id => (r.days.find(d => d.id === id) || {}).name || null), sheet: !!document.querySelector('.sheet [data-act=openRoutine]') }; }""", hevy_rows(wkplan))
     check(r3["mode"] == "week" and r3["week"] == ["Bryst", None, "Ryg", None, "Ben", None, None], f"the same days every week make a weekday split ({r3})")
     check(r3["sheet"], "with no split before, the imported one is active at once and the sheet offers to see it")
-    r4 = page.evaluate("""async (csv) => { closeModal(); const n = state.routines.length; state.history = []; await importCsv(new File([csv.replaceAll('"Push"','"bryst"').replaceAll('"Pull"','"Ryg"').replaceAll('"Legs"','"Ben"')], 's.csv'));
+    r4 = page.evaluate("""async (csv) => { closeModal(); const n = state.routines.length; state.history = []; await importCsv(new File([csv.replaceAll('"Push"','"bryst"').replaceAll('"Pull"','"Ryg"').replaceAll('"Legs"','"Ben"')], 's.csv')); importGo();
       return { more: state.routines.length - n, linked: state.history.filter(w => findDay(w.dayId)).length, all: state.history.length, sheet: !!document.querySelector('#impSplit') }; }""", hevy_rows(wkplan))
     check(r4["more"] == 0 and r4["linked"] == r4["all"] and not r4["sheet"], f"workouts for a split you already have count for it, with no copy and no sheet ({r4})")
-    r5 = page.evaluate("""async () => { const n = state.routines.length; await importCsv(new File(['"title","start_time","exercise_title","set_type","weight_kg","reps"\\n"Evening Workout","3 Nov 2026, 18:00","Bench Press (Barbell)","normal","60","8"\\n'], 'a.csv')); return state.routines.length - n; }""")
+    r5 = page.evaluate("""async () => { const n = state.routines.length; await importCsv(new File(['"title","start_time","exercise_title","set_type","weight_kg","reps"\\n"Evening Workout","3 Nov 2026, 18:00","Bench Press (Barbell)","normal","60","8"\\n'], 'a.csv')); importGo(); return state.routines.length - n; }""")
     check(r5 == 0, "a single workout gives no split, just the import")
     page.evaluate("() => { closeModal(); state = JSON.parse(window.__snap); save(true); ui.stack = []; tab('today'); }")
 
@@ -2281,7 +2283,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.54%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.54%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.56%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.56%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
@@ -3249,7 +3251,87 @@ with sync_playwright() as p:
     check(st(vp, "vfix") == 0 and abs(tb["y"] + tb["height"] - 896) < 0.5, "once iOS gets the height right the fix steps aside by itself")
     vctx.close()
 
-    # ---- 0.54: the phone can't save, and saved data that can't be read
+    # ---- 0.56: Danish and English, imports, ready splits, search, undo ----
+    r2c = b.new_context(viewport={"width": 390, "height": 844}, locale="da-DK", reduced_motion="reduce"); r2c.add_init_script("window.__LOEFT_NOSPLASH = true")
+    r2p = r2c.new_page(); r2e = []; r2p.on("pageerror", lambda e: r2e.append(str(e))); r2p.goto(URL)
+    check(r2p.evaluate("() => [state.settings.lang, document.documentElement.lang]") == ["da", "da"], "a new user on a Danish phone starts in Danish")
+    check(r2p.evaluate("() => { const s = JSON.parse(JSON.stringify(state)); delete s.settings.lang; return migrate(s).settings.lang; }") == "en", "saved data without a language stays in English")
+    r2p.evaluate("() => { state = demoState(); state.settings.onboarded = true; state.settings.lang = 'da'; state.settings.name = 'Alma'; ui.login = null; ui.stack = []; tab('today'); A.openSettings(); }")
+    r2p.locator('[data-act="openSet"][data-p="setLang"]').click(); r2p.locator('#langSeg [data-v="en"]').click()
+    check(r2p.evaluate("() => [state.settings.lang, document.documentElement.lang, document.querySelector('h1').textContent, document.getElementById('minibar').getAttribute('aria-label')]") == ["en", "en", "Language", "Resume workout"], "Settings › Language changes the whole app to English at once")
+    r2p.locator('#langSeg [data-v="da"]').click()
+    check(r2p.evaluate("() => [document.documentElement.lang, document.querySelector('h1').textContent, document.getElementById('minibar').getAttribute('aria-label')]") == ["da", "Sprog", "Fortsæt træning"], "and back to Danish, the bars too")
+    LANGS = """() => { // every text on the main screens that is the same in both languages, less names, units and words that are the same
+      const seen = {}, names = new Set(state.lib.map(x => x.name).concat(state.routines.flatMap(r => [r.name, ...r.days.map(d => d.name)])));
+      const go1 = { today: () => tab('today'), routines: () => tab('routines'), arena: () => tab('arena'), profile: () => tab('profile'), progress: () => go('progress'), body: () => go('body'), settings: () => go('settings'), editProfile: () => A.editProfile(), goal: () => go('goal'), workoutDetail: () => go('workoutDetail', { workoutId: state.history[state.history.length - 1].id }),
+        customEx: () => A.newCustom(), day: () => { ui.dayEdit = true; go('day', { dayId: state.routines[0].days[0].id }); }, picker: () => { ui.dayId = state.routines[0].days[0].id; A.pickForDay(); }, repRange: () => { ui.dayId = state.routines[0].days[0].id; ui.dayEdit = true; go('day', { dayId: ui.dayId }); A.repRange({ k: '0' }); }, delAll: () => A.askDeleteAll(), chooseDay: () => A.chooseDay(), widgets: () => A.editWidgets() };
+      const read = () => { const o = new Set(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: t => t.parentElement.closest('script,style,noscript,#login0,#toast') ? 2 : 1 }); while (w.nextNode()) o.add(w.currentNode.textContent.replace(/\\s+/g, ' ').trim()); document.querySelectorAll('[aria-label],[placeholder]').forEach(e => ['aria-label', 'placeholder'].forEach(a => e.getAttribute(a) && o.add(e.getAttribute(a)))); return o; };
+      for (const k in go1) { const r = {}; for (const l of ['en', 'da']) { state.settings.lang = l; closeModal(); $modal.innerHTML = ''; ui.stack = []; ui.dayEdit = false; go1[k](); r[l] = read(); } r.da.forEach(t => { if (r.en.has(t) && /[a-z]{4}/i.test(t) && !names.has(t)) seen[t] = k; }); }
+      state.settings.lang = 'da'; closeModal(); $modal.innerHTML = ''; ui.stack = []; tab('today'); return seen; }"""
+    same = r2p.evaluate(LANGS)
+    EN_ONLY = re.compile(r"\b(the|your|you|and|not|with|from|this|that|add|delete|remove|save|cancel|weight|height|workouts?|exercises?|edit|sets|day|week|month|rest day|done|goal|body|sex|male|name|city|privacy)\b", re.I)
+    left = [t for t in same if EN_ONLY.search(t)]
+    check(left == [], f"no English sentences are left on the Danish screens ({left[:6]})")
+
+    IMP = """async ([csv, lb, rep]) => { closeModal(); await importCsv(new File([csv], 'x.csv')); const s = document.querySelector('.sheet'); const o = { ask: !!document.getElementById('impUnit'), known: (document.getElementById('impKnown') || {}).textContent, skip: (document.getElementById('impSkip') || {}).textContent, hour: !!document.getElementById('impHour') };
+      if (rep) A.impReplace(); if (lb) A.impUnit({ v: 'lb' }); o.top = (document.getElementById('impTop') || {}).textContent; importGo(); closeModal();
+      o.hist = state.history.map(w => ({ t: new Date(w.start).getHours() + ':' + new Date(w.start).getMinutes() + ' ' + new Date(w.start).getDate() + '/' + (new Date(w.start).getMonth() + 1), min: (w.end - w.start) / 60000, name: w.name, id: w.id, ex: w.ex.map(e => [exName(e.exId), e.sets]) })); return o; }"""
+    r2p.evaluate("() => { state.history = []; }")
+    h1 = r2p.evaluate(IMP, ['"title","start_time","end_time","exercise_title","set_index","set_type","weight_lbs","reps","distance_miles","duration_seconds"\n"Push","28 Mar 2024, 17:29","28 Mar 2024, 18:41","Bench Press (Barbell)",0,"warmup",135,8,,\n"Push","28 Mar 2024, 17:29","28 Mar 2024, 18:41","Bench Press (Barbell)",1,"normal",225,5,,\n"Push","28 Mar 2024, 17:29","28 Mar 2024, 18:41","Treadmill",0,"normal",,,2,1200\n', False, False])
+    w1 = h1["hist"][0]
+    check(not h1["ask"] and w1["t"] == "17:29 28/3" and w1["min"] == 72 and w1["ex"][0] == ["Bench Press", [{"kg": 61.23, "reps": 8, "type": "warmup"}, {"kg": 102.06, "reps": 5}]] and w1["ex"][1][1] == [{"min": 20, "km": 3.22, "inc": None}], f"Hevy in pounds: 225 lb is 102.06 kg, miles become km, 72 minutes stay 72 ({w1})")
+    r2p.evaluate("() => { state.history = []; }")
+    h2 = r2p.evaluate(IMP, ['"title","start_time","end_time","exercise_title","set_type","weight_kg","reps"\n"A","Dec 1, 2025, 6:30 PM","Dec 1, 2025, 7:15 PM","Bench Press (Barbell)","normal",102.05828325,5\n', False, False])
+    check(h2["hist"][0]["ex"][0][1] == [{"kg": 102.06, "reps": 5}] and h2["hist"][0]["t"] == "18:30 1/12" and h2["hist"][0]["min"] == 45, f"a weight with many decimals is kept, not turned into 0 kg, and an American date is read ({h2['hist'][0]})")
+    STRONG = 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE\n2023-01-05 17:02:11,"Legs",1h 5m,"Squat (Barbell)",W,60.0,5,0,0,"","",\n2023-01-05 17:02:11,"Legs",1h 5m,"Squat (Barbell)",1,225.0,5,0,0,"","",\n2023-01-05 17:02:11,"Legs",1h 5m,"Squat (Barbell)",Rest Timer,0,0,0,90,"","",\n2023-01-05 17:02:11,"Legs",1h 5m,"Squat (Barbell)",F,225.0,3,0,0,"","",\n2023-01-05 17:02:11,"Legs",1h 5m,"Squat (Barbell)",3,0,0,0,0,"","",\n'
+    r2p.evaluate("() => { state.history = []; }")
+    h3 = r2p.evaluate(IMP, [STRONG, True, False]); w3 = h3["hist"][0]
+    check(h3["ask"] and "102" in h3["top"] and h3["skip"] == "1" and w3["min"] == 65 and w3["ex"] == [["Back Squat", [{"kg": 27.22, "reps": 5, "type": "warmup"}, {"kg": 102.06, "reps": 5}, {"kg": 102.06, "reps": 3, "type": "failure"}]]], f"Strong does not say the unit, so the app asks; W and F are read, 1h 5m is 65 minutes, a rest timer is no set ({h3})")
+    r2p.evaluate("() => { const w = state.history[0]; w.name = 'Bendag'; w.ex[0].sets[1].kg = 0; w.end = w.start + 3600000; }")
+    h4 = r2p.evaluate(IMP, [STRONG, True, False]); h5 = r2p.evaluate(IMP, [STRONG, True, True])
+    check(h4["known"] == "1" and len(h4["hist"]) == 1 and h4["hist"][0]["min"] == 60, "a workout that is already here is not added twice, even if you renamed it")
+    check(len(h5["hist"]) == 1 and h5["hist"][0]["name"] == "Bendag" and h5["hist"][0]["min"] == 65 and h5["hist"][0]["ex"][0][1][1]["kg"] == 102.06 and h5["hist"][0]["id"] == w3["id"], "Replace those already here corrects an earlier import and keeps the name")
+    rt = r2p.evaluate("""async () => { let txt; const d = window.downloadFile; downloadFile = (t) => { txt = t; }; state.history = demoState().history; const f = () => JSON.stringify(state.history.map(w => [w.start, w.end, w.name, w.ex.map(e => [e.exId, e.sets.map(s => [s.kg, s.reps, s.type || '', s.min, s.km || null])])])); exportCsv(); downloadFile = d; const a = f(); state.history = []; await importCsv(new File([txt], 'k.csv')); const ask = !!document.getElementById('impUnit'); importGo(); closeModal(); return [f() === a, ask]; }""")
+    check(rt == [True, False], f"our own CSV comes back exactly as it was, end times too ({rt})")
+
+    FIND = """(q) => { ui.pickFor = 'workout'; ui.muscle = 'All'; ui.q = q; const t = document.createElement('div'); t.innerHTML = pickListHtml(); ui.q = ''; return [...t.querySelectorAll('.pkn')].map(x => x.textContent); }"""
+    for q, want, no in (("lunges", "Walking Lunge", "Bench Press"), ("squats", "Back Squat", "Bench Press"), ("bænkpres", "Bench Press", "Leg Press"), ("bench db", "Dumbbell Bench Press", "Bench Press"), ("barbell bench", "Bench Press", "Dumbbell Bench Press"), ("knæbøj", "Back Squat", "Leg Press"), ("dødløft", "Romanian Deadlift", "Barbell Row"), ("pull ups", "Pull-up", "Lat Pulldown"), ("triceps kabel", "Rope Pushdown", "Skull Crusher"), ("lægge", "Standing Calf Raise", "Leg Press"), ("løb", "Running", "Swimming")):
+        got = r2p.evaluate(FIND, q); check(want in got and no not in got, f"search “{q}” finds {want}, not {no} ({len(got)})")
+    check(r2p.evaluate(FIND, "zzz") == [], "a word that fits nothing finds nothing")
+
+    r2p.evaluate("() => { ui.stack = []; tab('routines'); A.newRoutine(); }")
+    check(r2p.locator('#readySplits [data-act="useReady"]').count() == 4, "a new split offers four ready ones")
+    r2p.locator('#readySplits [data-k="ul"]').click()
+    check(r2p.evaluate("() => { const r = routineById(ui.creatingId); return [r.name, r.mode, r.days.length, r.week.filter(Boolean).length]; }") == ["Overkrop / Underkrop", "week", 2, 4] and r2p.locator("#readySplits").count() == 0, "Upper / Lower fills the split: two days on four weekdays")
+    r2p.locator('#toast [data-act="undo"]').click()
+    check(r2p.evaluate("() => { const r = routineById(ui.creatingId); return [r.name, r.mode, r.days.length]; }") == ["Nyt split", "cycle", 0], "Undo empties it again")
+    r2p.locator('#readySplits [data-k="full"]').click()
+    check(r2p.evaluate("() => routineById(ui.creatingId).days.map(d => d.rest)") == [False, True, False, True], "Full body has two days and two rest days")
+    r2p.evaluate("() => { A.openDay({ id: routineById(ui.creatingId).days[0].id }); A.dayEdit(); A.pickForDay(); }")
+    n0 = r2p.evaluate("() => dayById(ui.dayId).ex.length")
+    check(r2p.locator("#pickGo button").count() == 0, "no Add button before you pick")
+    r2p.locator("#search").fill("curl")
+    ids = [r2p.locator('.pkrow[data-act="pick"]').nth(i).get_attribute("data-id") for i in (0, 1, 2)]
+    for i in (2, 0, 1): r2p.locator('.pkrow[data-act="pick"]').nth(i).click()
+    r2p.locator('.pkrow[data-act="pick"]').nth(0).click()
+    check(r2p.locator("#pickGo button").inner_text() == "Tilføj 2 øvelser", "tap several, tap one again to leave it out: the button counts them")
+    r2p.locator("#pickGo button").click()
+    check(r2p.evaluate("() => [ui.screen, ...dayById(ui.dayId).ex.slice(-2).map(e => e.exId)]") == ["day", ids[2], ids[1]] and r2p.evaluate("() => dayById(ui.dayId).ex.length") == n0 + 2, "they are added together, in the order you tapped them")
+    before = r2p.evaluate("() => JSON.stringify(state.routines)")
+    r2p.locator('[data-act="removeDayEx"]').nth(1).click(); r2p.locator('#toast [data-act="undo"]').click()
+    check(r2p.evaluate("() => JSON.stringify(state.routines)") == before, "Undo puts a removed exercise back in its place")
+    UNDO = """([open, act]) => { new Function('A', open)(A); const f = () => JSON.stringify([state.routines, state.activeRoutineId, state.history.length, state.history.map(w => w.id), state.active, state.lib.filter(x => x.hidden).length]); const a = f(); A[act]({ e: '1' }); if (ui.modal && ui.modal.onOk) A.modalOk(); const b = f(), btn = document.querySelector('#toast.undo [data-act="undo"]'); if (btn) btn.click(); return [a !== b, f() === a, !!btn]; }"""
+    for what, openit, a_ in (("a day in a week plan", "const r = state.routines.find(x => x.mode === 'week') || state.routines[0]; ui.stack = []; tab('routines'); go('split', { routineId: r.id }); go('day', { dayId: r.days[0].id });", "askDeleteDay"), ("the active split", "ui.stack = []; tab('routines'); go('split', { routineId: state.activeRoutineId });", "askDeleteRoutine"),
+                             ("a workout", "ui.stack = []; tab('profile'); go('workoutDetail', { workoutId: state.history[3].id });", "askDeleteWorkout")):
+        got = r2p.evaluate(UNDO, [openit, a_]); check(got == [True, True, True], f"Undo after deleting {what} ({got})")
+    r2p.evaluate("() => { ui.creatingId = null; ui.stack = []; tab('today'); startWorkout(state.routines[0].days[0].id); }")
+    got = r2p.evaluate("() => { const f = () => JSON.stringify(state.active.ex); const a = f(); A.removeExercise({ e: '1' }); A.modalOk(); const b = f(); document.querySelector('#toast.undo button').click(); return [a !== b, f() === a]; }")
+    check(got == [True, True], "Undo after removing an exercise in a workout")
+    got = r2p.evaluate("() => { const a = JSON.stringify(state.active); A.askDiscard(); A.modalOk(); const gone = state.active === null; document.querySelector('#toast.undo button').click(); return [gone, JSON.stringify(state.active) === a]; }")
+    check(got == [True, True], "Undo after discarding a workout brings it back with its sets")
+    check(r2e == [], f"no errors on the way ({r2e[:2]})"); r2c.close()
+
+    # ---- 0.55: the phone can't save, and saved data that can't be read
     sctx = b.new_context(viewport={"width": 390, "height": 844})
     sctx.add_init_script("""window.__LOEFT_NOSPLASH = true; if (sessionStorage.getItem('dmg')) { sessionStorage.removeItem('dmg'); localStorage.setItem('traeningsapp.v1', '{"v":2,"history":[brok'); }""")
     sp = sctx.new_page(); sp.on("pageerror", lambda e: errors.append(f"pageerror: {e}")); sp.goto(URL)
@@ -3268,7 +3350,7 @@ with sync_playwright() as p:
     act(sp, "rescueReset"); sp.locator('[data-act="modalOk"]').click(); sp.wait_for_timeout(300)
     check(sp.evaluate("() => localStorage.getItem(RESCUE_KEY)") == '{"v":2,"history":[brok' and st(sp, "ui.screen") == "welcome", "starting empty keeps a copy of the damaged data")
     sctx.close()
-    # ---- 0.54: a connection that hangs opens the saved app after 3 seconds
+    # ---- 0.55: a connection that hangs opens the saved app after 3 seconds
     hctx = b.new_context(viewport={"width": 390, "height": 844}); hctx.add_init_script("window.__LOEFT_NOSPLASH = true"); hp = hctx.new_page(); hp.goto(URL)
     hp.evaluate("() => navigator.serviceWorker.ready"); hp.reload(); hp.wait_for_timeout(500)
     Quiet.slow = 9; t0 = time.time(); hp.reload(); took = time.time() - t0; Quiet.slow = 0
