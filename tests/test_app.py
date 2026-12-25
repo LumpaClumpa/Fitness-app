@@ -1,5 +1,5 @@
 """End-to-end test of every button in index.html (Playwright, Chromium, iPhone-sized viewport)."""
-import functools, http.server, os, re, sys, threading, time
+import functools, http.server, json, os, re, sys, threading, time
 from playwright.sync_api import sync_playwright, expect
 
 APP_DIR = sys.argv[1]
@@ -214,9 +214,12 @@ with sync_playwright() as p:
           and "kfxSweep" not in src, "the gem cards and Chrome turn the drafts' slow conic sheen (14 s), Galaxy turns and twinkles, .kstill stops it (0.46)")
     check(page.locator("#todayCard .kpips i").count() == 3 and page.locator("#todayCard .kpips i.on").count() == st(page, "cardFamily(cardOf(state.history.length).n).step + 1"), "the Today card shows the family and its step as three pips (0.45)")
     done = st(page, "cardOf(state.history.length).done")
-    page.locator("#todayCard").click(); page.wait_for_timeout(100)
-    roll = st(page, "(() => { const c = document.getElementById('todayCard'), o = c.querySelector('.kcnt .o'), n = c.querySelector('.kcnt .n'), a = c.getAnimations({ subtree: true }).map((x) => x.animationName); return [c.classList.contains('pop'), o ? +o.textContent : null, +n.textContent, a.includes('kpop'), a.includes('kco'), a.includes('kcn')].join(','); })()")
-    check(done == 0 or roll == f"true,{done - 1},{done},true,true,true", f"a tap on the Today card replays the new punch and the count rolling up, as in draft B1 (0.46: {roll})")
+    page.evaluate("() => { document.getElementById('todayCard').classList.remove('pop'); }"); page.wait_for_timeout(300)
+    page.evaluate("() => { window.__an0 = new Set(document.getElementById('todayCard').getAnimations({ subtree: true })); }") # the screen's own entrance may still be on; only what the tap starts counts
+    page.locator("#todayCard").click(); page.wait_for_timeout(90)
+    tap = page.evaluate("(() => { const c = document.getElementById('todayCard'); return { w: new DOMMatrix(getComputedStyle(c).transform).a, pop: c.classList.contains('pop'), ids: c.getAnimations({ subtree: true }).filter(a => !window.__an0.has(a)).map(a => a.id || a.animationName || a.transitionProperty) }; })()")
+    page.wait_for_timeout(500); rest = page.evaluate("new DOMMatrix(getComputedStyle(document.getElementById('todayCard')).transform).a")
+    check(1.005 < tap["w"] <= 1.031 and rest == 1 and not tap["pop"] and set(tap["ids"]) <= {"kgrow", "transform"}, f"a tap on the Today card makes it a little bigger for a moment and plays nothing again ({tap}, {rest})")
     check(page.locator("#weekBlock").count() == 0 and (page.locator("#todayGoals").count() == 1 or page.locator("#todayGoalAdd").count() == 1), "the old week block is gone from Today; your own goals are there (0.42)")
     check(page.locator("#recapCard").count() == 0 or page.locator("#recapCard .rct").inner_text().startswith("Your week, "), "the week to look back on is one row, Your week, 14–20 December, as in the draft")
     check(page.locator("#todayName").inner_text().startswith(st(page, "new Date().toLocaleDateString('en-GB', { weekday: 'long' })")), f"Today shows the real weekday ({page.locator('#todayName').inner_text()})")
@@ -1401,6 +1404,43 @@ with sync_playwright() as p:
     path = f"{SHOTS}/export.csv"; dl.value.save_as(path)
     lines = open(path, encoding="utf-8").read().splitlines()
     check(lines[0] == "Date,Workout Name,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Incline,Set Type" and len(lines) > 100, f"Export CSV ({len(lines)-1} sets)")
+    # 0.52: the whole profile as one file, and back again on an empty phone
+    page.evaluate("""async () => { state.body.weights = [{ t: Date.now() - 9 * DAY, kg: 84.5 }, { t: Date.now() - DAY, kg: 83.2 }]; state.goals = state.goals || []; state.lib.push({ id: 'c_prof', name: 'My "own" <lift>', muscle: 'Back', type: 'weight', eq: 'Machine', custom: true });
+        state.exNotes.bench = 'Elbows in'; window.__pk = photos.slice(); window.__av = avatar;
+        const px = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='; await PDB.put({ id: 'ptest', t: 5, data: px }); await PDB.put({ id: 'avatar', t: 6, data: px }); await loadPhotos(); save(true); }""")
+    act(page, "askExportProfile"); time.sleep(0.3)
+    check(page.locator(".pfrows").inner_text().count(str(st(page, "profilePics().length"))) >= 1 and "weigh-ins" in page.locator(".pfrows").inner_text() and page.locator('.sheet [data-act="exPics"]').is_visible(), "Export your whole profile lists what is in the file")
+    shot(page, "97_export_profile")
+    with page.expect_download() as dl:
+        page.locator("#exportProfileGo").click()
+    prof = f"{SHOTS}/profile.json"; dl.value.save_as(prof); PF = json.load(open(prof, encoding="utf-8"))
+    check(re.match(r"kajzen-profile-\d{4}-\d\d-\d\d\.json$", dl.value.suggested_filename) and PF["kind"] == "profile" and "account" not in PF["state"] and len(PF["state"]["body"]["weights"]) == 2 and len(PF["state"]["routines"]) == st(page, "state.routines.length") and len(PF["state"]["history"]) == st(page, "state.history.length") and {"ptest", "avatar"} <= {x["id"] for x in PF["pictures"]}, "the file holds workouts, splits, weight and pictures, and not how you signed in")
+    rc = b.new_context(viewport={"width": 390, "height": 844}); rc.add_init_script("window.__LOEFT_NOSPLASH = true"); rp = rc.new_page(); rerr = []; rp.on("pageerror", lambda e: rerr.append(str(e))); rp.on("dialog", lambda d: (rerr.append("dialog"), d.dismiss())); rp.goto(URL)
+    def give(path, sel="#authRestore"):
+        with rp.expect_file_chooser() as fc: rp.locator(sel).click()
+        fc.value.set_files(path); time.sleep(0.7)
+    give(prof)
+    check("cannot be undone" in rp.locator(".sheet").inner_text() and rp.locator("#restoreWarn").count() == 0, "on a new phone the first screen can restore, and says what is in the file")
+    act(rp, "restoreProfile"); rp.wait_for_function("state.history.length > 0"); time.sleep(0.6)
+    norm = "JSON.stringify([state.history, state.routines, state.body, state.goal, state.goals, state.exNotes, state.settings.name, state.settings.username, state.activeRoutineId])"
+    check(rp.locator("#todayCard").is_visible() and st(rp, norm) == st(page, norm), "everything is back: workouts, splits, weight, goals, notes and name, straight to Today")
+    check(st(rp, "photos.some(x => x.id === 'ptest') && !!avatar") and "‹lift›" in st(rp, "exById('c_prof').name"), "the pictures and your own exercises came along")
+    rp.reload(); time.sleep(0.5); check(st(rp, norm) == st(page, norm) and st(rp, "state.account.method") == "local", "and it is still there after a restart")
+    # files that are not right change nothing; nothing in a file can run as code
+    h0 = st(rp, "state.history.length"); rp.evaluate("() => { ui.stack = []; tab('profile'); go('settings'); go('setData'); }")
+    for nm, txt, want in (("notjson", "hello", "Not a KAJZEN"), ("other", '{"a": 1}', "Not a KAJZEN"), ("newer", json.dumps({**PF, "format": 99}), "newer version"), ("broken", json.dumps({**PF, "state": {**PF["state"], "history": [{"id": "x"}]}}), "damaged"), ("noset", json.dumps({**PF, "state": {**PF["state"], "settings": None}}), "damaged")):
+        fp_ = f"{SHOTS}/{nm}.json"; open(fp_, "w").write(txt); give(fp_, "#restoreProfileRow")
+        check(want in rp.locator(".sheet").inner_text() and st(rp, "state.history.length") == h0, f"a {nm} file is turned down and nothing changes"); act(rp, "modalCancel"); time.sleep(0.3)
+    ev = json.loads(json.dumps(PF)); X = '"><img src=x onerror=alert(1)>'
+    ev["state"]["settings"]["name"] = X; ev["state"]["routines"][0]["name"] = X; ev["state"]["history"][-1]["name"] = X; ev["state"]["history"][-1]["id"] = X; ev["state"]["history"][-1]["ex"][0]["sets"][0]["kg"] = X; ev["state"]["routines"][0]["days"][0]["id"] = X
+    ev["pictures"] = [{"id": "avatar", "t": 1, "data": 'x" onerror="alert(1)'}, {"id": X, "t": 1, "data": "data:image/svg+xml;base64,AAAA"}]
+    open(f"{SHOTS}/evil.json", "w").write(json.dumps(ev)); give(f"{SHOTS}/evil.json", "#restoreProfileRow")
+    check("Replace and restore" in rp.locator(".sheet").inner_text() and rp.locator("#restoreWarn").is_visible(), "with workouts on the phone it warns before it replaces them")
+    act(rp, "restoreProfile"); time.sleep(0.8)
+    for scr in ("today", "routines", "arena", "profile"): rp.evaluate("(x) => { ui.stack = []; tab(x); }", scr); time.sleep(0.2)
+    check(rp.locator("img[src=x]").count() == 0 and st(rp, "avatar === null && photos.length === 0") and "dialog" not in rerr, "a file made to do harm cannot run anything, and only real pictures are read")
+    check(rerr == [], f"no errors while restoring {rerr[:3]}"); rc.close()
+    page.evaluate("async () => { state.lib = state.lib.filter(x => x.id !== 'c_prof'); delete state.exNotes.bench; await PDB.del('ptest'); await PDB.del('avatar'); if (window.__av) await PDB.put(window.__av); await loadPhotos(); save(true); }"); time.sleep(0.4)
     act(page, "back"); act(page, "back")
     act(page, "editProfile"); check(page.locator("#nameEdit").inner_text().replace("\n", " ").startswith("Name "), "0.49: Edit profile has a Name row, since the name is only on the card")
     act(page, "editName"); page.locator("#firstname").fill("Tobi"); act(page, "saveName")
@@ -1666,10 +1706,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.51", "Settings shows version 0.51")
+    check(page.locator("#appVersion").inner_text() == "0.52", "Settings shows version 0.52")
     setgo(page, "setAbout"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_51").get_by_text("Current").is_visible() and page.locator("#v0_50").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_52").get_by_text("Current").is_visible() and page.locator("#v0_51").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.inner_text() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
@@ -2130,7 +2170,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.51%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.51%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.52%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.52%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
@@ -2658,6 +2698,15 @@ with sync_playwright() as p:
     page.evaluate("() => { const c = state.notes.length; pushNote({ kind: 'records', title: 'x' }); window.__c = c; }")
     check(st(page, "state.notes.length === window.__c"), "a kind turned off makes no notifications")
     page.evaluate("() => { state.settings.notify.records = true; }")
+    # 0.52: the streak is weeks in a row with at least one workout, whatever the goal
+    sk = page.evaluate("""() => { const keep = [state.history, state.goal], now = weekKey(Date.now()) + 2 * DAY + 12 * 3600000, real = Date.now; Date.now = () => now;
+      const at = (...ws) => ws.map((k, i) => ({ id: 'k' + i, start: now - k * 7 * DAY, end: now - k * 7 * DAY + 1000, name: 'x', ex: [] })).sort((a, b) => a.start - b.start);
+      const out = {}; const run = (h, g) => { state.history = h; state.goal = g; return [streakInfo().n, streakInfo().per, bestStreak(), historyScan().S.streak, lastWeeks(8).filter(Boolean).length]; };
+      out.one = run(at(0, 1, 2, 3), { per: 'week', count: 5 }); out.month = run(at(0, 1, 2, 3), { per: 'month', count: 20 }); out.none = run(at(0, 1, 2, 3), null);
+      out.notyet = run(at(1, 2), { per: 'week', count: 4 }); out.gap = run(at(0, 2, 3, 4), null); out.empty = run([], null);
+      out.year = run(at(...Array.from({ length: 60 }, (_, i) => i)), null); Date.now = real; [state.history, state.goal] = keep; return out; }""")
+    check(sk["one"] == sk["month"] == sk["none"] == [4, "week", 4, 4, 4], f"one workout a week gives the same streak with a weekly goal, a monthly goal or none ({sk})")
+    check(sk["notyet"][0] == 2 and sk["gap"][:3] == [1, "week", 3] and sk["empty"][0] == 0 and sk["year"][:4] == [60, "week", 60, 60], f"this week does not break it before it is over, a week without training does, also across summer time ({sk})")
     # streak at risk on the last days of the week
     risk = st(page, """(() => { state.notes = []; state.noteKeys = {}; const real = Date.now; const wk = weekKey(real()); Date.now = () => wk + 6 * DAY + 10 * 3600000;
       state.history = state.history.filter(w => w.start < wk); checkNotes(); Date.now = real; return state.notes.map(n => n.title); })()""")
