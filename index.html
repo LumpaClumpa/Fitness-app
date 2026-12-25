@@ -4288,6 +4288,9 @@ const EQ_OF = (() => {
   set('Cable', 'straightpd cablelat bayesian ropepush glutekick woodchop');
   set('Cardio machine', 'skierg airbike');
   set('Outdoor', 'walk cycle swim');
+  set('Free weight', 'incshdb');
+  set('Machine', 'machlat platepd machrow smithjm highrow machpullover machinc plateshp');
+  set('Cable', 'widerow salatpd cablewrist kneelpd inccflye sapush cableabd elbowpush cablehammer lyingcflye');
   return m;
 })();
 /* Countries (EU first) and simple SVG flags, so they look the same on every device */
@@ -4421,6 +4424,8 @@ const LIB = [
   ['machcrunch', "Machine Crunch", 'Abs'],
   ['russian', "Russian Twist", 'Abs'],
   ['woodchop', "Cable Woodchop", 'Abs'],
+  // the exercises in the built-in splits (0.51)
+  ['incshdb', 'Incline Dumbbell Shoulder Press', 'Shoulders'], ['machlat', 'Machine Lateral Raise', 'Shoulders'], ['widerow', 'Wide-Grip Seated Cable Row', 'Back'], ['salatpd', 'Single-Arm Cable Lat Pulldown', 'Back'], ['cablewrist', 'Cable Wrist Curl', 'Forearms'], ['platepd', 'Plate-Loaded Lat Pulldown', 'Back'], ['machrow', 'Machine Wide-Grip Row', 'Back'], ['kneelpd', 'Half-Kneeling Single-Arm Pulldown', 'Back'], ['inccflye', 'Incline Cable Flye', 'Chest'], ['smithjm', 'Smith Machine JM Press', 'Triceps'], ['sapush', 'Single-Arm Triceps Pushdown', 'Triceps'], ['cableabd', 'Cable Hip Abduction', 'Glutes & hips'], ['highrow', 'Machine High Row', 'Back'], ['machpullover', 'Machine Pullover', 'Back'], ['machinc', 'Machine Incline Press', 'Chest'], ['elbowpush', 'Elbow-Supported Triceps Pushdown', 'Triceps'], ['cablehammer', 'Cable Hammer Curl', 'Biceps'], ['plateshp', 'Plate-Loaded Shoulder Press', 'Shoulders'], ['lyingcflye', 'Lying Cable Flye', 'Chest'],
   ['skierg', 'SkiErg', 'Cardio', 'cardio'], ['airbike', 'Air Bike', 'Cardio', 'cardio'], ['walk', 'Walking', 'Cardio', 'cardio'], ['cycle', 'Cycling', 'Cardio', 'cardio'], ['swim', 'Swimming', 'Cardio', 'cardio'], ['jumprope', 'Jump Rope', 'Cardio', 'cardio']
 ].map(([id, name, muscle, type]) => ({ id, name, muscle, type: type || 'weight', eq: EQ_OF[id] || 'Other', custom: false }));
 
@@ -4438,6 +4443,36 @@ const PPL = [
   ['Pull B', ['deadlift', 3, 3, 6], ['pullup', 3, 6, 10], ['row', 3, 6, 10], ['shrug', 3, 10, 15], ['preacher', 2, 6, 10]],
   ['Rest']
 ];
+// The built-in splits (0.51): three of three days and a rest day, and one of 12 days with all three after each other.
+// They are there from the first time the app opens. The lowest reps are what Tobias does; the highest is 2 more, then the weight goes up
+const START_DAYS = [
+  ['Push A', ['smithinc', 2, 6, 8], ['pecdeck', 2, 8, 10], ['incshdb', 2, 6, 8], ['machlat', 3, 8, 10], ['pushdown', 2, 7, 9], ['ohext', 2, 7, 9], ['dip', 1, 10, 12], ['treadmill', 1, 0, 0]],
+  ['Pull A', ['cablerow', 2, 6, 8], ['latpd', 2, 7, 9], ['widerow', 2, 7, 9], ['salatpd', 2, 10, 12], ['preacher', 2, 6, 8], ['cablecurl', 2, 6, 8], ['hammer', 1, 6, 8], ['cablewrist', 2, 9, 11], ['treadmill', 1, 0, 0]],
+  ['Legs A', ['hack', 2, 7, 9], ['rdl', 2, 6, 8], ['lyingcurl', 2, 8, 10], ['calf', 2, 11, 13], ['machcrunch', 4, 6, 8], ['legext', 2, 13, 15], ['adduction', 2, 9, 11], ['treadmill', 1, 0, 0]],
+  ['Rest'],
+  ['Chest / Back A', ['chestpress', 2, 4, 6], ['platepd', 2, 8, 10], ['incdb', 2, 7, 9], ['machrow', 2, 6, 8], ['kneelpd', 4, 14, 16], ['inccflye', 2, 8, 10], ['treadmill', 1, 0, 0]],
+  ['Arms / Shoulders A', ['smithjm', 3, 6, 8], ['plateshp', 2, 8, 10], ['cablelat', 3, 5, 7], ['bayesian', 3, 4, 6], ['sapush', 4, 11, 13], ['machcurl', 3, 6, 8], ['treadmill', 1, 0, 0]],
+  ['Legs B', ['pendulum', 2, 6, 8], ['hipthrust', 2, 6, 8], ['legext', 2, 13, 15], ['legcurl', 2, 9, 11], ['calf', 2, 9, 11], ['cableabd', 2, 23, 25], ['treadmill', 1, 0, 0], ['crunch', 3, 10, 12]],
+  ['Rest'],
+  ['Chest / Back B', ['highrow', 2, 9, 11], ['machpullover', 2, 9, 11], ['machinc', 2, 10, 12], ['tbar', 2, 7, 9], ['lyingcflye', 2, 8, 10], ['dip', 2, 12, 14]],
+  ['Arms / Shoulders B', ['shpress', 2, 4, 6], ['jmpress', 3, 8, 10], ['lateral', 3, 9, 11], ['preacher', 3, 6, 8], ['elbowpush', 4, 5, 7], ['cablehammer', 2, 7, 9]],
+  ['Legs C', ['pendulum', 2, 6, 8], ['hipthrust', 2, 6, 8], ['legext', 2, 13, 15], ['legcurl', 2, 9, 11], ['calf', 2, 9, 11], ['cableabd', 2, 23, 25], ['treadmill', 1, 0, 0], ['crunch', 3, 10, 12]],
+  ['Rest']
+];
+const STARTERS = [['all', 'PPL / Arnold', 0, 12], ['ppl', 'Push / Pull / Legs', 0, 4], ['arnA', 'Arnold A', 4, 8], ['arnB', 'Arnold B', 8, 12]];
+function addStarters(s) { // once for each person: a split you change or delete stays that way. Your own active split stays active
+  const same = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9æøå]/g, '');
+  const idOf = (id) => { if (s.lib.some((x) => x.id === id && !x.hidden)) return id; const b = LIB.find((x) => x.id === id), own = b && s.lib.find((x) => !x.hidden && same(x.name) === same(b.name)); return own ? own.id : id; }; // an exercise of your own with the same name is used instead
+  STARTERS.forEach(([key, name, a, b]) => {
+    const r = newRoutine(s.routines.some((x) => same(x.name) === same(name)) ? name + ' (KAJZEN)' : name, 'cycle');
+    r.days = makeDays(START_DAYS.slice(a, b)); r.days.forEach((d) => d.ex.forEach((e) => { e.exId = idOf(e.exId); }));
+    r.starter = key; s.routines.push(r);
+    if (key === 'all' && !s.routines.some((x) => x.id === s.activeRoutineId)) s.activeRoutineId = r.id;
+  });
+  s.settings.starters = 1; return s;
+}
+// a built-in split that is active only because nothing else was: a split you import takes over from it
+const starterIdle = (r) => !!r && !!r.starter && !r.next && !state.active && !state.history.some((w) => r.days.some((d) => d.id === w.dayId));
 const UPPER_LOWER = [
   ['Upper', ['bench', 3, 6, 10], ['row', 3, 6, 10], ['ohp', 3, 6, 10], ['latpd', 3, 8, 12], ['lateral', 3, 12, 15], ['curl', 2, 8, 12], ['pushdown', 2, 10, 15]],
   ['Lower', ['squat', 3, 5, 8], ['rdl', 3, 6, 10], ['legext', 3, 10, 15], ['legcurl', 3, 10, 15], ['calf', 3, 10, 15]]
@@ -4455,7 +4490,7 @@ const makeDays = (spec) => spec.map(([name, ...ex]) => ({ id: uid(), name, rest:
 const newRoutine = (name, mode) => ({ id: uid(), name, mode, next: 0, days: [], week: [null, null, null, null, null, null, null] });
 
 function baseState() {
-  return {
+  return addStarters({
     v: 2,
     settings: { lang: 'en', bar: 20, name: '', username: '', country: '', bio: '', onboarded: false, onbStep: 0, rest: { on: true, sound: true, secs: 180, per: {} }, health: true, analytics: false },
     lib: LIB.map((x) => ({ ...x })),
@@ -4469,7 +4504,7 @@ function baseState() {
     notes: [], noteKeys: {}, notesSeen: 0, goals: [],
     exNotes: {},
     badges: {}
-  };
+  });
 }
 function emptyBody() { return { sex: null, height: null, weights: [], fatMode: 'navy', fatManual: null, waist: null, neck: null, hip: null }; }
 function demoState() {
@@ -4538,6 +4573,7 @@ function migrate(s) {
     s.lib.forEach((x) => { const b = LIB.find((l) => l.id === x.id); if (b) { x.muscle = b.muscle; x.type = b.type; x.eq = b.eq; } else { if (!MUSCLES.includes(x.muscle)) x.muscle = 'Other'; if (!x.type) x.type = 'weight'; if (!x.eq) x.eq = 'Other'; if (x.help) { x.help = cleanHelp(x.muscle, x.help); if (!x.help.length) delete x.help; } } });
     const nq = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9æøå]/g, ''); // "Farmer's Walk" and "Farmer’s Walk" are the same exercise
     LIB.forEach((b) => { if (!have.has(b.id) && !s.lib.some((x) => !x.hidden && nq(x.name) === nq(b.name))) s.lib.push({ ...b }); });
+    if (!s.settings.starters) addStarters(s); // the built-in splits, also for you who had the app before 0.51
   }
   return s;
 }
@@ -5307,7 +5343,7 @@ const spPl = (n, en, enP, da, daP) => n + ' ' + L(n === 1 ? en : enP, n === 1 ? 
 const spDays = (r) => spPl(r.days.length, 'day', 'days', 'dag', 'dage');
 // the meta line on a split's card: "6 days, cycle"
 const spMeta = (r) => (r.mode === 'cycle' ? L(`${spDays(r)}, cycle`, `${spDays(r)}, cyklus`) : L(`${spPl(r.days.filter((d) => !d.rest).length, 'day', 'days', 'dag', 'dage')}, weekdays`, `${spPl(r.days.filter((d) => !d.rest).length, 'day', 'days', 'dag', 'dage')}, ugedage`));
-const spBadge = (r) => (r.id === state.activeRoutineId ? L('Active', 'Aktiv') : r.from ? L('From ', 'Fra ') + (r.from.f || '@' + r.from.u) : r.imported ? L('Imported from ', 'Importeret fra ') + r.imported : '');
+const spBadge = (r) => (r.id === state.activeRoutineId ? L('Active', 'Aktiv') : r.from ? L('From ', 'Fra ') + (r.from.f || '@' + r.from.u) : r.imported ? L('Imported from ', 'Importeret fra ') + r.imported : r.starter ? L('Built in', 'Indbygget') : '');
 // the day you train next in a split: the one you picked, else the next in the cycle or today's weekday, else the first training day
 function spDayOf(r) {
   const pick = (ui.pickDay || {})[r.id]; const p = r.days.find((d) => d.id === pick); if (p) return p;
@@ -5519,7 +5555,8 @@ function pickListHtml() { // 0.42: as the draft AppC3Picker
   const rk = (x) => { if (isCardio(x.id) || !RANK_STD[x.id] || !rankReady()) return ''; const r = rankOf(x.id); return r && !r.none && r.t != null ? `<span class="pkrank">${krank(r)}</span>` : ''; };
   let h = '';
   MUSCLES.forEach((m) => {
-    const xs = hits.filter((x) => groupOf(x) === m).sort((a, b) => a.name.localeCompare(b.name));
+    const first = (x) => (ui.q.trim() && x.name.toLowerCase().startsWith(ui.q.trim().toLowerCase()) ? 0 : 1); // a name that starts with what you type comes first
+    const xs = hits.filter((x) => groupOf(x) === m).sort((a, b) => first(a) - first(b) || a.name.localeCompare(b.name));
     if (!xs.length) return;
     h += `<section class="pkgrp" aria-label="${esc(m)}"><h2 class="pkh mgh"><span class="label">${esc(mName(m))}</span><span>, ${xs.length} ${xs.length === 1 ? L('exercise', 'øvelse') : L('exercises', 'øvelser')}</span></h2>` + xs.map((x) => added.has(x.id)
       ? `<div class="pkrow added"><span class="pkic" aria-hidden="true">${PK_ICON}</span><span class="pkt"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></span><span class="pkadded">${L('Added', 'Tilføjet')}</span></div>`
@@ -8063,7 +8100,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.50';
+const FAQ_VERSION = '0.51';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -8134,6 +8171,9 @@ const FAQ = {
     ['What is a split?', 'Hvad er et split?',
       'The days you train, each with its exercises, sets and rep ranges. Your active split decides the next workout on Today.',
       'De dage, du træner, hver med øvelser, sæt og rep-intervaller. Dit aktive split bestemmer den næste træning på I dag.'],
+    ['Which splits are built in?', 'Hvilke splits er indbygget?',
+      'Four, ready from the first time you open the app. Push / Pull / Legs, Arnold A and Arnold B are three days and a rest day each. PPL / Arnold is 12 days with all three after each other, and it is the active one until you choose another. Change them as you like, or delete them.',
+      'Fire, klar fra første gang du åbner appen. Push / Pull / Legs, Arnold A og Arnold B er hver tre dage og en hviledag. PPL / Arnold er 12 dage med alle tre efter hinanden, og det er det aktive, indtil du vælger et andet. Ret dem, som du vil, eller slet dem.'],
     ['What is the difference between Cycle and Weekdays?', 'Hvad er forskellen på Cyklus og Ugedage?',
       'Cycle runs the days in order, whatever the weekday, and starts over at the end. Weekdays ties each day to a weekday, so Monday is always the same workout.',
       'Cyklus kører dagene i rækkefølge uanset ugedag og starter forfra til sidst. Ugedage knytter hver dag til en ugedag, så mandag altid er den samme træning.'],
@@ -9277,7 +9317,8 @@ const EX_MUSCLES = {
   nordic: [['Hamstrings'], ['Calves']], standcurl: [['Hamstrings'], ['Calves']], sumodl: [['Glutes & hips', 'Quads', 'Back'], ['Hamstrings', 'Inner thighs', 'Forearms']],
   glutebridge: [['Glutes & hips'], ['Hamstrings']], glutekick: [['Glutes & hips'], ['Hamstrings']], lpcalf: [['Calves'], []],
   slcalf: [['Calves'], []], kneeraise: [['Abs'], ['Forearms']], situp: [['Abs'], []],
-  machcrunch: [['Abs'], []], russian: [['Abs'], []], woodchop: [['Abs'], ['Shoulders']]
+  machcrunch: [['Abs'], []], russian: [['Abs'], []], woodchop: [['Abs'], ['Shoulders']],
+  incshdb: [['Shoulders'], ['Triceps', 'Chest']], machlat: [['Shoulders'], []], widerow: [['Back'], ['Shoulders', 'Biceps']], salatpd: [['Back'], ['Biceps']], cablewrist: [['Forearms'], []], platepd: [['Back'], ['Biceps']], machrow: [['Back'], ['Shoulders', 'Biceps']], kneelpd: [['Back'], ['Biceps']], inccflye: [['Chest'], ['Shoulders']], smithjm: [['Triceps'], ['Chest']], sapush: [['Triceps'], []], cableabd: [['Glutes & hips'], []], highrow: [['Back'], ['Biceps', 'Shoulders']], machpullover: [['Back'], ['Chest', 'Triceps']], machinc: [['Chest'], ['Shoulders', 'Triceps']], elbowpush: [['Triceps'], []], cablehammer: [['Biceps', 'Forearms'], []], plateshp: [['Shoulders'], ['Triceps']], lyingcflye: [['Chest'], ['Shoulders']]
 };
 const BACK_SIDE = new Set(['Back', 'Traps', 'Triceps', 'Glutes & hips', 'Hamstrings', 'Calves']);
 // main and helping muscles for an exercise: the table above, else the exercise's own muscle group (custom exercises too)
@@ -9317,7 +9358,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.50' };
+const PRIVACY_UPDATED = { en: '24 December 2026', da: '24. december 2026', v: '0.51' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -9361,8 +9402,12 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.50';
+const VERSION = '0.51';
 const CHANGELOG = [
+  ['0.51', [
+    ['Four built-in splits from the first time you open the app: Push / Pull / Legs, Arnold A, Arnold B, and PPL / Arnold with all three in 12 days. Your own active split stays active', 'Fire indbyggede splits fra første gang du åbner appen: Push / Pull / Legs, Arnold A, Arnold B og PPL / Arnold med alle tre på 12 dage. Dit eget aktive split bliver ved med at være aktivt'],
+    ['19 new exercises, like Machine Lateral Raise, Incline Cable Flye and Machine High Row', '19 nye øvelser, fx Machine Lateral Raise, Incline Cable Flye og Machine High Row']
+  ]],
   ['0.50', [
     ['Make your card: tap the card and write your name straight on it. The separate name field under the card is gone', 'Lav dit kort: tryk på kortet, og skriv dit navn direkte på det. Navnefeltet under kortet er væk'],
     ['How often will you train: the card only flies in when the step opens, not every time you tap a number, and the Recommended tag is gone', 'Hvor tit vil du træne: kortet flyver kun ind, når trinnet åbner, og ikke hver gang du trykker på et tal, og mærket Anbefalet er væk'],
@@ -10443,7 +10488,7 @@ function applyImportedSplit(ws, source) {
     state.routines.push(r); made = true;
   }
   ws.forEach((w) => { if (w.dayId) return; const d = r.days.find((x) => !x.rest && x.name.trim().toLowerCase() === w.name.trim().toLowerCase()); if (d) w.dayId = d.id; }); // your history counts for the day: previous weights, times, progress
-  const wasActive = !!activeRoutine(); if (!wasActive) state.activeRoutineId = r.id;
+  const a = activeRoutine(); if (!a || (made && starterIdle(a))) state.activeRoutineId = r.id;
   return { r, made, active: state.activeRoutineId === r.id, linked: ws.filter((w) => r.days.some((d) => d.id === w.dayId)).length };
 }
 function importedSplitHtml(res, n, sets) {
@@ -10827,7 +10872,7 @@ function importSplitPlan(p) {
   r.week = p.week.map((i) => (i === null || !r.days[i] ? null : r.days[i].id));
   p.days.forEach((d) => d.ex.forEach((e) => { const x = id(e.k); if (e.note && x && !state.exNotes[x]) state.exNotes[x] = e.note; })); // a note in the file, unless you have your own
   if (p.from) r.from = p.from; // a friend's link: the card says who it is from
-  state.routines.push(r); if (!activeRoutine()) state.activeRoutineId = r.id;
+  const a = activeRoutine(); state.routines.push(r); if (!a || starterIdle(a)) state.activeRoutineId = r.id;
   save(true); return r;
 }
 
