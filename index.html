@@ -263,6 +263,30 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 #ptRemind .ptrow{display:flex;justify-content:space-between;gap:12px}#ptRemind .ptv{width:auto;flex:none;white-space:nowrap}
 .sxgap{height:8px}
 #swapList .sub,#forgotTxt,#weighLast{color:var(--ink2)}
+/* 0.61: punches, you against you, traded cards, the year and pictures to share */
+.kpholes{display:none;position:absolute;left:2%;bottom:3%;width:46%;height:60%;border-radius:12px}.kpflipw:has(.kflipin.turned) .kpholes{display:block}.kpflipw .kbk .kcount::after{content:" ›" / "";font-weight:700}
+:where(.pcpan){--cbg:#000;--cfg:#fff;--csub:#AEAEB2}
+.pcpan{background:var(--cbg);border-radius:22px;padding:18px;margin-top:14px;box-shadow:inset 0 0 0 1px rgba(127,127,127,.24)}
+.pcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:10px}
+.pcgrid>*{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;padding:0;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.pcgrid i{border:1.5px solid rgba(255,255,255,.4)}.pcgrid button{background:#fff;color:#000;box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+.pcpan:is(.kc8,.kc9) .pcgrid i{border-color:rgba(0,0,0,.35)}.pcpan:is(.kc8,.kc9) .pcgrid button{background:#000;color:#fff;box-shadow:none}
+.pcbar{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:15px;font-weight:600}.pcnav{width:48px;height:48px;display:grid;place-items:center;border-radius:24px;color:var(--fg)}.pcnav:disabled{opacity:.25}
+.pcrows{gap:0;margin-top:8px}.pcrows .arsh,#friendCardPage .arsh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line);font-size:15px}
+.armnote{margin:6px 0 0;font-size:13px;line-height:18px;color:var(--ink2)}.arlbmini .armrow .arnm{white-space:nowrap}@media (max-width:360px){.arlbmini .armrow :is(.arnm,.arv){font-size:13.5px}}.arh2b.arself{margin-top:22px}#peekPunches{margin-top:16px}
+#lbSelf .arlbrow{height:auto;min-height:58px}#lbSelf .arnm{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}#lbSelf .arnm small{font-size:13px;font-weight:400;color:var(--arm)}#lbSelf .arwho{flex:1;min-width:0}#lbSelf .arv{white-space:nowrap}
+.kpabout .pacts{grid-template-columns:repeat(3,minmax(0,1fr))!important}.kpabout .pacts .chip{padding:0 6px;white-space:nowrap}
+.swapqr{display:grid;place-items:center;margin:4px 0 16px}.swapqr .qr{width:min(200px,56vw);height:auto;aspect-ratio:1;border-radius:14px}
+.swapin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.swapin .spbtn{height:auto;min-height:48px;padding:0 16px}.swapin .spin{margin:0;width:100%;min-width:0}
+.sheet #cardInTxt,.sheet #cardInTxt~.small{color:var(--ink2)}.swapcard{margin:4px 0 8px}.swapcard .kc{max-width:none}
+.sipic{position:relative;margin:12px auto;width:min(100%,38vh);aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:#000;display:grid;place-items:center;color:#AEAEB2;font-size:14px;box-shadow:0 0 0 1px rgba(127,127,127,.3)}.sipic img{display:block;width:100%;height:100%}
+.sipic[aria-busy]::after{content:"";width:24px;height:24px;border-radius:50%;border:2.5px solid #5a5a5f;border-top-color:#fff;animation:siSpin .8s linear infinite}@keyframes siSpin{to{transform:rotate(360deg)}}
+.siopt{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-bottom:8px;font-size:16px;font-weight:600}.siex{overflow-x:auto;flex-wrap:nowrap;margin-top:12px;display:flex;gap:8px;scrollbar-width:none}
+.sumshare{margin-top:14px;width:100%}
+.ryear{margin-top:26px;display:flex;flex-direction:column;gap:3px}.ryear>div{display:grid;grid-template-columns:14px repeat(31,minmax(0,1fr));gap:2px;align-items:center}.ryear span{font-size:11px;line-height:12px;color:var(--dmuted)}.ryear i,.ryear b{aspect-ratio:1;border-radius:50%}.ryear i{background:var(--roff)}.ryear i.on{background:var(--fg)}
+.rycards{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.rycards .kmini{width:52px;height:32px}
+.rymon{margin-top:26px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;height:190px}.rymon>div{display:grid;grid-template-rows:18px 1fr 18px;justify-items:center;align-items:end;font-size:12px;color:var(--dmuted);min-height:0}.rymon i{width:100%;min-height:3px;border-radius:5px;background:var(--roff)}.rymon b{font-weight:600}@media (max-height:640px){.rymon{height:120px;margin-top:16px}}.rymon .top i{background:var(--fg)}.rymon .top :is(b,span){color:var(--fg);font-weight:800}
+.ragainr{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}#recapShare{color:var(--fg);font-weight:700}
 /* 0.60: pause, weight, planned sets */
 .plansets{gap:0}
 .plansets .sph2+.spnote{margin-top:2px}
@@ -4291,7 +4315,7 @@ addEventListener('resize', () => { const st = document.getElementById('kgStage')
 // I3Guide "After setup and in Help": the same guide on its own page, opened from Help › How your card works
 function vCardGuide() { return `<main class="screen kgpage" id="cardGuidePage">${kBack(L('Back', 'Tilbage'))}${cardGuideHtml()}</main>`; }
 function cardTodayHtml(c) { // the same card as on the profile: a tap turns it, and only the back counts the punches
-  return `<div class="kpflipw">${cardFlip(c, { id: 'todayCard', cls: 'ktoday' })}${cardWorksBtn()}</div>`;
+  return `<div class="kpflipw">${cardFlip(c, { id: 'todayCard', cls: 'ktoday' })}${cardWorksBtn()}${cardPunchBtn()}</div>`;
 }
 
 const ICON = {
@@ -4556,7 +4580,7 @@ function baseState() {
     goal: null,
     friends: [],
     notes: [], noteKeys: {}, notesSeen: 0, goals: [],
-    exNotes: {}, exStep: {}, breaks: [],
+    exNotes: {}, exStep: {}, breaks: [], cards: [],
     badges: {}
   });
 }
@@ -4621,6 +4645,7 @@ function migrate(s) {
     if (s.notesSeen === undefined) s.notesSeen = 0;
     if (!s.exNotes) s.exNotes = {};
     if (!s.exStep) s.exStep = {};
+    s.cards = (Array.isArray(s.cards) ? s.cards : []).map(cardOk).filter(Boolean).slice(-200); // friends' cards, 0.61
     s.breaks = (Array.isArray(s.breaks) ? s.breaks : []).filter((p) => p && PAUSE_WHY[p.why] && Number.isFinite(p.from) && (p.to == null || (Number.isFinite(p.to) && p.to >= p.from))); // 0.60
     if (!s.badges) s.badges = {};
     if (!s.settings.lang) s.settings.lang = 'en';
@@ -4765,7 +4790,7 @@ function back() {
   ui.screen = p.screen; ui.routineId = p.routineId; ui.dayId = p.dayId; ui.liftId = p.liftId; ui.workoutId = p.workoutId; ui.photoId = p.photoId; render(); window.scrollTo(0, p.y || 0);
 }
 const prevScreen = () => (ui.stack.length ? ui.stack[ui.stack.length - 1].screen : '');
-const backLabel = (fallback) => ({ workout: state.active ? state.active.name : null, notes: L('Notifications', 'Notifikationer'), picker: L('Back', 'Tilbage'), leaderboard: L('Leaderboard', 'Rangliste'), ranks: 'Ranks', arena: 'Arena', badges: L('Achievements', 'Præstationer'), myEx: L('Your exercises', 'Dine øvelser'), today: L('Today', 'I dag'), routines: 'Splits', progress: L('Progress', 'Fremgang'), review: L('Review', 'Gennemgang'), training: L('Training', 'Træning'), muscles: L('Muscle activity', 'Muskelaktivitet'), readiness: L('Muscle recovery', 'Muskelrestitution'), howCalc: L('How it is calculated', 'Sådan regnes det ud'), workouts: L('Recent workouts', 'Seneste træninger'), bodyProgress: L('Body progress', 'Kropsudvikling'), profile: L('Profile', 'Profil'), settings: L('Settings', 'Indstillinger'), summary: L('Workout', 'Træning'), goalEdit: L('Goal', 'Mål'), setLook: L('Appearance', 'Udseende'), setTraining: L('Training', 'Træning'), setData: L('Data', 'Data'), setPrivacy: L('Privacy', 'Privatliv'), contact: L('Contact us', 'Kontakt os'), setAbout: L('About', 'Om appen'), setNotify: L('Notifications', 'Notifikationer'), split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
+const backLabel = (fallback) => ({ workout: state.active ? state.active.name : null, notes: L('Notifications', 'Notifikationer'), picker: L('Back', 'Tilbage'), leaderboard: L('Leaderboard', 'Rangliste'), ranks: 'Ranks', arena: 'Arena', badges: L('Achievements', 'Præstationer'), myEx: L('Your exercises', 'Dine øvelser'), today: L('Today', 'I dag'), routines: 'Splits', progress: L('Progress', 'Fremgang'), review: L('Review', 'Gennemgang'), training: L('Training', 'Træning'), muscles: L('Muscle activity', 'Muskelaktivitet'), readiness: L('Muscle recovery', 'Muskelrestitution'), howCalc: L('How it is calculated', 'Sådan regnes det ud'), workouts: L('Recent workouts', 'Seneste træninger'), punches: L('Punches', 'Klip'), friends: L('Friends', 'Venner'), bodyProgress: L('Body progress', 'Kropsudvikling'), profile: L('Profile', 'Profil'), settings: L('Settings', 'Indstillinger'), summary: L('Workout', 'Træning'), goalEdit: L('Goal', 'Mål'), setLook: L('Appearance', 'Udseende'), setTraining: L('Training', 'Træning'), setData: L('Data', 'Data'), setPrivacy: L('Privacy', 'Privatliv'), contact: L('Contact us', 'Kontakt os'), setAbout: L('About', 'Om appen'), setNotify: L('Notifications', 'Notifikationer'), split: (routineById(ui.routineId) || {}).name || 'Split' }[prevScreen()] || fallback);
 
 /* ---------- body: BMI + body fat ---------- */
 function latestWeight() { const w = state.body.weights; return w.length ? w[w.length - 1] : null; }
@@ -5116,6 +5141,7 @@ function recapDue() {
   const m = periodRange('month', 1), w = periodRange('week', 1);
   if (state.recapSeenM !== m.s && Date.now() - m.e < 7 * DAY && has(m)) return { per: 'month', r: m };
   if (state.recapSeen !== w.s && has(w)) return { per: 'week', r: w };
+  const y = yearDue(); if (y !== null) return { per: 'year', r: yearRange(y), y }; // from 26 December to the middle of January, when nothing else waits
   return null;
 }
 function recapPromptHtml() { return ''; } // the recap is recommended on its own card now (recapCardHtml)
@@ -5123,7 +5149,7 @@ function recapCardHtml() { // the week (or month) to look back on, as in the dra
   const d = recapDue(); if (!d) return ''; // only while a recap is waiting, until you open it or swipe it away
   const per = d.per, r = d.r;
   const n = nums(r.s, r.e).days, wk = per === 'week';
-  return `<section class="recaprow due" id="recapCard" data-nodrag><button class="rcmain" id="recapHome" data-act="openRecap" data-p="${per}"><span class="rct">${wk ? L('Your week', 'Din uge') : L('Your month', 'Din måned')}, ${esc(rangeShort(per, r))}</span>
+  return `<section class="recaprow due" id="recapCard" data-nodrag><button class="rcmain" id="recapHome" data-act="openRecap" data-p="${per}"><span class="rct">${per === 'year' ? L('Your year in KAJZEN', 'Året i KAJZEN') + ' ' + d.y : `${wk ? L('Your week', 'Din uge') : L('Your month', 'Din måned')}, ${esc(rangeShort(per, r))}`}</span>
       <span class="rcn">${n} ${L(n === 1 ? 'punch' : 'punches', 'klip')}</span>${svg('<path d="M9 5l7 7-7 7"/>', 16, 1.8)}</button><button class="rcx" data-act="recapDismiss" data-p="${d.per}" aria-label="${L('Not now', 'Ikke nu')}">${ICON.x}</button></section>`;
 }
 // 14–20 December, 28 December – 3 January, November (Danish: 14.–20. december)
@@ -5311,10 +5337,10 @@ function nextSetText() {
 function historySheetHtml(exId) { // the last sessions of one exercise, opened from inside a workout
   const ss = []; state.history.forEach((w) => { const e = w.ex.find((y) => y.exId === exId); if (e && e.sets.length) ss.push({ t: w.start, sets: e.sets }); });
   const cardio = isCardio(exId);
-  const best = cardio ? null : bestSet(ss.flatMap((q) => q.sets));
+  const best = cardio ? null : bestSet(ss.flatMap((q) => q.sets), exId);
   const r = RANK_STD[exId] && rankReady() ? rankOf(exId) : null;
   const rows = ss.slice(-5).reverse().map((q) => `<div class="hs"><span class="d">${new Date(q.t).toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'short' })}</span>
-    <span class="v">${q.sets.filter((x) => !isWarm(x)).map((x) => esc(cardio ? fmtCardio(x) : (x.kg > 0 ? fmtNum(x.kg) : 'BW') + ' × ' + x.reps)).join('<br>') || '—'}</span></div>`).join('');
+    <span class="v">${q.sets.filter((x) => !isWarm(x)).map((x) => esc(cardio ? fmtCardio(x) : fmtSet(x, exId).replace(' kg', ''))).join('<br>') || '—'}</span></div>`).join('');
   return `<h2 id="mt">${esc(exName(exId))}</h2>
     <div class="stats" style="grid-template-columns:repeat(2,1fr)"><div><div class="muted small">${best && best.kg > 0 ? L('Best estimated 1RM', 'Bedste anslåede 1RM') : L('Sessions', 'Træninger')}</div><div class="stat-v">${best && best.kg > 0 ? fmtE1(best) : ss.length}</div></div>
       ${r && !r.none ? `<div><div class="muted small">Rank</div><div class="stat-v" style="font-family:inherit;color:${tierInk(r.t)}">${esc(rankName(r))}</div></div>` : ''}</div>
@@ -5953,6 +5979,7 @@ function vLift() {
     h += `<div class="lfstats"><div><div class="k">${bw ? L('Best reps', 'Flest reps') : L('Best estimated 1RM', 'Bedste anslåede 1RM')}</div><div class="v cu">${!bestS ? '—' : bw ? bestS.reps : fmtE1(bestS, id)}</div></div>
       ${bestS ? `<div><div class="k">${L('Best set', 'Bedste sæt')}</div><div class="v">${esc(fmtSet(bestS, id))}</div></div>` : ''}</div>
       ${bw ? '' : `<p class="lfnote">${L(`Estimated with the Epley formula, using your best set of ${E1_MAX} reps or fewer. Values marked ≈ come from higher-rep sets and are rough.`, `Anslået med Epleys formel ud fra dit bedste sæt på ${E1_MAX} reps eller færre. Værdier med ≈ kommer fra sæt med flere reps og er grove.`)}</p>`}
+      ${siLastPr(id) ? `<button class="btn ghost" data-act="shareImg" data-k="record" data-ex="${esc(id)}" id="shareLift" style="margin-top:16px">${L('Share your newest record', 'Del din nyeste rekord')}</button>` : ''}
       ${liftRankHtml(id)}${liftInsightsHtml(id)}${exImgHtml(id, 'on-page')}`;
   }
   return h + '</main>';
@@ -6127,7 +6154,7 @@ function vGoalEdit() {
     <h2 class="kah">${L('Kind of goal', 'Slags mål')}</h2>
     <div class="seg kseg3" role="group" aria-label="${L('Kind of goal', 'Slags mål')}"><button data-act="goalKind2" data-k="lift" aria-pressed="${d.kind === 'lift'}">${L('Lift', 'Løft')}</button><button data-act="goalKind2" data-k="body" aria-pressed="${d.kind === 'body'}">${L('Body weight', 'Kropsvægt')}</button><button data-act="openGoal" aria-pressed="false">${L('Training', 'Træning')}</button></div>
     ${d.kind === 'lift' ? `<h2 class="kah"><label for="goalEx">${L('Exercise', 'Øvelse')}</label></h2>
-      <div class="kgex"><span class="kgexn">${esc(exName0)}</span><span class="kgexv">${lb ? esc(fmtSet(lb)) + ' ' + L('now', 'nu') : ''}</span><span class="chev" aria-hidden="true">${svg('<path d="M9 5l7 7-7 7"/>', 16, 1.8)}</span>
+      <div class="kgex"><span class="kgexn">${esc(exName0)}</span><span class="kgexv">${lb ? esc(fmtSet(lb, d.exId)) + ' ' + L('now', 'nu') : ''}</span><span class="chev" aria-hidden="true">${svg('<path d="M9 5l7 7-7 7"/>', 16, 1.8)}</span>
         <select id="goalEx" data-change="gdEx" aria-label="${L('Exercise', 'Øvelse')}"><option value="">${L('Choose an exercise', 'Vælg en øvelse')}</option>
         ${mine.length ? `<optgroup label="${L('You have trained', 'Du har trænet')}">${mine.map(opt).join('')}</optgroup>` : ''}<optgroup label="${L('All exercises', 'Alle øvelser')}">${rest.map(opt).join('')}</optgroup></select></div>
       <h2 class="kah">${L('Kind of lift goal', 'Slags løftemål')}</h2>
@@ -6181,21 +6208,21 @@ function vProfile() {
   const P = {
       bar: `<h1>${L('Profile', 'Profil')}</h1><span style="display:flex;gap:8px">${helpBtn('profile', true)}<button class="iconbtn round" data-act="openSettings" aria-label="${L('Settings', 'Indstillinger')}">${ICON.gear}</button></span>`,
       avatar: `<button class="avbtn" id="profAvatar" data-act="avatarMenu" aria-label="${avatar ? L('Change or remove your profile picture', 'Skift eller fjern dit profilbillede') : L('Add a profile picture', 'Tilføj et profilbillede')}"><span class="avatar big${avatar ? ' has' : ''}">${avatarFace(s.name)}</span>${avatar ? '' : `<span class="avbadge" aria-hidden="true">${svg('<path d="M12 5v14M5 12h14"/>', 16, 2)}</span>`}</button>`,
-      actions: `<button class="chip" data-act="viewAs" aria-label="${L('See your profile as others see it', 'Se din profil, som andre ser den')}">${L('View as', 'Vis som')}</button><button class="chip kpedit" data-act="editProfile" aria-label="${L('Edit profile', 'Rediger profil')}">${L('Edit', 'Rediger')}</button>`,
+      actions: `<button class="chip" data-act="viewAs" aria-label="${L('See your profile as others see it', 'Se din profil, som andre ser den')}">${L('View as', 'Vis som')}</button><button class="chip" data-act="shareImg" data-k="card" id="shareCard">${L('Share card', 'Del kort')}</button><button class="chip kpedit" data-act="editProfile" aria-label="${L('Edit profile', 'Rediger profil')}">${L('Edit', 'Rediger')}</button>`,
       name: `<button class="uw" data-act="editName">${s.name ? esc(s.name) : L('Add your name', 'Tilføj dit navn')}</button>`,
       tag: privacy().private ? '<span id="privateTag" class="ptag">' + svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 12, 1.8) + ' ' + L('Private', 'Privat') + '</span>' : '',
       tags: profileTagsHtml(s),
       extra: !s.username || !s.bio || !(s.gym || s.style || s.city) ? `<button class="link" id="completeProfile" data-act="editProfile">+ ${L('Add', 'Tilføj')} ${[!s.username && L('username', 'brugernavn'), !(s.gym || s.style || s.city) && L('gym', 'gym'), !s.bio && L('bio', 'bio')].filter(Boolean).join(', ').replace(/, ([^,]*)$/, L(' and $1', ' og $1'))}</button>` : '' };
   const fullCards = c.n - 1 + (c.n === TOP_CARD ? c.stars : 0);
   const moreTxt = c.n < TOP_CARD ? L(`${c.left} more for ${cardName(c.n + 1)}`, `${c.left} mere til ${cardName(c.n + 1)}`) : L(`${c.left} more for the next star`, `${c.left} mere til næste stjerne`);
-  const nf = state.friends.length;
+  const nf = state.friends.length + friendCards().length;
   const ro = rankReady() ? overallRank(rankAll()) : null, rr = ro && ro.t != null ? ro : null;
   const rankBtn = rr && !ui.cardBack ? `<button class="kprank" id="profRank" data-act="openRanks" aria-label="${esc(L('Overall rank', 'Samlet rank') + ': ' + rankName(rr))}"><span class="vh">${esc(rankName(rr))}</span></button>` : '';
   return `<main class="screen tabbed prof kprof kp42 kp49">
     <header class="kph"><div class="hbrow"><span class="hbl">${helpTop('profile')}<button class="iconbtn kpgear" data-act="openSettings" aria-label="${L('Settings', 'Indstillinger')}">${svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 20, 1.8)}</button></span></div>
       <div class="headrow kptitle"><h1 class="title">${L('Profile', 'Profil')}</h1><div class="ptabs"><div class="seg" role="group" aria-label="${L('Profile or analysis', 'Profil eller analyse')}">${[['profile', L('Profile', 'Profil')], ['analysis', L('Analysis', 'Analyse')]].map(([v, l]) => `<button data-act="profTab" data-v="${v}" aria-pressed="${(ui.profTab || 'profile') === v}">${l}</button>`).join('')}</div></div></div></header>
     ${ui.profTab === 'analysis' ? analysisHtml() : `
-    <section class="kprofcard" aria-label="${L('Your card', 'Dit kort')}"><div class="kpflipw">${cardFlip(c)}${rankBtn}${cardWorksBtn()}<button class="kpturn${ui.cardBack ? ' on' : ''}" id="turnCard" data-act="flipCard" aria-controls="cardFlip" aria-label="${L('Turn the card', 'Vend kortet')}">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}</button></div></section>
+    <section class="kprofcard" aria-label="${L('Your card', 'Dit kort')}"><div class="kpflipw">${cardFlip(c)}${rankBtn}${cardWorksBtn()}${cardPunchBtn()}<button class="kpturn${ui.cardBack ? ' on' : ''}" id="turnCard" data-act="flipCard" aria-controls="cardFlip" aria-label="${L('Turn the card', 'Vend kortet')}">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}</button></div></section>
     <section class="arabout kpabout" id="aboutMe" aria-label="${L('About you', 'Om dig')}">
       <div class="pavrow">${P.avatar}<div class="pid"><div class="pname">${P.name}${s.country ? flagSvg(s.country, 22) : ''}${P.tag || ''}</div>
         ${s.username ? `<button class="phandle" id="handle" data-act="editProfile">@${esc(s.username)}</button>` : ''}</div></div>
@@ -6428,11 +6455,8 @@ function myStatsHtml(lb, scope, lift) { // your own card at the end of the list
 const LB_LIFTS = () => [['overall', L('Overall', 'Samlet')], ...RANKED.map((id) => [id, exName(id)])];
 function vLeaderboard() {
   const metric = ui.lbMetric || 'workouts', per = metric === 'streak' ? 'week' : ui.lbPer || 'month';
-  const list = arBoard(metric, per); const max = Math.max(1, ...list.map((e) => e.v));
-  const now = new Date(Date.now());
-  const sub = metric === 'streak' ? L('Friends, weeks in a row', 'Venner, uger i træk') : per === 'week' ? L('Friends, this week', 'Venner, denne uge')
-    : per === 'month' ? L(`Friends, ${now.toLocaleDateString(LOC(), { month: 'long' })}`, `Venner, ${now.toLocaleDateString('da-DK', { month: 'long' })}`) : L(`Friends, ${now.getFullYear()}`, `Venner, ${now.getFullYear()}`);
-  const val = (v) => (metric === 'volume' ? fmtNum(v) : String(v));
+  const B = selfBoard(metric, per);
+  const sub = metric === 'streak' ? L('Weeks in a row', 'Uger i træk') : metric === 'volume' ? L('Volume in kg', 'Volumen i kg') : L('Workouts', 'Træninger');
   // the strength board (global or friends, overall or per lift) stays below
   const scope = ui.lbScope || 'global', lift = ui.lbLift || 'overall';
   const lb = leaderboard(scope, lift); const E = lb.entries; const me = lb.me;
@@ -6444,9 +6468,9 @@ function vLeaderboard() {
     <h1 class="title">${L('Leaderboard', 'Rangliste')}</h1>
     <div class="seg arseg3" role="group" aria-label="${L('What to compare', 'Hvad der sammenlignes')}">${[['workouts', L('Workouts', 'Træninger')], ['volume', L('Volume', 'Volumen')], ['streak', 'Streak']].map(([v, l]) => `<button data-act="lbMetric" data-v="${v}" aria-pressed="${metric === v}">${l}</button>`).join('')}</div>
     ${metric === 'streak' ? '' : `<div class="archips" role="group" aria-label="${L('Period', 'Periode')}">${[['week', L('Week', 'Uge')], ['month', L('Month', 'Måned')], ['year', L('Year', 'År')]].map(([v, l]) => `<button class="chip${per === v ? ' on' : ''}" data-act="lbPer" data-v="${v}" aria-pressed="${per === v}">${l}</button>`).join('')}</div>`}
-    <div class="arlbsub"><span>${esc(sub)}${metric === 'volume' ? ', kg' : ''}</span><span>${L('Examples', 'Eksempler')}</span></div>
-    <div class="arlbl" id="lbFriends">${list.map((e) => `<div class="arlbrow${e.you ? ' me' : ''}"${e.you ? ' aria-current="true"' : ''}><span class="arpos">${e.pos}</span>${miniCard(e.n, 'arm')}<div class="arwho"><div class="arnm">${esc(e.name)}</div><div class="arbar2" style="width:${(e.v / max * 100).toFixed(0)}%"></div></div><span class="arv">${val(e.v)}</span></div>`).join('')}</div>
-    <div class="arpass" id="lbPass">${esc(arPassNote(list, metric, per))}</div>
+    <h2 class="arh2b arself">${L('You against you', 'Dig mod dig')}</h2><div class="arlbsub"><span>${esc(sub)}</span></div>
+    <div class="arlbl" id="lbSelf">${selfRowsHtml(B, metric)}</div>
+    <div class="arpass" id="lbPass">${esc(selfNote(B, metric, per))}</div>
     <section class="arstr" id="lbStrength"><h2 class="arh2b">${L('Strength rank', 'Styrkerank')}</h2><div class="arnote2" id="lbYou">${esc(youLine)}</div>
       <div class="seg" role="group" aria-label="${L('Who to compare with', 'Hvem du sammenlignes med')}">${[['global', 'Global'], ['friends', L('Friends', 'Venner')]].map(([v, l]) => `<button data-act="lbScope" data-v="${v}" aria-pressed="${scope === v}">${l}</button>`).join('')}</div>
       <div class="lbchips">${LB_LIFTS().map(([id, l]) => `<button class="chip${lift === id ? ' on' : ''}" data-act="lbLift" data-v="${esc(id)}" aria-pressed="${lift === id}">${esc(l)}</button>`).join('')}</div>
@@ -6476,36 +6500,16 @@ function arPeriod(per) {
   const now = Date.now(); const s = per === 'week' ? weekKey(now) : per === 'month' ? monthKey(now) : new Date(new Date(now).getFullYear(), 0, 1).getTime();
   return { s, wk: Math.max(1 / 7, (now - s) / (7 * DAY)) };
 }
-// friends and you on one board: workouts or volume in the period, or the streak in weeks
-function arBoard(metric, per) {
-  const p = arPeriod(per), N = nums(p.s, numNow() + 1);
-  const st = streakInfo(); const myStreak = st.n;
-  const mine = metric === 'workouts' ? N.n : metric === 'volume' ? Math.round(N.vol) : myStreak;
-  const list = AR_FRIENDS.map((f, i) => ({ i, name: f.name, n: cardOf(f.w).n, v: metric === 'workouts' ? Math.round(f.rate * p.wk) : metric === 'volume' ? Math.round(f.rate * p.wk) * f.kg : f.streak }));
-  list.push({ you: true, name: L('You', 'Dig'), n: cardOf(punchCount()).n, v: mine });
-  list.sort((a, b) => b.v - a.v || (a.you ? -1 : b.you ? 1 : 0)); list.forEach((e, k) => (e.pos = k + 1));
-  return list;
-}
-function arPassNote(list, metric, per) {
-  const me = list.find((e) => e.you); const above = list[me.pos - 2];
-  const perTxt = { week: L('this week', 'denne uge'), month: L('this month', 'denne måned'), year: L('this year', 'i år') }[per];
-  if (!above) return metric === 'streak' ? L('You have the longest streak of your friends.', 'Du har den længste streak blandt dine venner.') : L(`You lead your friends ${perTxt}.`, `Du fører blandt dine venner ${perTxt}.`);
-  const d = above.v - me.v + 1; const first = above.name.split(' ')[0];
-  if (metric === 'workouts') return L(`${d} workout${d === 1 ? '' : 's'} more and you pass ${first} ${perTxt}.`, `${d} ${d === 1 ? 'træning' : 'træninger'} mere, og du overhaler ${first} ${perTxt}.`);
-  if (metric === 'volume') return L(`${fmtNum(d)} kg more and you pass ${first} ${perTxt}.`, `${fmtNum(d)} kg mere, og du overhaler ${first} ${perTxt}.`);
-  return L(`${d} more week${d === 1 ? '' : 's'} in a row and you pass ${first}.`, `${d} ${d === 1 ? 'uge' : 'uger'} mere i træk, og du overhaler ${first}.`);
-}
 const arWorkouts = (n) => `${n} ${L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger')}`;
 function vArena() { // the streak and the recaps are in the menu on Today, achievements on your profile: not here too
-  const lb = arBoard('workouts', 'week'); let top = lb.slice(0, 3);
-  if (!top.some((e) => e.you)) top = [...lb.slice(0, 2), lb.find((e) => e.you)];
+  const me = selfBoard('workouts', 'month');
   return `<main class="screen tabbed ar arena">
     <div class="arbar"><span class="hbl">${helpTop('arena')}</span></div>
     <header class="arhead"><h1 class="title">Arena</h1><div class="arsub">${L('Ranks, leaderboard and quests', 'Ranks, rangliste og quests')}</div></header>
     ${rankSectionHtml()}
     ${questsHtml() || `<section id="quests" class="arq"><h2 class="arh2">${L('Quests this week', 'Ugens quests')}</h2><div class="quest arqc"><span class="arqt"><span>${L('Your first quests appear once you have a split or a workout.', 'Dine første quests kommer, når du har en split eller en træning.')}</span></span></div></section>`}
-    <section id="lbCard" class="arlbc"><div class="arh2row"><h2 class="arh2">${L('Leaderboard, friends this week', 'Rangliste, venner denne uge')}</h2><span class="arex">${L('Examples', 'Eksempler')}</span></div>
-      <button class="arlbmini" data-act="openLeaderboard" aria-label="${esc(L('Leaderboard, friends this week. Open the leaderboard', 'Rangliste, venner denne uge. Åbn ranglisten'))}">${top.map((e) => `<span class="armrow${e.you ? ' me' : ''}"><span class="arpos">${e.pos}</span>${miniCard(e.n, 'arm')}<span class="arnm">${esc(e.you ? e.name : e.name.split(' ')[0])}</span><span class="arv">${arWorkouts(e.v)}</span></span>`).join('')}</button></section>
+    <section id="lbCard" class="arlbc"><div class="arh2row"><h2 class="arh2">${L('You against you', 'Dig mod dig')}</h2></div>
+      <button class="arlbmini" data-act="openLeaderboard" aria-label="${esc(L('You against you, this month. See more', 'Dig mod dig, denne måned. Se mere'))}">${me.rows.map((r) => `<span class="armrow${r.k === 'now' ? ' me' : ''}" data-k="${r.k}"><span class="arnm">${esc(r.l)}</span><span class="arv">${arWorkouts(r.v)}</span></span>`).join('')}</button><p class="armnote">${esc(selfNote(me, 'workouts', 'month'))}</p></section>
     <div class="ar2btn" id="arenaFriends"><button class="arbtn" data-act="tab" data-s="friends">${L('Friends', 'Venner')}</button><button class="arbtn dark" data-act="invite">${L('Invite friends', 'Invitér venner')}</button></div>
   </main>${tabsHtml()}`;
 }
@@ -6522,13 +6526,15 @@ function vFriends() {
     <div class="arsub">${L('The card shows how long someone has trained, family by family up to Galaxy', 'Kortet viser, hvor længe nogen har trænet, familie for familie op til Galakse')}</div>
     <label class="arsearch" for="fsearch">${look}<input id="fsearch" type="search" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="${esc(L('Search by username', 'Søg på brugernavn'))}" data-input="friendSearch" value="${esc(ui.friendSearch || '')}"></label>
     ${ui.friendSearch ? `<div class="arnote" id="searchNote">${L(`Searching for @${esc(cleanUser(ui.friendSearch))} starts with the server update. Then you send a request, and once they accept you both see everything.`, `Søgning efter @${esc(cleanUser(ui.friendSearch))} starter med serveropdateringen. Så sender du en anmodning, og når den er godkendt, kan I begge se det hele.`)}</div>` : ''}
-    <div class="arflist" id="friendList">${AR_FRIENDS.map((f, i) => { const c = cardOf(f.w);
+    <div class="ar2btn one"><button class="arbtn dark" data-act="swapCards" id="swapCards">${L('Trade cards', 'Byt kort')}</button></div>
+    <div class="arflist" id="friendList">${friendCards().length ? friendCards().slice().sort((a, b) => b.w - a.w).map((f) => { const c = cardOf(f.w);
+      return `<button class="arfrow" data-act="openFriendCard" data-id="${esc(f.id)}">${miniCard(c.n, 'arl')}<span class="arfm"><b>${esc(fcName(f))}</b><span>${esc(L(`Card ${c.n}, ${cardName(c.n)}, seen ${fmtDM(f.t)}`, `Kort ${c.n}, ${cardName(c.n)}, set ${fmtDM(f.t)}`))}</span></span>${f.rt === null ? '' : `<span class="arfr" style="color:${tierInk(f.rt)}">${esc(rankName({ t: f.rt, div: f.rd }))}</span>`}</button>`; }).join('') : AR_FRIENDS.map((f, i) => { const c = cardOf(f.w);
       return `<button class="arfrow" data-act="openFriend" data-i="${i}">${miniCard(c.n, 'arl')}<span class="arfm"><b>${esc(f.name)}</b><span>${L(`Card ${c.n}, ${cardName(c.n)}, ${f.w} workouts`, `Kort ${c.n}, ${cardName(c.n)}, ${f.w} træninger`)}</span></span><span class="arfr" style="color:${tierInk(f.rank.t)}">${esc(rankName(f.rank))}</span></button>`; }).join('')}</div>
     <section class="ticket kcode arcode" id="friendCode"><div class="kcodein">${s.username ? QR.svg(friendLink(s.username), 64, L(`Friend code for @${s.username}`, `Vennekode for @${s.username}`)) : '<span class="arqrnone" aria-hidden="true"></span>'}<div><b>${L('Your friend code', 'Din vennekode')}</b><span>${s.username ? L('On the back of your card. Turn it on your profile', 'Bag på dit kort. Vend det på din profil') : L('Choose a username on your profile so friends can find you', 'Vælg et brugernavn på din profil, så venner kan finde dig')}</span></div></div></section>
-    <div class="arnote">${L('Example friends until adding friends arrives with the server update', 'Eksempler på venner, indtil venner kommer med serveropdateringen')}</div>
+    ${friendCards().length ? '' : `<div class="arnote" id="friendsEx">${L('Example friends. They go away when you have a card from a real one', 'Eksempler på venner. De forsvinder, når du har et kort fra en rigtig ven')}</div>`}
     <section class="arbox" id="friendsEmpty">
       <h2>${L('Train with your friends', 'Træn med dine venner')}</h2>
-      <p>${L('Adding friends needs an account, so it arrives with the server update. Until then everything stays on this phone.', 'Venner kræver en konto, så det kommer med serveropdateringen. Indtil da bliver alt på denne telefon.')}</p>
+      <p>${L('Trade cards to see how far each other has come. Friends that update by themselves need an account, so they arrive with the server update.', 'Byt kort for at se, hvor langt I hver især er nået. Venner, der opdaterer sig selv, kræver en konto, så de kommer med serveropdateringen.')}</p>
       <button class="arbtn dark" id="inviteBtn" data-act="invite">${L('Invite friends', 'Invitér venner')}</button>
       <button class="arbtn quiet" data-act="openFriendsBoard">${L('See the friends leaderboard', 'Se venneranglisten')}</button></section>
     <section class="list arlist" id="requests"><h2 class="arh2">${L('Friend requests', 'Venneanmodninger')}</h2><div class="arnote2">${L('No requests yet. When someone sends you one, it shows up here and in your notifications.', 'Ingen anmodninger endnu. Når nogen sender dig en, kommer den her og i dine notifikationer.')}</div></section>
@@ -7143,7 +7149,7 @@ const NUM = { box: new Map(), sig: null, now: 0 };
 const numReset = () => { NUM.box.clear(); NUM.sig = null; };
 function numNow() { // the moment the kept numbers were worked out at; empties them first if something has changed
   const t = Date.now(), H = state.history, g = state.goal, b = state.body || {}, G = state.goals || [];
-  const sig = [state, H, H.length, H[H.length - 1], Math.floor(t / 3600000), startOfDay(t), state.settings.lang, g, g && g.count, g && g.per, b.sex, (b.weights || []).length, (b.weights || []).reduce((n, x) => n + x.kg + x.t / 1e13, 0), (state.breaks || []).reduce((n, x) => n + x.from + (x.to || 0) / 7 + 1, 0), G.length, G.reduce((n, x) => n + (x.hit ? 1 : 0), 0), (state.friends || []).length];
+  const sig = [state, H, H.length, H[H.length - 1], Math.floor(t / 3600000), startOfDay(t), state.settings.lang, g, g && g.count, g && g.per, b.sex, (b.weights || []).length, (b.weights || []).reduce((n, x) => n + x.kg + x.t / 1e13, 0), (state.breaks || []).reduce((n, x) => n + x.from + (x.to || 0) / 7 + 1, 0), G.length, G.reduce((n, x) => n + (x.hit ? 1 : 0), 0), (state.friends || []).length + friendCards().length];
   if (!NUM.sig || t < NUM.now || sig.some((x, i) => x !== NUM.sig[i])) { NUM.box.clear(); NUM.sig = sig; NUM.now = t; }
   return NUM.now;
 }
@@ -8305,7 +8311,7 @@ function vSummary() {
     <div class="sumtop" id="sumTop"><h1 class="sumdone">${L('Workout complete', 'Træning færdig')}</h1><span class="vh">${esc(S.name)}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}</span></div>
     <div class="sumstats sum3">${stats.map(([v, u, k]) => `<div><span class="lab">${k}</span><span class="val"><span${intro ? ' class="cu"' : ''}>${esc(v)}</span>${u ? `<small>${u}</small>` : ''}</span></div>`).join('')}</div>
     ${sumCard}
-    ${w ? `<section class="list sumexlist" id="sumExercises"><h2 class="label">${esc(S.name)}, ${w.ex.length} ${L(w.ex.length === 1 ? 'exercise' : 'exercises', w.ex.length === 1 ? 'øvelse' : 'øvelser')}</h2>${exRows}</section>` : ''}
+    ${w ? `<section class="list sumexlist" id="sumExercises"><h2 class="label">${esc(S.name)}, ${w.ex.length} ${L(w.ex.length === 1 ? 'exercise' : 'exercises', w.ex.length === 1 ? 'øvelse' : 'øvelser')}</h2>${exRows}</section><button class="btn ghost sumshare" data-act="shareImg" data-k="${S.prs.length ? 'record' : 'workout'}" data-id="${esc(w.id)}" id="shareWorkout">${L('Share as a picture', 'Del som billede')}</button>` : ''}
     <span class="vh" id="streakLabel">${S.streak.n} ${esc(L(S.streak.per === 'week' ? (S.streak.n === 1 ? 'week in a row' : 'weeks in a row') : (S.streak.n === 1 ? 'month in a row' : 'months in a row'), S.streak.per === 'week' ? 'uger i træk' : 'måneder i træk'))}</span>
     <div class="sumextra">
     <div class="recordhead">${top ? `<span class="k">${S.prs.length > 1 ? L(`Record day · ${S.prs.length} new records`, `Rekorddag · ${S.prs.length} nye rekorder`) : L('New record', 'Ny rekord')}</span>` : ''}
@@ -8394,8 +8400,9 @@ function vWorkoutDetail() {
       <div><div class="muted small">${L('Time', 'Tid')}</div><div class="stat-v">${fmtDur(w.end - w.start)}</div></div>
       <div><div class="muted small">${L('Sets', 'Sæt')}</div><div class="stat-v">${setsOf(w)}</div></div>
       <div><div class="muted small">${L('Volume', 'Volumen')}</div><div class="stat-v">${fmtNum(Math.round(vol))} kg</div></div></div></section>
-    <section class="list"><div class="label">${L('Exercises', 'Øvelser')}</div>${w.ex.map((e) => `<div class="row" style="align-items:flex-start;padding:12px 0"><span>${esc(exName(e.exId))}</span><span class="right" style="flex:1;max-width:60%">${e.sets.map(fmtSet).join('<br>')}</span></div>`).join('')}</section>
+    <section class="list"><div class="label">${L('Exercises', 'Øvelser')}</div>${w.ex.map((e) => `<div class="row" style="align-items:flex-start;padding:12px 0"><span>${esc(exName(e.exId))}</span><span class="right" style="flex:1;max-width:60%">${e.sets.map((x) => esc(fmtSet(x, e.exId))).join('<br>')}</span></div>`).join('')}</section>
     <section><button class="btn" data-act="repeat" data-id="${esc(w.id)}">${L('Repeat this workout', 'Gentag denne træning')}</button>
+      <button class="btn ghost" data-act="shareImg" data-k="workout" data-id="${esc(w.id)}" id="shareWorkout">${L('Share as a picture', 'Del som billede')}</button>
       <button class="btn-quiet" data-act="editWorkout">${L('Edit workout', 'Rediger træning')}</button>
       <button class="btn-quiet danger" data-act="askDeleteWorkout">${L('Delete workout', 'Slet træning')}</button></section></main>`;
 }
@@ -8669,7 +8676,7 @@ const historyScan = () => keep('scan', () => {
   });
   // not from the history: friends now, and your own goals by the day you reached them
   const now = Date.now(), kept = state.badges || {};
-  S.friends = (state.friends || []).length;
+  S.friends = (state.friends || []).length + friendCards().length;
   const hits = (state.goals || []).filter((x) => x.hit).map((x) => x.hit).sort((x, y) => x - y); S.og = hits.length;
   BADGES.forEach((b) => { if (earned[b.id]) return;
     if (b.k === 'friends' && S.friends >= b.n) earned[b.id] = Math.min(kept[b.id] || now, now);
@@ -8767,6 +8774,7 @@ function cardPeekHtml(k) {
     <p class="kps" id="cardPeekLine">${esc(status)}</p>
     <div class="kpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}" aria-label="${L('How far you are', 'Hvor langt du er')}"><span style="width:${pct.toFixed(1)}%"></span></div>
     <div class="kpnav"><button class="kpprev" data-act="cardPeek" data-k="${k - 1}" ${k <= 1 ? 'disabled' : ''} aria-label="${L('Previous card', 'Forrige kort')}">${svg('<path d="M15 5l-7 7 7 7"/>', 22, 1.8)}</button><span class="kpof">${k} ${L('of', 'af')} ${TOP_CARD}</span><button class="kpnext" data-act="cardPeek" data-k="${k + 1}" ${k >= TOP_CARD ? 'disabled' : ''} aria-label="${L('Next card', 'Næste kort')}">${svg('<path d="M9 5l7 7-7 7"/>', 22, 1.8)}</button></div>
+    ${have ? `<button class="btn ghost" data-act="openPunches" data-n="${k}" id="peekPunches">${L('See the punches', 'Se klippene')}</button>` : ''}
     <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button></div>`;
 }
 // 0.45: the collection as the ladder (draft F1Ladder): the six families of three, then Galaxy alone at the top.
@@ -8793,7 +8801,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.60';
+const FAQ_VERSION = '0.61';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -8944,6 +8952,9 @@ const FAQ = {
       'Ja. Ét er aktivt, de andre står i listen under Splits. Åbn et, og tryk Brug dette split for at skifte.']
   ],
   arena: [
+    ['What is You against you?', 'Hvad er Dig mod dig?',
+      'Your own numbers side by side: this week, month or year so far, the one before at the same point, all of it, and your best. It is there until the leaderboard has real people on it. Tap it in Arena to choose workouts, volume or streak.',
+      'Dine egne tal ved siden af hinanden: denne uge, måned eller år til nu, den før på samme tid, hele den, og din bedste. Det er der, indtil ranglisten har rigtige mennesker på. Tryk på det i Arena for at vælge træninger, volumen eller streak.'],
     ['How do ranks work?', 'Hvordan virker ranks?',
       'Each lift gets a rank from your best set compared with your bodyweight: Iron, Bronze, Silver, Gold, Platinum, Diamond and Master, each with divisions 1 to 3, where 3 is best. Ranks need your sex and weight.',
       'Hvert løft får en rank ud fra dit bedste sæt sammenlignet med din kropsvægt: Iron, Bronze, Silver, Gold, Platinum, Diamond og Master, hver med division 1 til 3, hvor 3 er bedst. Ranks kræver dit køn og din vægt.'],
@@ -8955,12 +8966,18 @@ const FAQ = {
       'Ikke endnu. Det er eksempelspillere, indtil serveren er klar. Din egen placering er regnet ud fra dine rigtige løft.']
   ],
   friends: [
+    ['How do I trade cards?', 'Hvordan bytter jeg kort?',
+      'Open Arena › Friends and tap Trade cards. Send the link, or let your friend scan the code. When you get one yourself, open it or paste it in the same place, and tap Keep the card. A card shows the day it was made and does not update by itself, so send a new one now and then.',
+      'Åbn Arena › Venner, og tryk Byt kort. Send linket, eller lad din ven scanne koden. Får du selv et, så åbn det, eller indsæt det samme sted, og tryk Gem kortet. Et kort viser den dag, det blev lavet, og opdaterer sig ikke selv, så send et nyt en gang imellem.'],
+    ['A friend’s link opens in the browser and not in my app. What do I do?', 'En vens link åbner i browseren og ikke i min app. Hvad gør jeg?',
+      'On an iPhone, links open in Safari, which does not share data with the app on your home screen. Tap Copy code there, open KAJZEN from your home screen and paste it under Arena › Friends › Trade cards.',
+      'På en iPhone åbner links i Safari, som ikke deler data med appen på din hjemmeskærm. Tryk Kopiér kode dér, åbn KAJZEN fra hjemmeskærmen, og indsæt koden under Arena › Venner › Byt kort.'],
     ['Where did the Friends tab go?', 'Hvor blev Venner-fanen af?',
       'Friends is in Arena now, so the bar at the bottom has four tabs. Open Arena and tap Friends.',
       'Venner ligger nu i Arena, så baren i bunden har fire faner. Åbn Arena, og tryk Venner.'],
     ['How do I find friends?', 'Hvordan finder jeg venner?',
-      'By username. Searching, friend requests and seeing each other’s workouts start when the server and accounts arrive.',
-      'Via brugernavn. Søgning, venneanmodninger og at se hinandens træninger starter, når serveren og konti kommer.'],
+      'Trade cards for now. Later by username: searching, friend requests and seeing each other’s workouts start when the server and accounts arrive.',
+      'Byt kort indtil videre. Senere via brugernavn: Søgning, venneanmodninger og at se hinandens træninger starter, når serveren og konti kommer.'],
     ['What do friends see?', 'Hvad kan venner se?',
       'You choose, for friends and for everyone else, item by item: recent workouts, ranks and records, achievements, workouts and hours, and bodyweight. Bodyweight is hidden until you turn it on. Find it under Settings › Privacy › What friends and others see, or Edit profile. Use View as on your profile to check.',
       'Du vælger selv, for venner og for alle andre, punkt for punkt: seneste træninger, ranks og rekorder, præstationer, træninger og timer samt kropsvægt. Kropsvægt er skjult, indtil du slår den til. Find det under Indstillinger › Privatliv › Hvad venner og andre ser, eller Redigér profil. Brug View as på din profil for at tjekke.'],
@@ -8969,6 +8986,15 @@ const FAQ = {
       'Ja, under Rediger profil. Når konti kommer, tjekker appen, at ingen andre har det.']
   ],
   profile: [
+    ['Can I see the workouts behind my punches?', 'Kan jeg se træningerne bag mine klip?',
+      'Yes. Turn your card and tap the punches. Each one shows its date, and a tap opens the workout. Use the arrows for your full cards, or open one from your collection under Achievements and tap See the punches.',
+      'Ja. Vend dit kort, og tryk på klippene. Hvert klip viser sin dato, og et tryk åbner træningen. Brug pilene til dine fulde kort, eller åbn et fra din samling under Præstationer, og tryk Se klippene.'],
+    ['How do I share as a picture?', 'Hvordan deler jeg som billede?',
+      'Tap Share card on your profile, or Share as a picture on a finished workout or in your year. Choose card, workout or record. Hide the weights leaves out the kilos. The picture is made on your phone, and you choose where it goes. Your body weight is never on it.',
+      'Tryk Del kort på din profil, eller Del som billede på en færdig træning eller i dit år. Vælg kort, træning eller rekord. Skjul vægtene fjerner kiloene. Billedet bliver lavet på din telefon, og du vælger, hvor det skal hen. Din kropsvægt står aldrig på det.'],
+    ['Where is my year in KAJZEN?', 'Hvor er mit år i KAJZEN?',
+      'In the menu on Today, under Recaps. In December it shows the year so far, and from 1 January the whole year. It stays there until next December.',
+      'I menuen på I dag, under Opsummeringer. I december viser det året indtil nu, og fra 1. januar hele året. Det bliver der til næste december.'],
     ['How do I change my name?', 'Hvordan ændrer jeg mit navn?',
       'Your name is on your card. Tap Edit on your profile and then Name. It changes on the card, the home screen and in your recaps.',
       'Dit navn står på dit kort. Tryk Rediger på din profil og derefter Navn. Det ændres på kortet, forsiden og i dine opsummeringer.'],
@@ -9524,6 +9550,7 @@ function checkNotes() { // the day-based ones; safe to call often, every note ha
   if (H.some((w) => w.start >= weekBack(wk, 1) && w.start < wk)) pushNote({ kind: 'recaps', title: L('Your week in review is ready', 'Din uge i tal er klar'), body: L('See what last week added up to.', 'Se, hvad sidste uge blev til.'), act: 'openRecap', p: 'week', key: 'recap:' + wk });
   const lm = periodRange('month', 1); // on the 1st: last month's recap
   if (Date.now() - lm.e < 7 * DAY && H.some((w) => w.start >= lm.s && w.start < lm.e)) pushNote({ kind: 'recaps', title: L('Your month in review is ready', 'Din måned i tal er klar'), body: L('See what last month added up to.', 'Se hvad sidste måned blev til.'), act: 'openRecap', p: 'month', key: 'recapm:' + lm.e });
+  { const t = new Date(Date.now()), y = t.getFullYear() - 1, r = yearRange(y); if (t.getMonth() === 0 && t.getDate() <= 14 && H.some((w) => w.start >= r.s && w.start < r.e)) pushNote({ kind: 'recaps', title: L(`Your ${y} in KAJZEN is ready`, `Dit ${y} i KAJZEN er klar`), body: L('Punches, full cards, records and your best month.', 'Klip, fulde kort, rekorder og din bedste måned.'), act: 'openRecap', p: 'year', key: 'recapy:' + y }); }
   if (H.length || state.routines.length) pushNote({ kind: 'quests', title: L('New quests this week', 'Nye quests i denne uge'), body: weekQuests().map(questTitle).join(' · '), act: 'openArena', key: 'quests:' + wk });
   const st = streakInfo(); // Saturday and Sunday, if you have not trained this week
   const pz = pauseNow();
@@ -10005,16 +10032,16 @@ function recapSlides(d) {
 }
 function vRecap() {
   const R = ui.recap; if (!R) { ui.screen = 'profile'; return vProfile(); }
-  const d = recapData(R.per); const slides = recapSlides(d);
+  const yr = R.per === 'year', d = yr ? yearData(R.y) : recapData(R.per); const slides = yr ? yearSlides(d) : recapSlides(d);
   R.n = slides.length; R.i = Math.max(0, Math.min(R.i, R.n - 1));
   const sl = slides[R.i]; const last = R.i === R.n - 1;
   return `<main class="recap${R.dir ? ' rgo-' + R.dir : ''}" style="background:${sl.bg}">
     <div class="rbars" aria-hidden="true">${slides.map((_, i) => `<span class="${i < R.i ? 'on' : i === R.i ? 'on now' : ''}"></span>`).join('')}</div>
-    <div class="rtop"><span class="small">${d.per === 'week' ? L('Weekly recap', 'Ugentlig opsummering') : L('Monthly recap', 'Månedlig opsummering')}</span><button class="x" data-act="closeRecap" aria-label="${L('Close', 'Luk')}">${ICON.x}</button></div>
+    <div class="rtop"><span class="small">${yr ? L('Your year in KAJZEN', 'Året i KAJZEN') : d.per === 'week' ? L('Weekly recap', 'Ugentlig opsummering') : L('Monthly recap', 'Månedlig opsummering')}</span><button class="x" data-act="closeRecap" aria-label="${L('Close', 'Luk')}">${ICON.x}</button></div>
     <button class="rzone prev" data-act="recapPrev" aria-label="${L('Previous', 'Forrige')}" tabindex="-1"></button><button class="rzone next" data-act="recapNext" aria-label="${L('Next', 'Næste')}" tabindex="-1"></button>
     <div class="rbody" id="recapSlide" data-slide="${sl.id}" aria-live="polite">${sl.html}</div>
     <div class="rfoot${R.i ? ' two' : ''}">${R.i ? `<button class="btn rback" data-act="recapPrev">${L('Back', 'Tilbage')}</button>` : ''}<button class="btn" id="recapBtn" data-act="recapNext">${last ? L('Done', 'Færdig') : L('Next', 'Næste')}</button></div>
-    ${sl.again ? `<button class="ragain" id="recapAgain" data-act="recapReplay">${L('Play again', 'Afspil igen')}</button>` : ''}
+    ${sl.again ? `<div class="ragainr">${sl.share ? `<button class="ragain" id="recapShare" data-act="shareImg" data-k="year" data-y="${R.y}">${L('Share as a picture', 'Del som billede')}</button>` : ''}<button class="ragain" id="recapAgain" data-act="recapReplay">${L('Play again', 'Afspil igen')}</button></div>` : ''}
   </main>`;
 }
 // the slide's motion: its parts rise in one after another, numbers roll up from 0, punches and bars fill
@@ -10046,8 +10073,294 @@ document.addEventListener('keydown', (e) => {
 function recapRowsHtml() { // last week and last month, as rows in the side menu under Notifications
   const row = (per, label) => { const r = periodRange(per, 1); const n = nums(r.s, r.e).n;
     return `<button class="snote" data-act="sideGo" data-to="openRecap" data-p="${per}"><span class="nd" aria-hidden="true"></span><span class="srt">${label}<span class="srs">${esc(rangeLabel(per, r))}</span></span><span class="tm">${n} ${L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger')}</span>${ICON.next}</button>`; };
-  return row('week', L('Last week', 'Sidste uge')) + row('month', L('Last month', 'Sidste måned'));
+  const y = yearPick(), yr = y === null ? null : yearRange(y);
+  return row('week', L('Last week', 'Sidste uge')) + row('month', L('Last month', 'Sidste måned'))
+    + (y === null ? '' : `<button class="snote" id="sideYear" data-act="sideGo" data-to="openRecap" data-p="year"><span class="nd" aria-hidden="true"></span><span class="srt">${L('Your year in KAJZEN', 'Året i KAJZEN')}<span class="srs">${y}</span></span><span class="tm">${nums(yr.s, yr.e).days} ${L('punches', 'klip')}</span>${ICON.next}</button>`);
 }
+
+/* ---------- Punches that remember (0.61) ----------
+   Every punch is a day you trained. The page shows one card's punches with their dates, and a tap opens the workout. */
+const punchDays = () => keep('pdays', () => [...new Set(state.history.map(punchDay))].sort((a, b) => a - b));
+function punchesOf(n, star = 0) { const a = cardStart(n) + (n === TOP_CARD ? star * STAR_EVERY : 0), size = n < TOP_CARD ? CARD_SIZES[n - 1] : STAR_EVERY; return { size, days: punchDays().slice(a, a + size) }; }
+const punchWorkouts = (t) => state.history.filter((w) => punchDay(w) === t);
+const cardPunchBtn = () => `<button class="kpholes" data-act="openPunches" aria-label="${esc(L('See the workouts behind the punches', 'Se træningerne bag klippene'))}"></button>`;
+function vPunches() {
+  const cur = cardOf(punchCount()), q = ui.pc || (ui.pc = { n: cur.n, s: cur.stars }); if (q.n > cur.n) { q.n = cur.n; q.s = cur.stars; }
+  const { size, days } = punchesOf(q.n, q.s), W = days.length ? nums(days[0], dayPlus(days[days.length - 1], 1)) : null, now = q.n === cur.n && q.s === cur.stars, full = days.length === size;
+  const prev = q.n === TOP_CARD && q.s > 0 ? { n: q.n, s: q.s - 1 } : q.n > 1 ? { n: q.n - 1, s: 0 } : null, next = now ? null : q.n === TOP_CARD ? { n: q.n, s: q.s + 1 } : { n: q.n + 1, s: 0 };
+  const nav = (x, cls, d, t) => `<button class="pcnav ${cls}" data-act="punchCard"${x ? ` data-n="${x.n}" data-s="${x.s}"` : ' disabled'} aria-label="${t}">${svg(`<path d="${d}"/>`, 22, 1.8)}</button>`;
+  const span = days.length ? (days.length === 1 ? fmtDate(days[0]) : `${fmtDate(days[0])} – ${fmtDate(days[days.length - 1])}`) : L('No punches yet', 'Ingen klip endnu');
+  const row = (k, v) => `<div class="arsh"><span>${k}</span><b>${esc(v)}</b></div>`;
+  return `<main class="screen k42 pcpage" id="punchesPage">${kBack(L('Profile', 'Profil'))}
+    <header><h1 class="title">${esc(cardName(q.n))}</h1><div class="kintro">${esc(L(`Card ${q.n}`, `Kort ${q.n}`))}${q.n === TOP_CARD && q.s ? ', ' + L(`star ${q.s}`, `stjerne ${q.s}`) : ''}. ${esc(span)}</div></header>
+    <section class="pcpan kc${q.n}" id="punchCard"><div class="pcgrid">${Array.from({ length: size }, (_, i) => { const t = days[i]; if (!t) return '<i></i>'; const d = new Date(t), ws = punchWorkouts(t);
+      return `<button data-act="openPunch" data-t="${t}" aria-label="${esc(`${L('Punch', 'Klip')} ${i + 1}, ${fmtDate(t)}, ${ws.map((w) => w.name).join(L(' and ', ' og '))}`)}">${d.getDate()}/${d.getMonth() + 1}</button>`; }).join('')}</div></section>
+    <div class="pcbar">${nav(prev, 'l', 'M15 5l-7 7 7 7', L('The card before', 'Kortet før'))}<span>${full ? L('Full card', 'Fuldt kort') : `${days.length} ${L('of', 'af')} ${size} ${L('punches', 'klip')}`}</span>${nav(next, 'r', 'M9 5l7 7-7 7', L('The next card', 'Næste kort'))}</div>
+    ${W ? `<section class="pcrows">${row(L('Workouts', 'Træninger'), fmtNum(W.n))}${row(L('Time', 'Tid'), fmtDur(W.ms))}${row(L('Hard sets', 'Hårde sæt'), fmtNum(W.sets))}${W.prs ? row(L('Records', 'Rekorder'), fmtNum(W.prs)) : ''}</section>
+    <p class="krvnote">${L('Tap a punch to see the workout behind it.', 'Tryk på et klip for at se træningen bag det.')}</p>` : `<p class="krvnote">${L('Your first workout gives the first punch.', 'Din første træning giver det første klip.')}</p>`}
+  </main>`;
+}
+/* ---------- You against you (0.61) ----------
+   Until the leaderboard has real people on it, you are measured against yourself: this period so far, the one before at the same point, and your best. */
+const SELF_WORD = { week: ['this week', 'denne uge', 'last week', 'sidste uge', 'week', 'uge'], month: ['this month', 'denne måned', 'last month', 'sidste måned', 'month', 'måned'], year: ['this year', 'i år', 'last year', 'sidste år', 'year', 'år'] };
+const yearKey = (t) => new Date(new Date(t).getFullYear(), 0, 1).getTime();
+const selfBoard = (metric, per) => keep('self' + metric + per, () => {
+  if (metric === 'streak') { const n = streakInfo().n, b = bestStreak(); return { rows: [{ k: 'now', v: n, l: L('Your streak now', 'Din streak nu') }, { k: 'best', v: Math.max(n, b), l: L('Your best streak', 'Din bedste streak') }], now: n, best: Math.max(n, b) }; }
+  const key = { week: weekKey, month: monthKey, year: yearKey }[per], now = numNow(), s = key(now), w = SELF_WORD[per], val = (a, b) => { const N = nums(a, b); return metric === 'volume' ? Math.round(N.vol) : N.n; };
+  const first = state.history.length ? state.history[0].start : now, prev = key(s - 3 * DAY), cur = val(s, now + 1);
+  let best = null; for (let e = s, i = 0; e > first && i < 600; i++) { const a = key(e - 3 * DAY), v = val(a, e); if (v > 0 && (!best || v > best.v)) best = { v, s: a, e }; e = a; }
+  const rows = [{ k: 'now', v: cur, l: rcap(L(w[0], w[1])) + L(' so far', ' til nu') }], had = first < s, same = had ? val(prev, Math.min(s, prev + (now + 1 - s))) : null, all = had ? val(prev, s) : null;
+  if (had) rows.push({ k: 'same', v: same, l: rcap(L(w[2], w[3])) + L(' at this point', ' på samme tid') }, { k: 'all', v: all, l: L('All of ' + w[2], per === 'year' ? 'Hele sidste år' : `Hele ${w[3]}`) });
+  if (best) rows.push({ k: 'best', v: best.v, l: L('Your best ' + w[4], per === 'year' ? 'Dit bedste år' : `Din bedste ${w[5]}`), sub: per === 'week' ? rangeLabel('week', best) : per === 'month' ? rangeLabel('month', best) : String(new Date(best.s).getFullYear()) });
+  return { rows, now: cur, same, all, best: best ? best.v : null };
+});
+function selfNote(B, metric, per) {
+  const w = SELF_WORD[per], f = (n) => (metric === 'volume' ? fmtNum(n) + ' kg' : L(`${n} ${n === 1 ? 'workout' : 'workouts'}`, `${n} ${n === 1 ? 'træning' : 'træninger'}`));
+  if (metric === 'streak') return B.now && B.now >= B.best ? L('This is your longest streak so far.', 'Det er din længste streak indtil nu.') : L(`${B.best - B.now + 1} more ${B.best - B.now ? 'weeks' : 'week'} in a row and you beat your best.`, `${B.best - B.now + 1} ${B.best - B.now ? 'uger' : 'uge'} mere i træk, og du slår din bedste.`);
+  if (B.same === null) return L('Next time you have something to measure yourself against.', 'Næste gang har du noget at måle dig med.');
+  if (B.best !== null && B.now > B.best) return L(`Your best ${w[4]} ever, and it is not over yet.`, per === 'year' ? 'Dit bedste år nogensinde, og det er ikke slut endnu.' : `Din bedste ${w[5]} nogensinde, og den er ikke slut endnu.`);
+  const d = B.now - B.same;
+  return d > 0 ? L(`You are ${f(d)} ahead of ${w[2]} at this point.`, `Du er ${f(d)} foran ${w[3]} på samme tid.`) : d < 0 ? L(`${f(-d)} more and you are level with ${w[2]} at this point.`, `${f(-d)} mere, så er du på højde med ${w[3]} på samme tid.`) : L(`You are level with ${w[2]} at this point.`, `Du er på højde med ${w[3]} på samme tid.`);
+}
+function selfRowsHtml(B, metric) {
+  const max = Math.max(1, ...B.rows.map((r) => r.v));
+  return B.rows.map((r) => `<div class="arlbrow${r.k === 'now' ? ' me' : ''}" data-k="${r.k}"><div class="arwho"><div class="arnm">${esc(r.l)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</div><div class="arbar2" style="width:${(r.v / max * 100).toFixed(0)}%"></div></div><span class="arv">${metric === 'volume' ? fmtNum(r.v) : r.v}</span></div>`).join('');
+}
+/* ---------- Trade cards with friends (0.61) ----------
+   A code holds a picture in numbers of your card today: name, username, punches, workouts, year, streak and rank, and only what you let friends see.
+   Nothing goes to a server. The friend's app reads the code and keeps the card until a newer one comes. */
+const CARD_V = 1;
+const cardId = () => { const s = state.settings; if (!s.cardId) { s.cardId = Math.random().toString(36).slice(2, 10).padEnd(8, '0'); save(); } return s.cardId; }; // so a newer card takes the old one's place
+function cardSnap() {
+  const c = cardInfo(), f = privacy().friends, s = state.settings;
+  return [CARD_V, cardId(), [...(s.name || '')].slice(0, 40).join(''), s.username || '', c.w, f.workouts ? c.total : null, c.since, f.workouts ? c.st.n : null, f.ranks && c.rank ? c.rank.t : null, f.ranks && c.rank ? c.rank.div : null, dayNo(Date.now())];
+}
+const dayNo = (t) => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
+const cardCode = () => 'k' + spB64(new TextEncoder().encode(JSON.stringify(cardSnap())));
+const cardLink = (code) => location.origin + location.pathname + '#card=' + code;
+function cleanName2(v, n) { return [...String(v || '').replace(/[<>\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim()].slice(0, n).join(''); }
+function cardOk(x) { // a card from a code, a file or this phone's storage, cleaned; null when it is not one. It runs while the app starts, so it can't use TIERS, which comes later
+  if (!x || typeof x !== 'object') return null; const int = (v, a, b) => (Number.isInteger(v) && v >= a && v <= b ? v : null), y = new Date(Date.now()).getFullYear();
+  const id = /^[a-z0-9]{6,12}$/.test(x.id || '') ? x.id : null, w = int(x.w, 0, 20000), since = int(x.since, 1950, y + 1), t = Number.isFinite(x.t) && x.t > 1.6e12 && x.t < Date.now() + 2 * DAY ? x.t : null; if (!id || w === null || since === null || !t) return null;
+  const rt = int(x.rt, 0, 6), rd = int(x.rd, 1, 3);
+  return { id, name: cleanName2(x.name, 40), user: /^[A-Za-z0-9._]{1,21}$/.test(x.user || '') ? x.user : '', w, all: int(x.all, 0, 50000), since, st: int(x.st, 0, 3000), rt: rd ? rt : null, rd: rt === null ? null : rd, t, got: Number.isFinite(x.got) ? x.got : Date.now() };
+}
+function readCardCode(text) { // a whole link or just the code
+  const m = /(?:#card=|^)k([A-Za-z0-9_-]{30,600})\s*$/.exec(String(text || '').trim()); if (!m) return null;
+  try { const a = JSON.parse(new TextDecoder().decode(spUnB64(m[1]))); if (!Array.isArray(a) || a[0] !== CARD_V) return null;
+    return cardOk({ id: a[1], name: a[2], user: a[3], w: a[4], all: a[5], since: a[6], st: a[7], rt: a[8], rd: a[9], t: (() => { const d = new Date(a[10] * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()).getTime(); })() }); } catch (e) { return null; }
+}
+const friendCards = () => state.cards || [];
+const fcName = (f) => f.name || (f.user ? '@' + f.user : L('A friend', 'En ven'));
+const fcInfo = (f) => ({ ...cardOf(f.w), total: f.all === null ? f.w : f.all, name: fcName(f), user: f.user, since: f.since, st: { n: f.st || 0, per: 'week', need: 1 }, rank: f.rt === null ? null : { t: f.rt, div: f.rd } });
+const fcFront = (f, o = {}) => { const c = fcInfo(f); return cardFront(c, { noRank: !c.rank, workoutsHtml: f.all === null ? '–' : null, streakHtml: f.st === null ? '–' : null, label: L(`${fcName(f)}’s card: ${cardName(c.n)}, ${c.done} of ${c.size} punches`, `Kortet fra ${fcName(f)}: ${cardName(c.n)}, ${c.done} af ${c.size} klip`), ...o }); };
+const isApp = () => navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+function tradeSheetHtml() {
+  const code = cardCode(), q = QR.svg(cardLink(code), 148, L('Your card as a code', 'Dit kort som kode'));
+  return `<div class="spshh"><h2 id="mt">${L('Trade cards', 'Byt kort')}</h2><button class="spx" data-act="modalCancel" aria-label="${L('Close', 'Luk')}">${SP_X}</button></div>
+    <p class="spshp">${L('Your friend scans the code or opens your link and sees your card as it is today. It is not sent to a server.', 'Din ven scanner koden eller åbner dit link og ser dit kort, som det er i dag. Det bliver ikke sendt til en server.')}</p>
+    <div class="swapqr" id="swapQr">${q || `<span class="spqrno">${L('Too big for a code. Send the link instead.', 'For stort til en kode. Send linket i stedet.')}</span>`}</div>
+    <div class="spgrid sp50"><button class="spbtn" data-act="cardSend" id="cardSend">${SP_SHARE(18)}${L('Send link', 'Send link')}</button><button class="spbtn" data-act="cardCopy" id="cardCopy">${L('Copy code', 'Kopiér kode')}</button></div>
+    <h2 class="sph2"><label for="cardIn">${L('Got a code from a friend?', 'Har du fået en kode af en ven?')}</label></h2>
+    <div class="swapin"><input id="cardIn" class="text spin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${L('Paste the link or code', 'Indsæt linket eller koden')}"><button class="spbtn dark" data-act="cardPaste">${L('See card', 'Se kort')}</button></div>`;
+}
+function cardInHtml(f) { // a card that just came in: see it, then keep it
+  const old = friendCards().find((x) => x.id === f.id);
+  return `<h2 id="mt">${esc(L(`${fcName(f)}’s card`, `Kortet fra ${fcName(f)}`))}</h2><div class="swapcard">${fcFront(f)}</div>
+    <p id="cardInTxt">${esc(L(`As it was on ${fmtDate(f.t)}.`, `Som det var den ${fmtDate(f.t)}.`))} ${old ? L('It takes the place of the one you have.', 'Det erstatter det, du har.') : L('It stays on this phone.', 'Det bliver på denne telefon.')}</p>
+    <button class="btn" data-act="cardKeep" id="cardKeep">${old ? L('Update the card', 'Opdatér kortet') : L('Keep the card', 'Gem kortet')}</button>
+    ${isApp() ? '' : `<button class="btn ghost" data-act="cardCopyIn">${L('Copy code', 'Kopiér kode')}</button><p class="small muted">${L('Do you have KAJZEN on your home screen? Then copy the code, open the app there and paste it under Friends › Trade cards.', 'Har du KAJZEN på hjemmeskærmen? Så kopiér koden, åbn appen dér, og indsæt den under Venner › Byt kort.')}</p>`}
+    <button class="btn-quiet" data-act="modalCancel">${L('Not now', 'Ikke nu')}</button>`;
+}
+function openCardCode(text) {
+  const f = readCardCode(text); if (!f) { toast(L('That is not a card code', 'Det er ikke en kort-kode')); return false; }
+  if (f.id === state.settings.cardId) { toast(L('That is your own card', 'Det er dit eget kort')); return false; }
+  ui.cardIn = { f, code: /k[A-Za-z0-9_-]+\s*$/.exec(String(text).trim())[0].trim() }; $toast.classList.remove('show'); openSheet(cardInHtml(f), '.sheet .btn'); return true;
+}
+function cardFromLink() {
+  const m = /^#card=(k[A-Za-z0-9_-]+)$/.exec(location.hash || ''); if (!m) return;
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* the hash stays */ }
+  openCardCode(m[1]);
+}
+setTimeout(cardFromLink, 0); window.addEventListener('hashchange', cardFromLink);
+function vFriendCard() {
+  const f = friendCards().find((x) => x.id === ui.fcId); if (!f) { ui.screen = 'friends'; return vFriends(); }
+  const c = fcInfo(f), row = (k, v) => `<div class="arsh"><span>${k}</span><b>${esc(v)}</b></div>`;
+  return `<main class="screen tabbed ar arpub" id="friendCardPage">${arBar(backLabel(L('Friends', 'Venner')), '', undefined, 'friends')}
+    <section class="kpub" id="pubCard">${fcFront(f)}</section>
+    <h2 class="arh2">${esc(L(`On the card`, `På kortet`))}</h2>${row(L('Card', 'Kort'), `${c.n}, ${cardName(c.n)}`)}${row(L('Punches on it', 'Klip på det'), `${c.done} ${L('of', 'af')} ${c.size}`)}${f.user ? row(L('Username', 'Brugernavn'), '@' + f.user) : ''}${row(L('As it was on', 'Som det var'), fmtDate(f.t))}
+    <p class="arnote">${L('A card shows the day it was made. Ask for a new one to see how far your friend has come.', 'Et kort viser den dag, det blev lavet. Bed om et nyt for at se, hvor langt din ven er nået.')}</p>
+    <div class="ar2btn arpbtn"><button class="arbtn" data-act="cardForget" data-id="${esc(f.id)}">${L('Remove card', 'Fjern kort')}</button><button class="arbtn dark" data-act="cardSend">${L('Send my card', 'Send mit kort')}</button></div>
+  </main>${arTabs('arena')}`;
+}
+/* ---------- Your year in KAJZEN (0.61) ----------
+   The current year from December, the year before until then. Built from the same numbers as everything else (nums, historyScan). */
+const yearRange = (y) => ({ s: new Date(y, 0, 1).getTime(), e: new Date(y + 1, 0, 1).getTime() });
+const yearPick = () => { const d = new Date(Date.now()), y = d.getMonth() === 11 ? d.getFullYear() : d.getFullYear() - 1, r = yearRange(y); return nums(r.s, r.e).n ? y : null; };
+const yearOver = (y) => Date.now() >= yearRange(y).e;
+const yearSeenKey = (y) => y + (yearOver(y) ? '' : '-'); // seen in December: it comes once more when the year is over
+function yearDue() { const d = new Date(Date.now()), y = yearPick(); return y !== null && ((d.getMonth() === 11 && d.getDate() >= 26) || (d.getMonth() === 0 && d.getDate() <= 14)) && state.recapSeenY !== yearSeenKey(y) ? y : null; }
+const yearData = (y) => keep('year' + y, () => {
+  const r = yearRange(y), N = nums(r.s, r.e), all = punchDays(), days = all.filter((t) => t >= r.s && t < r.e), was = all.filter((t) => t < r.s).length;
+  const a = cardOf(was), b = cardOf(was + days.length), full = []; for (let k = a.n; k < b.n; k++) full.push(k);
+  const months = Array(12).fill(0); days.forEach((t) => { months[new Date(t).getMonth()]++; }); const bi = months.indexOf(Math.max(...months));
+  const wdn = Array(7).fill(0); days.forEach((t) => { wdn[(new Date(t).getDay() + 6) % 7]++; });
+  const wk = trainedWeeks(); let run = 0; for (let k = weekKey(r.e - 1); k >= weekKey(r.s); k = weekBefore(k)) { if (k <= Date.now() && wk.has(k)) { let n = 0; for (let x = k; x >= weekKey(r.s); x = weekBefore(x)) { if (wk.has(x)) n++; else if (!pausedWeek(x)) break; } run = Math.max(run, n); } }
+  const up = Object.keys(N.ex).filter((id) => !isCardio(id)).map((id) => { const S = liftSessions(id).filter((x) => x.t >= r.s && x.t < r.e); if (S.length < 3 || S[S.length - 1].t - S[0].t < 28 * DAY) return null; const top = S.reduce((m, x) => (x.e > m.e ? x : m), S[0]); return { id, pct: S[0].e > 0 ? top.e / S[0].e - 1 : 0, from: S[0].b, to: top.b, n: S.length }; }).filter((x) => x && x.pct > 0.005).sort((p, q) => q.pct - p.pct).slice(0, 3);
+  const top = Object.entries(N.ex).sort((p, q) => q[1] - p[1])[0];
+  return { per: 'year', y, r, N, days, months, bi, wd: wdn.indexOf(Math.max(...wdn)), full, stars: b.stars - a.stars, from: a, to: b, prs: historyScan().prs.filter((q) => q.t >= r.s && q.t < r.e), run, up, top: top ? { id: top[0], n: top[1] } : null, over: yearOver(y) };
+});
+const monthName = (i) => new Date(2026, i, 1).toLocaleDateString(LOC(), { month: 'long' });
+function yearSlides(d) {
+  const bg = (themeNow() === 'light' ? RECAP_BG_LIGHT : RECAP_BG)[0], out = [], add = (id, html, o = {}) => out.push({ id, html, bg, ...o }), y = d.y, P = d.days.length, name = state.settings.name, kick = L(`${y} in KAJZEN`, `${y} i KAJZEN`);
+  const fullN = d.full.length + d.stars, set = new Set(d.days), k1 = (n, a, b) => L(n === 1 ? a[0] : a[1], n === 1 ? b[0] : b[1]);
+  const till = d.over ? '' : L(' so far', ' indtil nu');
+  add('yintro', `${rhead(kick + till, L('Your year in review', 'Dit år i tal'), name ? esc(name) + ', ' + L('here is what it added up to.', 'her er, hvad det blev til.') : L('Here is what it added up to.', 'Her er, hvad det blev til.'))}
+    <div class="ryear" role="img" aria-label="${esc(L(`${P} days with a workout`, `${P} dage med træning`))}">${d.months.map((_, m) => { const len = new Date(y, m + 1, 0).getDate(); return `<div><span>${esc(monthName(m).charAt(0).toUpperCase())}</span>${Array.from({ length: 31 }, (_, i) => (i < len ? `<i${set.has(new Date(y, m, i + 1).getTime()) ? ' class="on"' : ''}></i>` : '<b></b>')).join('')}</div>`; }).join('')}</div>`);
+  add('ypunch', `${rhead(L('Punches', 'Klip'), `${rn(P)} ${k1(P, ['punch', 'punches'], ['klip', 'klip'])}`, L('Every punch is a day you trained.', 'Hvert klip er en dag, du har trænet.'))}
+    <div class="rtiles"><div><span>${L('Workouts', 'Træninger')}</span><b>${rn(d.N.n)}</b></div><div><span>${L('Time', 'Tid')}</span><b>${rn(Math.round(d.N.ms / 3600000))} ${L('h', 't')}</b></div><div><span>${L('Hard sets', 'Hårde sæt')}</span><b>${rn(d.N.sets)}</b></div><div><span>${L('Best streak', 'Bedste streak')}</span><b>${rn(d.run)} ${k1(d.run, ['week', 'weeks'], ['uge', 'uger'])}</b></div></div>`);
+  if (fullN) add('ycards', `${rhead(L('Full cards', 'Fulde kort'), `${rn(fullN)} ${k1(fullN, ['full card', 'full cards'], ['fuldt kort', 'fulde kort'])}`, esc(L(`From ${cardName(d.from.n)} to ${cardName(d.to.n)}.`, `Fra ${cardName(d.from.n)} til ${cardName(d.to.n)}.`)))}
+    <div class="rycards">${d.full.map((k) => miniCard(k)).join('')}${d.stars ? miniCard(TOP_CARD).repeat(d.stars) : ''}</div><div class="rkwrap">${cardFront(cardInfo(), { cls: 'rkc', noRank: true })}</div>`);
+  if (d.prs.length) add('yprs', `${rhead(L('Records', 'Rekorder'), `${rn(d.prs.length)} ${k1(d.prs.length, ['record', 'records'], ['rekord', 'rekorder'])}`, d.up.length ? L('You got the most stronger in these.', 'Du blev mest stærkere i de her.') : '')}
+    ${d.up.length ? rrows(d.up.map((x) => rrow(esc(exName(x.id)), `${esc(fmtSet(x.from, x.id))} → ${esc(fmtSet(x.to, x.id))}`, `<b class="rup">+${Math.round(x.pct * 100)}%</b>`))) : ''}`);
+  const mx = Math.max(1, ...d.months);
+  add('ymonth', `${rhead(L('Your best month', 'Din bedste måned'), esc(rcap(monthName(d.bi))), `${d.months[d.bi]} ${k1(d.months[d.bi], ['punch', 'punches'], ['klip', 'klip'])}`)}
+    <div class="rymon" role="img" aria-label="${esc(d.months.map((n, i) => `${monthName(i)} ${n}`).join(', '))}">${d.months.map((n, i) => `<div class="${i === d.bi ? 'top' : ''}"><b>${n || ''}</b><i style="height:${(n / mx * 100).toFixed(0)}%"></i><span>${esc(monthName(i).charAt(0).toUpperCase())}</span></div>`).join('')}</div>
+    ${rrows([rrow(L('The day you trained most', 'Den dag, du trænede mest'), null, `<b>${esc(rcap(L(WEEKDAYS[d.wd], PT_DAY_DA[d.wd])))}</b>`), d.top ? rrow(L('The exercise you did most', 'Den øvelse, du lavede mest'), null, `<b>${esc(exName(d.top.id))}</b>`) : ''])}`);
+  if (d.N.vol > 0) add('yvol', `${rhead(L('Lifted in all', 'Løftet i alt'), `${rn(Math.round(d.N.vol))} kg`, heavyLike(d.N.vol))}${d.N.heavy ? rrows([rrow(L('Heaviest set', 'Tungeste sæt'), esc(exName(d.N.heavy.id)), `<b>${fmtNum(d.N.heavy.kg)} kg</b>`)]) : ''}`);
+  add('youtro', `${rhead(kick + till, d.over ? L('On to the next one', 'Videre til det næste') : L('The year is not over yet', 'Året er ikke slut endnu'), '')}
+    <div class="rkwrap">${cardFront(cardInfo(), { cls: 'rkc' })}</div>
+    <div class="rtiles r3"><div><b>${rn(P)}</b><span>${L('punches', 'klip')}</span></div><div><b>${rn(fullN)}</b><span>${k1(fullN, ['full card', 'full cards'], ['fuldt kort', 'fulde kort'])}</span></div><div><b>${rn(d.prs.length)}</b><span>${k1(d.prs.length, ['record', 'records'], ['rekord', 'rekorder'])}</span></div></div>`, { again: true, share: true });
+  return out;
+}
+/* ---------- Share as a picture (0.61) ----------
+   Drawn on the phone, 1080 × 1350, black like the app. The card's pattern is read from its CSS and worked out point by point, so it looks the same on every phone. */
+const SI = { W: 1080, H: 1350, bg: {}, tok: 0 };
+const cssSplit = (t, sep) => { const out = []; let d = 0, c = ''; for (const ch of t) { if (ch === '(') d++; if (ch === ')') d--; if (!d && (sep === ' ' ? /\s/.test(ch) : ch === sep)) { if (c.trim()) out.push(c.trim()); c = ''; } else c += ch; } if (c.trim()) out.push(c.trim()); return out; };
+const cssRgb = (() => { let x = null; const memo = {}; return (t) => { if (memo[t]) return memo[t]; let m = /^rgba?\(([^)]+)\)$/.exec(t); if (!m) { if (t === 'transparent') return (memo[t] = [0, 0, 0, 0]); x = x || document.createElement('canvas').getContext('2d'); x.fillStyle = '#000'; x.fillStyle = t; const h = x.fillStyle; if (h[0] === '#') return (memo[t] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).concat(1)); m = /\(([^)]+)\)/.exec(h); } const v = m[1].split(/[\s,/]+/).filter(Boolean).map(parseFloat); return (memo[t] = [v[0], v[1], v[2], v[3] == null ? 1 : v[3]]); }; })();
+// one layer of a CSS background as a function of a point (in CSS px): it gives premultiplied r, g, b, a
+function cssLayer(txt, w, h) {
+  const m = /^(repeating-)?(linear|radial|conic)-gradient\((.*)\)$/s.exec(txt); if (!m) return null;
+  const rep = !!m[1], kind = m[2], A = cssSplit(m[3], ','), num = (v, of) => (/%$/.test(v) ? parseFloat(v) / 100 * of : parseFloat(v) || 0), at = (q) => { const z = cssSplit(q || '50% 50%', ' ').map((v) => ({ center: '50%', left: '0%', right: '100%', top: '0%', bottom: '100%' })[v] || v); return [num(z[0], w), num(z[1] || '50%', h)]; };
+  let len, pos, head = null; if (!/^(rgb|hsl|#|transparent|[a-z]+\s+-?[\d.]+(px|%)|white|black)/i.test(A[0]) || /^(from|at|circle|ellipse|to)\b/.test(A[0])) head = A.shift();
+  if (kind === 'linear') {
+    let a = 180; if (head) { a = /deg$/.test(head) ? parseFloat(head) : ({ 'to top': 0, 'to right': 90, 'to bottom': 180, 'to left': 270 })[head] ?? 180; }
+    const r = a * Math.PI / 180, sx = Math.sin(r), sy = -Math.cos(r); len = Math.abs(w * sx) + Math.abs(h * sy); pos = (x, y) => (x - w / 2) * sx + (y - h / 2) * sy + len / 2;
+  } else if (kind === 'conic') {
+    const f = /from\s+(-?[\d.]+)deg/.exec(head || ''), [cx, cy] = at((/at\s+(.+)$/.exec(head || '') || [])[1]), a0 = f ? +f[1] : 0; len = 360; pos = (x, y) => (((Math.atan2(x - cx, cy - y) * 180 / Math.PI - a0) % 360) + 360) % 360;
+  } else {
+    const [cx, cy] = at((/at\s+(.+)$/.exec(head || '') || [])[1]), sz = (head || '').replace(/at\s+.+$/, '').replace(/circle|ellipse|farthest-corner/g, '').trim(), fx = Math.max(cx, w - cx), fy = Math.max(cy, h - cy); let rx, ry;
+    if (sz) { const z = cssSplit(sz, ' '); rx = num(z[0], w); ry = num(z[1] || z[0], h); } else if (/circle/.test(head || '')) rx = ry = Math.hypot(fx, fy); else { rx = fx * Math.SQRT2; ry = fy * Math.SQRT2; }
+    len = rx; const q = rx / ry; pos = (x, y) => Math.hypot(x - cx, (y - cy) * q); if (!rep && rx < 6) pos.box = [cx - rx, cy - ry, cx + rx, cy + ry];
+  }
+  const st = []; A.forEach((q) => { const z = cssSplit(q, ' '), c = cssRgb(z[0]), ps = z.slice(1); if (!ps.length) st.push([c, null]); ps.forEach((v) => st.push([c, /deg$/.test(v) ? parseFloat(v) : num(v, len)])); });
+  if (st[0][1] === null) st[0][1] = 0; if (st[st.length - 1][1] === null) st[st.length - 1][1] = len;
+  let mx = -Infinity; st.forEach((q) => { if (q[1] !== null) { q[1] = Math.max(q[1], mx); mx = q[1]; } });
+  for (let i = 1; i < st.length; i++) if (st[i][1] === null) { let j = i; while (st[j][1] === null) j++; const a = st[i - 1][1], b = st[j][1], n = j - i + 1; for (let k = i; k < j; k++) st[k][1] = a + (b - a) * (k - i + 1) / n; }
+  const lo = st[0][1], hi = st[st.length - 1][1], N = 4096, T = new Float32Array((N + 1) * 4), sp = Math.max(1e-6, hi - lo); let j = 0;
+  for (let i = 0; i <= N; i++) { const t = lo + sp * i / N; while (j < st.length - 2 && t >= st[j + 1][1]) j++; const a = st[j], b = st[j + 1] || a, f = b[1] > a[1] ? Math.max(0, Math.min(1, (t - a[1]) / (b[1] - a[1]))) : 1, al = a[0][3] + (b[0][3] - a[0][3]) * f; for (let k = 0; k < 3; k++) T[i * 4 + k] = a[0][k] * a[0][3] + (b[0][k] * b[0][3] - a[0][k] * a[0][3]) * f; T[i * 4 + 3] = al; }
+  return { T, box: pos.box, at: (x, y) => { let t = pos(x, y) - lo; if (rep) t = ((t % sp) + sp) % sp; return Math.max(0, Math.min(N, Math.round(t / sp * N))) * 4; } };
+}
+function cardPattern(n, k = 3) { // the background of card n, 1050 × 642, or a third of that for the small ones; kept once drawn
+  const key = n + 'x' + k; if (SI.bg[key]) return SI.bg[key]; const w = 350, h = 214, el = document.createElement('div'); el.className = 'kc kc' + n; el.style.cssText = 'position:fixed;left:-999px;top:0;width:350px;height:214px;visibility:hidden'; document.body.appendChild(el);
+  const cs = getComputedStyle(el), im = cssSplit(cs.backgroundImage, ','), sz = cssSplit(cs.backgroundSize, ','), ps = cssSplit(cs.backgroundPosition, ','), rp = cssSplit(cs.backgroundRepeat, ','), base = cssRgb(cs.backgroundColor);
+  const V = { fg: cs.getPropertyValue('--cfg').trim() || '#fff', sub: cs.getPropertyValue('--csub').trim() || '#AEAEB2', ring: cs.getPropertyValue('--cring').trim() || '#fff', str: cs.getPropertyValue('--cstr').trim() || '#FF9F2E' }; el.remove();
+  const W = w * k, H = h * k, buf = new Float32Array(W * H * 3), of = (v, a) => (/%$/.test(v) ? parseFloat(v) / 100 * a : parseFloat(v) || 0); for (let i = 0; i < W * H; i++) for (let c = 0; c < 3; c++) buf[i * 3 + c] = base[3] ? base[c] : 0;
+  for (let q = im.length - 1; q >= 0; q--) { if (im[q] === 'none') continue;
+    const z = cssSplit(sz[q % sz.length] || 'auto', ' '), tw = !z[0] || z[0] === 'auto' ? w : of(z[0], w), th = !z[1] || z[1] === 'auto' ? (z[0] && z[0] !== 'auto' && !z[1] ? h : h) : of(z[1], h), G = cssLayer(im[q], tw, th); if (!G) continue;
+    const o = cssSplit(ps[q % ps.length] || '0% 0%', ' '), off = (v, a, t) => (/%$/.test(v) ? parseFloat(v) / 100 * (a - t) : parseFloat(v) || 0), ox = off(o[0], w, tw), oy = off(o[1] || '50%', h, th), no = /^no-repeat/.test(rp[q % rp.length] || 'repeat');
+    const b = no ? [ox, oy, ox + tw, oy + th] : G.box && tw === w ? G.box : [0, 0, w, h], x0 = Math.max(0, Math.floor(b[0] * k)), x1 = Math.min(W, Math.ceil(b[2] * k)), y0 = Math.max(0, Math.floor(b[1] * k)), y1 = Math.min(H, Math.ceil(b[3] * k)), T = G.T;
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let u = (x + .5) / k - ox, v = (y + .5) / k - oy; if (tw !== w || th !== h) { if (no && (u < 0 || v < 0 || u >= tw || v >= th)) continue; u = ((u % tw) + tw) % tw; v = ((v % th) + th) % th; }
+      const t = G.at(u, v), al = T[t + 3]; if (!al) continue; const i = (y * W + x) * 3; buf[i] = T[t] + buf[i] * (1 - al); buf[i + 1] = T[t + 1] + buf[i + 1] * (1 - al); buf[i + 2] = T[t + 2] + buf[i + 2] * (1 - al); } }
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), D = x.createImageData(W, H); for (let i = 0; i < W * H; i++) { D.data[i * 4] = buf[i * 3]; D.data[i * 4 + 1] = buf[i * 3 + 1]; D.data[i * 4 + 2] = buf[i * 3 + 2]; D.data[i * 4 + 3] = 255; } x.putImageData(D, 0, 0);
+  return (SI.bg[key] = { c, V });
+}
+const siFont = (x, w, z) => { x.font = `${w} ${z}px "Bricolage Grotesque", system-ui, sans-serif`; };
+function siText(x, t, px, py, w, z, col, o = {}) { // text from its top line; o: max width (smaller type, then …), right, sp (letter space). Gives the width
+  t = String(t); siFont(x, w, z); const wid = (q) => x.measureText(q).width + (o.sp || 0) * [...q].length;
+  if (o.max) { while (z > (o.min || z) && wid(t) > o.max) siFont(x, w, --z); if (wid(t) > o.max) { while ([...t].length > 1 && wid(t + '…') > o.max) t = [...t].slice(0, -1).join(''); t = t.trimEnd() + '…'; } }
+  x.fillStyle = col; x.textBaseline = 'alphabetic'; const W = wid(t), X = o.right ? px - W : px; if (o.sp) { let q = X; for (const ch of t) { x.fillText(ch, q, py); q += x.measureText(ch).width + o.sp; } } else x.fillText(t, X, py); return W;
+}
+function siRound(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+const SI_FLAME = 'M32 2c4 14 22 24 22 46a22 22 0 0 1-44 0c0-12 7-20 12-26 1 8 4 12 8 14-2-14 0-24 2-34z';
+function siCard(x, c, X, Y, W, o = {}) { // the front of a card; small: only the pattern and the word
+  const P = cardPattern(c.n, o.small ? 1 : 3), V = P.V, u = W / 350, H = 214 * u, f = cardFamily(c.n);
+  x.save(); siRound(x, X, Y, W, H, 22 * u); x.clip(); x.drawImage(P.c, X, Y, W, H);
+  x.globalAlpha = .12; x.strokeStyle = x.fillStyle = V.ring; const rx = X + (350 + 78 - 95) * u, ry = Y + (214 + 64 - 95) * u; [[87.4, 13.3], [57, 3.8]].forEach(([r, l]) => { x.lineWidth = l * u; x.beginPath(); x.arc(rx, ry, r * u, 0, 7); x.stroke(); }); x.beginPath(); x.arc(rx, ry, 17.1 * u, 0, 7); x.fill(); x.globalAlpha = 1;
+  if (![8, 9].includes(c.n)) { x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 3 * u; }
+  siText(x, 'KAJZEN', X + 22 * u, Y + 38 * u, 800, 22 * u, V.fg, { sp: .4 * u });
+  if (!o.small) {
+    let q = X + 22 * u + siText(x, f.face, X + 22 * u, Y + 53.5 * u, 400, 10 * u, V.sub, { sp: 3.2 * u }) + 5 * u; x.shadowBlur = 0;
+    if (f.step != null) [0, 1, 2].forEach((i) => { x.globalAlpha = i <= f.step ? 1 : .3; x.fillStyle = V.ring; siRound(x, q + i * 13 * u, Y + 48.5 * u, 10 * u, 3 * u, 1.5 * u); x.fill(); }); x.globalAlpha = 1;
+    if (c.rank) { const t = TIERS[c.rank.t], l = rankName(c.rank); siFont(x, 600, 13 * u); const w = x.measureText(l).width + 20 * u; x.fillStyle = t.fill; siRound(x, X + W - 22 * u - w, Y + 20 * u, w, 28 * u, 14 * u); x.fill(); siText(x, l, X + W - 12 * u - w, Y + 38.6 * u, 600, 13 * u, t.ring); }
+    if (![8, 9].includes(c.n)) x.shadowBlur = 3 * u;
+    siText(x, c.name, X + 22 * u, Y + 140 * u, 700, 26 * u, V.fg, { max: 300 * u, min: 15 * u });
+    let sx = X + 22 * u; [[L('Workouts', 'Træninger'), String(o.works != null ? o.works : c.total)], [L('Member since', 'Medlem siden'), String(c.since)], ['Streak', streakShort(c.st)]].forEach(([k, v], i) => {
+      const a = siText(x, k, sx, Y + 163 * u, 400, 12 * u, V.sub); let d = 0; if (i === 2) { x.save(); x.shadowBlur = 0; x.translate(sx, Y + 172 * u); x.scale(13 * u / 64, 16 * u / 80); x.fillStyle = V.str; x.fill(new Path2D(SI_FLAME)); x.restore(); d = 17 * u; }
+      const b = siText(x, v, sx + d, Y + 188 * u, 700, 22 * u, i === 2 ? V.str : V.fg) + d; sx += Math.max(a, b) + 28 * u; });
+  }
+  x.restore(); x.strokeStyle = 'rgba(255,255,255,.16)'; x.lineWidth = 2; siRound(x, X + 1, Y + 1, W - 2, H - 2, 22 * u); x.stroke();
+}
+const siWrap = (x, t, w, z, max, lines) => { siFont(x, w, z); const out = []; let c = ''; String(t).split(/\s+/).forEach((q) => { const n = c ? c + ' ' + q : q; if (x.measureText(n).width > max && c) { out.push(c); c = q; } else c = n; }); if (c) out.push(c); if (out.length > lines) { out[lines - 1] = out.slice(lines - 1).join(' '); out.length = lines; } return out; };
+const siPrs = (w) => (w ? recordsAll().get(w) || [] : []);
+const siLastPr = (exId) => { for (let i = state.history.length - 1; i >= 0; i--) { const w = state.history[i]; if (siPrs(w).some((q) => !exId || q.exId === exId)) return w; } return null; };
+const siGain = (q) => { const bw = !(q.set.kg > 0) && !isAssist(q.exId), a = bw ? q.prior.reps : e1(q.prior, q.exId, q.bw), b = bw ? q.set.reps : e1(q.set, q.exId, q.bw); return a > 0 ? Math.round((b / a - 1) * 100) : 0; };
+async function siPaint(o) { // o: { k: card | workout | record | year, id, ex, y, hide }
+  await Promise.all([400, 600, 700, 800].map((w) => document.fonts.load(`${w} 40px "Bricolage Grotesque"`, 'Aæ–'))).catch(() => {});
+  const c = document.createElement('canvas'); c.width = SI.W; c.height = SI.H; const x = c.getContext('2d'), G = '#AEAEB2', F = '#fff', M = 80, IW = SI.W - 2 * M, card = { ...cardInfo() }; if (!state.settings.name) card.name = state.settings.username ? '@' + state.settings.username : ''; x.fillStyle = '#000'; x.fillRect(0, 0, SI.W, SI.H);
+  const foot = (mini) => { siText(x, 'KAJZEN', M, 1262, 800, 46, F, { sp: 1 }); siText(x, 'TRAINING CLUB', M, 1292, 400, 18, G, { sp: 6 }); if (mini) siCard(x, card, SI.W - M - 180, 1186, 180, { small: true }); };
+  const w = o.id ? state.history.find((q) => q.id === o.id) : null;
+  if (o.k === 'card') {
+    siCard(x, card, M, 90, IW); const top = 90 + 214 * IW / 350; siText(x, L(`Card ${card.n}, ${cardName(card.n)}`, `Kort ${card.n}, ${cardName(card.n)}`), M, top + 118, 800, 64, F, { max: IW, min: 44 });
+    siText(x, `${card.done} ${L('of', 'af')} ${card.size} ${L('punches', 'klip')}`, M, top + 172, 400, 36, G);
+    const cols = card.size > 15 ? 10 : 5, d = cols === 10 ? 50 : 84, g = cols === 10 ? (IW - 500) / 9 : 32, hy = top + 226; for (let i = 0; i < card.size; i++) { const on = i < card.done; x.beginPath(); x.arc(M + (i % cols) * (d + g) + d / 2, hy + Math.floor(i / cols) * (d + (cols === 10 ? 10 : 18)) + d / 2, d / 2 - (on ? 0 : 1.5), 0, 7); if (on) { x.fillStyle = F; x.fill(); } else { x.strokeStyle = '#5a5a5f'; x.lineWidth = 3; x.stroke(); } }
+    foot(false);
+  } else if (o.k === 'workout' && w) {
+    siText(x, rcap(new Date(w.start).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' })), M, 130, 400, 36, G);
+    let y = 130; siWrap(x, w.name, 800, 96, IW, 2).forEach((l) => { y += 104; siText(x, l, M, y, 800, 96, F, { max: IW, min: 56 }); });
+    const N = wNum(w), P = siPrs(w), st = [[L('Time', 'Tid'), fmtDur(durOf(w))], [L('Sets', 'Sæt'), String(setsOf(w))], o.hide || !(N.vol > 0) ? [L('Exercises', 'Øvelser'), String(w.ex.length)] : [L('Volume', 'Volumen'), fmtNum(Math.round(N.vol)) + ' kg']];
+    y += 76; const cw = [0, IW * .36, IW * .6]; st.forEach(([k, v], i) => { siText(x, k, M + cw[i], y, 400, 32, G); siText(x, v, M + cw[i], y + 66, 700, 60, F, { max: (cw[i + 1] || IW) - cw[i] - 24, min: 34 }); });
+    y += 116; const room = Math.floor((1150 - y) / 78), many = w.ex.length > room, list = w.ex.slice(0, many ? room - 1 : room), rh = Math.min(104, Math.floor((1150 - y) / Math.max(1, list.length + (many ? 1 : 0)))), rz = rh > 92 ? 44 : 38, by = rh / 2 + 13;
+    const line = (yy) => { x.fillStyle = '#2C2C2E'; x.fillRect(M, yy, IW, 2); }; list.forEach((e) => { line(y); const b = isCardio(e.exId) ? null : bestSet(e.sets, e.exId), pr = P.some((q) => q.exId === e.exId), n = e.sets.filter((q) => !isWarm(q)).length, r = isCardio(e.exId) ? fmtCardio(cardioTotal(e.sets)) : o.hide || !b ? `${n} ${L(n === 1 ? 'set' : 'sets', 'sæt')}` : fmtSet(b, e.exId);
+      const rw = siText(x, r, SI.W - M, y + by, 700, rz, F, { right: true }); let lw = IW - rw - 30; if (pr) lw -= 80; const nw = siText(x, exName(e.exId), M, y + by, 400, rz, F, { max: lw, min: 30 }); if (pr) { x.fillStyle = F; siRound(x, M + nw + 18, y + by - 28, 58, 34, 10); x.fill(); siText(x, 'PR', M + nw + 31, y + by - 2, 800, 24, '#000'); } y += rh; });
+    if (many) { line(y); const m = w.ex.length - list.length; siText(x, L(`+ ${m} more`, `+ ${m} mere`), M, y + by, 400, rz, G); }
+    foot(true);
+  } else if (o.k === 'record' && w) {
+    const P = siPrs(w), q = P.find((z) => z.exId === o.ex) || P[0]; if (!q) return null; const pct = siGain(q), bw = !(q.set.kg > 0) && !isAssist(q.exId), kgs = isAssist(q.exId) ? '−' + fmtNum(q.set.kg) : fmtNum(q.set.kg);
+    siText(x, L('New record', 'Ny rekord'), M, 150, 400, 44, G); let y = 160; siWrap(x, exName(q.exId), 800, 100, IW, 2).forEach((l) => { y += 106; siText(x, l, M, y, 800, 100, F, { max: IW, min: 60 }); });
+    y = Math.max(y + 330, 700);
+    if (o.hide && !bw) { const first = !(q.prior.kg > 0) && !isAssist(q.exId); siText(x, first || pct < 1 ? L('Stronger', 'Stærkere') : `+${pct}%`, M, y, 800, first || pct < 1 ? 170 : 300, F, { max: IW, min: 120 }); siText(x, first ? L('First time with weight on', 'Første gang med vægt på') : L('than my old record', first || pct < 1 ? 'end min gamle rekord' : 'mod min gamle rekord'), M, y + 86, 400, 46, G); }
+    else { const big = bw ? String(q.set.reps) : kgs; const bwid = siText(x, big, M, y, 800, 300, F, { max: IW - 260, min: 170 }); siText(x, bw ? 'reps' : 'kg', M + bwid + 26, y, 700, 90, F); siText(x, bw ? L(`Before: ${q.prior.reps} reps`, `Før: ${q.prior.reps} reps`) : `× ${q.set.reps} reps`, M, y + 100, 700, 64, bw ? G : F); if (!bw) siText(x, `${L('Before', 'Før')}: ${fmtSet(q.prior, q.exId)}`, M, y + 176, 400, 40, G); }
+    siText(x, fmtDate(w.start), M, 1120, 400, 36, G); foot(true);
+  } else if (o.k === 'year') {
+    const d = yearData(o.y), fullN = d.full.length + d.stars; siText(x, L('My year in KAJZEN', 'Mit år i KAJZEN'), M, 140, 400, 44, G); siText(x, String(o.y), M, 370, 800, 260, F);
+    const T = [[fmtNum(d.days.length), L('punches', 'klip')], [String(fullN), L(fullN === 1 ? 'full card' : 'full cards', fullN === 1 ? 'fuldt kort' : 'fulde kort')], [fmtNum(d.prs.length), L(d.prs.length === 1 ? 'record' : 'records', d.prs.length === 1 ? 'rekord' : 'rekorder')], [`${fmtNum(Math.round(d.N.ms / 3600000))} ${L('hours', 'timer')}`, L('trained', 'trænet')], [rcap(monthName(d.bi)), L('best month', 'bedste måned')], o.hide || !(d.N.vol > 0) ? [`${d.run} ${L(d.run === 1 ? 'week' : 'weeks', d.run === 1 ? 'uge' : 'uger')}`, L('best streak', 'bedste streak')] : [`${fmtNum(Math.round(d.N.vol / 1000))} ${L('tons', 'ton')}`, L('lifted in all', 'løftet i alt')]];
+    const tw = (IW - 24) / 2; T.forEach(([v, k], i) => { const a = M + (i % 2) * (tw + 24), b = 440 + Math.floor(i / 2) * 196; x.fillStyle = '#1C1C1E'; siRound(x, a, b, tw, 172, 32); x.fill(); siText(x, v, a + 32, b + 88, 800, 70, F, { max: tw - 64, min: 40 }); siText(x, k, a + 32, b + 138, 400, 34, G); });
+    const ks = [...d.full, ...Array(d.stars).fill(TOP_CARD)].slice(-7), mw = 112; ks.forEach((n, i) => { const P = cardPattern(n, 1), a = M + i * (mw + 14); x.save(); siRound(x, a, 1050, mw, 68, 9); x.clip(); x.drawImage(P.c, a, 1050, mw, 68); x.restore(); x.strokeStyle = 'rgba(255,255,255,.16)'; x.lineWidth = 2; siRound(x, a, 1050, mw, 68, 9); x.stroke(); });
+    foot(true);
+  } else return null;
+  return c;
+}
+const siHide = () => state.settings.shareHide === true;
+function siKinds() { const q = ui.si; if (q.k === 'year') return []; return [['card', L('Card', 'Kort')], ...(q.wid ? [['workout', L('Workout', 'Træning')]] : []), ...(q.rid ? [['record', L('Record', 'Rekord')]] : [])]; }
+const siAlt = () => ({ card: L('Picture of your card', 'Billede af dit kort'), workout: L('Picture of your workout', 'Billede af din træning'), record: L('Picture of your record', 'Billede af din rekord'), year: L('Picture of your year', 'Billede af dit år') })[ui.si.k];
+function siSheetHtml() {
+  const q = ui.si, K = siKinds(), pw = q.k === 'record' && q.rid ? siPrs(state.history.find((w) => w.id === q.rid)) : [];
+  return `<div class="spshh"><h2 id="mt">${L('Share as a picture', 'Del som billede')}</h2><button class="spx" data-act="modalCancel" aria-label="${L('Close', 'Luk')}">${SP_X}</button></div>
+    ${K.length > 1 ? `<div class="seg" role="group" aria-label="${L('What to share', 'Hvad du deler')}" id="siKinds">${K.map(([k, t]) => `<button data-act="siKind" data-k="${k}" aria-pressed="${q.k === k}">${t}</button>`).join('')}</div>` : ''}
+    ${pw.length > 1 ? `<div class="kachips siex" data-nodrag>${pw.map((z) => `<button class="kachip" data-act="siEx" data-id="${esc(z.exId)}" aria-pressed="${(q.ex || pw[0].exId) === z.exId}">${esc(exName(z.exId))}</button>`).join('')}</div>` : ''}
+    <div class="sipic" id="siPic" aria-busy="true"></div>
+    ${q.k === 'card' ? '' : `<div class="siopt"><span>${L('Hide the weights', 'Skjul vægtene')}</span>${switchHtml(siHide(), 'siHide', L('Hide the weights', 'Skjul vægtene'))}</div>`}
+    <button class="btn" data-act="siShare" id="siShare" disabled>${L('Share', 'Del')}</button>`;
+}
+async function siDraw() { // the picture is ready before you tap Share: a phone only opens the share menu right after a tap
+  const q = ui.si, tok = ++SI.tok; if (!q) return; const b0 = document.getElementById('siShare'); if (b0) b0.disabled = true; q.blob = null;
+  await new Promise((r) => setTimeout(r, 30)); let c = null; try { c = await siPaint({ k: q.k, id: q.k === 'record' ? q.rid : q.wid, ex: q.ex, y: q.y, hide: siHide() }); } catch (e) { c = null; }
+  if (tok !== SI.tok || ui.si !== q) return; const el = document.getElementById('siPic'); if (!c) { if (el) { el.removeAttribute('aria-busy'); el.textContent = L('The picture could not be made', 'Billedet kunne ikke laves'); } return; }
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png')); if (tok !== SI.tok || ui.si !== q || !blob) return; q.blob = blob; if (SI.url) URL.revokeObjectURL(SI.url); SI.url = URL.createObjectURL(blob);
+  if (el) { el.innerHTML = `<img id="siImg" src="${SI.url}" alt="${esc(siAlt())}" width="1080" height="1350">`; el.removeAttribute('aria-busy'); } const b = document.getElementById('siShare'); if (b) b.disabled = false;
+}
+const siName = () => `kajzen-${{ card: L('card', 'kort'), workout: L('workout', 'traening'), record: L('record', 'rekord'), year: String(ui.si.y) }[ui.si.k]}.png`;
 
 /* ---------- exercise pictures ----------
    Every exercise shows the drawn body figure with its muscles (exMuscleFig). The app uses no images from others. */
@@ -10268,7 +10581,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '26 December 2026', da: '26. december 2026', v: '0.60' };
+const PRIVACY_UPDATED = { en: '26 December 2026', da: '26. december 2026', v: '0.61' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -10286,17 +10599,20 @@ const PRIVACY = [
     ['If you add a reminder to your calendar, the app makes a calendar file with the weekdays and times you usually train. It is made on the phone, and you add it yourself. If your calendar is shared or synced, the events are too.', 'Hvis du lægger en påmindelse i din kalender, laver appen en kalenderfil med de ugedage og tidspunkter, du plejer at træne. Den laves på telefonen, og du lægger den selv ind. Er din kalender delt eller synkroniseret, er begivenhederne det også.'],
     ['The friend code on the back of your card is a QR code of a link to the app with your username. It holds nothing else, and it is only made when you have a username. Whoever scans it gets your username; if they open it in KAJZEN, their phone keeps it until accounts open.', 'Vennekoden bag på dit kort er en QR-kode med et link til appen og dit brugernavn. Den rummer intet andet og laves kun, når du har et brugernavn. Den, der scanner den, får dit brugernavn; åbner de den i KAJZEN, gemmer deres telefon det, indtil konti åbner.'],
     ['When you share a split, the link or QR code holds the split itself: its name, days, exercises, sets and rep ranges, and your username as the sender. It never holds your weights or anything else. Nothing is sent to a server; whoever gets the link or scans the code can read it.', 'Når du deler et split, indeholder linket eller QR-koden selve splittet: navn, dage, øvelser, sæt og rep-intervaller, og dit brugernavn som afsender. Det indeholder aldrig dine vægte eller andet. Intet sendes til en server; den, der får linket eller scanner koden, kan læse det.'],
-    ['Your choices of what friends may see (workouts and streak, ranks, splits, lifts and records, body weight, progress photos) are kept on this phone. Until accounts open, nothing is shown to anyone.', 'Dine valg af, hvad venner må se (træninger og streak, ranks, splits, løft og rekorder, kropsvægt, fremskridtsbilleder), gemmes på denne telefon. Indtil konti åbner, vises intet for nogen.'],
+    ['When you trade cards, the link or QR code holds what your card shows: your name, your username, your punches, the year you started, the date, and your number of workouts, streak and rank if you let friends see them. It also holds a random number, so a newer card can take the place of the old one. It never holds your weights, your body weight or your workouts. Nothing is sent to a server; whoever gets the link or scans the code can read it.', 'Når du bytter kort, indeholder linket eller QR-koden det, dit kort viser: dit navn, dit brugernavn, dine klip, det år, du startede, datoen, og dit antal træninger, din streak og din rank, hvis du lader venner se dem. Den indeholder også et tilfældigt nummer, så et nyere kort kan erstatte det gamle. Den indeholder aldrig dine vægte, din kropsvægt eller dine træninger. Intet sendes til en server; den, der får linket eller scanner koden, kan læse det.'],
+    ['Cards you keep from friends stay on this phone until you remove them.', 'Kort, du gemmer fra venner, bliver på denne telefon, indtil du fjerner dem.'],
+    ['Your choices of what friends may see (workouts and streak, ranks, splits, lifts and records, body weight, progress photos) are kept on this phone. Until accounts open, they only decide what is on the cards you send.', 'Dine valg af, hvad venner må se (træninger og streak, ranks, splits, løft og rekorder, kropsvægt, fremskridtsbilleder), gemmes på denne telefon. Indtil konti åbner, bestemmer de kun, hvad der står på de kort, du sender.'],
     ['A copy of the app itself so it works offline, with its font. It holds no personal data. The font is part of the app, so nothing is fetched from Google Fonts or any other site.', 'En kopi af selve appen, så den virker offline, med dens skrifttype. Den indeholder ingen personlige data. Skrifttypen er en del af appen, så intet hentes fra Google Fonts eller noget andet sted.']]],
   ['What the app sends', 'Hvad appen sender', [
     ['Nothing. There are no ads, no trackers and no cookies. The usage analytics switch is off by default, and nothing is sent in this version even when it is on.', 'Intet. Der er ingen reklamer, ingen sporing og ingen cookies. Kontakten for brugsstatistik er slået fra fra start, og intet bliver sendt i denne version, heller ikke når den er slået til.'],
     ['The muscle pictures are drawn by the app itself, so showing them loads nothing from anywhere.', 'Muskelbillederne tegnes af appen selv, så der hentes intet, når de vises.'],
     ['Your country is suggested from your phone’s language setting. That happens on the phone.', 'Dit land bliver foreslået ud fra telefonens sprogindstilling. Det sker på telefonen.'],
     ['The web version does not connect to Apple Health.', 'Webversionen forbinder ikke til Apple Health.'],
-    ['Features with friends need a server and are not live yet. This policy will be updated before any of them sends data.', 'Funktioner med venner kræver en server og er ikke slået til endnu. Politikken bliver opdateret, før nogen af dem sender data.']]],
+    ['Cards you trade go straight from you to your friend. Other features with friends need a server and are not live yet. This policy will be updated before any of them sends data.', 'Kort, du bytter, går direkte fra dig til din ven. Andre funktioner med venner kræver en server og er ikke slået til endnu. Politikken bliver opdateret, før nogen af dem sender data.']]],
   ['Files you share', 'Filer, du deler', [
+    ['When you share as a picture, the picture is made on the phone, and you decide where it goes. It shows what you see in the preview, and never your body weight.', 'Når du deler som billede, bliver billedet lavet på telefonen, og du bestemmer selv, hvor det skal hen. Det viser det, du ser i forhåndsvisningen, og aldrig din kropsvægt.'],
     ['When you export your workouts or share a split, you get a CSV file and decide yourself where it goes. When you import a file, it is read on the phone.', 'Når du eksporterer dine træninger eller deler et split, får du en CSV-fil og bestemmer selv, hvor den skal hen. Når du importerer en fil, bliver den læst på telefonen.'],
-    ['Export your whole profile makes one file with everything the app keeps about you: profile, body weight and measurements, goals, splits, workouts, notes, settings and, if you want, your pictures. The file is not encrypted, and it is made on the phone. You decide where it goes. How you signed in is not in it. When you restore from a file, it is read on the phone and replaces what is there.', 'Eksportér hele din profil laver én fil med alt, hvad appen gemmer om dig: profil, kropsvægt og mål, dine mål, splits, træninger, noter, indstillinger og, hvis du vil, dine billeder. Filen er ikke krypteret, og den laves på telefonen. Du bestemmer selv, hvor den skal hen. Den viser ikke, hvordan du er logget ind. Når du gendanner fra en fil, bliver den læst på telefonen og erstatter det, der er der.']]],
+    ['Export your whole profile makes one file with everything the app keeps about you: profile, body weight and measurements, goals, splits, workouts, notes, settings, friends’ cards you have kept and, if you want, your pictures. The file is not encrypted, and it is made on the phone. You decide where it goes. How you signed in is not in it. When you restore from a file, it is read on the phone and replaces what is there.', 'Eksportér hele din profil laver én fil med alt, hvad appen gemmer om dig: profil, kropsvægt og mål, dine mål, splits, træninger, noter, indstillinger, kort, du har gemt fra venner, og, hvis du vil, dine billeder. Filen er ikke krypteret, og den laves på telefonen. Du bestemmer selv, hvor den skal hen. Den viser ikke, hvordan du er logget ind. Når du gendanner fra en fil, bliver den læst på telefonen og erstatter det, der er der.']]],
   ['Contact us', 'Kontakt os', [
     ['Contact us writes an email in your own mail app. Nothing is sent unless you send it. If you tick it, the email also holds the app version and your phone and browser model, never your workouts. Your address and message are used only to answer you.', 'Kontakt os skriver en mail i din egen mail-app. Intet bliver sendt, medmindre du sender den. Hvis du slår det til, indeholder mailen også appversionen og din telefon- og browsermodel, aldrig dine træninger. Din adresse og besked bruges kun til at svare dig.']]],
   ['Hosting', 'Hosting', [
@@ -10316,8 +10632,16 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.60';
+const VERSION = '0.61';
 const CHANGELOG = [
+  ['0.61', [
+    ['Your year in KAJZEN: punches, full cards, records and your best month. Find it in the menu on Today under Recaps', 'Året i KAJZEN: klip, fulde kort, rekorder og din bedste måned. Find det i menuen på I dag under Opsummeringer'],
+    ['Share your card, a workout, a record or your year as a picture. You can hide the weights', 'Del dit kort, en træning, en rekord eller dit år som billede. Du kan skjule vægtene'],
+    ['Trade cards with friends: send a link or a code with your card as it is today. It works without a server. Find it in Arena › Friends', 'Byt kort med venner: Send et link eller en kode med dit kort, som det er i dag. Det virker uden en server. Find det i Arena › Venner'],
+    ['Punches that remember: turn your card and tap the punches to see the day and the workout behind each one. It works for full cards too', 'Klip, der husker: Vend dit kort, og tryk på klippene for at se dagen og træningen bag hvert af dem. Det virker også for fulde kort'],
+    ['You against you: this week, month or year against the last one and your best. It takes the place of the example friends in Arena', 'Dig mod dig: denne uge, måned eller år mod den sidste og din bedste. Det erstatter eksempelvennerne i Arena'],
+    ['Help from an assisted machine shows with a minus in your history and in finished workouts too', 'Hjælp fra en assisteret maskine står nu også med minus i din historik og i færdige træninger']
+  ]],
   ['0.60', [
     ['Pause for a holiday, illness or an injury. Your streak stays, reminders keep quiet, and your first workouts back start lighter. Find it in the menu on Today or under Settings › Training', 'Pause til ferie, sygdom eller en skade. Din streak bliver stående, påmindelserne er stille, og de første træninger tilbage starter lettere. Find den i menuen på I dag eller under Indstillinger › Træning'],
     ['Every muscle an exercise works now counts: the red ones in the picture get a whole set, the ones that help get half. Your glutes no longer stand as ready right after squats and deadlifts', 'Alle muskler, en øvelse rammer, tæller nu med: De røde på billedet får et helt sæt, og hjælpemusklerne får et halvt. Dine baller står ikke længere som klar lige efter squat og dødløft'],
@@ -10784,6 +11108,7 @@ function vChangelog() {
 }
 
 const VIEWS = { workouts: vWorkouts, cardIntro: () => vCardIntro(), cardGuide: vCardGuide, setAccount: vSetAccount, login: () => vLogin(true), contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setLang: vSetLang, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, patterns: vPatterns, lift: vLift, tourIntro: vTourIntro, review: vReview, howCalc: vHowCalc, settings: vSettings, privacy: vPrivacy };
+Object.assign(VIEWS, { punches: vPunches, friendCard: vFriendCard }); FAQ_OF.punches = 'profile'; FAQ_OF.friendCard = 'friends';
 Object.assign(VIEWS, { pause: vPause, weights: vWeights }); FAQ_OF.pause = 'today'; FAQ_OF.weights = 'profile';
 Object.assign(VIEWS, { whoSees: vWhoSees, rescue: vRescue }); FAQ_OF.whoSees = 'settings'; FAQ_OF.setAccount = FAQ_OF.setAccount || 'settings';
 /* The language is your choice under Settings › Language. A new user starts in Danish on a Danish phone, in English on any other.
@@ -11460,7 +11785,7 @@ function parseCsv(text, sep) {
   return rows.filter((r) => r.some((x) => x.trim() !== ''));
 }
 function downloadFile(text, name, type) {
-  const url = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' })); const link = document.createElement('a');
+  const url = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], { type: type + ';charset=utf-8' })); const link = document.createElement('a');
   link.href = url; link.download = name; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function exportCsv() {
@@ -12571,6 +12896,33 @@ const A = {
   pubCopySplit() { toast(L('Copying a friend’s split starts with the server update', 'At kopiere en vens split starter med serveropdateringen')); },
   pubTrain() { toast(L('Training together starts with the server update', 'At træne sammen starter med serveropdateringen')); },
   scanFriend() { toast(L('Point your phone camera at the code on the back of a friend’s card', 'Ret telefonens kamera mod koden bag på en vens kort')); },
+  // trade cards
+  swapCards() { openSheet(tradeSheetHtml(), '#mt', 'spsheet'); },
+  async cardSend() { const url = cardLink(cardCode());
+    try { if (navigator.share) { await navigator.share({ title: L('My KAJZEN card', 'Mit KAJZEN-kort'), url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); toast(L('Link copied', 'Link kopieret')); } catch (e) { toast(L('Could not copy the link', 'Linket kunne ikke kopieres')); } },
+  async cardCopy() { try { await navigator.clipboard.writeText(cardLink(cardCode())); toast(L('Code copied. Your friend pastes it under Friends › Trade cards', 'Koden er kopieret. Din ven indsætter den under Venner › Byt kort')); } catch (e) { toast(L('Could not copy the code', 'Koden kunne ikke kopieres')); } },
+  async cardCopyIn() { try { await navigator.clipboard.writeText(ui.cardIn.code); toast(L('Code copied', 'Koden er kopieret')); } catch (e) { toast(L('Could not copy the code', 'Koden kunne ikke kopieres')); } },
+  cardPaste() { const el = document.getElementById('cardIn'), v = el ? el.value.trim() : ''; if (!v) { if (el) el.focus(); return; } if (!readCardCode(v)) { toast(L('That is not a card code', 'Det er ikke en kort-kode')); return; } closeModal(); openCardCode(v); },
+  cardKeep() { const q = ui.cardIn; if (!q) return; const old = friendCards().find((x) => x.id === q.f.id); if (old && old.t > q.f.t) { closeModal(); toast(L('You already have a newer card', 'Du har allerede et nyere kort')); return; }
+    state.cards = [...friendCards().filter((x) => x.id !== q.f.id), { ...q.f, got: Date.now() }].slice(-200); ui.cardIn = null; closeModal(); numReset(); syncBadges(); save(true); if (state.settings.onboarded && !state.active) { ui.stack = []; tab('friends'); } else render(); toast(L(`${fcName(q.f)} is among your friends`, `${fcName(q.f)} er blandt dine venner`)); },
+  openFriendCard(d) { ui.fcId = d.id; go('friendCard'); window.scrollTo(0, 0); },
+  cardForget(d) { const was = state.cards; state.cards = was.filter((x) => x.id !== d.id); numReset(); syncBadges(); save(true); back(); toast(L('Card removed', 'Kortet er fjernet'), () => { state.cards = was; }); },
+  // punches
+  openPunches(d) { const cur = cardOf(punchCount()), n = Number(d && d.n) || cur.n; ui.pc = { n, s: n === cur.n ? cur.stars : 0 }; closeModal(); go('punches'); window.scrollTo(0, 0); },
+  punchCard(d) { ui.pc = { n: Number(d.n), s: Number(d.s) || 0 }; render(); },
+  openPunch(d) { const W = punchWorkouts(Number(d.t)); if (!W.length) return; if (W.length === 1) { A.openWorkout({ id: W[0].id }); return; }
+    openSheet(`<h2 id="mt">${esc(fmtDate(Number(d.t)))}</h2><div class="list">${W.map((w) => `<button class="row" data-act="punchGo" data-id="${esc(w.id)}"><span class="row-main">${esc(w.name)}</span><span class="right">${setsOf(w)} ${L('sets', 'sæt')}</span></button>`).join('')}</div><button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`, '.sheet .row'); },
+  punchGo(d) { closeModal(); A.openWorkout(d); },
+  // a picture to share
+  shareImg(d) { const H = state.history, w = d.id ? H.find((x) => x.id === d.id) : H[H.length - 1], rw = d.id ? (w && siPrs(w).length ? w : null) : siLastPr(d.ex);
+    ui.si = { k: d.k, y: Number(d.y) || null, wid: w ? w.id : null, rid: rw ? rw.id : null, ex: d.ex || (rw && ui.summary && d.id && siPrs(rw).length ? siPrs(rw).reduce((m, q) => ((q.set.kg || 0) > (m.set.kg || 0) ? q : m)).exId : null) }; openSheet(siSheetHtml(), '#mt', 'spsheet sisheet'); siDraw(); },
+  siKind(d) { ui.si.k = d.k; openSheet(siSheetHtml(), `#siKinds [data-k="${d.k}"]`, 'spsheet sisheet'); siDraw(); },
+  siEx(d) { ui.si.ex = d.id; document.querySelectorAll('.siex .kachip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === d.id))); siDraw(); },
+  siHide(d, el) { state.settings.shareHide = !siHide(); save(true); el.setAttribute('aria-checked', String(siHide())); siDraw(); },
+  async siShare() { const q = ui.si; if (!q || !q.blob) return; const name = siName(); let file = null, can = false; try { file = new File([q.blob], name, { type: 'image/png' }); can = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { can = false; }
+    if (can) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    downloadFile(q.blob, name, 'image/png'); toast(L('The picture is in your downloads', 'Billedet ligger i dine overførsler')); },
   lbLift(d) { ui.lbLift = d.v; render(); },
   toggleFold(d) { const o = state.settings.profOpen = state.settings.profOpen || {}; if (o[d.id]) delete o[d.id]; else { o[d.id] = true; ui.foldAnim = d.id; } save(true); render(); },
   openRanks: () => go('ranks'),
@@ -12585,13 +12937,14 @@ const A = {
       <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`);
   },
   openRecap(d) {
+    if (d.p === 'year') { const y = yearPick(); if (y === null) return; state.recapSeenY = yearSeenKey(y); save(); ui.recap = { per: 'year', y, i: 0 }; go('recap'); window.scrollTo(0, 0); return; }
     const per = d.p === 'month' ? 'month' : 'week';
     if (per === 'week') { state.recapSeen = periodRange('week', 1).s; save(); } else { state.recapSeenM = periodRange('month', 1).s; save(); }
     ui.recap = { per, i: 0 }; go('recap'); window.scrollTo(0, 0);
   },
   recapNext() { if (!ui.recap) return; if (ui.recap.i < ui.recap.n - 1) { ui.recap.i++; ui.recap.dir = 'next'; render(); } else A.closeRecap(); },
   recapReplay() { if (!ui.recap) return; ui.recap.i = 0; ui.recap.dir = 'prev'; render(); window.scrollTo(0, 0); },
-  recapDismiss(d) { if (d.p === 'month') state.recapSeenM = periodRange('month', 1).s; else state.recapSeen = periodRange('week', 1).s; save(true); render(); },
+  recapDismiss(d) { if (d.p === 'year') state.recapSeenY = yearSeenKey(yearPick()); else if (d.p === 'month') state.recapSeenM = periodRange('month', 1).s; else state.recapSeen = periodRange('week', 1).s; save(true); render(); },
   recapPrev() { if (ui.recap && ui.recap.i > 0) { ui.recap.i--; ui.recap.dir = 'prev'; render(); } },
   closeRecap() { ui.recap = null; back(); },
   editWorkout() {
@@ -12769,7 +13122,7 @@ const A = {
   async copySplitCode() { const r = routineById(ui.share && ui.share.rid); if (!r) return; const code = ui.share.code || await splitCode(r);
     try { await navigator.clipboard.writeText(splitLink(code)); toast(L('Code copied. Your friend pastes it under Share › Scan a friend’s code', 'Koden er kopieret. Din ven indsætter den under Del › Scan en vens kode')); } catch (e) { toast(L('Could not copy the code', 'Koden kunne ikke kopieres')); } },
   scanSplit() { closeModal(); openSheet(scanSheetHtml(), '#splitCodeIn', 'spsheet'); },
-  async pasteSplitGo() { const el = document.getElementById('splitCodeIn'); const v = el ? el.value : ''; if (!v.trim()) { if (el) el.focus(); return; } closeModal(); await openSplitCode(v); },
+  async pasteSplitGo() { const el = document.getElementById('splitCodeIn'); const v = el ? el.value : ''; if (!v.trim()) { if (el) el.focus(); return; } closeModal(); if (readCardCode(v)) { openCardCode(v); return; } await openSplitCode(v); },
   splitEdit() { ui.splitEdit = !ui.splitEdit; render(); if (ui.splitEdit) window.scrollTo(0, 0); },
   dayEdit() { ui.dayEdit = !ui.dayEdit; render(); },
   shareKg(d, el) { ui.share = ui.share || {}; ui.share.kg = !ui.share.kg; el.setAttribute('aria-checked', String(ui.share.kg)); const s = document.getElementById('shareKgSub'); if (s) s.textContent = shareKgSub(ui.share.kg); },
@@ -13421,7 +13774,7 @@ $modal.addEventListener('touchcancel', () => { if (sheetDrag.sheet) sheetDragEnd
    One history entry sits above the app, so the phone's back gesture steps back inside the app instead of leaving it.
    The screen you are on is kept for this session, so pulling down to refresh keeps you where you were. */
 const NAV_KEY = 'traeningsapp-nav';
-const NAV_SAFE = ['setAccount', 'contact', 'setLook', 'setLang', 'setUnits', 'setTraining', 'setNotify', 'setData', 'setSetup', 'setPrivacy', 'setAbout', 'today', 'routines', 'arena', 'friends', 'profile', 'progress', 'split', 'day', 'lift', 'workoutDetail', 'settings', 'myEx', 'badges', 'ranks', 'leaderboard', 'notes', 'body', 'privacy', 'privacyPolicy', 'changelog', 'review', 'workout', 'training', 'muscles', 'readiness', 'bodyProgress', 'patterns', 'howCalc', 'workouts', 'pause', 'weights'];
+const NAV_SAFE = ['setAccount', 'contact', 'setLook', 'setLang', 'setUnits', 'setTraining', 'setNotify', 'setData', 'setSetup', 'setPrivacy', 'setAbout', 'today', 'routines', 'arena', 'friends', 'profile', 'progress', 'split', 'day', 'lift', 'workoutDetail', 'settings', 'myEx', 'badges', 'ranks', 'leaderboard', 'notes', 'body', 'privacy', 'privacyPolicy', 'changelog', 'review', 'workout', 'training', 'muscles', 'readiness', 'bodyProgress', 'patterns', 'howCalc', 'workouts', 'pause', 'weights', 'punches'];
 function saveNav() {
   try { sessionStorage.setItem(NAV_KEY, JSON.stringify({ screen: ui.screen, routineId: ui.routineId, dayId: ui.dayId, liftId: ui.liftId, workoutId: ui.workoutId, profTab: ui.profTab, y: window.scrollY,
     stack: ui.stack.filter((p) => NAV_SAFE.includes(p.screen)) })); } catch (e) { /* private mode: nothing to keep */ }
