@@ -3653,7 +3653,7 @@ html[data-theme="light"]{--faint:#6E6E73}
 .kc8 .kholes i:not(.on),.kc9 .kholes i:not(.on){border-color:#AEAEB2}
 /* glows and bursts are decoration: taps go through them (the card intro's glow was covering Play again) */
 .cdk-glow,.cdk-flash,.kpburst,.kburst,.kglow,.lgrays,.kgrays{pointer-events:none}
-.kp49 .kph .kphr .kpmore{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--fg);border-radius:18px}
+.kp49 .kph .kphr .kpmore{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--fg);border-radius:18px;background:none!important;margin:0!important;padding:0} /* 0.63: plain, like the gear and the ? next to it */
 .kpfavs{margin-top:8px}.kpfavs>.headrow{padding:0 0 6px}.kpfavs .ph2{font-size:17px;margin:0}
 .kpfavl{display:flex;flex-direction:column;border-radius:18px;background:var(--kpf,var(--fill));padding:0 16px}
 .kpfavl.empty{padding:14px 16px;color:var(--kpm,var(--muted));font-size:14px}
@@ -6360,7 +6360,7 @@ function vProfile() {
   const ro = rankReady() ? overallRank(rankAll()) : null, rr = ro && ro.t != null ? ro : null;
   const rankBtn = rr && !ui.cardBack ? `<button class="kprank" id="profRank" data-act="openRanks" aria-label="${esc(L('Overall rank', 'Samlet rank') + ': ' + rankName(rr))}"><span class="vh">${esc(rankName(rr))}</span></button>` : '';
   return `<main class="screen tabbed prof kprof kp42 kp49">
-    <header class="kph"><div class="hbrow"><span class="hbl"><button class="iconbtn kpgear" data-act="openSettings" aria-label="${L('Settings', 'Indstillinger')}">${svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 20, 1.8)}</button></span><span class="kphr"><button class="iconbtn kpmore" id="profMore" data-act="profMore" aria-haspopup="dialog" aria-label="${L('Edit profile, view as, share card', 'Rediger profil, vis som, del kort')}">${svg('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', 22, 1.6)}</button>${helpTop('profile')}</span></div>
+    <header class="kph"><div class="hbrow"><span class="hbl"><button class="iconbtn kpgear" data-act="openSettings" aria-label="${L('Settings', 'Indstillinger')}">${svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 20, 1.8)}</button></span><span class="kphr"><button class="iconbtn kpmore" id="profMore" data-act="profMore" aria-haspopup="dialog" aria-label="${L('Edit profile, view as, share card', 'Rediger profil, vis som, del kort')}">${svg('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', 20, 1.8)}</button>${helpTop('profile')}</span></div>
       <div class="headrow kptitle"><h1 class="title">${L('Profile', 'Profil')}</h1><div class="ptabs"><div class="seg" role="group" aria-label="${L('Profile or analysis', 'Profil eller analyse')}">${[['profile', L('Profile', 'Profil')], ['analysis', L('Analysis', 'Analyse')]].map(([v, l]) => `<button data-act="profTab" data-v="${v}" aria-pressed="${(ui.profTab || 'profile') === v}">${l}</button>`).join('')}</div></div></div></header>
     ${ui.profTab === 'analysis' ? analysisHtml() : `
     <section class="kprofcard" aria-label="${L('Your card', 'Dit kort')}"><div class="kpflipw">${cardFlip(c)}${rankBtn}${cardWorksBtn()}${cardSinceBtn()}${cardStreakBtn()}${cardPunchBtn()}<button class="kpturn${ui.cardBack ? ' on' : ''}" id="turnCard" data-act="flipCard" aria-controls="cardFlip" aria-label="${L('Turn the card', 'Vend kortet')}">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}</button></div></section>
@@ -7386,7 +7386,9 @@ const recordsAll = () => keep('rec', () => { // workout -> its records
 });
 const workoutPrs = (w) => recordsAll().get(w) || [];
 const prRun = () => keep('prrun', () => { // PR streak: workouts in a row with at least one record, now and at best. A workout with only cardio neither adds nor breaks it
-  let n = 0, best = 0; [...state.history].sort((a, b) => a.start - b.start).forEach((w) => { if (w.ex.every((e) => isCardio(e.exId))) return; n = workoutPrs(w).length ? n + 1 : 0; best = Math.max(best, n); });
+  let n = 0, best = 0; [...state.history].sort((a, b) => a.start - b.start).forEach((w) => { if (w.ex.every((e) => isCardio(e.exId))) return;
+    const pr = workoutPrs(w).length > 0; if (!pr && pausesIn(w.start, w.start + 1).length) return; // 0.64: a pause holds the PR streak too: a workout on a pause without a record does not break it
+    n = pr ? n + 1 : 0; best = Math.max(best, n); });
   return { n, best };
 });
 const prRunTxt = (n) => L(`${n} ${n === 1 ? 'workout' : 'workouts'}`, `${n} ${n === 1 ? 'træning' : 'træninger'}`);
@@ -8936,7 +8938,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.63';
+const FAQ_VERSION = '0.64';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -8977,8 +8979,8 @@ const FAQ = {
       'Water, salt and food can move you a kilo from one day to the next. The dots are what you weighed. The line is evened out, so it shows where your weight is going.',
       'Vand, salt og mad kan flytte dig et kilo fra den ene dag til den anden. Prikkerne er det, du vejede. Kurven er udjævnet, så den viser, hvor din vægt er på vej hen.'],
     ['What is the PR streak?', 'Hvad er PR-streaken?',
-      'It counts how many workouts in a row you have set at least one record. A workout without a record starts it over, and a workout with only cardio does not count either way. Lifting heavier or doing more reps every time is not possible in the long run, so see it as a bonus.',
-      'Den tæller, hvor mange træninger i træk du har sat mindst én rekord. En træning uden rekord starter den forfra, og en træning med kun cardio tæller hverken med eller imod. Det kan ikke lade sig gøre at løfte mere hver gang i længden, så se den som en bonus.'],
+      'It counts how many workouts in a row you have set at least one record. A workout without a record starts it over, and a workout with only cardio does not count either way. On a pause, a workout without a record does not break it either. Lifting heavier or doing more reps every time is not possible in the long run, so see it as a bonus.',
+      'Den tæller, hvor mange træninger i træk du har sat mindst én rekord. En træning uden rekord starter den forfra, og en træning med kun cardio tæller hverken med eller imod. Holder du pause, bryder en træning uden rekord den heller ikke. Det kan ikke lade sig gøre at løfte mere hver gang i længden, så se den som en bonus.'],
     ['Can the app remind me before I train?', 'Kan appen minde mig om at træne?',
       'Yes, through your calendar. When the app knows your usual days, you can add a weekly event for each of them with an alert 30 minutes before. Find it under Training pattern or Settings › Notifications. If your habits change, delete the old events in your calendar and add them again.',
       'Ja, gennem din kalender. Når appen kender dine faste dage, kan du lægge en ugentlig begivenhed ind for hver af dem med en besked 30 minutter før. Find det under Træningsmønster eller Indstillinger › Notifikationer. Ændrer dine vaner sig, så slet de gamle begivenheder i kalenderen, og læg dem ind igen.'],
@@ -10693,7 +10695,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '26 December 2026', da: '26. december 2026', v: '0.63' };
+const PRIVACY_UPDATED = { en: '26 December 2026', da: '26. december 2026', v: '0.64' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -10744,8 +10746,12 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.63';
+const VERSION = '0.64';
 const CHANGELOG = [
+  ['0.64', [
+    ['A pause holds your PR streak too: a workout while you are on a pause only adds to it with a record, and never breaks it', 'En pause holder også din PR-streak: en træning, mens du holder pause, tæller kun med, hvis du sætter en rekord, og bryder den aldrig'],
+    ['The ⋯ at the top of your profile looks like the gear and the ? next to it: no grey circle, same size, same line', '⋯ øverst på din profil ligner tandhjulet og ? ved siden af: ingen grå cirkel, samme størrelse, samme streg']
+  ]],
   ['0.63', [
     ['The next workout on Today is shorter: it says which body parts the day trains, like Back and arms, instead of naming the exercises, which are in the split. Start workout is one wide button across the bottom of the ticket', 'Næste træning på I dag er kortere: den siger, hvilke kropsdele dagen træner, fx Ryg og arme, i stedet for at nævne øvelserne, som står i splittet. Start træning er én bred knap i bunden af billetten'],
     ['The menu on Today scrolls on its own: a swipe up or down moves the menu, not Today behind it', 'Menuen på I dag scroller for sig selv: et swipe op eller ned flytter menuen, ikke I dag bagved'],
