@@ -1827,10 +1827,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.64", "Settings shows version 0.64")
+    check(page.locator("#appVersion").inner_text() == "0.65", "Settings shows version 0.65")
     setgo(page, "setAbout"); check(page.locator("#howCalcRow").count() == 0, "How it is calculated is on the main Settings page, not in About too"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_64").get_by_text("Current").is_visible() and page.locator("#v0_63").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_65").get_by_text("Current").is_visible() and page.locator("#v0_64").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.inner_text() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
@@ -2394,7 +2394,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.64%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.64%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.65%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.65%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
@@ -3283,11 +3283,20 @@ with sync_playwright() as p:
     am = page.evaluate("""() => { tab('profile'); go('training'); const m = document.querySelector('main'); return [calm(), getComputedStyle(m).animationName, getComputedStyle(document.querySelector('button')).transitionDuration]; }""")
     check(am[0] is False and am[1] not in ("fade", "none") and am[2] != "0s", f"Settings › Appearance › Animations › Always on brings the animations back with Reduce Motion on ({am})")
     page.evaluate("() => { tab('profile'); A.openSettings(); go('setLook'); }")
-    check(page.locator('#motionRow [data-act="setMotion"]').count() == 2 and page.locator('#motionRow [data-act="setMotion"]').first.get_attribute("data-v") == "on" and page.locator('#motionRow [aria-pressed="true"]').get_attribute("data-v") == "on", "the Animations choice shows in Settings › Appearance, Always on first")
+    check(page.locator('#motionRow [data-act="setMotion"]').count() == 3 and page.locator('#motionRow [data-act="setMotion"]').first.get_attribute("data-v") == "on" and page.locator('#motionRow [aria-pressed="true"]').get_attribute("data-v") == "on", "the Animations choice shows in Settings › Appearance, Always on first")
     page.evaluate("() => A.setMotion({ v: 'system' })")
     rm2 = page.evaluate("() => { tab('profile'); go('training'); return [calm(), getComputedStyle(document.querySelector('main')).animationName]; }")
     check(rm2 == [True, "fade"], f"and Follow phone turns them off again ({rm2})")
     page.emulate_media(reduced_motion="no-preference")
+    check(st(page, "calm()") is False, "Follow phone moves when the phone allows it")
+    page.evaluate("() => { tab('profile'); A.openSettings(); go('setLook'); }"); page.locator('#motionRow [data-v="less"]').click()
+    rm3 = page.evaluate("""() => { tab('profile'); go('training'); const m = document.querySelector('main'), cs = getComputedStyle(m);
+      const r = [calm(), cs.animationName, document.querySelectorAll('.stg, .counting').length, getComputedStyle(document.querySelector('button')).transitionDuration];
+      confirmSheet({ title: 'Calm', text: 'x', ok: 'OK', onOk() {} }); r.push(getComputedStyle(document.querySelector('.sheet')).animationName); closeModal(); r.push(document.querySelectorAll('.mghost').length); return r; }""")
+    check(rm3 == [True, "fade", 0, "0s", "none", 0], f"0.65: Reduced calms the app on a phone without Reduce Motion ({rm3})")
+    page.evaluate("() => { tab('profile'); A.openSettings(); go('setLook'); }"); check(page.locator('#motionRow [aria-pressed="true"]').get_attribute("data-v") == "less" and "confetti" in page.locator("#motionRow + *, #motionRow").first.inner_text(), "and the choice shows, with what it does")
+    page.evaluate("() => A.setMotion({ v: 'on' })"); check(page.evaluate("() => { tab('profile'); go('training'); return [calm(), getComputedStyle(document.querySelector('main')).animationName !== 'fade']; }") == [False, True], "On brings it all back")
+    page.evaluate("() => A.setMotion({ v: 'system' })")
     page.evaluate("() => { ui.stack = []; tab('today'); }")
 
     # long text without spaces never makes the page wider than a small phone
