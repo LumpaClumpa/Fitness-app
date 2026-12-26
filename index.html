@@ -261,6 +261,11 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .exhow{display:flex;align-items:center;gap:8px}.exhow>.eximg-fig{flex:1;min-width:0}
 #notifySettings .sxv{white-space:nowrap;flex:none}
 #ptRemind .ptrow{display:flex;justify-content:space-between;gap:12px}#ptRemind .ptv{width:auto;flex:none;white-space:nowrap}
+.sxgap{height:8px}
+#swapList .sub,#forgotTxt{color:var(--ink2)}
+@media (max-width:389px){.ewtime{grid-template-columns:minmax(0,1fr)!important}}
+.stepset{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stepset .chip{height:44px;border-radius:22px;padding:0 6px;font-variant-numeric:tabular-nums}.stepset .chip:first-child{grid-column:1/-1}
+.ewtime{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px}.ewtime>span{display:block}.ewtime .text{display:block;min-width:0;max-width:100%;margin-top:8px;-webkit-appearance:none;appearance:none;text-align:left}.ewtime .text.err{border-color:var(--down)}.ewtime .text::-webkit-date-and-time-value{text-align:left}
 .pknear{margin-top:14px;font-size:14px;color:var(--muted)}
 .rcard{flex:0 0 190px;min-height:84px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;text-align:left}
 .rcard.on{border-color:var(--line2)}
@@ -2431,6 +2436,11 @@ body.padopen .wk-body{padding-bottom:calc(var(--padh,300px) + 24px)}
 html:not([data-theme="light"]) .wkx .check{border-color:#636366}
 .wkx .check.on,html:not([data-theme="light"]) .wkx .check.on{background:var(--fg);border:0;color:var(--bg)}
 .wkx .check svg{width:15px;height:15px}
+/* 0.59: easier to hit, drawn as before. The tick and the numbers answer in the whole height of the row (46) */
+.wkx .check::before{inset:-11px -10px}.wkx .check.on::before{inset:-9px -8px} /* from inside the 2 px border */
+.wkx .set-grid .num{height:46px;border:solid transparent;border-width:6px 0;border-radius:9px/15px;background-clip:padding-box!important}
+.wkx .set-grid .num:focus,.wkx .set-grid .num.padfocus{border:solid transparent!important;border-width:6px 0!important}
+.wkx .wk-more::before{inset:-8px}.wkx .target .link-muted::before{inset:-10px -8px}
 .wkx .wk-speed{padding-left:44px;font-size:12px}
 .wkx .ex-actions{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;margin-top:6px}
 .wkx .wk-addset{display:flex;justify-content:center;width:100%;height:40px;border-radius:12px;background:var(--fill);color:var(--fg);font-size:14px;font-weight:600;text-align:center;min-height:0}
@@ -4513,7 +4523,7 @@ function baseState() {
     goal: null,
     friends: [],
     notes: [], noteKeys: {}, notesSeen: 0, goals: [],
-    exNotes: {},
+    exNotes: {}, exStep: {},
     badges: {}
   });
 }
@@ -4577,6 +4587,7 @@ function migrate(s) {
     if (!Array.isArray(s.goals)) s.goals = [];
     if (s.notesSeen === undefined) s.notesSeen = 0;
     if (!s.exNotes) s.exNotes = {};
+    if (!s.exStep) s.exStep = {};
     if (!s.badges) s.badges = {};
     if (!s.settings.lang) s.settings.lang = 'en';
     if (!s.settings.bar && s.settings.bar !== 0) s.settings.bar = 20;
@@ -4662,6 +4673,9 @@ function findDay(dayId) {
 }
 const dayById = (id) => (findDay(id) || {}).d;
 const restFor = (exId) => state.settings.rest.per[exId] ?? state.settings.rest.secs;
+const REST_WARM = [30, 45, 60, 90, 120, 0]; // seconds after a warm-up set (0.59); 0: as after the other sets
+const restWarm = () => state.settings.rest.warm ?? 60;
+const restAfter = (e, s) => (isWarm(s) && restWarm() ? Math.min(restWarm(), restFor(e.exId)) : restFor(e.exId));
 function lastSets(exId) {
   for (let i = state.history.length - 1; i >= 0; i--) {
     const e = state.history[i].ex.find((x) => x.exId === exId);
@@ -5347,7 +5361,7 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
       e.sets.forEach((st, si) => {
         const p = prevSet(e, si, prev);
         const type = st.type || 'normal'; if (type !== 'warmup') work++;
-        const kgVal = st.done && parseNum(st.kg) !== null ? fmtNum(parseNum(st.kg)) : st.kg;
+        const kgVal = st.done && parseNum(st.kg) !== null ? fmtKg(parseNum(st.kg)) : st.kg;
         const pv = p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') + ' × ' + p.reps : '–';
         h += optLine(st, si) + `<div class="set-grid${st.done ? ' isdone' : ''}${si === nextSi ? ' nextset' : ''}"><button class="stype ${type}" data-act="setType" data-e="${ei}" data-s="${si}" aria-label="${L(`Set ${si + 1}: ${TYPE_NAME[type]}. Tap to change type`, `Sæt ${si + 1}: ${typeName(type)}. Tryk for at skifte type`)}">${TYPE_TAG[type] || work}</button>
           <span class="wk-prev">${esc(pv)}</span>
@@ -5380,7 +5394,7 @@ function summarize(a) {
   a.ex.forEach((e) => {
     const good = cleanSets(e);
     ticked += good.length;
-    e.sets.forEach((s) => { if (!s.done && ['kg', 'reps', 'min', 'km'].some((k) => s[k] != null && s[k] !== '')) unticked++; });
+    e.sets.forEach((s) => { if (!s.done && ['kg', 'reps', 'min', 'km'].some((k) => s[k] != null && s[k] !== '' && !isSugg(s, k))) unticked++; });
     if (!good.length) return;
     if (isCardio(e.exId)) { good.forEach((s) => { cMin += s.min; cKm += s.km || 0; }); return; }
     volume += volOf(good);
@@ -5408,11 +5422,12 @@ function vRest() {
   return `<main class="screen sx" id="restSet">${sxTop(backLabel(L('Workout', 'Træning')), '', 'workout')}
     <h1 class="title sxt">${L('Rest timer', 'Pausetimer')}</h1>
     ${sxH('Timer', 'Timer')}${sxG(`${sxRow({ t: L('Start after each set', 'Start efter hvert sæt'), s: L('Turn off to never show a timer', 'Slå fra for aldrig at vise en timer'), sw: switchHtml(R.on, 'restOn', L('Start rest timer after each set', 'Start pausetimer efter hvert sæt')) })}
-      ${R.on ? sxRow({ t: L('Sound and vibration', 'Lyd og vibration'), sw: switchHtml(R.sound, 'restSound', L('Sound and vibration', 'Lyd og vibration')) }) : ''}`)}
+      ${R.on ? sxRow({ t: L('Sound and vibration', 'Lyd og vibration'), sw: switchHtml(R.sound, 'restSound', L('Sound and vibration', 'Lyd og vibration')) }) + sxRow({ id: 'restBigRow', t: L('Big rest screen', 'Stor pauseskærm'), s: L('Off: only the small bar at the bottom', 'Slået fra: kun den lille bar i bunden'), sw: switchHtml(!R.mini, 'restBig', L('Big rest screen', 'Stor pauseskærm')) }) : ''}`)}
     ${R.on ? `${sxH('Default', 'Standard')}<div class="sxg sxstep"><button class="chip" data-act="restDefault" data-d="-15" aria-label="${L('15 seconds less', '15 sekunder mindre')}">−</button>
       <span class="tnum" id="restdefault">${fmtTime(R.secs)}</span>
       <button class="chip" data-act="restDefault" data-d="15" aria-label="${L('15 seconds more', '15 sekunder mere')}">+</button></div>
       <div class="seg sxpre">${[60, 90, 120, 180, 300].map((v) => `<button data-act="restPreset" data-v="${v}" aria-pressed="${R.secs === v}">${fmtTime(v)}</button>`).join('')}</div>
+    <div class="sxgap"></div>${sxG(sxRow({ act: 'restWarm', id: 'restWarmRow', t: L('After a warm-up set', 'Efter et opvarmningssæt'), v: restWarm() ? restTxt(restWarm()) : L('Same', 'Samme'), chev: false }))}
     ${sxH('Per exercise · tap to change', 'Pr. øvelse · tryk for at ændre')}${per}` : ''}
   </main>`;
 }
@@ -5582,6 +5597,38 @@ function optSheetHtml() {
     <div class="list" id="optList">${Array.from({ length: all + 1 }, (_, n) => row(n)).join('')}</div>
     <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
 }
+/* ---- Swap an exercise in a workout (0.59) ----
+   The machine is taken: ⋯ › Swap exercise shows up to six others for the same muscles, the ones you have done before first.
+   The new one takes the place, the sets still open, the rep range and the superset. Sets you have ticked stay where they are. */
+function swapFor(exId) {
+  const x = exById(exId), mm = exMuscles(exId), cd = isCardio(exId), group = (x || {}).muscle, used = new Set(state.active.ex.map((e) => e.exId)), last = new Map();
+  state.history.forEach((w) => w.ex.forEach((e) => last.set(e.exId, w.start)));
+  const share = (a, b) => { const u = new Set([...a, ...b]).size; return u ? a.filter((m) => b.includes(m)).length / u : 0; };
+  return state.lib.filter((y) => !y.hidden && !used.has(y.id) && isCardio(y.id) === cd).map((y) => {
+    const q = exMuscles(y.id), main = cd ? 1 : mm && q ? share(mm.main, q.main) : y.muscle === group ? 1 : 0;
+    return { y, main, n: main * 4 + (mm && q ? share(mm.help, q.help) * 2 + (!mm.help.length === !q.help.length ? 1 : 0) : 0) + (last.has(y.id) ? 2.5 : 0) + (last.get(y.id) || 0) / 1e14 };
+  }).filter((q) => q.main > 0).sort((a, b) => b.n - a.n || a.y.name.localeCompare(b.y.name)).slice(0, 6).map((q) => q.y);
+}
+function swapSheetHtml(i) {
+  const e = state.active.ex[i], xs = swapFor(e.exId), done = e.sets.filter((x) => x.done).length;
+  const sub = (y) => { const prev = lastSets(y.id), b = prev && (isCardio(y.id) ? prev[0] : bestSet(prev)); return `${esc(eqName(y.eq || 'Other'))}, ${b ? L('last time ', 'sidst ') + esc(fmtSet(b)) : L('not done yet', 'ikke prøvet endnu')}`; };
+  return `<h2 id="mt">${L('Swap', 'Byt')} ${esc(exName(e.exId))}</h2>${done ? `<p>${L(`The ${done === 1 ? 'set' : done + ' sets'} you have done ${done === 1 ? 'stays' : 'stay'}. The new exercise takes the rest.`, `${done === 1 ? 'Sættet' : 'De ' + done + ' sæt'}, du har lavet, bliver stående. Den nye øvelse får resten.`)}</p>` : ''}
+    <div class="list" id="swapList">${xs.map((y) => `<button class="row" data-act="swapTo" data-id="${esc(y.id)}"><span class="row-main"><span style="display:block">${esc(y.name)}</span><span class="sub">${sub(y)}</span></span></button>`).join('')}
+      <button class="row" data-act="swapPick"><span class="row-main">${L('Choose another exercise', 'Vælg en anden øvelse')}</span><span class="right">›</span></button></div>
+    <button class="btn-quiet" data-act="modalCancel">${L('Cancel', 'Annuller')}</button>`;
+}
+function swapEx(i, id) {
+  const a = state.active, old = a && a.ex[i]; if (!old || !exById(id)) return;
+  const all = old.sets, done = all.filter((x) => x.done), open = all.filter((x) => !x.done), cd = isCardio(id), was = a.changed;
+  const nw = { exId: id, min: cd ? 0 : old.min || 8, max: cd ? 0 : old.max || 12, ss: old.ss || null, note: (state.exNotes || {})[id] || '',
+    sets: (open.length ? open : all.slice(0, 1)).map((x) => ({ ...emptySet(id, x.type), ...(x.opt ? { opt: true } : {}) })) };
+  const move = (from, by) => { // the cards you opened and the running rest are kept by place in the list
+    const o = {}; Object.keys(ui.openEx || {}).forEach((k) => { o[Number(k) >= from ? Number(k) + by : k] = true; }); ui.openEx = o; if (a.restEx >= from) a.restEx += by; };
+  if (done.length) { old.sets = done; a.ex.splice(i + 1, 0, nw); move(i + 1, 1); } else a.ex[i] = nw;
+  a.changed = true; save(true); render();
+  toast(L(`${exName(id)} instead of ${exName(old.exId)}`, `${exName(id)} i stedet for ${exName(old.exId)}`), () => { if (state.active !== a) return;
+    const k = a.ex.indexOf(nw); if (k < 0) return; if (done.length) { old.sets = all; a.ex.splice(k, 1); move(k + 1, -1); } else a.ex[k] = old; normalizeSS(a.ex); a.changed = was; });
+}
 /* ---- Move a row (0.58) ----
    Hold the three lines and drag. Or tap them: the row is picked up, and the next row you tap is where it goes. With a keyboard the arrows move it.
    days: the days of a split · exs: the exercises of a day · week: the week plan, where two weekdays trade places. */
@@ -5718,7 +5765,7 @@ const howBtn = (x) => `<button class="pkic" data-act="howTo" data-id="${esc(x.id
 function pickListHtml() { // 0.42: as the draft AppC3Picker
   const multi = ui.pickFor === 'day', sel = ui.pickSel || []; // a split's day: tap all you want, then add them together. In a workout one tap adds it at once
   const q = ui.q.trim().toLowerCase();
-  const target = ui.pickFor === 'workout' ? (state.active ? state.active.ex : []) : ((dayById(ui.dayId) || { ex: [] }).ex);
+  const target = ui.pickFor === 'workout' || ui.pickFor === 'swap' ? (state.active ? state.active.ex : []) : ((dayById(ui.dayId) || { ex: [] }).ex);
   const added = new Set(target.map((e) => e.exId));
   const groupOf = (x) => (MUSCLES.includes(x.muscle) ? x.muscle : 'Other');
   const inGroup = state.lib.filter((x) => !x.hidden && (ui.muscle === 'All' || groupOf(x) === ui.muscle));
@@ -5745,9 +5792,9 @@ function pickListHtml() { // 0.42: as the draft AppC3Picker
 }
 function vPicker() {
   const chips = ['All', ...MUSCLES].map((m) => `<button class="chip${ui.muscle === m ? ' on' : ''}" data-act="muscle" data-m="${esc(m)}" aria-pressed="${ui.muscle === m}">${esc(m === 'All' ? L('All', 'Alle') : mName(m))}</button>`).join('');
-  const backTo = ui.pickFor === 'workout' && state.active ? state.active.name : ui.pickFor === 'day' && dayById(ui.dayId) ? dayById(ui.dayId).name : backLabel(L('Back', 'Tilbage'));
+  const backTo = (ui.pickFor === 'workout' || ui.pickFor === 'swap') && state.active ? state.active.name : ui.pickFor === 'day' && dayById(ui.dayId) ? dayById(ui.dayId).name : backLabel(L('Back', 'Tilbage'));
   return `<main class="screen pk2">${backHtml(backTo)}
-    <header><h1 class="title">${L('Add exercise', 'Tilføj øvelse')}</h1></header>
+    <header><h1 class="title">${ui.pickFor === 'swap' ? L('Swap exercise', 'Byt øvelse') : L('Add exercise', 'Tilføj øvelse')}</h1></header>
     <section class="pktop"><label class="vh" for="search">${L('Search', 'Søg')}</label><div class="pksearch">${svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', 18, 1.8)}<input id="search" type="search" autocomplete="off" maxlength="40" placeholder="${L('Search', 'Søg')}" data-input="search" value="${esc(ui.q)}"></div>
       <div class="hscroll pkchips" role="group" aria-label="${L('Muscle group', 'Muskelgruppe')}">${chips}</div></section>
     <div id="picklist">${pickListHtml()}</div>${ui.pickFor === 'day' ? `<div class="pkgo" id="pickGo">${pickGoHtml()}</div>` : ''}</main>`;
@@ -6834,7 +6881,15 @@ function deloadInfo(exId, S) {
   const stall = stallInfo(exId, run.slice(0, k), run[k].t);
   return stall ? { stall, from: run[k - 1], over: startOfDay(Date.now()) - startOfDay(run[k].t) >= 6 * DAY } : null;
 }
-const fmtTarget = (t) => (t.kg > 0 ? fmtNum(t.kg) + ' kg' : 'BW') + ' × ' + t.reps;
+/* The weight step of an exercise (0.59): how much the weight goes up at a time, in the target and on the pad's + and −. None chosen: 2.5 kg, and 1 kg under 20 kg in the target */
+const fmtKg = (v) => fmtPlate(v); // a weight to lift or type, never rounded: 31,25
+const EX_STEPS = [0.5, 1, 1.25, 2, 2.5, 4, 5, 10];
+const exStep = (id) => { const v = (state.exStep || {})[id]; return EX_STEPS.includes(v) ? v : 0; };
+const stepTxt = (id) => (exStep(id) ? fmtKg(exStep(id)) + ' kg' : L('Automatic', 'Automatisk'));
+const stepSheetHtml = (id) => `<h2 id="mt">${L('Weight step', 'Vægtspring')}</h2><p>${esc(exName(id))}. ${L('How much the weight goes up at a time where you train. Used by the target and by + and − on the number pad.', 'Hvor meget vægten går op ad gangen, dér hvor du træner. Bruges i målet og på + og − på taltastaturet.')}</p>
+    <div class="stepset" id="stepSet">${[0, ...EX_STEPS].map((v) => `<button class="chip${exStep(id) === v ? ' on' : ''}" data-act="stepSet" data-id="${esc(id)}" data-v="${v}" aria-pressed="${exStep(id) === v}">${v ? fmtKg(v) + ' kg' : L('Automatic', 'Automatisk')}</button>`).join('')}</div>
+    <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
+const fmtTarget = (t) => (t.kg > 0 ? fmtKg(t.kg) + ' kg' : 'BW') + ' × ' + t.reps;
 const fmtDay = (t) => new Date(t).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' });
 function nextTarget(exId, range) {
   if (isCardio(exId)) return null;
@@ -6847,21 +6902,21 @@ function nextTarget(exId, range) {
   const last = dl && dl.over ? dl.from : S[S.length - 1]; const r = range && range.min && range.max ? range : exRange(exId);
   const top = Math.max(...last.sets.map((s) => s.kg)); const atTop = last.sets.filter((s) => s.kg === top);
   const lo = Math.min(...atTop.map((s) => s.reps)), hi = Math.max(...atTop.map((s) => s.reps));
-  const stall = stallInfo(exId, S); const step = top >= 20 ? 2.5 : 1; const kg = (v) => fmtNum(v) + ' kg';
+  const stall = stallInfo(exId, S); const own = exStep(exId), step = own || (top >= 20 ? 2.5 : 1), down = (x) => (own ? Math.round((top - Math.max(1, Math.round((top - x) / own)) * own) * 100) / 100 : roundKg(x)); const kg = (v) => fmtKg(v) + ' kg';
   const away = Date.now() - S[S.length - 1].t;
   if (away >= BREAK) { // back after a break: lighter the longer it was, the same reps, then up again from there
     const f = away < 28 * DAY ? 0.95 : away < 56 * DAY ? 0.9 : 0.8, wk = Math.round(away / (7 * DAY));
     const why = L(`First time in ${wk} weeks. Start a little lighter, then build back up.`, `Første gang i ${wk} uger. Start lidt lettere, og byg så op igen.`);
     if (top === 0) return { kg: 0, reps: Math.max(1, Math.round(hi * f)), back: true, why };
-    return { kg: Math.max(Math.min(roundKg(top * f), top - step), Math.min(top, step)), reps: r ? Math.min(r.max, Math.max(r.min, lo)) : lo, back: true, why };
+    return { kg: Math.max(Math.min(down(top * f), top - step), Math.min(top, step)), reps: r ? Math.min(r.max, Math.max(r.min, lo)) : lo, back: true, why };
   }
   if (dl && !dl.over) return { kg: top, reps: hi, stall: dl.stall, deload: true, why: L('Still your lighter week. Same weight and reps, then build back up.', 'Stadig din lettere uge. Samme vægt og reps, og byg så op igen.') };
   if (dl) return { kg: top, reps: r ? Math.min(r.max, Math.max(r.min, lo)) : lo, up: true, why: L(`The lighter week is over. Go back to ${kg(top)} and build from there.`, `Den lettere uge er slut. Gå tilbage til ${kg(top)}, og byg videre derfra.`) };
   if (top === 0) return { kg: 0, reps: hi + 1, stall, why: L('One more rep than your best set last time.', 'Én rep mere end dit bedste sæt sidst.') };
-  if (stall) return { kg: Math.min(roundKg(top * 0.9), top - step), reps: hi, stall, deload: true,
+  if (stall) return { kg: Math.max(0, Math.min(down(top * 0.9), top - step)), reps: hi, stall, deload: true,
     why: L(`No progress in ${stall.n} sessions since ${fmtDay(stall.since)}. Take about 10% off at the same reps for a week, then build back up. Or try a new rep range.`,
       `Ingen fremgang i ${stall.n} træninger siden ${fmtDay(stall.since)}. Tag cirka 10% af med samme reps i en uge, og byg så op igen. Eller prøv et nyt rep-interval.`) };
-  if (r && lo >= r.max) return { kg: top + step, reps: r.min, up: true,
+  if (r && lo >= r.max) return { kg: Math.round((top + step) * 100) / 100, reps: r.min, up: true,
     why: L(`You hit ${r.max} reps on every set at ${kg(top)}. Add ${kg(step)} and start at ${r.min} reps.`, `Du ramte ${r.max} reps i alle sæt med ${kg(top)}. Læg ${kg(step)} på og start på ${r.min} reps.`) };
   if (r) return { kg: top, reps: Math.min(r.max, lo + 1),
     why: L(`Add a rep at ${kg(top)}. When every set reaches ${r.max} reps, the weight goes up.`, `Tag én rep mere med ${kg(top)}. Når alle sæt når ${r.max} reps, går vægten op.`) };
@@ -8148,6 +8203,7 @@ function vEditProfile() {
       <div style="display:flex;align-items:center;gap:12px"><span id="countryFlag" style="display:flex">${flagSvg(ui.profCountry, 30)}</span><select id="pcountry" class="text" style="max-width:none;flex:1" data-change="profCountry">${countryOptions(ui.profCountry)}</select></div></section>
     <section><button class="btn" data-act="saveProfile">${L('Save', 'Gem')}</button></section></main>`;
 }
+const localStamp = (t) => { const d = new Date(t), z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; }; // for a date and time field
 function vEditWorkout() {
   const W = ui.editW; if (!W) { ui.screen = 'profile'; return vProfile(); }
   const body = W.ex.map((e, ei) => {
@@ -8168,6 +8224,8 @@ function vEditWorkout() {
   return `<main class="screen" style="gap:16px">${backHtml(L('Workout', 'Træning'))}
     <header><h1 class="title">${L('Edit workout', 'Rediger træning')}</h1><div class="muted small">${new Date(W.start).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div></header>
     <section><label class="label" for="ewName">${L('Name', 'Navn')}</label><input id="ewName" class="text" maxlength="40" data-input="ewName" value="${esc(W.name)}"></section>
+    <section class="ewtime"><span><label class="label" for="ewStart">${L('Started', 'Startede')}</label><input id="ewStart" class="text" type="datetime-local" max="${localStamp(Date.now())}" data-input="ewStart" value="${esc(W.at)}"></span>
+      <span><label class="label" for="ewMins">${L('Minutes', 'Minutter')}</label><input id="ewMins" class="text" inputmode="numeric" maxlength="3" data-input="ewMins" value="${esc(W.mins)}"></span></section>
     ${body || '<div class="empty">' + L('No exercises left. Delete the workout instead.', 'Ingen øvelser tilbage. Slet træningen i stedet.') + '</div>'}
     <section style="padding-top:8px"><button class="btn" data-act="ewSave">${L('Save changes', 'Gem ændringer')}</button><button class="btn-quiet" data-act="back">${L('Cancel', 'Annuller')}</button></section></main>`;
 }
@@ -8277,6 +8335,7 @@ function vSetTraining() {
       ${sxRow({ act: 'openRest', id: 'restDefaultRow', t: L('Default', 'Standard'), v: restTxt(R.secs) })}
       ${sxRow({ t: L('Sound and vibration', 'Lyd og vibration'), sw: switchHtml(R.sound, 'restSound', L('Sound and vibration', 'Lyd og vibration')) })}`)}
     ${sxH('Logging', 'Logning')}${sxG(`${sxRow({ id: 'numpadRow', t: L('Number pad', 'Taltastatur'), s: L('In place of the keyboard in a workout', 'I stedet for tastaturet under træningen'), sw: switchHtml(padOn(), 'toggleNumpad', L('Number pad', 'Taltastatur')) })}
+      ${sxRow({ id: 'awakeRow', t: L('Keep the screen on', 'Hold skærmen tændt'), s: awakeCan() ? L('In a workout, so you see the rest timer', 'Under træningen, så du kan se pausetimeren') : L('This phone or browser cannot do it. On iPhone it takes iOS 18.4', 'Denne telefon eller browser kan det ikke. På iPhone kræver det iOS 18.4'), sw: switchHtml(awakeOn(), 'toggleAwake', L('Keep the screen on', 'Hold skærmen tændt')) })}
       ${sxRow({ t: 'Apple Health', s: L('Works in the iPhone app', 'Virker i iPhone-appen'), sw: switchHtml(s.health, 'toggleHealth', 'Apple Health') })}`)}
     ${sxH('Fun', 'Sjov')}${sxG(`${sxRow({ t: L('Celebrations', 'Fejringer'), s: L('Confetti and a short fanfare at a goal', 'Konfetti og en kort fanfare ved et mål'), sw: switchHtml(s.fx !== false, 'toggleFx', L('Celebrations', 'Fejringer')) })}
       ${sxRow({ id: 'punchRow', t: L('Punch on the card', 'Klip i kortet'), s: L('The card animation after each workout', 'Kortets animation efter hver træning'), sw: switchHtml(s.punch !== false, 'togglePunch', L('Punch on the card', 'Klip i kortet')) })}
@@ -8578,7 +8637,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.58';
+const FAQ_VERSION = '0.59';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -8648,11 +8707,26 @@ const FAQ = {
       'Tap the set number to switch between a normal set, W (warm-up), D (drop set) and F (to failure). Warm-ups don’t count as hard sets. The sets in your split are working sets: next time your warm-ups come before them.',
       'Tryk på sætnummeret for at skifte mellem almindeligt sæt, W (opvarmning), D (drop-sæt) og F (til failure). Opvarmning tæller ikke som hårde sæt. Sættene i dit split er arbejdssæt: næste gang ligger din opvarmning før dem.'],
     ['Where are superset, notes and the plate calculator?', 'Hvor er superset, noter og pladeberegneren?',
-      'In the ⋯ menu on each exercise, together with history, how to do the exercise, optional sets, moving it, warm-up sets and removing it. Swipe the menu down to close it.',
-      'I ⋯-menuen på hver øvelse sammen med historik, sådan gør du, valgfri sæt, flyt øvelse, opvarmningssæt og fjern øvelse. Swipe menuen ned for at lukke den.'],
+      'In the ⋯ menu on each exercise, together with history, swapping the exercise, how to do it, the weight step, optional sets, moving it, warm-up sets and removing it. Swipe the menu down to close it.',
+      'I ⋯-menuen på hver øvelse sammen med historik, byt øvelse, sådan gør du, vægtspring, valgfri sæt, flyt øvelse, opvarmningssæt og fjern øvelse. Swipe menuen ned for at lukke den.'],
     ['How do I change the rest timer?', 'Hvordan ændrer jeg pausetimeren?',
-      'It starts after each ticked set, 3 minutes by default. Change the time, the sound or turn it off under Settings › Training.',
-      'Den starter efter hvert afkrydset sæt, 3 minutter som standard. Ret tiden, lyden eller slå den fra under Indstillinger › Træning.'],
+      'It starts after each ticked set, 3 minutes by default and 1 minute after a warm-up. Change the times, the sound or turn it off under Settings › Training › Default, or tap the line with sets and rest under the exercise. Hide the big rest screen and the next rest comes as the small bar; tap the bar to get the big one back.',
+      'Den starter efter hvert afkrydset sæt, 3 minutter som standard og 1 minut efter opvarmning. Ret tiderne, lyden eller slå den fra under Indstillinger › Træning › Standard, eller tryk på linjen med sæt og pause under øvelsen. Skjuler du den store pauseskærm, kommer næste pause som den lille bar; tryk på baren for at få den store igen.'],
+    ['The machine is taken. What do I do?', 'Maskinen er optaget. Hvad gør jeg?',
+      'Tap ⋯ on the exercise and Swap exercise. You see up to six others for the same muscles, the ones you have done before first, with your last numbers. The new one takes the place and the sets that are left. Sets you have ticked stay under the old one. When you finish, you choose if your split should change too.',
+      'Tryk på ⋯ på øvelsen og Byt øvelse. Du ser op til seks andre til de samme muskler, dem, du har lavet før, først, med dine sidste tal. Den nye tager pladsen og de sæt, der er tilbage. Sæt med flueben bliver stående under den gamle. Når du afslutter, vælger du, om dit split også skal ændres.'],
+    ['Why do the grey numbers change after a set?', 'Hvorfor ændrer de grå tal sig efter et sæt?',
+      'They are suggestions. Lift another weight than last time, and the sets after it move by the same number of kilos and take the reps you just did. Lift as last time, and they show last time’s numbers. What you type yourself stays.',
+      'De er forslag. Løfter du en anden vægt end sidst, flytter sættene efter det lige så mange kilo og tager de reps, du lige har lavet. Løfter du som sidst, viser de tallene fra sidst. Det, du selv skriver, bliver stående.'],
+    ['I forgot to finish my workout. Is the time wrong?', 'Jeg glemte at afslutte min træning. Er tiden så forkert?',
+      'No. Open the app 2 hours or more after your last set, and it asks if the workout ended there. Finish offers the same when it is more than 45 minutes since your last set. You can also change the start and the minutes later under Edit workout.',
+      'Nej. Åbner du appen 2 timer eller mere efter dit sidste sæt, spørger den, om træningen sluttede dér. Afslut tilbyder det samme, når der er gået mere end 45 minutter siden dit sidste sæt. Du kan også rette starten og minutterne bagefter under Rediger træning.'],
+    ['Does the screen stay on while I train?', 'Bliver skærmen tændt, mens jeg træner?',
+      'Yes, on the workout screen, so you can see and hear the rest timer. After 20 minutes without a touch it turns off as usual. Turn it off under Settings › Training. On iPhone it takes iOS 18.4 or newer, and battery saver can say no.',
+      'Ja, på træningsskærmen, så du kan se og høre pausetimeren. Efter 20 minutter uden et tryk slukker den som normalt. Slå det fra under Indstillinger › Træning. På iPhone kræver det iOS 18.4 eller nyere, og strømbesparelse kan sige nej.'],
+    ['The weights where I train go up by something else', 'Vægtene, dér hvor jeg træner, springer anderledes',
+      'Tap ⋯ on the exercise, or on its page, and Weight step. Choose from 0.5 to 10 kg. The target and the + and − keys on the number pad then use it for that exercise.',
+      'Tryk på ⋯ på øvelsen eller på dens side og Vægtspring. Vælg fra 0,5 til 10 kg. Så bruger målet og tasterne + og − på taltastaturet det til den øvelse.'],
     ['Where can I see how an exercise is done?', 'Hvor kan jeg se, hvordan en øvelse laves?',
       'Tap the i next to an exercise when you choose exercises or train, tap an exercise in a day of your split, or open its page under Progress. You get the set-up, the movement, one good tip and the muscles it works. Exercises you made yourself have no guide, but you can write a note on them.',
       'Tryk på i’et ved en øvelse, når du vælger øvelser eller træner, tryk på en øvelse i en dag i dit split, eller åbn dens side under Fremgang. Du får udgangsstillingen, bevægelsen, et godt råd og de muskler, den rammer. Øvelser, du selv har lavet, har ingen vejledning, men du kan skrive en note på dem.'],
@@ -8761,8 +8835,8 @@ const FAQ = {
       'In whole hours, for each muscle: 24 hours plus 6 per hard set. In this sum only, a set to failure weighs 1.25 and a set under 60% of your top weight in that exercise 0.5; the number of hard sets you see is always the plain count. Then it compares with what you are used to (your usual hard sets for that muscle the 6 weeks before): less than usual takes it down to ×0.85, double up to ×1.3, and a first time or the first in 3 weeks ×1.15. Half of any rest the muscle still needed from earlier workouts is added. The result is between 24 and 96 hours. Sleep, food and stress count too, so treat it as a guide.',
       'I hele timer, for hver muskel: 24 timer plus 6 pr. hårdt sæt. Kun i den beregning vejer et sæt til failure 1,25 og et sæt under 60% af din tungeste vægt i øvelsen 0,5; antallet af hårde sæt, du ser, er altid det rene antal. Så sammenlignes med, hvad du er vant til (dine normale hårde sæt for musklen de 6 uger før): mindre end normalt trækker ned til ×0,85, det dobbelte op til ×1,3, og første gang eller første gang i 3 uger ×1,15. Halvdelen af den hvile, musklen stadig manglede fra tidligere træninger, lægges til. Resultatet ligger mellem 24 og 96 timer. Søvn, mad og stress tæller også, så brug det som en rettesnor.'],
     ['How can I fix a workout I logged wrong?', 'Hvordan retter jeg en træning, jeg har logget forkert?',
-      'Open the menu on Today, or tap Workouts on your card, find it under Recent workouts and tap Edit workout. You can change weights, reps and set types, and add or remove sets and exercises.',
-      'Åbn menuen på I dag, eller tryk på Træninger på dit kort, find den under Seneste træninger, og tryk Edit workout. Du kan rette vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
+      'Open the menu on Today, or tap Workouts on your card, find it under Recent workouts and tap Edit workout. You can change the start, the minutes, weights, reps and set types, and add or remove sets and exercises.',
+      'Åbn menuen på I dag, eller tryk på Træninger på dit kort, find den under Seneste træninger, og tryk på Rediger træning. Du kan rette starten, minutterne, vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
     ['How do I unlock achievements?', 'Hvordan låser jeg præstationer op?',
       'By training: workouts, streaks, records, tonnes lifted, cardio, early and late sessions, ranks, and a stamp for every new card up to Galaxy. Tap a badge to see what it takes and how close you are. The best ones show at the top of your profile. Tap them there to see all. Under the stamps, Cards shows all 19 cards by family.',
       'Ved at træne: træninger, streaks, rekorder, tons løftet, cardio, tidlige og sene træninger, ranks og et stempel for hvert nyt kort op til Galakse. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. De bedste vises øverst på din profil. Tryk på dem der for at se alle. Under stemplerne viser Kort alle 19 kort efter familie.'],
@@ -10025,7 +10099,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '25 December 2026', da: '25. december 2026', v: '0.58' };
+const PRIVACY_UPDATED = { en: '26 December 2026', da: '26. december 2026', v: '0.59' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -10073,8 +10147,19 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.58';
+const VERSION = '0.59';
 const CHANGELOG = [
+  ['0.59', [
+    ['Swap exercise: when a machine is taken, tap ⋯ and Swap exercise. You get up to six others for the same muscles, with what you lifted last time. The sets you have done stay', 'Byt øvelse: Er en maskine optaget, så tryk på ⋯ og Byt øvelse. Du får op til seks andre til de samme muskler med det, du løftede sidst. De sæt, du har lavet, bliver stående'],
+    ['The big button on the number pad says Done on the last number and ticks the set, so no set is left without a tick', 'Den store knap på taltastaturet siger Færdig ved det sidste tal og sætter flueben, så intet sæt bliver glemt'],
+    ['The next sets follow what you just did: lift more or less than last time, and the suggestions after it move along', 'De næste sæt følger det, du lige har lavet: Løfter du mere eller mindre end sidst, flytter forslagene efter det med'],
+    ['The screen stays on in a workout, so you see the rest timer and hear it. Turn it off under Settings › Training', 'Skærmen bliver tændt under træningen, så du kan se og høre pausetimeren. Slå det fra under Indstillinger › Træning'],
+    ['A shorter rest after a warm-up set, 1 minute to start with, and the app remembers if you want the big rest screen or the small bar', 'Kortere pause efter et opvarmningssæt, 1 minut til at starte med, og appen husker, om du vil have den store pauseskærm eller den lille bar'],
+    ['Forgot to finish? The app asks if the workout ended at your last set, and Finish can use that time too', 'Glemte du at afslutte? Appen spørger, om træningen sluttede ved dit sidste sæt, og Afslut kan også bruge den tid'],
+    ['Change when a workout started and how long it took, under Edit workout', 'Ret, hvornår en træning startede, og hvor længe den varede, under Rediger træning'],
+    ['Weight step for each exercise, from 0.5 to 10 kg, for the target and the + and − keys', 'Vægtspring for hver øvelse, fra 0,5 til 10 kg, til målet og tasterne + og −'],
+    ['The tick, the number fields and the ⋯ button in a workout are easier to hit. They look the same', 'Fluebenet, talfelterne og ⋯-knappen under træningen er nemmere at ramme. De ser ud som før']
+  ]],
   ['0.58', [
     ['Move the days of a split: hold the three lines and drag. The row lifts while you hold it and looks normal again when it lands. You can also tap the lines and then the place it should go', 'Flyt dagene i et split: hold på de tre streger, og træk. Rækken løfter sig, mens du holder den, og ser normal ud igen, når den lander. Du kan også trykke på stregerne og så dér, hvor den skal hen'],
     ['The same three lines move exercises in a day and let two weekdays trade places in the week plan. Undo takes the move back', 'De samme tre streger flytter øvelser i en dag og lader to ugedage bytte plads i ugeplanen. Fortryd tager flytningen tilbage'],
@@ -10695,8 +10780,8 @@ function markErr(ei, si, fields) {
 }
 /* ---------- the number pad (0.37) ----------
    In a workout, weight, reps, minutes, km and incline are typed on big keys at the bottom, like a gym app, not the phone's keyboard.
-   The fields keep focus (inputmode none hides the keyboard), so a hardware keyboard still works. → goes to the next field,
-   ✓ ticks the set. The first key replaces what is in the field, like selecting it. Settings › Training can turn it off. */
+   The fields keep focus (inputmode none hides the keyboard), so a hardware keyboard still works. Next goes to the next field,
+   and on the last one it says Done and ticks the set, like ✓. The first key replaces what is in the field, like selecting it. Settings › Training can turn it off. */
 const padOn = () => state.settings.numpad !== false && !window.__noPad; // __noPad: the older tests type straight into the fields
 const PAD = { el: null, field: null, fresh: false, key: null };
 const PAD_ORDER = ['kg', 'reps', 'min', 'km', 'inc'];
@@ -10727,14 +10812,17 @@ function padOpen(f) {
   document.querySelectorAll('input.padfocus').forEach((x) => x !== f && x.classList.remove('padfocus')); f.classList.add('padfocus');
   el.querySelector('.dec').disabled = f.dataset.pad !== 'decimal';
   el.querySelector('#padLbl').textContent = padLabel(f);
-  const st = padStep(f), sl = fmtNum(st); el.querySelector('#padMinus').textContent = '−' + sl; el.querySelector('#padPlus').textContent = '+' + sl;
+  { const b = el.querySelector('.pnext'), last = padLast(f); b.textContent = last ? L('Done', 'Færdig') : L('Next', 'Næste'); b.setAttribute('aria-label', last ? L('Complete set', 'Færdig med sættet') : L('Next field', 'Næste felt')); }
+  const st = padStep(f), sl = fmtKg(st); el.querySelector('#padMinus').textContent = '−' + sl; el.querySelector('#padPlus').textContent = '+' + sl;
   el.querySelector('#padMinus').setAttribute('aria-label', L('Minus ', 'Minus ') + sl); el.querySelector('#padPlus').setAttribute('aria-label', L('Plus ', 'Plus ') + sl);
   if (el.hidden) { el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
   document.body.classList.add('padopen'); document.documentElement.style.setProperty('--padh', el.offsetHeight + 'px');
   const r = f.getBoundingClientRect(), room = innerHeight - el.offsetHeight - 16; // keep the row you type in above the pad
   if (r.bottom > room) window.scrollBy({ top: r.bottom - room + 12, behavior: 'smooth' }); else if (r.top < 80) window.scrollBy({ top: r.top - 96, behavior: 'smooth' });
 }
-const padStep = (f) => ({ kg: 2.5, reps: 1, min: 1, km: 0.5, inc: 0.5 }[f.dataset.input] || 1);
+const padSet1 = (f) => padFields().filter((x) => x.dataset.e === f.dataset.e && x.dataset.s === f.dataset.s);
+const padLast = (f) => padSet1(f).pop() === f; // the last number of the set: the big button ticks it (0.59)
+const padStep = (f) => ({ kg: (state.active && exStep((state.active.ex[f.dataset.e] || {}).exId)) || 2.5, reps: 1, min: 1, km: 0.5, inc: 0.5 }[f.dataset.input] || 1);
 function padClose() {
   if (!PAD.el || PAD.el.hidden) return;
   PAD.el.hidden = true; PAD.field = null; PAD.key = null; document.body.classList.remove('padopen');
@@ -10748,8 +10836,9 @@ function padKey(k) {
   if (k === 'minus' || k === 'plus') { // ±2,5 kg (±1 rep, ±1 min, ±0,5 km or %), from what is typed or else the faded suggestion
     const st = padStep(f), base = parseNum(f.value !== '' ? f.value : f.placeholder) || 0;
     const v = Math.max(0, Math.round((base + (k === 'plus' ? st : -st)) * 100) / 100);
-    PAD.fresh = false; padSet(f, f.dataset.pad === 'decimal' ? fmtNum(v) : String(Math.round(v))); return; }
-  if (k === 'ok') { const ei = Number(f.dataset.e), si = Number(f.dataset.s); f.blur(); padClose(); toggleSetFromPad(ei, si); return; }
+    PAD.fresh = false; padSet(f, f.dataset.pad === 'decimal' ? fmtKg(v) : String(Math.round(v))); return; }
+  if (k === 'ok') { const ei = Number(f.dataset.e), si = Number(f.dataset.s); f.blur(); padClose(); toggleSetFromPad(ei, si);
+    const bad = document.querySelector(`input.num.err[data-e="${ei}"][data-s="${si}"]`); if (bad) bad.focus(); return; } // a number is missing: straight to it
   let v = PAD.fresh ? '' : f.value; const dec = f.dataset.pad === 'decimal', max = Number(f.getAttribute('maxlength')) || 6;
   if (k === 'del') { v = PAD.fresh ? '' : v.slice(0, -1); }
   else if (k === 'dec') { if (!dec || v.includes(',') || v.includes('.')) return; v = (v || '0') + ','; }
@@ -10761,9 +10850,8 @@ function padKey(k) {
   PAD.fresh = false; padSet(f, v);
 }
 function padNext(f) {
-  const all = padFields().filter((x) => !x.closest('.isdone')), i = all.indexOf(f);
-  const nx = all[i + 1] || null;
-  if (nx) nx.focus(); else { f.blur(); padClose(); }
+  if (padLast(f)) { padKey('ok'); return; } // a set without a tick is not saved, so the button never leaves one behind
+  const all = padSet1(f), nx = all[all.indexOf(f) + 1]; if (nx) nx.focus();
 }
 function toggleSetFromPad(ei, si) { const s = state.active && state.active.ex[ei] && state.active.ex[ei].sets[si]; if (s && !s.done) toggleSet(ei, si); }
 function padSync() { // after a redraw the field is new: keep the pad on the same one, or close it
@@ -10777,6 +10865,23 @@ document.addEventListener('focusin', (ev) => { const f = ev.target; if (f && f.m
 document.addEventListener('focusout', (ev) => { if (!ev.target.matches || !ev.target.matches('input[data-pad]')) return; setTimeout(() => { const a = document.activeElement; if (a && a.matches && a.matches('input[data-pad]')) return; if (PAD.field && !document.contains(PAD.field)) return; padClose(); }, 0); }); // tapped somewhere else: the pad goes; a redraw keeps it (padSync)
 
 const setAt = (a) => Math.max(0, Math.round((Date.now() - a.start) / 1000)); // when a set was ticked, in seconds from the start of the workout
+/* The next sets follow what you just did (0.59). Lifted other than last time? The open sets after it move by the same number of kilos, as faded suggestions,
+   and take the reps you did. As last time? They keep last time's numbers. What you typed yourself is never changed, and warm-ups are left out. */
+function followOn(e, si, plan, prev) {
+  const s = e.sets[si]; if (isWarm(s) || isCardio(e.exId)) return;
+  const kg = parseNum(s.kg), was = plan === '' || plan == null ? null : parseNum(plan), by = was === null ? null : Math.round((kg - was) * 100) / 100, bw = eqOf(e.exId) === 'Bodyweight';
+  for (let j = si + 1; j < e.sets.length; j++) {
+    const x = e.sets[j]; if (x.done || isWarm(x)) continue;
+    const free = (k) => x[k] === '' || x[k] == null || isSugg(x, k), p = prevSet(e, j, prev), pw = p && isWeightSet(p);
+    const put = (k, v) => { if (!free(k)) return; x[k] = v; x.sugg = [...new Set([...(x.sugg || []).filter((y) => y !== k), ...(v === '' ? [] : [k])])]; if (!x.sugg.length) delete x.sugg; };
+    if (by === 0 && pw) { if (x.fol) { put('kg', ''); put('reps', ''); delete x.fol; } continue; }
+    if (x.type === 'drop' && !pw) continue; // a drop set is lighter: no guess without a last time
+    let v = pw && by !== null ? Math.round((p.kg + by) * 100) / 100 : kg; if (v < kg * 0.5) v = x.type === 'drop' ? null : kg;
+    if (v !== null) put('kg', bw && !v ? '' : fmtKg(v));
+    if (x.type !== 'drop') put('reps', s.reps);
+    x.fol = true;
+  }
+}
 function toggleSet(ei, si) {
   const a = state.active; const e = a && a.ex[ei]; const s = e && e.sets[si];
   if (!s) return;
@@ -10805,10 +10910,10 @@ function toggleSet(ei, si) {
     return;
   }
   // 1) save the set first, 2) start rest as an END TIME (survives sleep/reload)
-  s.kg = String(kg); s.reps = String(reps); s.done = true; delete s.sugg; s.at = setAt(a); markDone();
+  s.kg = String(kg); s.reps = String(reps); s.done = true; delete s.sugg; delete s.fol; s.at = setAt(a); followOn(e, si, p && isWeightSet(p) ? p.kg : !prev && e.kg > 0 ? e.kg : null, prev); markDone();
   const nextInSuperset = e.ss && a.ex[ei + 1] && a.ex[ei + 1].ss === e.ss; // in a superset you rest after the last exercise
   a.readyAt = null;
-  if (state.settings.rest.on && !nextInSuperset) { const r = restFor(e.exId); a.restEnd = Date.now() + r * 1000; a.restDur = r; a.restEx = ei; a.restMin = false; }
+  if (state.settings.rest.on && !nextInSuperset) { const r = restAfter(e, s); a.restEnd = Date.now() + r * 1000; a.restDur = r; a.restEx = ei; a.restMin = !!state.settings.rest.mini; }
   else if (nextInSuperset) a.restEnd = null;
   initAudio(); save(true); render(); ui.justDone = null; advanceIfDone(ei);
 }
@@ -10933,7 +11038,7 @@ function saveWorkout() {
   // volume compared with the last time you did this day (or a workout with the same name)
   const prevSame = [...state.history].reverse().find((w) => (a.dayId && w.dayId === a.dayId) || w.name === a.name);
   const prevVol = prevSame ? prevSame.ex.reduce((t, e) => t + volOf(e.sets), 0) : 0;
-  const end = Date.now();
+  const end = endFor(a);
   const ranksBefore = rankReady() ? rankAll(end) : null;
   const questsBefore = weekQuests(), streakBefore = streakInfo().n;
   state.history.push({ id: a.id, dayId: a.dayId, name: a.name, start: a.start, end, ex });
@@ -11118,6 +11223,23 @@ function finEnd() {
   fx.classList.add('out'); setTimeout(() => fx.remove(), calm() ? 0 : 320);
 }
 
+/* ---- A workout you forgot to finish (0.59) ----
+   lastTick is when you ticked the last set. Come back 2 hours or more after it (3 hours if nothing is ticked), and the app asks if it ended there. */
+const lastTick = (a) => { let m = null; a.ex.forEach((e) => e.sets.forEach((s) => { if (s.done && s.at != null) m = Math.max(m || 0, s.at); })); return m === null ? null : a.start + m * 1000; };
+const clockAt = (t) => { const h = new Date(t).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' }), d = dayKey(t) === dayKey(Date.now()) ? '' : new Date(t).toLocaleDateString(LOC(), { weekday: 'long' }); return L(`${d ? d + ' ' : ''}at ${h}`, `${d ? d + ' ' : ''}kl. ${h}`); };
+const LATE = 45 * 60000; // this long after the last set, Finish offers the time of that set
+function endFor(a) { // when the workout ended: now, or your last set when you chose that
+  const t = lastTick(a), f = ui.finish; return t && f && f.atLast === t ? Math.max(t, a.start + 60000) : Date.now();
+}
+function askForgot() {
+  const a = state.active; if (!a || ui.modal || ui.tour || !state.settings.onboarded || document.getElementById('splash')) return;
+  const t = lastTick(a), from = Math.max(t || a.start, a.still || 0); if (Date.now() - from < (t ? 2 : 3) * 3600000 || ui.forgot === from) return;
+  ui.forgot = from;
+  openSheet(`<h2 id="mt">${L('Are you done training?', 'Er du færdig med at træne?')}</h2>
+    <p id="forgotTxt">${t ? L(`Your last set in ${esc(a.name)} was ${clockAt(t)}. End it there, and the time is right.`, `Dit sidste sæt i ${esc(a.name)} var ${clockAt(t)}. Slutter du den der, passer tiden.`) : L(`You started ${esc(a.name)} ${clockAt(a.start)}, but no sets are ticked.`, `Du startede ${esc(a.name)} ${clockAt(a.start)}, men ingen sæt har fået flueben.`)}</p>
+    ${t ? `<button class="btn" data-act="forgotEnd">${L(`End ${clockAt(t)}`, `Slut ${clockAt(t)}`)}</button><button class="btn-quiet" data-act="forgotGo">${L('I am still training', 'Jeg træner stadig')}</button>` : `<button class="btn" data-act="forgotGo">${L('Keep training', 'Træn videre')}</button>`}
+    <button class="btn-quiet danger" data-act="askDiscard">${L('Discard workout', 'Kassér træning')}</button>`);
+}
 function discardWorkout() {
   const a = state.active; state.active = null; // split pointer does NOT move
   save(true); ui.stack = []; ui.screen = 'today'; render(); window.scrollTo(0, 0);
@@ -11125,6 +11247,7 @@ function discardWorkout() {
 }
 function addExercise(exId, more) { // more: the others you picked before it
   const ids = [...(more || []), exId]; ui.pickSel = [];
+  if (ui.pickFor === 'swap') { ui.q = ''; ui.pickFor = null; back(); swapEx(ui.swapAt, exId); return; }
   if (ui.pickFor === 'workout' && state.active) {
     state.active.ex.push({ exId, note: (state.exNotes || {})[exId] || '', min: isCardio(exId) ? 0 : 8, max: isCardio(exId) ? 0 : 12, sets: Array.from({ length: isCardio(exId) ? 1 : 3 }, () => emptySet(exId)) });
     state.active.changed = true;
@@ -12044,6 +12167,7 @@ const A = {
   setLang(d) { state.settings.lang = d.v === 'da' ? 'da' : 'en'; save(true); render(); toast(L('The app is in English', 'Appen er på dansk')); },
   setTheme(d) { state.settings.theme = d.v; save(true); applyTheme(); render(); },
   setMotion(d) { state.settings.motion = d.v; save(true); applyMotion(); render(); },
+  toggleAwake() { state.settings.awake = !awakeOn(); WAKE.touch = Date.now(); save(true); render(); },
   toggleNumpad() { state.settings.numpad = !padOn(); save(true); render(); },
   toggleFx() { state.settings.fx = state.settings.fx === false; save(true); render(); },
   togglePunch() { state.settings.punch = state.settings.punch === false; save(true); applyMotion(); render(); }, // the punch animation on the card after a workout
@@ -12293,7 +12417,7 @@ const A = {
   editWorkout() {
     const w = state.history.find((x) => x.id === ui.workoutId); if (!w) return;
     const str = (v) => (v == null ? '' : String(v).replace('.', ',')); // decimals with a comma, as everywhere else in the app
-    ui.editW = { id: w.id, name: w.name, start: w.start, ex: w.ex.map((e) => ({ exId: e.exId, note: e.note, sets: e.sets.map((x) => (isWeightSet(x) ? { kg: str(x.kg), reps: str(x.reps), type: x.type || 'normal', at: x.at } : { min: str(x.min), km: str(x.km), inc: str(x.inc), at: x.at })) })) };
+    ui.editW = { id: w.id, name: w.name, start: w.start, at: localStamp(w.start), at0: localStamp(w.start), mins: String(Math.max(1, Math.round((w.end - w.start) / 60000))), mins0: String(Math.max(1, Math.round((w.end - w.start) / 60000))), ex: w.ex.map((e) => ({ exId: e.exId, note: e.note, sets: e.sets.map((x) => (isWeightSet(x) ? { kg: str(x.kg), reps: str(x.reps), type: x.type || 'normal', at: x.at } : { min: str(x.min), km: str(x.km), inc: str(x.inc), at: x.at })) })) };
     go('editWorkout');
   },
   ewType(d) { const st = ui.editW.ex[Number(d.e)].sets[Number(d.s)]; st.type = SET_TYPES[(SET_TYPES.indexOf(st.type || 'normal') + 1) % SET_TYPES.length]; render(); },
@@ -12320,6 +12444,11 @@ const A = {
     if (bad.length) { bad.forEach(([ei, si]) => document.querySelectorAll(`[data-input="ewField"][data-e="${ei}"][data-s="${si}"]`).forEach((el) => el.classList.add('err'))); toast(L('Check the marked sets', 'Tjek de markerede sæt')); return; }
     if (!ex.length) { toast(L('Keep at least one set, or delete the workout instead', 'Behold mindst ét sæt, eller slet træningen i stedet')); return; }
     const w = state.history.find((x) => x.id === W.id); if (!w) return;
+    const mins = parseNum(W.mins), t0 = W.at === W.at0 ? w.start : new Date(W.at).getTime(), okM = mins !== null && Number.isInteger(mins) && mins >= 1, okT = Number.isFinite(t0) && t0 <= Date.now() && t0 > Date.now() - 80 * 365 * DAY;
+    const end = W.mins === W.mins0 ? t0 + (w.end - w.start) : t0 + (mins || 0) * 60000;
+    if (!okM || !okT || end > Date.now() + 60000) { [['ewMins', !okM || (okT && end > Date.now() + 60000)], ['ewStart', !okT]].forEach(([id, bad]) => { const el = document.getElementById(id); if (bad && el) el.classList.add('err'); });
+      toast(!okT ? L('Choose a start that has been', 'Vælg en start, der har været') : !okM ? L('Enter the minutes, from 1 to 999', 'Skriv minutterne, fra 1 til 999') : L('It cannot end later than now', 'Den kan ikke slutte senere end nu')); return; }
+    if (t0 !== w.start || end !== w.end) { w.start = t0; w.end = end; state.history.sort((x, y) => x.start - y.start); }
     w.name = (W.name.replace(/[<>]/g, '').trim() || w.name).slice(0, 40); w.ex = ex; ui.editW = null;
     numReset(); syncBadges(); save(true); back(); toast(L('Workout updated', 'Træning opdateret')); // the sets changed: new numbers before the achievements are checked
   },
@@ -12555,6 +12684,9 @@ const A = {
     } });
   },
   pickForDay() { ui.pickFor = 'day'; ui.pickSel = []; ui.q = ''; ui.muscle = 'All'; go('picker'); },
+  swapOpen(d) { const i = Number(d.e); if (!state.active || !state.active.ex[i]) return; closeModal(); ui.swapAt = i; openSheet(swapSheetHtml(i), '#swapList .row'); },
+  swapTo(d) { closeModal(); swapEx(ui.swapAt, d.id); },
+  swapPick() { const e = state.active && state.active.ex[ui.swapAt]; closeModal(); if (!e) return; ui.pickFor = 'swap'; ui.q = ''; const m = (exById(e.exId) || {}).muscle; ui.muscle = MUSCLES.includes(m) ? m : 'All'; go('picker'); },
   pickForWorkout() { ui.pickFor = 'workout'; ui.q = ''; ui.muscle = 'All'; go('picker'); },
   muscle(d) { ui.muscle = d.m; render(); },
   pick(d) {
@@ -12582,6 +12714,7 @@ const A = {
     const n = a.ex[i + 1]; const canLink = w && n && !isCardio(n.exId); const linkedDown = n && e.ss && n.ss === e.ss;
     openSheet(`<h2 id="mt">${esc(exName(e.exId))}</h2><div class="list">
       <button class="row" data-act="exHistory" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${L(`${ICON.hist}History`, `${ICON.hist}Historik`)}</span></button>
+      <button class="row" data-act="swapOpen" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${svg('<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>', 18, 1.5)}${L('Swap exercise', 'Byt øvelse')}</span></button>
       <button class="row" data-act="howTo" data-id="${esc(e.exId)}"><span style="display:flex;gap:8px;align-items:center">${HOW_ICON(18)}${L('How to do it', 'Sådan gør du')}</span></button>
       <button class="row" data-act="optWk" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${svg('<circle cx="12" cy="12" r="9" stroke-dasharray="4 3.4"/>', 18, 1.5)}${L('Optional sets', 'Valgfri sæt')}</span><span class="right muted">${optCount(e) ? optTxt(optCount(e), optWork(e).length, true) : ''}</span></button>
       ${canLink ? `<button class="row" data-act="superset" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${ICON.link}${linkedDown ? L('Unlink superset', 'Fjern superset') : L('Superset with ', 'Superset med ') + esc(exName(n.exId))}</span></button>` : ''}
@@ -12589,7 +12722,8 @@ const A = {
       <button class="row" data-act="moveEx" data-e="${i}" data-d="-1" ${i === 0 ? 'disabled style="opacity:.35"' : ''}><span style="display:flex;gap:8px;align-items:center">${L(`${ICON.up}Move up`, `${ICON.up}Flyt op`)}</span></button>
       <button class="row" data-act="moveEx" data-e="${i}" data-d="1" ${i === a.ex.length - 1 ? 'disabled style="opacity:.35"' : ''}><span style="display:flex;gap:8px;align-items:center">${L(`${ICON.down}Move down`, `${ICON.down}Flyt ned`)}</span></button>
       <button class="row" data-act="editNote" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${ICON.note}${e.note ? L('Edit note', 'Ret note') : L('Add note', 'Tilføj note')}</span></button>
-      ${w ? `<button class="row" data-act="plateCalc" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${L(`${svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>', 18, 1.5)}Plate calculator`, `${svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>', 18, 1.5)}Skiveberegner`)}</span></button>
+      ${w ? `<button class="row" data-act="stepOpen" data-id="${esc(e.exId)}"><span style="display:flex;gap:8px;align-items:center">${svg('<path d="M4 19h5v-5h5V9h6"/>', 18, 1.5)}${L('Weight step', 'Vægtspring')}</span><span class="right muted">${stepTxt(e.exId)}</span></button>
+      <button class="row" data-act="plateCalc" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${L(`${svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>', 18, 1.5)}Plate calculator`, `${svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>', 18, 1.5)}Skiveberegner`)}</span></button>
       <button class="row" data-act="warmupCalc" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${L(`${svg('<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>', 18, 1.5)}Add warm-up sets`, `${svg('<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>', 18, 1.5)}Tilføj opvarmningssæt`)}</span></button>` : ''}
       <button class="row danger" data-act="removeExercise" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${L(`${svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 18, 1.5)}Remove exercise`, `${svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 18, 1.5)}Fjern øvelse`)}</span></button></div>
       <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`);
@@ -12616,6 +12750,9 @@ const A = {
     e.note = v; if (v) state.exNotes[e.exId] = v; else delete state.exNotes[e.exId]; closeModal(); save(true); render(); toast(v ? L('Note saved', 'Note gemt') : L('Note deleted', 'Note slettet'));
   },
   clearNote(d) { const e = state.active.ex[Number(d.e)]; e.note = ''; delete state.exNotes[e.exId]; closeModal(); save(true); render(); toast(L('Note deleted', 'Note slettet')); },
+  stepOpen(d) { closeModal(); openSheet(stepSheetHtml(d.id), '[aria-pressed="true"]'); },
+  stepSet(d) { const v = Number(d.v); if (v) state.exStep[d.id] = v; else delete state.exStep[d.id]; closeModal(); save(true); render();
+    toast(v ? L(`${exName(d.id)} goes up ${fmtKg(v)} kg at a time`, `${exName(d.id)} går ${fmtKg(v)} kg op ad gangen`) : L(`Automatic weight step for ${exName(d.id)}`, `Automatisk vægtspring for ${exName(d.id)}`)); },
   plateCalc(d) {
     const e = state.active.ex[Number(d.e)]; const bar = state.settings.bar; const w = exWork(e);
     openSheet(`<h2 id="mt">${L('Plate calculator', 'Skiveberegner')}</h2><p>${esc(exName(e.exId))}</p>
@@ -12668,14 +12805,16 @@ const A = {
   },
   restMinus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd -= 15000; if (a.restEnd <= Date.now()) { a.restEnd = null; a.readyAt = Date.now(); } save(true); updateRestBar(); updateExBars(); },
   restPlus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd += 15000; a.restDur += 15; save(true); updateRestBar(); },
-  restHide() { const a = state.active; if (!a) return; a.restMin = true; save(true); updateRestBar(); },
-  restShow() { const a = state.active; if (!a || !a.restEnd) return; a.restMin = false; save(true); updateRestBar(); }, // tap the bar: the rest screen comes up again
+  restHide() { const a = state.active; if (!a) return; a.restMin = true; state.settings.rest.mini = true; save(true); updateRestBar(); }, // and the next rest starts as the bar too, until you open the big one again
+  restShow() { const a = state.active; if (!a || !a.restEnd) return; a.restMin = false; state.settings.rest.mini = false; save(true); updateRestBar(); }, // tap the bar: the rest screen comes up again
   wkGoNext(d) { const el = document.getElementById('ex-' + d.e); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); },
   restSkip() { const a = state.active; if (!a) return; a.restEnd = null; a.readyAt = Date.now(); save(true); updateRestBar(); updateExBars(); },
   openRest: () => go('rest'),
   restOn() { state.settings.rest.on = !state.settings.rest.on; if (!state.settings.rest.on && state.active) state.active.restEnd = null; save(true); render(); },
   restSound() { state.settings.rest.sound = !state.settings.rest.sound; save(true); render(); },
   restDefault(d) { const R = state.settings.rest; R.secs = Math.min(600, Math.max(15, R.secs + Number(d.d))); save(true); render(); },
+  restWarm() { const R = state.settings.rest; R.warm = REST_WARM[(REST_WARM.indexOf(restWarm()) + 1) % REST_WARM.length]; save(true); render(); },
+  restBig() { const R = state.settings.rest; R.mini = !R.mini; if (state.active) state.active.restMin = R.mini; save(true); render(); },
   restPreset(d) { state.settings.rest.secs = Number(d.v); save(true); render(); },
   cycleRest(d) {
     const opts = [null, 60, 90, 120, 180, 300]; const per = state.settings.rest.per;
@@ -12688,11 +12827,17 @@ const A = {
     if (!ui.finish) ui.finish = { updateRoutine: null }; // no default: you decide when you changed the exercises
     const sm = summarize(a); const f = findDay(a.dayId);
     const mustChoose = a.changed && f && ui.finish.updateRoutine == null;
+    const lt = lastTick(a), late = !!lt && Date.now() - lt >= LATE; if (late && ui.finish.seen !== lt) { ui.finish.seen = lt; ui.finish.atLast = lt; } // long after the last set: that is when it ended, unless you say now
+    const atLast = late && ui.finish.atLast === lt;
     let total = 0, skipped = 0; a.ex.forEach((e) => { const n = setsNeeded(e); total += n; skipped += e.sets.length - n; });
     ui.modal = { onOk: null };
     mountModal(`<div class="backdrop" data-act="modalCancel"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt" data-act="noop">
       <h2 id="mt">${L('Finish workout?', 'Afslut træning?')}</h2>
       <p>${L(`${sm.ticked} of ${total} sets done${sm.unticked ? `. ${sm.unticked} set${sm.unticked > 1 ? 's' : ''} with numbers but not ticked won't be saved` : ''}.${skipped ? ` ${skipped} optional ${skipped > 1 ? 'sets' : 'set'} skipped.` : ''}`, `${sm.ticked} af ${total} sæt lavet${sm.unticked ? `. ${sm.unticked} sæt med tal, men uden flueben, bliver ikke gemt` : ''}.${skipped ? ` ${skipped} ${skipped > 1 ? 'valgfri' : 'valgfrit'} sæt sprunget over.` : ''}`)}</p>
+      ${late ? `<section id="endChoice" style="gap:8px"><div class="label" style="color:var(--fg)">${L('When did it end?', 'Hvornår sluttede den?')}</div>
+        <div class="seg" role="radiogroup" aria-label="${L('When did it end?', 'Hvornår sluttede den?')}">
+          <button role="radio" data-act="finEnd" data-v="1" aria-pressed="${atLast}" aria-checked="${atLast}">${L('Last set', 'Sidste sæt')}, ${new Date(lt).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' })}</button>
+          <button role="radio" data-act="finEnd" data-v="0" aria-pressed="${!atLast}" aria-checked="${!atLast}">${L('Now', 'Nu')}</button></div></section>` : ''}
       ${a.changed && f ? `<section id="splitChoice" style="gap:8px"><div class="label" style="color:var(--fg)">${L(`You changed the exercises. Keep them in ${esc(f.d.name)}?`, `Du har ændret øvelserne. Vil du beholde dem i ${esc(f.d.name)}?`)}</div>
         <div class="seg" role="radiogroup" aria-label="${L('Keep exercise changes in your split', 'Behold ændringer af øvelser i dit split')}">
           <button role="radio" data-act="finUpdate" data-v="1" aria-pressed="${ui.finish.updateRoutine === true}" aria-checked="${ui.finish.updateRoutine === true}">${L('Keep in split', 'Behold i splittet')}</button>
@@ -12703,6 +12848,10 @@ const A = {
       <button class="btn-quiet" data-act="modalCancel">${L('Keep training', 'Træn videre')}</button></div></div>`);
     $modal.querySelector('.btn').focus();
   },
+  finEnd(d) { ui.finish.atLast = d.v === '1' ? lastTick(state.active) : null; A.askFinish(); },
+  forgotEnd() { const a = state.active; closeModal(); if (!a) return; ui.finish = { updateRoutine: null, atLast: lastTick(a), seen: lastTick(a) };
+    if ((a.changed && findDay(a.dayId)) || !summarize(a).sets) A.askFinish(); else saveWorkout(); },
+  forgotGo() { closeModal(); if (state.active) { state.active.still = Date.now(); save(true); } },
   finUpdate(d) { ui.finish.updateRoutine = d.v === '1'; A.askFinish(); },
   saveWorkout() { closeModal(); saveWorkout(); },
   sumEx() { ui.sumEx = !ui.sumEx; render(); },
@@ -12751,7 +12900,7 @@ const A = {
     const e = state.active && state.active.ex[Number(d.e)]; if (!e) return;
     const t = nextTarget(e.exId, e); if (!t) return;
     let n = 0;
-    e.sets.forEach((x) => { if (x.done || x.type === 'warmup' || isCardio(e.exId)) return; x.kg = t.kg > 0 ? fmtNum(t.kg) : ''; x.reps = String(t.reps); delete x.sugg; n++; });
+    e.sets.forEach((x) => { if (x.done || x.type === 'warmup' || isCardio(e.exId)) return; x.kg = t.kg > 0 ? fmtKg(t.kg) : ''; x.reps = String(t.reps); delete x.sugg; n++; });
     save(); render();
     toast(n ? L(`Filled ${n} set${n === 1 ? '' : 's'} with ${fmtTarget(t)}`, `Udfyldte ${n} sæt med ${fmtTarget(t)}`) : L('No open sets to fill', 'Ingen åbne sæt at udfylde'));
   },
@@ -12769,6 +12918,7 @@ const A = {
     openSheet(`<h2 id="mt">${esc(x.name)}</h2><div class="list">
       ${RANK_STD[id] ? `<button class="row" data-act="liftMenuGo" data-k="ranks"><span class="row-main">${L('All ranks', 'Alle ranks')}</span></button>` : ''}
       <button class="row" data-act="liftMenuGo" data-k="records"><span class="row-main">${L('Records and insights', 'Rekorder og indsigt')}</span></button>
+      ${isCardio(id) ? '' : `<button class="row" data-act="stepOpen" data-id="${esc(id)}"><span class="row-main">${L('Weight step', 'Vægtspring')}</span><span class="right muted">${stepTxt(id)}</span></button>`}
       ${x.custom ? `<button class="row" data-act="liftMenuGo" data-k="edit"><span class="row-main">${L('Edit exercise', 'Ret øvelsen')}</span></button>` : ''}</div>
       <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`, '#mt'); },
   liftMenuGo(d) { closeModal(); if (d.k === 'ranks') A.openRanks(); else if (d.k === 'edit') A.editCustom({ id: ui.liftId }); else { ui.liftTab = 'records'; render(); } },
@@ -12829,6 +12979,8 @@ const INPUT = {
   routineName(el) { const r = routineById(ui.routineId); if (r) { r.name = el.value.slice(0, 40); save(); } },
   plateKg(el) { const o = document.getElementById('plateOut'); if (o) { o.innerHTML = plateOutHtml(parseNum(el.value), state.settings.bar); } },
   ewField(el) { const st = ui.editW && ui.editW.ex[el.dataset.e].sets[el.dataset.s]; if (st) { st[el.dataset.f] = el.value; el.classList.remove('err'); } },
+  ewStart(el) { if (ui.editW) ui.editW.at = el.value; el.classList.remove('err'); },
+  ewMins(el) { if (ui.editW) ui.editW.mins = el.value; el.classList.remove('err'); },
   ewName(el) { if (ui.editW) ui.editW.name = el.value; },
   nameDraft(el) {
     ui.nameDraft = el.value; el.classList.remove('err'); if (el.closest('.obwrite')) el.style.setProperty('--nf', nameNf(el.value));
@@ -12902,14 +13054,30 @@ function dayCheck(force) { // the phone's date decides "today"; also after the a
   const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if (!typing && !ui.modal) render();
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(true); else dayCheck(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(true); else { dayCheck(true); setTimeout(askForgot, 400); } });
 window.addEventListener('focus', () => dayCheck(false));
 setInterval(() => dayCheck(false), 30000);
 window.addEventListener('pagehide', () => save(true));
 
+/* The screen stays on in a workout (0.59), so you see the rest count down and it can tell you when it is over.
+   Only on the workout screen, and not for more than 20 minutes without a touch, so a workout you forgot does not drain the phone. */
+const awakeCan = () => 'wakeLock' in navigator, awakeOn = () => state.settings.awake !== false;
+const WAKE = { lock: null, busy: false, touch: Date.now(), wait: 0 };
+async function wakeSync() {
+  const a = state.active, now = Date.now();
+  const want = !!a && ui.screen === 'workout' && !document.hidden && awakeOn() && awakeCan() && (now - WAKE.touch < 20 * 60000 || (a.restEnd && a.restEnd > now));
+  if (!want) { const l = WAKE.lock; WAKE.lock = null; if (l) l.release().catch(() => {}); return; }
+  if (WAKE.lock || WAKE.busy || now < WAKE.wait) return;
+  WAKE.busy = true;
+  try { const l = await navigator.wakeLock.request('screen'); WAKE.lock = l; l.addEventListener('release', () => { if (WAKE.lock === l) WAKE.lock = null; }); }
+  catch (e) { WAKE.wait = Date.now() + 15000; } // battery saver can say no: ask again a little later
+  WAKE.busy = false;
+}
+['pointerdown', 'keydown'].forEach((k) => document.addEventListener(k, () => { WAKE.touch = Date.now(); }, true));
+
 /* clock: updates only the numbers, never re-renders, so typing is never interrupted */
 setInterval(() => {
-  const a = state.active; if (!a) return;
+  wakeSync(); const a = state.active; if (!a) return;
   const el = document.getElementById('elapsed'); if (el) el.textContent = fmtClock(Math.floor((Date.now() - a.start) / 1000));
   if (a.restEnd && Date.now() >= a.restEnd) {
     const late = Date.now() - a.restEnd; a.readyAt = a.restEnd; a.restEnd = null; save(true);
@@ -13091,7 +13259,7 @@ let appReady = false;
     Promise.all([photosReady, document.fonts ? document.fonts.ready : 0]).then(pics).then(frames),
     new Promise((r) => setTimeout(r, 6000)) // never stuck: a slow phone still gets in
   ]).then(() => { appReady = true; });
-  const done = () => { sp.remove(); document.documentElement.classList.remove('spl'); const tc = document.querySelector('meta[name="theme-color"]'); if (tc && tc.dataset.app) tc.content = tc.dataset.app; };
+  const done = () => { sp.remove(); setTimeout(askForgot, 300); document.documentElement.classList.remove('spl'); const tc = document.querySelector('meta[name="theme-color"]'); if (tc && tc.dataset.app) tc.content = tc.dataset.app; };
   const pile = sp.classList.contains('cards') && state.settings.onboarded;
   let need = 1500; // Welcome to, KAJZEN punches in and the floor line grows (I1Splash: done at 1.35 s)
   if (sp.classList.contains('cards') && !pile) sp.classList.remove('cards');
@@ -13119,6 +13287,7 @@ let appReady = false;
   Promise.all([loaded, played]).then(end);
   sp.addEventListener('click', () => loaded.then(end));
 })();
+if (!document.getElementById('splash')) setTimeout(askForgot, 300); // with the intro it waits until that is over
 // offline: cache the app once it has been opened (only works over http/https, not from a local file)
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   // a new version takes over by itself (0.55): the app looks for one when you come back to it, and changes to it the next time you leave the app, never in the middle of something
