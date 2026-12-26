@@ -1775,10 +1775,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.58", "Settings shows version 0.58")
+    check(page.locator("#appVersion").inner_text() == "0.59", "Settings shows version 0.59")
     setgo(page, "setAbout"); check(page.locator("#howCalcRow").count() == 0, "How it is calculated is on the main Settings page, not in About too"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_58").get_by_text("Current").is_visible() and page.locator("#v0_57").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_59").get_by_text("Current").is_visible() and page.locator("#v0_58").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.inner_text() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
@@ -2126,8 +2126,7 @@ with sync_playwright() as p:
     page.locator('#numpad [data-k="next"]').click()
     check(st(page, "document.activeElement.dataset.input") == "reps" and page.locator("#padLbl").inner_text() == "Set 1 · Reps" and page.locator('#numpad .dec').is_disabled(), "→ goes to reps, where a comma makes no sense")
     page.locator('#numpad [data-k="1"]').click(); page.locator('#numpad [data-k="0"]').click()
-    page.locator('#numpad [data-k="next"]').click()
-    check(st(page, "document.activeElement.dataset.input + document.activeElement.dataset.s") == "kg1", "→ after reps goes on to the next set")
+    check(page.locator("#numpad .pnext").inner_text() == "Done", "on the last number of a set the big button says Done")
     page.locator('input[data-input="kg"][data-s="0"]').click(); page.locator('#numpad [data-k="9"]').click(); page.locator('#numpad [data-k="0"]').click()
     check(page.locator('input[data-input="kg"][data-s="0"]').input_value() == "90", "coming back to a field, the first key replaces what was there")
     page.locator('#numpad [data-k="ok"]').click(); time.sleep(0.3)
@@ -2333,7 +2332,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.58%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.58%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.59%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.59%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
@@ -3480,6 +3479,82 @@ with sync_playwright() as p:
     check(run == {"n": 2 * 8 - 1, "best": 15}, f"the PR streak counts workouts in a row with a record ({run})")
     check(r3.evaluate("() => { state.history.push({ id: 'z', name: 'A', start: Date.now() - 6e6, end: Date.now() - 5e6, ex: [{ exId: 'bench', sets: [{ kg: 20, reps: 5 }] }] }); save(true); return [prRun().n, prRun().best]; }") == [0, 15], "a workout without a record ends it, and the best is kept")
     check(r3e == [], f"no errors on the way ({r3e[:2]})"); r3c.close()
+
+    # ---- 0.59: faster at the gym: swap, Done ticks, the next set follows, rest, a forgotten workout, the weight step ----
+    r4c = b.new_context(viewport={"width": 390, "height": 844}, locale="da-DK", reduced_motion="reduce"); r4e = []
+    r4c.add_init_script("""window.__LOEFT_NOSPLASH = true; window.__wk = [0, 0];
+      Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { __wk[0]++; const l = new EventTarget(); l.release = async () => { __wk[1]++; }; return l; } } });""")
+    r4 = r4c.new_page(); r4.on("pageerror", lambda e: r4e.append(str(e))); r4.goto(URL)
+    WK = """(ex) => { closeModal(); state = demoState(); state.settings.onboarded = true; state.settings.lang = 'da'; state.settings.rest.on = false; const day = 864e5, t = Date.now() - 3 * day;
+      state.history = [{ id: 'h1', name: 'Push', start: t, end: t + 36e5, ex: [{ exId: 'bench', sets: [{ kg: 40, reps: 8, type: 'warmup' }, { kg: 100, reps: 8 }, { kg: 92.5, reps: 10 }, { kg: 92.5, reps: 9 }] }, { exId: 'incdb', sets: [{ kg: 30, reps: 10 }] }] }];
+      ui.stack = []; ui.finish = null; ui.openEx = {}; state.active = { id: 'a1', dayId: null, name: 'Push', start: Date.now() - 6e5, restEnd: null, restDur: 0, changed: false, ex: (ex || [['bench', 4], ['squat', 2]]).map(([id, n]) => ({ exId: id, min: 6, max: 10, ss: null, note: '', sets: Array.from({ length: n }, (_, i) => emptySet(id, id === 'bench' && !i ? 'warmup' : 'normal')) })) };
+      ui.screen = 'workout'; save(true); render(); }"""
+    SETS = "(i) => state.active.ex[i].sets.map(s => [s.kg, s.reps, s.done, (s.sugg || []).join()])"
+    r4.evaluate(WK); r4.wait_for_timeout(400)
+    check(r4.evaluate("() => __wk") == [1, 0], "the screen stays on in a workout, asked for once")
+    r4.evaluate("() => A.minimize()"); r4.wait_for_timeout(400); check(r4.evaluate("() => __wk") == [1, 1], "and may turn off again when you leave the workout")
+    r4.evaluate("() => { ui.stack = []; ui.screen = 'workout'; render(); }"); r4.wait_for_timeout(400); r4.evaluate("() => { WAKE.touch = Date.now() - 21 * 60000; }"); r4.wait_for_timeout(400)
+    check(r4.evaluate("() => __wk") == [2, 2], "20 minutes without a touch and it is let go")
+    r4.evaluate("() => { state.settings.awake = false; WAKE.touch = Date.now(); }"); r4.wait_for_timeout(400); check(r4.evaluate("() => __wk") == [2, 2], "turned off in Settings it is never asked for")
+    # the big button and the sets after it
+    r4.evaluate(WK); r4.evaluate("() => toggleSet(0, 0)")
+    check(r4.evaluate(SETS, 0)[1:] == [["", "", False, ""]] * 3, "a warm-up does not change the sets after it")
+    r4.locator('input[data-input="kg"][data-e="0"][data-s="1"]').click(); check(r4.locator("#numpad .pnext").inner_text() == "Næste", "the pad's big button goes to the next number")
+    for k in "105": r4.locator(f'#numpad [data-k="{k}"]').click()
+    r4.locator('#numpad [data-k="next"]').click(); check(r4.locator("#numpad .pnext").inner_text() == "Færdig", "and says Færdig on the last one")
+    r4.locator('#numpad [data-k="7"]').click(); r4.locator('#numpad [data-k="next"]').click()
+    got = r4.evaluate(SETS, 0); check(got[1] == ["105", "7", True, ""] and got[2] == ["97,5", "7", False, "kg,reps"] and got[3] == got[2] and not r4.locator("#numpad").is_visible(), f"it ticks the set, and the next sets move up 5 kg too, as suggestions ({got[1:]})")
+    check(r4.locator('.num.sug[data-e="0"]').count() == 4 and r4.evaluate("() => summarize(state.active).unticked") == 0, "suggestions are faded, and are not numbers you forgot to tick")
+    r4.evaluate("() => { const e = document.querySelector('input[data-input=kg][data-e=\"0\"][data-s=\"3\"]'); e.value = '80'; e.dispatchEvent(new Event('input', { bubbles: true })); toggleSet(0, 1); state.active.ex[0].sets[1].kg = '100'; toggleSet(0, 1); }")
+    got = r4.evaluate(SETS, 0); check(got[2] == ["", "", False, ""] and got[3][0] == "80", f"back to last time's weight: last time's numbers again, and what you typed stays ({got[1:]})")
+    r4.evaluate(WK, [["ohp", 3]]); r4.locator('input[data-input="reps"][data-e="0"][data-s="0"]').click(); r4.locator('#numpad [data-k="8"]').click(); r4.locator('#numpad [data-k="next"]').click()
+    check(r4.evaluate(SETS, 0)[0][2] is False and r4.evaluate("() => document.activeElement.dataset.input") == "kg" and r4.locator("#numpad").is_visible(), "a weight is missing: the pad goes straight to it")
+    r4.locator('#numpad [data-k="4"]').click(); r4.locator('#numpad [data-k="0"]').click(); r4.locator('#numpad [data-k="ok"]').click()
+    check(r4.evaluate(SETS, 0) == [["40", "8", True, ""]] + [["40", "8", False, "kg,reps"]] * 2, "an exercise you never did: the next sets start from the first")
+    # swap
+    r4.evaluate(WK); r4.evaluate("() => { state.active.ex[0].sets[3].opt = true; toggleSet(0, 0); toggleSet(0, 1); }")
+    r4.locator('[data-act="exMenu"][data-e="0"]').click(); r4.locator('[data-act="swapOpen"]').click()
+    opts = r4.locator("#swapList [data-act=swapTo]").evaluate_all("(x) => x.map(b => b.innerText)")
+    check(len(opts) == 6 and opts[0].startswith("Incline Dumbbell Press") and "sidst 30 kg × 10" in opts[0] and all(r4.evaluate("(n) => exMuscles(state.lib.find(x => x.name === n).id).main.includes('Chest')", o.split(chr(10))[0]) for o in opts), f"swap: six for the same muscle, the one you have done first ({[o.split(chr(10))[0] for o in opts]})")
+    r4.locator("#swapList .row").first.click()
+    EX = "() => state.active.ex.map(e => [e.exId, e.sets.map(s => (s.done ? 'x' : '-') + (s.opt ? 'o' : '')).join('')])"
+    check(r4.evaluate(EX) == [["bench", "xx"], ["incdb", "--o"], ["squat", "--"]] and r4.evaluate("() => state.active.changed"), "the sets you did stay, the new one takes the rest, in the same place")
+    r4.locator('#toast [data-act="undo"]').click(); check(r4.evaluate(EX) == [["bench", "xx--o"], ["squat", "--"]] and r4.evaluate("() => state.active.changed") is False, "Undo puts it back")
+    r4.evaluate("() => A.swapOpen({ e: '1' })"); r4.locator('[data-act="swapPick"]').click(); r4.locator('.pkrow [data-act="pick"][data-id="legpress"]').first.click()
+    check(r4.evaluate(EX)[1] == ["legpress", "--"] and r4.evaluate("() => ui.screen") == "workout", "or choose any exercise from the list")
+    # rest
+    r4.evaluate(WK); r4.evaluate("() => { state.settings.rest.on = true; toggleSet(0, 0); }")
+    check(r4.evaluate("() => state.active.restDur") == 60 and r4.locator("#restfull").is_visible(), "one minute after a warm-up, on the big screen")
+    r4.evaluate("() => { A.restHide(); toggleSet(0, 1); }"); check(r4.evaluate("() => [state.active.restDur, state.active.restMin]") == [180, True], "three after a working set, and the small bar is remembered")
+    r4.evaluate("() => { A.restShow(); toggleSet(0, 2); }"); check(r4.evaluate("() => state.active.restMin") is False, "until you open the big one again")
+    r4.evaluate("() => { state.active.restEnd = null; go('rest'); }"); r4.locator("#restWarmRow").click(); check(r4.evaluate("() => state.settings.rest.warm") == 90 and r4.locator("#restBigRow").is_visible(), "both can be changed with the rest timer")
+    # the weight step
+    r4.evaluate(WK); r4.evaluate("() => A.stepOpen({ id: 'incdb' })"); r4.locator('#stepSet [data-v="2"]').click()
+    got = r4.evaluate("() => { state.history[0].ex[1].sets = [{ kg: 30, reps: 12 }, { kg: 30, reps: 12 }]; save(true); const t = nextTarget('incdb', { min: 8, max: 12 }), u = nextTarget('bench', { min: 6, max: 8 }); return [t.kg, t.reps, t.why, u.kg]; }")
+    check(got[0] == 32 and got[1] == 8 and "2 kg" in got[2] and got[3] is not None and got[3] % 2.5 == 0, f"the target goes up by the step you chose ({got})")
+    r4.evaluate(WK, [["incdb", 1]]); r4.evaluate("() => { state.exStep.incdb = 2; }"); r4.locator('input[data-input="kg"]').click(); r4.locator("#padPlus").click()
+    check(r4.locator("#padPlus").inner_text() == "+2" and r4.evaluate(SETS, 0)[0][0] == "32", "and so do + and − on the pad")
+    check(r4.evaluate("() => { state.exStep.incdb = 1.25; padClose(); const f = document.querySelector('input[data-input=kg]'); f.blur(); f.focus(); padKey('minus'); return [document.getElementById('padPlus').textContent, f.value]; }") == ["+1,25", "30,75"], "1,25 kg is not rounded")
+    # a workout you forgot
+    FORGOT = "(h) => { state.active.start = Date.now() - h * 36e5 - 6e5; state.active.ex.forEach(e => e.sets.forEach(s => { if (s.done) s.at = 600; })); ui.forgot = null; askForgot(); }"
+    r4.evaluate(WK); r4.evaluate("() => { toggleSet(0, 0); toggleSet(0, 1); }"); r4.evaluate(FORGOT, 1); check(r4.locator("#forgotTxt").count() == 0, "an hour after the last set nothing is asked")
+    r4.evaluate(FORGOT, 5); check("Dit sidste sæt i Push var" in r4.locator("#forgotTxt").inner_text(), f"five hours after it is asked ({r4.locator('#forgotTxt').inner_text()})")
+    r4.locator('[data-act="forgotGo"]').click(); r4.evaluate("() => { ui.forgot = null; askForgot(); }"); check(r4.locator("#forgotTxt").count() == 0, "still training: not asked again")
+    r4.evaluate("() => { state.active.still = 0; askForgot(); }"); r4.locator('[data-act="forgotEnd"]').click()
+    check(r4.evaluate("() => { const w = state.history[state.history.length - 1]; return [w.id, (w.end - w.start) / 60000]; }") == ["a1", 10], "End there: the workout took 10 minutes, not five hours")
+    r4.evaluate(WK); r4.evaluate("() => { toggleSet(0, 1); state.active.start -= 60 * 60000; A.askFinish(); }")
+    check(r4.locator("#endChoice [aria-checked=true]").inner_text().startswith("Sidste sæt"), "Finish an hour late: the last set is when it ended"); r4.locator('[data-act="finEnd"][data-v="0"]').click()
+    check(r4.locator("#endChoice [aria-checked=true]").inner_text() == "Nu", "unless you say now"); r4.locator('[data-act="saveWorkout"]').click()
+    check(r4.evaluate("() => { const w = state.history[state.history.length - 1]; return Math.round((w.end - w.start) / 60000); }") == 70, "then it ends now")
+    r4.evaluate("() => { ui.summary = null; ui.stack = []; tab('today'); A.openWorkout({ id: 'a1' }); A.editWorkout(); }")
+    r4.locator("#ewStart").fill("2026-01-05T17:30"); r4.locator("#ewMins").fill("0"); act(r4, "ewSave"); check(r4.evaluate("() => ui.screen") == "editWorkout" and r4.locator("#ewMins.err").count() == 1, "a workout takes at least a minute")
+    r4.locator("#ewMins").fill("65"); act(r4, "ewSave")
+    check(r4.evaluate("() => { const w = state.history[0]; return [w.id, localStamp(w.start), (w.end - w.start) / 60000, state.history.every((x, i, a) => !i || a[i - 1].start <= x.start)]; }") == ["a1", "2026-01-05T17:30", 65, True], "the start and the minutes can be changed, and the history stays in order")
+    r4.evaluate(WK); hit = r4.evaluate("""() => { const at = (x, y) => { const e = document.elementFromPoint(x, y); return e && (e.closest('button,input') || {}); }, r = (e) => e.getBoundingClientRect();
+      const c = document.getElementById('chk-0-1'), k = document.querySelector('input[data-input=reps][data-s="1"]'); c.scrollIntoView({ block: 'center' }); const q = r(c), n = r(k), cy = q.top + q.height / 2;
+      return [Math.round(q.width), at(q.right + 6, cy) === c, at(q.left - 6, cy) === c, at(q.left + 14, cy - 21) === c, at(q.left + 14, cy + 21) === c, at(n.left + 20, cy - 21) === k, at(n.left + 20, cy + 21) === k]; }""")
+    check(hit[0] == 28 and all(hit[1:]), f"the tick and the numbers can be hit in the whole height of the row ({hit})")
+    check(r4e == [], f"no errors on the way ({r4e[:2]})"); r4c.close()
 
     # ---- 0.55: the phone can't save, and saved data that can't be read
     sctx = b.new_context(viewport={"width": 390, "height": 844})
