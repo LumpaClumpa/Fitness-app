@@ -273,7 +273,7 @@ with sync_playwright() as p:
     check(page.locator("#rankCorner .srank > svg").count() == 2 and "rank" in page.locator("#rankCorner").get_attribute("aria-label").lower(), "and your rank")
     check(page.locator("#sideNotes #notifBell").count() == 1, "and your notifications")
     rc = page.locator("#sideRecaps .snote"); rt = [rc.nth(i).inner_text() for i in range(rc.count())]
-    check(len(rt) == 2 and "Last week" in rt[0] and "Last month" in rt[1] and all(re.search(r"\d+ workouts?", x) for x in rt), f"and last week's and last month's recap ({rt})")
+    check(2 <= len(rt) <= 3 and "Last week" in rt[0] and "Last month" in rt[1] and all(re.search(r"\d+ workouts?", x) for x in rt[:2]) and all("Your year in KAJZEN" in x for x in rt[2:]), f"and last week's and last month's recap ({rt})")
     check(page.evaluate("() => document.querySelector('#sideNotes').getBoundingClientRect().bottom < document.querySelector('#sideRecaps').getBoundingClientRect().top"), "the recaps are right under the notifications")
     shot(page, "01a_side_menu")
     page.keyboard.press("Escape"); page.wait_for_timeout(400)
@@ -1594,7 +1594,7 @@ with sync_playwright() as p:
 
     # ================= v0.7 =================
     page.evaluate("""() => { closeModal(); state = demoState(); state.settings.onboarded = true; state.settings.name = 'Tobias'; state.goal = {per:'week', count:3};
-      state.badges = {}; state.exNotes = {}; state.recapSeen = null; syncBadges(); ui.stack = []; tab('today'); }""")
+      state.badges = {}; state.exNotes = {}; state.recapSeen = null; state.recapSeenY = yearSeenKey(yearPick()); syncBadges(); ui.stack = []; tab('today'); }""")
     check(page.locator('#hero [data-act="repeat"]').count() == 0 and page.get_by_text("Repeat a workout").count() == 0, "home has no 'Repeat a workout' section")
     # recap prompt on home, gone once opened
     expect(page.locator("#recapHome")).to_be_visible(); ok("home offers last week's recap")
@@ -1777,10 +1777,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.60", "Settings shows version 0.60")
+    check(page.locator("#appVersion").inner_text() == "0.61", "Settings shows version 0.61")
     setgo(page, "setAbout"); check(page.locator("#howCalcRow").count() == 0, "How it is calculated is on the main Settings page, not in About too"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_60").get_by_text("Current").is_visible() and page.locator("#v0_59").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_61").get_by_text("Current").is_visible() and page.locator("#v0_60").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.inner_text() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
@@ -2249,7 +2249,7 @@ with sync_playwright() as p:
 
     # the recap is recommended by date: last month's from the 1st, last week's from Monday
     rc = page.evaluate("""() => { window.__now = Date.now; const t = monthKey(window.__now()) + 2 * DAY + 10 * 3600000; Date.now = () => t;
-      state.recapSeen = null; state.recapSeenM = null; ui.stack = []; tab('today'); const a = document.querySelector('#recapCard [data-act=openRecap]');
+      state.recapSeen = null; state.recapSeenM = null; state.recapSeenY = yearSeenKey(yearPick()); ui.stack = []; tab('today'); const a = document.querySelector('#recapCard [data-act=openRecap]');
       const first = a && a.dataset.p; A.recapDismiss({ p: 'month' }); const b = document.querySelector('#recapCard [data-act=openRecap]'); const second = b && b.dataset.p;
       A.recapDismiss({ p: 'week' }); const none = !document.querySelector('#recapCard');
       state.noteKeys = Object.fromEntries(Object.entries(state.noteKeys).filter(([k]) => !k.startsWith('recapm:'))); checkNotes(); const note = state.notes.some(n => n.key && n.key.startsWith('recapm:') && n.p === 'month');
@@ -2335,7 +2335,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.60%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.60%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.61%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.61%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
@@ -2632,10 +2632,10 @@ with sync_playwright() as p:
     check(re.search(r" from (Iron|Bronze|Silver|Gold|Platinum|Diamond|Master) [123]", ov) is not None, "the Arena rank card says which lift is closest to its next rank (0.42)")
     ar = page.locator("main").inner_text()
     check(page.locator("main svg.flame, main .bcell, main [data-act=openBadges]").count() == 0 and "in a row" not in ar and "chievement" not in ar, "no streak and no achievements in the Arena: they are in the menu and on the profile (0.39)")
-    check(page.locator('[data-act="openRecap"], [data-to="openRecap"]').count() == 0 and "Last month" not in ar, "the recaps are no longer in the Arena: they are in the side menu (0.55)")
+    check(page.locator('[data-act="openRecap"], [data-to="openRecap"]').count() == 0 and "Recaps" not in ar, "the recaps are no longer in the Arena: they are in the side menu (0.55)")
     shot(page, "83_arena")
     # ---- leaderboard (example players until the server is live; your own position is real)
-    check(page.locator("#lbCard .armrow").count() == 3 and page.locator("#lbCard .armrow.me").count() == 1, "Arena shows the friends board for this week with your own row (0.42)")
+    check(page.locator("#lbCard .armrow").count() >= 1 and page.locator("#lbCard .armrow.me").count() == 1, "Arena shows you against you, with this month marked (0.61)")
     act(page, "openLeaderboard")
     expect(page.get_by_role("heading", name="Leaderboard")).to_be_visible()
     check(page.locator("#podium .pod").count() == 3 and page.locator("#podium .pod.p1").count() == 1, "podium with the top 3")
@@ -2855,7 +2855,7 @@ with sync_playwright() as p:
     page.locator("#dayChoices .row").nth(1).click()
     check(st(page, "!!state.active") and page.locator(".sheet").count() == 0, "picking a day starts it and closes the sheet")
     page.evaluate("() => { state.active = null; ui.stack = []; tab('arena'); }")
-    check("Example" in page.locator("#lbCard").inner_text(), "Arena's leaderboard card says the players are examples")
+    check("You against you" in page.locator("#lbCard").inner_text() and "Example" not in page.locator("#lbCard").inner_text(), "Arena's card measures you against yourself, no example players (0.61)")
     page.evaluate("() => { window.__r = state.routines; state.routines = []; state.activeRoutineId = null; tab('routines'); }")
     expect(page.locator("#emptyNewSplit")).to_be_visible(); ok("empty Routines has a Create your first split button")
     page.evaluate("() => { state.routines = window.__r; state.activeRoutineId = state.routines[0].id; tab('today'); }")
@@ -3618,6 +3618,78 @@ with sync_playwright() as p:
     r5.locator("#weighList .kbmrow").nth(1).click(); r5.click('[data-act="weighDelete"]'); check(r5.evaluate("() => state.body.weights.map(w => w.kg)") == [80.4, 80.6], "and deleted")
     check(r5.evaluate("() => { const t = Date.now(), w = weightTrend([0, 1, 2, 3].map(i => ({ t: t + i * DAY, kg: i === 3 ? 82 : 80 }))); return w[3].v > 80 && w[3].v < 80.5; }"), "one heavy day hardly moves the line")
     check(r5e == [], f"no errors in the 0.60 screens {r5e[:2]}"); r5c.close()
+
+    # ---- 0.61: the year, pictures to share, traded cards, punches that remember, you against you ----
+    r6c = b.new_context(viewport={"width": 390, "height": 844}, locale="da-DK", reduced_motion="reduce", accept_downloads=True); r6e = []; r6c.add_init_script("window.__LOEFT_NOSPLASH = true")
+    r6 = r6c.new_page(); r6.on("pageerror", lambda e: r6e.append(str(e))); r6.goto(URL)
+    # NOW: a fixed clock. days: [[y, m, d, kg], ..], one bench press workout each
+    r6.evaluate("""() => { const real = Date.now; window.AT = (y, m, d, h = 12) => { const t = new Date(y, m - 1, d, h).getTime(); Date.now = () => t; }; window.REAL = () => { Date.now = real; };
+        window.SET = (days, more) => { closeModal(); state = demoState(); Object.assign(state.settings, { onboarded: true, lang: 'da', name: 'Kim', username: 'kim' }); state.goals = []; state.breaks = []; state.active = null; state.notes = []; state.cards = []; state.recapSeenY = null;
+        state.body = { ...emptyBody(), sex: 'male', height: 182, weights: [{ t: new Date(2020, 0, 1).getTime(), kg: 80 }] };
+        state.history = days.map(([y, m, d, kg, name], i) => { const t = new Date(y, m - 1, d, 10).getTime(); return { id: 'w' + i, name: name || 'Push', start: t, end: t + 36e5, ex: [{ exId: 'bench', sets: [{ kg, reps: 8 }, { kg, reps: 8 }] }] }; });
+        Object.assign(state, more || {}); ui.stack = []; ui.pc = null; ui.si = null; ui.summary = null; ui.screen = 'today'; numReset(); save(true); render(); }; }""")
+    DAYS = "[[2025,12,20,60],[2026,1,5,60],[2026,1,6,62.5],[2026,1,7,62.5],[2026,1,8,62.5],[2026,1,9,62.5],[2026,3,2,65],[2026,3,4,65],[2026,3,6,65],[2026,3,9,70],[2026,3,9,70,'Pull'],[2026,12,1,80],[2026,12,3,80],[2026,12,20,80]]"
+    # punches that remember
+    r6.evaluate(f"() => {{ AT(2026, 12, 26); SET({DAYS}); tab('profile'); }}")
+    check(r6.locator(".kpholes").is_hidden(), "the front of the card has no punches to tap"); r6.click("#cardFlip"); check(r6.locator(".kpholes").is_visible(), "the back has")
+    r6.click(".kpholes"); check(r6.evaluate("() => ui.screen") == "punches", "a tap on the punches opens their page")
+    N = r6.evaluate("() => cardOf(punchCount())"); check(r6.evaluate("() => punchCount()") == 13 and r6.locator("#punchCard .pcgrid button").count() == N["done"] and r6.locator("#punchCard .pcgrid > *").count() == N["size"], "one hole per punch on the card, two workouts on a day are one punch")
+    check(r6.locator("#punchCard .pcgrid button").last.inner_text() == "20/12", "each punch shows its date")
+    r6.click("#punchCard .pcgrid button >> nth=-1"); check(r6.evaluate("() => [ui.screen, ui.workoutId || (ui.stack.length && location.hash) !== null]")[0] == "workoutDetail" and "Bench Press" in r6.locator("main").inner_text(), "a tap opens the workout behind it")
+    r6.evaluate("() => { back(); A.openPunches({ n: 1 }); }"); check("Fuldt kort" in r6.locator(".pcbar").inner_text() and r6.locator("#punchCard .pcgrid i").count() == 0, "full cards open too")
+    r6.evaluate("() => A.openPunch({ t: String(new Date(2026, 2, 9).getTime()) })"); check(r6.locator(".sheet .row").count() == 2, "two workouts on a day: you choose"); r6.locator(".sheet .row").nth(1).click(); check("Pull" in r6.locator("main h1").inner_text(), "and it opens the one you chose")
+    check(r6.evaluate("() => { const t = []; for (let n = 1, k = 0; n <= 3; n++) t.push(...punchesOf(n).days); return new Set(t).size === t.length && t.length === 13; }"), "every punch is on exactly one card")
+    # you against you
+    r6.evaluate(f"() => {{ AT(2026, 3, 9, 20); SET({DAYS}.filter((d) => d[0] === 2025 || d[1] < 12)); tab('arena'); }}")
+    check(r6.evaluate("() => { const B = selfBoard('workouts', 'month'); return [B.now, B.same, B.all, B.best]; }") == [5, 0, 0, 5], "this month against the last one at the same point, all of it, and your best")
+    check(r6.evaluate("() => { const B = selfBoard('volume', 'year'); return [B.now, B.same, B.all, B.best]; }") == [10320, 0, 960, 960], "and the year in kilos")
+    r6.click("#lbCard .arlbmini"); check(r6.locator("#lbSelf .arlbrow.me").count() == 1 and r6.locator("#lbSelf").inner_text().count("Jonas") == 0, "the leaderboard starts with you against you")
+    r6.evaluate("() => SET([[2026,3,9,60]])"); check(r6.evaluate("() => selfBoard('workouts', 'week').same") is None and "Næste gang" in r6.evaluate("() => selfNote(selfBoard('workouts', 'week'), 'workouts', 'week')"), "the very first week has nothing to compare with")
+    # trade cards
+    r6.evaluate(f"() => {{ AT(2026, 12, 26); SET({DAYS}); tab('friends'); }}"); check(r6.locator("#friendsEx").count() == 1, "example friends until there is a real card")
+    code = r6.evaluate("() => cardCode()"); me = r6.evaluate("(c) => readCardCode(c)", code)
+    check(me["name"] == "Kim" and me["user"] == "kim" and me["w"] == 13 and me["all"] == 14 and me["t"] == r6.evaluate("() => new Date(2026, 11, 26).getTime()"), "a card code holds the card and its day")
+    check(r6.evaluate("() => { const f = privacy().friends, w = f.workouts, r = f.ranks; state.settings.privacy = null; const P = privacy(); P.friends.workouts = false; P.friends.ranks = false; state.settings.privacy = P; const s = cardSnap(); return [s[5], s[7], s[8]]; }") == [None, None, None], "what friends may not see is not in the code")
+    r6.evaluate("(c) => openCardCode(c)", code); check("dit eget kort" in r6.locator("#toast").inner_text(), "your own card is not added")
+    OTHER = "(id, name, w, day) => 'k' + spB64(new TextEncoder().encode(JSON.stringify([1, id, name, 'vic', w, w + 2, 2024, 6, 3, 2, day])))"
+    day = r6.evaluate("() => dayNo(Date.now())"); c1 = r6.evaluate(f"(d) => ({OTHER})('abc12345', 'Victor <b>H</b>', 40, d - 5)", day); c2 = r6.evaluate(f"(d) => ({OTHER})('abc12345', 'Victor', 60, d)", day)
+    r6.click("#swapCards"); check(r6.locator("#swapQr svg").count() == 1, "your card as a QR code"); r6.fill("#cardIn", "hej"); r6.click('[data-act="cardPaste"]'); check("ikke en kort-kode" in r6.locator("#toast").inner_text() and r6.locator("#cardIn").count() == 1, "nonsense is turned away and the field stays")
+    r6.fill("#cardIn", "Se mit kort https://x.dk/#card=" + c1); r6.click('[data-act="cardPaste"]'); check("Victor bH/b" in r6.locator(".sheet").inner_text() and r6.locator(".sheet b b").count() == 0, "a pasted link shows the card, and a name can't hold markup")
+    r6.click("#cardKeep"); check(r6.evaluate("() => [ui.screen, state.cards.length, state.cards[0].w]") == ["friends", 1, 40] and r6.locator("#friendsEx").count() == 0 and "Jonas" not in r6.locator("#friendList").inner_text(), "kept: it takes the place of the examples")
+    r6.evaluate("(c) => openCardCode(c)", c2); check("Opdatér" in r6.locator("#cardKeep").inner_text(), "a newer card from the same friend"); r6.click("#cardKeep"); check(r6.evaluate("() => state.cards.map((c) => c.w)") == [60], "takes the old one's place")
+    r6.evaluate("(c) => openCardCode(c)", c1); r6.click("#cardKeep"); check(r6.evaluate("() => state.cards.map((c) => c.w)") == [60], "an older one does not")
+    r6.locator("#friendList .arfrow").first.click(); check("Victor" in r6.locator("#pubCard").inner_text() and r6.evaluate("() => ui.screen") == "friendCard", "a friend's card has its own page")
+    r6.click('[data-act="cardForget"]'); check(r6.evaluate("() => state.cards.length") == 0, "a card can be removed"); r6.click('#toast [data-act="undo"]'); check(r6.evaluate("() => state.cards.length") == 1, "and undo brings it back")
+    r6.reload(); check(r6.evaluate("() => state.cards.length") == 1, "friends' cards are saved")
+    check(r6.evaluate("() => [null, {}, { id: 'abc12345', w: -1 }, { id: 'abc12345', w: 5, since: 2024, t: 1 }, { id: '<b>', w: 5, since: 2024, t: Date.now() }].map(cardOk)") == [None] * 5, "damaged cards are dropped")
+    rl = r6c.new_page(); rl.on("pageerror", lambda e: r6e.append(str(e))); rl.goto(URL + "#card=" + c1.replace(c1, r6.evaluate(f"() => ({OTHER})('zzz12345', 'Freja', 20, dayNo(Date.now()))"))); rl.wait_for_selector("#cardKeep"); check("Freja" in rl.locator(".sheet").inner_text() and "#card" not in rl.url and rl.locator('[data-act="cardCopyIn"]').count() == 1, "a link opens the card, and in the browser you can copy the code to the app"); rl.close()
+    r6.evaluate("""() => { const real = Date.now; window.AT = (y, m, d, h = 12) => { const t = new Date(y, m - 1, d, h).getTime(); Date.now = () => t; }; }""")
+    # the year
+    YS = DAYS + ".map(([y, m, d, kg, name], i) => { const t = new Date(y, m - 1, d, 10).getTime(); return { id: 'w' + i, name: name || 'Push', start: t, end: t + 36e5, ex: [{ exId: 'bench', sets: [{ kg, reps: 8 }, { kg, reps: 8 }] }] }; })"
+    r6.evaluate(f"() => {{ AT(2026, 12, 26); state.history = {YS}; state.recapSeen = periodRange('week', 1).s; state.recapSeenM = periodRange('month', 1).s; state.recapSeenY = null; numReset(); ui.stack = []; tab('today'); }}")
+    y = r6.evaluate("() => { const d = yearData(2026); return [d.days.length, d.N.n, d.bi, d.full, d.months[0], d.over, d.up[0] && d.up[0].id]; }"); check(y == [12, 13, 0, y[3], 5, False, "bench"], f"the year counts this year only: {y}")
+    check(r6.evaluate("() => { const d = yearData(2026), a = cardOf(1), b = cardOf(13); return d.full.length === b.n - a.n; }"), "full cards are the ones filled this year")
+    check("Året i KAJZEN 2026" in r6.locator("#recapCard").inner_text(), "from 26 December Today shows the year"); r6.click("#recapCard [data-act='openRecap']"); check(r6.evaluate("() => [ui.screen, ui.recap.per]") == ["recap", "year"] and "indtil nu" in r6.locator("main").inner_text(), "the year opens, so far")
+    ids = r6.evaluate("() => yearSlides(yearData(2026)).map((s) => s.id)"); check(ids[0] == "yintro" and ids[-1] == "youtro" and "yprs" in ids and "ymonth" in ids, f"with the parts that have something to show: {ids}")
+    for i in range(len(ids) - 1): r6.evaluate("() => A.recapNext()")
+    r6.click("#recapShare"); r6.wait_for_selector("#siImg"); check(r6.evaluate("() => ui.si.k") == "year" and r6.locator("#siKinds").count() == 0, "the last page shares the year as a picture")
+    r6.evaluate("() => { closeModal(); ui.recap = null; ui.stack = []; tab('today'); }"); check(r6.evaluate("() => yearDue()") is None, "once seen it goes away")
+    check(r6.evaluate("() => { AT(2027, 1, 2); numReset(); return [yearDue(), yearPick(), yearData(2026).over]; }") == [2026, 2026, True], "in January the whole year comes once more")
+    check(r6.evaluate("() => { AT(2027, 6, 2); numReset(); return [yearDue(), yearPick()]; }") == [None, 2026], "in June it is only in the menu")
+    check(r6.evaluate("() => { AT(2026, 6, 2); state.history = state.history.slice(1, 4); numReset(); return yearPick(); }") is None, "no year to show: no row")
+    # a picture to share
+    r6.evaluate(f"() => {{ AT(2026, 12, 26); state.history = {YS}; numReset(); ui.stack = []; tab('profile'); }}"); r6.click("#shareCard"); r6.wait_for_selector("#siImg"); check(r6.evaluate("() => { const i = document.getElementById('siImg'); return [i.naturalWidth, i.naturalHeight]; }") == [1080, 1350], "the card as a picture")
+    with r6.expect_download() as dl: r6.click("#siShare")
+    check(dl.value.suggested_filename == "kajzen-kort.png" and open(dl.value.path(), "rb").read(8) == b"\x89PNG\r\n\x1a\n", "without a share menu it is saved as a PNG")
+    TXT = "async (o) => { const T = [], f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { T.push(t); return f.call(this, t, ...a); }; try { await siPaint(o); } finally { CanvasRenderingContext2D.prototype.fillText = f; } return T.join('|'); }"
+    a = r6.evaluate(TXT, {"k": "workout", "id": "w13"}); h = r6.evaluate(TXT, {"k": "workout", "id": "w13", "hide": True}); check("80 kg × 8" in a and "1.280 kg" in a and " kg" not in h and "2 sæt" in h, "hiding the weights takes the kilos off a workout")
+    a = r6.evaluate(TXT, {"k": "record", "id": "w11"}); h = r6.evaluate(TXT, {"k": "record", "id": "w11", "hide": True}); check("|80|kg|" in a and "Før: 70 kg × 8" in a and "+14%" in h and "kg" not in h and "80" not in h, f"and off a record: {h}")
+    check("kg" not in r6.evaluate(TXT, {"k": "year", "y": 2026, "hide": True}) and "ton" not in r6.evaluate(TXT, {"k": "year", "y": 2026, "hide": True}), "and off the year")
+    r6.click('#siKinds [data-k="record"]'); r6.wait_for_selector("#siImg"); r6.click('.siopt [role="switch"]'); check(r6.evaluate("() => state.settings.shareHide") is True, "the choice is remembered")
+    check(r6.evaluate("() => { for (let n = 1; n <= TOP_CARD; n++) { const c = cardPattern(n, 1).c, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const s = new Set(); for (let i = 0; i < d.length; i += 404) s.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); if (s.size < 2) return n; } return 0; }") == 0, "every card's pattern can be drawn")
+    # help shows as help everywhere
+    r6.evaluate("() => { closeModal(); state.history.push({ id: 'as', name: 'Ryg', start: Date.now() - 36e5, end: Date.now(), ex: [{ exId: 'assistpull', sets: [{ kg: 30, reps: 8 }] }] }); numReset(); ui.stack = []; go('workoutDetail', { workoutId: 'as' }); }"); check("−30 kg × 8" in r6.locator("main").inner_text(), "help shows with a minus in a finished workout")
+    check(r6e == [], f"no errors in the 0.61 screens {r6e[:2]}"); r6c.close()
 
     # ---- 0.55: the phone can't save, and saved data that can't be read
     sctx = b.new_context(viewport={"width": 390, "height": 844})
