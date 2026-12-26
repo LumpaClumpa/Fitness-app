@@ -264,6 +264,9 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 #ptRemind .ptrow{display:flex;justify-content:space-between;gap:12px}#ptRemind .ptv{width:auto;flex:none;white-space:nowrap}
 .sxgap{height:8px}
 #swapList .sub,#forgotTxt,#weighLast{color:var(--ink2)}
+/* 0.65: three choices in a row fit the narrowest phone */
+@media (max-width:389px){.sx :is(#appearance,#motionRow) .seg button{padding:0 2px;white-space:nowrap}}
+@media (max-width:359px){.sx :is(#appearance,#motionRow) .seg button{padding:0 1px;font-size:13px}.sx #motionRow .seg button{font-size:12.5px;letter-spacing:-.01em}}
 /* 0.61: punches, you against you, traded cards, the year and pictures to share */
 .kpholes{display:none;position:absolute;left:2%;bottom:3%;width:46%;height:60%;border-radius:12px}.kpflipw:has(.kflipin.turned) .kpholes{display:block}.kpflipw .kbk .kcount::after{content:" ›" / "";font-weight:700}
 :where(.pcpan){--cbg:#000;--cfg:#fff;--csub:#AEAEB2}
@@ -2235,7 +2238,7 @@ main.onbgo.obdealing .knewm{animation:dkSnap .5s var(--t) cubic-bezier(.2,1.35,.
 .obeta{margin-top:12px;min-height:48px;padding:10px 14px;border-radius:14px;background:var(--fill);display:flex;align-items:center;gap:12px;font-size:15px;line-height:20px}
 .obeta b{font-weight:700;white-space:nowrap}.obeta .kmini{flex:none}
 .obtour:not(.obph2) .obg2,.obtour.obph2 .obg1{display:none}
-@media (prefers-reduced-motion:reduce){html[data-motion="system"] .obdealh{display:none}}
+@media (prefers-reduced-motion:reduce){.obdealh{display:none}}
 .obs .btn.obbig{height:60px;border-radius:30px;font-size:18px;font-weight:800}
 /* 0.47, I4Deck / I5DeckYou: a fast deal. From Galaxy down to the card above yours, a card flies in from the right every .11 s and
    crosses to the left in .62 s (5–6 on screen at once), then your card snaps in with a glow and a light sweep, then its line and the text.
@@ -3991,7 +3994,8 @@ const DAY = 86400000;
 const $app = document.getElementById('app');
 const $modal = document.getElementById('modal');
 const $toast = document.getElementById('toast');
-const calm = () => !(typeof state !== 'undefined' && state && state.settings && state.settings.motion !== 'system') && !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); // reduced motion: short fades, nothing moves. Settings › Appearance › Animations can keep them on
+const motionMode = () => { const m = typeof state !== 'undefined' && state && state.settings ? state.settings.motion : 'system'; return m === 'system' || m === 'less' ? m : 'on'; }; // Settings › Appearance › Animations: on, less (0.65) or as the phone
+const calm = () => { const m = motionMode(); return m === 'less' || (m === 'system' && !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)); }; // reduced motion: short fades, nothing moves
 /* ---------- full screen on iPhone ----------
    An app added to the Home Screen sometimes opens with its page one status bar too short (iOS lays the page out
    as if the status bar took space, though it draws the page under it): the tab bar then floats that far above
@@ -8542,15 +8546,15 @@ function applyTheme() {
   const tc = document.querySelector('meta[name="theme-color"]'); const c = t === 'light' ? '#FFFFFF' : '#000000';
   if (tc) { if (document.documentElement.classList.contains('spl')) tc.dataset.app = c; else tc.content = c; } // the intro keeps its black until it is gone
 }
-// Animations: on in KAJZEN by default, whatever the phone says; or follow the phone's Reduce Motion.
-// "Always on" switches off every reduce-motion rule in the page's styles; "Follow phone" puts them back.
+// Animations: on in KAJZEN by default, whatever the phone says; reduced; or follow the phone's Reduce Motion.
+// "Always on" switches off every reduce-motion rule in the page's styles, "Reduced" puts them all to work, "Follow phone" leaves it to the phone.
 let motionRules = null;
 function applyMotion() {
   if (!motionRules) { motionRules = []; const walk = (rules) => { for (const r of rules) { if (r.media && /prefers-reduced-motion/.test(r.media.mediaText)) motionRules.push([r, r.media.mediaText]); else if (r.cssRules) walk(r.cssRules); } };
     for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (e) { /* a sheet we may not read */ } } }
-  const on = state.settings.motion !== 'system';
+  const mode = motionMode();
   document.documentElement.classList.toggle('nopunch', state.settings.punch === false); // Settings › Training › Punch on the card
-  motionRules.forEach(([r, txt]) => { r.media.mediaText = on ? 'not all' : txt; });
+  motionRules.forEach(([r, txt]) => { r.media.mediaText = mode === 'on' ? 'not all' : mode === 'less' ? 'all' : txt; });
 }
 // Settings (0.42, as the draft): grouped rows on grey under a 44 px top row; each row opens its own screen
 const SET_IC = {
@@ -8614,10 +8618,11 @@ const setPage = (p, inner, id) => `<main class="screen setpage sx"${id ? ` id="$
     <h1 class="title sxt">${L(...SET_NAME[p])}</h1>
     ${inner}
   </main>`;
+const MOTIONS = () => [['on', L('On', 'Til')], ['less', L('Reduced', 'Reduceret')], ['system', L('Follow phone', 'Følg telefonen')]];
 function vSetLook() { const s = state.settings; return setPage('setLook', `${sxH('Light or dark', 'Lys eller mørk')}<div id="appearance"><div class="seg" role="group" aria-label="${L('Appearance', 'Udseende')}">${[['dark', L('Dark', 'Mørk')], ['light', L('Light', 'Lys')], ['auto', L('Automatic', 'Automatisk')]].map(([v, l]) => `<button data-act="setTheme" data-v="${v}" aria-pressed="${(s.theme || 'dark') === v}">${l}</button>`).join('')}</div>
       <p class="sxnote">${L('Automatic follows your phone’s light or dark mode', 'Automatisk følger telefonens lyse eller mørke tilstand')}</p></div>
-    ${sxH('Animations', 'Animationer')}<div id="motionRow"><div class="seg" role="group" aria-label="${L('Animations', 'Animationer')}">${[['on', L('Always on', 'Altid til')], ['system', L('Follow phone', 'Følg telefonen')]].map(([v, l]) => `<button data-act="setMotion" data-v="${v}" aria-pressed="${(s.motion || 'on') === v}">${l}</button>`).join('')}</div>
-      <p class="sxnote">${L('Follow phone turns most animations off when Reduce Motion is on in your phone’s settings', 'Følg telefonen slår de fleste animationer fra, når Reducer bevægelse er slået til i telefonens indstillinger')}</p></div>`); }
+    ${sxH('Animations', 'Animationer')}<div id="motionRow"><div class="seg" role="group" aria-label="${L('Animations', 'Animationer')}">${MOTIONS().map(([v, l]) => `<button data-act="setMotion" data-v="${v}" aria-pressed="${motionMode() === v}">${l}</button>`).join('')}</div>
+      <p class="sxnote">${{ on: L('Everything moves, also when Reduce Motion is on in your phone’s settings', 'Alt bevæger sig, også når Reducer bevægelse er slået til i telefonens indstillinger'), less: L('Screens fade instead of sliding, numbers do not count up, and there is no confetti', 'Skærme toner i stedet for at glide, tal tæller ikke op, og der er ingen konfetti'), system: L('Reduced when Reduce Motion is on in your phone’s settings', 'Reduceret, når Reducer bevægelse er slået til i telefonens indstillinger') }[motionMode()]}</p></div>`); }
 // each language is written in its own, and Settings shows it with a globe, so you can find back from the wrong one
 function vSetLang() { return setPage('setLang', `${sxH('App language', 'Appens sprog')}<div class="seg" id="langSeg" role="group" aria-label="Sprog / Language">${[['da', 'Dansk'], ['en', 'English']].map(([v, l]) => `<button data-act="setLang" data-v="${v}" lang="${v}" aria-pressed="${(DA() ? 'da' : 'en') === v}">${l}</button>`).join('')}</div>
       <p class="sxnote">${L('Exercises and ranks keep their English names. What you have named yourself is not changed', 'Øvelser og ranks beholder deres engelske navne. Det, du selv har givet navn, ændres ikke')}</p>`); }
@@ -8633,7 +8638,7 @@ function vSetTraining() {
     ${sxH('Pause', 'Pause')}${sxG(sxRow({ act: 'openPause', id: 'pauseRow', t: L('Holiday, ill or injured', 'Ferie, syg eller skadet'), v: pauseNow() ? L('On', 'Til') : '' }))}
     ${sxH('Fun', 'Sjov')}${sxG(`${sxRow({ t: L('Celebrations', 'Fejringer'), s: L('Confetti and a short fanfare at a goal', 'Konfetti og en kort fanfare ved et mål'), sw: switchHtml(s.fx !== false, 'toggleFx', L('Celebrations', 'Fejringer')) })}
       ${sxRow({ id: 'punchRow', t: L('Punch on the card', 'Klip i kortet'), s: L('The card animation after each workout', 'Kortets animation efter hver træning'), sw: switchHtml(s.punch !== false, 'togglePunch', L('Punch on the card', 'Klip i kortet')) })}
-      ${sxRow({ act: 'openSet', attrs: ' data-p="setLook"', t: L('Animations', 'Animationer'), v: (s.motion || 'on') === 'on' ? L('Always on', 'Altid til') : L('Follow phone', 'Følg telefonen') })}`)}`);
+      ${sxRow({ act: 'openSet', attrs: ' data-p="setLook"', t: L('Animations', 'Animationer'), v: MOTIONS().find(([v]) => v === motionMode())[1] })}`)}`);
 }
 // 0.62: the phone's own switch for KAJZEN's notifications. A web app cannot open the Settings app itself, so the row asks the phone first and then shows the way there
 const phonePerm = () => (typeof Notification === 'undefined' ? 'none' : Notification.permission);
@@ -8938,7 +8943,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.64';
+const FAQ_VERSION = '0.65';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -9195,8 +9200,8 @@ const FAQ = {
       'Yes. Swipe left or right on Today, Splits, Arena or Profile to go to the tab next to it. On Profile a swipe to the left opens Analysis, and a swipe to the right goes back to Profile. On Today a swipe to the right opens the menu instead.',
       'Ja. Swipe til venstre eller højre på I dag, Splits, Arena eller Profil for at gå til fanen ved siden af. På Profil åbner et swipe til venstre Analyse, og et swipe til højre fører tilbage til Profil. På I dag åbner et swipe til højre menuen i stedet.'],
     ['Can I turn the animations down?', 'Kan jeg skrue ned for animationerne?',
-      'Yes. Animations are on by default. Choose Follow phone under Settings › Appearance › Animations, and KAJZEN turns most of them off whenever Reduce Motion is on in your phone’s settings.',
-      'Ja. Animationer er tændt som standard. Vælg Følg telefonen under Indstillinger › Udseende › Animationer, så slår KAJZEN de fleste fra, når Reducer bevægelse er slået til i telefonens indstillinger.'],
+      'Yes. Go to Settings › Appearance › Animations. Reduced makes screens fade instead of sliding and leaves out confetti and counting numbers. Follow phone does the same when Reduce Motion is on in your phone’s settings.',
+      'Ja. Gå til Indstillinger › Udseende › Animationer. Reduceret får skærme til at tone i stedet for at glide og fjerner konfetti og tal, der tæller op. Følg telefonen gør det samme, når Reducer bevægelse er slået til i telefonens indstillinger.'],
     ['Is there a light mode?', 'Er der en lys tilstand?',
       'Yes. Settings › Appearance: Dark, Light, or Automatic, which follows your phone’s light or dark mode.',
       'Ja. Indstillinger › Udseende: Mørk, Lys eller Automatisk, som følger telefonens lyse eller mørke tilstand.'],
@@ -10695,7 +10700,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '26 December 2026', da: '26. december 2026', v: '0.64' };
+const PRIVACY_UPDATED = { en: '26 December 2026', da: '26. december 2026', v: '0.65' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -10746,8 +10751,11 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.64';
+const VERSION = '0.65';
 const CHANGELOG = [
+  ['0.65', [
+    ['Reduced animations: screens fade instead of sliding, numbers do not count up, and there is no confetti. Choose it under Settings › Appearance, whatever your phone is set to', 'Reducerede animationer: Skærme toner i stedet for at glide, tal tæller ikke op, og der er ingen konfetti. Vælg det under Indstillinger › Udseende, uanset hvad telefonen er sat til']
+  ]],
   ['0.64', [
     ['A pause holds your PR streak too: a workout while you are on a pause only adds to it with a record, and never breaks it', 'En pause holder også din PR-streak: en træning, mens du holder pause, tæller kun med, hvis du sætter en rekord, og bryder den aldrig'],
     ['The ⋯ at the top of your profile looks like the gear and the ? next to it: no grey circle, same size, same line', '⋯ øverst på din profil ligner tandhjulet og ? ved siden af: ingen grå cirkel, samme størrelse, samme streg']
@@ -11470,7 +11478,7 @@ function padOpen(f) {
   if (el.hidden) { el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
   document.body.classList.add('padopen'); document.documentElement.style.setProperty('--padh', el.offsetHeight + 'px');
   const r = f.getBoundingClientRect(), room = innerHeight - el.offsetHeight - 16; // keep the row you type in above the pad
-  if (r.bottom > room) window.scrollBy({ top: r.bottom - room + 12, behavior: 'smooth' }); else if (r.top < 80) window.scrollBy({ top: r.top - 96, behavior: 'smooth' });
+  if (r.bottom > room) window.scrollBy({ top: r.bottom - room + 12, behavior: calm() ? 'auto' : 'smooth' }); else if (r.top < 80) window.scrollBy({ top: r.top - 96, behavior: calm() ? 'auto' : 'smooth' });
 }
 const padSet1 = (f) => padFields().filter((x) => x.dataset.e === f.dataset.e && x.dataset.s === f.dataset.s);
 const padLast = (f) => padSet1(f).pop() === f; // the last number of the set: the big button ticks it (0.59)
@@ -13463,7 +13471,7 @@ const A = {
   restPlus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd += 15000; a.restDur += 15; save(true); updateRestBar(); },
   restHide() { const a = state.active; if (!a) return; a.restMin = true; state.settings.rest.mini = true; save(true); updateRestBar(); }, // and the next rest starts as the bar too, until you open the big one again
   restShow() { const a = state.active; if (!a || !a.restEnd) return; a.restMin = false; state.settings.rest.mini = false; save(true); updateRestBar(); }, // tap the bar: the rest screen comes up again
-  wkGoNext(d) { const el = document.getElementById('ex-' + d.e); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); },
+  wkGoNext(d) { const el = document.getElementById('ex-' + d.e); if (el) el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); },
   restSkip() { const a = state.active; if (!a) return; a.restEnd = null; a.readyAt = Date.now(); save(true); updateRestBar(); updateExBars(); },
   openRest: () => go('rest'),
   // a pause from training
