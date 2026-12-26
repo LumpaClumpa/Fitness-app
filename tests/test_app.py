@@ -1236,7 +1236,9 @@ with sync_playwright() as p:
         act(page, "addPhoto")
     fc.value.set_files(f"{SHOTS}/photo2.png"); page.wait_for_function("() => photos.length === 2")
     check(page.locator("#bpPhotos .pthumb").count() == 2 and st(page, "ui.screen") == "bodyProgress", "Take progress photo adds it right here")
-    page.locator("#bpW").click()
+    page.locator("#bpW").click(); check(page.locator("#weighKg").input_value() == "83", "your weight opens the sheet to log it, with the last one filled in"); act(page, "modalCancel")
+    page.wait_for_function("() => !document.querySelector('#modal .sheet')")
+    page.locator("#bpWaist").click()
     expect(page.get_by_role("heading", name="Body", exact=True)).to_be_visible(); ok("a measurement opens the Body screen to update it")
     check(page.locator(".back").inner_text().strip() == "Body", "and goes back to Body")
     act(page, "back"); act(page, "back")
@@ -1775,10 +1777,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.59", "Settings shows version 0.59")
+    check(page.locator("#appVersion").inner_text() == "0.60", "Settings shows version 0.60")
     setgo(page, "setAbout"); check(page.locator("#howCalcRow").count() == 0, "How it is calculated is on the main Settings page, not in About too"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_59").get_by_text("Current").is_visible() and page.locator("#v0_58").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_60").get_by_text("Current").is_visible() and page.locator("#v0_59").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.inner_text() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
@@ -1924,8 +1926,9 @@ with sync_playwright() as p:
       state.history = [w]; numReset(); const out = (""" + HS + """)();
       out.rest = sumMusclesHtml(w).match(/· ([0-9,]+) hard sets?/g).reduce((t, x) => t + Number(x.replace(/[^0-9]/g, '')), 0);
       out.msum = (() => { const d = document.createElement('div'); d.innerHTML = weeklySetsHtml(); return [...d.querySelectorAll('.msrow > .tnum')].reduce((t, x) => t + Number(x.textContent.replace(',', '.')), 0); })();
-      out.recap = hardIn([w]); return out; }""")
-    check(all(hs[p][k] == 14 for p in ("30", "90", "365") for k in ("tile", "review", "ins", "nums")) and hs["all"] == 14 and hs["rest"] == 14 and hs["msum"] == 14, f"one workout with 14 hard sets says 14 on Analysis, Review, Insights, In numbers, Muscles and the summary ({hs})")
+      out.mus = Object.values(muscleSets(0)).reduce((a, b) => a + b, 0); out.own = Object.values(setsPerMuscle(0)).reduce((a, b) => a + b, 0); out.recap = hardIn([w]); return out; }""")
+    check(all(hs[p][k] == 14 for p in ("30", "90", "365") for k in ("tile", "review", "ins", "nums")) and hs["all"] == 14 and hs["rest"] == 14 and hs["own"] == 14, f"one workout with 14 hard sets says 14 on Analysis, Review, Insights, In numbers and the summary ({hs})")
+    check(hs["msum"] == hs["mus"] == 5 * 2 + 5 * 3 + 4 * 2, f"sets per muscle: every muscle an exercise works most gets the whole set, one that helps gets half ({hs['msum']})")
     check(hs["week"] == "1", f"one workout in your first week is 1 a week, not 0.2 ({hs['week']})")
     page.evaluate("() => { state = JSON.parse(window.__keepHS); numReset(); }")
     hs = page.evaluate(HS)
@@ -2332,7 +2335,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.59%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.59%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.60%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.60%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
@@ -3555,6 +3558,66 @@ with sync_playwright() as p:
       return [Math.round(q.width), at(q.right + 6, cy) === c, at(q.left - 6, cy) === c, at(q.left + 14, cy - 21) === c, at(q.left + 14, cy + 21) === c, at(n.left + 20, cy - 21) === k, at(n.left + 20, cy + 21) === k]; }""")
     check(hit[0] == 28 and all(hit[1:]), f"the tick and the numbers can be hit in the whole height of the row ({hit})")
     check(r4e == [], f"no errors on the way ({r4e[:2]})"); r4c.close()
+
+    # ---- 0.60: pause, a lighter way back, helping muscles, body weight and help in the numbers, planned sets, weight in two taps ----
+    r5c = b.new_context(viewport={"width": 390, "height": 844}, locale="da-DK", reduced_motion="reduce"); r5e = []; r5c.add_init_script("window.__LOEFT_NOSPLASH = true")
+    r5 = r5c.new_page(); r5.on("pageerror", lambda e: r5e.append(str(e))); r5.goto(URL)
+    # ses: [[days ago, exercise, [[kg, reps], ..]], ..]
+    r5.evaluate("""() => { window.SET = (ses, more) => { closeModal(); state = demoState(); Object.assign(state.settings, { onboarded: true, lang: 'da' }); state.goals = []; state.breaks = []; state.active = null; state.exStep = {}; state.notes = [];
+        state.body = { ...emptyBody(), sex: 'male', height: 182, weights: [{ t: Date.now() - 400 * DAY, kg: 80 }] };
+        state.history = ses.map(([d, id, sets], i) => ({ id: 'w' + i, name: 'X', start: Date.now() - d * DAY - 36e5, end: Date.now() - d * DAY, ex: [{ exId: id, sets: sets.map(([kg, reps]) => ({ kg, reps })) }] })); state.history.sort((a, b) => a.start - b.start);
+        Object.assign(state, more || {}); ui.stack = []; ui.pause = null; ui.screen = 'today'; numReset(); save(true); render(); }; }""")
+    # body weight and help
+    r5.evaluate("() => SET([[20, 'pullup', [[5, 8]]], [10, 'pullup', [[10, 8]]], [3, 'assistpull', [[40, 10]]]])")
+    check(r5.evaluate("() => { const g = e1({ kg: 10, reps: 8 }, 'pullup') / e1({ kg: 5, reps: 8 }, 'pullup') - 1; return g > .05 && g < .07; }"), "5 to 10 kg in a weighted pull-up is about 6% stronger, not 100%")
+    check(r5.evaluate("() => [loadOf({ kg: 0 }, 'pushup'), loadOf({ kg: 30 }, 'assistpull'), loadOf({ kg: 60 }, 'bench')]") == [52, 50, 60], "a push-up counts 65% of your body weight, help is taken off, a bench press is as it was")
+    check(r5.evaluate("() => { const t = nextTarget('assistpull', { min: 6, max: 10 }); return [t.kg, t.reps, t.help, fmtTarget(t)]; }") == [35, 6, True, "−35 kg × 6"], "every set at the top of the range: Assisted Pull-up asks for less help")
+    r5.evaluate("() => SET([[3, 'assistpull', [[0, 8]]]])")
+    check(r5.evaluate("() => { const t = nextTarget('assistpull', { min: 6, max: 8 }); return [t.kg, t.reps, /uden hjælp/.test(t.why)]; }") == [0, 9, True], "and without help it says so instead of taking more off")
+    r5.evaluate("() => SET([[20, 'assistpull', [[40, 8]]], [10, 'assistpull', [[30, 8]]], [3, 'assistpull', [[45, 8]]]])")
+    check(r5.evaluate("() => state.history.map(w => recordsAll().get(w).length)") == [0, 1, 0], "less help is a record, more help is not")
+    check(r5.evaluate("() => { const o = nums(0, Date.now() + 1); return [o.vol, o.heavy]; }") == [0, None], "help is neither volume nor your heaviest lift")
+    r5.evaluate("() => { state.body.weights.push({ t: Date.now(), kg: 95 }); save(true); }")
+    check(r5.evaluate("() => state.history.map(w => recordsAll().get(w).length)") == [0, 1, 0], "a new weigh-in moves no old record")
+    # helping muscles
+    r5.evaluate("() => SET([[0, 'squat', [[100, 8], [100, 8], [100, 8], [100, 8]]]])")
+    check(r5.evaluate("() => { const o = wNum(state.history[0]); return [o.sets, o.by.Quads, o.mus['Glutes & hips'], o.mus.Hamstrings]; }") == [4, 4, 4, 2], "four sets of squats: 4 for the glutes too, 2 for the hamstrings that help, and still 4 hard sets")
+    check(r5.evaluate("() => { const R = recovery(); return [R['Glutes & hips'].rec < .1, R['Glutes & hips'].hard, R.Hamstrings.rec < .1, R.Hamstrings.hard]; }") == [True, 4, True, 2], "the glutes are not ready right after squats, and neither are the hamstrings")
+    # pause and streak
+    WKS = "(from, to) => Array.from({ length: to - from + 1 }, (_, i) => [(from + i) * 7, 'bench', [[100, 8]]])"
+    r5.evaluate("() => SET([...(" + WKS + ")(0, 2), ...(" + WKS + ")(5, 8)])"); n0 = r5.evaluate("() => streakInfo().n")
+    r5.evaluate("() => { const k = weekKey(Date.now()); state.breaks = [{ id: 'p', why: 'holiday', from: weekBack(k, 4), to: dayPlus(weekBack(k, 3), 6) }]; save(true); render(); }")
+    check(n0 == 3 and r5.evaluate("() => [streakInfo().n, bestStreak(), lastWeeks(8).join()]") == [7, 7, "on,on,on,pz,pz,on,on,on"], "two weeks of holiday are skipped: 3 + 4 weeks are a streak of 7")
+    check(r5.evaluate("() => { syncBadges(); return historyScan().S ? historyScan().S.streak : 7; }") == 7, "achievements count the same streak")
+    # on the page: choose, save, see it on Today, come back
+    r5.evaluate("() => SET([[30, 'bench', [[100, 8]]], [4, 'bench', [[100, 8]]]])"); r5.evaluate("() => A.openSide()"); r5.click("#sidePause"); r5.wait_for_selector("#pausePage")
+    r5.click("#pauseSave"); check(r5.evaluate("() => state.breaks.length") == 0, "a pause needs a reason")
+    r5.click('#pauseWhy [data-k="sick"]'); r5.fill("#pauseTo", "2020-01-01"); r5.click("#pauseSave"); check(r5.evaluate("() => state.breaks.length") == 0, "the last day cannot come before the first")
+    r5.fill("#pauseTo", ""); r5.click("#pauseSave"); check(r5.evaluate("() => state.breaks.map(p => [p.why, p.to, p.from === startOfDay(Date.now())])") == [["sick", None, True]] and r5.locator("#pauseNowRow").is_visible(), "ill from today, no last day")
+    r5.evaluate("() => tab('today')"); check("Syg" in r5.inner_text("#pauseCard"), "the pause stands on Today")
+    check(r5.evaluate("() => { state.notes = []; checkNotes(); return (state.notes || []).filter(n => ['streak', 'habit'].includes(n.kind)).length; }") == 0, "no reminders in a pause")
+    r5.click('#pauseCard [data-act="pauseStop"]'); check(r5.evaluate("() => state.breaks.length") == 0 and r5.locator("#pauseCard").count() == 0, "back the same day: nothing is left of it")
+    r5.evaluate("() => { const t = startOfDay(Date.now()); state.breaks = [{ id: 'p', why: 'sick', from: dayPlus(t, -9), to: null }]; state.active = { id: 'a', dayId: null, name: 'X', start: Date.now() - 6e5, restEnd: null, restDur: 0, changed: false, ex: [{ exId: 'bench', sets: [{ kg: '80', reps: '8', done: true, type: 'normal' }] }] }; save(true); saveWorkout(); }")
+    check(r5.evaluate("() => state.breaks[0].to === dayPlus(startOfDay(Date.now()), -1)"), "a pause with no last day ends when you save a workout")
+    # lighter back
+    BK = "(why, d) => { SET([[d + 7, 'bench', [[100, 8]]], [d, 'bench', [[100, 8]]]], { breaks: why ? [{ id: 'p', why, from: startOfDay(Date.now() - (d - 1) * DAY), to: startOfDay(Date.now() - DAY) }] : [] }); const t = nextTarget('bench', { min: 6, max: 10 }); return [t.kg, !!t.back]; }"
+    check([r5.evaluate("() => (" + BK + ")(%s)" % a) for a in ["null, 16", "'holiday', 16", "'injury', 9", "'sick', 5", "null, 25"]] == [[100, False], [95, True], [90, True], [100, False], [95, True]], "16 days off is lighter after a holiday, 9 after an injury, and 3 weeks always is")
+    r5.evaluate("() => SET([[40, 'bench', [[100, 8]]], [33, 'bench', [[100, 8]]], [3, 'bench', [[90, 8]]]])"); check(r5.evaluate("() => nextTarget('bench', { min: 6, max: 10 }).kg") == 95, "the second time back is halfway")
+    r5.evaluate("() => SET([[40, 'bench', [[100, 8]]], [33, 'bench', [[100, 8]]], [6, 'bench', [[90, 8]]], [3, 'bench', [[95, 8]]]])"); check(r5.evaluate("() => nextTarget('bench', { min: 6, max: 10 }).kg") == 100, "and the third is the weight from before")
+    # planned sets
+    r5.evaluate("""() => { SET([]); state.routines = [{ id: 'r', name: 'R', mode: 'week', next: 0, week: ['a', null, null, 'a', null, null, null], days: [{ id: 'a', name: 'Ben', ex: [{ exId: 'squat', sets: 4, min: 6, max: 10 }, { exId: 'bench', sets: 3, min: 6, max: 10 }] }] }]; state.activeRoutineId = 'r'; save(true); go('split', { routineId: 'r' }); }""")
+    check(r5.evaluate("() => { const o = planSets(planDays(state.routines[0])); return [o.Quads, o.Hamstrings, o.Chest]; }") == [8, 4, 6] and "Forlår\n8" in r5.inner_text("#planSets") and "Ingen sæt" in r5.inner_text("#planNone"), "the split shows the planned sets for each muscle: a day used twice counts twice")
+    r5.evaluate("() => { state.routines[0].mode = 'cycle'; save(true); render(); }"); check("Forlår\n4" in r5.inner_text("#planSets") and "cyklus" in r5.inner_text("#planSets"), "a cycle shows one round")
+    # weight in two taps
+    r5.evaluate("() => SET([], { body: { ...emptyBody(), weights: [{ t: Date.now() - 9 * DAY, kg: 80.4 }, { t: Date.now() - 2 * DAY, kg: 80 }] } })")
+    r5.click("#weighToday"); r5.click("#weighSave"); check(r5.evaluate("() => [state.body.weights.length, latestWeight().kg, startOfDay(latestWeight().t) === startOfDay(Date.now())]") == [3, 80, True] and r5.locator("#weighToday").count() == 0, "two taps on Today log your weight, and then the line is gone")
+    r5.click('#toast [data-act="undo"]'); check(r5.evaluate("() => state.body.weights.length") == 2, "undo takes it back")
+    r5.evaluate("() => A.weighOpen()"); r5.click('.weighrow [data-d="0.1"]'); r5.click('.weighrow [data-d="0.1"]'); check(r5.input_value("#weighKg") == "80,2", "+ is 0.1 kg"); r5.fill("#weighKg", "7"); r5.click("#weighSave"); check(r5.evaluate("() => state.body.weights.length") == 2, "7 kg is not a weight"); r5.fill("#weighKg", "80,6"); r5.click("#weighSave")
+    r5.evaluate("() => go('weights')"); check(r5.locator("#weighList .kbmrow").count() == 3 and r5.locator("#bpChart .kbdots").count() == 1, "all weigh-ins, with dots and an evened out line")
+    r5.locator("#weighList .kbmrow").nth(1).click(); r5.fill("#weighKg", "79,5"); r5.click("#weighSave"); check(r5.evaluate("() => state.body.weights.map(w => w.kg)") == [80.4, 79.5, 80.6], "an old weigh-in can be corrected")
+    r5.locator("#weighList .kbmrow").nth(1).click(); r5.click('[data-act="weighDelete"]'); check(r5.evaluate("() => state.body.weights.map(w => w.kg)") == [80.4, 80.6], "and deleted")
+    check(r5.evaluate("() => { const t = Date.now(), w = weightTrend([0, 1, 2, 3].map(i => ({ t: t + i * DAY, kg: i === 3 ? 82 : 80 }))); return w[3].v > 80 && w[3].v < 80.5; }"), "one heavy day hardly moves the line")
+    check(r5e == [], f"no errors in the 0.60 screens {r5e[:2]}"); r5c.close()
 
     # ---- 0.55: the phone can't save, and saved data that can't be read
     sctx = b.new_context(viewport={"width": 390, "height": 844})
