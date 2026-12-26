@@ -244,6 +244,24 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .below{display:flex;flex-direction:column;gap:32px;padding-bottom:calc(env(safe-area-inset-bottom) + 108px)}
 .hscroll{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none}
 .hscroll::-webkit-scrollbar{display:none}
+/* a row of chips only goes sideways: a finger that drifts up or down moves neither the row nor the page (0.58). The space above and below keeps the focus ring and the 44 px touch area inside */
+.hscroll,.lbchips,.kbgchips{overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain}
+/* three lines you hold to move a row (0.58): the row lifts while you hold it and is an ordinary row again when it lands */
+.grip{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--m6,var(--muted));touch-action:none;cursor:grab;border-radius:12px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.mvlift{position:relative;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:grabbing}
+.mvshift{transition:transform .16s cubic-bezier(.2,.8,.2,1)}
+.mvpick [data-mv]{cursor:pointer}.mvpick [data-mv]>*{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.mvshift{transition:none}}
+/* how to do an exercise (0.58) */
+.how{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.how li{display:flex;gap:12px;font-size:15px;line-height:1.4}
+.how li>b{width:24px;height:24px;border-radius:50%;background:var(--fill);color:var(--fg);display:flex;align-items:center;justify-content:center;flex:none;font-size:13px;font-weight:700}
+.lf2 .how{margin-top:10px}
+.sheet .eximg-fig.on-page .exfig{width:min(100%,220px)}
+.exhow{display:flex;align-items:center;gap:8px}.exhow>.eximg-fig{flex:1;min-width:0}
+#notifySettings .sxv{white-space:nowrap;flex:none}
+#ptRemind .ptrow{display:flex;justify-content:space-between;gap:12px}#ptRemind .ptv{width:auto;flex:none;white-space:nowrap}
+.pknear{margin-top:14px;font-size:14px;color:var(--muted)}
 .rcard{flex:0 0 190px;min-height:84px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;text-align:left}
 .rcard.on{border-color:var(--line2)}
 .rcard .n{font-size:15px;font-weight:500}
@@ -1002,13 +1020,16 @@ input.num.padfocus{border-color:var(--fg)!important;box-shadow:0 0 0 1px var(--f
 .exgrp.open .chev{transform:rotate(180deg)}
 .exglist{display:flex;flex-direction:column;padding-left:16px;border-left:2px solid var(--line2);margin:0 0 8px}
 /* a day's exercise: the name gets the full width next to remove; rep range and sets sit on a line of their own under it */
-.dayex{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ord nm x" "ord ctl ctl";align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.dayex{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"ord nm x mv" ". ctl ctl ctl";align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.dayex>.grip{grid-area:mv;margin-right:-12px;height:40px}
+.dayex.mvon{background:var(--sbg,var(--fill));border-radius:6px;border-top-color:transparent;box-shadow:0 0 0 8px var(--sbg,var(--fill))}.dayex.mvon.mvlift{box-shadow:0 0 0 8px var(--sbg,var(--fill)),0 12px 28px rgba(0,0,0,.35)}
 .dayex .ord{grid-area:ord;display:flex;align-items:center;gap:2px}.dayex .ord .mono{width:16px;text-align:center}
 .dayex .nm{grid-area:nm}.dayex>.x{grid-area:x}
 .dctl{grid-area:ctl;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-width:0}
 .dctl .stepper{margin-left:auto}
-.dmeta{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.dayex .mv{display:flex;flex-direction:column}.dayex .mv .x{width:28px;height:28px}
+.dmeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1;min-width:0}
+.rrbtn.on{background:var(--fg);color:var(--on-fg);border-color:transparent}
+.optline{font-size:12px;font-weight:600;color:var(--muted);padding:8px 8px 2px}
 .dayex .nm{display:flex;flex-direction:column;min-width:0}.dayex .nm span:first-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
 .dayex .nm .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dayex .stepper span{min-width:44px}
@@ -1397,7 +1418,7 @@ html[data-theme="light"] .actleg i{background:linear-gradient(90deg,#A9A9B1,#1C1
 :where(.stype)::before{inset:0 -5px}:where(.streakbtn)::before{inset:0 -3px}:where(.rrbtn)::before{inset:-8px -2px}:where(button.cald)::before{inset:0 -2px}:where(.seg-s button)::before{inset:-7px 0}:where(.pname>button)::before{inset:-9px 0 -1px}:where(.ex-head>.link-muted)::before{inset:-8px 0}
 .home-bar .avatar{overflow:visible}
 .lbchips{padding:4px 20px 6px;margin:-4px -20px -4px}
-@media (max-width:359px){.rrbtn{padding:0 8px}.rrbtn svg{display:none}.dayex .stepper{gap:4px}.dayex .stepper span{min-width:40px}} /* rep range and sets share one line on a 320 px phone */
+@media (max-width:359px){.dmeta{row-gap:16px}.rrbtn{padding:0 8px}.rrbtn svg{display:none}.dayex .stepper{gap:4px}.dayex .stepper span{min-width:40px}} /* rep range and sets share one line on a 320 px phone */
 @media (max-width:360px){.hnum{font-size:36px}.phd h1{font-size:28px}.rdv{font-size:88px}.hnum2{font-size:34px}.split{grid-template-columns:36vw minmax(0,1fr);gap:14px}.sleg{font-size:14px;gap:8px}}
 @media (max-width:339px){.phd h1{font-size:24px}}
 /* exercise images: the credit always sits right under the image */
@@ -2477,7 +2498,7 @@ html:not([data-theme="light"]) .numpad .pk:active,html:not([data-theme="light"])
 .pksearch input{flex:1;min-width:0;height:44px;border:0;background:transparent;font-size:16px;color:var(--fg);outline:none;padding:0;-webkit-appearance:none;appearance:none}
 .pksearch input::placeholder{color:var(--muted)}
 .pksearch:focus-within{box-shadow:inset 0 0 0 2px var(--fg)}
-.pkchips{margin-top:12px;gap:8px;padding-bottom:0}
+.pkchips{margin-top:7px;margin-bottom:-5px;gap:8px;padding-top:5px;padding-bottom:5px}
 .pkchips .chip{height:36px;padding:0 14px;border-radius:18px;background:var(--fill);color:var(--fg);font-size:14px;font-weight:600;white-space:nowrap;flex:none}
 .pkchips .chip.on{background:var(--fg);color:var(--on-fg)}
 #picklist{display:flex;flex-direction:column;gap:0}
@@ -2492,7 +2513,8 @@ html:not([data-theme="light"]) .numpad .pk:active,html:not([data-theme="light"])
 .pkrank .krank{--u:1px;height:22.4px;width:76px;box-sizing:border-box;padding:0 8px;justify-content:center;border-radius:11.2px;font-size:10.4px;font-weight:600}
 .pkplus{width:32px;height:32px;border-radius:50%;background:var(--fill);display:flex;align-items:center;justify-content:center;flex:none;color:var(--fg)}
 .pkrow.added .pkn{color:var(--muted)}
-.pkrow.sel{width:100%;color:var(--fg);text-align:left;flex:none}
+.pkpick{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:12px;color:var(--fg);text-align:left}
+button.pkic{position:relative}button.pkic::before{content:"";position:absolute;inset:-4px}
 .pkrow.sel.on .pkplus{background:var(--fg);color:var(--on-fg);font-size:14px;font-weight:700}
 .pkgo{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 12px - var(--vfix,0px));z-index:5;margin-top:12px}
 .pkgo:empty{display:none}
@@ -2735,6 +2757,14 @@ html[data-theme="dark"] .spseg button[aria-pressed="true"]{background:#3A3A3C!im
 .spl .sph2+.spdlist{margin-top:0}
 .spdrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--sbg);color:var(--fg);text-align:left;min-width:0}
 .spdrow.next{background:var(--fg);color:var(--bg)}
+.spdrow.mvrow{padding:0 6px 0 0;gap:0}
+.spdgo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 4px 12px 14px;color:inherit;text-align:left}
+.spdrow .grip{color:inherit;opacity:.6}
+.spdrow.mvon{background:var(--fg);color:var(--bg)}.spdrow.mvon :is(.spdm span,.spdr){color:inherit!important;opacity:.75}
+html[data-theme="dark"] .spdrow.mvon .spnum,.spdrow.mvon .spnum{background:var(--bg);color:var(--fg)}
+.spwmv{display:flex;align-items:center;gap:4px;min-width:0;max-width:62%;margin-right:-12px;border-radius:22px}.spwrow .spwmv select{max-width:100%;min-width:0;flex:0 1 auto;text-overflow:ellipsis}
+.spwrow.mvon .spwmv{background:var(--fg);color:var(--bg)}.spwrow.mvon .spwmv :is(select,.grip){background:transparent;color:inherit}
+.spwrow.mvto{border-radius:8px;outline:2px solid var(--fg);outline-offset:4px;border-bottom-color:transparent}
 .spnum{width:28px;height:28px;border-radius:50%;background:var(--bg);color:var(--fg);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
 html[data-theme="dark"] .spdrow .spnum{background:#3A3A3C}
 .spdrow.next .spnum{background:var(--bg);color:var(--fg)}
@@ -2773,6 +2803,7 @@ html[data-theme="dark"] .spdrow .spnum{background:#3A3A3C}
 .sptk2{font-size:13px;color:var(--m6)}
 .spex{display:flex;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid var(--sln)}
 .spexn{color:var(--m6);font-size:14px;width:18px;flex:none}
+button.spex{width:100%;color:var(--fg);text-align:left}
 .spexm{flex:1;min-width:0;display:flex;flex-direction:column}
 .spexm b{font-size:16px;font-weight:600;line-height:normal}.spexm span{font-size:13px;color:var(--m6)}
 .spexkg{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -3010,7 +3041,7 @@ html[data-theme="light"] :is(.k42,.kp42){--kpm:#6e6e73;--kpl:#e5e5ea;--kpi:#3a3a
 .kbtake{aspect-ratio:3/4;border-radius:14px;border:1.5px dashed var(--kpd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600;color:var(--fg)}
 .kblock{display:flex;gap:6px;align-items:center}
 /* Achievements (AppF6Badges, Tobias's live copy) */
-.kbgchips{margin-top:12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.kbgchips{margin:7px 0 -5px;padding:5px 0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .kbgchips::-webkit-scrollbar{display:none}
 .kbg .kstgrid{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px}
 .kbst{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--fg);background:none;padding:0;border:0;min-width:0}
@@ -4595,10 +4626,10 @@ const exById = (id) => state.lib.find((x) => x.id === id);
 // searching for exercises: case, apostrophes, hyphens and spaces don't matter ("farmers walk", "chin up"), and common short names work ("rdl", "ohp")
 const normQ = (t) => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9æøå]/g, '');
 const EX_ALIAS = { rdl: 'rdl', slrdl: 'rdl', ohp: 'ohp militarypress', dbpress: 'dumbbellshoulderpress', ezcurl: 'ezcurl', skull: 'lyingtricepsextension', pullup: 'pullups', chinup: 'chinups',
-  lateral: 'sideraise lateralraises', bench: 'flatbench benchpress', squat: 'squat', legpress: 'legpress', cgbench: 'cgbp', hipthrust: 'hipthrusts', abwheel: 'rollout', skierg: 'skierg', airbike: 'assaultbike echobike', farmer: 'farmerscarry carry', bulgarian: 'splitsquat bss' };
+  lateral: 'sideraise lateralraises', bench: 'flatbench benchpress', squat: 'squat', legpress: 'legpress', cgbench: 'cgbp', hipthrust: 'hipthrusts', abwheel: 'rollout', skierg: 'skierg', airbike: 'assaultbike echobike', farmer: 'farmerscarry carry', bulgarian: 'splitsquats bss' };
 /* The search knows more than the English name: Danish names of the lifts, the muscles in both languages, the equipment and the usual short forms.
    Every word you type must fit, in any order, with or without a plural s: a part of the name, or the start of one of the other words */
-const EX_WORDS = [[/bench press/, 'bænkpres bænk'], [/chest press/, 'brystpres'], [/flye|fly$|pec deck/, 'flyes flies'], [/squat/, 'knæbøj knæbøjninger'], [/deadlift/, 'dødløft'], [/row\b/, 'roning rows'], [/pull-up|chin-up/, 'kropshævninger armhævninger pullups chinups ophævninger'], [/push-up/, 'armbøjninger pushups'],
+const EX_WORDS = [[/bench press/, 'bænkpres bænk'], [/chest press/, 'brystpres'], [/flye|fly$|pec deck/, 'flyes flies'], [/squat/, 'knæbøj knæbøjninger'], [/bulgarian/, 'bulgarien bulgarsk bulgarske splitsquat bulgariansquat'], [/deadlift/, 'dødløft'], [/row\b/, 'roning rows'], [/pull-up|chin-up/, 'kropshævninger armhævninger pullups chinups ophævninger'], [/push-up/, 'armbøjninger pushups'],
   [/(overhead|shoulder|arnold|seated dumbbell|landmine) press/, 'skulderpres militærpres'], [/lunge/, 'udfald udfaldsskridt'], [/leg press/, 'benpres'], [/leg extension/, 'benstræk lårstræk legextensions'], [/leg curl|nordic/, 'lårcurl bencurl hamstringcurl'], [/calf/, 'lægpres læghævninger calves'], [/lateral raise/, 'sidehævninger sideløft'], [/front raise/, 'fronthævninger'],
   [/crunch|sit-up/, 'mavebøjninger situps abs'], [/(leg|knee) raise/, 'benløft knæløft'], [/hip thrust|glute bridge/, 'hofteløft'], [/back extension/, 'rygstræk rygløft hyperextension'], [/shrug/, 'skuldertræk'], [/pulldown/, 'nedtræk latpulldown lat pull down'], [/pull/, 'træk'], [/press/, 'pres'], [/step-up/, 'opstigning stepups'], [/skull/, 'fransk pres liggende'], [/abduction/, 'inderlår yderlår'], [/adduction/, 'inderlår'],
   [/running/, 'løb løbe jog'], [/walk/, 'gang gåtur gå tur'], [/treadmill/, 'løbebånd'], [/cycling|bike/, 'cykel cykling kondicykel spinning'], [/swim/, 'svømning svømme'], [/rowing machine/, 'romaskine rower'], [/stair/, 'trappe trappemaskine stairmaster'], [/elliptical/, 'crosstrainer'], [/jump rope/, 'sjippetov sjippe sjipning skipping'],
@@ -4612,6 +4643,14 @@ function exSearchKey(x) { // [the name as one string, the other words]
 }
 const exMatch = (x, q) => { const n = normQ(q); if (!n) return true; const [name, words] = exSearchKey(x); if (name.includes(n)) return true;
   return String(q).split(/[^\p{L}\p{N}]+/u).map(normQ).filter(Boolean).every((w) => { const one = w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w; return (one.length > 2 && name.includes(one)) || words.some((y) => (one.length > 2 ? y.startsWith(one) : y === one)); }); };
+// nothing fits: names where a word is one letter off (two in a long word), so a slip of the finger still finds the exercise
+function offBy(a, b, max) { // the letters that differ between a and the start of b
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const nx = [i]; for (let j = 1; j <= b.length; j++) nx[j] = Math.min(nx[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = nx; }
+  return Math.min(...row.slice(Math.max(0, a.length - max))) <= max;
+}
+const exNear = (x, q) => { const ws = String(q).split(/[^\p{L}\p{N}]+/u).map(normQ).filter(Boolean); if (!ws.some((w) => w.length > 3)) return false; const words = exSearchKey(x)[1];
+  return ws.every((w) => words.some((y) => y.startsWith(w) || (w.length > 3 && y.length > 3 && y[0] === w[0] && offBy(w, y, w.length > 7 ? 2 : 1)))); };
 const exName = (id) => (exById(id) || { name: L('Unknown exercise', 'Ukendt øvelse') }).name;
 const isCardio = (id) => (exById(id) || {}).type === 'cardio';
 const eqOf = (id) => (exById(id) || {}).eq || '';
@@ -4670,10 +4709,10 @@ const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || '';
 
 function go(screen, ctx = {}) {
   ui.stack.push({ screen: ui.screen, routineId: ui.routineId, dayId: ui.dayId, liftId: ui.liftId, workoutId: ui.workoutId, photoId: ui.photoId, y: window.scrollY });
-  Object.assign(ui, ctx); ui.screen = screen; navDir = 'push'; render(); window.scrollTo(0, 0);
+  ui.mv = null; Object.assign(ui, ctx); ui.screen = screen; navDir = 'push'; render(); window.scrollTo(0, 0);
 }
 function back() {
-  const p = ui.stack.pop(); navDir = 'pop';
+  const p = ui.stack.pop(); navDir = 'pop'; ui.mv = null; // a row you picked up is let go
   if (!p) { ui.screen = state.active ? 'workout' : 'today'; render(); return; }
   ui.screen = p.screen; ui.routineId = p.routineId; ui.dayId = p.dayId; ui.liftId = p.liftId; ui.workoutId = p.workoutId; ui.photoId = p.photoId; render(); window.scrollTo(0, p.y || 0);
 }
@@ -5174,7 +5213,8 @@ function sideHtml() {
       <div class="slabel"><span>${L('Streak', 'Streak')}</span></div>
       <div class="sbox" id="sideStreak"><div class="sbig">${smallFlame(st.n > 0, 26)}<b>${st.n}</b><span class="muted">${L(st.per === 'week' ? (st.n === 1 ? 'week in a row' : 'weeks in a row') : (st.n === 1 ? 'month in a row' : 'months in a row'), st.per === 'week' ? 'uger i træk' : 'måneder i træk')}</span></div>
         <div class="sweeks" style="grid-template-columns:repeat(${per.length},1fr)" aria-hidden="true">${per.map((on) => `<span class="${on ? 'on' : ''}"></span>`).join('')}</div>
-        <div class="muted small" style="margin-top:8px">${L('Best', 'Bedste')}: ${fmtStreakL({ n: bestStreak(), per: st.per })}</div></div>
+        <div class="muted small" style="margin-top:8px">${L('Best', 'Bedste')}: ${fmtStreakL({ n: bestStreak(), per: st.per })}</div>
+        ${prRun().best ? `<div class="muted small" id="sidePr" style="margin-top:4px">${L(`PR streak: ${prRunTxt(prRun().n)} in a row, best ${prRun().best}`, `PR-streak: ${prRunTxt(prRun().n)} i træk, bedst ${prRun().best}`)}</div>` : ''}</div>
       <div class="slabel"><span>${L('Rank', 'Rank')}</span></div>
       <button class="sbox" id="rankCorner" data-act="sideGo" data-to="openRanks" aria-label="${r ? L('Your rank: ', 'Din rank: ') + esc(rankName(r)) : L('Strength ranks', 'Styrke-ranks')}">
         <span class="srank">${rankEmblem(r, 32)}<span style="flex:1"><span style="display:block;font-size:16px;font-weight:600">${r ? esc(rankName(r)) : L('Unranked', 'Ingen rank endnu')}</span><span style="display:block;font-size:13px;color:var(--faint)">${r ? L('Overall rank', 'Samlet rank') : L('Rank three lifts to get one', 'Få rank i tre løft for at få en')}</span></span>${ICON.next}</span>
@@ -5209,8 +5249,8 @@ function setVal(e, si) { // what a set shows: typed values, else last time's
 }
 function nextSetText() {
   const a = state.active; if (!a) return '';
-  for (let ei = 0; ei < a.ex.length; ei++) { const e = a.ex[ei]; const si = e.sets.findIndex((x) => !x.done);
-    if (si >= 0) { const v = isCardio(e.exId) ? '' : setVal(e, si); return L(`Next · ${exName(e.exId)}, set ${si + 1}${v ? ' · ' + v : ''}`, `Næste · ${exName(e.exId)}, sæt ${si + 1}${v ? ' · ' + v : ''}`); } }
+  { const at = openAt(a);
+    if (at) { const [ei, si] = at, e = a.ex[ei], v = isCardio(e.exId) ? '' : setVal(e, si); return L(`Next · ${exName(e.exId)}, set ${si + 1}${v ? ' · ' + v : ''}`, `Næste · ${exName(e.exId)}, sæt ${si + 1}${v ? ' · ' + v : ''}`); } }
   return L('All sets done · finish when ready', 'Alle sæt er lavet · afslut, når du er klar');
 }
 function historySheetHtml(exId) { // the last sessions of one exercise, opened from inside a workout
@@ -5249,10 +5289,10 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
   const a = state.active;
   if (!a) { ui.screen = 'today'; return vToday(); }
   let total = 0, done = 0;
-  a.ex.forEach((e) => e.sets.forEach((s) => { total++; if (s.done) done++; }));
+  a.ex.forEach((e) => { total += setsNeeded(e); done += e.sets.filter((s) => s.done).length; }); // an optional set counts once it is done
   const restOn = state.settings.rest.on;
   const pct = total ? done / total * 100 : 0;
-  const cur = a.ex.findIndex((e) => e.sets.some((x) => !x.done));
+  const at = openAt(a), cur = at ? at[0] : -1;
   let h = `<div class="wk-top"><header class="wk-head">
       <span class="wk-l">${helpTop('workout')}<button class="x" data-act="minimize" aria-label="${L('Minimise workout. It keeps running', 'Minimér træningen. Den kører videre')}">${svg('<path d="M6 9l6 6 6-6"/>', 24, 1.8)}</button></span>
       <div class="wk-title"><div class="t">${esc(a.name)}</div><div class="muted small tnum"><span id="elapsed">${fmtClock(Math.floor((Date.now() - a.start) / 1000))}</span><span class="vh">, <span id="setcount">${done}/${total}</span> ${L('sets', 'sæt')}</span></div></div>
@@ -5284,15 +5324,16 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
       <div class="wk-nm"><button data-act="exHistory" data-e="${ei}" aria-label="${esc(exName(e.exId))}: ${L('show history', 'vis historik')}"><span class="ex-name" style="display:block">${esc(exName(e.exId))}</span></button>
       ${meta}${linked ? `<span class="wk-sub pos">${L('Superset with', 'Supersæt med')} ${esc(partners)}</span>` : ''}</div>
       <span class="wk-hr">${rk && !rk.none && rk.t != null ? `<span class="exrank">${krank(rk)}</span>` : ''}<button class="x wk-more" data-act="exMenu" data-e="${ei}" aria-label="${L('Options for', 'Valg for')} ${esc(exName(e.exId))}">${ICON.more}</button></span></div>
-      ${exImgHtml(e.exId, 'in-card')}${e.note ? `<button class="exnote" data-act="editNote" data-e="${ei}" aria-label="${L('Edit note', 'Ret note')}">${ICON.note}<span>${esc(e.note)}</span></button>` : ''}`;
+      <div class="exhow">${exImgHtml(e.exId, 'in-card')}<button class="x" data-act="howTo" data-id="${esc(e.exId)}" aria-label="${L('How to do', 'Sådan laver du')} ${esc(exName(e.exId))}">${HOW_ICON(20)}</button></div>${e.note ? `<button class="exnote" data-act="editNote" data-e="${ei}" aria-label="${L('Edit note', 'Ret note')}">${ICON.note}<span>${esc(e.note)}</span></button>` : ''}`;
     const chk = (st, si) => `<button class="check${st.done ? ' on' : ''}" id="chk-${ei}-${si}" data-act="toggleSet" data-e="${ei}" data-s="${si}" aria-pressed="${!!st.done}" aria-label="${L('Complete set', 'Færdig med sæt')} ${si + 1}">${WK_CHECK}</button>`;
-    const nextSi = ei === cur ? e.sets.findIndex((x) => !x.done) : -1;
+    const nextSi = ei === cur ? at[1] : -1;
+    const optLine = (st, si) => (st.opt && !(si && e.sets[si - 1].opt) ? `<div class="optline">${optCount(e) === optWork(e).length ? L('This exercise is optional', 'Øvelsen er valgfri') : L('Optional', 'Valgfri')}</div>` : '');
     if (cardio) {
       h += `<div class="set-grid c set-head"><span>${L('Set', 'Sæt')}</span><span>min</span><span>km</span><span>${L('incline %', 'hældning %')}</span><span></span></div>`;
       e.sets.forEach((st, si) => {
         const p = prev ? prev[Math.min(si, prev.length - 1)] : null;
         const ph = (k, d) => (p && p[k] != null ? fmtNum(Math.round(p[k] * 100) / 100) : d);
-        h += `<div class="set-grid c${st.done ? ' isdone' : ''}${si === nextSi ? ' nextset' : ''}"><span class="muted mono">${si + 1}</span>
+        h += optLine(st, si) + `<div class="set-grid c${st.done ? ' isdone' : ''}${si === nextSi ? ' nextset' : ''}"><span class="muted mono">${si + 1}</span>
           ${setCell(st, 'min', ei, si, st.min ?? '', ph('min', 'min'), 6, L('minutes', 'minutter'))}
           ${setCell(st, 'km', ei, si, st.km ?? '', ph('km', 'km'), 6, L('distance in km', 'distance i km'))}
           ${setCell(st, 'inc', ei, si, st.inc ?? '', ph('inc', '%'), 4, L('incline in percent', 'hældning i procent'))}
@@ -5308,7 +5349,7 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
         const type = st.type || 'normal'; if (type !== 'warmup') work++;
         const kgVal = st.done && parseNum(st.kg) !== null ? fmtNum(parseNum(st.kg)) : st.kg;
         const pv = p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') + ' × ' + p.reps : '–';
-        h += `<div class="set-grid${st.done ? ' isdone' : ''}${si === nextSi ? ' nextset' : ''}"><button class="stype ${type}" data-act="setType" data-e="${ei}" data-s="${si}" aria-label="${L(`Set ${si + 1}: ${TYPE_NAME[type]}. Tap to change type`, `Sæt ${si + 1}: ${typeName(type)}. Tryk for at skifte type`)}">${TYPE_TAG[type] || work}</button>
+        h += optLine(st, si) + `<div class="set-grid${st.done ? ' isdone' : ''}${si === nextSi ? ' nextset' : ''}"><button class="stype ${type}" data-act="setType" data-e="${ei}" data-s="${si}" aria-label="${L(`Set ${si + 1}: ${TYPE_NAME[type]}. Tap to change type`, `Sæt ${si + 1}: ${typeName(type)}. Tryk for at skifte type`)}">${TYPE_TAG[type] || work}</button>
           <span class="wk-prev">${esc(pv)}</span>
           ${setCell(st, 'kg', ei, si, kgVal, p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') : !prev && e.kg > 0 && type !== 'warmup' ? fmtNum(e.kg) : eqOf(e.exId) === 'Bodyweight' ? 'BW' : 'kg', 7, eqOf(e.exId) === 'Bodyweight' ? L('added weight in kg, empty for bodyweight', 'ekstra vægt i kg, tom for kropsvægt') : L('weight in kg', 'vægt i kg'))}
           ${setCell(st, 'reps', ei, si, st.reps, p && isWeightSet(p) ? p.reps : 'reps', 3, 'reps')}
@@ -5475,15 +5516,16 @@ function vSplit() {
   const rows = r.days.length ? r.days.map((d, i) => {
     const next = isActive && !state.active && spIsNext(r, d);
     const wds = cycle ? '' : r.week.map((id, w) => (id === d.id ? wdShort[w] : null)).filter(Boolean).join(', ');
-    const right = next ? L('Next', 'Næste') : cycle ? spDone(d) : wds || (d.rest ? '' : L('Not planned', 'Ikke planlagt'));
-    return `<button class="spdrow${next ? ' next' : ''}" data-act="openDay" data-id="${d.id}"><span class="spnum">${i + 1}</span><span class="spdm"><b class="row-main">${esc(d.rest ? (d.name === 'Rest' || !d.name ? L('Rest', 'Hvile') : d.name) : d.name)}</b><span>${esc(d.rest ? L('Rest day', 'Hviledag') : spMuscles(d))}</span></span><span class="spdr">${esc(right)}</span></button>`;
+    const right = next ? L('Next', 'Næste') : cycle ? (edit ? '' : spDone(d)) : wds || (d.rest ? '' : L('Not planned', 'Ikke planlagt'));
+    const go = `data-act="openDay" data-id="${d.id}"`, mv = edit && r.days.length > 1;
+    return `${mv ? `<div class="spdrow mvrow${next ? ' next' : ''}${mvOn('days', i)}" data-mv="days" data-i="${i}"><button class="spdgo" ${go}>` : `<button class="spdrow${next ? ' next' : ''}" ${go}>`}<span class="spnum">${i + 1}</span><span class="spdm"><b class="row-main">${esc(d.rest ? (d.name === 'Rest' || !d.name ? L('Rest', 'Hvile') : d.name) : d.name)}</b><span>${esc(d.rest ? L('Rest day', 'Hviledag') : spMuscles(d))}</span></span><span class="spdr">${esc(right)}</span></button>${mv ? gripHtml('days', i, r.days.length, d.name) + '</div>' : ''}`;
   }).join('') : `<div class="spnone">${edit ? L('No days yet.', 'Ingen dage endnu.') : L('No days yet. Tap Edit, then Add day.', 'Ingen dage endnu. Tryk Rediger og så Tilføj dag.')}</div>`;
   let week = '';
   if (!cycle) {
     const ti = todayIndex();
     const opts = (sel) => `<option value="">${L('Rest', 'Hvile')}</option>` + r.days.filter((d) => !d.rest).map((d) => `<option value="${d.id}"${d.id === sel ? ' selected' : ''}>${esc(d.name)}</option>`).join('');
-    week = `<h2 class="sph2">${L('Week plan', 'Ugeplan')}</h2><div class="spweek">${WEEKDAYS.map((nm, i) =>
-      `<div class="spwrow"><label for="wd${i}"${i === ti ? ' class="today"' : ''}>${L(nm, ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag', 'Søndag'][i])}${i === ti ? ` <span>${L('Today', 'I dag')}</span>` : ''}</label><select id="wd${i}" data-change="weekday" data-w="${i}">${opts(r.week[i])}</select></div>`).join('')}</div>`;
+    week = `<h2 class="sph2">${L('Week plan', 'Ugeplan')}</h2><div class="spweek${mvIn('week')}">${WEEKDAYS.map((nm, i) =>
+      `<div class="spwrow${mvOn('week', i)}" data-mv="week" data-i="${i}"><label for="wd${i}"${i === ti ? ' class="today"' : ''}>${L(nm, ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag', 'Søndag'][i])}${i === ti ? ` <span>${L('Today', 'I dag')}</span>` : ''}</label><span class="spwmv"><select id="wd${i}" data-change="weekday" data-w="${i}">${opts(r.week[i])}</select>${gripHtml('week', i, 7, (dayById(r.week[i]) || { name: L('Rest', 'Hvile') }).name)}</span></div>`).join('')}</div>`;
   }
   const rest = r.days.filter((d) => d.rest).length;
   const sub = cycle ? (rest ? L(`${spDays(r)} in a cycle, ${spPl(rest, 'rest day', 'rest days', 'hviledag', 'hviledage')}`, `${spDays(r)} i en cyklus, ${spPl(rest, 'rest day', 'rest days', 'hviledag', 'hviledage')}`) : L(`${spDays(r)} in a cycle, rest when you need it`, `${spDays(r)} i en cyklus, hvil når du har brug for det`))
@@ -5509,13 +5551,103 @@ function vSplit() {
     <h2 class="sph2">${L('Schedule', 'Skema')}</h2>${seg}
     <div class="spnote">${cycle ? L('Days run in order. Miss one and the split waits for you.', 'Dagene kører i rækkefølge. Springer du en over, venter splittet på dig.') : L('Pick a day for each weekday. Today\'s pick shows on the home screen.', 'Vælg en dag til hver ugedag. Dagens valg vises på forsiden.')}</div>
     ${week}
-    <h2 class="sph2">${L('Days', 'Dage')}</h2><div class="spdlist">${rows}</div>
+    <h2 class="sph2">${L('Days', 'Dage')}</h2><div class="spdlist${mvIn('days')}">${rows}</div>${r.days.length > 1 ? `<div class="spnote" id="mvNote">${L('Hold the three lines and drag to move a day.', 'Hold på de tre streger, og træk for at flytte en dag.')}</div>` : ''}
     <div class="spbtns"><button class="spbtn" data-act="newDay">+ ${L('Add day', 'Tilføj dag')}</button></div>${creating && !r.days.length ? readyHtml() : ''}
     <div class="spfoot">${creating ? `<button class="spbtn b52 dark" data-act="saveSplit">${L('Save split', 'Gem split')}</button>`
       : `<div class="spgrid"><button class="spbtn b52" data-act="shareSplit" id="shareSplitBtn">${SP_SHARE(18)}${L('Share split', 'Del split')}</button><button class="spbtn b52" data-act="shareFile" id="shareFileBtn">${ICON.importf}${L('As a file', 'Som fil')}</button></div><button class="spdel" data-act="askDeleteRoutine">${L('Delete split', 'Slet split')}</button>`}</div>
   </main>`;
 }
 
+
+/* ---- Optional sets (0.58) ----
+   e.opt on an exercise in a split is how many of its last working sets are optional; all of them makes the exercise optional.
+   In a workout each of those sets carries opt. One you skip is never missing: not on the Finish sheet, not in the bar, not as the next set. */
+const optN = (e) => Math.max(0, Math.min(e.opt || 0, e.sets));
+const optTxt = (n, all, short) => (n >= all ? (short ? L('Optional', 'Valgfri') : L('optional exercise', 'valgfri øvelse')) : n === 1 ? L('1 optional', '1 valgfrit') : L(`${n} optional`, `${n} valgfri`));
+const optWords = (e, short) => optTxt(optN(e), e.sets, short);
+const optWork = (e) => e.sets.filter((x) => !isWarm(x)); // the working sets of an exercise in a workout
+const markOpt = (sets, n) => { const w = sets.filter((x) => !isWarm(x)); w.forEach((x, i) => { if (i >= w.length - n) x.opt = true; else delete x.opt; }); return sets; };
+const optCount = (e) => optWork(e).filter((x) => x.opt).length;
+const setsNeeded = (e) => e.sets.filter((x) => !x.opt || x.done).length;
+function openAt(a) { // the set you are at: [exercise, set], or null. An optional set is passed over once you have moved on to a later exercise
+  let last = -1; a.ex.forEach((e, i) => { if (e.sets.some((x) => x.done)) last = i; });
+  for (let ei = 0; ei < a.ex.length; ei++) { const e = a.ex[ei], gone = ei < last && !(e.ss && a.ex[last].ss === e.ss), si = e.sets.findIndex((x) => !x.done && !(x.opt && gone)); if (si >= 0) return [ei, si]; }
+  return null;
+}
+function optSheetHtml() {
+  const o = ui.optFor, wk = o.w === 'workout', e = wk ? state.active && state.active.ex[o.i] : (dayById(ui.dayId) || { ex: [] }).ex[o.i]; if (!e) return '';
+  const all = wk ? optWork(e).length : e.sets, cur = wk ? optCount(e) : optN(e);
+  const row = (n) => `<button class="row" data-act="optSet" data-n="${n}" aria-pressed="${n === cur}"><span class="row-main">${!n ? L('No, all sets count', 'Nej, alle sæt tæller med') : n === all ? L('The whole exercise', 'Hele øvelsen') : n === 1 ? L('The last set', 'Det sidste sæt') : L(`The last ${n} sets`, `De sidste ${n} sæt`)}</span><span class="right">${n === cur ? ICON.check : ''}</span></button>`;
+  return `<h2 id="mt">${L('Optional', 'Valgfri')}</h2><p>${esc(exName(e.exId))}. ${L('Do optional sets when you have the time and energy. Skipped ones do not count as missing when you finish.', 'Tag valgfri sæt, når du har tid og kræfter. Dem, du springer over, tæller ikke som manglende, når du afslutter.')}</p>
+    <div class="list" id="optList">${Array.from({ length: all + 1 }, (_, n) => row(n)).join('')}</div>
+    <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
+}
+/* ---- Move a row (0.58) ----
+   Hold the three lines and drag. Or tap them: the row is picked up, and the next row you tap is where it goes. With a keyboard the arrows move it.
+   days: the days of a split · exs: the exercises of a day · week: the week plan, where two weekdays trade places. */
+const mvOn = (k, i) => (ui.mv && ui.mv.k === k && ui.mv.i === i ? ' mvon' : '');
+const mvIn = (k) => (ui.mv && ui.mv.k === k ? ' mvpick' : '');
+const gripHtml = (k, i, n, name) => (n < 2 ? '' : `<button class="grip" data-act="grip" data-k="${k}" data-i="${i}" data-nodrag aria-pressed="${!!mvOn(k, i)}" aria-label="${L('Move', 'Flyt')} ${esc(name)}, ${k === 'week' ? L(WEEKDAYS[i], PT_DAY_DA[i]) : L(`${i + 1} of ${n}`, `${i + 1} af ${n}`)}">${svg('<path d="M5 8h14M5 12h14M5 16h14"/>', 20, 2)}</button>`);
+const mvName = (d) => (d.rest && (d.name === 'Rest' || !d.name) ? L('Rest', 'Hvile') : d.name);
+function moveRow(k, from, to) { // does the move, says so and offers Undo
+  const r = k === 'exs' ? null : routineById(ui.routineId), day = k === 'exs' ? dayById(ui.dayId) : null; ui.mv = null;
+  const n = k === 'week' ? 7 : r ? r.days.length : day ? day.ex.length : 0; if (from === to || !(from >= 0 && from < n && to >= 0 && to < n)) { render(); return; }
+  let undo, msg;
+  if (k === 'week') { const swap = () => { [r.week[from], r.week[to]] = [r.week[to], r.week[from]]; }; swap(); undo = swap;
+    msg = L(`${WEEKDAYS[from]} and ${WEEKDAYS[to]} traded places`, `${PT_DAY_DA[from][0].toUpperCase() + PT_DAY_DA[from].slice(1)} og ${PT_DAY_DA[to]} har byttet plads`); }
+  else if (k === 'days') { // the day that is next stays next
+    const put = (d, at) => { const nx = r.days[r.next], i = r.days.indexOf(d); if (i < 0) return; r.days.splice(i, 1); r.days.splice(at, 0, d); r.next = Math.max(0, r.days.indexOf(nx)); };
+    const d = r.days[from]; put(d, to); undo = () => put(d, from); msg = L(`${mvName(d)} is day ${to + 1} now`, `${mvName(d)} er dag ${to + 1} nu`); }
+  else { const ss = new Map(day.ex.map((e) => [e, e.ss])), put = (e, at) => { const i = day.ex.indexOf(e); if (i < 0) return; day.ex.splice(i, 1); day.ex.splice(at, 0, e); };
+    const e = day.ex[from]; put(e, to); normalizeSS(day.ex); undo = () => { put(e, from); ss.forEach((v, x) => { x.ss = v; }); normalizeSS(day.ex); }; msg = L(`${exName(e.exId)} is number ${to + 1} now`, `${exName(e.exId)} er nummer ${to + 1} nu`); }
+  save(true); render(); toast(msg, undo);
+  const g = document.querySelector(`.grip[data-k="${k}"][data-i="${to}"]`); if (g) g.focus({ preventScroll: true });
+}
+const MV = { on: false, done: 0 };
+function mvPaint() { // the rows make room, or the weekday you are over lights up
+  const m = MV, dy = m.y - m.y0 + window.scrollY - m.s0; m.el.style.transform = `translateY(${dy}px)`;
+  if (m.k === 'week') { const y = m.box[m.i].mid + dy; m.to = m.box.reduce((b, q, j) => (Math.abs(q.mid - y) < Math.abs(m.box[b].mid - y) ? j : b), m.i); m.rows.forEach((x, j) => x.classList.toggle('mvto', j === m.to && j !== m.i)); return; }
+  const me = m.box[m.i], top = me.top + dy, bot = me.bot + dy; let to = m.i;
+  m.box.forEach((q, j) => { const by = j > m.i && bot > q.mid ? -1 : j < m.i && top < q.mid ? 1 : 0; if (by) to -= by; if (j !== m.i) m.rows[j].style.transform = by ? `translateY(${by * m.step}px)` : ''; }); m.to = to;
+}
+function mvLoop() { // near the top or bottom edge the page moves along
+  const m = MV; if (!m.on || !m.drag) return; if (!document.contains(m.row)) { MV.on = false; return; }
+  const v = m.y < 90 ? m.y - 90 : m.y > window.innerHeight - 90 ? m.y - window.innerHeight + 90 : 0; if (v) { window.scrollBy(0, Math.max(-12, Math.min(12, v / 5))); mvPaint(); }
+  requestAnimationFrame(mvLoop);
+}
+document.addEventListener('pointerdown', (ev) => {
+  const g = ev.target.closest && ev.target.closest('.grip'); if (!g || (ev.button != null && ev.button > 0) || MV.on || ui.mv || ui.modal) return;
+  const row = g.closest('[data-mv]'), k = row.dataset.mv, rows = [...row.parentElement.querySelectorAll(`:scope>[data-mv="${k}"]`)], i = rows.indexOf(row);
+  const box = rows.map((x) => { const b = x.getBoundingClientRect(); return { top: b.top, bot: b.bottom, mid: (b.top + b.bottom) / 2 }; });
+  Object.assign(MV, { on: true, drag: false, id: ev.pointerId, k, i, to: i, row, rows, box, el: k === 'week' ? row.querySelector('.spwmv') : row, y0: ev.clientY, y: ev.clientY, s0: window.scrollY, step: rows.length > 1 ? (i ? box[i].bot - box[i - 1].bot : box[1].top - box[0].top) : 0 });
+  row.classList.add('mvon'); try { g.setPointerCapture(ev.pointerId); } catch (e) { /* the document still gets the moves */ }
+});
+document.addEventListener('pointermove', (ev) => {
+  const m = MV; if (!m.on || ev.pointerId !== m.id) return; m.y = ev.clientY;
+  if (!m.drag) { if (Math.abs(m.y - m.y0) < 5) return; m.drag = true; m.el.classList.add('mvlift'); m.rows.forEach((x) => { if (x !== m.row) x.classList.add('mvshift'); }); requestAnimationFrame(mvLoop); }
+  mvPaint();
+});
+function mvEnd(ev) {
+  const m = MV; if (!m.on || (ev && ev.pointerId !== m.id)) return; m.on = false;
+  const clear = () => { m.el.classList.remove('mvlift', 'mvshift'); m.rows.forEach((x) => { x.classList.remove('mvon', 'mvshift', 'mvto'); x.style.transform = ''; }); m.el.style.transform = ''; };
+  if (!m.drag) { m.row.classList.remove('mvon'); return; } // a tap: the click picks the row up
+  m.done = Date.now(); const to = ev && ev.type === 'pointerup' ? m.to : m.i;
+  const land = () => { clear(); if (to !== m.i) moveRow(m.k, m.i, to); };
+  if (calm()) { land(); return; }
+  const a = m.box[m.i], b = m.box[to], dy = (m.k === 'week' ? b.mid - a.mid : to > m.i ? b.bot - a.bot : b.top - a.top) + (0); m.el.classList.add('mvshift'); m.el.style.transform = `translateY(${dy}px)`; setTimeout(land, 160);
+}
+document.addEventListener('pointerup', mvEnd); document.addEventListener('pointercancel', mvEnd);
+window.addEventListener('click', (ev) => { // a row is picked up: the next tap says where it goes, or lets it go
+  if (Date.now() - MV.done < 250) { ev.stopPropagation(); ev.preventDefault(); return; }
+  if (!ui.mv) return; const { k, i } = ui.mv, row = ev.target.closest && ev.target.closest(`[data-mv="${k}"]`);
+  if (row) { ev.stopPropagation(); ev.preventDefault(); moveRow(k, i, Number(row.dataset.i)); return; }
+  ui.mv = null; document.querySelectorAll('.mvon,.mvpick').forEach((x) => x.classList.remove('mvon', 'mvpick'));
+}, true);
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && ui.mv) { ui.mv = null; render(); return; }
+  const g = ev.target.closest && ev.target.closest('.grip'), by = ev.key === 'ArrowUp' ? -1 : ev.key === 'ArrowDown' ? 1 : 0; if (!g || !by) return;
+  ev.preventDefault(); const i = Number(g.dataset.i); moveRow(g.dataset.k, i, i + by);
+});
 
 // the rep range you aim for on one exercise in a split day; the targets during a workout use it
 function rrSheetHtml() {
@@ -5554,7 +5686,7 @@ function vDay() {
       <div class="sptk1"><div><span>${esc(rd.lbl)}</span><b>${esc(rd.txt)}</b></div>${miniCard(c.n, 'spmini')}</div><div class="spsep" aria-hidden="true"><i class="sph l"></i><i class="sph r"></i><i class="spdash"></i></div><div class="sptk2">${esc(hole)}</div></section>` : '';
     const ex = d.ex.map((e, k) => { const cardio = isCardio(e.exId), kg = cardio ? null : splitKg(e), bw = /bodyweight/i.test((exById(e.exId) || {}).eq || '');
       const reps = cardio ? spPl(e.sets, 'set', 'sets', 'sæt', 'sæt') : `${e.sets} × ${(e.min || 8) === (e.max || 12) ? e.min || 8 : (e.min || 8) + '–' + (e.max || 12)}`;
-      return `<div class="spex"><span class="spexn">${k + 1}</span><div class="spexm"><b>${esc(exName(e.exId))}</b><span>${reps}</span></div><span class="spexkg">${kg ? (bw ? '+' : '') + fmtNum(kg) + ' kg' : ''}</span></div>`; }).join('');
+      return `<button class="spex" data-act="howTo" data-id="${esc(e.exId)}" aria-label="${esc(exName(e.exId))}, ${reps}${optN(e) ? ', ' + optWords(e) : ''}. ${L('How to do it', 'Sådan gør du')}"><span class="spexn">${k + 1}</span><span class="spexm"><b>${esc(exName(e.exId))}</b><span>${reps}${optN(e) ? ', ' + optWords(e) : ''}</span></span><span class="spexkg">${kg ? (bw ? '+' : '') + fmtNum(kg) + ' kg' : ''}</span></button>`; }).join('');
     return `<main class="screen spl spfull" id="dayView">${top}
       <h1 class="title sph1 t36 uw">${esc(d.name)}</h1>
       <div class="spsub">${esc(sub)}</div>
@@ -5563,19 +5695,17 @@ function vDay() {
       <div class="spfoot"><button class="spbtn b56 dark" data-act="start" data-id="${d.id}" ${canStart ? '' : 'disabled'}>${canStart ? 'Start' : d.rest ? L('Rest day', 'Hviledag') : L('Add exercises to start', 'Tilføj øvelser for at starte')}</button></div>
     </main>`;
   }
-  const exRows = d.ex.length ? d.ex.map((e, k) => `<div class="dayex"><span class="ord"><span class="mono small muted">${k + 1}</span>
-      <span class="mv"><button class="x" data-act="moveDayEx" data-k="${k}" data-d="-1" aria-label="${L(`Move ${esc(exName(e.exId))} up`, `Flyt ${esc(exName(e.exId))} op`)}" ${k === 0 ? 'disabled style="opacity:.2"' : ''}>${ICON.up}</button>
-      <button class="x" data-act="moveDayEx" data-k="${k}" data-d="1" aria-label="${L(`Move ${esc(exName(e.exId))} down`, `Flyt ${esc(exName(e.exId))} ned`)}" ${k === d.ex.length - 1 ? 'disabled style="opacity:.2"' : ''}>${ICON.down}</button></span></span>
+  const exRows = d.ex.length ? d.ex.map((e, k) => `<div class="dayex${mvOn('exs', k)}" data-mv="exs" data-i="${k}"><span class="ord"><span class="mono small muted">${k + 1}</span></span>
       <span class="nm"><span>${esc(exName(e.exId))}</span>${isCardio(e.exId) ? `<span class="sub">${esc((exById(e.exId) || {}).muscle || '')}</span>` : ''}</span>
       <button class="x" data-act="removeDayEx" data-k="${k}" aria-label="${L(`Remove ${esc(exName(e.exId))}`, `Fjern ${esc(exName(e.exId))}`)}">${ICON.xs}</button>
-      <span class="dctl">${isCardio(e.exId) ? '' : `<span class="dmeta"><button class="rrbtn" data-act="repRange" data-k="${k}" aria-label="${L(`Rep range for ${esc(exName(e.exId))}: ${e.min || 8} to ${e.max || 12} reps. Change`, `Rep-interval for ${esc(exName(e.exId))}: ${e.min || 8} til ${e.max || 12} reps. Ret`)}">${e.min || 8}–${e.max || 12} reps${svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>', 12, 2)}</button>${e.kg > 0 && !liftSessions(e.exId).length ? `<span class="startkg">${L('Start', 'Start')} ${fmtNum(e.kg)} kg</span>` : ''}</span>`}
+      ${gripHtml('exs', k, d.ex.length, exName(e.exId))}<span class="dctl"><span class="dmeta">${isCardio(e.exId) ? '' : `<button class="rrbtn" data-act="repRange" data-k="${k}" aria-label="${L(`Rep range for ${esc(exName(e.exId))}: ${e.min || 8} to ${e.max || 12} reps. Change`, `Rep-interval for ${esc(exName(e.exId))}: ${e.min || 8} til ${e.max || 12} reps. Ret`)}">${e.min || 8}–${e.max || 12} reps${svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>', 12, 2)}</button>${e.kg > 0 && !liftSessions(e.exId).length ? `<span class="startkg">${L('Start', 'Start')} ${fmtNum(e.kg)} kg</span>` : ''}`}<button class="rrbtn optb${optN(e) ? ' on' : ''}" data-act="optDay" data-k="${k}" aria-label="${esc(exName(e.exId))}: ${optN(e) ? optWords(e) : L('no optional sets', 'ingen valgfri sæt')}. ${L('Change', 'Ret')}">${optN(e) ? optWords(e, true) : L('+ Optional', '+ Valgfri')}</button></span>
       <span class="stepper"><button data-act="setCount" data-k="${k}" data-d="-1" aria-label="${L('Fewer sets', 'Færre sæt')}">−</button><span>${L(`${e.sets} set${e.sets > 1 ? 's' : ''}`, `${e.sets} sæt`)}</span>
       <button data-act="setCount" data-k="${k}" data-d="1" aria-label="${L('More sets', 'Flere sæt')}">+</button></span></span></div>`).join('')
     : `<div class="spnone">${L('No exercises yet.', 'Ingen øvelser endnu.')}</div>`;
   return `<main class="screen spl spfull" id="dayView">${top}
     <h2 class="sph2 first"><label for="dayname">${r.mode === 'cycle' ? L('Day ' + (i + 1) + ' name', 'Navn på dag ' + (i + 1)) : L('Day name', 'Dagens navn')}</label></h2><input id="dayname" class="text spin" maxlength="40" data-input="dayName" data-change="dayNameDone" value="${esc(d.name)}">
     <div class="spweek spact"><div class="spwrow"><span>${L('Rest day', 'Hviledag')}</span>${switchHtml(d.rest, 'toggleRestDay', L('Rest day', 'Hviledag'))}</div></div>
-    ${d.rest ? '' : `<h2 class="sph2">${L('Exercises', 'Øvelser')}</h2><div class="spdayed">${exRows}</div><div class="spbtns"><button class="spbtn" data-act="pickForDay">+ ${L('Add exercise', 'Tilføj øvelse')}</button></div>${dayMusclesHtml(d)}`}
+    ${d.rest ? '' : `<h2 class="sph2">${L('Exercises', 'Øvelser')}</h2><div class="spdayed${mvIn('exs')}">${exRows}</div><div class="spbtns"><button class="spbtn" data-act="pickForDay">+ ${L('Add exercise', 'Tilføj øvelse')}</button></div>${dayMusclesHtml(d)}`}
     <div class="spfoot">
       <button class="spbtn b56 dark" data-act="start" data-id="${d.id}" ${canStart ? '' : 'disabled'}>${canStart ? L('Start this day', 'Start denne dag') : d.rest ? L('Rest day', 'Hviledag') : L('Add exercises to start', 'Tilføj øvelser for at starte')}</button>
       ${r.mode === 'cycle' ? `<button class="spbtn b52" data-act="setNext" data-i="${i}">${r.next === i ? L('This is the next day', 'Dette er næste dag') : L('Make this the next day', 'Gør dette til næste dag')}</button>` : ''}
@@ -5583,14 +5713,16 @@ function vDay() {
     </div></main>`;
 }
 
-const PK_ICON = svg('<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>', 20, 1.8);
+const HOW_ICON = (n) => svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/>', n, 1.8);
+const howBtn = (x) => `<button class="pkic" data-act="howTo" data-id="${esc(x.id)}" aria-label="${L('How to do', 'Sådan laver du')} ${esc(x.name)}">${HOW_ICON(20)}</button>`;
 function pickListHtml() { // 0.42: as the draft AppC3Picker
   const multi = ui.pickFor === 'day', sel = ui.pickSel || []; // a split's day: tap all you want, then add them together. In a workout one tap adds it at once
   const q = ui.q.trim().toLowerCase();
   const target = ui.pickFor === 'workout' ? (state.active ? state.active.ex : []) : ((dayById(ui.dayId) || { ex: [] }).ex);
   const added = new Set(target.map((e) => e.exId));
   const groupOf = (x) => (MUSCLES.includes(x.muscle) ? x.muscle : 'Other');
-  const hits = state.lib.filter((x) => !x.hidden && (ui.muscle === 'All' || groupOf(x) === ui.muscle) && (!q || exMatch(x, q)));
+  const inGroup = state.lib.filter((x) => !x.hidden && (ui.muscle === 'All' || groupOf(x) === ui.muscle));
+  let hits = inGroup.filter((x) => !q || exMatch(x, q)); const near = !hits.length && !!q; if (near) hits = inGroup.filter((x) => exNear(x, q));
   const exact = state.lib.some((x) => !x.hidden && normQ(x.name) === normQ(q));
   const newGroup = ui.muscle === 'All' ? 'Other' : ui.muscle;
   const sub = (x) => { const mm = exMuscles(x.id); const ms = mm ? mm.main.map(mName) : [mName(groupOf(x))];
@@ -5602,10 +5734,11 @@ function pickListHtml() { // 0.42: as the draft AppC3Picker
     const xs = hits.filter((x) => groupOf(x) === m).sort((a, b) => first(a) - first(b) || a.name.localeCompare(b.name));
     if (!xs.length) return;
     h += `<section class="pkgrp" aria-label="${esc(mName(m))}"><h2 class="pkh mgh"><span class="label">${esc(mName(m))}</span><span>, ${xs.length} ${xs.length === 1 ? L('exercise', 'øvelse') : L('exercises', 'øvelser')}</span></h2>` + xs.map((x) => added.has(x.id)
-      ? `<div class="pkrow added"><span class="pkic" aria-hidden="true">${PK_ICON}</span><span class="pkt"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></span><span class="pkadded">${L('Added', 'Tilføjet')}</span></div>`
-      : multi ? `<button class="pkrow sel${sel.includes(x.id) ? ' on' : ''}" data-act="pick" data-id="${esc(x.id)}" aria-pressed="${sel.includes(x.id)}"><span class="pkic" aria-hidden="true">${PK_ICON}</span><span class="pkt"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></span>${rk(x)}<span class="pkplus" aria-hidden="true">${sel.includes(x.id) ? sel.indexOf(x.id) + 1 : svg('<path d="M12 5v14M5 12h14"/>', 16, 2.2)}</span></button>`
-      : `<div class="pkrow"><span class="pkic" aria-hidden="true">${PK_ICON}</span><button class="pkt" data-act="pick" data-id="${esc(x.id)}"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></button>${rk(x)}<button class="pkplus" data-act="pick" data-id="${esc(x.id)}" tabindex="-1" aria-label="${L('Add', 'Tilføj')} ${esc(x.name)}">${svg('<path d="M12 5v14M5 12h14"/>', 16, 2.2)}</button></div>`).join('') + '</section>';
+      ? `<div class="pkrow added">${howBtn(x)}<span class="pkt"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></span><span class="pkadded">${L('Added', 'Tilføjet')}</span></div>`
+      : multi ? `<div class="pkrow sel${sel.includes(x.id) ? ' on' : ''}">${howBtn(x)}<button class="pkpick" data-act="pick" data-id="${esc(x.id)}" aria-pressed="${sel.includes(x.id)}"><span class="pkt"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></span>${rk(x)}<span class="pkplus" aria-hidden="true">${sel.includes(x.id) ? sel.indexOf(x.id) + 1 : svg('<path d="M12 5v14M5 12h14"/>', 16, 2.2)}</span></button></div>`
+      : `<div class="pkrow">${howBtn(x)}<button class="pkt" data-act="pick" data-id="${esc(x.id)}"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></button>${rk(x)}<button class="pkplus" data-act="pick" data-id="${esc(x.id)}" tabindex="-1" aria-label="${L('Add', 'Tilføj')} ${esc(x.name)}">${svg('<path d="M12 5v14M5 12h14"/>', 16, 2.2)}</button></div>`).join('') + '</section>';
   });
+  if (h && near) h = `<div class="pknear">${L('No exact match. Did you mean one of these?', 'Intet, der passer helt. Mente du en af disse?')}</div>` + h;
   if (!h) h = `<div class="empty pkempty">${L('No exercises found.', 'Ingen øvelser fundet.')}</div>`;
   h += `<button class="pkmake" data-act="newCustom">${q && !exact ? `${L('Make', 'Lav')} “${esc(ui.q.trim().slice(0, 40))}” ${L('in', 'i')} ${esc(mName(newGroup))}` : L('Make your own exercise', 'Lav din egen øvelse')}</button>`;
   return h;
@@ -5644,7 +5777,7 @@ function metricsHtml(since, p) { // ten honest numbers for the chosen period
   const m = [
     [L('Workouts', 'Træninger'), fmtNum(W.length), wkTxt(fmtNum(Math.round(W.length / weeks * 10) / 10))],
     [L('Average session', 'Gennemsnitlig træning'), fmtHM(avg), L('From start to finish', 'Fra start til slut')],
-    [L('Records', 'Rekorder'), fmtNum(prs), L('Personal records set', 'Personlige rekorder sat')],
+    [L('Records', 'Rekorder'), fmtNum(prs), prRun().best ? L(`PR streak ${prRun().n}, best ${prRun().best}`, `PR-streak ${prRun().n}, bedst ${prRun().best}`) : L('Personal records set', 'Personlige rekorder sat')],
     [L('Favourite day', 'Yndlingsdag'), L(days[fav], PT_DAY_DA[fav][0].toUpperCase() + PT_DAY_DA[fav].slice(1)), nW(dc[fav])],
     [L('Hard sets', 'Hårde sæt'), fmtNum(sets), wkTxt(fmtNum(Math.round(sets / weeks)))],
     [L('Volume', 'Volumen'), fmtNum(Math.round(vol)) + ' kg', wkTxt(fmtNum(Math.round(vol / weeks)) + ' kg')],
@@ -5667,7 +5800,7 @@ function vLift() {
       <section><div class="label">${L('Latest', 'Seneste')}</div><div class="big">${last ? fmtCardio(last).split(' · ').slice(0, 2).join(' · ') : '—'}</div>
         ${sp ? `<div class="muted small">${L(`${fmtNum(Math.round(sp * 10) / 10)} km/h average`, `${fmtNum(Math.round(sp * 10) / 10)} km/t i snit`)}</div>` : ''}
         ${chartSvg(cs.slice(-20).map((c) => (useKm ? c.km || 0 : c.min)), (useKm ? 'Distance' : L('Time', 'Tid')) + L(' per session', ' pr. gang'))}</section>
-      <section class="list"><div class="label">${L('Recent sessions', 'Seneste gange')}</div>${rows}</section></main>`;
+      <section class="list"><div class="label">${L('Recent sessions', 'Seneste gange')}</div>${rows}</section>${HOW[id] ? `<h2 class="lfh">${L('How to do it', 'Sådan gør du')}</h2>${howHtml(id)}` : ''}</main>`;
   }
   const ss = [];
   state.history.forEach((w) => { const sets = w.ex.filter((y) => y.exId === id).flatMap((y) => y.sets), b = bestSet(sets); if (b) ss.push({ t: w.start, b, sets }); });
@@ -5714,6 +5847,7 @@ function vLift() {
     const t = nextTarget(id);
     if (t) h += `<div class="lfnext" id="nextSession">${t.stall ? L('Stalled. Try', 'Står stille. Prøv') : L('Next time:', 'Næste gang:')} <b>${esc(fmtTarget(t))}</b>. ${esc(t.why)}</div>`;
     h += ss.length ? `<h2 class="lfh">${L('Latest', 'Seneste')}</h2>${rowsOf(ss.slice(-3).reverse())}` : `<div class="empty lfempty">${L('No sessions yet.', 'Ingen træninger endnu.')}</div>`;
+    if (HOW[id]) h += `<h2 class="lfh">${L('How to do it', 'Sådan gør du')}</h2>${howHtml(id)}`;
   } else if (tab === 'history') {
     h += ss.length ? `<h2 class="lfh">${L('All sessions', 'Alle træninger')}, ${ss.length}</h2>${rowsOf(ss.slice(-40).reverse())}` : `<div class="empty lfempty">${L('No sessions yet.', 'Ingen træninger endnu.')}</div>`;
   } else {
@@ -6978,6 +7112,11 @@ const recordsAll = () => keep('rec', () => { // workout -> its records
   return out;
 });
 const workoutPrs = (w) => recordsAll().get(w) || [];
+const prRun = () => keep('prrun', () => { // PR streak: workouts in a row with at least one record, now and at best. A workout with only cardio neither adds nor breaks it
+  let n = 0, best = 0; [...state.history].sort((a, b) => a.start - b.start).forEach((w) => { if (w.ex.every((e) => isCardio(e.exId))) return; n = workoutPrs(w).length ? n + 1 : 0; best = Math.max(best, n); });
+  return { n, best };
+});
+const prRunTxt = (n) => L(`${n} ${n === 1 ? 'workout' : 'workouts'}`, `${n} ${n === 1 ? 'træning' : 'træninger'}`);
 /* Estimated strength over time. Each lift counts with its best e1RM over its last 3 sessions, so one off day does not pull it down,
    carried forward between sessions and set against where it stood when the period began: its rolling best at or just before the start,
    else its first session in the period. The curve is the average over every lift that has such a starting point. */
@@ -7370,6 +7509,30 @@ function ptHabitAt(now) { // the last 8 weeks, or since you came back from a bre
 const PT_DAY_DA = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'];
 const ptDayName = (i) => L(WEEKDAYS[i], PT_DAY_DA[i]);
 const ptTimeName = (i) => PT_TIMES[i].map((h) => ptClock(h * 60)).join('–');
+/* A reminder before you usually train (0.58). The app has no server, so it cannot reach a locked phone by itself. Your calendar can:
+   one weekly event for each day you usually train at a steady time, with an alert 30 minutes before. */
+const REMIND = 30;
+const remindDays = () => { const B = ptHabit(); return B.ready ? B.usual.filter((i) => B.times[i] && B.times[i].steady).map((i) => { const [h, m] = B.times[i].at.split(':').map(Number); return { i, at: B.times[i].at, m: h * 60 + m, al: ptClock((h * 60 + m - REMIND + 1440) % 1440) }; }) : []; };
+function remindIcs(D = remindDays()) {
+  const p = (n) => String(n).padStart(2, '0'), day = (d) => d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()), now = new Date(Date.now());
+  const E = D.map((q) => { const d = new Date(now); d.setHours(0, 0, 0, 0); let add = (q.i - (d.getDay() + 6) % 7 + 7) % 7; if (!add && now.getHours() * 60 + now.getMinutes() >= q.m - REMIND) add = 7; d.setDate(d.getDate() + add);
+    return ['BEGIN:VEVENT', `UID:kajzen-training-${q.i}@kajzen`, `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART:${day(d)}T${q.at.replace(':', '')}00`, 'DURATION:PT1H', `RRULE:FREQ=WEEKLY;BYDAY=${['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'][q.i]}`, `SUMMARY:${L('Training', 'Træning')}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${L('Time to train soon', 'Snart tid til træning')}`, `TRIGGER:-PT${REMIND}M`, 'END:VALARM', 'END:VEVENT'].join('\r\n'); });
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//KAJZEN Training Club//EN', 'CALSCALE:GREGORIAN', ...E, 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+async function shareRemind() {
+  const ics = remindIcs(), name = L('training-reminders.ics', 'traening-paamindelser.ics');
+  let file = null; try { file = new File([ics], name, { type: 'text/calendar' }); } catch (e) { file = null; }
+  let can = false; try { can = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { can = false; }
+  if (can) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  downloadFile(ics, name, 'text/calendar'); toast(L('Open the file to add it to your calendar', 'Åbn filen for at lægge den i din kalender'));
+}
+function remindHtml() {
+  const D = remindDays(); if (!D.length) return '';
+  return `<section class="acard static" id="ptRemind"><div><h2 class="at">${L('A reminder before you train', 'En påmindelse før du træner')}</h2><div class="ak" style="margin-top:6px">${L('Your calendar tells you 30 minutes before your usual time, also when the app is closed. Change or delete it in your calendar.', 'Din kalender siger til 30 minutter før dit sædvanlige tidspunkt, også når appen er lukket. Ret eller slet den i din kalender.')}</div></div>
+      <div>${D.map((q) => `<div class="ptrow"><span class="ptn">${L(WEEKDAYS[q.i], PT_DAY_DA[q.i][0].toUpperCase() + PT_DAY_DA[q.i].slice(1))} ${L('at', 'kl.')} ${q.at}</span><span class="ptv">${L('alert', 'besked')} ${q.al}</span></div>`).join('')}</div>
+      <button class="btn" data-act="addRemind">${L('Add to my calendar', 'Læg i min kalender')}</button></section>`;
+}
 const ptEsc = (t) => esc(t).replace(/\d\d:\d\d–\d\d:\d\d/g, '<span class="nb">$&</span>'); // a time range stays on one line
 const ptOftenName = (n) => (n <= 2 ? L('1–2 workouts', '1–2 træninger') : n >= 6 ? L('6+ workouts', '6+ træninger') : n + ' ' + L('workouts', 'træninger'));
 const ptJoin = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ' + L('and', 'og') + ' ' + a[a.length - 1]);
@@ -7414,6 +7577,7 @@ function vPatterns() {
   return `<main class="screen apage" id="patternsPage">${pageHead(L('Training pattern', 'Træningsmønster'))}
     <section class="acard static" id="ptHabit"><div><h2 class="at">${esc(ptHabitText(B))}</h2><div class="ak" style="margin-top:6px">${B.ready ? `${wk} ${wk === '1' ? L('workout', 'træning') : L('workouts', 'træninger')} ${L(`a week, last ${B.weeks} weeks`, `om ugen, sidste ${B.weeks} uger`)}`
       : L('Your habits show after 6 workouts over 2 weeks, and start over after a break of 3 weeks', 'Dine vaner vises efter 6 træninger over 2 uger og begynder forfra efter en pause på 3 uger')}</div></div>${B.n ? strip + `<span class="ak">${L('How often you train each day, and your usual start time', 'Hvor ofte du træner hver dag, og hvornår du plejer at starte')}</span>` : ''}</section>
+    ${remindHtml()}
     <section class="acard static" id="ptBest"><div><h2 class="at">${ptEsc(v[0])}</h2><div class="ak" style="margin-top:6px">${esc(v[1])}</div></div>
       ${more.length ? `<div>${more.map((f) => `<div class="ptrow"><span class="ptn">${ptEsc((f.eff > 0 ? L('Stronger ', 'Stærkere ') : L('Weaker ', 'Svagere ')) + f.name)}</span><span class="ptv${f.eff > 0 ? ' pos' : ''}">${esc(fmtPct(f.eff))}</span></div>`).join('')}</div>` : ''}</section>
     ${D.n < 3 ? '' : `${ptGroupHtml('ptTime', L('Time of day', 'Tid på dagen'), L('When the workout started', 'Hvornår træningen startede'), D.time, ptTimeName, (n) => L(`You always start at ${n}, so there is nothing to compare with yet.`, `Du starter altid kl. ${n}, så der er intet at sammenligne med endnu.`), top)}
@@ -7908,6 +8072,7 @@ function vSummary() {
   const top = S.prs.length ? S.prs.reduce((m, q) => (!m || (q.set.kg || 0) > (m.set.kg || 0) ? q : m), null) : null;
   const rows = []; // only what is news: nothing to say, no row (0.40, less clutter)
   // records: the headline above already says how many
+  if (prRun().n > 1 && S.prs.length) rows.push([L('PR streak', 'PR-streak'), L(`${prRunTxt(prRun().n)} in a row`, `${prRunTxt(prRun().n)} i træk`)]);
   if (S.upLifts) rows.push([L('Weight', 'Vægt'), L(`+${fmtNum(Math.round(S.upKg * 10) / 10)} kg on ${S.upLifts} lift${S.upLifts > 1 ? 's' : ''}`, `+${fmtNum(Math.round(S.upKg * 10) / 10)} kg på ${S.upLifts} løft`)]);
   if (S.cMin && S.volume > 0) rows.push(['Cardio', fmtCardio({ min: S.cMin, km: S.cKm })]);
   const stats = [[...durParts(S.dur), L('Time', 'Tid')], // the number counts up, the unit stays small beside it (AppD4Summary); 1:15 h from an hour on
@@ -8117,7 +8282,8 @@ function vSetTraining() {
       ${sxRow({ id: 'punchRow', t: L('Punch on the card', 'Klip i kortet'), s: L('The card animation after each workout', 'Kortets animation efter hver træning'), sw: switchHtml(s.punch !== false, 'togglePunch', L('Punch on the card', 'Klip i kortet')) })}
       ${sxRow({ act: 'openSet', attrs: ' data-p="setLook"', t: L('Animations', 'Animationer'), v: (s.motion || 'on') === 'on' ? L('Always on', 'Altid til') : L('Follow phone', 'Følg telefonen') })}`)}`);
 }
-function vSetNotify() { return setPage('setNotify', `${sxG(Object.entries(NOTE_KINDS).map(([k, v]) => sxRow({ t: DA() && v.da ? v.da[0] : v.name, s: DA() && v.da ? v.da[1] : v.desc, v: v.soon ? L('Soon', 'Snart') : null, sw: v.soon ? '' : switchHtml(notifyOn(k), 'toggleNotify" data-k="' + k, DA() && v.da ? v.da[0] : v.name) })).join(''), 'notifySettings')}`); }
+function vSetNotify() { return setPage('setNotify', `${sxG(Object.entries(NOTE_KINDS).map(([k, v]) => sxRow({ t: DA() && v.da ? v.da[0] : v.name, s: DA() && v.da ? v.da[1] : v.desc, v: v.soon ? L('Soon', 'Snart') : null, sw: v.soon ? '' : switchHtml(notifyOn(k), 'toggleNotify" data-k="' + k, DA() && v.da ? v.da[0] : v.name) })).join(''), 'notifySettings')}
+    ${sxH('Before you train', 'Før du træner')}${sxG(sxRow({ act: 'openAn', attrs: ' data-s="patterns"', id: 'remindRow', t: L('Reminder in your calendar', 'Påmindelse i din kalender'), s: remindDays().length ? L('30 minutes before your usual time', '30 minutter før dit sædvanlige tidspunkt') : L('When the app knows your usual days: after 6 workouts over 2 weeks', 'Når appen kender dine faste dage: efter 6 træninger over 2 uger') }))}`); }
 function vSetData() {
   const n = state.lib.filter((x) => x.custom && !x.hidden).length;
   return setPage('setData', `<div id="dataSettings"><button class="sxtk" data-act="importClick" id="importTicket">      <span class="sxtkh"><span class="sxtki">${svg('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>', 22, 1.8)}</span><span class="sxtkt"><b>${L('Import from Hevy or Strong', 'Importér fra Hevy eller Strong')}</b><span>${L('Your history, your split and your punches', 'Din historik, dit split og dine klip')}</span></span></span>
@@ -8412,7 +8578,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.57';
+const FAQ_VERSION = '0.58';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -8443,6 +8609,12 @@ const FAQ = {
     ['Why is a target lighter than last time?', 'Hvorfor er et mål lettere end sidst?',
       'Either the lift has stalled: 4 sessions over at least 2 weeks without beating your earlier best. Then you get one week at about 10% less, and after that you go back to the weight you had. Or it is 3 weeks or more since you did it: then you start 5 to 20% lighter, depending on how long it was, and build back up.',
       'Enten står løftet stille: 4 træninger over mindst 2 uger uden at slå dit tidligere bedste. Så får du én uge med cirka 10% mindre, og derefter går du tilbage til den vægt, du havde. Eller også er det 3 uger eller mere siden, du lavede det: så starter du 5 til 20% lettere, alt efter hvor længe det var, og bygger op igen.'],
+    ['What is the PR streak?', 'Hvad er PR-streaken?',
+      'It counts how many workouts in a row you have set at least one record. A workout without a record starts it over, and a workout with only cardio does not count either way. Lifting heavier or doing more reps every time is not possible in the long run, so see it as a bonus.',
+      'Den tæller, hvor mange træninger i træk du har sat mindst én rekord. En træning uden rekord starter den forfra, og en træning med kun cardio tæller hverken med eller imod. Det kan ikke lade sig gøre at løfte mere hver gang i længden, så se den som en bonus.'],
+    ['Can the app remind me before I train?', 'Kan appen minde mig om at træne?',
+      'Yes, through your calendar. When the app knows your usual days, you can add a weekly event for each of them with an alert 30 minutes before. Find it under Training pattern or Settings › Notifications. If your habits change, delete the old events in your calendar and add them again.',
+      'Ja, gennem din kalender. Når appen kender dine faste dage, kan du lægge en ugentlig begivenhed ind for hver af dem med en besked 30 minutter før. Find det under Træningsmønster eller Indstillinger › Notifikationer. Ændrer dine vaner sig, så slet de gamle begivenheder i kalenderen, og læg dem ind igen.'],
     ['How does the streak work?', 'Hvordan virker streaken?',
       'It counts how many weeks in a row you have done at least one workout. Weeks run from Monday to Sunday. Your training goal has nothing to do with it. The streak is on your card, and your best one is in the menu on Today.',
       'Den tæller, hvor mange uger i træk du har trænet mindst én gang. Ugen går fra mandag til søndag. Dit træningsmål har intet med den at gøre. Streaken står på dit kort, og din bedste står i menuen på I dag.'],
@@ -8476,11 +8648,14 @@ const FAQ = {
       'Tap the set number to switch between a normal set, W (warm-up), D (drop set) and F (to failure). Warm-ups don’t count as hard sets. The sets in your split are working sets: next time your warm-ups come before them.',
       'Tryk på sætnummeret for at skifte mellem almindeligt sæt, W (opvarmning), D (drop-sæt) og F (til failure). Opvarmning tæller ikke som hårde sæt. Sættene i dit split er arbejdssæt: næste gang ligger din opvarmning før dem.'],
     ['Where are superset, notes and the plate calculator?', 'Hvor er superset, noter og pladeberegneren?',
-      'In the ⋯ menu on each exercise, together with history, moving the exercise, warm-up sets and removing it. Swipe the menu down to close it.',
-      'I ⋯-menuen på hver øvelse sammen med historik, flyt øvelse, opvarmningssæt og fjern øvelse. Swipe menuen ned for at lukke den.'],
+      'In the ⋯ menu on each exercise, together with history, how to do the exercise, optional sets, moving it, warm-up sets and removing it. Swipe the menu down to close it.',
+      'I ⋯-menuen på hver øvelse sammen med historik, sådan gør du, valgfri sæt, flyt øvelse, opvarmningssæt og fjern øvelse. Swipe menuen ned for at lukke den.'],
     ['How do I change the rest timer?', 'Hvordan ændrer jeg pausetimeren?',
       'It starts after each ticked set, 3 minutes by default. Change the time, the sound or turn it off under Settings › Training.',
       'Den starter efter hvert afkrydset sæt, 3 minutter som standard. Ret tiden, lyden eller slå den fra under Indstillinger › Træning.'],
+    ['Where can I see how an exercise is done?', 'Hvor kan jeg se, hvordan en øvelse laves?',
+      'Tap the i next to an exercise when you choose exercises or train, tap an exercise in a day of your split, or open its page under Progress. You get the set-up, the movement, one good tip and the muscles it works. Exercises you made yourself have no guide, but you can write a note on them.',
+      'Tryk på i’et ved en øvelse, når du vælger øvelser eller træner, tryk på en øvelse i en dag i dit split, eller åbn dens side under Fremgang. Du får udgangsstillingen, bevægelsen, et godt råd og de muskler, den rammer. Øvelser, du selv har lavet, har ingen vejledning, men du kan skrive en note på dem.'],
     ['What do the red muscles on the figure mean?', 'Hvad betyder de røde muskler på figuren?',
       'Red is what the exercise works most, a softer red the muscles that help. It is the same figure as in Muscle activity.',
       'Rødt er det, øvelsen rammer mest, og svagere rødt er de muskler, der hjælper. Det er den samme figur som under Muskelaktivitet.']
@@ -8507,6 +8682,12 @@ const FAQ = {
     ['How do I share a split with a friend?', 'Hvordan deler jeg et split med en ven?',
       'Tap Share at the top of Splits, pick the split and tap Share split (or open the split and tap Share split). You choose whether your weights go with it, and send the file by Messages, AirDrop or mail. Your friend taps Share here, then Import a split, and picks the file.',
       'Tryk Del øverst på Splits, vælg splittet, og tryk Del split (eller åbn splittet, og tryk Del split). Du vælger, om dine vægte følger med, og sender filen med Beskeder, AirDrop eller mail. Din ven trykker Del her, så Importér et split, og vælger filen.'],
+    ['How do I move days and exercises?', 'Hvordan flytter jeg dage og øvelser?',
+      'Tap Edit, hold the three lines on the row and drag it to its place. In the week plan two weekdays trade places. You can also tap the lines once and then tap the place it should go. Undo takes it back.',
+      'Tryk på Rediger, hold på de tre streger på rækken, og træk den på plads. I ugeplanen bytter to ugedage plads. Du kan også trykke på stregerne én gang og så dér, hvor den skal hen. Fortryd tager det tilbage.'],
+    ['How do I make a set or an exercise optional?', 'Hvordan gør jeg et sæt eller en øvelse valgfri?',
+      'Edit the day and tap Optional under the exercise, or tap ⋯ and Optional sets in a workout. Choose the last sets or the whole exercise. Optional sets you skip do not count as missing when you finish, and the ones you do count like any other set.',
+      'Redigér dagen, og tryk på Valgfri under øvelsen, eller tryk på ⋯ og Valgfri sæt under træningen. Vælg de sidste sæt eller hele øvelsen. Valgfri sæt, du springer over, tæller ikke som manglende, når du afslutter, og dem, du laver, tæller som alle andre sæt.'],
     ['How do I set the rep range?', 'Hvordan sætter jeg rep-intervallet?',
       'Edit the split and tap the range next to an exercise. The targets on Today and in the workout use it.',
       'Redigér splittet, og tryk på intervallet ved en øvelse. Målene på I dag og under træningen bruger det.'],
@@ -9071,6 +9252,7 @@ const NOTE_KINDS = {
   quests: { name: 'Quests', desc: 'New quests on Monday and finished ones', da: ['Quests', 'Nye quests om mandagen og færdige quests'] },
   streak: { name: 'Streak', desc: 'Reached goals, and a nudge when a streak is at risk', da: ['Streak', 'Nåede mål og en påmindelse, når en streak er i fare'] },
   recaps: { name: 'Recaps', desc: 'When last week’s or last month’s recap is ready', da: ['Opsummeringer', 'Når sidste uges eller måneds opsummering er klar'] },
+  habit: { name: 'Training days', desc: 'On the days you usually train, with your usual time', da: ['Træningsdage', 'På de dage, du plejer at træne, med dit sædvanlige tidspunkt'] },
   badges: { name: 'Achievements', desc: 'New achievements', da: ['Præstationer', 'Nye præstationer'] },
   goals: { name: 'Goals', desc: 'Every week, how close you are to your own goals, and when you reach one', da: ['Mål', 'Hver uge hvor tæt du er på dine egne mål, og når du når et'] },
   friends: { name: 'Friends’ workouts', desc: 'Starts with the server update', da: ['Venners træninger', 'Starter med serveropdateringen'], soon: true }
@@ -9103,6 +9285,8 @@ function checkNotes() { // the day-based ones; safe to call often, every note ha
   if (H.length || state.routines.length) pushNote({ kind: 'quests', title: L('New quests this week', 'Nye quests i denne uge'), body: weekQuests().map(questTitle).join(' · '), act: 'openArena', key: 'quests:' + wk });
   const st = streakInfo(); // Saturday and Sunday, if you have not trained this week
   if (st.n > 0 && todayIndex() >= 5 && !trainedWeeks().has(wk)) pushNote({ kind: 'streak', title: L(`Your ${fmtStreak(st)} streak is at risk`, `Din streak på ${fmtStreakL(st)} er i fare`), body: L('One workout by Sunday keeps it going.', 'Én træning senest søndag holder den i gang.'), act: 'tabToday', key: 'risk:' + wk });
+  { const q = state.active || H.some((w) => w.start >= startOfDay(Date.now())) ? null : remindDays().find((x) => x.i === todayIndex()), t = new Date(Date.now()); // a day you usually train, until that time
+    if (q && t.getHours() * 60 + t.getMinutes() < q.m) pushNote({ kind: 'habit', title: L('You usually train today', 'Du plejer at træne i dag'), body: L(`Around ${q.at}. Tap to get a reminder 30 minutes before.`, `Omkring kl. ${q.at}. Tryk for at få en påmindelse 30 minutter før.`), act: 'openAn', s: 'patterns', key: 'habit:' + startOfDay(Date.now()) }); }
   checkGoals();
   // every Monday: how close you are to each goal you set before this week, and what last week added
   const open = (state.goals || []).filter((g) => !g.hit && g.t < wk);
@@ -9115,6 +9299,7 @@ function checkNotes() { // the day-based ones; safe to call often, every note ha
     if (gap >= 5) pushNote({ kind: 'streak', title: L(`${gap} days since your last workout`, `${gap} dage siden din seneste træning`), body: nd && nd.day && !nd.day.rest ? L(`${nd.day.name} is up next when you are ready.`, `${nd.day.name} er næste træning, når du er klar.`) : L('Your next workout is waiting.', 'Din næste træning venter.'), act: 'tabToday', key: 'break:' + last.id }); }
 }
 const NOTE_ICON = {
+  habit: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EDEDEB" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   records: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
   ranks: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9DB8F2" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.5 20.5 7.25v9.5L12 21.5l-8.5-4.75v-9.5z"/></svg>',
   quests: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EDEDEB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4 10-10"/></svg>',
@@ -9678,6 +9863,146 @@ function exMuscleFig(id, two) {
   const side = two ? null : back ? 'b' : 'f';
   return `<div class="exfig${two ? ' two' : ''}${back ? ' bk' : ''}" data-main="${esc(mm.main.join(','))}" data-help="${esc(help.join(','))}">${bodyMapHtml(fill, label, 'exf-' + id.replace(/[^a-z0-9_-]/gi, '') + '-' + (side || 'fb'), null, false, side)}</div>`;
 }
+/* How to do each built-in exercise (0.58): set-up | the movement | one good thing to know, in English and Danish.
+   A new exercise in LIB needs its lines here too: the tests fail without them. */
+const HOW = {
+  bench: ['Lie with your eyes under the bar, feet flat and shoulder blades pulled together|Lower the bar to the lower part of your chest with your elbows slightly tucked, then press up|Use a rack with safety arms or a spotter when it is heavy', 'Læg dig med øjnene under stangen, fødderne i gulvet og skulderbladene samlet|Sænk stangen til den nederste del af brystet med albuerne lidt inde til kroppen, og pres op|Brug sikkerhedsarme eller en makker, når det er tungt'],
+  incdb: ['Set the bench to about 30 degrees and start with the dumbbells above your chest|Lower them beside your upper chest, then press up and slightly together|A steeper bench moves the work to your shoulders', 'Sæt bænken på cirka 30 grader, og start med håndvægtene over brystet|Sænk dem ned ved siden af det øverste af brystet, og pres op og lidt sammen|En stejlere bænk flytter arbejdet over i skuldrene'],
+  flye: ['Stand between two pulleys at shoulder height with one foot in front|Bring your hands together in a wide arc in front of your chest, then let them back slowly|Keep the same slight bend in your elbows the whole way', 'Stå mellem to kabler i skulderhøjde med den ene fod foran|Før hænderne sammen i en stor bue foran brystet, og lad dem gå langsomt tilbage|Hold den samme lette bøjning i albuerne hele vejen'],
+  dip: ['Hold yourself up on the bars and lean a little forward|Lower until your upper arms are about level with the floor, then press up|Stop higher if you feel it in the front of your shoulders', 'Støt på stængerne med strakte arme, og læn dig lidt frem|Sænk dig, til overarmene er omtrent vandrette, og pres op|Stop højere oppe, hvis du mærker det foran i skulderen'],
+  pecdeck: ['Set the seat so your hands are level with your chest, back against the pad|Squeeze the handles together in front of you, then open slowly|Open only as far as feels like a stretch in your chest', 'Indstil sædet, så hænderne er ud for brystet, og hold ryggen mod puden|Pres håndtagene sammen foran dig, og åbn langsomt|Åbn kun så langt, at det føles som et stræk i brystet'],
+  pushup: ['Hands a little wider than your shoulders, body straight from head to heels|Lower your chest to just above the floor, then press up|Too hard: put your hands on a bench. Too easy: put your feet on it', 'Hænderne lidt bredere end skuldrene, kroppen lige fra hoved til hæl|Sænk brystet til lige over gulvet, og pres op|For svært: sæt hænderne på en bænk. For let: sæt fødderne op på den'],
+  pullup: ['Hang from the bar with your palms away from you, a little wider than your shoulders|Pull your elbows down until your chin is over the bar, then lower all the way|Start by pulling your shoulders down, and do not swing', 'Hæng i stangen med håndfladerne væk fra dig, lidt bredere end skuldrene|Træk albuerne ned, til hagen er over stangen, og sænk dig helt ned|Start med at trække skuldrene ned, og undgå at svinge'],
+  row: ['Hold the bar, bend at your hips and keep your back flat|Pull the bar to your stomach, then lower it until your arms are straight|If your upper body rises on every rep, the weight is too heavy', 'Hold om stangen, bøj i hoften, og hold ryggen ret|Træk stangen ind mod maven, og sænk den, til armene er strakte|Rejser overkroppen sig for hver gentagelse, er vægten for tung'],
+  latpd: ['Sit with your thighs under the pad and hold the bar a little wider than your shoulders|Pull the bar down to your upper chest, then let it up until your arms are straight|Think of pulling with your elbows, not your hands', 'Sid med lårene under puden, og hold stangen lidt bredere end skuldrene|Træk stangen ned til det øverste af brystet, og lad den gå op, til armene er strakte|Tænk på at trække med albuerne, ikke hænderne'],
+  cablerow: ['Sit tall with your feet on the plate and your knees slightly bent|Pull the handle to your stomach and your shoulder blades together, then let it out slowly|Keep your upper body still', 'Sid rank med fødderne på pladen og let bøjede knæ|Træk håndtaget ind til maven og skulderbladene sammen, og slip langsomt ud igen|Hold overkroppen i ro'],
+  tbar: ['Stand over the bar or lie on the pad, with a flat back|Pull the handles towards your chest, then lower until your arms are straight|Pause for a moment at the top', 'Stå over stangen eller læg dig mod puden med ret ryg|Træk håndtagene op mod brystet, og sænk, til armene er strakte|Hold et øjeblik i toppen'],
+  deadlift: ['Stand with the bar over the middle of your feet, bend down and grip just outside your legs|Tighten your stomach, push the floor away and keep the bar close until you stand tall|Keep your back flat. If it rounds, use less weight', 'Stå med stangen over midten af foden, bøj dig ned, og grib lige uden for benene|Spænd maven, pres gulvet væk, og hold stangen tæt på, til du står rank|Hold ryggen ret. Runder den, så tag vægt af'],
+  shrug: ['Stand tall with the weights at your sides or the bar in front of you|Lift your shoulders straight up towards your ears, hold, then lower slowly|Do not roll your shoulders', 'Stå rank med vægtene ned langs siden eller stangen foran dig|Løft skuldrene lige op mod ørerne, hold, og sænk langsomt|Undgå at rulle med skuldrene'],
+  ohp: ['Hold the bar at your collarbone, just outside your shoulders|Tighten your stomach and glutes and press the bar straight up over your head|Move your head back a little so the bar passes, and do not lean back', 'Hold stangen ved kravebenet, lige uden for skuldrene|Spænd mave og balder, og pres stangen lige op over hovedet|Træk hovedet lidt tilbage, så stangen kan komme forbi, og undgå at læne dig bagud'],
+  arnold: ['Sit with the dumbbells in front of your shoulders and your palms towards you|Press up while you turn your palms forward, then go back the same way|Turn slowly the whole way, and pick a lighter weight than for a normal press', 'Sid med håndvægtene foran skuldrene og håndfladerne mod dig|Pres op, mens du drejer håndfladerne frem, og gå samme vej tilbage|Drej roligt hele vejen, og vælg en lettere vægt end til almindeligt pres'],
+  lateral: ['Stand with the dumbbells at your sides and a slight bend in your elbows|Lift out to the sides to shoulder height, then lower slowly|Lead with your elbows. If you have to swing, go lighter', 'Stå med håndvægtene ned langs siden og let bøjede albuer|Løft ud til siden til skulderhøjde, og sænk langsomt|Lad albuerne føre. Må du svinge, er vægten for tung'],
+  rearfly: ['Bend forward with a flat back and let the dumbbells hang under you|Lift out to the sides until your arms are level with your back, then lower slowly|Use a light weight and keep your neck relaxed', 'Bøj dig frem med ret ryg, og lad håndvægtene hænge under dig|Løft ud til siden, til armene er på højde med ryggen, og sænk langsomt|Brug let vægt, og hold nakken afslappet'],
+  facepull: ['Set the rope at face height and step back until your arms are straight|Pull the rope towards your face with your elbows high and your hands apart|Turn your thumbs back at the end', 'Sæt rebet i ansigtshøjde, og gå tilbage, til armene er strakte|Træk rebet mod ansigtet med høje albuer, og før hænderne fra hinanden|Drej tommelfingrene bagud til sidst'],
+  curl: ['Stand tall with the bar at arm’s length and your palms forward|Bend your elbows until the bar is near your shoulders, then lower slowly|Keep your elbows at your sides and your back still', 'Stå rank med stangen i strakte arme og håndfladerne fremad|Bøj albuerne, til stangen er tæt på skuldrene, og sænk langsomt|Hold albuerne ind til siden og ryggen i ro'],
+  preacher: ['Rest your upper arms on the pad with your armpits close to the edge|Curl the weight up, then lower it slowly until your arms are almost straight|Do not drop the last part: that is where the muscle is most stretched', 'Hvil overarmene på puden med armhulerne tæt på kanten|Løft vægten op, og sænk den langsomt, til armene er næsten strakte|Slip ikke det sidste stykke: dér er musklen mest strakt'],
+  hammer: ['Hold the dumbbells with your palms towards each other|Curl up without turning your hands, then lower slowly|Keep your elbows still at your sides', 'Hold håndvægtene med håndfladerne mod hinanden|Løft op uden at dreje hænderne, og sænk langsomt|Hold albuerne i ro ind til siden'],
+  cablecurl: ['Set the pulley low and stand close with straight arms|Curl the bar to your shoulders, then lower until your arms are straight|Stand still and let only your forearms move', 'Sæt kablet lavt, og stå tæt på med strakte arme|Løft stangen op til skuldrene, og sænk, til armene er strakte|Stå stille, og lad kun underarmene bevæge sig'],
+  pushdown: ['Set the pulley high and stand with your elbows at your sides|Press down until your arms are straight, then let it up to chest height|Your elbows stay in the same place the whole time', 'Sæt kablet højt, og stå med albuerne ind til siden|Pres ned, til armene er strakte, og lad det gå op til brysthøjde|Albuerne bliver samme sted hele tiden'],
+  skull: ['Lie on a bench with the bar over your shoulders and straight arms|Bend only your elbows and lower the bar to your forehead or just behind it, then press up|Lowering behind your head is often kinder to your elbows', 'Læg dig på en bænk med stangen over skuldrene og strakte arme|Bøj kun albuerne, og sænk stangen til panden eller lige bag den, og pres op|At sænke bag hovedet er ofte mildere for albuerne'],
+  ohext: ['Hold the weight or rope over your head with your elbows pointing up|Lower it behind your head until you feel a stretch, then straighten your arms|Tighten your stomach so your back does not arch', 'Hold vægten eller rebet over hovedet med albuerne opad|Sænk det bag hovedet, til du mærker et stræk, og stræk armene|Spænd maven, så ryggen ikke svajer'],
+  wristcurl: ['Rest your forearms on your thighs or a bench with your palms up|Let the weight roll down towards your fingers, then curl your wrists up|Small, calm movements with a light weight', 'Hvil underarmene på lårene eller en bænk med håndfladerne opad|Lad vægten rulle ned mod fingrene, og bøj håndleddene op|Små, rolige bevægelser med let vægt'],
+  revcurl: ['Hold the bar with your palms down, hands at shoulder width|Curl it up with your elbows at your sides, then lower slowly|Keep your wrists straight. It takes less weight than a normal curl', 'Hold stangen med håndfladerne nedad i skulderbredde|Løft op med albuerne ind til siden, og sænk langsomt|Hold håndleddene lige. Det kræver mindre vægt end et almindeligt curl'],
+  squat: ['Rest the bar on your upper back, feet about shoulder width and toes slightly out|Sit down between your legs as deep as you can with a flat back, then push up|Knees follow your toes, heels stay on the floor. Set the safety arms', 'Læg stangen på det øverste af ryggen, fødderne i cirka skulderbredde og tæerne lidt ud|Sæt dig ned mellem benene, så dybt du kan med ret ryg, og pres op|Knæene følger tæerne, og hælene bliver i gulvet. Indstil sikkerhedsarmene'],
+  pendulum: ['Stand with your back flat against the pad and your shoulders under the rests|Release the lock, bend your knees deep, then press up with your whole foot|Feet lower on the plate work your quads more', 'Stå med ryggen helt mod puden og skuldrene under støtten|Slip låsen, bøj dybt i knæene, og pres op med hele foden|Fødder længere nede på pladen rammer forlårene mere'],
+  hack: ['Stand with your back and hips against the pad, feet at shoulder width|Lower until your thighs are at least level with the plate, then press up|Do not lock your knees hard at the top', 'Stå med ryg og hofter mod puden og fødderne i skulderbredde|Sænk dig, til lårene er mindst vandrette, og pres op|Undgå at låse knæene hårdt i toppen'],
+  legpress: ['Sit with your back and hips against the pad, feet at shoulder width|Lower the plate until your knees are well bent, then press it away|Stop before your hips lift from the seat', 'Sid med ryg og hofter mod puden og fødderne i skulderbredde|Sænk pladen, til knæene er godt bøjede, og pres den væk|Stop, før hofterne løfter sig fra sædet'],
+  legext: ['Set the seat so your knees are at the machine’s hinge and the pad is just above your feet|Straighten your legs, hold for a moment, then lower slowly|Hold the handles so your hips stay down', 'Indstil sædet, så knæene er ud for maskinens led, og puden er lige over fødderne|Stræk benene, hold et øjeblik, og sænk langsomt|Hold i håndtagene, så hofterne bliver nede'],
+  bulgarian: ['Stand a long step in front of a bench with the top of your back foot on it|Lower straight down until your front thigh is about level, then push up with your front foot|Do one leg at a time, starting with the weaker one. Lean forward a little to feel your glutes more', 'Stå et langt skridt foran en bænk med vristen af den bageste fod oppe på den|Sænk dig lige ned, til det forreste lår er cirka vandret, og pres op med den forreste fod|Tag ét ben ad gangen, og start med det svageste. Læn dig lidt frem for at mærke balderne mere'],
+  rdl: ['Stand tall with the bar against your thighs and your knees slightly bent|Push your hips back and slide the bar down your legs until your hamstrings are tight, then stand up|Keep your back flat. You do not have to reach the floor', 'Stå rank med stangen mod lårene og let bøjede knæ|Skub hoften bagud, og lad stangen glide ned langs benene, til det strammer i baglåret, og rejs dig|Hold ryggen ret. Du behøver ikke nå gulvet'],
+  legcurl: ['Set the seat so your knees are at the machine’s hinge, with the pad tight over your thighs|Pull your heels under you, then let them up slowly|Go all the way up so your hamstrings are stretched', 'Indstil sædet, så knæene er ud for maskinens led, og puden sidder stramt over lårene|Træk hælene ind under dig, og lad dem langsomt gå op|Gå helt op, så baglåret bliver strakt'],
+  lyingcurl: ['Lie with your knees just off the edge of the pad and the roller above your heels|Curl your heels towards your glutes, then lower slowly|Keep your hips down on the pad', 'Læg dig med knæene lige uden for pudens kant og rullen over hælene|Træk hælene op mod balderne, og sænk langsomt|Hold hofterne nede mod puden'],
+  hipthrust: ['Sit with your upper back against a bench and the bar over your hips, with a pad|Push through your heels until your hips are level with your knees and shoulders, squeeze and lower|Keep your chin down and your ribs in, so your lower back does not arch', 'Sid med det øverste af ryggen mod en bænk og stangen over hoften med en pude|Pres fra hælene, til hoften er på linje med knæ og skuldre, spænd balderne, og sænk|Hold hagen nede og ribbenene inde, så lænden ikke svajer'],
+  adduction: ['Sit with the pads on the inside of your knees and your back against the seat|Squeeze your legs together, then open slowly|Start with a width that feels comfortable', 'Sid med puderne på indersiden af knæene og ryggen mod sædet|Pres benene sammen, og åbn langsomt|Start med en bredde, der føles behagelig'],
+  abduction: ['Sit with the pads on the outside of your knees|Press your legs apart, hold for a moment, then close slowly|Lean forward a little to feel the upper part of your glutes', 'Sid med puderne på ydersiden af knæene|Pres benene fra hinanden, hold et øjeblik, og luk langsomt|Læn dig lidt frem for at mærke den øverste del af balderne'],
+  calf: ['Stand with the balls of your feet on the edge and your heels free|Lower your heels until you feel a stretch, then rise as high as you can|Pause at the bottom instead of bouncing', 'Stå med forfoden på kanten og hælene fri|Sænk hælene, til du mærker et stræk, og gå så højt op på tæer, du kan|Hold en pause i bunden i stedet for at fjedre'],
+  seatedcalf: ['Sit with the pad over your knees and the balls of your feet on the edge|Lower your heels as far as you can, then rise up on your toes|Slow reps and a pause at the bottom', 'Sid med puden over knæene og forfoden på kanten|Sænk hælene, så langt du kan, og gå op på tæer|Rolige gentagelser og en pause i bunden'],
+  crunch: ['Kneel under a high pulley with the rope at the sides of your head|Curl your ribs towards your hips, then go back slowly|Your hips stay still. Bend your stomach, do not pull with your arms', 'Knæl under et højt kabel med rebet ved siden af hovedet|Rul ribbenene ned mod hoften, og gå langsomt tilbage|Hoften står stille. Bøj i maven, og træk ikke med armene'],
+  legraise: ['Hang from a bar with straight arms|Lift your legs in front of you and tilt your hips up at the end, then lower slowly|Do not swing. Bend your knees if it is too hard', 'Hæng i en stang med strakte arme|Løft benene op foran dig, vip hoften op til sidst, og sænk langsomt|Undgå at svinge. Bøj knæene, hvis det er for svært'],
+  abwheel: ['Kneel with the wheel under your shoulders and your stomach tight|Roll forward as far as you can without your lower back sagging, then pull back|Start with short rolls against a wall', 'Knæl med hjulet under skuldrene og spændt mave|Rul frem, så langt du kan, uden at lænden falder ned, og træk tilbage|Start med korte rul mod en væg'],
+  treadmill: ['Set the incline first, then a speed where you can still talk|Walk with long, calm steps and let your arms swing|Do not hold on to the handles: it makes the work much easier', 'Indstil først stigningen og så en fart, hvor du stadig kan tale|Gå med lange, rolige skridt, og lad armene svinge|Undgå at holde fast i håndtagene: så bliver arbejdet meget lettere'],
+  run: ['Start with 5 to 10 minutes at an easy pace|Take short, light steps and keep your shoulders relaxed|Add distance slowly from week to week', 'Start med 5 til 10 minutter i roligt tempo|Tag korte, lette skridt, og hold skuldrene afslappede|Læg langsomt distance på fra uge til uge'],
+  bike: ['Set the saddle so your knee is slightly bent at the bottom|Pedal at an even pace and adjust the resistance as you go|Sit still. If your hips rock, the saddle is too high', 'Indstil sadlen, så knæet er let bøjet i bunden|Træd i et jævnt tempo, og ret modstanden undervejs|Sid roligt. Vipper hoften, er sadlen for høj'],
+  rower: ['Strap in your feet and start with bent knees and straight arms|Push with your legs, lean back a little, then pull the handle to your ribs. Go back in the opposite order|Most of the power comes from your legs', 'Spænd fødderne fast, og start med bøjede knæ og strakte arme|Pres med benene, læn dig lidt tilbage, og træk håndtaget til ribbenene. Gå tilbage i omvendt rækkefølge|Det meste af kraften kommer fra benene'],
+  stairs: ['Stand tall and put your whole foot on the step|Climb at a pace you can keep up|Rest your hands lightly on the rails without leaning on them', 'Stå rank, og sæt hele foden på trinnet|Gå op i et tempo, du kan holde|Hvil hænderne let på gelænderet uden at læne dig på det'],
+  elliptical: ['Stand tall with your whole foot on the pedals|Push and pull with your arms in time with your legs|Raise the resistance before you raise the speed', 'Stå rank med hele foden på pedalerne|Skub og træk med armene i takt med benene|Sæt modstanden op, før du sætter farten op'],
+  incbench: ['Set the bench to about 30 degrees, shoulder blades pulled together|Lower the bar to your upper chest, then press up|Use safety arms or a spotter when it is heavy', 'Sæt bænken på cirka 30 grader, og saml skulderbladene|Sænk stangen til det øverste af brystet, og pres op|Brug sikkerhedsarme eller en makker, når det er tungt'],
+  dbbench: ['Lie with the dumbbells over your chest and your feet flat|Lower them beside your chest, then press up and slightly together|Lift the dumbbells up with your knees when you lie down', 'Læg dig med håndvægtene over brystet og fødderne i gulvet|Sænk dem ned ved siden af brystet, og pres op og lidt sammen|Hjælp håndvægtene op med knæene, når du lægger dig'],
+  declbench: ['Lock your legs and lie with your shoulder blades pulled together|Lower the bar to your lower chest, then press up|Have a spotter: it is hard to get out from under the bar', 'Lås benene fast, og læg dig med skulderbladene samlet|Sænk stangen til det nederste af brystet, og pres op|Hav en makker med: det er svært at komme fri af stangen'],
+  chestpress: ['Set the seat so the handles are level with the middle of your chest|Press forward until your arms are almost straight, then go back slowly|Keep your shoulder blades against the pad', 'Indstil sædet, så håndtagene er ud for midten af brystet|Pres frem, til armene er næsten strakte, og gå langsomt tilbage|Hold skulderbladene mod puden'],
+  dbflye: ['Lie with the dumbbells over your chest and your palms towards each other|Open your arms in a wide arc until you feel a stretch, then bring them together|Use a lighter weight than for a press', 'Læg dig med håndvægtene over brystet og håndfladerne mod hinanden|Åbn armene i en stor bue, til du mærker et stræk, og saml dem igen|Brug lettere vægt end til pres'],
+  smithinc: ['Set the bench to about 30 degrees so the bar meets your upper chest|Turn the bar free, lower it to your chest, then press up|Set the safety stops just below your chest', 'Sæt bænken på cirka 30 grader, så stangen rammer det øverste af brystet|Drej stangen fri, sænk den til brystet, og pres op|Sæt sikkerhedsstoppene lige under brysthøjde'],
+  chinup: ['Hang from the bar with your palms towards you at shoulder width|Pull until your chin is over the bar, then lower all the way|This grip uses your biceps more than a pull-up', 'Hæng i stangen med håndfladerne mod dig i skulderbredde|Træk, til hagen er over stangen, og sænk dig helt ned|Grebet bruger biceps mere end en almindelig pull-up'],
+  assistpull: ['Set the help, then stand or kneel on the platform|Pull until your chin is over the handles, then lower all the way|More weight means more help. Take a little off as you get stronger', 'Indstil hjælpen, og stå eller knæl på pladen|Træk, til hagen er over håndtagene, og sænk dig helt ned|Mere vægt betyder mere hjælp. Tag lidt af, når du bliver stærkere'],
+  dbrow: ['Put one hand and one knee on a bench, with a flat back|Pull the dumbbell to your hip, then lower until your arm is straight|Pull with your elbow, and do not twist your upper body', 'Sæt den ene hånd og det ene knæ på en bænk med ret ryg|Træk håndvægten op mod hoften, og sænk, til armen er strakt|Træk med albuen, og undgå at vride overkroppen'],
+  pendlay: ['Stand with your upper body almost level with the floor and the bar on the floor|Pull the bar fast to your lower chest, then put it back on the floor|Every rep starts from a dead stop', 'Stå med overkroppen næsten vandret og stangen på gulvet|Træk stangen hurtigt op til det nederste af brystet, og sæt den ned på gulvet|Hver gentagelse starter fra stilstand'],
+  chestrow: ['Lie with your chest on an incline bench and your arms hanging down|Pull your elbows up past your sides, then lower slowly|Keep your chest on the pad', 'Læg dig med brystet mod en skrå bænk og armene hængende ned|Træk albuerne op forbi siden, og sænk langsomt|Hold brystet mod puden'],
+  invrow: ['Hang under a bar at hip height with your body straight|Pull your chest to the bar, then lower slowly|Bend your knees or raise the bar to make it easier', 'Hæng under en stang i hoftehøjde med lige krop|Træk brystet op til stangen, og sænk langsomt|Bøj knæene, eller sæt stangen højere for at gøre det lettere'],
+  straightpd: ['Stand in front of a high pulley, lean forward a little, arms straight|Pull the bar down in an arc to your thighs, then let it up slowly|Bend your elbows a little and keep them that way', 'Stå foran et højt kabel, læn dig lidt frem med strakte arme|Træk stangen ned i en bue til lårene, og lad den gå langsomt op|Bøj albuerne lidt, og hold dem sådan'],
+  rackpull: ['Set the bar on pins just below your knees|Tighten your stomach, push your hips forward and stand up, then lower under control|Keep your back flat, even though you can lift more than from the floor', 'Sæt stangen på stop lige under knæene|Spænd maven, skub hoften frem, og rejs dig, og sænk kontrolleret|Hold ryggen ret, selvom du kan løfte mere end fra gulvet'],
+  trapbar: ['Stand in the middle of the bar and hold the handles|Keep your back flat and push the floor away until you stand tall|Easier on your back than a normal deadlift, because the weight is at your sides', 'Stå i midten af stangen, og hold i håndtagene|Hold ryggen ret, og pres gulvet væk, til du står rank|Mildere for ryggen end almindelig dødløft, fordi vægten er ved siden af dig'],
+  backext: ['Set the pad just below your hips so you can bend freely|Lower your upper body with a flat back, then lift until your body is straight|Do not lift higher than straight', 'Indstil puden lige under hoften, så du kan bøje frit|Sænk overkroppen med ret ryg, og løft, til kroppen er lige|Løft ikke højere end lige'],
+  dbpress: ['Sit with your back supported and the dumbbells at your shoulders|Press up until your arms are almost straight, then lower to your ears|Elbows a little in front of your body, not straight out to the sides', 'Sid med støtte i ryggen og håndvægtene ved skuldrene|Pres op, til armene er næsten strakte, og sænk til ørerne|Albuerne lidt foran kroppen, ikke lige ud til siden'],
+  shpress: ['Set the seat so the handles are at shoulder height|Press up until your arms are almost straight, then lower slowly|Keep your back against the pad', 'Indstil sædet, så håndtagene er i skulderhøjde|Pres op, til armene er næsten strakte, og sænk langsomt|Hold ryggen mod puden'],
+  landmine: ['Hold the end of the bar at your shoulder with one foot in front|Press up and forward until your arm is straight, then lower slowly|A good choice if pressing straight up hurts your shoulder', 'Hold om enden af stangen ved skulderen med den ene fod foran|Pres op og frem, til armen er strakt, og sænk langsomt|Et godt valg, hvis det gør ondt at presse lige op'],
+  cablelat: ['Set the pulley low and stand sideways to it with the handle in your far hand|Lift out to the side to shoulder height, then lower slowly|Hold on to the machine with your other hand', 'Sæt kablet lavt, og stå med siden til og håndtaget i den fjerneste hånd|Løft ud til siden til skulderhøjde, og sænk langsomt|Hold fast i maskinen med den anden hånd'],
+  frontraise: ['Stand with the dumbbells in front of your thighs|Lift straight forward to shoulder height, then lower slowly|Do not swing your back', 'Stå med håndvægtene foran lårene|Løft lige frem til skulderhøjde, og sænk langsomt|Undgå at svinge med ryggen'],
+  uprow: ['Hold the bar in front of you, hands at shoulder width|Pull it up along your body until your elbows are at shoulder height, then lower|A wide grip and no higher than your shoulders is kinder to them', 'Hold stangen foran dig med hænderne i skulderbredde|Træk den op langs kroppen, til albuerne er i skulderhøjde, og sænk|Et bredt greb og ikke højere end skuldrene er mildere for dem'],
+  revpec: ['Sit facing the pad with the handles at shoulder height|Open your arms out to the sides, then let them back slowly|Keep your chest on the pad and your shoulders down', 'Sid med brystet mod puden og håndtagene i skulderhøjde|Åbn armene ud til siden, og lad dem gå langsomt tilbage|Hold brystet mod puden og skuldrene nede'],
+  dbcurl: ['Stand with the dumbbells at your sides|Curl up while you turn your palms towards you, then lower slowly|Both arms together or one at a time, but no swinging', 'Stå med håndvægtene ned langs siden|Løft op, mens du drejer håndfladerne mod dig, og sænk langsomt|Begge arme sammen eller en ad gangen, men uden at svinge'],
+  ezcurl: ['Hold the bar on the slanted parts, elbows at your sides|Curl it to your shoulders, then lower until your arms are straight|The slanted grip is kinder to your wrists than a straight bar', 'Hold stangen på de skrå stykker med albuerne ind til siden|Løft den til skuldrene, og sænk, til armene er strakte|Det skrå greb er mildere for håndleddene end en lige stang'],
+  inccurl: ['Lie back on a bench at 45 to 60 degrees with your arms hanging down|Curl up without moving your elbows forward, then lower all the way|Use a lighter weight: the muscle works in a deep stretch', 'Læn dig tilbage på en bænk på 45 til 60 grader med armene hængende ned|Løft op uden at føre albuerne frem, og sænk helt ned|Brug lettere vægt: musklen arbejder i et dybt stræk'],
+  concurl: ['Sit with your elbow against the inside of your thigh|Curl the dumbbell to your shoulder, then lower slowly|Hold for a moment at the top', 'Sid med albuen mod indersiden af låret|Løft håndvægten til skulderen, og sænk langsomt|Hold et øjeblik i toppen'],
+  bayesian: ['Set the pulley low and stand with your back to it, your arm behind your body|Curl the handle forward and up, then let your arm go back behind you|Take a step forward to get more stretch', 'Sæt kablet lavt, og stå med ryggen til og armen bag kroppen|Løft håndtaget frem og op, og lad armen gå tilbage bag dig|Tag et skridt frem for at få mere stræk'],
+  machcurl: ['Set the seat so your upper arms lie flat on the pad|Curl up, then lower slowly until your arms are almost straight|Line your elbows up with the machine’s hinge', 'Indstil sædet, så overarmene ligger helt på puden|Løft op, og sænk langsomt, til armene er næsten strakte|Hold albuerne ud for maskinens led'],
+  cgbench: ['Lie as for bench press with your hands at shoulder width|Lower the bar to your lower chest with your elbows close to your body, then press up|Do not go narrower than your shoulders: it strains your wrists', 'Læg dig som til bænkpres med hænderne i skulderbredde|Sænk stangen til det nederste af brystet med albuerne tæt på kroppen, og pres op|Gå ikke smallere end skuldrene: det belaster håndleddene'],
+  ropepush: ['Set the pulley high and hold the ends of the rope, elbows at your sides|Press down and spread the rope at the bottom, then let it up slowly|Straighten your arms all the way', 'Sæt kablet højt, og hold i enderne af rebet med albuerne ind til siden|Pres ned, spred rebet i bunden, og lad det gå langsomt op|Stræk armene helt ud'],
+  kickback: ['Bend forward with your upper arm along your body|Straighten your arm behind you, hold, then bend it slowly|Only your forearm moves. Use a light weight', 'Bøj dig frem med overarmen langs kroppen|Stræk armen bagud, hold, og bøj den langsomt|Kun underarmen bevæger sig. Brug let vægt'],
+  benchdip: ['Put your hands on a bench behind you and your feet in front|Bend your elbows until your upper arms are about level, then press up|Keep your back close to the bench, and stop if it hurts your shoulder', 'Sæt hænderne på en bænk bag dig og fødderne foran|Bøj albuerne, til overarmene er cirka vandrette, og pres op|Hold ryggen tæt på bænken, og stop, hvis det gør ondt i skulderen'],
+  jmpress: ['Lie with the bar over your upper chest and your hands at shoulder width|Lower towards your neck with your elbows forward until your forearms meet your upper arms, then press up|Start light: it is a mix of a press and a skull crusher', 'Læg dig med stangen over det øverste af brystet og hænderne i skulderbredde|Sænk mod halsen med albuerne fremad, til underarmene møder overarmene, og pres op|Start let: det er en blanding af pres og skull crusher'],
+  revwrist: ['Rest your forearms on your thighs or a bench with your palms down|Lift the backs of your hands up, then lower slowly|Use a very light weight', 'Hvil underarmene på lårene eller en bænk med håndfladerne nedad|Løft håndryggen op, og sænk langsomt|Brug meget let vægt'],
+  farmer: ['Pick up a heavy weight in each hand with a flat back|Walk with short, steady steps and your shoulders down|Stop before your grip gives way', 'Løft en tung vægt i hver hånd med ret ryg|Gå med korte, rolige skridt og skuldrene nede|Stop, før grebet giver efter'],
+  frontsquat: ['Rest the bar on the front of your shoulders with your elbows high|Sit straight down between your legs, then push up|Keep your elbows up the whole way, so the bar does not roll forward', 'Læg stangen foran på skuldrene med høje albuer|Sæt dig lige ned mellem benene, og pres op|Hold albuerne oppe hele vejen, så stangen ikke ruller frem'],
+  goblet: ['Hold a dumbbell or kettlebell against your chest|Sit down between your legs with your elbows inside your knees, then push up|A good way to learn to squat', 'Hold en håndvægt eller kettlebell ind mod brystet|Sæt dig ned mellem benene med albuerne inden for knæene, og pres op|En god måde at lære squat på'],
+  smithsquat: ['Stand with the bar on your upper back and your feet a little in front of it|Turn the bar free, sit down with your back tall, then press up|Set the safety stops before you start', 'Stå med stangen på det øverste af ryggen og fødderne lidt foran den|Drej stangen fri, sæt dig ned med rank ryg, og pres op|Sæt sikkerhedsstoppene, før du starter'],
+  beltsquat: ['Fasten the belt around your hips and hook on the weight|Sit down as deep as you can, then push up|Your back carries nothing, so it is good on tired days', 'Spænd bæltet om hoften, og sæt vægten på|Sæt dig ned, så dybt du kan, og pres op|Ryggen bærer ingenting, så den er god på trætte dage'],
+  lunge: ['Stand tall with a dumbbell in each hand|Take a long step, lower your back knee to just above the floor, then step forward to the next|Push with your front heel and keep your upper body tall', 'Stå rank med en håndvægt i hver hånd|Tag et langt skridt, sænk det bageste knæ til lige over gulvet, og gå videre til det næste|Pres med den forreste hæl, og hold overkroppen rank'],
+  stepup: ['Put your whole foot on a box about knee height|Push up with the top leg until you stand, then lower slowly|Do not push off with the foot on the floor', 'Sæt hele foden på en kasse i cirka knæhøjde|Pres op med det øverste ben, til du står, og sænk langsomt|Undgå at sætte af med foden på gulvet'],
+  sissy: ['Hold on to something and stand on your toes|Lean back and bend your knees forward with your hips straight, then push up|Start with small movements: it is hard on the knees', 'Hold fast i noget, og stå på tæer|Læn dig tilbage, og bøj knæene frem med strakt hofte, og pres op|Start med små bevægelser: den er hård ved knæene'],
+  goodmorning: ['Rest the bar on your upper back with your knees slightly bent|Push your hips back and lean forward with a flat back, then stand up|Start very light', 'Læg stangen på det øverste af ryggen med let bøjede knæ|Skub hoften bagud, læn dig frem med ret ryg, og rejs dig|Start meget let'],
+  slrdl: ['Stand on one leg with a dumbbell in your hand|Lean forward while the other leg goes back, then stand up|Keep your hips level, and hold on to something if you lose your balance', 'Stå på ét ben med en håndvægt i hånden|Læn dig frem, mens det andet ben går bagud, og rejs dig|Hold hofterne lige, og støt dig til noget, hvis du mister balancen'],
+  nordic: ['Kneel on a pad with your feet held down|Lower your body forward as slowly as you can, catch yourself with your hands and push up|It is hard: start with the way down only', 'Knæl på en pude med fødderne holdt fast|Sænk kroppen frem, så langsomt du kan, grib dig selv med hænderne, og skub op|Den er svær: start kun med vejen ned'],
+  standcurl: ['Stand with your thigh against the pad and the roller above your heel|Curl your heel towards your glutes, then lower slowly|One leg at a time, with your hips still', 'Stå med låret mod puden og rullen over hælen|Træk hælen op mod balden, og sænk langsomt|Ét ben ad gangen med hoften i ro'],
+  sumodl: ['Stand wide with your toes out and grip the bar inside your legs|Keep your chest up and push the floor apart until you stand tall|Your knees point the same way as your toes', 'Stå bredt med tæerne udad, og grib stangen inden for benene|Hold brystet oppe, og pres gulvet fra hinanden, til du står rank|Knæene peger samme vej som tæerne'],
+  glutebridge: ['Lie on your back with bent knees and the bar over your hips, with a pad|Push through your heels and lift your hips, squeeze, then lower|Feet close enough that your shins stand upright at the top', 'Læg dig på ryggen med bøjede knæ og stangen over hoften med en pude|Pres fra hælene, løft hoften, spænd balderne, og sænk|Fødderne så tæt på, at skinnebenene står lodret i toppen'],
+  glutekick: ['Fasten the cable to your ankle and hold on to the machine|Push your leg back and up a little, then bring it in slowly|Keep your back still: the movement comes from your hip', 'Spænd kablet om anklen, og hold fast i maskinen|Pres benet bagud og lidt op, og før det langsomt ind|Hold ryggen i ro: bevægelsen kommer fra hoften'],
+  lpcalf: ['Sit in the leg press with the balls of your feet on the lower edge|Let your toes come towards you, then press them away|Keep your knees almost straight and the safety on', 'Sid i benpressen med forfoden på den nederste kant|Lad tæerne komme mod dig, og pres dem væk|Hold knæene næsten strakte, og lad sikringen være slået til'],
+  slcalf: ['Stand on one foot on the edge of a step and hold on to something|Lower your heel until you feel a stretch, then rise as high as you can|Same number on both legs', 'Stå på én fod på kanten af et trin, og hold fast i noget|Sænk hælen, til du mærker et stræk, og gå så højt op på tæer, du kan|Lige mange på hvert ben'],
+  kneeraise: ['Hang from a bar with straight arms|Lift your knees towards your chest and tilt your hips up, then lower slowly|Do not swing', 'Hæng i en stang med strakte arme|Løft knæene mod brystet, vip hoften op, og sænk langsomt|Undgå at svinge'],
+  situp: ['Lock your feet and lie back on the sloping bench|Curl up from your ribs, then lower slowly|Keep your hands on your chest, not pulling on your neck', 'Lås fødderne fast, og læg dig tilbage på den skrå bænk|Rul op fra ribbenene, og sænk langsomt|Hold hænderne på brystet, og træk ikke i nakken'],
+  machcrunch: ['Set the seat so the pad or handles sit comfortably|Curl your ribs towards your hips, then go back slowly|Breathe out on the way down', 'Indstil sædet, så puden eller håndtagene sidder godt|Rul ribbenene ned mod hoften, og gå langsomt tilbage|Pust ud på vejen ned'],
+  russian: ['Sit with bent knees and lean back until your stomach works|Turn your upper body from side to side, with a weight if you like|Turn your chest, not just your arms', 'Sid med bøjede knæ, og læn dig tilbage, til maven arbejder|Drej overkroppen fra side til side, eventuelt med en vægt|Drej brystkassen, ikke kun armene'],
+  woodchop: ['Stand sideways to a high pulley with straight arms|Pull down and across your body to the opposite knee, then go back slowly|Turn from your hips and chest together', 'Stå med siden til et højt kabel med strakte arme|Træk ned på tværs af kroppen til det modsatte knæ, og gå langsomt tilbage|Drej fra hofte og brystkasse samtidig'],
+  incshdb: ['Set the bench steep, about 60 to 75 degrees, dumbbells at your shoulders|Press up until your arms are almost straight, then lower to your ears|Keep your back against the bench', 'Sæt bænken stejlt, cirka 60 til 75 grader, med håndvægtene ved skuldrene|Pres op, til armene er næsten strakte, og sænk til ørerne|Hold ryggen mod bænken'],
+  machlat: ['Sit with the pads against the outside of your arms|Lift your elbows out to shoulder height, then lower slowly|Press with your elbows, not your hands', 'Sid med puderne mod ydersiden af armene|Løft albuerne ud til skulderhøjde, og sænk langsomt|Pres med albuerne, ikke hænderne'],
+  widerow: ['Sit tall and hold a wide bar with your palms down|Pull it to your lower chest with your elbows out, then let it out slowly|A wide grip works your upper back more', 'Sid rank, og hold en bred stang med håndfladerne nedad|Træk den til det nederste af brystet med albuerne ud, og slip langsomt ud igen|Et bredt greb rammer det øverste af ryggen mere'],
+  salatpd: ['Sit or kneel under a high pulley with one handle|Pull your elbow down to your side, then let it up until your arm is straight|Same number on both sides', 'Sid eller knæl under et højt kabel med ét håndtag|Træk albuen ned til siden, og lad den gå op, til armen er strakt|Lige mange på hver side'],
+  cablewrist: ['Set the pulley low and rest your forearms on your thighs or a bench|Curl your wrists up, then lower slowly|The cable pulls the whole way, so use a light weight', 'Sæt kablet lavt, og hvil underarmene på lårene eller en bænk|Bøj håndleddene op, og sænk langsomt|Kablet trækker hele vejen, så brug let vægt'],
+  platepd: ['Sit with your thighs under the pad and hold the handles|Pull your elbows down to your sides, then let them up until your arms are straight|Load the same on both sides', 'Sid med lårene under puden, og hold i håndtagene|Træk albuerne ned til siden, og lad dem gå op, til armene er strakte|Læg lige meget på hver side'],
+  machrow: ['Set the pad so you can just reach the handles with straight arms|Pull with your elbows out until your shoulder blades meet, then let go slowly|Keep your chest on the pad', 'Indstil puden, så du lige kan nå håndtagene med strakte arme|Træk med albuerne ud, til skulderbladene mødes, og slip langsomt|Hold brystet mod puden'],
+  kneelpd: ['Kneel on one knee beside a high pulley and hold the handle on that side|Pull your elbow down towards your hip, then let it up until your arm is straight|Tighten your stomach so your body does not lean', 'Knæl på ét knæ ved et højt kabel, og hold håndtaget i samme side|Træk albuen ned mod hoften, og lad den gå op, til armen er strakt|Spænd maven, så kroppen ikke læner'],
+  inccflye: ['Set a bench at about 30 degrees between two low pulleys|Bring your hands together over your upper chest, then open slowly|Keep the same slight bend in your elbows', 'Sæt en bænk på cirka 30 grader mellem to lave kabler|Før hænderne sammen over det øverste af brystet, og åbn langsomt|Hold den samme lette bøjning i albuerne'],
+  smithjm: ['Lie so the bar is over your upper chest, hands at shoulder width|Lower towards your neck with your elbows forward, then press up|Set the safety stops, and start light', 'Læg dig, så stangen er over det øverste af brystet, med hænderne i skulderbredde|Sænk mod halsen med albuerne fremad, og pres op|Sæt sikkerhedsstoppene, og start let'],
+  sapush: ['Stand at a high pulley with one handle and your elbow at your side|Press down until your arm is straight, then let it up slowly|Same number on both arms', 'Stå ved et højt kabel med ét håndtag og albuen ind til siden|Pres ned, til armen er strakt, og lad det gå langsomt op|Lige mange på hver arm'],
+  cableabd: ['Fasten the cable to your far ankle and stand sideways to the machine|Lift your leg out to the side, then lower slowly|Stand tall and do not lean over', 'Spænd kablet om den fjerneste ankel, og stå med siden til maskinen|Løft benet ud til siden, og sænk langsomt|Stå rank, og undgå at læne dig over'],
+  highrow: ['Set the seat so you reach up to the handles with straight arms|Pull down and back until your elbows are at your sides, then let go slowly|Keep your chest on the pad', 'Indstil sædet, så du rækker op til håndtagene med strakte arme|Træk ned og bagud, til albuerne er ved siden, og slip langsomt|Hold brystet mod puden'],
+  machpullover: ['Set the seat so your shoulders are at the machine’s hinge|Press your elbows down in an arc to your sides, then let them up slowly|Go as far up as feels like a good stretch', 'Indstil sædet, så skuldrene er ud for maskinens led|Pres albuerne ned i en bue til siden, og lad dem gå langsomt op|Gå så langt op, at det føles som et godt stræk'],
+  machinc: ['Set the seat so the handles are level with your upper chest|Press up and forward until your arms are almost straight, then go back slowly|Keep your shoulder blades against the pad', 'Indstil sædet, så håndtagene er ud for det øverste af brystet|Pres op og frem, til armene er næsten strakte, og gå langsomt tilbage|Hold skulderbladene mod puden'],
+  elbowpush: ['Rest your elbows on a pad or bench in front of a high pulley|Straighten your arms, then let the weight back slowly|The support keeps your elbows still, so only your triceps work', 'Hvil albuerne på en pude eller bænk foran et højt kabel|Stræk armene, og lad vægten gå langsomt tilbage|Støtten holder albuerne i ro, så kun triceps arbejder'],
+  cablehammer: ['Set the pulley low and hold the rope with your palms towards each other|Curl up to your shoulders, then lower slowly|Keep your elbows at your sides', 'Sæt kablet lavt, og hold rebet med håndfladerne mod hinanden|Løft op til skuldrene, og sænk langsomt|Hold albuerne ind til siden'],
+  plateshp: ['Set the seat so the handles are at shoulder height|Press up until your arms are almost straight, then lower slowly|Load the same on both sides', 'Indstil sædet, så håndtagene er i skulderhøjde|Pres op, til armene er næsten strakte, og sænk langsomt|Læg lige meget på hver side'],
+  lyingcflye: ['Lie on a flat bench between two low pulleys|Bring your hands together over your chest in a wide arc, then open slowly|Stop when you feel a stretch in your chest', 'Læg dig på en flad bænk mellem to lave kabler|Før hænderne sammen over brystet i en stor bue, og åbn langsomt|Stop, når du mærker et stræk i brystet'],
+  skierg: ['Stand with your arms up and hold the handles|Pull down with your arms and stomach while you bend your hips and knees, then rise again|Let your body weight help you', 'Stå med armene oppe, og hold i håndtagene|Træk ned med arme og mave, mens du bøjer hofte og knæ, og rejs dig igen|Lad kropsvægten hjælpe dig'],
+  airbike: ['Set the saddle so your knee is slightly bent at the bottom|Push with your legs, and push and pull with your arms|The faster you go, the harder it gets, so start calmly', 'Indstil sadlen, så knæet er let bøjet i bunden|Træd med benene, og skub og træk med armene|Jo hurtigere du kører, jo hårdere bliver det, så start roligt'],
+  walk: ['Walk tall with relaxed shoulders|Keep a pace where you are a little out of breath but can still talk|Hills make it harder without going faster', 'Gå rank med afslappede skuldre|Hold et tempo, hvor du er lidt forpustet, men stadig kan tale|Bakker gør det hårdere, uden at du skal gå hurtigere'],
+  cycle: ['Set the saddle so your knee is slightly bent at the bottom|Keep an even rhythm with light gears|Wear a helmet and lights when you ride outside', 'Indstil sadlen, så knæet er let bøjet i bunden|Hold en jævn rytme i lette gear|Brug hjelm og lys, når du kører ude'],
+  swim: ['Warm up with a few easy lengths|Swim long, calm strokes and breathe out under the water|Rest at the edge between lengths while you build up', 'Varm op med et par rolige baner|Svøm med lange, rolige tag, og pust ud under vandet|Hold pause ved kanten mellem banerne, mens du bygger op'],
+  jumprope: ['Stand on the middle of the rope: the handles should reach your armpits|Turn the rope with your wrists and jump just high enough|Land softly on the balls of your feet', 'Stå på midten af rebet: håndtagene skal nå til armhulerne|Drej rebet med håndleddene, og hop kun lige højt nok|Land blødt på forfoden']
+};
+const howHtml = (id) => { const h = HOW[id]; if (!h) return ''; const [a, b, c] = L(h[0], h[1]).split('|');
+  return `<ol class="how" id="howSteps"><li><b aria-hidden="true">1</b><span>${esc(a)}.</span></li><li><b aria-hidden="true">2</b><span>${esc(b)}.</span></li><li class="tip"><b aria-hidden="true">!</b><span>${esc(c)}.</span></li></ol>`; };
+const howSheetHtml = (x) => `<h2 id="mt">${esc(x.name)}</h2>${howHtml(x.id) || `<p>${L('You made this exercise yourself, so there is no guide. Add a note in a workout to remember how you do it.', 'Du har selv lavet øvelsen, så der er ingen vejledning. Skriv en note i en træning for at huske, hvordan du gør.')}</p>`}
+    ${exImgHtml(x.id, 'on-page')}<button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
 const muscleLegend = (main, help) => `<div class="exmleg"><span><i class="m"></i>${esc(main.map(mName).join(', '))}</span>${help.length ? `<span><i class="h"></i>${esc(help.map(mName).join(', '))}</span>` : ''}</div>`;
 const exMuscleLegend = (id) => { const mm = exMuscles(id); return mm ? muscleLegend(mm.main, mm.help.filter((m) => !mm.main.includes(m))) : ''; };
 // every muscle a split day works, from all its exercises: red if it is the main one in any of them, a softer red if it only helps
@@ -9700,7 +10025,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '25 December 2026', da: '25. december 2026', v: '0.57' };
+const PRIVACY_UPDATED = { en: '25 December 2026', da: '25. december 2026', v: '0.58' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -9715,6 +10040,7 @@ const PRIVACY = [
     ['The screen you were on, so a refresh keeps your place. It is forgotten when the app is closed.', 'Den skærm, du var på, så en opdatering holder din plads. Den glemmes, når appen lukkes.'],
     ['If you write your email on the sign-in screen, it is kept on this phone until accounts open. Your password is never saved. If you choose Apple, Google or Proton, only that choice is kept; nothing is sent to them.', 'Hvis du skriver din e-mail på login-skærmen, gemmes den på denne telefon, indtil konti åbner. Din adgangskode gemmes aldrig. Hvis du vælger Apple, Google eller Proton, gemmes kun det valg; der sendes intet til dem.'],
     ['Your training pattern is worked out on the phone from your workouts each time you open it. It is not saved or sent.', 'Dit træningsmønster bliver regnet ud på telefonen ud fra dine træninger, hver gang du åbner det. Det bliver ikke gemt eller sendt.'],
+    ['If you add a reminder to your calendar, the app makes a calendar file with the weekdays and times you usually train. It is made on the phone, and you add it yourself. If your calendar is shared or synced, the events are too.', 'Hvis du lægger en påmindelse i din kalender, laver appen en kalenderfil med de ugedage og tidspunkter, du plejer at træne. Den laves på telefonen, og du lægger den selv ind. Er din kalender delt eller synkroniseret, er begivenhederne det også.'],
     ['The friend code on the back of your card is a QR code of a link to the app with your username. It holds nothing else, and it is only made when you have a username. Whoever scans it gets your username; if they open it in KAJZEN, their phone keeps it until accounts open.', 'Vennekoden bag på dit kort er en QR-kode med et link til appen og dit brugernavn. Den rummer intet andet og laves kun, når du har et brugernavn. Den, der scanner den, får dit brugernavn; åbner de den i KAJZEN, gemmer deres telefon det, indtil konti åbner.'],
     ['When you share a split, the link or QR code holds the split itself: its name, days, exercises, sets and rep ranges, and your username as the sender. It never holds your weights or anything else. Nothing is sent to a server; whoever gets the link or scans the code can read it.', 'Når du deler et split, indeholder linket eller QR-koden selve splittet: navn, dage, øvelser, sæt og rep-intervaller, og dit brugernavn som afsender. Det indeholder aldrig dine vægte eller andet. Intet sendes til en server; den, der får linket eller scanner koden, kan læse det.'],
     ['Your choices of what friends may see (workouts and streak, ranks, splits, lifts and records, body weight, progress photos) are kept on this phone. Until accounts open, nothing is shown to anyone.', 'Dine valg af, hvad venner må se (træninger og streak, ranks, splits, løft og rekorder, kropsvægt, fremskridtsbilleder), gemmes på denne telefon. Indtil konti åbner, vises intet for nogen.'],
@@ -9747,8 +10073,18 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.57';
+const VERSION = '0.58';
 const CHANGELOG = [
+  ['0.58', [
+    ['Move the days of a split: hold the three lines and drag. The row lifts while you hold it and looks normal again when it lands. You can also tap the lines and then the place it should go', 'Flyt dagene i et split: hold på de tre streger, og træk. Rækken løfter sig, mens du holder den, og ser normal ud igen, når den lander. Du kan også trykke på stregerne og så dér, hvor den skal hen'],
+    ['The same three lines move exercises in a day and let two weekdays trade places in the week plan. Undo takes the move back', 'De samme tre streger flytter øvelser i en dag og lader to ugedage bytte plads i ugeplanen. Fortryd tager flytningen tilbage'],
+    ['Mark the last sets of an exercise, or the whole exercise, as optional. In a workout they stand under Optional, and the ones you skip do not count as missing', 'Markér de sidste sæt i en øvelse, eller hele øvelsen, som valgfri. Under træningen står de under Valgfri, og dem, du springer over, tæller ikke som manglende'],
+    ['How to do it: a short guide to all 132 exercises with the muscles they work. Tap the i when you choose an exercise or train, tap an exercise in a day, or open its page', 'Sådan gør du: en kort vejledning til alle 132 øvelser med de muskler, de rammer. Tryk på i’et, når du vælger en øvelse eller træner, tryk på en øvelse i en dag, eller åbn dens side'],
+    ['The exercise search finds bulgarien, bulgarsk and split squats, and also finds the exercise when a letter is wrong', 'Øvelsessøgningen finder bulgarien, bulgarsk og split squats og finder også øvelsen, når et bogstav er forkert'],
+    ['The row of muscle groups only moves sideways', 'Rækken med muskelgrupper kan kun køre til siden'],
+    ['PR streak: how many workouts in a row you have set a record. It is in the menu on Today, after a workout and by Records under In numbers', 'PR-streak: hvor mange træninger i træk du har sat en rekord. Den står i menuen på I dag, efter en træning og ved Rekorder under I tal'],
+    ['A reminder 30 minutes before you usually train, through your phone’s calendar. Find it under Training pattern or Settings › Notifications', 'En påmindelse 30 minutter før, du plejer at træne, gennem telefonens kalender. Find den under Træningsmønster eller Indstillinger › Notifikationer']
+  ]],
   ['0.57', [
     ['Setup is three screens instead of nine: sign in, make your card, and how your card works. Then you are ready to train', 'Opsætningen er tre skærme i stedet for ni: log ind, lav dit kort, og sådan virker dit kort. Så er du klar til at træne'],
     ['The cards fly past and the last one lands as yours, and you write your name on it right there', 'Kortene flyver forbi, og det sidste lander som dit, og du skriver dit navn på det med det samme'],
@@ -9780,6 +10116,9 @@ const CHANGELOG = [
     ['The exercise search knows Danish names, muscles, equipment and plurals, with the words in any order', 'Øvelsessøgningen kender danske navne, muskler, udstyr og flertal, med ordene i vilkårlig rækkefølge'],
     ['Add several exercises to a day at once', 'Tilføj flere øvelser til en dag på én gang'],
     ['Undo after you remove an exercise, delete a day, a split or a workout, or discard a workout', 'Fortryd, når du har fjernet en øvelse, slettet en dag, et split eller en træning eller kasseret en træning'],
+    ['Undo also works when you delete one of your own exercises', 'Fortryd virker også, når du sletter en af dine egne øvelser'],
+    ['The intro is in Danish too for a new user on a Danish phone', 'Introen er også på dansk for en ny bruger på en dansk telefon'],
+    ['A long split name no longer pushes the text down over the name of the day on a small phone', 'Et langt splitnavn skubber ikke længere teksten ned over dagens navn på en lille telefon'],
     ['The exported workout file also has the time each workout ended', 'Den eksporterede træningsfil har også tidspunktet, hvor hver træning sluttede']
   ]],
   ['0.55', [
@@ -10343,13 +10682,13 @@ function startWorkout(dayId) {
   // The sets in a split are working sets: warm-ups from last time come before them, never instead of them.
   beginWorkout({ dayId: d.id, name: d.name,
     ex: d.ex.map((e) => { const prev = lastSets(e.exId) || [], cd = isCardio(e.exId), warm = cd ? 0 : Math.min(6, prev.filter(isWarm).length), work = prev.filter((x) => !isWarm(x)); return { exId: e.exId, min: e.min, max: e.max, ss: e.ss || null, ...(e.kg > 0 ? { kg: e.kg } : {}), note: (state.exNotes || {})[e.exId] || '',
-      sets: [...Array.from({ length: warm }, () => emptySet(e.exId, 'warmup')), ...Array.from({ length: Math.max(1, e.sets) }, (_, i) => emptySet(e.exId, work[i] && work[i].type))] }; }) });
+      sets: markOpt([...Array.from({ length: warm }, () => emptySet(e.exId, 'warmup')), ...Array.from({ length: Math.max(1, e.sets) }, (_, i) => emptySet(e.exId, work[i] && work[i].type))], optN(e)) }; }) });
 }
 function repeatWorkout(histId) {
   const w = state.history.find((x) => x.id === histId); if (!w) return;
   const d = dayById(w.dayId);
   beginWorkout({ dayId: d ? d.id : null, name: w.name,
-    ex: w.ex.map((e) => { const p = d && d.ex.find((x) => x.exId === e.exId); return { exId: e.exId, min: p ? p.min : 8, max: p ? p.max : 12, ss: p ? p.ss || null : null, ...(p && p.kg > 0 ? { kg: p.kg } : {}), note: (state.exNotes || {})[e.exId] || '', sets: e.sets.map((x) => emptySet(e.exId, x.type)) }; }) });
+    ex: w.ex.map((e) => { const p = d && d.ex.find((x) => x.exId === e.exId); return { exId: e.exId, min: p ? p.min : 8, max: p ? p.max : 12, ss: p ? p.ss || null : null, ...(p && p.kg > 0 ? { kg: p.kg } : {}), note: (state.exNotes || {})[e.exId] || '', sets: markOpt(e.sets.map((x) => emptySet(e.exId, x.type)), p ? (optN(p) >= p.sets ? e.sets.length : optN(p)) : 0) }; }) });
 }
 function markErr(ei, si, fields) {
   document.querySelectorAll(`[data-e="${ei}"][data-s="${si}"].num`).forEach((el) => { if (fields.includes(el.dataset.input)) el.classList.add('err'); });
@@ -10485,7 +10824,7 @@ function advanceIfDone(ei) {
 }
 function curExText() { // where you are in the workout, for the mini bar
   const a = state.active; if (!a) return '';
-  for (const e of a.ex) { const si = e.sets.findIndex((x) => !x.done); if (si >= 0) return L(`${exName(e.exId)} · set ${si + 1} of ${e.sets.length}`, `${exName(e.exId)} · sæt ${si + 1} af ${e.sets.length}`); }
+  { const at = openAt(a), e = at && a.ex[at[0]], si = at && at[1]; if (at) return L(`${exName(e.exId)} · set ${si + 1} of ${e.sets.length}`, `${exName(e.exId)} · sæt ${si + 1} af ${e.sets.length}`); }
   return a.ex.length ? L('All sets done · finish when ready', 'Alle sæt er lavet · afslut, når du er klar') : L('No exercises yet', 'Ingen øvelser endnu');
 }
 function updateMiniBar() {
@@ -10512,7 +10851,7 @@ function updateMiniBar() {
    3 sets = set, rest, set, rest, set = 5 steps. During a rest the bar moves on with the countdown;
    when the rest is over (or skipped) it flashes green and stays green until you tick the next set. */
 function exProgress(a, ei, now = Date.now()) {
-  const e = a.ex[ei]; const N = e ? e.sets.length : 0; if (!N) return { p: 0, st: '' };
+  const e = a.ex[ei]; const N = e ? setsNeeded(e) || e.sets.length : 0; if (!N) return { p: 0, st: '' };
   const k = e.sets.filter((x) => x.done).length;
   if (k >= N) return { p: 1, st: 'done' };
   if (!k) return { p: 0, st: '' };
@@ -10557,7 +10896,8 @@ function restFull(a, rem) {
 }
 function upNext() { // the rest screen's Up next box, as the draft: "Set 4, Barbell row" / "75 kg × 10, last time 75 × 10"
   const a = state.active; if (!a) return ['', ''];
-  for (let ei = 0; ei < a.ex.length; ei++) { const e = a.ex[ei]; const si = e.sets.findIndex((x) => !x.done); if (si < 0) continue;
+  { const at = openAt(a); if (!at) return [L('All sets done', 'Alle sæt er færdige'), L('Finish when ready', 'Afslut, når du er klar')];
+    const [ei, si] = at, e = a.ex[ei];
     const t = `${L('Set', 'Sæt')} ${si + 1}, ${exName(e.exId)}`; if (isCardio(e.exId)) return [t, ''];
     const s = e.sets[si]; const prev = lastSets(e.exId); const p = prevSet(e, si, prev);
     const kg = s.kg !== '' && s.kg != null ? parseNum(s.kg) : p && isWeightSet(p) ? p.kg : !prev && e.kg > 0 ? e.kg : null;
@@ -10565,7 +10905,6 @@ function upNext() { // the rest screen's Up next box, as the draft: "Set 4, Barb
     const v = kg == null && reps == null ? '' : (kg == null ? '–' : kg > 0 ? fmtNum(kg) + ' kg' : 'BW') + ' × ' + (reps ?? '–');
     const last = p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') + ' × ' + p.reps : '';
     return [t, [v, last ? L('last time ', 'sidst ') + last : ''].filter(Boolean).join(', ')]; }
-  return [L('All sets done', 'Alle sæt er færdige'), L('Finish when ready', 'Afslut, når du er klar')];
 }
 function updateRestBar() {
   const bar = document.getElementById('restbar'); if (!bar) return;
@@ -10601,7 +10940,7 @@ function saveWorkout() {
   const rankUps = ranksBefore ? rankUpsBetween(ranksBefore, rankAll(end)).filter((u) => ex.some((e) => e.exId === u.exId)) : [];
   const f = findDay(a.dayId);
   if (f) {
-    if (a.changed && ui.finish.updateRoutine) f.d.ex = a.ex.filter((e) => e.sets.length).map((e) => ({ exId: e.exId, sets: Math.max(1, e.sets.filter((x) => !isWarm(x)).length), min: e.min || 8, max: e.max || 12, ...(e.ss ? { ss: e.ss } : {}), ...(e.kg > 0 ? { kg: e.kg } : {}) }));
+    if (a.changed && ui.finish.updateRoutine) f.d.ex = a.ex.filter((e) => e.sets.length).map((e) => ({ exId: e.exId, sets: Math.max(1, e.sets.filter((x) => !isWarm(x)).length), min: e.min || 8, max: e.max || 12, ...(e.ss ? { ss: e.ss } : {}), ...(e.kg > 0 ? { kg: e.kg } : {}), ...(optCount(e) ? { opt: optCount(e) } : {}) }));
     if (f.r.mode === 'cycle') { f.r.next = (f.i + 1) % f.r.days.length; f.r.rest = dayPlus(a.start, 1); } // move that split's pointer
   }
   state.active = null;
@@ -10700,7 +11039,7 @@ function finFxHtml(S) {
     const v = (s) => (s && s.kg > 0 ? fmtSet(s).replace(' kg ×', ' ×') : s ? fmtSet(s) : '');
     H.prs = `${head(S.name)}<div class="ffrec"><div class="ffstamp" style="--rf:${t0.fill};--rr:${t0.ring}" aria-hidden="true">${k}</div>
       <h1 class="ffbig">${k > 1 ? L('New records', 'Nye rekorder') : L('New record', 'Ny rekord')}</h1>
-      <p class="ffsub2">${k === 1 ? L('One lift went further than ever', 'Ét løft gik længere end nogensinde') : L(`${NW[k] || k} lifts went further than ever`, `${NW[k] || k} løft gik længere end nogensinde`)}</p></div>
+      <p class="ffsub2">${k === 1 ? L('One lift went further than ever', 'Ét løft gik længere end nogensinde') : L(`${NW[k] || k} lifts went further than ever`, `${NW[k] || k} løft gik længere end nogensinde`)}</p>${prRun().n > 1 ? `<p class="ffsub2" id="ffPrRun">${L(`PR streak: ${prRunTxt(prRun().n)} in a row`, `PR-streak: ${prRunTxt(prRun().n)} i træk`)}</p>` : ''}</div>
       <div class="ffprs">${S.prs.slice(0, 4).map((q, i) => { const t = tierOf(q.exId); return `<div class="ffpr" style="--k:${i};--rf:${t.fill};--rr:${t.ring}"><span class="ffprb" aria-hidden="true">PR</span><span class="ffprt"><b class="ffprn">${esc(q.name)}</b>${q.prior ? `<span>${L('was', 'var')} ${esc(v(q.prior))}</span>` : q.diff ? `<span>${esc(q.diff)}</span>` : ''}</span><b class="ffprv">${esc(v(q.set))}</b></div>`; }).join('')}</div>`;
   }
   { // the workout in numbers (AppD2Numbers): they count up, a tap counts again
@@ -11123,7 +11462,7 @@ function importGo() {
    One row per exercise. A rest day (or a day without exercises) is one row with no exercise.
    Comma separated, quoted as RFC 4180, a BOM so Excel shows æøå, dot decimals. The import also reads
    semicolon files from Danish Excel, Windows-1252, and column names in any case. */
-const SPLIT_COLS = ['split', 'schedule', 'day_number', 'day_name', 'weekdays', 'rest', 'exercise', 'muscle', 'equipment', 'sets', 'rep_min', 'rep_max', 'weight_kg', 'notes', 'also_works'];
+const SPLIT_COLS = ['split', 'schedule', 'day_number', 'day_name', 'weekdays', 'rest', 'exercise', 'muscle', 'equipment', 'sets', 'rep_min', 'rep_max', 'weight_kg', 'notes', 'also_works', 'optional_sets'];
 const WD_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const WD_ALIAS = [['mon', 'monday', 'man', 'mandag'], ['tue', 'tues', 'tuesday', 'tir', 'tirsdag'], ['wed', 'wednesday', 'ons', 'onsdag'], ['thu', 'thur', 'thurs', 'thursday', 'tor', 'torsdag'],
   ['fri', 'friday', 'fre', 'fredag'], ['sat', 'saturday', 'lør', 'lor', 'lørdag', 'lordag'], ['sun', 'sunday', 'søn', 'son', 'søndag', 'sondag']];
@@ -11135,7 +11474,7 @@ const SPLIT_HEAD = { // accepted column names, after lower-casing and turning sp
   equipment: ['equipment', 'udstyr'], sets: ['sets', 'sæt', 'saet'],
   rep_min: ['rep_min', 'reps_min', 'min_reps', 'rep_low', 'reps_from'], rep_max: ['rep_max', 'reps_max', 'max_reps', 'rep_high', 'reps_to'],
   reps: ['reps', 'rep_range', 'reps_range', 'gentagelser'], weight_kg: ['weight_kg', 'weight', 'kg', 'vægt', 'vaegt', 'vægt_kg', 'load_kg'],
-  notes: ['notes', 'note', 'noter', 'comment', 'comments'], also_works: ['also_works', 'helping_muscles', 'hjælpemuskler']
+  notes: ['notes', 'note', 'noter', 'comment', 'comments'], also_works: ['also_works', 'helping_muscles', 'hjælpemuskler'], optional_sets: ['optional_sets', 'optional', 'valgfri', 'valgfri_sæt']
 };
 const SPLIT_MAX = { bytes: 1024 * 1024, days: 60, ex: 40 };
 function splitCell(v) {
@@ -11154,10 +11493,10 @@ function splitCsv(r, withKg) {
   const week = r.mode === 'week'; const rows = [SPLIT_COLS];
   r.days.forEach((d, i) => {
     const base = [r.name, week ? 'weekdays' : 'cycle', i + 1, d.name, week ? WD_SHORT.filter((_, w) => r.week[w] === d.id).join(' ') : ''];
-    if (d.rest || !d.ex.length) { rows.push([...base, d.rest ? 'yes' : 'no', '', '', '', '', '', '', '', '', '']); return; }
+    if (d.rest || !d.ex.length) { rows.push([...base, d.rest ? 'yes' : 'no', '', '', '', '', '', '', '', '', '', '']); return; }
     d.ex.forEach((e) => {
       const x = exById(e.exId) || { name: exName(e.exId) }; const c = isCardio(e.exId); const kg = withKg ? splitKg(e) : null;
-      rows.push([...base, 'no', x.name, x.muscle || '', x.eq || '', e.sets, c ? '' : e.min || 8, c ? '' : e.max || 12, kg === null ? '' : String(kg), '', x.custom ? cleanHelp(x.muscle, x.help).join(' + ') : '']);
+      rows.push([...base, 'no', x.name, x.muscle || '', x.eq || '', e.sets, c ? '' : e.min || 8, c ? '' : e.max || 12, kg === null ? '' : String(kg), '', x.custom ? cleanHelp(x.muscle, x.help).join(' + ') : '', optN(e) || '']);
     });
   });
   return '\uFEFF' + rows.map((row) => row.map(splitCell).join(',')).join('\r\n') + '\r\n';
@@ -11203,7 +11542,7 @@ function splitPayload(r) {
   const s = state.settings;
   return { v: 1, n: r.name, m: r.mode === 'week' ? 'w' : 'c', u: s.username || '', f: firstName(s.name),
     d: r.days.map((d) => [d.name, d.rest ? 1 : 0, d.rest ? [] : d.ex.map((e) => { const x = exById(e.exId);
-      return [x && !x.custom ? x.id : [x ? x.name : exName(e.exId), x ? x.muscle : 'Other', x ? x.eq || '' : '', x && x.type === 'cardio' ? 1 : 0], e.sets, e.min || 0, e.max || 0]; }),
+      return [x && !x.custom ? x.id : [x ? x.name : exName(e.exId), x ? x.muscle : 'Other', x ? x.eq || '' : '', x && x.type === 'cardio' ? 1 : 0], e.sets, e.min || 0, e.max || 0, ...(optN(e) ? [optN(e)] : [])]; }),
     r.mode === 'week' ? r.week.reduce((a, id, i) => (id === d.id ? a | (1 << i) : a), 0) : 0]) };
 }
 const spB64 = (b) => { let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -11242,7 +11581,8 @@ function planFromPayload(p) { // the same plan a split file gives, so the import
       const k = name.toLowerCase(); if (seen.has(k)) { skipped++; return; } seen.add(k);
       const cardio = x ? x.type === 'cardio' : (newEx.get(k) || {}).type === 'cardio';
       let mn = cardio ? 0 : int(e[2], 1, 50, 8), mx = cardio ? 0 : int(e[3], 1, 50, 12); if (mn > mx) [mn, mx] = [mx, mn];
-      ex.push({ k, sets: int(e[1], 1, 10, cardio ? 1 : 3), min: mn, max: mx, kg: null, note: '' });
+      const sets = int(e[1], 1, 10, cardio ? 1 : 3);
+      ex.push({ k, sets, min: mn, max: mx, kg: null, note: '', opt: int(e[4], 1, sets, 0) });
     });
     return { name: clean(d[0]) || (d[1] ? 'Rest' : L('Day ', 'Dag ') + (i + 1)), rest: !!d[1], ex: d[1] ? [] : ex, wd: Number(d[3]) || 0 };
   });
@@ -11365,7 +11705,8 @@ function parseSplitCsv(text, fileName) {
     if (!known) { const type = cardio ? 'cardio' : 'weight', muscle = mus || (cardio ? 'Cardio' : 'Other'), also = cell(r, 'also_works').toLowerCase().split(/\s*[+;,]\s*/);
       newEx.set(k, { name: exN, muscle, help: cleanHelp(muscle, BODY_MUSCLES.filter((m) => also.includes(m.toLowerCase()))), type, eq: !eq ? (cardio ? 'Cardio machine' : 'Other') : eqFor(type).includes(eq) ? eq : 'Other' }); }
     d.seen.add(k);
-    d.ex.push({ k, sets, min: mn, max: mx, kg, note: cell(r, 'notes').replace(/[<>]/g, '').trim().slice(0, 200) });
+    const op = int(cell(r, 'optional_sets'));
+    d.ex.push({ k, sets, min: mn, max: mx, kg, opt: op >= 1 && op <= sets ? op : 0, note: cell(r, 'notes').replace(/[<>]/g, '').trim().slice(0, 200) });
   });
   days.forEach((d) => { if (d.rest && d.ex.length) { skipped += d.ex.length; d.ex = []; } }); // a rest day has no exercises
   const exCount = days.reduce((t, d) => t + d.ex.length, 0);
@@ -11441,7 +11782,7 @@ function importSplitPlan(p) {
   });
   const id = (k) => idOf.get(k) || (state.lib.find((l) => !l.hidden && l.name.toLowerCase() === k) || {}).id || null;
   const r = newRoutine(uniqueSplitName(p.name), p.mode);
-  r.days = p.days.map((d) => ({ id: uid(), name: d.name, rest: d.rest, ex: d.ex.filter((e) => id(e.k)).map((e) => ({ exId: id(e.k), sets: e.sets, min: e.min, max: e.max, ...(p.useKg && e.kg ? { kg: e.kg } : {}) })) }));
+  r.days = p.days.map((d) => ({ id: uid(), name: d.name, rest: d.rest, ex: d.ex.filter((e) => id(e.k)).map((e) => ({ exId: id(e.k), sets: e.sets, min: e.min, max: e.max, ...(p.useKg && e.kg ? { kg: e.kg } : {}), ...(e.opt ? { opt: e.opt } : {}) })) }));
   r.week = p.week.map((i) => (i === null || !r.days[i] ? null : r.days[i].id));
   p.days.forEach((d) => d.ex.forEach((e) => { const x = id(e.k); if (e.note && x && !state.exNotes[x]) state.exNotes[x] = e.note; })); // a note in the file, unless you have your own
   if (p.from) r.from = p.from; // a friend's link: the card says who it is from
@@ -11895,7 +12236,7 @@ const A = {
     const n = state.notes.find((x) => x.id === d.id); if (!n) return;
     if (n.act === 'openWorkout' && !state.history.some((w) => w.id === n.id)) { toast(L('That workout was deleted', 'Den træning er slettet')); return; }
     if (n.act === 'tabToday') { ui.stack = []; tab('today'); return; }
-    if (n.act && A[n.act]) A[n.act](n.act === 'openWorkout' ? { id: n.id } : n.act === 'openRecap' ? { p: n.p || 'week' } : {});
+    if (n.act && A[n.act]) A[n.act](n.act === 'openWorkout' ? { id: n.id } : n.act === 'openRecap' ? { p: n.p || 'week' } : n.act === 'openAn' ? { s: n.s } : {});
   },
   clearNotes() { confirmSheet({ title: L('Clear all notifications?', 'Ryd alle notifikationer?'), text: L('They are removed from this phone.', 'De fjernes fra denne telefon.'), ok: L('Clear all', 'Ryd alle'), danger: true, onOk: () => { state.notes = []; save(true); render(); } }); },
   toggleNotify(d) { const n = state.settings.notify = state.settings.notify || {}; n[d.k] = !notifyOn(d.k); save(true); render(); },
@@ -12189,7 +12530,20 @@ const A = {
   openDay: (d) => { ui.dayEdit = false; go('day', { dayId: d.id }); },
   setNext(d) { const f = findDay(ui.dayId); if (!f) return; f.r.next = Number(d.i); f.r.rest = startOfDay(Date.now()); save(true); render(); toast(L('Day ', 'Dag ') + (Number(d.i) + 1) + L(' is next', ' er næste')); },
   toggleRestDay() { const d = dayById(ui.dayId); if (!d) return; d.rest = !d.rest; save(true); render(); },
-  setCount(d) { const day = dayById(ui.dayId); const e = day && day.ex[Number(d.k)]; if (!e) return; e.sets = Math.min(10, Math.max(1, e.sets + Number(d.d))); save(true); render(); },
+  grip(d) { ui.mv = { k: d.k, i: Number(d.i) }; render(); toast(d.k === 'week' ? L('Now tap the weekday to swap with', 'Tryk nu på den ugedag, der skal byttes med') : L('Now tap where it should go', 'Tryk nu dér, hvor den skal hen'));
+    const g = document.querySelector(`.grip[data-k="${d.k}"][data-i="${d.i}"]`); if (g) g.focus({ preventScroll: true }); },
+  howTo(d) { const x = exById(d.id); if (x) { closeModal(); openSheet(howSheetHtml(x), '.btn-quiet'); } },
+  optDay(d) { ui.optFor = { w: 'day', i: Number(d.k) }; openSheet(optSheetHtml(), '[aria-pressed="true"]'); },
+  optWk(d) { closeModal(); ui.optFor = { w: 'workout', i: Number(d.e) }; openSheet(optSheetHtml(), '[aria-pressed="true"]'); },
+  optSet(d) {
+    const o = ui.optFor, n = Number(d.n); closeModal(); if (!o) return;
+    if (o.w === 'workout') { const a = state.active, e = a && a.ex[o.i]; if (!e) return; markOpt(e.sets, n); a.changed = true; }
+    else { const day = dayById(ui.dayId), e = day && day.ex[o.i]; if (!e) return; if (n) e.opt = Math.min(n, e.sets); else delete e.opt; }
+    save(true); render();
+  },
+  addRemind() { shareRemind(); },
+  setCount(d) { const day = dayById(ui.dayId); const e = day && day.ex[Number(d.k)]; if (!e) return; const whole = e.opt >= e.sets; e.sets = Math.min(10, Math.max(1, e.sets + Number(d.d)));
+    if (e.opt) { e.opt = whole ? e.sets : Math.min(e.opt, e.sets - 1); if (!e.opt) delete e.opt; } save(true); render(); },
   undo() { const f = undoFn; undoFn = null; clearTimeout(toastTimer); $toast.classList.remove('show', 'bump'); if (!f) return; f(); save(true); render(); toast(L('Undone', 'Fortrudt')); },
   removeDayEx(d) { const day = dayById(ui.dayId); if (!day) return; const k = Number(d.k), [e] = day.ex.splice(k, 1); save(true); render(); if (e) toast(exName(e.exId) + L(' removed', ' fjernet'), () => day.ex.splice(k, 0, e)); },
   askDeleteDay() {
@@ -12208,7 +12562,7 @@ const A = {
     const S = ui.pickSel = ui.pickSel || [], i = S.indexOf(d.id); if (i < 0) S.push(d.id); else S.splice(i, 1);
     const f = document.getElementById('search'); if (f) f.blur(); // the keyboard goes away, so the button shows
     document.getElementById('picklist').innerHTML = pickListHtml(); document.getElementById('pickGo').innerHTML = pickGoHtml();
-    const b = [...document.querySelectorAll('.pkrow[data-act="pick"]')].find((x) => x.dataset.id === d.id); if (b) b.focus({ preventScroll: true });
+    const b = [...document.querySelectorAll('.pkpick')].find((x) => x.dataset.id === d.id); if (b) b.focus({ preventScroll: true });
   },
   addPicked() { const S = (ui.pickSel || []).filter((id) => exById(id)); if (S.length) addExercise(S[S.length - 1], S.slice(0, -1)); },
   createEx() {
@@ -12220,6 +12574,7 @@ const A = {
   addSet(d) {
     const e = state.active.ex[Number(d.e)]; const last = e.sets[e.sets.length - 1];
     const n = emptySet(e.exId); if (!isCardio(e.exId) && last) { n.kg = last.kg; if (n.kg) n.sugg = ['kg']; } // a new set starts at the last weight
+    if (last && last.opt) n.opt = true;
     e.sets.push(n); save(true); render();
   },
   exMenu(d) {
@@ -12227,6 +12582,8 @@ const A = {
     const n = a.ex[i + 1]; const canLink = w && n && !isCardio(n.exId); const linkedDown = n && e.ss && n.ss === e.ss;
     openSheet(`<h2 id="mt">${esc(exName(e.exId))}</h2><div class="list">
       <button class="row" data-act="exHistory" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${L(`${ICON.hist}History`, `${ICON.hist}Historik`)}</span></button>
+      <button class="row" data-act="howTo" data-id="${esc(e.exId)}"><span style="display:flex;gap:8px;align-items:center">${HOW_ICON(18)}${L('How to do it', 'Sådan gør du')}</span></button>
+      <button class="row" data-act="optWk" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${svg('<circle cx="12" cy="12" r="9" stroke-dasharray="4 3.4"/>', 18, 1.5)}${L('Optional sets', 'Valgfri sæt')}</span><span class="right muted">${optCount(e) ? optTxt(optCount(e), optWork(e).length, true) : ''}</span></button>
       ${canLink ? `<button class="row" data-act="superset" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${ICON.link}${linkedDown ? L('Unlink superset', 'Fjern superset') : L('Superset with ', 'Superset med ') + esc(exName(n.exId))}</span></button>` : ''}
       ${e.sets.length > 1 ? `<button class="row" data-act="removeSet" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${L(`${ICON.minus}Remove last set`, `${ICON.minus}Fjern sidste sæt`)}</span></button>` : ''}
       <button class="row" data-act="moveEx" data-e="${i}" data-d="-1" ${i === 0 ? 'disabled style="opacity:.35"' : ''}><span style="display:flex;gap:8px;align-items:center">${L(`${ICON.up}Move up`, `${ICON.up}Flyt op`)}</span></button>
@@ -12283,10 +12640,6 @@ const A = {
     const e = state.active.ex[Number(d.e)]; const list = warmupsFor(exWork(e), state.settings.bar || 20);
     e.sets.unshift(...list.map((x) => ({ kg: String(x.kg), reps: String(x.reps), done: false, type: 'warmup', sugg: ['kg', 'reps'] }))); closeModal(); save(true); render(); toast(list.length + L(' warm-up sets added', ' opvarmningssæt tilføjet'));
   },
-  moveDayEx(d) {
-    const day = dayById(ui.dayId); const i = Number(d.k), j = i + Number(d.d); if (!day || j < 0 || j >= day.ex.length) return;
-    [day.ex[i], day.ex[j]] = [day.ex[j], day.ex[i]]; normalizeSS(day.ex); save(true); render();
-  },
   setType(d) {
     const s = state.active.ex[Number(d.e)].sets[Number(d.s)];
     s.type = SET_TYPES[(SET_TYPES.indexOf(s.type || 'normal') + 1) % SET_TYPES.length]; save(true); render();
@@ -12335,11 +12688,11 @@ const A = {
     if (!ui.finish) ui.finish = { updateRoutine: null }; // no default: you decide when you changed the exercises
     const sm = summarize(a); const f = findDay(a.dayId);
     const mustChoose = a.changed && f && ui.finish.updateRoutine == null;
-    let total = 0; a.ex.forEach((e) => { total += e.sets.length; });
+    let total = 0, skipped = 0; a.ex.forEach((e) => { const n = setsNeeded(e); total += n; skipped += e.sets.length - n; });
     ui.modal = { onOk: null };
     mountModal(`<div class="backdrop" data-act="modalCancel"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt" data-act="noop">
       <h2 id="mt">${L('Finish workout?', 'Afslut træning?')}</h2>
-      <p>${L(`${sm.ticked} of ${total} sets done${sm.unticked ? `. ${sm.unticked} set${sm.unticked > 1 ? 's' : ''} with numbers but not ticked won't be saved` : ''}.`, `${sm.ticked} af ${total} sæt lavet${sm.unticked ? `. ${sm.unticked} sæt med tal, men uden flueben, bliver ikke gemt` : ''}.`)}</p>
+      <p>${L(`${sm.ticked} of ${total} sets done${sm.unticked ? `. ${sm.unticked} set${sm.unticked > 1 ? 's' : ''} with numbers but not ticked won't be saved` : ''}.${skipped ? ` ${skipped} optional ${skipped > 1 ? 'sets' : 'set'} skipped.` : ''}`, `${sm.ticked} af ${total} sæt lavet${sm.unticked ? `. ${sm.unticked} sæt med tal, men uden flueben, bliver ikke gemt` : ''}.${skipped ? ` ${skipped} ${skipped > 1 ? 'valgfri' : 'valgfrit'} sæt sprunget over.` : ''}`)}</p>
       ${a.changed && f ? `<section id="splitChoice" style="gap:8px"><div class="label" style="color:var(--fg)">${L(`You changed the exercises. Keep them in ${esc(f.d.name)}?`, `Du har ændret øvelserne. Vil du beholde dem i ${esc(f.d.name)}?`)}</div>
         <div class="seg" role="radiogroup" aria-label="${L('Keep exercise changes in your split', 'Behold ændringer af øvelser i dit split')}">
           <button role="radio" data-act="finUpdate" data-v="1" aria-pressed="${ui.finish.updateRoutine === true}" aria-checked="${ui.finish.updateRoutine === true}">${L('Keep in split', 'Behold i splittet')}</button>
