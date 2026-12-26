@@ -194,7 +194,7 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .weekcard .goalsegs span.on{background:var(--fg)}
 .weekcard .wk-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--faint)}
 .weekcard .wk-foot .link{flex:none;white-space:nowrap;margin:-12px 0}.weekcard .wk-foot>span{min-width:0}
-/* the side menu: streak, rank, notifications and recaps, in from the left (tap the menu button, or swipe right anywhere on Today) */
+/* the side menu: streak, weight, rank and recaps, in from the left (tap the menu button, or swipe right anywhere on Today) */
 .sidewrap{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));z-index:40;pointer-events:none}
 .sidewrap .sidescrim{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .28s var(--ease)}
 .sidewrap .side{position:absolute;top:0;bottom:0;left:max(0px,calc(50% - 215px));width:min(316px,82vw);background:var(--sidebg);border-right:1px solid var(--line2);padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;overflow-y:auto;transform:translateX(-105%);visibility:hidden;transition:transform .32s var(--glide),visibility 0s .32s}
@@ -5244,7 +5244,7 @@ function vToday() {
     }
   }
   const n = unreadNotes(); const c = cardInfo(); const st = c.st;
-  const chip = `<button class="homechip" id="sideBtn" data-act="openSide" aria-haspopup="dialog" aria-expanded="${!!ui.side}" aria-controls="side" aria-label="${L('Menu: streak, rank, notifications and recaps', 'Menu: streak, rank, notifikationer og opsummeringer')}${n ? L(`, ${n} new`, `, ${n} nye`) : ''}">
+  const chip = `<button class="homechip" id="sideBtn" data-act="openSide" aria-haspopup="dialog" aria-expanded="${!!ui.side}" aria-controls="side" aria-label="${L('Menu: streak, weight, rank and recaps', 'Menu: streak, vægt, rank og opsummeringer')}">
       ${svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 22, 2)}<span class="streakpill sr" id="streakHome" aria-label="${L('Streak', 'Streak')}: ${esc(streakText(st))}">${smallFlame(st.n > 0, 16)}<span>${st.n}</span></span></button>`; // 0.43: three lines open the menu; the streak is on the card
   const bell = `<button class="iconbtn bellbtn" id="bellBtn" data-act="openNotes" aria-label="${L('Notifications', 'Notifikationer')}${n ? L(`, ${n} new`, `, ${n} nye`) : ''}">${svg('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>', 22, 1.8)}${n ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`;
   return `<main class="home">
@@ -5265,8 +5265,7 @@ function todayGoalsHtml() {
   return `<section class="tgoals" id="todayGoals" style="grid-template-columns:repeat(${gs.length},minmax(0,1fr))">${gs.map((g) => { const pc = goalPct(g);
     return `<button class="tgoal" data-act="editGoal2" data-id="${esc(g.id)}"><span class="tgn">${esc(goalTitle(g))}</span><b>${Math.round(pc * 100)}%</b><span class="grbar" aria-hidden="true"><i style="width:${(pc * 100).toFixed(1)}%"></i></span></button>`; }).join('')}</section>`;
 }
-/* the side menu on Today: your streak, rank, notifications and recaps, out of the way until you want them */
-const sideBtnHtml = (n) => `<button class="sidebtn" id="sideBtn" data-act="openSide" aria-haspopup="dialog" aria-expanded="${!!ui.side}" aria-controls="side" aria-label="${L('Menu: streak, rank, notifications and recaps', 'Menu: streak, rank, notifikationer og opsummeringer')}${n ? L(`, ${n} new`, `, ${n} nye`) : ''}">${svg('<path d="M4 7h16M4 12h16M4 17h10"/>', 22, 2)}${n ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`;
+/* the side menu on Today: your streak, weight, rank and recaps, out of the way until you want them */
 const smallFlame = (on, h = 18) => `<svg class="sflame" width="${Math.round(h * 0.8)}" height="${h}" viewBox="0 0 64 80" aria-hidden="true"><path d="${FLAME_OUT}" fill="${on ? 'var(--streak)' : '#3A3A3C'}"/><path d="${FLAME_IN}" fill="#FFF" fill-opacity="${on ? 0.45 : 0.1}"/></svg>`;
 function streakPillHtml() {
   const st = streakInfo(); const txt = streakText(st);
@@ -5282,11 +5281,10 @@ function lastWeeks(m) { const wk = trainedWeeks(), out = []; let k = weekKey(Dat
 function sideHtml() {
   const s = state.settings; const st = streakInfo(); const per = lastWeeks(8);
   const o = rankReady() ? overallRank(rankAll()) : null; const r = o && o.t != null ? o : null;
-  const seen = state.notesSeen || 0; const notes = state.notes.slice(0, 3); const n = unreadNotes();
   const handle = s.username ? '@' + esc(s.username) : L('Your profile', 'Din profil');
   return `<div class="sidewrap${ui.side ? ' open' : ''}" id="sideWrap">
     <button class="sidescrim" data-act="closeSide" aria-label="${L('Close menu', 'Luk menu')}" tabindex="-1"></button>
-    <aside class="side" id="side" role="dialog" aria-modal="true" aria-label="${L('Streak, rank, notifications and recaps', 'Streak, rank, notifikationer og opsummeringer')}" ${ui.side ? '' : 'inert'}>
+    <aside class="side" id="side" role="dialog" aria-modal="true" aria-label="${L('Streak, weight, rank and recaps', 'Streak, vægt, rank og opsummeringer')}" ${ui.side ? '' : 'inert'}>
       <button class="shead" data-act="sideGo" data-to="profile"><span class="sidebtn">${avatarFace(s.name)}</span><span><span style="display:block;font-size:17px;font-weight:600" id="sideName">${esc(s.name || L('You', 'Dig'))}</span><span style="display:block;font-size:13px;color:var(--faint)">${handle}</span></span></button>
       <div class="slabel"><span>${L('Streak', 'Streak')}</span></div>
       <div class="sbox" id="sideStreak"><div class="sbig">${smallFlame(st.n > 0, 26)}<b>${st.n}</b><span class="muted">${L(st.per === 'week' ? (st.n === 1 ? 'week in a row' : 'weeks in a row') : (st.n === 1 ? 'month in a row' : 'months in a row'), st.per === 'week' ? 'uger i træk' : 'måneder i træk')}</span></div>
@@ -5301,10 +5299,6 @@ function sideHtml() {
         <span class="srank">${rankEmblem(r, 32)}<span style="flex:1"><span style="display:block;font-size:16px;font-weight:600">${r ? esc(rankName(r)) : L('Unranked', 'Ingen rank endnu')}</span><span style="display:block;font-size:13px;color:var(--faint)">${r ? L('Overall rank', 'Samlet rank') : L('Rank three lifts to get one', 'Få rank i tre løft for at få en')}</span></span>${ICON.next}</span>
         ${r ? `<span class="sbar" style="display:block"><i style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(0)}%;background:${tierInk(r.t)}"></i></span><span style="display:block;margin-top:8px;font-size:13px;color:var(--faint)">${r.nextRank ? L(`${Math.round(r.p * 100)}% to ${rankName(r.nextRank)}`, `${Math.round(r.p * 100)}% til ${rankName(r.nextRank)}`) : L('Top rank', 'Højeste rank')}</span>` : ''}
       </button>
-      <div class="slabel"><span>${L('Notifications', 'Notifikationer')}</span><span>${n ? L(`${n} new`, `${n} nye`) : ''}</span></div>
-      <div class="snotes" id="sideNotes">${notes.length ? notes.map((x) => `<button class="snote${x.t > seen ? ' new' : ' old'}" data-act="sideGo" data-to="openNotes"><span class="nd" aria-hidden="true"></span><span style="flex:1">${esc(x.title)}</span><span class="tm">${timeAgo(x.t)}</span></button>`).join('')
-        : `<div class="snote old"><span class="nd" aria-hidden="true"></span><span>${L('Nothing yet', 'Intet endnu')}</span></div>`}
-        <button class="snote" id="notifBell" data-act="sideGo" data-to="openNotes" aria-label="${L('All notifications', 'Alle notifikationer')}${n ? L(`, ${n} new`, `, ${n} nye`) : ''}"><span class="nd" aria-hidden="true"></span><span style="flex:1">${L('See all', 'Se alle')}</span>${n ? `<span class="cnt">${n > 9 ? '9+' : n}</span>` : ''}${ICON.next}</button></div>
       <div class="slabel"><span>${L('Recaps', 'Opsummeringer')}</span></div>
       <div class="snotes" id="sideRecaps">${recapRowsHtml()}</div>
       <div class="slabel"><span>${L('Recent workouts', 'Seneste træninger')}</span></div>
@@ -8801,7 +8795,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.61';
+const FAQ_VERSION = '0.62';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -8821,11 +8815,11 @@ const FAQ = {
       'Your friend code. It is a QR code with a link to KAJZEN and your username. A friend scans it with the phone camera, and the app keeps your username until accounts open. It holds nothing else. Without a username there is no code.',
       'Din vennekode. Det er en QR-kode med et link til KAJZEN og dit brugernavn. En ven scanner den med telefonens kamera, og appen gemmer dit brugernavn, indtil konti åbner. Den rummer intet andet. Uden et brugernavn er der ingen kode.'],
     ['Where are my rank and notifications?', 'Hvor er min rank og mine notifikationer?',
-      'Tap the three lines at the top left: they open the menu with your streak, rank, notifications and recaps. You can also swipe right anywhere on Today. The bell at the top right opens all notifications, and a dot on it means a new one.',
-      'Tryk på de tre streger øverst til venstre: de åbner menuen med din streak, rank, dine notifikationer og opsummeringer. Du kan også swipe til højre et sted på I dag. Klokken øverst til højre åbner alle notifikationer, og en prik på den betyder en ny.'],
+      'Tap the three lines at the top left: they open the menu with your streak, weight, rank and recaps. You can also swipe right anywhere on Today. The bell at the top right opens all notifications, and a dot on it means a new one.',
+      'Tryk på de tre streger øverst til venstre: de åbner menuen med din streak, vægt, rank og dine opsummeringer. Du kan også swipe til højre et sted på I dag. Klokken øverst til højre åbner alle notifikationer, og en prik på den betyder en ny.'],
     ['What is the recap?', 'Hvad er opsummeringen?',
-      'A short story of your last week or month: workouts, time, total weight, top exercise, how much stronger you got, your goals, records and new achievements. The app goes by the date: from Monday Today recommends last week’s recap, and from the 1st last month’s, until you open it or swipe it away. You always find both in the menu on Today, under Notifications.',
-      'En kort historie om din sidste uge eller måned: træninger, tid, samlet vægt, topøvelse, hvor meget stærkere du er blevet, dine mål, rekorder og nye præstationer. Appen går efter datoen: fra mandag anbefaler I dag sidste uges opsummering, og fra den 1. sidste måneds, indtil du åbner den eller swiper den væk. Du finder altid begge i menuen på I dag, under Notifikationer.'],
+      'A short story of your last week or month: workouts, time, total weight, top exercise, how much stronger you got, your goals, records and new achievements. The app goes by the date: from Monday Today recommends last week’s recap, and from the 1st last month’s, until you open it or swipe it away. You always find both in the menu on Today, under Recaps.',
+      'En kort historie om din sidste uge eller måned: træninger, tid, samlet vægt, topøvelse, hvor meget stærkere du er blevet, dine mål, rekorder og nye præstationer. Appen går efter datoen: fra mandag anbefaler I dag sidste uges opsummering, og fra den 1. sidste måneds, indtil du åbner den eller swiper den væk. Du finder altid begge i menuen på I dag, under Opsummeringer.'],
     ['How is today’s target worked out?', 'Hvordan bliver dagens mål regnet ud?',
       'From your last sets of that exercise and the rep range in your split. Until every set reaches the top of the range, the target is one more rep. When they all do, the weight goes up. In Assisted Pull-up you take less help instead.',
       'Ud fra dine sidste sæt i øvelsen og rep-intervallet i dit split. Indtil alle sæt når toppen af intervallet, er målet én rep mere. Når de alle gør, går vægten op. I Assisted Pull-up tager du mindre hjælp i stedet.'],
@@ -9140,7 +9134,7 @@ const TOUR = [ // seven short stops, as listed on "You're set": the essentials, 
   { s: 'routines', sel: '#activeSplit', alt: '[data-act="newRoutine"]', t: ['Splits you can share', 'Splits, du kan dele'], x: ['The days you train. Tap Edit to change them, or share a split with a friend. Swipe left or right to switch tabs.', 'De dage du træner. Tryk Edit for at ændre dem, eller del et split med en ven. Swipe til venstre eller højre for at skifte fane.'], noSplit: ['A split is the days you train. Make your first one here, and share it when you like. Swipe left or right to switch tabs.', 'Et split er de dage, du træner. Lav dit første her, og del det, når du vil. Swipe til venstre eller højre for at skifte fane.'], tried: ['openRoutine', 'newRoutine', 'shareSplit'] },
   { s: 'arena', sel: '#rankSection', t: ['Arena, ranks and friends', 'Arena, ranks og venner'], x: ['A rank for every lift, the leaderboard, this week’s quests and your friends.', 'En rank for hvert løft, ranglisten, ugens quests og dine venner.'], tried: ['openRanks', 'openLift'] },
   { s: 'profile', sel: '#goalsCard', alt: '[data-act="editProfile"]', t: ['Profile and analysis', 'Profil og analyse'], x: ['Your card, your goals and how your training is going. Set your own goals, like a weight in bench press. Tap ? on any screen for help.', 'Dit kort, dine mål og hvordan din træning går. Sæt dine egne mål, fx en vægt i bænkpres. Tryk ? på en skærm for hjælp.'], tried: ['newGoal', 'openHelp'] },
-  { s: 'profile', sel: '[data-act="openSettings"]', t: ['Settings', 'Indstillinger'], x: ['Units, the rest timer, privacy and this tour again. Your streak, rank, notifications and recaps are in the menu on Today: tap your streak or swipe right.', 'Enheder, pausetimeren, privatliv og denne rundvisning igen. Din streak, rank, notifikationer og opsummeringer ligger i menuen på I dag: tryk på din streak eller swipe til højre.'], tried: ['openSettings', 'openSide', 'sideGo'] }
+  { s: 'profile', sel: '[data-act="openSettings"]', t: ['Settings', 'Indstillinger'], x: ['Units, the rest timer, privacy and this tour again. Your streak, weight, rank and recaps are in the menu on Today: tap the three lines or swipe right. Notifications are under the bell.', 'Enheder, pausetimeren, privatliv og denne rundvisning igen. Din streak, vægt, rank og dine opsummeringer ligger i menuen på I dag: tryk på de tre streger eller swipe til højre. Notifikationer ligger under klokken.'], tried: ['openSettings', 'openSide', 'sideGo'] }
 ];
 const tourTried = (st) => st.tried.some((a) => state.tried && state.tried[a]) || (st.tried.includes('start') && state.history.length > 0) || (st.tried.includes('toggleSet') && state.history.length > 0);
 const markTried = (act) => { if (!state.tried) state.tried = {}; if (!state.tried[act] && TOUR.some((st) => st.tried.includes(act))) { state.tried[act] = Date.now(); save(true); } };
@@ -10070,7 +10064,7 @@ document.addEventListener('keydown', (e) => {
   if (ui.screen !== 'recap' || ui.modal || ui.tour || (e.target && e.target.closest && e.target.closest('input,textarea,select'))) return;
   if (e.key === 'ArrowRight') { e.preventDefault(); A.recapNext(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); A.recapPrev(); } else if (e.key === 'Escape') A.closeRecap();
 });
-function recapRowsHtml() { // last week and last month, as rows in the side menu under Notifications
+function recapRowsHtml() { // last week and last month, as rows in the side menu
   const row = (per, label) => { const r = periodRange(per, 1); const n = nums(r.s, r.e).n;
     return `<button class="snote" data-act="sideGo" data-to="openRecap" data-p="${per}"><span class="nd" aria-hidden="true"></span><span class="srt">${label}<span class="srs">${esc(rangeLabel(per, r))}</span></span><span class="tm">${n} ${L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger')}</span>${ICON.next}</button>`; };
   const y = yearPick(), yr = y === null ? null : yearRange(y);
@@ -10581,7 +10575,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '26 December 2026', da: '26. december 2026', v: '0.61' };
+const PRIVACY_UPDATED = { en: '26 December 2026', da: '26. december 2026', v: '0.62' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -10632,8 +10626,11 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.61';
+const VERSION = '0.62';
 const CHANGELOG = [
+  ['0.62', [
+    ['The menu on Today is shorter: notifications are only under the bell at the top right now', 'Menuen på I dag er kortere: Notifikationer ligger nu kun under klokken øverst til højre']
+  ]],
   ['0.61', [
     ['Your year in KAJZEN: punches, full cards, records and your best month. Find it in the menu on Today under Recaps', 'Året i KAJZEN: klip, fulde kort, rekorder og din bedste måned. Find det i menuen på I dag under Opsummeringer'],
     ['Share your card, a workout, a record or your year as a picture. You can hide the weights', 'Del dit kort, en træning, en rekord eller dit år som billede. Du kan skjule vægtene'],
