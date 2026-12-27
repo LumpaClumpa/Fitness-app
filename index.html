@@ -1472,6 +1472,10 @@ html[data-theme="light"] .actleg i{background:linear-gradient(90deg,#A9A9B1,#1C1
 .eximg-fig.in-card{flex-direction:row;align-items:center;gap:12px;padding:0 4px 10px}
 /* muscle pictures: the drawn body figure (bodyMapHtml) with the worked muscles in red */
 .in-card .exfig .bodymap{width:40px}
+/* the card figure as a picture (0.68): the same box as the drawing, the words on top */
+.exfig .bmpic{display:block;position:relative;width:40px;aspect-ratio:88/200}
+.exfig .bmpic>img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;-webkit-user-select:none;user-select:none;pointer-events:none}
+.exfig .bmpic>svg.bmptxt{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}
 .on-page .exfig{width:min(100%,300px);align-self:center}.on-page .exfig .bodymap{max-width:none}
 .exfig .bodymap{display:block}
 /* the exercise figure has two versions: a dark one a little lighter than before in dark mode (it stands out from the grey card),
@@ -4075,7 +4079,8 @@ const fmtTime = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'
 const fmtClock = (s) => s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : fmtTime(s);
 const durParts = (ms) => { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? [Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'), L(' h', ' t')] : [String(m), ' min']; }; // the number big, the unit small beside it
 const fmtDur = (ms) => { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'; };
-const startOfDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const DAY_MEMO = new Map(); // 0.68: same answer, kept; emptied with the numbers (numReset), so a new time zone is picked up
+const startOfDay = (t) => { let v = DAY_MEMO.get(t); if (v === undefined) { const d = new Date(t); d.setHours(0, 0, 0, 0); v = d.getTime(); if (DAY_MEMO.size > 50000) DAY_MEMO.clear(); DAY_MEMO.set(t, v); } return v; };
 const median = (a) => { const s = [...a].sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const E1_MAX = 12; // Epley e1RM is only trustworthy up to ~10–12 reps
 /* Body weight in the numbers (0.60). In a pull-up you lift yourself, so 5 to 10 kg on the belt is not 100% stronger. These exercises count with a part of your
@@ -4831,7 +4836,12 @@ function save(now) {
   clearTimeout(saveTimer);
   const write = () => {
     if (loadBad) return;
-    try { localStorage.setItem(KEY, JSON.stringify(state)); if (saveBad) { saveBad = null; saveWarn(); } }
+    try {
+      const json = JSON.stringify(state); let same = false;
+      try { same = localStorage.getItem(KEY) === json; } catch (e) { /* cannot read: write it */ }
+      if (!same) localStorage.setItem(KEY, json); // 0.68: unchanged data is not written again (every app start, every return to the app)
+      if (saveBad) { saveBad = null; saveWarn(); }
+    }
     catch (e) { console.warn('Could not save', e); const first = !saveBad; saveBad = saveBad || Date.now(); saveWarn(first); }
   };
   if (now) write(); else saveTimer = setTimeout(write, 250);
@@ -6440,8 +6450,20 @@ function vProfile() {
     ${ui.profTab === 'analysis' ? '' : goalsCardHtml()}
   </main>${tabsHtml()}`;
 }
+/* 0.68: the picture is shown from a blob address made once per picture, the same JPEG; before, its 100+ KB of text was copied into the screen on every redraw */
+const AV_URL = { of: null, url: '' };
+function avatarSrc() {
+  if (!avatar) return '';
+  if (AV_URL.of !== avatar) {
+    let url = avatar.data;
+    try { const m = /^data:([^;,]+);base64,(.*)$/.exec(avatar.data || ''); if (m) { const bin = atob(m[2]), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); url = URL.createObjectURL(new Blob([u8], { type: m[1] })); } } catch (e) { url = avatar.data; }
+    if (AV_URL.url && AV_URL.url.startsWith('blob:')) { const old = AV_URL.url; setTimeout(() => URL.revokeObjectURL(old), 4000); }
+    AV_URL.of = avatar; AV_URL.url = url;
+  }
+  return AV_URL.url;
+}
 function avatarFace(name) { // your profile picture, or the first letter of your name
-  return avatar ? `<img src="${esc(avatar.data)}" alt="">` : name ? esc(name.charAt(0).toUpperCase()) : ICON.user;
+  return avatar ? `<img src="${esc(avatarSrc())}" alt="">` : name ? esc(name.charAt(0).toUpperCase()) : ICON.user;
 }
 const STYLES = { bodybuilding: 'Bodybuilding', strength: 'Strength training', other: 'Other' };
 const styleName = (k) => L(STYLES[k], { bodybuilding: 'Bodybuilding', strength: 'Styrketræning', other: 'Andet' }[k]) || '';
@@ -7339,7 +7361,7 @@ const periodItems = (fmt) => PERS.map((p) => ['period', `data-p="${p}"`, fmt(p),
    save() does it, and so does a new workout, another goal or another account. It is also renewed every hour, because "this week" and
    "this month" move with the clock. New page with a number? Read it from here; do not add up state.history on the page. */
 const NUM = { box: new Map(), sig: null, now: 0 };
-const numReset = () => { NUM.box.clear(); NUM.sig = null; };
+const numReset = () => { NUM.box.clear(); NUM.sig = null; DAY_MEMO.clear(); WEEK_MEMO.clear(); };
 function numNow() { // the moment the kept numbers were worked out at; empties them first if something has changed
   const t = Date.now(), H = state.history, g = state.goal, b = state.body || {}, G = state.goals || [];
   const sig = [state, H, H.length, H[H.length - 1], Math.floor(t / 3600000), startOfDay(t), state.settings.lang, g, g && g.count, g && g.per, b.sex, (b.weights || []).length, (b.weights || []).reduce((n, x) => n + x.kg + x.t / 1e13, 0), (state.breaks || []).reduce((n, x) => n + x.from + (x.to || 0) / 7 + 1, 0), G.length, G.reduce((n, x) => n + (x.hit ? 1 : 0), 0), (state.friends || []).length + friendCards().length];
@@ -8841,7 +8863,8 @@ function badgeDesc(b) {
   }
 }
 const GROUP_OF = { Traps: 'back', 'Inner thighs': 'legs', Chest: 'chest', Back: 'back', Shoulders: 'shoulders', Biceps: 'arms', Triceps: 'arms', Forearms: 'arms', Quads: 'legs', Hamstrings: 'legs', 'Glutes & hips': 'legs', Calves: 'legs', Abs: 'abs' };
-const weekKey = (t) => startOfDay(t - ((new Date(t).getDay() + 6) % 7) * DAY);
+const WEEK_MEMO = new Map();
+const weekKey = (t) => { let v = WEEK_MEMO.get(t); if (v === undefined) { v = startOfDay(t - ((new Date(t).getDay() + 6) % 7) * DAY); if (WEEK_MEMO.size > 50000) WEEK_MEMO.clear(); WEEK_MEMO.set(t, v); } return v; };
 const monthKey = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); };
 // one pass over the history in time order: running totals, every PR, and when each badge was earned
 const historyScan = () => keep('scan', () => {
@@ -9043,7 +9066,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.67';
+const FAQ_VERSION = '0.68';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -10640,8 +10663,85 @@ function exMuscleFig(id, two) {
   const help = mm.help.filter((m) => !mm.main.includes(m));
   const fill = (m) => (mm.main.includes(m) ? EXM_COL.main : help.includes(m) ? EXM_COL.help : EXM_COL.rest);
   const label = L('Muscles worked', 'Muskler, der trænes') + ': ' + mm.main.map(mName).join(', ') + (help.length ? '. ' + L('Helping', 'Hjælpemuskler') + ': ' + help.map(mName).join(', ') : '');
-  const side = two ? null : back ? 'b' : 'f';
-  return `<div class="exfig${two ? ' two' : ''}${back ? ' bk' : ''}" data-main="${esc(mm.main.join(','))}" data-help="${esc(help.join(','))}">${bodyMapHtml(fill, label, 'exf-' + id.replace(/[^a-z0-9_-]/gi, '') + '-' + (side || 'fb'), null, false, side)}</div>`;
+  const side = two ? null : back ? 'b' : 'f', svgId = 'exf-' + id.replace(/[^a-z0-9_-]/gi, '') + '-' + (side || 'fb');
+  return `<div class="exfig${two ? ' two' : ''}${back ? ' bk' : ''}" data-main="${esc(mm.main.join(','))}" data-help="${esc(help.join(','))}">${side ? figPicHtml(fill, label, svgId, side) : bodyMapHtml(fill, label, svgId, null, false, side)}</div>`;
+}
+/* The small figure in a workout card (0.68) is kept as pictures once it has been drawn. Ticking a set redraws the whole workout, and the
+   figures were most of it: several hundred shapes in every card, styled and laid out again on each tap. The first time a figure shows it is
+   drawn exactly as before (and fades in as always). Right after, while nothing happens, a copy of it becomes a picture with every colour,
+   line and shade it had, and the next redraw on the same screen uses it, so nothing changes on the screen. The words under the figure stay
+   text. Light and dark mode and each language get their own pictures. */
+const FIG_PIC = new Map(), FIG_JOBS = new Map();
+const FIG_MUS = [...new Set([...BODY.front, ...BODY.back].map((x) => x[0]).filter((m) => m.length > 1))];
+const figPicKey = (fill, svgId, side) => [themeNow(), DA() ? 'da' : 'en', side, svgId, FIG_MUS.map(fill).join(',')].join('|');
+function figPicHtml(fill, label, svgId, side) {
+  const key = figPicKey(fill, svgId, side), pic = FIG_PIC.get(key);
+  // a workout that opens draws its figures, so they fade in as always; redraws on the same screen use the pictures
+  let same = false; try { same = lastView === ui.screen; } catch (e) { /* before the first screen is drawn */ }
+  // marked with the figure it shows, so a card that only swapped its drawing for the same picture counts as unchanged (patchWorkout)
+  const id = figKeyId(key), wrap = (h) => `<!--f${id}-->${h}<!--/f-->`;
+  if (!pic || !same) { if (!pic && !FIG_JOBS.has(key)) { FIG_JOBS.set(key, svgId); figPicSoon(); } return wrap(bodyMapHtml(fill, label, svgId, null, false, side)); }
+  return wrap(figPicMarkup(pic, label, svgId, side));
+}
+const figPicMarkup = (pic, label, svgId, side) => `<span class="bmpic" role="img" aria-label="${esc(label)}"><img src="${pic.url}" alt="" draggable="false">`
+  + `<svg class="bodymap bmptxt" data-k="${svgId}" viewBox="${side === 'b' ? '106 0 88 200' : '6 0 88 200'}" width="100%" aria-hidden="true">${pic.txt}</svg></span>`;
+const FIG_IDS = new Map(); const figKeyId = (key) => { if (!FIG_IDS.has(key)) FIG_IDS.set(key, FIG_IDS.size + 1); return FIG_IDS.get(key); };
+const figNorm = (h) => h.replace(/<!--f(\d+)-->[\s\S]*?<!--\/f-->/g, '<!--f$1-->'); // the same figure, drawn or as a picture
+let figPicT = null;
+const figPicSoon = () => { if (!figPicT) figPicT = setTimeout(figPicRun, 120); };
+async function figPicRun() { // turns the figures on the screen into pictures, one at a time, between taps
+  figPicT = null;
+  for (const [key, svgId] of [...FIG_JOBS]) {
+    const live = document.querySelector(`#app svg.bodymap[id="${svgId}"]`);
+    if (!live || key !== figPicKey(liveFill(live), svgId, live.closest('.exfig.bk') ? 'b' : 'f')) { FIG_JOBS.delete(key); continue; } // gone, or drawn for the other mode
+    try { const pic = await figPicMake(live); if (pic) FIG_PIC.set(key, pic); } catch (e) { /* it stays a drawing, which looks the same */ }
+    FIG_JOBS.delete(key);
+    await new Promise((r) => setTimeout(r, 30));
+  }
+  figSwap();
+}
+/* 0.68: the workout only draws again the cards that changed (patchWorkout), so the figures in the other cards would stay drawings, and their
+   hundreds of shapes are styled again on every tap. Once a figure's picture is ready, and the figure is not in the middle of an animation, the
+   drawing on the screen is swapped for it, between taps. It shows the same. */
+let figSwapT = null;
+function figSwap() {
+  figSwapT = null; if (ui.screen !== 'workout') return;
+  let later = false;
+  document.querySelectorAll('#app .exfig svg.bodymap[id]:not(.bmptxt)').forEach((live) => {
+    const side = live.closest('.exfig.bk') ? 'b' : 'f', svgId = live.id, pic = FIG_PIC.get(figPicKey(liveFill(live), svgId, side)); if (!pic) return;
+    let busy = false; try { busy = live.getAnimations({ subtree: true }).some((a) => a.playState === 'running' || a.pending); } catch (e) { return; } // an old browser: it stays a drawing
+    if (busy) { later = true; return; }
+    live.outerHTML = figPicMarkup(pic, live.getAttribute('aria-label') || '', svgId, side);
+  });
+  if (later) figSwapT = setTimeout(figSwap, 400);
+}
+const liveFill = (svg) => { const by = {}; svg.querySelectorAll('.bm[data-m]').forEach((el) => { if (!(el.dataset.m in by)) by[el.dataset.m] = el.parentNode.getAttribute('fill'); }); return (m) => by[m] || EXM_COL.rest; };
+const FIG_PROPS = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset',
+  'opacity', 'stop-color', 'stop-opacity', 'paint-order', 'shape-rendering', 'vector-effect', 'color', 'mix-blend-mode', 'clip-rule', 'visibility', 'display'];
+async function figPicMake(live) {
+  // a copy beside the drawing, where the same styles reach it; every <use> becomes a real copy of its shape, so each part can carry its own final style
+  const copy = live.cloneNode(true); copy.removeAttribute('id'); copy.classList.remove('bmin');
+  copy.style.cssText = 'position:absolute;left:-10000px;top:0;pointer-events:none';
+  live.parentNode.appendChild(copy);
+  try {
+    copy.querySelectorAll('use').forEach((u) => {
+      const ref = live.querySelector(u.getAttribute('href')); if (!ref) { u.remove(); return; }
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      [...u.attributes].forEach((a) => { if (a.name !== 'href' && a.name !== 'xlink:href') g.setAttribute(a.name, a.value); });
+      const c = ref.cloneNode(true); c.removeAttribute('id'); g.appendChild(c); u.replaceWith(g);
+    });
+    const els = [copy, ...copy.querySelectorAll('*')];
+    const styles = els.map((el) => { const cs = getComputedStyle(el); return FIG_PROPS.map((k) => `${k}:${cs.getPropertyValue(k)}`).join(';'); });
+    const txt = [...live.children].filter((el) => el.tagName === 'text').map((t) => t.outerHTML).join('');
+    const out = copy.cloneNode(true);
+    [out, ...out.querySelectorAll('*')].forEach((el, i) => { el.setAttribute('style', styles[i]); ['class', 'data-m', 'data-k', 'role', 'aria-label'].forEach((a) => el.removeAttribute(a)); });
+    [...out.children].filter((el) => el.tagName === 'text').forEach((t) => t.remove());
+    out.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); out.setAttribute('width', '88'); out.setAttribute('height', '200');
+    out.setAttribute('style', styles[0].replace(/(^|;)display:[^;]*/, '$1display:inline'));
+    const pic = { url: URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(out)], { type: 'image/svg+xml' })), txt };
+    const im = new Image(); im.src = pic.url; if (im.decode) await im.decode().catch(() => {});
+    return pic;
+  } finally { copy.remove(); }
 }
 /* How to do each built-in exercise (0.58): set-up | the movement | one good thing to know, in English and Danish.
    A new exercise in LIB needs its lines here too: the tests fail without them. */
@@ -10811,7 +10911,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '27 December 2026', da: '27. december 2026', v: '0.67' };
+const PRIVACY_UPDATED = { en: '27 December 2026', da: '27. december 2026', v: '0.68' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -10862,8 +10962,17 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.67';
+const VERSION = '0.68';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.68', '2026-12-27', 'Tobias', [
+    ['Ticking a set is quicker: the small figure in each exercise card is kept as a picture once it has been drawn, so the workout no longer redraws hundreds of shapes on every tap', 'Det går hurtigere at sætte flueben: Den lille figur i hvert øvelseskort gemmes som et billede, når den er tegnet, så træningen ikke tegner hundredvis af former forfra ved hvert tryk', 'o'],
+    ['Coming back to the app in a workout moves only the clock and the rest timer, instead of drawing the whole workout again', 'Når du kommer tilbage til appen under en træning, flytter kun uret og hviletiden sig, i stedet for at hele træningen tegnes forfra', 'o'],
+    ['The app opens at once, also on a slow connection: the saved app shows first, and a new version is fetched in the background and opens the next time', 'Appen åbner med det samme, også på dårligt net: Den gemte app vises først, og en ny version hentes i baggrunden og åbner næste gang', 'o'],
+    ['Opening the app only asks whether there is a new version, and only a new one is downloaded; the icons are not downloaded again with each version, and the saved app is only written again when it has changed', 'Når appen åbner, spørger den kun, om der er en ny version, og kun en ny hentes; ikonerne hentes ikke igen ved hver version, og den gemte app skrives kun igen, når den er ændret', 'o'],
+    ['The clock only runs during a workout, so the phone can rest between workouts', 'Uret kører kun under en træning, så telefonen kan hvile mellem træningerne', 'o'],
+    ['Your data is only written when it has changed, and after your first workout the phone is asked to keep it safe when space runs low', 'Dine data skrives kun, når de er ændret, og efter din første træning bliver telefonen bedt om at passe på dem, når pladsen bliver trang', 'o'],
+    ['Streaks, records and achievements are worked out faster with years of history, and your profile picture is no longer copied into the screen as text on every redraw', 'Streaks, rekorder og præstationer regnes hurtigere ud med flere års historik, og dit profilbillede kopieres ikke længere ind i skærmen som tekst ved hver gentegning', 'o']
+  ]],
   ['0.67', '2026-12-27', 'Tobias', [
     ['Start workout tears your ticket: the lower half rips off along the dashed line, and the workout rolls out of the tear and becomes the screen. Resume workout does the same, a bit faster', 'Start træning river din billet: den nederste del bliver revet af langs de stiplede linjer, og træningen ruller ud af rivekanten og bliver til skærmen. Fortsæt træning gør det samme, bare lidt hurtigere']
   ]],
@@ -11626,7 +11735,7 @@ function patchWorkout(html) { // true: only what changed was drawn. false: draw 
   const cut = now[0].indexOf('<main'), kids = [...body.children]; if (kids.length !== now.length - 1 || now[0].slice(cut) !== old[0].slice(old[0].indexOf('<main'))) return false;
   top.outerHTML = now[0].slice(0, cut);
   const own = (x) => [...x.querySelectorAll('input.num')].some((f) => f.value !== f.defaultValue || f.classList.contains('err')); // typed in or marked since it was drawn: the page no longer shows the old html
-  kids.forEach((x, i) => { if (now[i + 1] !== old[i + 1] || own(x)) x.outerHTML = now[i + 1]; });
+  kids.forEach((x, i) => { if (figNorm(now[i + 1]) !== figNorm(old[i + 1]) || own(x)) x.outerHTML = now[i + 1]; }); // a figure that only became a picture keeps its drawing (0.68)
   return true;
 }
 function render() {
@@ -11646,7 +11755,7 @@ function render() {
   pillSegs($app, !fresh && snap ? snap.seg : null);
   navDir = null;
   if (ui.pop) { const el = document.getElementById(ui.pop); if (el) { el.classList.add('pop'); const row = el.closest('.set-grid'); if (row && el.classList.contains('on')) row.classList.add('justdone'); } ui.pop = null; }
-  updateRestBar(); updateMiniBar(); saveNav();
+  updateRestBar(); updateMiniBar(); saveNav(); tickSync();
   if (ui.tour && tourEl && !tourEl.classList.contains('settling')) tourPlace();
   document.documentElement.classList.toggle('sideopen', !!ui.side);
   padSync();
@@ -11799,7 +11908,7 @@ function followOn(e, si, plan, prev) {
 function toggleSet(ei, si) {
   const a = state.active; const e = a && a.ex[ei]; const s = e && e.sets[si];
   if (!s) return;
-  if (s.done) { s.done = false; delete s.at; if (ui.openEx) delete ui.openEx[ei]; save(true); render(); return; }
+  if (s.done) { s.done = false; delete s.at; if (ui.openEx) delete ui.openEx[ei]; save(); render(); return; }
   const prev = lastSets(e.exId); const p = prevSet(e, si, prev);
   const bwEx = eqOf(e.exId) === 'Bodyweight';
   const pick = (k) => (s[k] !== '' && s[k] != null ? s[k] : (p && p[k] != null ? p[k] : k === 'kg' && !prev && e.kg > 0 && s.type !== 'warmup' ? String(e.kg) : k === 'kg' && bwEx ? '0' : '')); // never logged: the imported starting weight
@@ -11813,7 +11922,7 @@ function toggleSet(ei, si) {
     if (incRaw !== '' && (inc === null || inc > 40)) bad.push('inc');
     if (bad.length) { markErr(ei, si, bad); toast(bad.includes('min') ? L('Enter the time in minutes (up to 600)', 'Skriv tiden i minutter (op til 600)') : bad.includes('km') ? L('Distance must be 0–200 km', 'Distancen skal være 0–200 km') : L('Incline must be 0–40%', 'Stigningen skal være 0–40%')); return; }
     s.min = String(min); s.km = km === null ? '' : String(km); s.inc = inc === null ? '' : String(inc); s.done = true; delete s.sugg; s.at = setAt(a); markDone();
-    save(true); render(); ui.justDone = null; advanceIfDone(ei); return; // no rest timer after cardio
+    save(); render(); ui.justDone = null; advanceIfDone(ei); return; // no rest timer after cardio
   }
   const kg = parseNum(pick('kg')); const reps = parseNum(pick('reps'));
   const kgOk = kg !== null && kg <= 1000;
@@ -11829,7 +11938,7 @@ function toggleSet(ei, si) {
   a.readyAt = null;
   if (state.settings.rest.on && !nextInSuperset) { const r = restAfter(e, s); a.restEnd = Date.now() + r * 1000; a.restDur = r; a.restEx = ei; a.restMin = !!state.settings.rest.mini; }
   else if (nextInSuperset) a.restEnd = null;
-  initAudio(); save(true); render(); ui.justDone = null; advanceIfDone(ei);
+  initAudio(); save(); render(); ui.justDone = null; advanceIfDone(ei); // 0.68: drawn first, written 250 ms later (leaving the app writes at once)
 }
 // when every set of an exercise is ticked, its card folds to one line in place and the exercises under it glide up. Only transform
 // and opacity move, so the phone does not lay out the page again for every frame
@@ -11945,6 +12054,14 @@ function updateRestBar() {
   document.getElementById('restlabel').textContent = fmtTime(rem);
   document.getElementById('restfill').style.width = Math.min(100, rem / Math.max(1, a.restDur) * 100).toFixed(1) + '%';
 }
+/* 0.68: the phone may clear a website's data when it runs out of space. Asking for persistent storage keeps your training safe from that.
+   Safari and Chrome decide by themselves, without a question (an app on the Home Screen gets it); Firefox would show a question, so it is not asked there */
+let keepAsked = false;
+function keepForGood() {
+  if (keepAsked) return; keepAsked = true;
+  try { if (!navigator.storage || !navigator.storage.persist || /firefox|fxios/i.test(navigator.userAgent)) return;
+    navigator.storage.persisted().then((on) => on || navigator.storage.persist()).catch(() => {}); } catch (e) { /* not available */ }
+}
 function saveWorkout() {
   const a = state.active; if (!a) return;
   const ex = a.ex.map((e) => ({ exId: e.exId, sets: cleanSets(e), ...(e.note ? { note: e.note } : {}) })).filter((e) => e.sets.length);
@@ -11959,6 +12076,7 @@ function saveWorkout() {
   const ranksBefore = rankReady() ? rankAll(end) : null;
   const streakBefore = streakInfo().n;
   state.history.push({ id: a.id, dayId: a.dayId, name: a.name, start: a.start, end, ex });
+  keepForGood();
   { const p = pausesIn(a.start, end + 1).find((x) => x.to == null); if (p) endPause(p, dayPlus(startOfDay(a.start), -1)); } // a pause with no last day ends the day before you train again
   const rankUps = ranksBefore ? rankUpsBetween(ranksBefore, rankAll(end)).filter((u) => ex.some((e) => e.exId === u.exId)) : [];
   const f = findDay(a.dayId);
@@ -14043,8 +14161,11 @@ document.addEventListener('keydown', (ev) => {
 let dayNow = startOfDay(Date.now());
 function dayCheck(force) { // the phone's date decides "today"; also after the app slept in the background over midnight
   const d = startOfDay(Date.now()); if (d === dayNow && !force) return;
+  const newDay = d !== dayNow, notesWere = JSON.stringify([state.notes, state.noteKeys]);
   dayNow = d; checkNotes(); save(true);
   const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  // 0.68: back in a workout on the same day, only the clock and the rest timer move (they are all on that screen that time changes); redrawing it all took about half a second
+  if (!newDay && ui.screen === 'workout' && state.active && !ui.modal && JSON.stringify([state.notes, state.noteKeys]) === notesWere) { clockTick(); return; }
   if (!typing && !ui.modal) render();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(true); else { dayCheck(true); setTimeout(askForgot, 400); } });
@@ -14068,16 +14189,22 @@ async function wakeSync() {
 }
 ['pointerdown', 'keydown'].forEach((k) => document.addEventListener(k, () => { WAKE.touch = Date.now(); }, true));
 
-/* clock: updates only the numbers, never re-renders, so typing is never interrupted */
-setInterval(() => {
-  wakeSync(); const a = state.active; if (!a) return;
+/* clock: updates only the numbers, never re-renders, so typing is never interrupted.
+   0.68: it only runs while a workout is going (tickSync, from every redraw); before, it woke the phone four times a second all day */
+var tickT; // var: a redraw before this line has run must not meet an uninitialised name
+function tickSync() {
+  if (state.active && !tickT) { tickT = setInterval(clockTick, 250); clockTick(); }
+  else if (!state.active && tickT) { clearInterval(tickT); tickT = null; wakeSync(); }
+}
+function clockTick() {
+  wakeSync(); const a = state.active; if (!a) { tickSync(); return; }
   const el = document.getElementById('elapsed'); if (el) el.textContent = fmtClock(Math.floor((Date.now() - a.start) / 1000));
   if (a.restEnd && Date.now() >= a.restEnd) {
     const late = Date.now() - a.restEnd; a.readyAt = a.restEnd; a.restEnd = null; save(true);
     if (late < 5000) restDoneAlert();
   }
   updateRestBar(); updateMiniBar(); updateExBars();
-}, 250);
+}
 
 document.addEventListener('touchstart', () => {}, { passive: true }); // lets iOS show :active, so taps give press feedback
 // the side menu follows your finger: swipe right anywhere on Today to pull it in, swipe left to push it away
