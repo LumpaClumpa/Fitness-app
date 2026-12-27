@@ -412,6 +412,10 @@ html[data-theme="light"] .sfield input::placeholder{color:#8E8E93}
 .sheet::before{content:"";align-self:center;width:36px;height:4px;border-radius:2px;background:#47474A;margin-bottom:8px}
 .sheet h2{margin:0;font-size:20px}.sheet p{margin:0 0 8px;color:var(--muted)}
 .sheet>*,.sheet::before{flex-shrink:0} /* a tall sheet scrolls; its buttons and handle never get squeezed */
+/* the torn ticket (0.66): Today stays behind the workout that rolls out, the two halves lie in front of it */
+.tkfx{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));pointer-events:none;overflow:hidden}
+.tkfx.tkover{z-index:17}
+.tkfx,.mghost{background:none!important} /* the page's own background rule would reach the host */
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px - var(--vfix,0px));transform:translate(-50%,10px) scale(.96);background:var(--raised2);border:1px solid var(--line2);padding:12px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .2s var(--exit);z-index:30;max-width:90%;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.4)}
 .toast.undo{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 16px;width:max-content;text-align:left}
 .toast.undo button{flex:none;min-height:44px;padding:0 14px;font-weight:700;font-size:15px;color:var(--fg);border-radius:10px;text-decoration:underline;text-underline-offset:3px}
@@ -4992,9 +4996,12 @@ function confirmSheet({ title, text, ok, danger, onOk }) {
 let ghostCss = null, mGhost = null;
 function ghostRoot(host) {
   const root = host.attachShadow({ mode: 'closed' });
+  host.dataset.theme = document.documentElement.dataset.theme || 'dark';
   const css = document.querySelector('head style');
-  try { if (!ghostCss) { ghostCss = new CSSStyleSheet(); ghostCss.replaceSync(css.textContent); } root.adoptedStyleSheets = [ghostCss]; }
-  catch (e) { root.appendChild(css.cloneNode(true)); }
+  // the page's theme rules start at html, which is out of reach in here: they start at the host instead
+  const txt = () => css.textContent.replaceAll('html:not([data-theme="light"])', ':host(:not([data-theme="light"]))').replace(/html(\[data-theme="(?:light|dark)"\])/g, ':host($1)');
+  try { if (!ghostCss) { ghostCss = new CSSStyleSheet(); ghostCss.replaceSync(txt()); } root.adoptedStyleSheets = [ghostCss]; }
+  catch (e) { const st = document.createElement('style'); st.textContent = txt(); root.appendChild(st); }
   return root;
 }
 function ghostOut(bd, top, h) {
@@ -8943,7 +8950,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.65';
+const FAQ_VERSION = '0.66';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -10700,7 +10707,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '26 December 2026', da: '26. december 2026', v: '0.65' };
+const PRIVACY_UPDATED = { en: '27 December 2026', da: '27. december 2026', v: '0.66' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -10751,8 +10758,11 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.65';
+const VERSION = '0.66';
 const CHANGELOG = [
+  ['0.66', [
+    ['Start workout tears your ticket: the lower half rips off along the dashed line, and the workout rolls out of the tear and becomes the screen. Resume workout does the same, a bit faster', 'Start træning river din billet: den nederste del bliver revet af langs de stiplede linjer, og træningen ruller ud af rivekanten og bliver til skærmen. Fortsæt træning gør det samme, bare lidt hurtigere']
+  ]],
   ['0.65', [
     ['Reduced animations: screens fade instead of sliding, numbers do not count up, and there is no confetti. Choose it under Settings › Appearance, whatever your phone is set to', 'Reducerede animationer: Skærme toner i stedet for at glide, tal tæller ikke op, og der er ingen konfetti. Vælg det under Indstillinger › Udseende, uanset hvad telefonen er sat til']
   ]],
@@ -11280,7 +11290,7 @@ function applyLang() {
 
 /* ---------- motion ----------
    A screen animates only when it changes: go() slides the new one in from the right, back() from the left, a tab cross-fades
-   with a small rise, the workout comes up from below; then its blocks rise one after another and hero numbers count up.
+   with a small rise, the workout comes up from below (from its ticket on Today it rolls out of the tear, see tearTicket); then its blocks rise one after another and hero numbers count up.
    A re-render on the same screen (typing, ticking a set, a timer, a switch) never replays that. Instead what changed moves
    from where it was: a fold or dropdown glides to its new height and its chevron turns, the pill in a switch slides,
    a toggle's knob travels, the workout bar fills; what is new fades in (.ap), what was already there stays still. */
@@ -11315,6 +11325,7 @@ function enterScreen(prev) {
   if (prev && prev.startsWith('recap:') && ui.screen === 'recap') return; // the next story slide: only its body moves
   const dir = ui.screen === 'recap' && navDir === 'push' ? 'up' : navDir || 'tab', cls = 'scr-' + dir + (dir === 'tab' && tabSlide ? tabSlide : ''); // the recap is a story: it comes up
   tabSlide = null;
+  if (dir === 'tear') { m.classList.remove('enter'); return; } // tearTicket moves the whole screen
   if (ui.tour) return; // 0.62: during the tour the screen is simply there, so the light lands on its target at once
   [...$app.children].filter((el) => !el.matches('nav.tabs,.ppwrap,.finfx')).forEach((el) => {
     el.classList.add(cls);
@@ -11329,6 +11340,69 @@ function enterScreen(prev) {
   if (!m.classList.contains('sumhold')) countUps(m, m.classList.contains('sumin') ? 1300 : 60); // the summary counts up after the finish screen
   if (dir === 'tab') { const t = $app.querySelector('nav.tabs [aria-current="page"]'); if (t) t.classList.add('tbump'); }
   clearTimeout(enterT); enterT = setTimeout(() => m.classList.remove('enter', 'stgon'), 1700); // done: drop the layers
+}
+/* The ticket tears (0.66). Start and Resume on Today's ticket rip its lower half off along the dashed line; the workout rolls out of the
+   tear like a dropdown, as wide as the ticket, and then grows to the whole screen while the day's name lands in the header.
+   The workout is the real screen from the first frame. Today and the two halves are pictures in closed shadow roots, like a closed sheet. */
+let tearFx = null;
+function ticketGrab(el) { // before the render: take Today and measure the ticket; null when there is no ticket to tear
+  const hero = el && el.closest && el.closest('#hero.ticket'), line = hero && hero.querySelector('.tear');
+  if (!line || ui.screen !== 'today' || ui.tour || calm()) return null;
+  const r = hero.getBoundingClientRect(), y = line.getBoundingClientRect().top + 1, h2 = hero.querySelector('.hero-day');
+  if (y < 0 || y > innerHeight + vfix) return null;
+  const g = { hero, y, left: r.left, top: r.top, w: r.width, h: r.height, scroll: scrollY, title: textBox(h2), page: document.createElement('div') };
+  g.half = [hero.cloneNode(true), hero.cloneNode(true)];
+  g.page.className = 'app'; g.page.append(...$app.childNodes);
+  return g;
+}
+function textBox(el) { // where the words are, not their box; null when they take more than one line or are cut short
+  const q = document.createRange(); q.selectNodeContents(el); const b = q.getBoundingClientRect(), cs = getComputedStyle(el), size = parseFloat(cs.fontSize);
+  return b.width && b.height < size * 1.9 && el.scrollWidth <= el.clientWidth + 1 ? { x: b.left, y: b.top, w: b.width, h: b.height, size, txt: el.textContent, font: cs.fontFamily, weight: cs.fontWeight } : null;
+}
+function tornEdge(w, y, side) { // the ticket's outline with a ragged edge at y; side -1: the upper half, 1: the lower half. Both follow the same edge
+  const R = 9, arc = [0, 1, 2, 3, 4, 5].map((i) => [R * Math.sin(i * Math.PI / 10), R * Math.cos(i * Math.PI / 10)]), pts = arc.map(([x, d]) => [x, y + side * d]);
+  for (let x = R + 5, i = 1; x < w - R - 3; x += 5 + 3 * Math.abs(Math.sin(i * 2.3)), i++) pts.push([x, y + (i % 2 ? 1 : -1) * (1 + 1.8 * Math.abs(Math.sin(i * 1.7)))]);
+  pts.push(...arc.slice().reverse().map(([x, d]) => [w - x, y + side * d]));
+  const far = side < 0 ? -1 : 2000; pts.push([w, far], [0, far]);
+  return `polygon(${pts.map(([x, v]) => x.toFixed(1) + 'px ' + v.toFixed(1) + 'px').join(',')})`;
+}
+function tearTicket(g, ms) { // after the render: the workout is the screen, now it comes out of the ticket
+  const head = $app.querySelector('.wk-top'), t = $app.querySelector('.wk-title .t'); if (!head || !t) return;
+  const vh = innerHeight + vfix, app = $app.getBoundingClientRect(), H = Math.max(app.height, vh), hb = head.getBoundingClientRect().bottom, k = Math.min(1, g.w / app.width), up = g.y - hb * k, ty = g.y - g.top; // k: the workout is printed as wide as the ticket
+  const layer = (cls) => { const host = document.createElement('div'); host.className = 'tkfx ' + cls; host.setAttribute('aria-hidden', 'true'); host.inert = true; const root = ghostRoot(host);
+    const st = document.createElement('style'); st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}.half .tear::before,.half .tear::after{display:none!important}'; root.appendChild(st); return [host, root]; };
+  const [back, backRoot] = layer('tkunder'), [front, frontRoot] = layer('tkover');
+  g.page.style.cssText = `position:absolute;left:0;right:0;top:${-g.scroll}px`; g.hero.style.visibility = 'hidden'; backRoot.appendChild(g.page);
+  const halves = g.half.map((h, i) => { const box = document.createElement('div'); box.className = 'home half';
+    box.style.cssText = `display:block;position:absolute;padding:0;min-height:0;left:${g.left}px;top:${g.top}px;width:${g.w}px;height:${g.h}px;transform-origin:100% ${ty}px`;
+    h.style.cssText = `width:100%;height:100%;box-sizing:border-box;margin:0;clip-path:${tornEdge(g.w, ty, i ? 1 : -1)}`; box.appendChild(h); return box; });
+  frontRoot.append(...halves);
+  const to = g.title && textBox(t); let name = null;
+  if (to && to.txt === g.title.txt) { // the name leaves the ticket and lands in the header
+    const a = g.title; name = document.createElement('div'); name.textContent = a.txt; halves[0].querySelector('.hero-day').style.visibility = 'hidden';
+    name.style.cssText = `position:absolute;left:${a.x}px;top:${a.y}px;font:${a.weight} ${a.size}px/${a.h}px ${a.font};white-space:nowrap;color:var(--fg);transform-origin:50% 50%`; frontRoot.appendChild(name);
+  }
+  document.body.insertBefore(back, $app); document.body.appendChild(front);
+  const anims = [], play = (el, frames) => { const a = el.animate(frames, { duration: ms, fill: 'both' }); anims.push(a); return a; };
+  const FALL = 'cubic-bezier(.5,0,.9,.6)', ROLL = 'cubic-bezier(.35,0,.25,1)', RISE = 'cubic-bezier(.45,0,.15,1)', from = `translateY(${up}px) scale(${k})`, cut = (top, seen, rad) => `inset(${top}px 0px ${Math.max(0, H - seen)}px 0px round 0px 0px ${rad}px ${rad}px)`;
+  // 1. rip: it gives at the left first and hangs by its right corner, then it falls
+  halves.forEach((h) => play(h.querySelector('.tear'), [{ clipPath: 'inset(-4px 0 -4px 0)' }, { clipPath: 'inset(-4px 0 -4px 100%)', offset: 0.24 }, { clipPath: 'inset(-4px 0 -4px 100%)' }]));
+  play(halves[1], [{ transform: 'none', easing: 'ease-in' }, { transform: 'rotate(-1.6deg)', offset: 0.1 }, { transform: 'rotate(-2.4deg)', offset: 0.15, easing: 'ease-in' }, { transform: 'translate(0px,3px) rotate(-7deg)', offset: 0.28, easing: FALL }, { transform: `translate(-16px,${vh - g.y + 60}px) rotate(-22deg)`, offset: 0.74 }, { transform: `translate(-16px,${vh - g.y + 60}px) rotate(-22deg)` }]);
+  const dim = themeNow() === 'light' ? 0.4 : 1, lift = (px, a) => `drop-shadow(0 3px ${px}px rgba(0,0,0,${a * dim}))`; // they lift off the page as they come apart
+  halves.forEach((h, i) => play(h, [{ filter: lift(0, 0) }, { filter: lift(i ? 14 : 5, i ? 0.6 : 0.45), offset: 0.2 }, { filter: lift(i ? 14 : 5, i ? 0.6 : 0.45) }]));
+  // 2. the workout rolls out of the tear, 3. and rises to become the screen
+  play($app, [{ transform: from, transformOrigin: '50% 0' }, { transform: from, transformOrigin: '50% 0', offset: 0.58, easing: RISE }, { transform: 'translateY(0px) scale(1)', transformOrigin: '50% 0' }]);
+  play($app, [{ clipPath: cut(hb, hb, 18) }, { clipPath: cut(hb, hb, 18), offset: 0.2, easing: ROLL }, { clipPath: cut(hb, (vh - up) / k, 18), offset: 0.58, easing: RISE }, { clipPath: cut(0, vh, 0) }]);
+  play($app, [{ backgroundColor: 'var(--fill)' }, { backgroundColor: 'var(--fill)', offset: 0.58 }, { backgroundColor: 'var(--bg)', offset: 0.9 }, { backgroundColor: 'var(--bg)' }]);
+  play(halves[0], [{ transform: 'none' }, { transform: 'none', offset: 0.58, easing: RISE }, { transform: `translateY(${hb - g.y}px)` }]);
+  play(halves[0], [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0, offset: 0.86 }, { opacity: 0 }]);
+  play(back, [{ opacity: 1 }, { opacity: 1, offset: 0.45 }, { opacity: 0, offset: 0.8 }, { opacity: 0 }]);
+  if (name) { const a = g.title, dx = to.x + to.w / 2 - a.x - a.w / 2, dy = to.y + to.h / 2 - a.y - a.h / 2;
+    play(name, [{ transform: 'none' }, { transform: 'none', offset: 0.58, easing: RISE }, { transform: `translate(${dx}px,${dy}px) scale(${to.size / a.size})` }]);
+    play(t, [{ opacity: 0 }, { opacity: 0 }]); }
+  const fx = { t: 0, anims }; tearFx = fx;
+  fx.done = () => { clearTimeout(fx.t); anims.forEach((a) => a.cancel()); back.remove(); front.remove(); if (tearFx === fx) tearFx = null; };
+  anims[2].onfinish = fx.done; fx.t = setTimeout(fx.done, ms + 300);
 }
 const apKey = (el) => el.dataset.ak || el.id;
 const expKey = (el) => el.id || [el.dataset.act, el.dataset.id, el.dataset.m, el.dataset.r, el.dataset.s].filter(Boolean).join(':');
@@ -11393,6 +11467,7 @@ function render() {
   const view = ui.screen + (ui.screen === 'recap' && ui.recap ? ':' + ui.recap.i : '');
   const fresh = view !== lastView, prev = lastView;
   lastView = view;
+  if (fresh && tearFx) tearFx.done(); // you left before the workout was all the way up
   if (fresh) enterScreen(prev); else if (snap) sameScreen(snap);
   pillSegs($app, !fresh && snap ? snap.seg : null);
   navDir = null;
@@ -11406,11 +11481,16 @@ function render() {
 /* ============================================================
    THE BRAIN: actions (what happens when X happens)
    ============================================================ */
-function beginWorkout(w) {
+function openWorkoutScreen(el, ms) { // el: the button you tapped; on Today's ticket it tears the ticket
+  const g = ticketGrab(el);
+  ui.stack = []; ui.screen = 'workout'; navDir = g ? 'tear' : 'up'; render();
+  if (g) { window.scrollTo(0, 0); tearTicket(g, ms); }
+}
+function beginWorkout(w, el) {
   if (state.active) { toast(L('Finish or discard your current workout first', 'Afslut eller kassér din igangværende træning først')); ui.stack = []; ui.screen = 'workout'; render(); return; }
   ui.openEx = {}; ui.pickDay = {}; ui.dayMenu = {};
   state.active = { id: uid(), restEnd: null, restDur: 0, changed: false, start: Date.now(), ...w };
-  save(true); ui.stack = []; ui.screen = 'workout'; navDir = 'up'; render(); window.scrollTo(0, 0);
+  save(true); openWorkoutScreen(el, 820); window.scrollTo(0, 0);
 }
 function normalizeSS(list) { // supersets must be neighbours; drop links that no longer are
   const ids = [...new Set(list.map((x) => x.ss).filter(Boolean))];
@@ -11420,14 +11500,14 @@ function normalizeSS(list) { // supersets must be neighbours; drop links that no
   });
 }
 const emptySet = (exId, type) => (isCardio(exId) ? { min: '', km: '', inc: '', done: false } : { kg: '', reps: '', done: false, type: type || 'normal' });
-function startWorkout(dayId) {
+function startWorkout(dayId, el) {
   const d = dayById(dayId);
   if (!d || d.rest || !d.ex.length) { toast(L('This day has no exercises', 'Denne dag har ingen øvelser')); return; }
   // Copy (snapshot) the plan so later routine edits never change this workout.
   // The sets in a split are working sets: warm-ups from last time come before them, never instead of them.
   beginWorkout({ dayId: d.id, name: d.name,
     ex: d.ex.map((e) => { const prev = lastSets(e.exId) || [], cd = isCardio(e.exId), warm = cd ? 0 : Math.min(6, prev.filter(isWarm).length), work = prev.filter((x) => !isWarm(x)); return { exId: e.exId, min: e.min, max: e.max, ss: e.ss || null, ...(e.kg > 0 ? { kg: e.kg } : {}), note: (state.exNotes || {})[e.exId] || '',
-      sets: markOpt([...Array.from({ length: warm }, () => emptySet(e.exId, 'warmup')), ...Array.from({ length: Math.max(1, e.sets) }, (_, i) => emptySet(e.exId, work[i] && work[i].type))], optN(e)) }; }) });
+      sets: markOpt([...Array.from({ length: warm }, () => emptySet(e.exId, 'warmup')), ...Array.from({ length: Math.max(1, e.sets) }, (_, i) => emptySet(e.exId, work[i] && work[i].type))], optN(e)) }; }) }, el);
 }
 function repeatWorkout(histId) {
   const w = state.history.find((x) => x.id === histId); if (!w) return;
@@ -13215,9 +13295,9 @@ const A = {
     save(true); back(); toast(L('Body stats saved', 'Kropsdata gemt'));
   },
   // home
-  start: (d) => { closeModal(); startWorkout(d.id); },
+  start: (d, el) => { closeModal(); startWorkout(d.id, el); },
   repeat: (d) => repeatWorkout(d.id),
-  resume() { closeModal(); ui.stack = []; ui.screen = 'workout'; navDir = 'up'; render(); },
+  resume(d, el) { closeModal(); openWorkoutScreen(el, 560); },
   minimize() { ui.stack = []; ui.screen = 'today'; navDir = 'tab'; render(); window.scrollTo(0, 0); },
   skipTo(d) { const r = activeRoutine(); if (!r) return; r.next = Number(d.i); r.rest = startOfDay(Date.now()); save(true); render(); },
   // splits
