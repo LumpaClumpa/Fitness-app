@@ -1827,11 +1827,15 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.65", "Settings shows version 0.65")
+    check(page.locator("#appVersion").inner_text() == "0.66", "Settings shows version 0.66")
     setgo(page, "setAbout"); check(page.locator("#howCalcRow").count() == 0, "How it is calculated is on the main Settings page, not in About too"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_65").get_by_text("Current").is_visible() and page.locator("#v0_64").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
-    check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.inner_text() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.inner_text() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_36 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
+    check(page.locator("#v0_66").get_by_text("Current").is_visible() and page.locator("#v0_65").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.text_content() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.text_content() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_66 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
+    grp = page.evaluate("() => [CHANGELOG.every(([, day, who, xs]) => /^\\d{4}-\\d\\d-\\d\\d$/.test(day) && who && xs.length && xs.every((x) => x.length === 2 || (x.length === 3 && ['f', 'o'].includes(x[2])))), [...document.querySelectorAll('#v0_66 h3')].map((e) => e.innerText), document.querySelectorAll('.sxcl details[open]').length, document.querySelectorAll('.sxcl li.cl').length === CHANGELOG.reduce((t, [, , , xs]) => t + xs.length, 0)]")
+    check(grp == [True, ["New", "Fixes", "Other"], 1, True], f"0.66: every version is sorted into New, Fixes and Other, and only the newest is open ({grp})")
+    check(page.evaluate("CHANGELOG.every((x, i) => !i || CHANGELOG[i - 1][1] >= x[1])") and page.locator("#v0_31 .clby").inner_text().endswith("· Victor") and "2026" in page.locator("#v0_31 .clby").inner_text(), "0.66: every version has its date and who uploaded it")
+    page.locator("#v0_35 summary").click(); check(page.locator("#v0_35 li.cl").first.is_visible(), "0.66: tap an older version to open it")
     shot(page, "82_changelog")
     check(page.locator(".back").inner_text().strip() == "About", "the changelog goes back to About"); act(page, "back")
     expect(page.locator("#appVersionAbout")).to_be_visible(); ok("changelog back returns to About"); act(page, "back")
@@ -2122,7 +2126,7 @@ with sync_playwright() as p:
     page.mouse.click(195, 300); page.wait_for_timeout(450)
     if "badges" in fin["slides"]:
         check(page.evaluate("document.querySelector('#finFx').dataset.k") == "badges" and page.locator(".ffs-badges .ffbadge").count() >= 1, "0.62: then the new achievements")
-        page.mouse.click(195, 300); page.wait_for_timeout(450)
+        page.locator(".ffs-badges .ffbig").click(); page.wait_for_timeout(450)
     nn = page.evaluate("[...document.querySelectorAll('.ffs-nums .ffn .ffl')].map(e => e.textContent)")
     check(page.evaluate("document.querySelector('#finFx').dataset.k") == "nums" and nn[:4] == ["Sets", "Volume", "Reps", "Time"] and page.locator(".ffs-nums .ffn .cu").count() >= 4 and "kg" in page.locator(".ffs-nums").inner_text() and " t\n" not in page.locator(".ffs-nums").inner_text() + "\n", f"a tap anywhere goes on: the workout in numbers counts up, sets, volume in kg, reps and time ({nn})")
     page.wait_for_timeout(500)
@@ -2394,7 +2398,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.65%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.65%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.66%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.66%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
@@ -2834,7 +2838,7 @@ with sync_playwright() as p:
     act(page, "toggleSet", 0)
     expect(page.locator("#restbar")).to_be_visible()
     check(page.locator("#restbar").bounding_box()["y"] > 600, "rest timer sits at the bottom, near the thumb")
-    check(page.locator("#restnext").inner_text().startswith("Next · Bench Press, set 2"), f"rest panel shows the next set ({page.locator('#restnext').inner_text()})")
+    check(page.locator("#restnext").count() == 0 and "Next" not in page.locator("#restbar").inner_text() and page.locator(".wk-next").count() == 0, "0.66: the small rest bar and the workout do not name the next exercise")
     act(page, "restSkip")
     page.evaluate("() => { state.active = null; ui.stack = []; tab('friends'); }")
     expect(page.get_by_role("heading", name="Friends", exact=True)).to_be_visible()
@@ -3555,7 +3559,7 @@ with sync_playwright() as p:
     r3.locator('[data-act="setCount"][data-k="1"][data-d="1"]').click()
     check(r3.evaluate("() => dayById(ui.dayId).ex.slice(0, 3).map(e => [e.sets, e.opt || 0])") == [[3, 1], [4, 4], [3, 0]] and r3.locator('[data-act="optDay"]').nth(1).inner_text() == "Valgfri", "the last set is optional, or the whole exercise, also when it gets one more set")
     r3.evaluate("() => { state.history = []; state.settings.rest.on = false; startWorkout(ui.dayId); }")
-    check(r3.evaluate("() => state.active.ex.slice(0, 3).map(e => e.sets.map(s => !!s.opt))") == [[False, False, True], [True] * 4, [False] * 3] and r3.locator(".optline").count() == 2, "the workout shows which sets are optional")
+    check(r3.evaluate("() => state.active.ex.slice(0, 3).map(e => e.sets.map(s => !!s.opt))") == [[False, False, True], [True] * 4, [False] * 3] and r3.locator(".optline").count() == 1 and r3.locator("#ex-1 .wk-nm .wk-opt").inner_text() == "Valgfri øvelse" and r3.locator(".wk-opt").count() == 1, "the workout shows which sets are optional, and a whole optional exercise says so under its name (0.66)")
     TICK = "(ei) => { const a = state.active; a.ex[ei].sets.forEach((s, si) => { if (s.opt || s.done) return; s.kg = '50'; s.reps = '8'; s.min = '10'; toggleSet(ei, si); }); return openAt(a); }"
     check(r3.evaluate(TICK, 0) == [0, 2] and r3.evaluate(TICK, 2)[0] == 3, "an optional set is next in line, until you go on to a later exercise")
     last = r3.evaluate("() => { const f = " + TICK + "; let r; state.active.ex.forEach((e, i) => { r = f(i); }); A.askFinish(); return [r, state.active.ex.reduce((t, e) => t + e.sets.filter(s => !s.opt).length, 0)]; }")
@@ -3573,9 +3577,9 @@ with sync_playwright() as p:
     check(ics.startswith("BEGIN:VCALENDAR\r\nVERSION:2.0") and ics.count("TRIGGER:-PT30M") == 2 and [(time.strptime(a, "%Y%m%d").tm_wday, h, w) for a, h, w in ev] == [(0, "180000", "MO"), (2, "160000", "WE")] and "\n" not in ics.replace("\r\n", ""), "the calendar file has a weekly event for each day, with an alert 30 minutes before")
     with r3.expect_download() as dl: act(r3, "addRemind")
     check(dl.value.suggested_filename.endswith(".ics"), "and it comes as a file where files cannot be shared")
-    check(run == {"n": 2 * 8 - 1, "best": 15}, f"the PR streak counts workouts in a row with a record ({run})")
-    check(r3.evaluate("() => { state.breaks = [{ from: Date.now() - 8e6, to: Date.now() + DAY, why: 'ill' }]; state.history.push({ id: 'z', name: 'A', start: Date.now() - 6e6, end: Date.now() - 5e6, ex: [{ exId: 'bench', sets: [{ kg: 20, reps: 5 }] }] }); save(true); NUM.box.clear(); return [prRun().n, prRun().best]; }") == [15, 15], "0.64: on a pause, a workout without a record does not break the PR streak")
-    check(r3.evaluate("() => { state.breaks = []; save(true); NUM.box.clear(); return [prRun().n, prRun().best]; }") == [0, 15], "a workout without a record ends it, and the best is kept")
+    check(run == {"n": 2 * 8, "best": 16}, f"the PR streak counts workouts in a row with a record, the first time too ({run})")
+    check(r3.evaluate("() => { state.breaks = [{ from: Date.now() - 8e6, to: Date.now() + DAY, why: 'ill' }]; state.history.push({ id: 'z', name: 'A', start: Date.now() - 6e6, end: Date.now() - 5e6, ex: [{ exId: 'bench', sets: [{ kg: 20, reps: 5 }] }] }); save(true); NUM.box.clear(); return [prRun().n, prRun().best]; }") == [16, 16], "0.64: on a pause, a workout without a record does not break the PR streak")
+    check(r3.evaluate("() => { state.breaks = []; save(true); NUM.box.clear(); return [prRun().n, prRun().best]; }") == [0, 16], "a workout without a record ends it, and the best is kept")
     check(r3e == [], f"no errors on the way ({r3e[:2]})"); r3c.close()
 
     # ---- 0.59: faster at the gym: swap, Done ticks, the next set follows, rest, a forgotten workout, the weight step ----
@@ -3670,10 +3674,10 @@ with sync_playwright() as p:
     r5.evaluate("() => SET([[3, 'assistpull', [[0, 8]]]])")
     check(r5.evaluate("() => { const t = nextTarget('assistpull', { min: 6, max: 8 }); return [t.kg, t.reps, /uden hjælp/.test(t.why)]; }") == [0, 9, True], "and without help it says so instead of taking more off")
     r5.evaluate("() => SET([[20, 'assistpull', [[40, 8]]], [10, 'assistpull', [[30, 8]]], [3, 'assistpull', [[45, 8]]]])")
-    check(r5.evaluate("() => state.history.map(w => recordsAll().get(w).length)") == [0, 1, 0], "less help is a record, more help is not")
+    check(r5.evaluate("() => state.history.map(w => recordsAll().get(w).length)") == [1, 1, 0], "less help is a record, more help is not")
     check(r5.evaluate("() => { const o = nums(0, Date.now() + 1); return [o.vol, o.heavy]; }") == [0, None], "help is neither volume nor your heaviest lift")
     r5.evaluate("() => { state.body.weights.push({ t: Date.now(), kg: 95 }); save(true); }")
-    check(r5.evaluate("() => state.history.map(w => recordsAll().get(w).length)") == [0, 1, 0], "a new weigh-in moves no old record")
+    check(r5.evaluate("() => state.history.map(w => recordsAll().get(w).length)") == [1, 1, 0], "a new weigh-in moves no old record")
     # helping muscles
     r5.evaluate("() => SET([[0, 'squat', [[100, 8], [100, 8], [100, 8], [100, 8]]]])")
     check(r5.evaluate("() => { const o = wNum(state.history[0]); return [o.sets, o.by.Quads, o.mus['Glutes & hips'], o.mus.Hamstrings]; }") == [4, 4, 4, 2], "four sets of squats: 4 for the glutes too, 2 for the hamstrings that help, and still 4 hard sets")
@@ -3812,6 +3816,69 @@ with sync_playwright() as p:
     Quiet.slow = 9; t0 = time.time(); hp.reload(); took = time.time() - t0; Quiet.slow = 0
     check(hp.locator("#app main").count() == 1 and took < 7, f"on a connection that hangs the saved app opens anyway ({took:.1f} s)")
     hctx.close()
+
+    # ---- 0.66: Tobias' feedback of 26 December
+    zc = b.new_context(viewport={"width": 440, "height": 956}, has_touch=True); zc.add_init_script("window.__LOEFT_NOSPLASH = true; window.__noPad = true; window.__noRestFull = true")
+    z = zc.new_page(); ze = []; z.on("pageerror", lambda e: ze.append(str(e))); z.goto(URL)
+    zc.new_cdp_session(z).send("Emulation.setSafeAreaInsetsOverride", {"insets": {"top": 62, "bottom": 34, "left": 0, "right": 0}})
+    z.evaluate("""() => { state = baseState(); state.settings.onboarded = true; state.settings.name = 'Tobias'; state.settings.lang = 'en'; const t = Date.now();
+      state.history = [{ id: 'z0', name: 'Pull A', start: t - 8 * DAY, end: t - 8 * DAY + 36e5, ex: [{ exId: 'curl', sets: [{ kg: 30, reps: 8 }] }] }]; save(true); ui.stack = []; tab('today'); A.openRecap({ p: 'week' }); }"""); z.wait_for_timeout(600)
+    hit = z.evaluate("() => { const at = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.top + 3, r.top + r.height / 2, r.bottom - 3].map((y) => document.elementFromPoint(r.left + r.width / 2, y).closest('[data-act]').dataset.act); }; return [at('[data-act=closeRecap]'), at('#recapBtn'), document.elementFromPoint(400, 450).closest('[data-act]').dataset.act]; }")
+    check(hit == [["closeRecap"] * 3, ["recapNext"] * 3, "recapNext"], f"0.66: on a phone with a Dynamic Island all of the X closes the recap ({hit})")
+    z.locator('[data-act="closeRecap"]').click(); check(z.evaluate("() => ui.recap") is None, "and a tap on it does")
+    # goals with reps
+    G = """(sets, kg = 40, reps = 8) => { const t = Date.now(); state.history = [{ id: 'g1', name: 'P', start: t - 36e5, end: t, ex: [{ exId: 'preacher', sets }] }]; numReset(); const g = { id: 'g', t: t - 30 * DAY, kind: 'lift', exId: 'preacher', kg, reps, from: 0 }; return [Math.round(goalPct(g) * 100), goalLine(g), goalDone(g)]; }"""
+    gp = lambda sets, *a: z.evaluate(f"([s, a]) => ({G})(s, ...a)", [sets, list(a)])
+    check(gp([{"kg": 35, "reps": 6}]) == [83, "Best 35 kg × 6 · goal 40 kg × 8", False], f"0.66: a set with fewer reps is on the way to the goal ({gp([{'kg': 35, 'reps': 6}])})")
+    check(gp([{"kg": 35, "reps": 8}])[:2] == [88, "Now 35 kg · 5 kg to go"] and gp([{"kg": 45, "reps": 5}])[::2] == [99, False] and gp([{"kg": 40, "reps": 8}])[::2] == [100, True], "with all the reps it counts as before, and only all the reps reach it")
+    check(gp([{"kg": 80, "reps": 8}], 100, 1)[0] == 80 and gp([{"kg": 35, "reps": 6, "type": "warmup"}])[0] == 0, "a goal for one rep is as before, and warm-ups do not count")
+    # the workout: fold, optional, only what changed is drawn again
+    z.evaluate("""() => { state.history = []; numReset(); state.settings.rest.on = false; const d = state.routines[0].days.find((x) => x.name === 'Pull A'); d.ex[1].opt = d.ex[1].sets; ui.stack = []; startWorkout(d.id); state.active.ex.forEach((e) => e.sets.forEach((s) => { s.kg = '50'; s.reps = '8'; })); render(); window.__fig = document.querySelector('#ex-3 svg'); }""")
+    z.locator("#chk-0-0").click(); z.locator("#chk-0-1").click(); z.wait_for_timeout(700)
+    check(z.locator('.exfold[data-e="0"]').count() == 1 and z.locator(".wkghost").count() == 0 and z.evaluate("() => document.querySelector('#ex-3 svg') === window.__fig"), "0.66: a finished exercise folds, and the other cards are not drawn again")
+    check(z.evaluate("() => { const now = document.querySelector('.wk-body').innerHTML; $app.innerHTML = vWorkout(); const full = document.querySelector('.wk-body').innerHTML; wkParts = null; render(); const strip = (h) => h.replace(/<!--wk-->/g, '').replace(/ style=\"[^\"]*\"/g, '').replace(/ bmin| still| stg/g, ''); return strip(now) === strip(full); }"), "and what is on screen is the same as when all of it is drawn")
+    z.locator('.exfold[data-e="0"]').click(); z.locator('#ex-0 .wk-hr [data-act="fold"]').click(); z.wait_for_timeout(600)
+    check(z.locator('.exfold[data-e="0"]').count() == 1 and z.locator('[data-act="fold"]').count() == 0, "0.66: the arrow at the top folds a finished exercise again")
+    check(z.locator("#ex-1 .wk-opt").inner_text() == "Optional exercise" and z.locator(".optline").count() == 0, "0.66: an optional exercise says so under its name")
+    # after the workout
+    z.evaluate("""() => { state.active = null; const t = Date.now(); state.goal = { count: 5, per: 'week' }; state.goals = [{ id: 'g', t: t - 30 * DAY, kind: 'lift', exId: 'preacher', kg: 40, reps: 8, from: 30 }];
+      const w = (id, at, kg, reps) => ({ id, name: 'Pull A', start: at, end: at + 36e5, ex: [{ exId: 'preacher', sets: [{ kg, reps }] }] }); state.history = [w('a', t - 31 * DAY, 30, 8), w('b', t - 36e5, 35, 8)]; numReset();
+      window.__S = { id: 'b', name: 'Pull A', count: 2, punches: 2, punch: true, dur: 36e5, sets: 1, volume: 280, prs: [], badges: [], streak: streakInfo(), streakBefore: 0, goalNow: 1, cMin: 0 }; }""")
+    fin = z.evaluate("() => { const d = document.createElement('div'); d.innerHTML = finFxHtml(window.__S); const t = (q) => { const e = d.querySelector(q); return e ? e.textContent.trim() : null; }; return [t('.ffends'), t('.ffnote'), t('#ffWeek .ffgl'), [...d.querySelectorAll('.ffs-card .ff2l > *')].map((e) => e.textContent), !!d.querySelector('#ffSub'), !!d.querySelector('.fftbg .kring')]; }")
+    check(fin[0].startswith("Start 30 kg") and "At this pace, in about 5 weeks" in fin[1], f"0.66: a goal in kilos shows where you started and the pace ({fin[:2]})")
+    check(fin[2] == "One workout closer\n4 more to go" and fin[3] == ["Workout 2", "3 punches to your next card"], f"0.66: what is left stands on its own line ({fin[2:4]})")
+    check(fin[4:] == [False, True], "0.66: Week stamped has no explanation, and the card's ring runs on behind the stamps")
+    # the first time you do a lift is a record
+    fr = z.evaluate("""() => { const t = Date.now(), S = (kg, reps, type) => ({ kg, reps, ...(type ? { type } : {}) }), W = (id, d, ex) => ({ id, name: 'X', start: t - d * DAY, end: t - d * DAY + 36e5, ex: ex.map(([exId, ...sets]) => ({ exId, sets })) });
+      state.breaks = []; state.history = [W('a', 9, [['bench', S(60, 8), S(65, 8)], ['bench', S(50, 8)], ['curl', S(20, 8, 'warmup')], ['treadmill', { min: 10, km: 2 }]]), W('b', 6, [['squat', S(80, 5)], ['bench', S(70, 8)]]), W('c', 3, [['bench', S(60, 8)]])]; numReset();
+      return state.history.map((w) => workoutPrs(w).map((q) => [q.exId, q.set.kg, q.prior && q.prior.kg, !!q.first])); }""")
+    check(fr == [[["bench", 65, None, True]], [["bench", 70, 65, False], ["squat", 80, None, True]], []], f"0.66: the first time you do a lift its best set is a record, once a workout, never a warm-up or cardio, and what beat something comes first ({fr})")
+    check(z.evaluate("() => { state.history.shift(); numReset(); return state.history.map((w) => workoutPrs(w).map((q) => q.exId + !!q.first)); }") == [["squattrue", "benchtrue"], []], "delete that workout and the next time is the first")
+    f9 = z.evaluate("""() => { const keep = state.history, wf = window.__noFinFx; window.__noFinFx = true; state.history = []; state.goal = null; state.goals = []; state.badges = {}; numReset(); ui.finish = null; ui.summary = null;
+      const ids = state.lib.filter((x) => !isCardio(x.id)).slice(0, 9).map((x) => x.id); beginWorkout({ name: 'First', dayId: null, ex: ids.map((exId, i) => ({ exId, sets: [{ kg: String(40 + i), reps: '8', done: true, type: 'normal' }] })) }); state.active.start = Date.now() - 36e5; saveWorkout();
+      const d = document.createElement('div'); d.innerHTML = finFxHtml(ui.summary); const p = d.querySelector('.ffs-prs'), H = HC_MINE.records().h;
+      const o = { same: ui.summary.prs.length === workoutPrs(state.history[0]).length, sub: p.querySelector('.ffsub2').textContent, rows: [...p.querySelectorAll('.ffprt span')].map((e) => e.textContent), more: p.querySelector('#ffPrMore').textContent, head: document.querySelector('.recordhead').innerText, how: H.includes('First time') && !H.includes('NaN'), run: prRun().n };
+      window.__noFinFx = wf; state.history = keep; ui.summary = null; state.notes = []; numReset(); ui.stack = []; tab('today'); return o; }""")
+    check(f9["same"] and f9["sub"] == "Nine lifts for the first time" and f9["rows"] == ["First time"] * 4 and f9["more"] == "and 5 more in the summary", f"0.66: a first workout with nine lifts shows four records and how many more, and never what it was before ({f9})")
+    check(f9["head"].startswith("9 new records") and "Record day" not in f9["head"] and "First time" in f9["head"] and "+" not in f9["head"] and f9["how"] and f9["run"] == 1, "the summary, How it is calculated and the PR streak follow the same rule")
+    # the achievements after a workout say what they mean
+    z.evaluate("() => { state.badges = { ...state.badges }; syncBadges(); window.__S.badges = Object.keys(state.badges).slice(0, 2); const d = document.createElement('div'); d.innerHTML = finFxHtml(window.__S); $app.appendChild(d.firstElementChild); document.querySelectorAll('#finFx .ffs').forEach((e) => e.classList.toggle('cur', e.dataset.k === 'badges')); }"); z.wait_for_timeout(1200)
+    z.locator(".ffs-badges .ffbadge").first.click(); z.wait_for_timeout(500)
+    check(z.locator("#badgeName").is_visible() and z.evaluate("() => { const r = document.querySelector('.sheet').getBoundingClientRect(); return !!document.elementFromPoint(r.left + r.width / 2, r.top + 60).closest('.sheet'); }"), "0.66: tap a new achievement after a workout to see what it means, on top of the finish screens")
+    z.locator('.sheet [data-act="modalCancel"]').click(); z.wait_for_timeout(500); check(z.locator("#finFx").count() == 1, "and closing it goes back to the finish screens"); z.evaluate("() => document.getElementById('finFx').remove()")
+    # the showcase and the badges KAJZEN gives
+    z.evaluate("() => { const d = demoState(); d.settings = { ...d.settings, onboarded: true, name: 'Tobias', username: 'tobias', lang: 'en' }; state = d; state.body.sex = 'male'; state.body.weights = [{ t: Date.now(), kg: 84 }]; numReset(); ui.stack = []; ui.profTab = 'profile'; tab('profile'); }"); z.wait_for_timeout(500)
+    check(z.locator("#showcase .kpst").count() == 3 and "Strongest exercise" in z.locator("#showLift").inner_text() and z.evaluate("() => showLift().id === rankAll().filter((x) => !x.none).sort((a, b) => b.score - a.score)[0].exId"), "0.66: the showcase has your three best achievements and your strongest exercise until you choose")
+    z.locator("#showEdit").click(); z.wait_for_timeout(500)
+    for i in (5, 3, 1, 0): z.locator("#showPick button").nth(i).click()
+    pick = z.evaluate("() => [state.settings.showBadges.length, topBadges().filter((b, i) => [5, 3, 1].includes(i)).every((b) => state.settings.showBadges.includes(b.id)), document.getElementById('showNote').innerText]"); check(pick[:2] == [3, True] and "Three at most" in pick[2], f"you choose up to three ({pick})")
+    z.locator('[data-act="showLiftPick"][data-v="fav"]').click(); z.locator(".showsheet .btn").click(); z.wait_for_timeout(500)
+    check(z.evaluate("() => [...document.querySelectorAll('#showcase .kpst')].map((e) => e.dataset.id).join() === state.settings.showBadges.join()") and "Most trained exercise" in z.locator("#showLift").inner_text(), "and your most trained exercise instead")
+    check(z.locator("#profRoles").inner_text().strip() == "Founder" and z.evaluate("() => [rolesOf('someone'), rolesOf('@Tobias')]") == [[], ["founder"]], "0.66: the Founder badge stands by the name it is given to, and nobody else's")
+    z.locator("#profRoles .prole").click(); check("given by KAJZEN" in z.locator(".sheet").inner_text(), "tap it to see what it means"); z.locator('.sheet [data-act="modalCancel"]').click(); z.wait_for_timeout(400)
+    seen = z.evaluate("""() => { const pv = privacy(); const out = []; for (const [b, l] of [[true, true], [false, true], [true, false], [false, false]]) { const h = showcaseHtml(false, (k) => (k === 'badges' ? b : k === 'lifts' ? l : true)); out.push([h.includes('kpst'), h.includes('showLift'), h.includes('<button')]); } return out; }""")
+    check(seen == [[True, True, False], [False, True, False], [True, False, False], [False, False, False]], f"others only see the parts you share ({seen})")
+    check(ze == [], f"no errors in the 0.66 screens {ze[:2]}"); zc.close()
 
     b.close()
 
