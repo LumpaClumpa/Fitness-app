@@ -701,7 +701,7 @@ button.pbtn:active{transform:scale(.97)}
 .ffdots{position:absolute;top:calc(20px + env(safe-area-inset-top));left:24px;right:112px;display:flex;gap:6px;z-index:1}
 .ffdots i{flex:1;height:4px;border-radius:2px;background:var(--raised2);transition:background .3s}
 .ffdots i.on{background:var(--fg)}
-.finfx[data-k="done"] .ffdots,.finfx[data-k="done"] .ffskip,.finfx[data-k="done"] .ffgo{visibility:hidden}
+.finfx[data-k="done"] .ffdots,.finfx[data-k="done"] .ffskip{visibility:hidden} /* 0.69: Continue shows on Training finished too, since nothing goes on by itself */
 .ffskip{position:absolute;top:calc(2px + env(safe-area-inset-top));right:12px;height:44px;padding:0 12px;font-size:15px;color:var(--muted);z-index:1}
 .ffgo{position:absolute;left:24px;right:24px;bottom:calc(24px + env(safe-area-inset-bottom));width:auto;z-index:1}
 .sumhold>*{opacity:0}
@@ -10943,7 +10943,7 @@ const PRIVACY_UPDATED = { en: '28 December 2026', da: '28. december 2026', v: '0
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
-    ['KAJZEN Training Club has no server and no account. Everything you enter stays on this phone. The app sends nothing to the developers or to anyone else.', 'KAJZEN Training Club har ingen server og ingen konto. Alt, hvad du skriver, bliver på denne telefon. Appen sender intet til udviklerne eller til andre.']]],
+    ['KAJZEN Training Club has no server and no account. Everything you enter stays on this phone. The app sends nothing to the developers or to anyone else. The one exception is a backup to your own server, which you can turn on yourself.', 'KAJZEN Training Club har ingen server og ingen konto. Alt, hvad du skriver, bliver på denne telefon. Appen sender intet til udviklerne eller til andre. Den eneste undtagelse er en backup til din egen server, som du selv kan slå til.']]],
   ['Who is responsible', 'Hvem er ansvarlig', [
     [`KAJZEN Training Club is made by Tobias Sejer Lind and Victor Aaby Aaes. Contact: ${PRIVACY_CONTACT}`, `KAJZEN Training Club er lavet af Tobias Sejer Lind og Victor Aaby Aaes. Kontakt: ${PRIVACY_CONTACT}`]]],
   ['What the app keeps, and where', 'Hvad appen gemmer, og hvor', [
@@ -10963,6 +10963,7 @@ const PRIVACY = [
     ['A copy of the app itself so it works offline, with its font. It holds no personal data. The font is part of the app, so nothing is fetched from Google Fonts or any other site.', 'En kopi af selve appen, så den virker offline, med dens skrifttype. Den indeholder ingen personlige data. Skrifttypen er en del af appen, så intet hentes fra Google Fonts eller noget andet sted.']]],
   ['What the app sends', 'Hvad appen sender', [
     ['Nothing. There are no ads, no trackers and no cookies. The usage analytics switch is off by default, and nothing is sent in this version even when it is on.', 'Intet. Der er ingen reklamer, ingen sporing og ingen cookies. Kontakten for brugsstatistik er slået fra fra start, og intet bliver sendt i denne version, heller ikke når den er slået til.'],
+    ['Server backup, only if you choose it (Settings › Data › Server backup): you type in the address of your own server and log in there. Then your whole profile, workouts, splits, weight, goals and pictures, is sent to that server when you tap Back up now, or after each change if you turn on automatic backup. It goes only to the server you typed in, never to us. Your password is sent only to that server to log in and is not saved; the login it gives back is kept on this phone until you log out. Restore backup fetches it back from there.', 'Backup på server, kun hvis du vælger det (Indstillinger › Data › Backup på server): du skriver adressen på din egen server og logger ind der. Så bliver hele din profil, træninger, splits, vægt, mål og billeder, sendt til den server, når du trykker Tag backup nu, eller efter hver ændring, hvis du slår automatisk backup til. Den går kun til den server, du har skrevet, aldrig til os. Din adgangskode sendes kun til den server for at logge ind og gemmes ikke; det login, den giver tilbage, gemmes på telefonen, til du logger ud. Gendan backup henter den tilbage derfra.'],
     ['The muscle pictures are drawn by the app itself, so showing them loads nothing from anywhere.', 'Muskelbillederne tegnes af appen selv, så der hentes intet, når de vises.'],
     ['Your country is suggested from your phone’s language setting. That happens on the phone.', 'Dit land bliver foreslået ud fra telefonens sprogindstilling. Det sker på telefonen.'],
     ['The web version does not connect to Apple Health.', 'Webversionen forbinder ikke til Apple Health.'],
@@ -10993,6 +10994,7 @@ function vPrivacyPolicy() {
 const VERSION = '0.69';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
   ['0.69', '2026-12-28', 'Tobias', [
+    ['The privacy policy describes the backup to your own server: what is sent, where, and only when you choose it', 'Privatlivspolitikken beskriver backup til din egen server: hvad der sendes, hvortil, og kun når du vælger det', 'o'],
     ['The text under your card in setup is much shorter', 'Teksten under dit kort i opsætningen er meget kortere', 'o'],
     ['Lateral Raise with dumbbells is ranked too: the weight of one dumbbell, each side, with sets up to 20 reps', 'Sideløft med håndvægte får også en rank: vægten af én håndvægt, hver side, med sæt op til 20 reps'],
     ['Tap an achievement wherever it is, on your profile, in the showcase, on a profile others see or in a recap, to see what it means. The count next to them opens all of them', 'Tryk på en præstation, hvor den end er, på din profil, i Fremhævet, på en profil andre ser eller i en opsummering, for at se, hvad den betyder. Tallet ved siden af åbner dem alle'],

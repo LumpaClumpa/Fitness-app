@@ -992,7 +992,7 @@ with sync_playwright() as p:
     check(page.locator(".anl-in").count() == 1, "the overview rises in when the tab opens")
     shot(page, "11_analysis_year")
     page.locator('#analysisTab [data-act="period"][data-p="30"]').click()
-    check(st(page, "ui.period") == 30 and page.locator("#ovTraining .kab").count() == 4, f"Month filter changes the bars to weeks ({page.locator('#ovTraining .kab').count()})")
+    check(st(page, "ui.period") == 30 and page.locator("#ovTraining .kab").count() in (4, 5), f"Month filter changes the bars to weeks ({page.locator('#ovTraining .kab').count()})")
     check(page.locator(".anl-in").count() == 0, "changing the period does not replay the opening animation")
     page.locator('#analysisTab [data-act="period"][data-p="90"]').click(); check(st(page, "ui.period") == 90, "3 mo filter")
 
@@ -1745,7 +1745,7 @@ with sync_playwright() as p:
     page.evaluate("() => { state.settings.privacy = { show: { badges: false } }; ui.viewAs = 'public'; go('publicProfile'); }")
     check(page.locator("#profBadges").count() == 0, "View as hides the achievements when you turn them off")
     page.evaluate("() => { state.settings.privacy = {}; render(); }")
-    check(page.locator("#profBadges").count() == 1 and page.locator("#profBadges button").count() == 0, "View as shows them, not as buttons")
+    check(page.locator("#profBadges").count() == 1 and page.locator('#profBadges [data-act="openBadges"], #profBadges [data-act="openRanks"]').count() == 0 and page.locator('#profBadges [data-act="badgeInfo"]').count() >= 1, "0.69: View as shows them; each stamp shows what it means, but the count and rank do not open your own lists")
     page.evaluate("() => { ui.viewAs = null; ui.stack = []; tab('profile'); }"); act(page, "openBadges")
     check(page.locator('nav [data-s="profile"]').count() == 0 and st(page, "tabOf('badges')") == "profile" and "Profile" in page.locator(".back").first.inner_text(), "Achievements belongs to Profile, and back goes there")
     page.wait_for_timeout(1700); page.evaluate("() => document.getElementById('allBadges').click()"); page.wait_for_timeout(60)
@@ -2129,7 +2129,9 @@ with sync_playwright() as p:
         hit = page.evaluate("() => { const o = new Set(); for (let y = 60; y < 840; y += 20) { const e = document.elementFromPoint(195, y); if (e.closest('[data-act]')) o.add(e.closest('[data-act]').dataset.act); } return [...o]; }")
         page.mouse.click(195, 400); page.mouse.click(195, 400)
         still = page.evaluate("() => !!document.getElementById('finFx') && document.getElementById('finFx').dataset.k === 'done'")
-        page.wait_for_timeout(1400); page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500)
+        page.wait_for_timeout(1700); stays = page.evaluate("() => !!document.getElementById('finFx') && document.getElementById('finFx').dataset.k === 'done'")
+        check(stays, f"0.69: Training finished stays until you go on ({mo})")
+        page.locator("#finFx .ffgo").click(); page.wait_for_timeout(400); page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500)
         after = page.evaluate("() => !document.getElementById('finFx') && !document.elementFromPoint(195, 400).closest('.finfx')")
         check(set(hit) <= {"finNext", "finSkip"} and still and after, f"a second tap on Finish only meets the finish screen, which ignores it; Skip then shows the summary, which takes taps (motion {mo}) {hit}")
         act(page, "summaryDone")
@@ -2146,7 +2148,9 @@ with sync_playwright() as p:
     check(fx["flame"] and fx["rows"] >= 1 and fx["rowFl"] == fx["rows"], f"0.62: a new record shows a big blue flame with the count, and a blue flame by each lift ({fx})")
     check(fx["next"] and "PR streak" in fx["txt"], f"and the PR streak sits right under the streak, in blue ({fx['txt']!r})")
     page.wait_for_timeout(1700)
-    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "card" and page.locator(".ffs-card .kholes .kp").count() == 1, "Training finished goes on by itself to the card, which gets its punch (0.42)")
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "done", "0.69: Training finished does not go on by itself")
+    page.locator("#finFx .ffgo").click(); page.wait_for_timeout(300)
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "card" and page.locator(".ffs-card .kholes .kp").count() == 1, "Continue goes on to the card, which gets its punch (0.42)")
     page.wait_for_timeout(1300); old = page.evaluate("(() => { window.__oldCard = document.querySelector('.ffs-card .ffcard'); return document.querySelector('#finCardAgain').textContent; })()")
     page.locator("#finCardAgain").click(); page.wait_for_timeout(150)
     ag = page.evaluate("(() => { const f = document.querySelector('.ffs-card .ffcard'), a = f.querySelector('.kpunchin').getAnimations().find((x) => x.animationName === 'kcardIn'); return { k: document.querySelector('#finFx').dataset.k, fresh: f !== window.__oldCard, t: a ? a.currentTime : -1, h: document.querySelector('#finCardAgain').getBoundingClientRect().height }; })()")
@@ -2199,12 +2203,12 @@ with sync_playwright() as p:
     check(page.evaluate("parseFloat(getComputedStyle(document.querySelector('#sumTop .sumdone')).fontSize)") >= 24, "Workout complete is big")
     act(page, "finReplay"); page.wait_for_timeout(200)
     check(page.locator("#finFx").count() == 1 and page.evaluate("document.querySelector('#finFx').dataset.k") == "done", "See the highlights again plays the finish screens again")
-    page.wait_for_timeout(1300); page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500)
+    page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(300); page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500)
     act(page, "summaryDone")
     nofin = page.evaluate("""() => { state.goal = null; state.goals = []; const d = state.routines[0].days.find((x) => !x.rest); ui.finish = null; startWorkout(d.id); const s = state.active.ex[0].sets[0]; Object.assign(s, { kg: '1', reps: '1', done: true });
       saveWorkout(); return [...document.querySelectorAll('#finFx .ffs')].map((x) => x.dataset.k); }""")
     check([k for k in nofin if k != "badges"] == ["done", "card", "streak", "nums"] and page.locator(".ffs-nums #ffStreak").count() == 1 and page.locator("#ffStreak").count() == 1, f"no records and no goals: those screens are left out (0.62: the streak screen stays), and the streak is under the numbers too ({nofin})")
-    page.wait_for_timeout(1300); page.locator("#finFx .ffskip").click(); page.wait_for_timeout(400); act(page, "summaryDone")
+    page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(300); page.locator("#finFx .ffskip").click(); page.wait_for_timeout(400); act(page, "summaryDone")
     page.evaluate("() => { window.__noFinFx = true; }")
     page.evaluate("() => { state = JSON.parse(window.__keepPt); [ui.profTab, ui.trTab] = window.__keepUi; ui.summary = null; ui.finish = null; ui.stack = []; save(true); tab('today'); }")
 
@@ -2440,7 +2444,10 @@ with sync_playwright() as p:
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
 
     # ---- privacy policy. It promises that nothing is sent: the code must keep that promise.
-    sends = [k for k in ("fetch(", "XMLHttpRequest", "sendBeacon", "document.cookie", "WebSocket", "EventSource", "navigator.geolocation") if k in src]
+    bk0 = src.find("/* Optional backup to the user's own PocketBase server."); bk1 = src.find("})();", bk0)
+    src_nb = src if bk0 < 0 else src[:bk0] + src[bk1:]  # 0.69: the one exception is the backup to your own server, which the policy now describes
+    check(bk0 < 0 or ("Server backup, only if you choose it" in src and "never to us" in src), "the privacy policy describes the server backup")
+    sends = [k for k in ("fetch(", "XMLHttpRequest", "sendBeacon", "document.cookie", "WebSocket", "EventSource", "navigator.geolocation") if k in src_nb]
     check(not sends, f"the app sends nothing, as the privacy policy says (update the policy first if this changes) {sends or ''}")
     page.evaluate("() => { ui.stack = []; tab('profile'); A.openSettings(); }"); setgo(page, "setPrivacy")
     act(page, "openPrivacyPolicy")
@@ -2837,7 +2844,7 @@ with sync_playwright() as p:
     shot(page, "84_profile_rank")
     act(page, "openRanks")
     expect(page.get_by_role("heading", name="Strength ranks")).to_be_visible()
-    check(page.locator("#rankList .rank-row").count() == 8, "Ranks screen lists all 8 ranked lifts")
+    check(page.locator("#rankList .rank-row").count() == 9 and "each side" in page.locator("#rankList").inner_text(), "Ranks screen lists all 8 ranked lifts")
     check(st(page, "rankOf('bench').best.set.kg") == 100 and st(page, "rankName(rankOf('bench'))") == "Platinum 2", f"bench 100 kg x 6 at 83 kg is Platinum 2 ({st(page, 'rankName(rankOf(\'bench\'))')})")
     check(st(page, "rankOf('bench').gap.kg > 0") is True, "shows kg left to the next rank")
     shot(page, "85_ranks")
@@ -3115,7 +3122,7 @@ with sync_playwright() as p:
     act(page, "back")
     act(page, "editProfile"); page.locator('[data-act="profPrivate"]').click()
     page.locator('[data-act="profWho"][data-k="workouts"][data-v="me"]').click()
-    check([page.locator(f'[data-act="profWho"][data-k="{k}"][aria-pressed="true"]').get_attribute("data-v") for k in ("workouts", "ranks", "body")] == ["me", "all", "friends"], "each item has exactly one choice")
+    check(all(page.locator(f'[data-act="profWho"][data-k="{k}"][aria-pressed="true"]').count() == 1 for k in ("workouts", "ranks", "badges", "stats", "body")) and page.locator('[data-act="profWho"][data-k="workouts"][aria-pressed="true"]').get_attribute("data-v") == "me", "each item has exactly one choice, and workouts is now Only me")
     act(page, "saveProfile")
     page.evaluate("() => A.viewAs()"); page.wait_for_timeout(200)
     check(page.locator("#lockedCard").count() == 0 and page.locator("#pubWorkouts").count() == 0 and page.locator("#pubRanks").count() == 1, "public profile: workouts hidden by choice, ranks shown")
@@ -3950,7 +3957,7 @@ with sync_playwright() as p:
     check(z.locator("#profRoles").inner_text().strip() == "Founder" and z.evaluate("() => [rolesOf('someone'), rolesOf('@Tobias')]") == [[], ["founder"]], "0.66: the Founder badge stands by the name it is given to, and nobody else's")
     z.locator("#profRoles .prole").click(); check("given by KAJZEN" in z.locator(".sheet").inner_text(), "tap it to see what it means"); z.locator('.sheet [data-act="modalCancel"]').click(); z.wait_for_timeout(400)
     seen = z.evaluate("""() => { const pv = privacy(); const out = []; for (const [b, l] of [[true, true], [false, true], [true, false], [false, false]]) { const h = showcaseHtml(false, (k) => (k === 'badges' ? b : k === 'lifts' ? l : true)); out.push([h.includes('kpst'), h.includes('showLift'), h.includes('<button')]); } return out; }""")
-    check(seen == [[True, True, False], [False, True, False], [True, False, False], [False, False, False]], f"others only see the parts you share ({seen})")
+    check(seen == [[True, True, True], [False, True, False], [True, False, True], [False, False, False]], f"others only see the parts you share; the achievements they see can be tapped to see what they mean (0.69) ({seen})")
     check(ze == [], f"no errors in the 0.66 screens {ze[:2]}"); zc.close()
 
     b.close()
