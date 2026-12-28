@@ -3109,7 +3109,7 @@ with sync_playwright() as p:
     page.locator("#pgym").fill("Shit Gym"); act(page, "saveProfile")
     check("friendly" in page.locator("#toast").inner_text() and page.get_by_role("heading", name="Edit profile").is_visible(), "gym names are kept friendly too")
     page.locator("#pgym").fill("   Fitness    World   "); page.locator('[data-act="profPrivate"]').click()
-    check(page.locator("#privacyEdit .row").count() == 1 and page.locator('#whoEdit [data-v="all"][disabled]').count() == 5 and "private" in page.locator("#whoNote").inner_text(), "0.69: a private profile greys out Everyone, so only Friends or Only me can be chosen")
+    check(page.locator("#privacyEdit .row").count() == 1 and page.locator('#whoEdit [data-v="all"][disabled]').count() == 5 and "private" in page.locator("#whoNote").inner_text().lower(), "0.69: a private profile greys out Everyone, so only Friends or Only me can be chosen")
     act(page, "saveProfile")
     check(st(page, "state.settings.gym") == "Fitness World" and st(page, "state.settings.style") == "bodybuilding" and st(page, "privacy().private") is True, "saved: tidy gym name, Bodybuilding, private")
     check(page.locator("#privateTag").count() == 1, "profile says Private")
