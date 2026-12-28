@@ -437,10 +437,16 @@ html[data-theme="light"] .sfield input::placeholder{color:#8E8E93}
 .sheet::before{content:"";align-self:center;width:36px;height:4px;border-radius:2px;background:#47474A;margin-bottom:8px}
 .sheet h2{margin:0;font-size:20px}.sheet p{margin:0 0 8px;color:var(--muted)}
 .sheet>*,.sheet::before{flex-shrink:0} /* a tall sheet scrolls; its buttons and handle never get squeezed */
-/* the torn ticket (0.66): Today stays behind the workout that rolls out, the two halves lie in front of it */
-.tkfx{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));pointer-events:none;overflow:hidden}
-.tkfx.tkover{z-index:17}
-.tkfx,.mghost{background:none!important} /* the page's own background rule would reach the host */
+/* the card reader (0.70): Today and your card lie behind the workout that opens from the slot, the reader lies in front of it */
+.rdfx{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));pointer-events:none;overflow:hidden}
+.rdfx.rdover{z-index:17}
+.rdfx,.mghost{background:none!important} /* the page's own background rule would reach the host */
+.rdlip{position:absolute;left:0;top:0;border-radius:999px;overflow:hidden;display:flex;align-items:center;justify-content:center;will-change:transform,opacity}
+.rdlip span{white-space:nowrap}
+.rdlip i{position:absolute;left:12px;right:12px;top:50%;height:2px;margin-top:-1px;border-radius:1px;opacity:0}
+.rdlip .rdslit{background:var(--bg)}
+.rdedge{position:absolute;top:0;height:1px;background:var(--fg);opacity:0}
+html[data-theme="light"] .rdedge{background:rgba(0,0,0,.35)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px - var(--vfix,0px));transform:translate(-50%,10px) scale(.96);background:var(--raised2);border:1px solid var(--line2);padding:12px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .2s var(--exit);z-index:30;max-width:90%;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.4)}
 .toast.undo{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 16px;width:max-content;text-align:left}
 .toast.undo button{flex:none;min-height:44px;padding:0 14px;font-weight:700;font-size:15px;color:var(--fg);border-radius:10px;text-decoration:underline;text-underline-offset:3px}
@@ -1676,6 +1682,9 @@ html:not([data-theme="light"]) .kface:is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.kc17
 .kholes{display:grid;grid-template-columns:repeat(var(--hc),calc(var(--hs) * var(--u)));gap:calc(var(--hg) * var(--u))}
 .kholes i{width:calc(var(--hs) * var(--u));height:calc(var(--hs) * var(--u));border-radius:50%;border:1.5px solid rgba(255,255,255,.32);box-sizing:border-box}
 .kholes i.on{border:0;background:#fff;box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.kholes i.live{position:relative} /* 0.70: today's spot while a workout is going */
+.kholes .klive{position:absolute;left:50%;top:50%;width:160%;height:160%;transform:translate(-50%,-50%) rotate(-90deg);overflow:visible;pointer-events:none}
+.kholes .klive circle{fill:none;stroke:var(--cring);stroke-width:calc(1.6 * var(--u));vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0;stroke-linecap:round}
 .kc8 .kholes i,.kc9 .kholes i{border-color:#C7C7CC}.kc8 .kholes i.on,.kc9 .kholes i.on{background:#000;box-shadow:none}
 .kcount{font-size:calc(12 * var(--u));color:var(--csub)}.kcount b{color:var(--cfg)}
 .kqr{display:flex;flex-direction:column;align-items:center;gap:calc(5 * var(--u));flex:none}
@@ -4368,6 +4377,14 @@ const cardFx = (n) => ({ 8: 'gem', 13: 'gem', 14: 'gem', 15: 'gem', 16: 'drift',
 const punchDay = (w) => startOfDay(w.start); // a day gives one punch at most, so many short workouts can't fill a card
 const punchCount = () => keep('punches', () => new Set(state.history.map(punchDay)).size);
 const punchedToday = () => state.history.some((w) => punchDay(w) === startOfDay(Date.now()));
+// 0.70: while a workout is going, today's spot on your card has a ring around it: the next hole, or today's punch if you have trained today already.
+// The punch itself only comes when the workout is saved. -1: no ring (no workout, someone else's card, or today's punch is on the card before)
+function liveHole(c) {
+  const a = state.active; if (!a || !c || c.w !== punchCount()) return -1;
+  const day = startOfDay(a.start); if (!state.history.some((w) => punchDay(w) === day)) return c.done < c.size ? c.done : -1;
+  return c.done > 0 && day === Math.max(...state.history.map(punchDay)) ? c.done - 1 : -1;
+}
+const KLIVE = '<svg class="klive" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" pathLength="1"/></svg>'; // the ring: one thin stroke in the card's own colour
 function cardOf(w) { // the card for w punches: number, punches on it, stars after Galaxy
   let n = 1; while (n < TOP_CARD && w >= cardStart(n + 1)) n++;
   const over = w - cardStart(n), size = n < TOP_CARD ? CARD_SIZES[n - 1] : STAR_EVERY, done = n < TOP_CARD ? over : over % STAR_EVERY;
@@ -4414,7 +4431,7 @@ function holesHtml(c, o = {}) {
   let h = '';
   const TOOL = '<svg class="ktool" viewBox="0 0 44 66" aria-hidden="true"><rect x="4" y="0" width="36" height="40" rx="8" fill="#d1d1d6" stroke="#8e8e93" stroke-width="1.5"/><rect x="16" y="38" width="12" height="22" rx="3" fill="#aeaeb2"/><circle cx="22" cy="62" r="5.5" fill="#636366"/></svg>';
   for (let i = 0; i < c.size; i++) h += o.punch && i === c.done - 1 ? `<i class="kp"><b class="khole"></b><b class="kburst"></b><b class="kchad"></b>${TOOL}</i>`
-    : i < c.done ? `<i class="${o.pop && i === c.done - 1 ? 'on newp' : 'on'}"></i>` : '<i></i>';
+    : i === o.live ? `<i class="${i < c.done ? 'on ' : ''}live">${KLIVE}</i>` : i < c.done ? `<i class="${o.pop && i === c.done - 1 ? 'on newp' : 'on'}"></i>` : '<i></i>';
   const [hc, hs, hg] = holesFor(c.size, o.big ? 'big' : 'back');
   return `<div class="kholes${o.big ? ' big' : ''}" style="--hc:${hc};--hs:${hs};--hg:${hg}" aria-hidden="true">${h}</div>`;
 }
@@ -4581,7 +4598,7 @@ addEventListener('resize', () => { const st = document.getElementById('kgStage')
 // I3Guide "After setup and in Help": the same guide on its own page, opened from Help › How your card works
 function vCardGuide() { return `<main class="screen kgpage" id="cardGuidePage">${kBack(L('Back', 'Tilbage'))}${cardGuideHtml()}</main>`; }
 function cardTodayHtml(c) { // the same card as on the profile: a tap turns it, and only the back counts the punches
-  return `<div class="kpflipw">${cardFlip(c, { id: 'todayCard', cls: 'ktoday' })}${cardWorksBtn()}${cardSinceBtn()}${cardStreakBtn()}${cardPunchBtn()}</div>`;
+  return `<div class="kpflipw">${cardFlip(c, { id: 'todayCard', cls: 'ktoday', live: liveHole(c) })}${cardWorksBtn()}${cardSinceBtn()}${cardStreakBtn()}${cardPunchBtn()}</div>`;
 }
 
 const ICON = {
@@ -6547,7 +6564,7 @@ function vProfile() {
     <header class="kph"><div class="hbrow"><span class="hbl"><button class="iconbtn kpgear" data-act="openSettings" aria-label="${L('Settings', 'Indstillinger')}">${svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 20, 1.8)}</button></span><span class="kphr"><button class="iconbtn kpmore" id="profMore" data-act="profMore" aria-haspopup="dialog" aria-label="${L('Edit profile, view as, share card', 'Rediger profil, vis som, del kort')}">${svg('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', 20, 1.8)}</button>${helpTop('profile')}</span></div>
       <div class="headrow kptitle"><h1 class="title">${L('Profile', 'Profil')}</h1><div class="ptabs"><div class="seg" role="group" aria-label="${L('Profile or analysis', 'Profil eller analyse')}">${[['profile', L('Profile', 'Profil')], ['analysis', L('Analysis', 'Analyse')]].map(([v, l]) => `<button data-act="profTab" data-v="${v}" aria-pressed="${(ui.profTab || 'profile') === v}">${l}</button>`).join('')}</div></div></div></header>
     ${ui.profTab === 'analysis' ? analysisHtml() : `
-    <section class="kprofcard" aria-label="${L('Your card', 'Dit kort')}"><div class="kpflipw">${cardFlip(c)}${rankBtn}${cardWorksBtn()}${cardSinceBtn()}${cardStreakBtn()}${cardPunchBtn()}<button class="kpturn${ui.cardBack ? ' on' : ''}" id="turnCard" data-act="flipCard" aria-controls="cardFlip" aria-label="${L('Turn the card', 'Vend kortet')}">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}</button></div></section>
+    <section class="kprofcard" aria-label="${L('Your card', 'Dit kort')}"><div class="kpflipw">${cardFlip(c, { live: liveHole(c) })}${rankBtn}${cardWorksBtn()}${cardSinceBtn()}${cardStreakBtn()}${cardPunchBtn()}<button class="kpturn${ui.cardBack ? ' on' : ''}" id="turnCard" data-act="flipCard" aria-controls="cardFlip" aria-label="${L('Turn the card', 'Vend kortet')}">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}</button></div></section>
     <section class="arabout kpabout" id="aboutMe" aria-label="${L('About you', 'Om dig')}">
       <div class="pavrow">${P.avatar}<div class="pid"><div class="pname">${P.name}${s.country ? flagSvg(s.country, 22) : ''}${P.tag || ''}</div>
         ${s.username ? `<button class="phandle" id="handle" data-act="editProfile">@${esc(s.username)}</button>` : ''}</div></div>
@@ -9367,6 +9384,9 @@ const FAQ = {
     ['What does the number after a workout count?', 'Hvad tæller tallet efter en træning?',
       'Every workout in your history, also the ones you imported. The bar shows how far you are to the next milestone. Delete a workout and it no longer counts.',
       'Alle træninger i din historik, også dem du har importeret. Bjælken viser, hvor langt du er mod næste milepæl. Sletter du en træning, tæller den ikke med længere.'],
+    ['What happens when I start a workout?', 'Hvad sker der, når jeg starter en træning?',
+      'Start workout on Today turns the button into a card reader. Your card turns to its punches, today’s spot gets a ring around it, and the card slides into the reader; the workout opens from its slot, and the clock runs from your tap. The ring shows that a workout is going. Nothing is punched yet: today’s punch comes when you finish and save the workout, so a discarded workout leaves no punch. Trained already today? Then the ring goes around today’s punch. With Reduced animations the workout just fades in.',
+      'Start træning på I dag gør knappen til en kortlæser. Dit kort vender om til klippene, dagens plads får en ring om sig, og kortet glider ned i læseren; træningen åbner fra sprækken, og uret går fra dit tryk. Ringen viser, at en træning er i gang. Der bliver ikke klippet endnu: dagens klip kommer, når du afslutter og gemmer træningen, så en kasseret træning giver intet klip. Har du allerede trænet i dag, kommer ringen om dagens klip. Med Reducerede animationer toner træningen bare frem.'],
     ['What happens when I finish a workout?', 'Hvad sker der, når jeg afslutter en træning?',
       'A few screens you tap through: Training finished, the punch on your card, your week with its stamps and your streak, any new records, the workout in numbers, and how much closer you got to your goals, with your streak under it. Tap anywhere or Continue for the next one, or Skip to go straight to the summary.',
       'Et par skærme, du trykker dig igennem: Træning færdig, klippet i dit kort, din uge med stempler og din streak, eventuelle nye rekorder, træningen i tal, og hvor meget tættere du kom på dine mål, med din streak nedenunder. Tryk hvor som helst eller på Fortsæt for den næste, eller Spring over for at gå direkte til opsummeringen.'],
@@ -11265,6 +11285,9 @@ function vPrivacyPolicy() {
 /* ---------- changelog ---------- */
 const VERSION = '0.69';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.70', '2026-12-28', 'Tobias', [
+    ['Starting a workout checks you in: Start workout turns into a card reader, your card turns to its punches and slides into it, today’s spot gets a ring, and the workout opens from the reader’s slot, lit in your card’s colour. The ring stays on your card while you train; the punch itself comes when the workout is saved. Resume workout does the same, a bit faster, and the torn ticket is gone', 'Når du starter en træning, tjekker du ind: Start træning bliver til en kortlæser, dit kort vender om til klippene og glider ned i den, dagens plads får en ring, og træningen åbner fra læserens sprække, der lyser i dit korts farve. Ringen bliver på dit kort, mens du træner; selve klippet kommer, når træningen gemmes. Fortsæt træning gør det samme, bare lidt hurtigere, og den revne billet er væk'],
+  ]],
   ['0.69', '2026-12-28', 'Tobias', [
     ['See who has the longest weekly streak: on the Arena, choose Streak to see the top three, Global or among Friends, each with their weeks in a row and your own place. The leaderboard can rank by streak too', 'Se, hvem der har den længste ugentlige streak: på Arena vælger du Streak for at se de tre øverste, Global eller blandt venner, hver med deres uger i træk og din egen plads. Ranglisten kan også rangere efter streak'],
     ['Carbon looks like carbon fibre now and no longer like Black: a bigger weave with a cool sheen, everywhere the card shows', 'Karbon ligner nu kulfiber og ikke længere Sort: en større vævning med en kølig glans, overalt hvor kortet vises', 'o'],
@@ -11879,7 +11902,7 @@ function applyLang() {
 
 /* ---------- motion ----------
    A screen animates only when it changes: go() slides the new one in from the right, back() from the left, a tab cross-fades
-   with a small rise, the workout comes up from below (from its ticket on Today it rolls out of the tear, see tearTicket); then its blocks rise one after another and hero numbers count up.
+   with a small rise, the workout comes up from below (from its ticket on Today your card goes into a reader and the workout opens from its slot, see readerPlay); then its blocks rise one after another and hero numbers count up.
    A re-render on the same screen (typing, ticking a set, a timer, a switch) never replays that. Instead what changed moves
    from where it was: a fold or dropdown glides to its new height and its chevron turns, the pill in a switch slides,
    a toggle's knob travels, the workout bar fills; what is new fades in (.ap), what was already there stays still. */
@@ -11914,7 +11937,7 @@ function enterScreen(prev) {
   if (prev && prev.startsWith('recap:') && ui.screen === 'recap') return; // the next story slide: only its body moves
   const dir = ui.screen === 'recap' && navDir === 'push' ? 'up' : navDir || 'tab', cls = 'scr-' + dir + (dir === 'tab' && tabSlide ? tabSlide : ''); // the recap is a story: it comes up
   tabSlide = null;
-  if (dir === 'tear') { m.classList.remove('enter'); return; } // tearTicket moves the whole screen
+  if (dir === 'reader') { m.classList.remove('enter'); return; } // readerPlay opens the whole screen
   if (ui.tour) return; // 0.62: during the tour the screen is simply there, so the light lands on its target at once
   [...$app.children].filter((el) => !el.matches('nav.tabs,.ppwrap,.finfx')).forEach((el) => {
     el.classList.add(cls);
@@ -11930,68 +11953,87 @@ function enterScreen(prev) {
   if (dir === 'tab') { const t = $app.querySelector('nav.tabs [aria-current="page"]'); if (t) t.classList.add('tbump'); }
   clearTimeout(enterT); enterT = setTimeout(() => m.classList.remove('enter', 'stgon'), 1700); // done: drop the layers
 }
-/* The ticket tears (0.66). Start and Resume on Today's ticket rip its lower half off along the dashed line; the workout rolls out of the
-   tear like a dropdown, as wide as the ticket, and then grows to the whole screen while the day's name lands in the header.
-   The workout is the real screen from the first frame. Today and the two halves are pictures in closed shadow roots, like a closed sheet. */
-let tearFx = null;
-function ticketGrab(el) { // before the render: take Today and measure the ticket; null when there is no ticket to tear
-  const hero = el && el.closest && el.closest('#hero.ticket'), line = hero && hero.querySelector('.tear');
-  if (!line || ui.screen !== 'today' || ui.tour || calm()) return null;
-  const r = hero.getBoundingClientRect(), y = line.getBoundingClientRect().top + 1, h2 = hero.querySelector('.hero-day');
-  if (y < 0 || y > innerHeight + vfix) return null;
-  const g = { hero, y, left: r.left, top: r.top, w: r.width, h: r.height, scroll: scrollY, title: textBox(h2), page: document.createElement('div') };
-  g.half = [hero.cloneNode(true), hero.cloneNode(true)];
+/* The card reader (0.70). Start and Resume on Today's ticket: the button flattens into a card reader, your card lifts off Today and
+   turns over to its punches, today's spot gets a ring drawn around it, and the card slides down into the slot. The slot lights in the
+   card's colour and the workout opens up and down from it. About 1.26 s; Resume a bit faster. Nothing is punched here: a punch only
+   counts when the workout is saved, so the ring stays on the card while the workout is going (liveHole) and the finish punches it.
+   The workout is the real screen from the first frame. Today, the card and the reader are pictures in closed shadow roots, like a closed sheet.
+   Reduced animations: the workout fades in over Today in 220 ms. */
+let readerFx = null;
+const RD = (() => { // the reader's easings, as in the approved draft
+  const bez = (x1, y1, x2, y2) => { const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const X = (t) => ((ax * t + bx) * t + cx) * t, Y = (t) => ((ay * t + by) * t + cy) * t, dX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x) => { if (x <= 0) return 0; if (x >= 1) return 1; let t = x; for (let i = 0; i < 8; i++) { const d = dX(t); if (Math.abs(d) < 1e-6) break; t -= (X(t) - x) / d; } return Y(Math.min(1, Math.max(0, t))); }; };
+  const cl = (x) => Math.min(1, Math.max(0, x));
+  return { glide: bez(.16, 1, .3, 1), out: bez(.2, .8, .2, 1), std: bez(.4, 0, .2, 1), inout: bez(.65, 0, .35, 1), in: bez(.55, 0, .9, .5), cl, seg: (t, a, b) => cl((t - a) / (b - a)), mix: (a, b, p) => a + (b - a) * p, dur: 1260 };
+})();
+function readerGrab(el) { // before the render: take Today and measure the card and the button; null when there is no reader to play
+  const btn = el && el.closest && el.closest('#hero [data-act="start"], #hero [data-act="resume"]');
+  if (!btn || ui.screen !== 'today' || ui.tour) return null;
+  const vh = innerHeight + vfix, b = btn.getBoundingClientRect(), flip = $app.querySelector('.kflip.ktoday'), kc = flip && flip.querySelector('.kc');
+  const g = { calm: calm(), vh, scroll: scrollY, page: document.createElement('div') };
+  if (!g.calm) {
+    if (!kc || b.top < 0 || b.bottom > vh) return null;
+    const r = flip.getBoundingClientRect(), cs = getComputedStyle(btn);
+    Object.assign(g, { btn, flip, card: flip.cloneNode(true), c: { x: r.left, y: r.top, w: r.width, h: r.height }, b: { x: b.left, y: b.top, w: b.width, h: b.height }, sy: b.top + b.height / 2,
+      acc: getComputedStyle(kc).getPropertyValue('--cring').trim() || '#fff', label: btn.textContent, font: `${cs.fontWeight} ${cs.fontSize}/1 ${cs.fontFamily}`, ink: cs.color, face: cs.backgroundColor });
+  }
   g.page.className = 'app'; g.page.append(...$app.childNodes);
   return g;
 }
-function textBox(el) { // where the words are, not their box; null when they take more than one line or are cut short
-  const q = document.createRange(); q.selectNodeContents(el); const b = q.getBoundingClientRect(), cs = getComputedStyle(el), size = parseFloat(cs.fontSize);
-  return b.width && b.height < size * 1.9 && el.scrollWidth <= el.clientWidth + 1 ? { x: b.left, y: b.top, w: b.width, h: b.height, size, txt: el.textContent, font: cs.fontFamily, weight: cs.fontWeight } : null;
-}
-function tornEdge(w, y, side) { // the ticket's outline with a ragged edge at y; side -1: the upper half, 1: the lower half. Both follow the same edge
-  const R = 9, arc = [0, 1, 2, 3, 4, 5].map((i) => [R * Math.sin(i * Math.PI / 10), R * Math.cos(i * Math.PI / 10)]), pts = arc.map(([x, d]) => [x, y + side * d]);
-  for (let x = R + 5, i = 1; x < w - R - 3; x += 5 + 3 * Math.abs(Math.sin(i * 2.3)), i++) pts.push([x, y + (i % 2 ? 1 : -1) * (1 + 1.8 * Math.abs(Math.sin(i * 1.7)))]);
-  pts.push(...arc.slice().reverse().map(([x, d]) => [w - x, y + side * d]));
-  const far = side < 0 ? -1 : 2000; pts.push([w, far], [0, far]);
-  return `polygon(${pts.map(([x, v]) => x.toFixed(1) + 'px ' + v.toFixed(1) + 'px').join(',')})`;
-}
-function tearTicket(g, ms) { // after the render: the workout is the screen, now it comes out of the ticket
-  const head = $app.querySelector('.wk-top'), t = $app.querySelector('.wk-title .t'); if (!head || !t) return;
-  const vh = innerHeight + vfix, app = $app.getBoundingClientRect(), H = Math.max(app.height, vh), hb = head.getBoundingClientRect().bottom, k = Math.min(1, g.w / app.width), up = g.y - hb * k, ty = g.y - g.top; // k: the workout is printed as wide as the ticket
-  const layer = (cls) => { const host = document.createElement('div'); host.className = 'tkfx ' + cls; host.setAttribute('aria-hidden', 'true'); host.inert = true; const root = ghostRoot(host);
-    const st = document.createElement('style'); st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}.half .tear::before,.half .tear::after{display:none!important}'; root.appendChild(st); return [host, root]; };
-  const [back, backRoot] = layer('tkunder'), [front, frontRoot] = layer('tkover');
-  g.page.style.cssText = `position:absolute;left:0;right:0;top:${-g.scroll}px`; g.hero.style.visibility = 'hidden'; backRoot.appendChild(g.page);
-  const halves = g.half.map((h, i) => { const box = document.createElement('div'); box.className = 'home half';
-    box.style.cssText = `display:block;position:absolute;padding:0;min-height:0;left:${g.left}px;top:${g.top}px;width:${g.w}px;height:${g.h}px;transform-origin:100% ${ty}px`;
-    h.style.cssText = `width:100%;height:100%;box-sizing:border-box;margin:0;clip-path:${tornEdge(g.w, ty, i ? 1 : -1)}`; box.appendChild(h); return box; });
-  frontRoot.append(...halves);
-  const to = g.title && textBox(t); let name = null;
-  if (to && to.txt === g.title.txt) { // the name leaves the ticket and lands in the header
-    const a = g.title; name = document.createElement('div'); name.textContent = a.txt; halves[0].querySelector('.hero-day').style.visibility = 'hidden';
-    name.style.cssText = `position:absolute;left:${a.x}px;top:${a.y}px;font:${a.weight} ${a.size}px/${a.h}px ${a.font};white-space:nowrap;color:var(--fg);transform-origin:50% 50%`; frontRoot.appendChild(name);
-  }
-  document.body.insertBefore(back, $app); document.body.appendChild(front);
-  const anims = [], play = (el, frames) => { const a = el.animate(frames, { duration: ms, fill: 'both' }); anims.push(a); return a; };
-  const FALL = 'cubic-bezier(.5,0,.9,.6)', ROLL = 'cubic-bezier(.35,0,.25,1)', RISE = 'cubic-bezier(.45,0,.15,1)', from = `translateY(${up}px) scale(${k})`, cut = (top, seen, rad) => `inset(${top}px 0px ${Math.max(0, H - seen)}px 0px round 0px 0px ${rad}px ${rad}px)`;
-  // 1. rip: it gives at the left first and hangs by its right corner, then it falls
-  halves.forEach((h) => play(h.querySelector('.tear'), [{ clipPath: 'inset(-4px 0 -4px 0)' }, { clipPath: 'inset(-4px 0 -4px 100%)', offset: 0.24 }, { clipPath: 'inset(-4px 0 -4px 100%)' }]));
-  play(halves[1], [{ transform: 'none', easing: 'ease-in' }, { transform: 'rotate(-1.6deg)', offset: 0.1 }, { transform: 'rotate(-2.4deg)', offset: 0.15, easing: 'ease-in' }, { transform: 'translate(0px,3px) rotate(-7deg)', offset: 0.28, easing: FALL }, { transform: `translate(-16px,${vh - g.y + 60}px) rotate(-22deg)`, offset: 0.74 }, { transform: `translate(-16px,${vh - g.y + 60}px) rotate(-22deg)` }]);
-  const dim = themeNow() === 'light' ? 0.4 : 1, lift = (px, a) => `drop-shadow(0 3px ${px}px rgba(0,0,0,${a * dim}))`; // they lift off the page as they come apart
-  halves.forEach((h, i) => play(h, [{ filter: lift(0, 0) }, { filter: lift(i ? 14 : 5, i ? 0.6 : 0.45), offset: 0.2 }, { filter: lift(i ? 14 : 5, i ? 0.6 : 0.45) }]));
-  // 2. the workout rolls out of the tear, 3. and rises to become the screen
-  play($app, [{ transform: from, transformOrigin: '50% 0' }, { transform: from, transformOrigin: '50% 0', offset: 0.58, easing: RISE }, { transform: 'translateY(0px) scale(1)', transformOrigin: '50% 0' }]);
-  play($app, [{ clipPath: cut(hb, hb, 18) }, { clipPath: cut(hb, hb, 18), offset: 0.2, easing: ROLL }, { clipPath: cut(hb, (vh - up) / k, 18), offset: 0.58, easing: RISE }, { clipPath: cut(0, vh, 0) }]);
-  play($app, [{ backgroundColor: 'var(--fill)' }, { backgroundColor: 'var(--fill)', offset: 0.58 }, { backgroundColor: 'var(--bg)', offset: 0.9 }, { backgroundColor: 'var(--bg)' }]);
-  play(halves[0], [{ transform: 'none' }, { transform: 'none', offset: 0.58, easing: RISE }, { transform: `translateY(${hb - g.y}px)` }]);
-  play(halves[0], [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0, offset: 0.86 }, { opacity: 0 }]);
-  play(back, [{ opacity: 1 }, { opacity: 1, offset: 0.45 }, { opacity: 0, offset: 0.8 }, { opacity: 0 }]);
-  if (name) { const a = g.title, dx = to.x + to.w / 2 - a.x - a.w / 2, dy = to.y + to.h / 2 - a.y - a.h / 2;
-    play(name, [{ transform: 'none' }, { transform: 'none', offset: 0.58, easing: RISE }, { transform: `translate(${dx}px,${dy}px) scale(${to.size / a.size})` }]);
-    play(t, [{ opacity: 0 }, { opacity: 0 }]); }
-  const fx = { t: 0, anims }; tearFx = fx;
-  fx.done = () => { clearTimeout(fx.t); anims.forEach((a) => a.cancel()); back.remove(); front.remove(); if (tearFx === fx) tearFx = null; };
-  anims[2].onfinish = fx.done; fx.t = setTimeout(fx.done, ms + 300);
+function readerPlay(g, ms) { // after the render: the workout is the screen, now the card goes into the reader and the workout opens from it
+  const vh = g.vh, A = $app.getBoundingClientRect(), H = Math.max(A.height, vh), app = $app.style, light = themeNow() === 'light';
+  const layer = (cls) => { const host = document.createElement('div'); host.className = 'rdfx ' + cls; host.setAttribute('aria-hidden', 'true'); host.inert = true; const root = ghostRoot(host);
+    const st = document.createElement('style'); st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'; root.appendChild(st); return [host, root]; };
+  const mk = (parent, tag, cls, css, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; parent.appendChild(e); return e; };
+  const [back, backRoot] = layer('rdunder');
+  g.page.style.cssText = `position:absolute;left:0;right:0;top:${-g.scroll}px`; backRoot.appendChild(g.page);
+  document.body.insertBefore(back, $app); app.setProperty('background-color', 'var(--bg)');
+  const fx = { raf: 0, t: 0, els: [back], calm: g.calm }; readerFx = fx;
+  fx.done = () => { cancelAnimationFrame(fx.raf); clearTimeout(fx.t); if (fx.anim) fx.anim.cancel(); fx.els.forEach((e) => e.remove()); ['clip-path', 'background-color'].forEach((p) => app.removeProperty(p));
+    const bd = $app.querySelector('.wk-body'); if (bd) bd.style.removeProperty('transform'); if (readerFx === fx) readerFx = null; };
+  if (g.calm) { fx.anim = $app.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }); fx.anim.onfinish = fx.done; fx.t = setTimeout(fx.done, 520); return; }
+  // the card, under the workout; everything below the slot is inside the reader
+  g.flip.style.visibility = 'hidden'; g.btn.style.visibility = 'hidden';
+  const [mid, midRoot] = layer('rdunder rdcard'), [front, frontRoot] = layer('rdover');
+  mid.style.clipPath = `inset(0 0 ${vh - g.sy}px 0)`;
+  g.card.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+  const wrap = mk(midRoot, 'div', 'kpflipw', `position:absolute;left:${g.c.x}px;top:${g.c.y}px;width:${g.c.w}px;transform-origin:50% 0;will-change:transform`);
+  wrap.appendChild(g.card);
+  const inner = g.card.querySelector('.kflipin'), turned = inner.classList.contains('turned');
+  // today's spot: the next hole, or today's punch on a second workout the same day. It gets a ring, never a punch
+  fx.spot = liveHole(cardInfo()); const hole = [...g.card.querySelectorAll('.kbk .kholes i')][fx.spot]; let ring = null;
+  if (hole && !hole.querySelector('.klive')) { hole.classList.add('live'); hole.insertAdjacentHTML('beforeend', KLIVE); ring = hole.querySelector('.klive circle'); ring.style.strokeDashoffset = '1'; }
+  fx.drawn = !!ring; fx.punched = !!hole && hole.classList.contains('on'); // what the tests can see of the card: the ring is drawn now, or it was there already (Resume)
+  // the reader: the button you pressed, flattened to a lip with a slot in it
+  const lip = mk(frontRoot, 'div', 'rdlip', `background:${g.face}`), lbl = mk(lip, 'span', '', `font:${g.font};color:${g.ink}`, g.label), slit = mk(lip, 'i', 'rdslit'), led = mk(lip, 'i', 'rdled', `background:${g.acc};box-shadow:0 0 6px ${g.acc}${light ? '' : ';filter:saturate(2.5) brightness(.92)'}`); // on the white reader of dark mode a pale card colour is made deeper, so the light shows
+  const eT = mk(frontRoot, 'i', 'rdedge', `left:${A.left}px;width:${A.width}px`), eB = mk(frontRoot, 'i', 'rdedge', `left:${A.left}px;width:${A.width}px`);
+  document.body.insertBefore(mid, $app); document.body.appendChild(front); fx.els.push(mid, front);
+  const { seg, mix, cl } = RD, cx = A.left + A.width / 2, k = 0.88, ch = g.c.h * k, top1 = g.sy - ch - 10, top3 = g.sy - ch * 0.26, dk = light ? 0.16 : 0.5, ck = light ? 0.22 : 0.6;
+  const frame = (t) => { // t: ms on the reader's own 1.26 s
+    const pf = RD.out(seg(t, 40, 300)); g.page.style.opacity = 1 - pf; g.page.style.transform = `translateY(${-6 * pf}px)`; // Today steps back
+    // the lip: the button's size → a reader 54 px narrower than the screen and 10 px high, on the button's centre line; then a line across the screen
+    const pl = RD.glide(seg(t, 60, 400)), pr = RD.glide(seg(t, 830, 1150)), w = mix(mix(g.b.w, A.width - 54, pl), A.width, pr), h = mix(mix(g.b.h, 10, pl), 2, pr), s = t < 0 ? 1 : 1 - 0.03 * Math.sin(Math.PI * seg(t, 0, 130));
+    Object.assign(lip.style, { left: cx - w / 2 + 'px', top: g.sy - h / 2 + 'px', width: w + 'px', height: h + 'px', transform: `scale(${s})`, opacity: 1 - seg(t, 900, 1060), boxShadow: `0 ${8 * pl}px ${18 * pl}px rgba(0,0,0,${dk * pl})` });
+    lbl.style.opacity = 1 - seg(t, 50, 170); slit.style.opacity = seg(t, 220, 380); led.style.opacity = seg(t, 760, 800) * (1 - seg(t, 920, 1040));
+    // the card: lifts, turns over, waits for the ring, then goes in
+    const pm = RD.std(seg(t, 80, 470)), pi = RD.in(seg(t, 590, 830)), dip = 3 * Math.sin(Math.PI * seg(t, 480, 560));
+    const y = mix(mix(g.c.y, top1, pm), top3, pi) + dip, sc = mix(1, k, pm), x = g.c.x + g.c.w * (1 - sc) / 2;
+    wrap.style.transform = `translate(${x - g.c.x}px,${y - g.c.y}px) scale(${sc})`;
+    inner.style.transform = `rotateY(${turned ? 180 : 180 * RD.inout(seg(t, 100, 470))}deg)`;
+    const lift = Math.sin(Math.PI * cl(pm * 0.5 + pi * 0.5)) * (1 - pi * 0.6);
+    wrap.style.filter = `drop-shadow(0 ${10 * lift}px ${18 * lift}px rgba(0,0,0,${ck * lift}))`;
+    if (ring) ring.style.strokeDashoffset = String(1 - RD.out(seg(t, 480, 680))); // the ring draws itself where the punch would go
+    // the workout opens up and down from the slot
+    const pv = RD.glide(seg(t, 830, 1250)), y0 = g.sy * (1 - pv), y1 = g.sy + (vh - g.sy) * pv, eo = t < 830 ? 0 : 1 - seg(t, 950, 1250);
+    app.setProperty('clip-path', `inset(${y0 - A.top}px 0px ${Math.max(0, H - (y1 - A.top))}px 0px)`);
+    const bd = $app.querySelector('.wk-body'); if (bd) bd.style.transform = `translateY(${mix(10, 0, pv)}px)`;
+    eT.style.cssText += `;top:${y0}px;opacity:${eo}`; eB.style.cssText += `;top:${y1 - 1}px;opacity:${eo}`;
+  };
+  const S = RD.dur / ms, t0 = performance.now();
+  const step = (now) => { const t = (now - t0) * S; if (t >= RD.dur) { fx.done(); return; } frame(t); fx.raf = requestAnimationFrame(step); };
+  frame(0); fx.raf = requestAnimationFrame(step); fx.t = setTimeout(fx.done, ms + 400);
+  fx.seek = (t) => { cancelAnimationFrame(fx.raf); clearTimeout(fx.t); if (t >= RD.dur) fx.done(); else frame(t); }; // for pictures of a moment: stop and show t
 }
 const apKey = (el) => el.dataset.ak || el.id;
 const expKey = (el) => el.id || [el.dataset.act, el.dataset.id, el.dataset.m, el.dataset.r, el.dataset.s].filter(Boolean).join(':');
@@ -12070,7 +12112,7 @@ function render() {
   const view = ui.screen + (ui.screen === 'recap' && ui.recap ? ':' + ui.recap.i : '');
   const fresh = view !== lastView, prev = lastView;
   lastView = view;
-  if (fresh && tearFx) tearFx.done(); // you left before the workout was all the way up
+  if (fresh && readerFx) readerFx.done(); // you left before the workout was all the way open
   if (fresh) enterScreen(prev); else if (snap) sameScreen(snap);
   pillSegs($app, !fresh && snap ? snap.seg : null);
   navDir = null;
@@ -12084,16 +12126,16 @@ function render() {
 /* ============================================================
    THE BRAIN: actions (what happens when X happens)
    ============================================================ */
-function openWorkoutScreen(el, ms) { // el: the button you tapped; on Today's ticket it tears the ticket
-  const g = ticketGrab(el);
-  ui.stack = []; ui.screen = 'workout'; navDir = g ? 'tear' : 'up'; render();
-  if (g) { window.scrollTo(0, 0); tearTicket(g, ms); }
+function openWorkoutScreen(el, ms) { // el: the button you tapped; on Today's ticket your card goes into the reader
+  const g = readerGrab(el);
+  ui.stack = []; ui.screen = 'workout'; navDir = g ? 'reader' : 'up'; render();
+  if (g) { window.scrollTo(0, 0); readerPlay(g, ms); }
 }
 function beginWorkout(w, el) {
   if (state.active) { toast(L('Finish or discard your current workout first', 'Afslut eller kassér din igangværende træning først')); ui.stack = []; ui.screen = 'workout'; render(); return; }
   ui.openEx = {}; ui.pickDay = {}; ui.dayMenu = {};
   state.active = { id: uid(), restEnd: null, restDur: 0, changed: false, start: Date.now(), ...w };
-  save(true); openWorkoutScreen(el, 820); window.scrollTo(0, 0);
+  save(true); openWorkoutScreen(el, RD.dur); window.scrollTo(0, 0);
 }
 function normalizeSS(list) { // supersets must be neighbours; drop links that no longer are
   const ids = [...new Set(list.map((x) => x.ss).filter(Boolean))];
@@ -12121,6 +12163,7 @@ function recWarnSheet(dayId) {
     <button class="btn-quiet" data-act="modalCancel" id="recNotNow">${L('Not now', 'Ikke nu')}</button>
     <button class="btn-quiet" data-act="recNever" data-id="${esc(dayId)}" id="recNever">${L('Don’t warn me again', 'Advar mig ikke igen')}</button>`, '#recAnyway');
 }
+const heroStart = (dayId) => [...document.querySelectorAll('#hero [data-act="start"]')].find((b) => b.dataset.id === dayId) || null; // 0.70: Train anyway on Today goes through the reader too
 function startWorkout(dayId, el) {
   const d = dayById(dayId);
   if (!d || d.rest || !d.ex.length) { toast(L('This day has no exercises', 'Denne dag har ingen øvelser')); return; }
@@ -13942,12 +13985,12 @@ const A = {
   },
   // home
   start: (d, el) => { closeModal(); if (!d.anyway && recWarnFor(d.id).length) return recWarnSheet(d.id); startWorkout(d.id, el); }, // 0.69: a warning first when the day's muscles still need rest
-  recAnyway(d) { closeModal(); startWorkout(d.id); },
+  recAnyway(d) { closeModal(); startWorkout(d.id, heroStart(d.id)); },
   serverBackup() {}, // the Server backup row is handled by its own click listener (the server backup script), which catches the tap first
-  recNever(d) { state.settings.recWarn = false; save(); closeModal(); startWorkout(d.id); toast(L('No more rest warnings. Turn them on again under Settings › Training', 'Ingen flere hvile-advarsler. Slå dem til igen under Indstillinger › Træning')); },
+  recNever(d) { state.settings.recWarn = false; save(); closeModal(); startWorkout(d.id, heroStart(d.id)); toast(L('No more rest warnings. Turn them on again under Settings › Training', 'Ingen flere hvile-advarsler. Slå dem til igen under Indstillinger › Træning')); },
   toggleRecWarn() { state.settings.recWarn = state.settings.recWarn === false; save(); render(); },
   repeat: (d) => repeatWorkout(d.id),
-  resume(d, el) { closeModal(); openWorkoutScreen(el, 560); },
+  resume(d, el) { closeModal(); openWorkoutScreen(el, 940); },
   minimize() { ui.stack = []; ui.screen = 'today'; navDir = 'tab'; render(); window.scrollTo(0, 0); },
   skipTo(d) { const r = activeRoutine(); if (!r) return; r.next = Number(d.i); r.rest = startOfDay(Date.now()); save(true); render(); },
   // splits

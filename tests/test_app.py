@@ -3491,24 +3491,62 @@ with sync_playwright() as p:
     page.evaluate("() => A.setMotion({ v: 'on' })")
     page.evaluate("() => { ui.stack = []; tab('today'); }")
 
-    # ---- 0.66: the ticket tears when you start: the lower half falls, the workout rolls out of the tear and becomes the screen
-    page.evaluate("() => { window.__keepTear = JSON.stringify(state); state.active = null; const r = activeRoutine(), i = r.days.findIndex((d) => !d.rest && d.ex.length); r.next = i; r.rest = startOfDay(Date.now()); state.pauses = []; render(); }")
+    # ---- 0.70: starting a workout checks you in: the Start button becomes a card reader, your card turns to its punches, today's spot gets a ring
+    # (never a punch: that comes when the workout is saved), the card slides into the slot and the workout opens from it
+    page.evaluate("() => { window.__keepTear = JSON.stringify(state); state.active = null; const r = activeRoutine(), i = r.days.findIndex((d) => !d.rest && d.ex.length); r.next = i; r.rest = startOfDay(Date.now()); state.pauses = []; state.history = state.history.filter((w) => punchDay(w) !== startOfDay(Date.now())); numReset(); ui.cardBack = false; render(); }")
     page.wait_for_timeout(1800)
-    TEAR = """() => { const m = document.querySelector('#app main'); return [ui.screen, !!state.active, document.querySelectorAll('.tkfx').length, [...document.querySelectorAll('.tkfx')].every((e) => e.inert && e.getAttribute('aria-hidden') === 'true' && getComputedStyle(e).pointerEvents === 'none'), document.getElementById('app').getAnimations().length > 0, m.className]; }"""
-    tr = page.evaluate("() => { document.querySelector('#hero [data-act=\"start\"]').click(); return (" + TEAR + ")(); }")
-    check(tr[:5] == ["workout", True, 2, True, True] and "scr-" not in tr[5], f"0.66: Start workout tears the ticket: the workout is open and saved at once, and the torn ticket is only an inert picture over it ({tr})")
-    page.wait_for_timeout(1100)
-    left = "() => [document.querySelectorAll('.tkfx').length, document.getElementById('app').getAnimations().length, scrollY, getComputedStyle(document.querySelector('.wk-title .t')).opacity, getComputedStyle(document.getElementById('app')).clipPath]"
+    RDR = """() => { const L = [...document.querySelectorAll('.rdfx')]; return [ui.screen, !!state.active, L.length, L.every((e) => e.inert && e.getAttribute('aria-hidden') === 'true' && getComputedStyle(e).pointerEvents === 'none'), !!readerFx, document.querySelector('#app main').className]; }"""
+    tr = page.evaluate("() => { window.__n0 = punchCount(); window.__tap = Date.now(); document.querySelector('#hero [data-act=\"start\"]').click(); return (" + RDR + ")(); }")
+    check(tr[:5] == ["workout", True, 3, True, True] and "scr-" not in tr[5], f"0.70: Start workout plays the card reader: the workout is open and saved at once, and Today, the card and the reader are only inert pictures over it ({tr})")
+    tr = page.evaluate("() => [Math.abs(state.active.start - window.__tap) < 200, readerFx.spot === cardInfo().done, readerFx.drawn, readerFx.punched, punchCount() === window.__n0, readerFx.calm]")
+    check(tr == [True, True, True, False, True, False], f"the workout clock starts at the tap, and the reader rings today's spot, the next hole, without punching it ({tr})")
+    tr = page.evaluate("() => { readerFx.seek(400); const a = getComputedStyle(document.getElementById('app')).clipPath; readerFx.seek(1100); return [a, getComputedStyle(document.getElementById('app')).clipPath !== a, document.querySelectorAll('.rdfx').length]; }")
+    check(tr[0].startswith("inset(") and tr[1] and tr[2] == 3, f"the workout stays shut in the slot while the card goes in, and opens from it after ({tr})")
+    page.evaluate("() => readerFx && readerFx.seek(1260)")
+    left = "() => [document.querySelectorAll('.rdfx').length, readerFx, scrollY, getComputedStyle(document.getElementById('app')).clipPath, document.getElementById('app').style.cssText, !!document.querySelector('#app .wk-body') && !document.querySelector('#app .wk-body').style.transform]"
     tr = page.evaluate(left)
-    check(tr == [0, 0, 0, "1", "none"], f"0.66: nothing of the ticket is left when the workout has become the screen ({tr})")
-    page.evaluate("() => A.minimize()"); page.wait_for_timeout(500)
-    tr = page.evaluate("() => { document.querySelector('#hero [data-act=\"resume\"]').click(); const n = document.querySelectorAll('.tkfx').length; const d = Math.max(...document.getElementById('app').getAnimations().map((a) => a.effect.getTiming().duration)); A.minimize(); return [n, d < 700, ui.screen, document.querySelectorAll('.tkfx').length, document.getElementById('app').getAnimations().length, document.getElementById('hero').isConnected]; }")
-    check(tr == [2, True, "today", 0, 0, True], f"0.66: Resume workout tears it too, faster, and leaving in the middle of it cleans up at once ({tr})")
-    tr = page.evaluate("() => { document.getElementById('minibar').click(); return [ui.screen, document.querySelectorAll('.tkfx').length, document.querySelector('#app main').classList.contains('scr-up')]; }")
-    check(tr == ["workout", 0, True], f"0.66: the bar at the bottom opens the workout as before ({tr})")
-    tr = page.evaluate("() => { A.minimize(); state.settings.motion = 'less'; applyMotion(); document.querySelector('#hero [data-act=\"resume\"]').click(); const r = [ui.screen, document.querySelectorAll('.tkfx').length, getComputedStyle(document.querySelector('#app main')).animationName]; state.settings.motion = 'on'; applyMotion(); return r; }")
-    check(tr == ["workout", 0, "fade"], f"0.66: with reduced animations nothing tears, the workout just fades in ({tr})")
-    page.evaluate("() => { state = JSON.parse(window.__keepTear); save(true); A.setMotion({ v: 'system' }); ui.stack = []; tab('today'); }")
+    check(tr == [0, None, 0, "none", "", True], f"0.70: nothing of the reader is left when the workout is open ({tr})")
+    page.locator('#app [data-act="toggleSet"]').first.click(); page.wait_for_timeout(200)
+    check(st(page, "state.active.ex.some((e) => e.sets.some((x) => x.done))") and re.match(r"0:0\d", page.locator("#elapsed").inner_text() or ""), f"the workout can be used right away, and its clock counts from the tap ({page.locator('#elapsed').inner_text()})")
+    page.evaluate("() => { state.active.ex.forEach((e) => e.sets.forEach((x) => { x.done = false; })); A.minimize(); }"); page.wait_for_timeout(500)
+    tr = page.evaluate("() => { const hs = [...document.querySelectorAll('#todayCard .kbk .kholes i')], i = hs.findIndex((e) => e.classList.contains('live')); return [document.querySelectorAll('#todayCard .kholes i.live').length, i === cardInfo().done, hs[i] && hs[i].classList.contains('on'), punchCount() === window.__n0, !!hs[i] && !!hs[i].querySelector('svg.klive circle')]; }")
+    check(tr == [1, True, False, True, True], f"0.70: while the workout is going, your card shows a ring around today's spot, not a punch ({tr})")
+    tr = page.evaluate("() => { document.querySelector('#hero [data-act=\"resume\"]').click(); const r = [document.querySelectorAll('.rdfx').length, readerFx.spot === cardInfo().done, readerFx.drawn]; A.minimize(); return [...r, ui.screen, document.querySelectorAll('.rdfx').length, readerFx, document.getElementById('app').style.cssText, document.getElementById('hero').isConnected]; }")
+    check(tr == [3, True, False, "today", 0, None, "", True], f"0.70: Resume workout goes through the reader too, with the ring already there, and leaving in the middle of it cleans up at once ({tr})")
+    tr = page.evaluate("() => { document.getElementById('minibar').click(); return [ui.screen, document.querySelectorAll('.rdfx').length, document.querySelector('#app main').classList.contains('scr-up')]; }")
+    check(tr == ["workout", 0, True], f"the bar at the bottom opens the workout as before ({tr})")
+    tr = page.evaluate("() => { discardWorkout(); return [punchCount() === window.__n0, document.querySelectorAll('#todayCard .kholes i.live').length, ui.screen]; }")
+    check(tr == [True, 0, "today"], f"0.70: a discarded workout leaves no punch and no ring ({tr})")
+    page.wait_for_timeout(400)
+    # a second workout the same day: the ring goes around today's punch
+    tr = page.evaluate("""() => { const d = activeRoutine().days.find((x) => !x.rest && x.ex.length); state.history.push({ id: 'rdtoday', name: d.name, dayId: d.id, start: Date.now() - 3 * 3600000, end: Date.now() - 2 * 3600000, ex: d.ex.map((e) => ({ exId: e.exId, sets: [{ kg: 20, reps: 10, done: true }] })) });
+      numReset(); const r = activeRoutine(); r.next = r.days.indexOf(d); r.rest = startOfDay(Date.now()); save(true); ui.stack = []; tab('today'); window.__n1 = punchCount();
+      document.querySelector('#hero [data-act="start"]').click(); return [punchedToday(), readerFx.spot === cardInfo().done - 1, readerFx.drawn, readerFx.punched]; }""")
+    check(tr == [True, True, True, True], f"0.70: a second workout the same day rings today's punch, which is already on the card ({tr})")
+    page.evaluate("() => { readerFx && readerFx.seek(1260); A.minimize(); }"); page.wait_for_timeout(400)
+    tr = page.evaluate("() => { const hs = [...document.querySelectorAll('#todayCard .kbk .kholes i')], i = hs.findIndex((e) => e.classList.contains('live')); return [i === cardInfo().done - 1, hs[i] && hs[i].classList.contains('on'), punchCount() === window.__n1]; }")
+    check(tr == [True, True, True], f"and Today's card keeps the ring around that punch, and adds none ({tr})")
+    page.evaluate("() => { discardWorkout(); state.history = state.history.filter((w) => w.id !== 'rdtoday'); numReset(); save(true); render(); }"); page.wait_for_timeout(400)
+    # reduced animations: no reader, the workout fades in over Today in 220 ms
+    tr = page.evaluate("() => { state.settings.motion = 'less'; applyMotion(); document.querySelector('#hero [data-act=\"start\"]').click(); const an = document.getElementById('app').getAnimations(); const r = [ui.screen, !!state.active, document.querySelectorAll('.rdfx').length, readerFx && readerFx.calm, an.length, an[0] && an[0].effect.getTiming().duration, an[0] && JSON.stringify(an[0].effect.getKeyframes().map((k) => k.opacity))]; return r; }")
+    check(tr == ["workout", True, 1, True, 1, 220, '["0","1"]'], f"0.70: with reduced animations there is no reader, the workout fades in over Today in 220 ms ({tr})")
+    page.wait_for_timeout(500)
+    tr = page.evaluate("() => { const r = [document.querySelectorAll('.rdfx').length, readerFx, document.getElementById('app').getAnimations().length]; discardWorkout(); return r; }")
+    check(tr == [0, None, 0], f"and the fade is gone when it is done ({tr})")
+    page.wait_for_timeout(300)
+    tr = page.evaluate("() => { const mm = window.matchMedia; window.matchMedia = (q) => q.includes('reduce') ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm.call(window, q); state.settings.motion = 'system'; applyMotion(); document.querySelector('#hero [data-act=\"start\"]').click(); const r = [calm(), document.querySelectorAll('.rdfx').length, readerFx && readerFx.calm]; readerFx && readerFx.done(); discardWorkout(); window.matchMedia = mm; return r; }")
+    check(tr == [True, 1, True], f"and the same when the phone asks for reduced motion ({tr})")
+    page.evaluate("() => { state.settings.motion = 'on'; applyMotion(); }"); page.wait_for_timeout(300)
+    # the rest warning still comes first when the day's muscles are not recovered, and Train anyway goes through the reader
+    tr = page.evaluate("""() => { window.__noRecWarn = false; const d = dayById(document.querySelector('#hero [data-act="start"]').dataset.id);
+      state.history.push({ id: 'rdrec', name: d.name, dayId: d.id, start: Date.now() - 2 * 3600000, end: Date.now() - 3600000, ex: d.ex.map((e) => ({ exId: e.exId, sets: [1, 2, 3, 4, 5].map(() => ({ kg: 60, reps: 10, done: true })) })) });
+      numReset(); ui.stack = []; tab('today'); document.querySelector('#hero [data-act="start"]').click(); return [recWarnFor(d.id).length > 0, !!state.active, !!document.getElementById('recWarnList'), document.querySelectorAll('.rdfx').length]; }""")
+    check(tr == [True, False, True, 0], f"0.70: the rest warning still comes before the reader when muscles are not recovered ({tr})")
+    page.locator("#recAnyway").click()
+    tr = page.evaluate("() => [!!state.active, ui.screen, document.querySelectorAll('.rdfx').length, !!readerFx]")
+    check(tr == [True, "workout", 3, True], f"and Train anyway puts the card in the reader ({tr})")
+    page.evaluate("() => { readerFx && readerFx.seek(1260); window.__noRecWarn = true; }")
+    page.evaluate("() => { state = JSON.parse(window.__keepTear); save(true); numReset(); A.setMotion({ v: 'system' }); ui.stack = []; tab('today'); }")
 
     # long text without spaces never makes the page wider than a small phone
     page.set_viewport_size({"width": 320, "height": 568})

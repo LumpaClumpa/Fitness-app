@@ -1,5 +1,7 @@
 # The ticket tears when a workout starts (0.66)
 
+**Replaced in 0.70** by the card reader (draft A, Indtjekning): the Start button becomes a card reader, the card turns to its punches, today's spot gets a ring (the punch comes when the workout is saved), the card slides into the slot and the workout opens from it. See `readerPlay` in index.html.
+
 **Why:** starting a workout should feel like having your ticket torn at the door. Until now the workout just slid up.
 
 **What you see (about 0.8 s):**
