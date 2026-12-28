@@ -4250,6 +4250,72 @@ with sync_playwright() as p:
     check(seen == [[True, True, True], [False, True, False], [True, False, True], [False, False, False]], f"others only see the parts you share; the achievements they see can be tapped to see what they mean (0.69) ({seen})")
     check(ze == [], f"no errors in the 0.66 screens {ze[:2]}"); zc.close()
 
+    # ---- 0.70: the beeps when a rest is over (AudioContext, <audio>, the Audio Session API and vibration are stand-ins that count their calls) ----
+    SND_STUB = """window.__LOEFT_NOSPLASH = true; window.__noRecWarn = true; window.__noPad = true;
+      window.__snd = { ctx: 0, osc: [], peak: 0, resume: 0, suspend: 0, el: [], vib: [], type: [] }; window.__ctxStuck = false;
+      class FakeCtx { constructor() { __snd.ctx++; this.state = 'suspended'; this.currentTime = 10; this.destination = {}; }
+        resume() { __snd.resume++; if (!window.__ctxStuck) this.state = 'running'; return Promise.resolve(); }
+        suspend() { __snd.suspend++; this.state = 'suspended'; return Promise.resolve(); }
+        createOscillator() { const o = { frequency: { value: 0 }, connect() {}, start: (t) => __snd.osc.push([o.frequency.value, Math.round((t - this.currentTime) * 1000)]), stop() {} }; return o; }
+        createGain() { return { gain: { value: 0, setValueAtTime() {}, linearRampToValueAtTime: (v) => { __snd.peak = Math.max(__snd.peak, v); } }, connect() {} }; } }
+      window.AudioContext = FakeCtx; window.webkitAudioContext = FakeCtx;
+      window.Audio = function (src) { const el = { src, muted: false, currentTime: 0, play() { __snd.el.push(el.muted ? 'muted' : 'play'); return Promise.resolve(); }, pause() {} }; return el; };
+      Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (p) => { __snd.vib.push(p.join()); return true; } });
+      if (window.__session !== false) Object.defineProperty(navigator, 'audioSession', { configurable: true, value: { _t: 'auto', get type() { return this._t; }, set type(v) { this._t = v; __snd.type.push(v); } } });"""
+    sdc = b.new_context(viewport={"width": 390, "height": 844}); sdc.add_init_script(SND_STUB); sde = []
+    sd = sdc.new_page(); sd.on("pageerror", lambda e: sde.append(str(e))); sd.goto(URL)
+    SWK = """(snd) => { closeModal(); state = demoState(); state.settings.onboarded = true; state.settings.lang = 'en'; state.settings.rest.on = true; state.settings.rest.sound = snd; state.settings.rest.mini = false;
+      ui.stack = []; ui.modal = null; state.active = { id: 's1', dayId: null, name: 'Push', start: Date.now() - 6e5, restEnd: null, restDur: 0, changed: false, ex: [{ exId: 'bench', min: 6, max: 10, ss: null, note: '', sets: [emptySet('bench'), emptySet('bench')] }] };
+      ui.screen = 'workout'; save(true); render(); __snd.osc = []; __snd.el = []; __snd.vib = []; __snd.type = []; __snd.resume = 0; window.__ctxStuck = false; }"""
+    SND = "() => ({ ...__snd, ctxState: actx && actx.state })"
+    END = "(ms) => { const a = state.active; a.restDur = 60; a.restEx = 0; a.restEnd = Date.now() + ms; a.restMin = false; updateRestBar(); }"
+    sd.evaluate(SWK, True); sd.locator('[data-act="toggleSet"]').first.click()  # a real tap on the tick makes the sound ready
+    s0 = sd.evaluate(SND); check(s0["ctx"] == 1 and s0["ctxState"] == "running" and s0["el"] == ["muted"], f"a tap in a workout makes the audio ready: the context runs, the <audio> element is unlocked without a sound ({s0['ctx']}, {s0['ctxState']}, {s0['el']})")
+    sd.evaluate(SWK, True); sd.evaluate("() => initAudio()"); sd.evaluate(END, 300); sd.wait_for_timeout(900)
+    s1 = sd.evaluate(SND)
+    check(s1["osc"] == [[880, 30], [880, 280], [880, 530]] and 0.08 <= s1["peak"] <= 0.18, f"when a rest is over: three 880 Hz beeps a quarter second apart, a little louder than before ({s1['osc']}, {s1['peak']})")
+    check(s1["vib"] == ["200,100,200"], f"and the phone vibrates where it can ({s1['vib']})")
+    check(s1["type"][:1] == ["playback"], f"the audio session is playback for the beeps, so the iPhone silent switch does not mute them ({s1['type']})")
+    check(sd.locator("#restfull.over").is_visible() and sd.locator("#restfull .rft").inner_text() == "Rest is over" and sd.locator("#rfSkip").inner_text() == "Continue" and not sd.locator("#restfull .rfbtns").is_visible(), "the big rest screen stays and says Rest is over")
+    sd.wait_for_timeout(1700); check(sd.evaluate(SND)["type"][-1] == "auto" and sd.evaluate(SND)["ctxState"] == "suspended", "a moment after, the session is auto again and the context rests, so music from other apps can go on")
+    sd.locator("#rfSkip").click(); sd.wait_for_timeout(450); check(sd.locator("#restfull").is_hidden() and sd.evaluate("() => restOverAt") == 0, "Continue closes it")
+    sd.evaluate(END, 200); sd.wait_for_timeout(600); sd.evaluate("() => { restOverAt = Date.now() - 11000; updateRestBar(); }"); sd.wait_for_timeout(450); check(sd.locator("#restfull").is_hidden(), "and it goes by itself after ten seconds")
+    sd.evaluate(SWK, False); sd.evaluate("() => initAudio()"); sd.evaluate(END, 200); sd.wait_for_timeout(700)
+    s2 = sd.evaluate(SND); check(s2["osc"] == [] and s2["el"] == [] and s2["vib"] == [] and sd.locator("#restfull .rft").inner_text() == "Rest is over", "with Sound and vibration off: no beeps and no vibration, the screen still says it")
+    # the context is suspended and will not wake (iPhone after the background): the <audio> element plays the beeps instead
+    sd.evaluate(SWK, True); sd.evaluate("() => { initAudio(); window.__ctxStuck = true; actx.state = 'interrupted'; }"); sd.evaluate(END, 200); sd.wait_for_timeout(900)
+    s3 = sd.evaluate(SND); check(s3["osc"] == [] and s3["el"] == ["play"] and s3["resume"] >= 1, f"a context that is suspended: it is asked to resume, and the <audio> element plays the same beeps ({s3['el']}, {s3['resume']})")
+    sd.evaluate(SWK, True); sd.evaluate("() => { actx = null; window.AudioContext = window.webkitAudioContext = undefined; }"); sd.evaluate(END, 200); sd.wait_for_timeout(700)
+    check(sd.evaluate(SND)["el"] == ["play"], "no Web Audio at all: the <audio> element plays them")
+    sd.evaluate("() => { const w = beepWav(), d = atob(w.split(',')[1]); window.__wav = [w.slice(0, 22), d.slice(0, 4), d.slice(8, 12), d.length]; }")
+    check(sd.evaluate("() => __wav") == ["data:audio/wav;base64,", "RIFF", "WAVE", 44 + 2 * 10240], f"the beeps for <audio> are a short WAV made in the app ({sd.evaluate('() => __wav')})")
+    sd.close(); sdc.close()
+    # coming back to the app: the context is woken, and a rest that ended a moment ago still beeps; long ago it does not
+    sdc = b.new_context(viewport={"width": 390, "height": 844}); sdc.add_init_script(SND_STUB + " window.__hid = false; Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__hid }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (window.__hid ? 'hidden' : 'visible') });")
+    sd = sdc.new_page(); sd.on("pageerror", lambda e: sde.append(str(e))); sd.goto(URL)
+    sd.evaluate(SWK, True); sd.evaluate("() => { initAudio(); actx.state = 'interrupted'; __snd.resume = 0; window.__hid = true; document.dispatchEvent(new Event('visibilitychange')); window.__hid = false; document.dispatchEvent(new Event('visibilitychange')); }"); sd.wait_for_timeout(100)
+    check(sd.evaluate(SND)["resume"] >= 1 and sd.evaluate(SND)["ctxState"] == "running", "back from the background the audio is woken again")
+    BACK = """(ago) => { clearInterval(tickT); tickT = null; const a = state.active; a.restDur = 60; a.restEx = 0; a.restEnd = Date.now() - ago; __snd.osc = []; __snd.el = []; __snd.vib = []; restOverAt = 0;
+      window.__hid = false; document.dispatchEvent(new Event('visibilitychange')); tickSync(); }"""
+    sd.evaluate(BACK, 3000); sd.wait_for_timeout(500); s4 = sd.evaluate(SND)
+    check(len(s4["osc"]) == 3 and s4["vib"] == ["200,100,200"] and sd.locator("#restfull .rft").inner_text() == "Rest is over", f"back three seconds after the rest ended: it beeps and says Rest is over ({s4['osc']})")
+    sd.evaluate(SWK, True); sd.evaluate(BACK, 60000); sd.wait_for_timeout(500); s5 = sd.evaluate(SND)
+    check(s5["osc"] == [] and s5["el"] == [] and s5["vib"] == [] and sd.locator("#restfull").is_hidden(), "back a minute after: quiet, the workout as it was")
+    sd.close(); sdc.close()
+    # the Test button in Settings › Training, also with Sound and vibration off; an old iPhone (no Audio Session API) uses the <audio> element
+    sdc = b.new_context(viewport={"width": 390, "height": 844}, user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1")
+    sdc.add_init_script("window.__session = false; " + SND_STUB); sd = sdc.new_page(); sd.on("pageerror", lambda e: sde.append(str(e))); sd.goto(URL)
+    sd.evaluate(SWK, True); sd.evaluate("() => { state.active = null; save(true); ui.stack = []; go('settings'); }"); setgo(sd, "setTraining")
+    tb = sd.locator("#restSoundRow #restSoundTest"); check(tb.inner_text() == "Test the sound" and sd.locator('#restSoundRow [data-act="restSound"]').count() == 1, "Settings › Training: Test the sound sits by the Sound and vibration switch")
+    tb.click(); sd.wait_for_timeout(500); s6 = sd.evaluate(SND)
+    check(s6["el"][-1:] == ["play"] and s6["osc"] == [] and s6["vib"] == ["200,100,200"] and s6["type"] == [], f"an iPhone without the Audio Session API: the test plays the beeps through <audio>, which the silent switch does not mute ({s6['el']})")
+    sd.evaluate("() => { state.settings.rest.sound = false; render(); __snd.el = []; }"); sd.locator("#restSoundTest").click(); sd.wait_for_timeout(400)
+    check(sd.evaluate(SND)["el"][-1:] == ["play"], "the test plays also with Sound and vibration off")
+    sd.close(); sdc.close()
+    sdc = b.new_context(viewport={"width": 390, "height": 844}); sdc.add_init_script(SND_STUB); sd = sdc.new_page(); sd.on("pageerror", lambda e: sde.append(str(e))); sd.goto(URL)
+    sd.evaluate(SWK, True); sd.evaluate("() => { state.active = null; save(true); ui.stack = []; go('settings'); }"); setgo(sd, "setTraining"); sd.locator("#restSoundTest").click(); sd.wait_for_timeout(400); s7 = sd.evaluate(SND)
+    check(len(s7["osc"]) == 3 and s7["type"][:1] == ["playback"] and s7["vib"] == ["200,100,200"], f"and on a phone with Web Audio and the Audio Session API, the test plays the three beeps there ({s7['osc']}, {s7['type']})")
+    check(sde == [], f"no errors in the rest sound {sde[:2]}"); sdc.close()
     b.close()
 
 srv.shutdown()

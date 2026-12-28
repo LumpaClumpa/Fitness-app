@@ -2564,6 +2564,12 @@ html:not([data-theme="light"]) .numpad .pk:active,html:not([data-theme="light"])
 #restfull .rfnext .rfn2{font-size:14px;color:var(--ink2)}
 #restfull .rfnext .rfn2:empty{display:none}
 #restfull .btn{margin:auto 0 max(24px,calc(env(safe-area-inset-bottom) + 8px));height:56px;border-radius:28px;font-size:17px;font-weight:700;flex:none}
+#restfull.over .rfarc{stroke:var(--up);transition:stroke-dashoffset .5s ease-out,stroke .3s}
+#restfull.over .rft{color:var(--up)}
+#restfull.over .rfbtns{visibility:hidden}
+@media (prefers-reduced-motion:reduce){#restfull.over .rfarc{transition:none}}
+.sx .sxtest{flex:none;height:32px;padding:0 12px;border:0;border-radius:16px;background:var(--fill2);color:var(--fg);font-size:14px;font-weight:600;white-space:nowrap}
+.sx .sxtest:active{opacity:.6}
 @media (max-height:700px){#restfull .rft{margin-top:8px}#restfull .rfring{margin-top:16px;width:min(240px,calc(100vw - 80px))}#restfull .rfbtns,#restfull .rfnext{margin-top:16px}#restfull .rfc b{font-size:56px}}
 #restbar{cursor:pointer}
 #restbar .restopen{display:block;text-align:left;padding:0;min-width:0}
@@ -4166,7 +4172,7 @@ window.__splT = performance.now();
 <section id="restfull" hidden role="dialog" aria-modal="false" aria-label="Rest">
   <div class="rfgrab" aria-hidden="true"></div>
   <div class="rftop"><span id="rfName"></span><button data-act="restHide" id="rfHide">Hide</button></div>
-  <h2 class="rft">Rest</h2>
+  <h2 class="rft" aria-live="polite">Rest</h2>
   <div class="rfring"><svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="118" class="rfbg"/><circle cx="140" cy="140" r="118" class="rfarc" id="rfArc"/><circle cx="140" cy="140" r="78" class="rfin"/></svg>
     <div class="rfc"><b id="rfTime" role="timer">0:00</b><span id="rfOf"></span></div></div>
   <div class="rfbtns"><button class="chip" data-act="restMinus" aria-label="15 seconds less">−15 s</button><button class="chip" data-act="restPlus" aria-label="15 seconds more">+15 s</button></div>
@@ -5305,19 +5311,91 @@ function plateOutHtml(total, bar) {
     <div class="small ${p.short ? 'danger' : 'muted'}" id="plateNote">${p.short ? L(`Closest: ${fmtNum(p.loaded)} kg (${fmtNum(p.short)} kg short)`, `Tættest på: ${fmtNum(p.loaded)} kg (mangler ${fmtNum(p.short)} kg)`) : L(`Per side · ${fmtNum(p.loaded)} kg in total`, `Pr. side · ${fmtNum(p.loaded)} kg i alt`)}</div>`;
 }
 
-/* ---------- sound when rest ends ---------- */
+/* ---------- sound when rest ends ----------
+   0.70: three short beeps, 880 Hz, 0.12 s each, at 0, 0.25 and 0.5 s, now with a 5 ms fade in and out (no clicks) and a little louder.
+   Why it was rarely heard on iPhone, and what is done about each:
+   - iOS plays Web Audio as "ambient" sound, which the ring/silent switch mutes. The Audio Session API (Safari 16.4+) can say "playback",
+     the only type that sounds with the switch on ("transient" and "ambient" are mixable, and on iOS mixable means muted by the switch).
+     "playback" does not mix, so music from another app pauses: it is set just for the beeps and back to "auto" a second later,
+     with the context suspended, so iOS can let the music go on.
+   - An AudioContext only starts in a tap, and iOS suspends it (or marks it "interrupted") when the app goes to the background.
+     It is made and woken on taps in a workout, and woken again when the app comes back (visibilitychange, pageshow).
+   - If the context is missing or does not run, the same beeps play from a short WAV in an <audio> element, which plays through
+     the silent switch too; it is unlocked once in a tap, so it may play later without one. Old iPhones without the Audio Session API use it always.
+   - In the background or with the screen locked the phone stops the timer: nothing can sound then. Coming back within REST_LATE still beeps. */
 let actx = null;
-function initAudio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { actx = null; } }
-function restDoneAlert() {
-  if (!state.settings.rest.sound) return;
-  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* not supported */ }
-  if (!actx) return;
-  [0, 0.25, 0.5].forEach((t) => {
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(actx.destination);
-    o.start(actx.currentTime + t); o.stop(actx.currentTime + t + 0.12);
+const REST_LATE = 5000; // back later than this after the rest ended: no beeps, it would only startle
+const BEEP = { f: 880, len: 0.12, at: [0, 0.25, 0.5], gain: 0.15, fade: 0.005 };
+const AUD = { el: null, elOk: false, idle: 0, loud: 0 };
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function initAudio() {
+  try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running' && actx.state !== 'closed') { const p = actx.resume(); if (p && p.catch) p.catch(() => {}); } }
+  catch (e) { actx = null; }
+  audioIdle();
+}
+// with the Audio Session API (iPhone, Safari) the context is suspended when quiet, so it never holds on to the phone's audio
+function audioIdle(ms = 2000) {
+  clearTimeout(AUD.idle); if (!navigator.audioSession) return;
+  AUD.idle = setTimeout(() => { try { if (actx && actx.state === 'running') { const p = actx.suspend(); if (p && p.catch) p.catch(() => {}); } } catch (e) { /* gone */ } }, ms);
+}
+function beepWav() { // the same three beeps as a 16 kHz WAV, for the <audio> element
+  const sr = 16000, n = Math.round((BEEP.at[BEEP.at.length - 1] + BEEP.len + 0.02) * sr), b = new DataView(new ArrayBuffer(44 + n * 2));
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); str(36, 'data'); b.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr; let v = 0;
+    BEEP.at.forEach((s) => { const u = t - s; if (u >= 0 && u < BEEP.len) v = Math.sin(2 * Math.PI * BEEP.f * u) * BEEP.gain * Math.min(1, u / BEEP.fade, (BEEP.len - u) / BEEP.fade); });
+    b.setInt16(44 + i * 2, Math.round(v * 32767), true);
+  }
+  let s = ''; const u8 = new Uint8Array(b.buffer); for (let i = 0; i < u8.length; i += 4096) s += String.fromCharCode.apply(null, u8.subarray(i, i + 4096));
+  return 'data:audio/wav;base64,' + btoa(s);
+}
+function beepEl() { if (!AUD.el) { try { AUD.el = new Audio(beepWav()); AUD.el.preload = 'auto'; } catch (e) { AUD.el = null; } } return AUD.el; }
+function audioUnlock() { // in a tap: wake the context, and play the <audio> element once without sound, so it may play later without a tap
+  initAudio();
+  if (AUD.elOk) return; const el = beepEl(); if (!el) return;
+  try { el.muted = true; const p = el.play(); const done = () => { if (!el.muted) return; try { el.pause(); el.currentTime = 0; } catch (e) { /* not loaded */ } el.muted = false; }; // unmuted meanwhile: real beeps, let them play
+    if (p && p.then) p.then(() => { AUD.elOk = true; done(); }, done); else { AUD.elOk = true; done(); } } catch (e) { el.muted = false; }
+}
+function beepWA(c) {
+  const t0 = c.currentTime + 0.03;
+  BEEP.at.forEach((t) => {
+    const o = c.createOscillator(), g = c.createGain(), a = t0 + t, z = a + BEEP.len;
+    o.frequency.value = BEEP.f; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(BEEP.gain, a + BEEP.fade);
+    g.gain.setValueAtTime(BEEP.gain, z - BEEP.fade); g.gain.linearRampToValueAtTime(0, z);
+    o.connect(g); g.connect(c.destination); o.start(a); o.stop(z + 0.01);
   });
 }
+function beepHtml() {
+  const el = beepEl(); if (!el) return;
+  try { el.muted = false; el.currentTime = 0; const p = el.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* not allowed without a tap */ }
+}
+function restBeep() {
+  const S = navigator.audioSession;
+  if (S) { try { S.type = 'playback'; } catch (e) { /* not allowed here */ } clearTimeout(AUD.loud); AUD.loud = setTimeout(() => { try { S.type = 'auto'; } catch (e) { /* gone */ } }, 1500); }
+  audioIdle(1500);
+  const c = actx;
+  if (!c || c.state === 'closed' || (!S && isIOS())) { beepHtml(); return; } // no context, or an iPhone that cannot get past the silent switch with Web Audio
+  if (c.state === 'running') { beepWA(c); return; }
+  let done = false; const go = () => { if (done) return; done = true; if (c.state === 'running') beepWA(c); else beepHtml(); audioIdle(1500); };
+  try { const p = c.resume(); if (p && p.then) p.then(go, go); } catch (e) { go(); }
+  setTimeout(go, 300); // still suspended or interrupted: the <audio> element plays the same beeps
+}
+function restDoneAlert(test) {
+  if (!state.settings.rest.sound && !test) return;
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* not supported */ }
+  restBeep();
+}
+// a tap in a workout (or on Start) unlocks the sound; coming back to the app wakes it again
+document.addEventListener('click', (ev) => {
+  if (!state || !state.settings || !state.settings.rest.sound) return;
+  const b = ev.target && ev.target.closest && ev.target.closest('[data-act]'), k = b ? b.dataset.act : '';
+  if (state.active || ui.screen === 'workout' || /^(start|resume|begin|quick|empty)/i.test(k)) audioUnlock();
+}, true);
+const audioWake = () => { if (!document.hidden && actx && actx.state !== 'running' && actx.state !== 'closed' && state && state.active) initAudio(); };
+document.addEventListener('visibilitychange', audioWake);
+window.addEventListener('pageshow', audioWake);
 
 /* ============================================================
    VIEWS
@@ -9037,7 +9115,7 @@ function vSetTraining() {
   const s = state.settings, R = s.rest;
   return setPage('setTraining', `${sxH('Rest timer', 'Pausetimer')}${sxG(`${sxRow({ t: L('Start after each set', 'Start efter hvert sæt'), sw: switchHtml(R.on, 'restOn', L('Start after each set', 'Start efter hvert sæt')) })}
       ${sxRow({ act: 'openRest', id: 'restDefaultRow', t: L('Default', 'Standard'), v: restTxt(R.secs) })}
-      ${sxRow({ t: L('Sound and vibration', 'Lyd og vibration'), sw: switchHtml(R.sound, 'restSound', L('Sound and vibration', 'Lyd og vibration')) })}`)}
+      ${sxRow({ id: 'restSoundRow', t: L('Sound and vibration', 'Lyd og vibration'), sw: `<button class="sxtest" data-act="restSoundTest" id="restSoundTest">${L('Test the sound', 'Test lyden')}</button>` + switchHtml(R.sound, 'restSound', L('Sound and vibration', 'Lyd og vibration')) })}`)}
     ${sxH('Logging', 'Logning')}${sxG(`${sxRow({ id: 'numpadRow', t: L('Number pad', 'Taltastatur'), s: L('In place of the keyboard in a workout', 'I stedet for tastaturet under træningen'), sw: switchHtml(padOn(), 'toggleNumpad', L('Number pad', 'Taltastatur')) })}
       ${sxRow({ id: 'awakeRow', t: L('Keep the screen on', 'Hold skærmen tændt'), s: awakeCan() ? L('In a workout, so you see the rest timer', 'Under træningen, så du kan se pausetimeren') : L('Not on this phone. iPhone needs iOS 18.4', 'Ikke på denne telefon. iPhone kræver iOS 18.4'), sw: switchHtml(awakeOn(), 'toggleAwake', L('Keep the screen on', 'Hold skærmen tændt')) })}
       ${sxRow({ t: 'Apple Health', s: L('Works in the iPhone app', 'Virker i iPhone-appen'), sw: switchHtml(s.health, 'toggleHealth', 'Apple Health') })}`)}
@@ -9477,8 +9555,8 @@ const FAQ = {
       'In the ⋯ menu on each exercise, together with history, swapping the exercise, how to do it, the weight step, optional sets, moving it, warm-up sets and removing it. Swipe the menu down to close it.',
       'I ⋯-menuen på hver øvelse sammen med historik, byt øvelse, sådan gør du, vægtspring, valgfri sæt, flyt øvelse, opvarmningssæt og fjern øvelse. Swipe menuen ned for at lukke den.'],
     ['How do I change the rest timer?', 'Hvordan ændrer jeg pausetimeren?',
-      'It starts after each ticked set, 3 minutes by default and 1 minute after a warm-up. Change the times, the sound or turn it off under Settings › Training › Default, or tap the line with sets and rest under the exercise. Hide the big rest screen and the next rest comes as the small bar; tap the bar to get the big one back.',
-      'Den starter efter hvert afkrydset sæt, 3 minutter som standard og 1 minut efter opvarmning. Ret tiderne, lyden eller slå den fra under Indstillinger › Træning › Standard, eller tryk på linjen med sæt og pause under øvelsen. Skjuler du den store pauseskærm, kommer næste pause som den lille bar; tryk på baren for at få den store igen.'],
+      'It starts after each ticked set, 3 minutes by default and 1 minute after a warm-up. Change the times, the sound or turn it off under Settings › Training › Default, or tap the line with sets and rest under the exercise. Hide the big rest screen and the next rest comes as the small bar; tap the bar to get the big one back. When the rest is over, the phone beeps three times and the big screen says Rest is over. On iPhone the beeps sound with the silent switch on too, so music from another app may pause for a moment; iPhone web apps can’t vibrate, Android phones also vibrate. Try it with Test the sound next to Sound and vibration. With the screen locked or the app in the background the phone stops the timer, so it can only beep when you come back within a few seconds.',
+      'Den starter efter hvert afkrydset sæt, 3 minutter som standard og 1 minut efter opvarmning. Ret tiderne, lyden eller slå den fra under Indstillinger › Træning › Standard, eller tryk på linjen med sæt og pause under øvelsen. Skjuler du den store pauseskærm, kommer næste pause som den lille bar; tryk på baren for at få den store igen. Når pausen er slut, bipper telefonen tre gange, og den store skærm siger Pausen er slut. På iPhone lyder bippene også med lydløs-knappen slået til, så musik fra en anden app kan holde pause et øjeblik; webapps på iPhone kan ikke vibrere, Android-telefoner vibrerer også. Prøv det med Test lyden ved siden af Lyd og vibration. Med skærmen låst eller appen i baggrunden stopper telefonen timeren, så den kan kun bippe, når du kommer tilbage inden for få sekunder.'],
     ['The machine is taken. What do I do?', 'Maskinen er optaget. Hvad gør jeg?',
       'Tap ⋯ on the exercise and Swap exercise. You see up to six others for the same muscles, the ones you have done before first, with your last numbers. The new one takes the place and the sets that are left. Sets you have ticked stay under the old one. When you finish, you choose if your split should change too.',
       'Tryk på ⋯ på øvelsen og Byt øvelse. Du ser op til seks andre til de samme muskler, dem, du har lavet før, først, med dine sidste tal. Den nye tager pladsen og de sæt, der er tilbage. Sæt med flueben bliver stående under den gamle. Når du afslutter, vælger du, om dit split også skal ændres.'],
@@ -11349,8 +11427,9 @@ const VERSION = '0.69';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
   ['0.70', '2026-12-28', 'Tobias', [
     ['Starting a workout checks you in: Start workout turns into a card reader, your card turns to its punches and slides into it, today’s spot gets a ring, and the workout opens from the reader’s slot, lit in your card’s colour. The ring stays on your card while you train; the punch itself comes when the workout is saved. Resume workout does the same, a bit faster, and the torn ticket is gone', 'Når du starter en træning, tjekker du ind: Start træning bliver til en kortlæser, dit kort vender om til klippene og glider ned i den, dagens plads får en ring, og træningen åbner fra læserens sprække, der lyser i dit korts farve. Ringen bliver på dit kort, mens du træner; selve klippet kommer, når træningen gemmes. Fortsæt træning gør det samme, bare lidt hurtigere, og den revne billet er væk'],
-    ['A rank up gets its own screen after a workout, after your records: the missing arc of the emblem sweeps round, and the emblem locks with a ring and a glow in the tier’s colour. A new tier spins the ring, and the shape and metal turn into the new tier’s. Several rank ups show the highest big and the others as rows under it. Tap to see the end at once, or Play again', 'En ny rank får sin egen skærm efter træningen, efter dine rekorder: Den bue, der mangler i emblemet, fejer rundt, og emblemet låser med en ring og et lys i tierens farve. En ny tier får ringen til at spinne, og formen og metallet skifter til den nye tiers. Flere nye ranks viser den højeste stort og de andre som rækker under den. Tryk for at se slutningen med det samme, eller Afspil igen']
+    ['A rank up gets its own screen after a workout, after your records: the missing arc of the emblem sweeps round, and the emblem locks with a ring and a glow in the tier’s colour. A new tier spins the ring, and the shape and metal turn into the new tier’s. Several rank ups show the highest big and the others as rows under it. Tap to see the end at once, or Play again', 'En ny rank får sin egen skærm efter træningen, efter dine rekorder: Den bue, der mangler i emblemet, fejer rundt, og emblemet låser med en ring og et lys i tierens farve. En ny tier får ringen til at spinne, og formen og metallet skifter til den nye tiers. Flere nye ranks viser den højeste stort og de andre som rækker under den. Tryk for at se slutningen med det samme, eller Afspil igen'],
     ['A new card is dealt from your deck: when a workout fills your card, it turns face up, all your cards from Black fan out like a hand and close into a deck, and the new card is dealt from it, turns over and tips toward you as the light moves over it. Also for a new family and for Galaxy. Tap to see the end at once, or Play again to watch it again', 'Et nyt kort gives fra din bunke: når en træning fylder dit kort, vender det, alle dine kort fra Sort folder sig ud som en hånd og samles til en bunke, og det nye kort gives fra den, vender og vipper mod dig, mens lyset bevæger sig over det. Også for en ny familie og for Galakse. Tryk for at se slutningen med det samme, eller Afspil igen for at se det igen'],
+    ['The beeps when a rest is over are heard now: on iPhone also with the silent switch on and when you come back to the app just after, a little louder and without clicks, and the big rest screen says Rest is over. Test the sound next to Sound and vibration in Settings › Training', 'Bippene, når en pause er slut, kan nu høres: på iPhone også med lydløs-knappen slået til, og når du kommer tilbage til appen lige efter, lidt højere og uden klik, og den store pauseskærm siger Pausen er slut. Test lyden ved siden af Lyd og vibration under Indstillinger › Træning', 'f'],
   ]],
   ['0.69', '2026-12-28', 'Tobias', [
     ['See who has the longest weekly streak: on the Arena, choose Streak to see the top three, Global or among Friends, each with their weeks in a row and your own place. The leaderboard can rank by streak too', 'Se, hvem der har den længste ugentlige streak: på Arena vælger du Streak for at se de tre øverste, Global eller blandt venner, hver med deres uger i træk og din egen plads. Ranglisten kan også rangere efter streak'],
@@ -12453,12 +12532,26 @@ function updateExBars() {
   });
 }
 let restHideTimer = null;
+/* 0.70: when a rest runs out on the big rest screen, it stays a moment and says Rest is over, with the ring full and green,
+   until you tap Continue, swipe it away or start the next set; after REST_OVER it goes by itself */
+let restOverAt = 0; const REST_OVER = 10000;
+function restOverEnd() { restOverAt = 0; updateRestBar(); }
+function restFullOver(a) {
+  const f = document.getElementById('restfull'); if (!f || !a || a.restMin || window.__noRestFull) return false;
+  if (f.hidden) { f.hidden = false; void f.offsetWidth; } f.classList.add('show', 'over'); f.setAttribute('aria-label', L('Rest is over', 'Pausen er slut'));
+  const set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; };
+  set('rfTime', fmtTime(0)); set('rfOf', L('Time for the next set', 'Tid til næste sæt')); set('rfHide', L('Close', 'Luk')); set('rfSkip', L('Continue', 'Fortsæt'));
+  document.querySelector('#restfull .rft').textContent = L('Rest is over', 'Pausen er slut');
+  document.getElementById('rfArc').style.strokeDashoffset = '0';
+  return true;
+}
 // the big rest screen: the card's ring counts down. Shown when a rest starts; swiped down (or Hide) it becomes the bar
 function restFull(a, rem) {
   const f = document.getElementById('restfull'); if (!f) return false;
   const on = !!(a && !a.restMin && !window.__noRestFull);
-  if (!on) { if (!f.hidden && f.classList.contains('show')) { f.classList.remove('show'); f.style.transform = ''; setTimeout(() => { if (!f.classList.contains('show')) f.hidden = true; }, 380); } return false; }
+  if (!on) { if (!f.hidden && f.classList.contains('show')) { f.classList.remove('show'); f.style.transform = ''; setTimeout(() => { if (!f.classList.contains('show')) { f.hidden = true; f.classList.remove('over'); } }, 380); } return false; }
   if (f.hidden) { f.hidden = false; void f.offsetWidth; } f.classList.add('show');
+  if (f.classList.contains('over')) { f.classList.remove('over'); f.setAttribute('aria-label', L('Rest', 'Pause')); } restOverAt = 0; // a new rest
   const L2 = 2 * Math.PI * 118, dur = Math.max(1, a.restDur);
   document.getElementById('rfTime').textContent = fmtTime(rem);
   document.getElementById('rfOf').textContent = L('of ', 'af ') + fmtTime(a.restDur);
@@ -12486,6 +12579,7 @@ function upNext() { // the rest screen's Up next box, as the draft: "Set 4, Barb
 function updateRestBar() {
   const bar = document.getElementById('restbar'); if (!bar) return;
   const a = state.active;
+  if (a && !a.restEnd && restOverAt && ui.screen === 'workout' && Date.now() - restOverAt < REST_OVER && restFullOver(a)) { if (bar.classList.contains('show')) { bar.classList.remove('show'); bar.hidden = true; } return; }
   if (!a || !a.restEnd || ui.screen !== 'workout') {
     restFull(null);
     if (!bar.hidden && bar.classList.contains('show')) { bar.classList.remove('show'); clearTimeout(restHideTimer); restHideTimer = setTimeout(() => { if (!bar.classList.contains('show')) bar.hidden = true; }, 320); }
@@ -14572,10 +14666,10 @@ const A = {
   },
   restMinus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd -= 15000; if (a.restEnd <= Date.now()) { a.restEnd = null; a.readyAt = Date.now(); } save(true); updateRestBar(); updateExBars(); },
   restPlus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd += 15000; a.restDur += 15; save(true); updateRestBar(); },
-  restHide() { const a = state.active; if (!a) return; a.restMin = true; state.settings.rest.mini = true; save(true); updateRestBar(); }, // and the next rest starts as the bar too, until you open the big one again
+  restHide() { if (restOverAt) { restOverEnd(); return; } const a = state.active; if (!a) return; a.restMin = true; state.settings.rest.mini = true; save(true); updateRestBar(); }, // and the next rest starts as the bar too, until you open the big one again
   restShow() { const a = state.active; if (!a || !a.restEnd) return; a.restMin = false; state.settings.rest.mini = false; save(true); updateRestBar(); }, // tap the bar: the rest screen comes up again
 
-  restSkip() { const a = state.active; if (!a) return; a.restEnd = null; a.readyAt = Date.now(); save(true); updateRestBar(); updateExBars(); },
+  restSkip() { const a = state.active; if (!a) return; if (!a.restEnd && restOverAt) { restOverEnd(); return; } a.restEnd = null; a.readyAt = Date.now(); save(true); updateRestBar(); updateExBars(); },
   openRest: () => go('rest'),
   // a pause from training
   openPause() { ui.pause = null; go('pause'); },
@@ -14640,6 +14734,7 @@ const A = {
   toggleWeighToday() { state.settings.weighToday = state.settings.weighToday === false; save(true); render(); },
   restOn() { state.settings.rest.on = !state.settings.rest.on; if (!state.settings.rest.on && state.active) state.active.restEnd = null; save(true); render(); },
   restSound() { state.settings.rest.sound = !state.settings.rest.sound; save(true); render(); },
+  restSoundTest() { audioUnlock(); restDoneAlert(true); }, // 0.70: hear the end-of-rest beeps here, also with the silent switch on
   restDefault(d) { const R = state.settings.rest; R.secs = Math.min(600, Math.max(15, R.secs + Number(d.d))); save(true); render(); },
   restWarm() { const R = state.settings.rest; R.warm = REST_WARM[(REST_WARM.indexOf(restWarm()) + 1) % REST_WARM.length]; save(true); render(); },
   restBig() { const R = state.settings.rest; R.mini = !R.mini; if (state.active) state.active.restMin = R.mini; save(true); render(); },
@@ -14921,7 +15016,7 @@ function clockTick() {
   const el = document.getElementById('elapsed'); if (el) el.textContent = fmtClock(Math.floor((Date.now() - a.start) / 1000));
   if (a.restEnd && Date.now() >= a.restEnd) {
     const late = Date.now() - a.restEnd; a.readyAt = a.restEnd; a.restEnd = null; save(true);
-    if (late < 5000) restDoneAlert();
+    if (late < REST_LATE) { restDoneAlert(); restOverAt = Date.now(); } // also when you come back to the app just after; much later it stays quiet
   }
   updateRestBar(); updateMiniBar(); updateExBars();
 }
