@@ -4131,6 +4131,97 @@ with sync_playwright() as p:
     check(seen == [[True, True, True], [False, True, False], [True, False, True], [False, False, False]], f"others only see the parts you share; the achievements they see can be tapped to see what they mean (0.69) ({seen})")
     check(ze == [], f"no errors in the 0.66 screens {ze[:2]}"); zc.close()
 
+    # ---- 0.70: a new record the moment you tick it (draft pr_B): the tick becomes the blue flame, a line runs along the row, +2,5 kg stays by Last ----
+    pc = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2); pe = []
+    pc.add_init_script("window.__LOEFT_NOSPLASH = true; window.__noRecWarn = true; window.__noPad = true")
+    pr = pc.new_page(); pr.on("pageerror", lambda e: pe.append(str(e))); pr.on("console", lambda m: pe.append(m.text) if m.type == "error" else None); pr.goto(URL)
+    PRW = """(o) => { closeModal(); state = demoState(); Object.assign(state.settings, { onboarded: true, lang: o.lang || 'da', theme: o.theme || 'dark', motion: o.motion || 'on' }); state.settings.rest.on = !!o.rest; state.settings.rest.mini = !!o.mini; applyTheme(); applyMotion();
+      const t = Date.now() - 3 * 864e5; state.history = [{ id: 'h1', name: 'Push', start: t, end: t + 36e5, ex: [{ exId: 'bench', sets: [{ kg: 40, reps: 8, type: 'warmup' }, { kg: 100, reps: 8 }, { kg: 95, reps: 8 }] }] }]; numReset();
+      ui.stack = []; ui.finish = null; ui.summary = null; ui.openEx = {}; ui.restPr = null; ui.restWait = 0;
+      const S = ([kg, reps, ty]) => ({ ...emptySet('bench', ty || 'normal'), kg: String(kg), reps: String(reps) });
+      state.active = { id: 'a1', dayId: null, name: 'Push', start: Date.now() - 6e5, restEnd: null, restDur: 0, changed: false, ex: [{ exId: 'bench', min: 6, max: 10, ss: null, note: '', sets: o.sets.map(S) }, { exId: 'squat', min: 6, max: 10, ss: null, note: '', sets: [{ ...emptySet('squat'), kg: '60', reps: '5' }] }] };
+      ui.screen = 'workout'; save(true); render(); window.scrollTo(0, 0); }"""
+    PRS = "() => [...document.querySelectorAll('#ex-0 .set-grid:not(.set-head)')].map((r) => [!!r.querySelector('.check.pr'), r.classList.contains('prset'), (r.querySelector('.prmk') || {}).textContent || ''])"
+    pr.evaluate(PRW, {"sets": [[40, 8, "warmup"], [102.5, 8], [95, 8], [105, 8]]}); pr.wait_for_timeout(300)
+    ROW = "() => { const rows = document.querySelectorAll('#ex-0 .set-grid:not(.set-head)'), top = document.getElementById('ex-0').getBoundingClientRect().top; return [rows[1].getBoundingClientRect().height, rows[2].querySelector('input').getBoundingClientRect().top - top]; }"
+    pr.locator("#chk-0-0").click(); pr.locator("#chk-0-2").click(); pr.wait_for_timeout(200)
+    check(pr.evaluate(PRS) == [[False, False, ""], [False, False, ""], [False, False, ""], [False, False, ""]], f"0.70: a warm-up and a set under your record get no flame and no marker ({pr.evaluate(PRS)})")
+    row = pr.evaluate(ROW); pr.locator("#chk-0-1").click(); pr.wait_for_timeout(120); row2 = pr.evaluate(ROW)
+    an = pr.evaluate("""() => { const c = document.getElementById('chk-0-1'), f = c.querySelector('svg.prck'), cs = getComputedStyle(c, '::after'); return [c.classList.contains('pop'), getComputedStyle(f).animationName, cs.borderTopColor, getComputedStyle(document.documentElement).getPropertyValue('--prfl').trim(), getComputedStyle(c.closest('.set-grid'), '::after').animationName, getComputedStyle(c.closest('.set-grid')).animationName, !!c.querySelector('svg path[d="M5 12.5 10 17l9-10"]')]; }""")
+    check(pr.evaluate(PRS)[1] == [True, True, "+2,5 kg"] and an[:2] == [True, "prfire, prglow"] and an[4] == "prline" and an[5] == "none" and not an[6], f"a set that beats your record: the tick becomes the blue flame with the tick inside, the line runs along the row, +2,5 kg stays by Last ({pr.evaluate(PRS)[1]}, {an})")
+    check(an[2] == "rgb(74, 163, 255)" and an[3].lower() == "#4aa3ff", f"and the tick's ring goes out blue instead of orange ({an[2]})")
+    pr.evaluate("() => toggleSet(0, 2) || toggleSet(0, 2)"); ring = pr.evaluate("() => getComputedStyle(document.getElementById('chk-0-2'), '::after').borderTopColor")
+    check(ring == "rgb(255, 159, 46)", f"a set that is not a record keeps the orange ring ({ring})")
+    geo = pr.evaluate("""() => { const rows = document.querySelectorAll('#ex-0 .set-grid:not(.set-head)'), r = rows[1].getBoundingClientRect(), f = rows[1].querySelector('svg.prck').getBoundingClientRect(), c = document.getElementById('chk-0-1').getBoundingClientRect();
+      const hit = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2), hit2 = document.elementFromPoint(f.left + f.width / 2, f.top + 4);
+      return [r.height, 0, f.top >= r.top && f.bottom <= r.bottom, !!hit && hit.closest('.check') === document.getElementById('chk-0-1'), !!hit2 && !!hit2.closest('#chk-0-1, .set-grid'), getComputedStyle(rows[1].querySelector('svg.prck')).pointerEvents]; }""")
+    check(geo[0] == row[0] and row2 == row and geo[2], f"no jump: the row keeps its height, the next set stays where it was in the card, and the flame stays inside its own row ({row} -> {row2}, {geo[:3]})")
+    check(geo[3] and geo[5] == "none", f"the flame is still the same button ({geo[3:]})")
+    pr.evaluate(PRW, {"sets": [[40, 8, "warmup"], [102.5, 8], [95, 8], [105, 8]]}); pr.locator("#chk-0-1").click(); pr.wait_for_timeout(700); pr.locator("#chk-0-3").click(); pr.wait_for_timeout(700)
+    two = pr.evaluate(PRS); shot(pr, "70_pr_two")
+    check(two[1] == [True, True, "+2,5 kg"] and two[3] == [True, True, "+2,5 kg"] and pr.locator("#ex-0 .check.pr").count() == 2, f"two records in the same exercise both keep their flame and marker, the second beat by what it beat: the first ({two})")
+    agree = pr.evaluate("() => { const s = summarize(state.active).prs, r = liveRecs(state.active); return [s.map((q) => [q.exId, q.set.kg, q.set.reps]), [...r.keys()], r.get('0-3').was.kg]; }")
+    check(agree == [[["bench", 105, 8]], ["0-1", "0-3"], 102.5], f"the summary's record is the last of them ({agree})")
+    pr.locator("#chk-0-3").click(); pr.wait_for_timeout(200)
+    un = pr.evaluate(PRS); check(un[3] == [False, False, ""] and un[1] == [True, True, "+2,5 kg"], f"untick a record and its flame and marker go, the other stays ({un})")
+    pr.locator("#chk-0-1").click(); pr.locator("#chk-0-3").click(); pr.wait_for_timeout(200)
+    un2 = pr.evaluate(PRS); check(un2[1] == [False, False, ""] and un2[3] == [True, True, "+5 kg"], f"untick the first one and the later set beats your old record by 5 kg ({un2})")
+    # the marker's words
+    words = pr.evaluate("""() => { const P = (c, w, id = 'bench') => prDiff(c, w, id); state.settings.lang = 'en'; const en = [P({ kg: 102.5, reps: 8 }, { kg: 100, reps: 8 }), P({ kg: 100, reps: 9 }, { kg: 100, reps: 8 }), P({ kg: 100, reps: 10 }, { kg: 100, reps: 8 }), P({ kg: 90, reps: 12 }, { kg: 100, reps: 8 }), P({ kg: 60, reps: 5 }, null), P({ kg: 0, reps: 12 }, { kg: 0, reps: 10 }, 'pullup'), P({ kg: 10, reps: 8 }, { kg: 0, reps: 8 }, 'pullup'), P({ kg: 20, reps: 8 }, { kg: 25, reps: 8 }, 'assistpull')];
+      state.settings.lang = 'da'; return [en, [P({ kg: 102.5, reps: 8 }, { kg: 100, reps: 8 }), P({ kg: 100, reps: 9 }, { kg: 100, reps: 8 }), P({ kg: 60, reps: 5 }, null), P({ kg: 20, reps: 8 }, { kg: 25, reps: 8 }, 'assistpull')]]; }""")
+    check(words == [["+2,5 kg", "+1 rep", "+2 reps", "+4 reps", "First time", "+2 reps", "+10 kg", "−5 kg help"], ["+2,5 kg", "+1 reps", "Første gang", "−5 kg hjælp"]], f"the marker says the kilos you beat it by, reps at the same weight, less help, or the first time, in both languages, with the app's decimal comma ({words})")
+    pr.locator('#ex-1 .check').click(); pr.wait_for_timeout(200)
+    fst = pr.evaluate("() => [(liveRecs(state.active).get('1-0') || {}).diff, summarize(state.active).prs.some((q) => q.exId === 'squat' && q.first)]")
+    check(pr.locator("#ex-1.exfold .fpr svg.prfl").count() == 1 and fst == ["Første gang", True], f"a lift with no record before follows the summary: the first time is a record ({fst})")
+    # agreement with the summary, over many workouts
+    ag = pr.evaluate("""() => { let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; let bad = [], n = 0, flames = 0;
+      for (let k = 0; k < 300; k++) { const N = 2 + Math.floor(rnd() * 5); const sets = Array.from({ length: N }, () => ({ kg: String(85 + 2.5 * Math.floor(rnd() * 10)), reps: String(5 + Math.floor(rnd() * 11)), done: rnd() < 0.85, type: rnd() < 0.15 ? 'warmup' : 'normal', at: Math.floor(rnd() * 4) }));
+        const two = rnd() < 0.3; state.active.ex = [{ exId: 'bench', sets: sets.slice(0, two ? 2 : N) }, ...(two ? [{ exId: 'bench', sets: sets.slice(2) }] : [])];
+        const r = liveRecs(state.active), s = summarize(state.active).prs.filter((q) => q.exId === 'bench'); flames += r.size;
+        if (!s.length !== !r.size) { bad.push(k); continue; } if (!s.length) continue; n++;
+        const pos = []; state.active.ex.forEach((e, ei) => e.sets.forEach((x, si) => { if (x.done && x.type !== 'warmup' && parseNum(x.kg) === s[0].set.kg && parseNum(x.reps) === s[0].set.reps) pos.push(ei + '-' + si); }));
+        if (!r.has(pos[0])) bad.push(k); }
+      return [bad.slice(0, 5), n, flames]; }""")
+    check(ag[0] == [] and ag[1] > 50 and ag[2] > ag[1], f"in 300 random workouts the flames agree with the summary: a record there is a flame here, and none there is none here ({ag})")
+    # the big rest screen waits for the flame, the small bar does not
+    WAITJS = """(si) => { toggleSet(0, si); const t0 = performance.now(), f = document.getElementById('restfull'), bar = document.getElementById('restbar'); let mid = null;
+      return new Promise((res) => { const step = () => { const dt = performance.now() - t0; if (dt > 300 && mid === null) mid = [f.classList.contains('show'), bar.classList.contains('show')];
+        if (f.classList.contains('show') || bar.classList.contains('show')) res([Math.round(dt), f.classList.contains('show'), mid, !document.getElementById('rfPr').hidden, [...document.querySelectorAll('#rfPr b, #rfPr span')].map((e) => e.textContent).join(' · ')]); else if (dt > 2000) res(null); else requestAnimationFrame(step); }; step(); }); }"""
+    pr.evaluate(PRW, {"sets": [[102.5, 8], [95, 8]], "rest": True}); w1 = pr.evaluate(WAITJS, 0)
+    check(w1 and 590 <= w1[0] <= 800 and w1[1] and w1[2] == [False, False], f"after a record the big rest screen waits about 620 ms, with nothing over the row until then ({w1})")
+    check(w1 and w1[3] and w1[4] == "Ny rekord · 102,5 kg × 8" and pr.locator("#rfPr svg.prfl").count() == 1, f"and says Ny rekord · 102,5 kg × 8 with the blue flame under Pause ({w1 and w1[4]})")
+    shot(pr, "70_pr_rest")
+    rest = pr.evaluate("() => [state.active.restDur, Math.round((state.active.restEnd - Date.now()) / 1000)]"); check(rest[0] == 180 and 178 <= rest[1] <= 180, f"the rest itself counts from the tick ({rest})")
+    pr.evaluate(PRW, {"sets": [[95, 8], [90, 8]], "rest": True}); w2 = pr.evaluate(WAITJS, 0)
+    check(w2 and w2[0] < 150 and w2[1] and not w2[3], f"after a set that is not a record it comes at once, without the line ({w2})")
+    pr.evaluate(PRW, {"sets": [[102.5, 8], [95, 8]], "rest": True, "mini": True}); w3 = pr.evaluate(WAITJS, 0)
+    check(w3 and w3[0] < 150 and not w3[1], f"with the small rest bar nothing waits ({w3})")
+    pr.evaluate(PRW, {"sets": [[102.5, 8], [95, 8]], "rest": True, "lang": "en"}); w4 = pr.evaluate(WAITJS, 0)
+    check(w4 and w4[4] == "New record · 102,5 kg × 8", f"in English it says New record ({w4 and w4[4]})")
+    # the last set: the card folds at once, and the flame lights on its line
+    pr.evaluate(PRW, {"sets": [[102.5, 8]]}); pr.locator("#chk-0-0").click(); pr.wait_for_timeout(100)
+    fo = pr.evaluate("() => { const f = document.querySelector('#ex-0.exfold .fpr'); return [!!f, f && f.classList.contains('pop'), (document.getElementById('ex-0').getAttribute('aria-label') || '')]; }")
+    check(fo[:2] == [True, True] and "ny rekord" in fo[2], f"a record on the last set: the folded line gets the flame, lit as it folds ({fo})")
+    pr.wait_for_timeout(800); check(pr.evaluate("() => { const f = document.querySelector('#ex-0.exfold .fpr'); return !!f && !f.classList.contains('pop'); }"), "and it is still when it has lit")
+    # reduced animations: the marker is just there, nothing moves, nothing waits
+    pr.evaluate(PRW, {"sets": [[102.5, 8], [95, 8]], "rest": True, "motion": "less"}); pr.evaluate("() => { window.__noRestFull = true; }"); pr.locator("#chk-0-0").click(); pr.wait_for_timeout(50)
+    rm = pr.evaluate("""() => { const r = document.querySelectorAll('#ex-0 .set-grid:not(.set-head)')[0], c = r.querySelector('.check'), f = c.querySelector('svg.prck'), m = r.querySelector('.prmk');
+      return [getComputedStyle(f).animationName, getComputedStyle(m).animationName, getComputedStyle(m).opacity, getComputedStyle(r, '::after').opacity, getComputedStyle(c.querySelector('.prc')).opacity, getComputedStyle(f).transform, m.textContent]; }""")
+    check(rm == ["none", "none", "1", "0", "0", "none", "+2,5 kg"], f"with Reduced animations the flame and +2,5 kg are just there, and nothing moves ({rm})")
+    pr.evaluate("() => { window.__noRestFull = false; }"); pr.evaluate(PRW, {"sets": [[102.5, 8], [95, 8]], "rest": True, "motion": "less"}); w5 = pr.evaluate(WAITJS, 0)
+    check(w5 and w5[0] < 150 and w5[1] and w5[3], f"and the big rest screen does not wait for a flame that does not move, but still says it ({w5})")
+    # light mode: the white tick has a deep blue edge, so it reads on the lighter blue
+    def lum(c):
+        v = [int(x) / 255 for x in re.findall(r"\d+", c)[:3]]; v = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in v]; return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+    def cr(a, b): la, lb = sorted([lum(a), lum(b)], reverse=True); return (la + 0.05) / (lb + 0.05)
+    TK = "() => { const s = document.querySelector('#ex-0 svg.prck'), g = (q, p) => getComputedStyle(s.querySelector(q))[p]; return [g('.prt', 'stroke'), g('.pro', 'stroke'), g('.prf', 'fill'), g('.pri', 'fillOpacity'), g('.prt', 'strokeWidth'), g('.pro', 'strokeWidth')]; }"
+    pr.evaluate(PRW, {"sets": [[102.5, 8], [95, 8]], "theme": "light"}); pr.locator("#chk-0-0").click(); pr.wait_for_timeout(800)
+    lt = pr.evaluate(TK); shot(pr, "70_pr_light")
+    check(lt[0] == "rgb(255, 255, 255)" and lt[1] != "none" and cr(lt[0], lt[1]) >= 4.5 and cr(lt[0], lt[2]) >= 3 and float(lt[3]) <= 0.2 and float(lt[5].rstrip("px")) > float(lt[4].rstrip("px")), f"light mode: the white tick has a deep blue edge ({cr(lt[0], lt[1]):.1f}:1) on the blue flame ({cr(lt[0], lt[2]):.1f}:1), over a fainter core ({lt})")
+    pr.evaluate(PRW, {"sets": [[102.5, 8], [95, 8]], "theme": "dark"}); pr.locator("#chk-0-0").click(); pr.wait_for_timeout(800)
+    dk = pr.evaluate(TK); check(dk[0] == "rgb(255, 255, 255)" and dk[1] == "none" and dk[2] == "rgb(74, 163, 255)", f"dark mode keeps the draft's flame and tick ({dk})")
+    check(pe == [], f"no errors with the records in the workout ({pe[:2]})"); pc.close()
+
     b.close()
 
 srv.shutdown()
