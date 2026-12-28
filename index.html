@@ -3759,6 +3759,19 @@ html[data-theme="light"]{--faint:#6E6E73}
 .ar .arh2row:has(.arpseg){align-items:center;margin:20px 0 4px}
 .ar .arfrow .arpos{color:var(--arm);font-weight:500;font-variant-numeric:tabular-nums;margin-right:2px}
 .ar .arfrow.me b{color:var(--fg)}
+/* 0.69: Rank or Streak for the people on the Arena and the leaderboard: the flame and the weeks are the only orange */
+.ar .arby{margin:6px 0 0;gap:6px}
+.ar .arby .chip,.ar .stkchip{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.ar .arby .chip{height:32px;padding:0 14px;font-size:13px}
+.ar .arby .chip .sflame,.ar .stkchip .sflame{flex:none;margin-left:-2px}
+.stkn{display:inline-flex;align-items:center;gap:5px;color:var(--streak);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stkn b,.ar .arfrow.me .stkn b{font-weight:700;color:var(--streak)}
+.ar .arfrow.arstk .arfr{font-size:16px}
+.kmini.lbml{width:32px;height:20px;border-radius:4px}
+.arstr .podium.stk .pod .who .sflame{margin-bottom:4px}
+.arstr .podium.stk .pod .rk2.stk{color:var(--streak);font-weight:700;font-variant-numeric:tabular-nums}
+.arstr .lbrow.lbstk .r{font-size:15px}
+.arstr.lbstkb .mecard .top .sflame{flex:none}
 /* 0.66: the arrow that folds a finished exercise, Optional under the name, the old card while it fades, two lines under the card */
 .wkx .wk-foldb{width:44px;height:44px;margin:-8px 0;color:var(--fg)}
 .wkx .wk-opt{display:block;font-size:13px;line-height:17px;color:var(--muted)}
@@ -6643,18 +6656,65 @@ function leaderboard(scope, lift) {
   }
   return { entries: list, around, me: me.score != null ? me : null, total: LB_TOTAL, preview: true };
 }
-function lbRowHtml(e, idMe = false) {
+/* 0.69: the board by weekly streak, Global and Friends. Example people get a streak from their own data until the server is live
+   (friends: the weeks on their profile or the card they traded; players: worked out from their name, so it is the same every time). Yours is real */
+const lbHash = (t) => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const exStreak = (name) => { const h = lbHash(name); return 96 + h % 160; }; // 2 to 5 years in a row, as the longest streaks among many lifters
+const exStreakW = (name, n) => n * 3 + lbHash(name + 'w') % (n + 40); // about three workouts a week, so their card fits their streak
+function streakBoard(scope) {
+  const n = streakInfo().n;
+  const me = n > 0 ? { name: state.settings.username ? '@' + state.settings.username : L('You', 'Dig'), you: true, n, w: punchCount() } : null;
+  if (scope === 'friends') {
+    const real = friendCards().filter((f) => f.st != null);
+    const list = real.length ? real.map((f) => ({ name: fcName(f), n: f.st, w: f.w, id: f.id })) : friendCards().length ? [] : AR_FRIENDS.map((f, i) => ({ name: f.name, n: f.streak, w: f.w, i }));
+    if (me) list.push(me);
+    list.sort((a, b) => b.n - a.n || (a.you ? 1 : 0) - (b.you ? 1 : 0)); list.forEach((e, i) => (e.pos = i + 1));
+    return { entries: list, me, total: list.length, preview: !friendCards().length };
+  }
+  const names = [...LB_NAMES].sort((a, b) => exStreak(b) - exStreak(a) || (a < b ? -1 : 1));
+  const list = names.slice(0, 10).map((x) => ({ name: '@' + x, n: exStreak(x), w: exStreakW(x, exStreak(x)) }));
+  let pos = null;
+  if (me) {
+    pos = Math.max(11, Math.round(LB_TOTAL * 0.55 * Math.exp(-n / 14))); // share of lifters with a longer streak than yours
+    const at = list.findIndex((e) => n > e.n);
+    if (at >= 0) { list.splice(at, 0, me); list.length = 10; pos = at + 1; }
+  }
+  list.forEach((e, i) => (e.pos = i + 1));
+  let around = [];
+  if (me && pos > 10) {
+    me.pos = pos;
+    around = [{ name: '@' + names[10], n: n + 1, w: exStreakW(names[10], n + 1), pos: pos - 1 }, me, { name: '@' + names[11], n: Math.max(1, n - 1), w: exStreakW(names[11], Math.max(1, n - 1)), pos: pos + 1 }];
+  }
+  return { entries: list, around, me, total: LB_TOTAL, preview: true };
+}
+const weeksL = (n) => L(`${n} ${n === 1 ? 'week' : 'weeks'} in a row`, `${n} ${n === 1 ? 'uge' : 'uger'} i træk`);
+const stkNum = (n, h = 18) => `<span class="stkn">${smallFlame(n > 0, h)}<b>${fmtNum(n)}</b></span>`;
+function lbRowHtml(e, idMe = false, stk = false) {
+  if (stk) return `<div class="lbrow lbstk${e.you ? ' me' : ''}"${e.you && idMe ? ' id="lbMeRow"' : ''}${e.you ? ' aria-current="true"' : ''}><span class="pos">#${fmtNum(e.pos)}</span>${miniCard(cardOf(e.w).n, 'lbml')}
+    <span class="who">${esc(e.name)}${e.you && state.settings.username ? L(' · You', ' · Dig') : ''}</span><span class="r" aria-label="${esc(weeksL(e.n))}">${stkNum(e.n, 16)}</span></div>`;
   const r = scoreRank(e.score);
   return `<div class="lbrow${e.you ? ' me' : ''}"${e.you && idMe ? ' id="lbMeRow"' : ''}${e.you ? ' aria-current="true"' : ''}><span class="pos">#${fmtNum(e.pos)}</span>${rankEmblem(r, 32)}
     <span class="who">${esc(e.name)}${e.you && state.settings.username ? L(' · You', ' · Dig') : ''}</span><span class="r" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span></div>`;
 }
-function podiumHtml(top, mini = false) {
-  const fill = [0, 1, 2].map((i) => top[i] || { name: L('Open spot', 'Ledig plads'), score: 0, pos: i + 1, empty: true });
+function podiumHtml(top, mini = false, stk = false) {
+  const fill = [0, 1, 2].map((i) => top[i] || { name: L('Open spot', 'Ledig plads'), score: 0, n: 0, pos: i + 1, empty: true });
   const order = [fill[1], fill[0], fill[2]];
-  return `<div class="podium${mini ? ' mini' : ''}"${mini ? '' : ' id="podium"'} role="list" aria-label="${L('Top 3', 'Top 3')}">${order.map((e) => { const r = scoreRank(e.score);
+  return `<div class="podium${mini ? ' mini' : ''}${stk ? ' stk' : ''}"${mini ? '' : ' id="podium"'} role="list" aria-label="${L('Top 3', 'Top 3')}">${order.map((e) => { const r = scoreRank(e.score);
+    if (stk) return `<div class="pod p${e.pos}${e.you ? ' me' : ''}" role="listitem" aria-label="${esc(L(`Place ${e.pos}: ${e.name}${e.empty ? '' : ', ' + weeksL(e.n)}`, `Plads ${e.pos}: ${e.name}${e.empty ? '' : ', ' + weeksL(e.n)}`))}">
+      <div class="who">${smallFlame(!e.empty, e.pos === 1 ? 44 : 36)}<span class="nm">${esc(e.name)}</span><span class="rk2 stk">${e.empty ? '—' : L(`${fmtNum(e.n)} ${e.n === 1 ? 'week' : 'weeks'}`, `${fmtNum(e.n)} ${e.n === 1 ? 'uge' : 'uger'}`)}</span></div>
+      <div class="step"><span class="n" aria-hidden="true">${e.pos}</span></div></div>`;
     return `<div class="pod p${e.pos}${e.you ? ' me' : ''}" role="listitem" aria-label="${L(`Place ${e.pos}: ${esc(e.name)}${e.empty ? '' : ', ' + esc(rankName(r))}`, `Plads ${e.pos}: ${esc(e.name)}${e.empty ? '' : ', ' + esc(rankName(r))}`)}">
       <div class="who">${e.empty ? rankEmblem(null, mini ? 32 : 44) : rankEmblem(r, mini ? (e.pos === 1 ? 40 : 32) : e.pos === 1 ? 56 : 44)}<span class="nm">${esc(e.name)}</span><span class="rk2">${e.empty ? '—' : esc(rankName(r))}</span></div>
       <div class="step"><span class="n" aria-hidden="true">${e.pos}</span></div></div>`; }).join('')}</div>`;
+}
+function myStreakStatsHtml(lb, scope) { // your own card at the end of the streak board
+  const me = lb.me, st = streakInfo(), best = Math.max(st.n, bestStreak()), wk = trainedWeeks().has(weekKey(Date.now()));
+  const cells = [[L('Now', 'Nu'), weeksL(st.n).replace(/ in a row| i træk/, '')], [L('Your best', 'Din bedste'), weeksL(best).replace(/ in a row| i træk/, '')], [L('This week', 'Denne uge'), wk ? L('Trained', 'Trænet') : L('Not yet', 'Ikke endnu')]];
+  const stats = `<div class="stats">${cells.map(([k, v]) => `<div><div class="muted small">${k}</div><div class="stat-v">${esc(v)}</div></div>`).join('')}</div>`;
+  if (!me) return `<section class="mecard" id="lbMe"><div class="top">${smallFlame(false, 40)}<div><div class="rank-name">${L('No streak yet', 'Ingen streak endnu')}</div><div class="muted small">${L('Train this week to start one', 'Træn i denne uge for at starte en')}</div></div></div>${stats}</section>`;
+  return `<section class="mecard" id="lbMe" aria-label="${L('Your position', 'Din placering')}"><div class="top"><span class="pos">#${fmtNum(me.pos)}</span>
+      <span style="flex:1;min-width:0"><span class="muted small" style="display:block">${scope === 'global' ? L(`of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`, `af ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`) : L(`of ${lb.total} friends`, `af ${lb.total} venner`)}</span>
+      <span style="font-weight:500">${esc(weeksL(me.n))}</span></span>${smallFlame(true, 40)}</div>${stats}</section>`;
 }
 function myStatsHtml(lb, scope, lift) { // your own card at the end of the list
   const me = lb.me;
@@ -6680,9 +6740,11 @@ function vLeaderboard() {
   const B = selfBoard(metric, per);
   const sub = metric === 'streak' ? L('Weeks in a row', 'Uger i træk') : metric === 'volume' ? L('Volume in kg', 'Volumen i kg') : L('Workouts', 'Træninger');
   // the strength board (global or friends, overall or per lift) stays below
-  const scope = ui.lbScope || 'global', lift = ui.lbLift || 'overall';
-  const lb = leaderboard(scope, lift); const E = lb.entries; const me = lb.me;
-  const youLine = !rankReady() ? L('Add your weight and sex to get on the board', 'Tilføj din vægt og dit køn for at komme på listen')
+  const scope = ui.lbScope || 'global', lift = ui.lbLift || 'overall', stk = ui.lbBy === 'streak';
+  const lb = stk ? streakBoard(scope) : leaderboard(scope, lift); const E = lb.entries; const me = lb.me;
+  const youLine = stk ? (!me ? L('Train this week to start a streak and get on the board', 'Træn i denne uge for at starte en streak og komme på listen')
+      : scope === 'global' ? L(`You are #${fmtNum(me.pos)} of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`, `Du er nr. ${fmtNum(me.pos)} af ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`) : L(`You are #${me.pos} of ${lb.total} friends`, `Du er nr. ${me.pos} af ${lb.total} venner`))
+    : !rankReady() ? L('Add your weight and sex to get on the board', 'Tilføj din vægt og dit køn for at komme på listen')
     : !me ? (lift === 'overall' ? L('Train three ranked lifts to get an overall rank', 'Træn tre rankede løft for at få en samlet rank') : L(`Log a working set of ${exName(lift)} to get on the board`, `Log et arbejdssæt i ${exName(lift)} for at komme på listen`))
     : scope === 'global' ? L(`You are #${fmtNum(me.pos)} of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`, `Du er nr. ${fmtNum(me.pos)} af ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`) : L(`You are #${me.pos} of ${lb.total} friends`, `Du er nr. ${me.pos} af ${lb.total} venner`);
   const rest = (scope === 'friends' ? E.slice(3) : E.slice(3, 10)).filter((e) => !e.you || scope === 'global');
@@ -6693,14 +6755,14 @@ function vLeaderboard() {
     <h2 class="arh2b arself">${L('You against you', 'Dig mod dig')}</h2><div class="arlbsub"><span>${esc(sub)}</span></div>
     <div class="arlbl" id="lbSelf">${selfRowsHtml(B, metric)}</div>
     <div class="arpass" id="lbPass">${esc(selfNote(B, metric, per))}</div>
-    <section class="arstr" id="lbStrength"><h2 class="arh2b">${L('Strength rank', 'Styrkerank')}</h2><div class="arnote2" id="lbYou">${esc(youLine)}</div>
+    <section class="arstr${stk ? ' lbstkb' : ''}" id="lbStrength"><h2 class="arh2b">${stk ? L('Weekly streak', 'Ugentlig streak') : L('Strength rank', 'Styrkerank')}</h2><div class="arnote2" id="lbYou">${esc(youLine)}</div>
       <div class="seg" role="group" aria-label="${L('Who to compare with', 'Hvem du sammenlignes med')}">${[['global', 'Global'], ['friends', L('Friends', 'Venner')]].map(([v, l]) => `<button data-act="lbScope" data-v="${v}" aria-pressed="${scope === v}">${l}</button>`).join('')}</div>
-      <div class="lbchips">${LB_LIFTS().map(([id, l]) => `<button class="chip${lift === id ? ' on' : ''}" data-act="lbLift" data-v="${esc(id)}" aria-pressed="${lift === id}">${esc(l)}</button>`).join('')}</div>
+      <div class="lbchips" role="group" aria-label="${L('Rank by', 'Rangér efter')}">${LB_LIFTS().map(([id, l]) => `<button class="chip${!stk && lift === id ? ' on' : ''}" data-act="lbLift" data-v="${esc(id)}" aria-pressed="${!stk && lift === id}">${esc(l)}</button>`).join('').replace('</button>', `</button><button class="chip stkchip${stk ? ' on' : ''}" id="lbByStreak" data-act="lbBy" data-v="${stk ? 'rank' : 'streak'}" aria-pressed="${stk}">${smallFlame(true, 15)}Streak</button>`)}</div>
       ${lb.preview ? `<span class="lbnote" id="lbPreview">${ICON.info || ''}${scope === 'friends' ? L('Preview · example friends until the server is live', 'Forhåndsvisning · eksempler på venner, indtil serveren er klar') : L('Preview · example players until the server is live', 'Forhåndsvisning · eksempler på spillere, indtil serveren er klar')}</span>` : ''}
-      ${podiumHtml(E.slice(0, 3)).replace(/(<span class="nm">)([^<]*)/g, (m, t, n) => t + n.replace(/([._])/g, '$1<wbr>'))}
-      <section class="lbfade" id="lbList" aria-label="${L('Places 4 and below', 'Plads 4 og ned')}">${rest.map((e) => lbRowHtml(e)).join('')}
+      ${podiumHtml(E.slice(0, 3), false, stk).replace(/(<span class="nm">)([^<]*)/g, (m, t, n) => t + n.replace(/([._])/g, '$1<wbr>'))}
+      <section class="lbfade" id="lbList" aria-label="${L('Places 4 and below', 'Plads 4 og ned')}">${rest.map((e) => lbRowHtml(e, false, stk)).join('')}
         ${scope === 'global' ? '<div class="lbgap" aria-hidden="true">···</div>' : ''}</section>
-      ${myStatsHtml(lb, scope, lift)}</section>
+      ${stk ? myStreakStatsHtml(lb, scope) : myStatsHtml(lb, scope, lift)}</section>
   </main>${tabsHtml()}`;
 }
 /* Arena: everything that turns training into a game, in one place (0.42: as the draft) */
@@ -6739,13 +6801,23 @@ function arGlobalRowsHtml() {
     const sub = e.you ? L(`Card ${c.n}, ${cardName(c.n)}, you`, `Kort ${c.n}, ${cardName(c.n)}, dig`) : L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`);
     return `<button class="arfrow${e.you ? ' me' : ''}" data-act="arBoard" data-v="global"${e.you ? ' aria-current="true"' : ''}>${miniCard(c.n, 'arl')}<span class="arfm"><b><span class="arpos">#${fmtNum(e.pos)}</span> ${esc(e.you ? (state.settings.name || L('You', 'Dig')) : e.name)}</b><span>${esc(sub)}</span></span><span class="arfr" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span></button>`; }).join('');
 }
+// 0.69: the top three by weekly streak instead of rank, Global or Friends, with your own place. A tap opens the person, as by rank
+function arStreakRowsHtml(sc) {
+  const B = streakBoard(sc), rows = B.entries.slice(0, 3);
+  if (B.me && !rows.includes(B.me)) rows.push(B.me); // your own place too, among friends as well: a streak is something to measure yourself against
+  if (!rows.length) return `<div class="arnote2 arfex" id="arStkNone">${L('Friends who show their streak on their card show up here', 'Venner, der viser deres streak på kortet, kommer her')}</div>`;
+  return rows.map((e) => { const c = cardOf(e.w), sub = weeksL(e.n) + (e.you ? L(', you', ', dig') : '');
+    const act = sc === 'global' || e.you ? `data-act="arBoard" data-v="${sc}" data-by="streak"` : e.id ? `data-act="openFriendCard" data-id="${esc(e.id)}"` : `data-act="openFriend" data-i="${e.i}"`;
+    return `<button class="arfrow arstk${e.you ? ' me' : ''}" ${act}${e.you ? ' aria-current="true"' : ''}>${miniCard(c.n, 'arl')}<span class="arfm"><b><span class="arpos">#${fmtNum(e.pos)}</span> ${esc(e.you ? (state.settings.name || L('You', 'Dig')) : e.name)}</b><span>${esc(sub)}</span></span><span class="arfr" aria-hidden="true">${stkNum(e.n)}</span></button>`; }).join('');
+}
 function arPeopleHtml() {
-  const sc = ui.arScope === 'global' ? 'global' : 'friends';
-  const see = sc === 'global' ? 'data-act="arBoard" data-v="global"' : 'data-act="tab" data-s="friends"';
+  const sc = ui.arScope === 'global' ? 'global' : 'friends', by = ui.arBy === 'streak' ? 'streak' : 'rank';
+  const see = by === 'streak' ? `data-act="arBoard" data-v="${sc}" data-by="streak"` : sc === 'global' ? 'data-act="arBoard" data-v="global"' : 'data-act="tab" data-s="friends"';
   const note = sc === 'global' ? L('Example players until the server is live. Your own place is real', 'Eksempler på spillere, indtil serveren er klar. Din egen plads er rigtig')
     : friendCards().length ? '' : L('Example friends until you trade cards with a real one', 'Eksempler, indtil du bytter kort med en rigtig ven');
   return `<section id="arFriends" class="arfsec"><div class="arh2row"><div class="seg arpseg" role="group" aria-label="${L('Global or friends', 'Global eller venner')}">${[['global', 'Global'], ['friends', L('Friends', 'Venner')]].map(([v, l]) => `<button data-act="arScope" data-v="${v}" aria-pressed="${sc === v}">${l}</button>`).join('')}</div><button class="link arsee" id="arSeeAll" ${see}>${L('See all', 'Se alle')}${ICON.next}</button></div>
-      <div class="arflist" id="arFriendList" data-scope="${sc}">${sc === 'global' ? arGlobalRowsHtml() : friendRowsHtml(3)}</div>
+      <div class="archips arby" role="group" aria-label="${L('Rank by', 'Rangér efter')}">${[['rank', 'Rank'], ['streak', 'Streak']].map(([v, l]) => `<button class="chip${by === v ? ' on' : ''}" data-act="arBy" data-v="${v}" aria-pressed="${by === v}">${v === 'streak' ? smallFlame(true, 14) : ''}${l}</button>`).join('')}</div>
+      <div class="arflist" id="arFriendList" data-scope="${sc}" data-by="${by}">${by === 'streak' ? arStreakRowsHtml(sc) : sc === 'global' ? arGlobalRowsHtml() : friendRowsHtml(3)}</div>
       ${note ? `<div class="arnote2 arfex">${note}</div>` : ''}</section>`;
 }
 /* the friend rows: your friends' cards, or example friends until you have one. Friends shows them all, the Arena the top three (0.62) */
@@ -9257,8 +9329,8 @@ const FAQ = {
       'The average of all your ranked lifts. It needs at least 3 ranked lifts and shows in the menu on Today (the menu button at the top left) and on your profile.',
       'Gennemsnittet af alle dine rankede løft. Den kræver mindst 3 rankede løft og står i menuen på I dag (menuknappen øverst til venstre) og på din profil.'],
     ['Are the other players on the leaderboard real?', 'Er de andre spillere på ranglisten rigtige?',
-      'Not yet. They are example players until the server is live. Your own position is worked out from your real lifts.',
-      'Ikke endnu. Det er eksempelspillere, indtil serveren er klar. Din egen placering er regnet ud fra dine rigtige løft.']
+      'Not yet. They are example players until the server is live. The leaderboard ranks by strength, overall or per lift, or by weekly streak, Global or among Friends. Your own position is worked out from your real lifts and your real weeks in a row.',
+      'Ikke endnu. Det er eksempelspillere, indtil serveren er klar. Ranglisten rangerer efter styrke, samlet eller pr. løft, eller efter ugentlig streak, Global eller blandt venner. Din egen placering er regnet ud fra dine rigtige løft og dine rigtige uger i træk.']
   ],
   friends: [
     ['How do I trade cards?', 'Hvordan bytter jeg kort?',
@@ -10993,6 +11065,7 @@ function vPrivacyPolicy() {
 const VERSION = '0.69';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
   ['0.69', '2026-12-28', 'Tobias', [
+    ['See who has the longest weekly streak: on the Arena, choose Streak to see the top three, Global or among Friends, each with their weeks in a row and your own place. The leaderboard can rank by streak too', 'Se, hvem der har den længste ugentlige streak: på Arena vælger du Streak for at se de tre øverste, Global eller blandt venner, hver med deres uger i træk og din egen plads. Ranglisten kan også rangere efter streak'],
     ['The text under your card in setup is much shorter', 'Teksten under dit kort i opsætningen er meget kortere', 'o'],
     ['Lateral Raise with dumbbells is ranked too: the weight of one dumbbell, each side, with sets up to 20 reps', 'Sideløft med håndvægte får også en rank: vægten af én håndvægt, hver side, med sæt op til 20 reps'],
     ['Tap an achievement wherever it is, on your profile, in the showcase, on a profile others see or in a recap, to see what it means. The count next to them opens all of them', 'Tryk på en præstation, hvor den end er, på din profil, i Fremhævet, på en profil andre ser eller i en opsummering, for at se, hvad den betyder. Tallet ved siden af åbner dem alle'],
@@ -13452,7 +13525,7 @@ const A = {
   openLeaderboard: () => go('leaderboard'),
   openFriendsBoard() { ui.lbScope = 'friends'; go('leaderboard'); },
   arScope(d) { ui.arScope = d.v; render(); },
-  arBoard(d) { ui.lbScope = d.v; ui.lbLift = 'overall'; go('leaderboard'); },
+  arBoard(d) { ui.lbScope = d.v; ui.lbLift = 'overall'; ui.lbBy = d.by === 'streak' ? 'streak' : 'rank'; go('leaderboard'); },
   lbScope(d) { ui.lbScope = d.v; render(); },
   lbMetric(d) { ui.lbMetric = d.v; render(); },
   lbPer(d) { ui.lbPer = d.v; render(); },
@@ -13495,7 +13568,9 @@ const A = {
   async siShare() { const q = ui.si; if (!q || !q.blob) return; const name = siName(); let file = null, can = false; try { file = new File([q.blob], name, { type: 'image/png' }); can = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { can = false; }
     if (can) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     downloadFile(q.blob, name, 'image/png'); toast(L('The picture is in your downloads', 'Billedet ligger i dine overførsler')); },
-  lbLift(d) { ui.lbLift = d.v; render(); },
+  lbLift(d) { ui.lbLift = d.v; ui.lbBy = 'rank'; render(); },
+  lbBy(d) { ui.lbBy = d.v === 'streak' ? 'streak' : 'rank'; render(); },
+  arBy(d) { ui.arBy = d.v === 'streak' ? 'streak' : 'rank'; render(); },
   toggleFold(d) { const o = state.settings.profOpen = state.settings.profOpen || {}; if (o[d.id]) delete o[d.id]; else { o[d.id] = true; ui.foldAnim = d.id; } save(true); render(); },
   openRanks: () => go('ranks'),
   showEdit() { openSheet(showSheetHtml(), '#mt', 'showsheet'); },
