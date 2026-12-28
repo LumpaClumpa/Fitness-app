@@ -2276,14 +2276,35 @@ with sync_playwright() as p:
       return { cls: f.className, h1: c.querySelector('h1').textContent, sub: (c.querySelector('.kpsub') || {}).textContent || '', pill: (c.querySelector('.kppill') || {}).textContent || '',
         stars: (c.querySelector('.kgstars') || {}).textContent || '', again: (c.querySelector('.ffhead #finCardAgain') || {}).textContent || '', on: c.querySelectorAll('.kgsrow i.on').length, go: c.dataset.go || '', steps: (c.querySelector('.kpsteps') || {}).textContent || '',
         glow: (f.style.getPropertyValue('--kg') || (c.querySelector('.kup') ? c.querySelector('.kup').style.getPropertyValue('--kg') : '')).trim(), cards: [...c.querySelectorAll('.kc')].map((k) => [...k.classList].find((x) => /^kc\\d+$/.test(x))) }; }"""
-    pr = page.evaluate(fcard, 165)
-    check("kpro" in pr["cls"] and pr["h1"] == "Promoted to Gem" and pr["sub"] == "Card 13, Sapphire, in a new family with a new finish." and pr["pill"] == "Gem IEmerald at 175" and pr["steps"] == "Night, all three steps" and pr["cards"] == ["kc12", "kc13"] and pr["glow"] == "60,120,255", f"workout 165 fills Night: Promoted to Gem, Eclipse lifts away, Sapphire flies in, Gem I and Emerald at 175 ({pr})")
-    check(all("kpro" in page.evaluate(fcard, k)["cls"] for k in (30, 75, 120, 210)) and "up" in page.evaluate(fcard, 175)["cls"].split() and page.evaluate(fcard, 175)["glow"] == "35,200,130", "every new family (30, 75, 120, 165, 210) is a promotion; a card inside a family is the upgrade, with a glow in the new card's light")
-    gx = page.evaluate(fcard, 330)
-    check("kgal" in gx["cls"] and gx["h1"] == "Galaxy" and gx["sub"] == "330 punches. You reached the top card of the club." and gx["stars"] == "Every 30 more punches adds a star" and gx["on"] == 1 and gx["go"] == "Show my card" and gx["cards"] == ["kc19"], f"punch 330 reveals Galaxy, with Show my card ({gx})")
+    # 0.70: every new card, also a new family and Galaxy, is dealt from your deck (draft C, Bunken); F3Promote and F4Galaxy gave way to it
+    dkm = """(n) => { const S = { id: 'zz', count: n, name: 'Legs B', dur: 3000000, sets: 12, prs: [], volume: 1000, streak: streakInfo(), streakBefore: streakInfo().n };
+      const d = document.createElement('div'); d.innerHTML = finFxHtml(S); const c = d.querySelector('.ffs-card'), k = c.querySelector('.kdeck'), t = (q) => { const e = c.querySelector(q); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : ''; };
+      const kc = (e) => e ? [...e.classList].find((x) => /^kc\\d+$/.test(x)) : null;
+      return { deck: !!k, n: k ? +k.dataset.n : 0, fan: [...c.querySelectorAll('.kdfan[data-i] .kc')].map(kc), old: [...c.querySelectorAll('.kdold .kdface > .kc')].map(kc), oldBack: !!c.querySelector('.kdold .kdface:not(.kdff) > .kc.kback .kp'),
+        deal: kc(c.querySelector('.kddeal .kdnf > .kc')), dealBack: kc(c.querySelector('.kddeal .kdff > .kc.kback')), h1: t('h1'), t1: t('.kdt1 h2'), t1s: t('.kdt1 p'), sub: t('.kdt2 p'), capt: t('.kdcapt'), late: [...c.querySelectorAll('.kdlate > *')].map((e) => e.textContent),
+        cnt: [...c.querySelectorAll('.kdold .kcnt2 > span, .kdold .kctail > span')].map((e) => e.textContent), go: c.dataset.go || '', punch: c.querySelectorAll('.kpunchin').length, star: !!c.querySelector('.kstar'), again: t('#finCardAgain'),
+        sizes: CARD_SIZES.slice(), starts: Array.from({ length: TOP_CARD }, (_, i) => cardStart(i + 1)) }; }"""
+    d11 = page.evaluate(dkm, 130)
+    sz = d11["sizes"]
+    check(d11["deck"] and d11["n"] == 10 and d11["fan"] == [f"kc{i}" for i in range(1, 10)] and d11["old"] == ["kc10", "kc10"] and d11["oldBack"] and d11["deal"] == "kc11" and d11["dealBack"] == "kc11",
+          f"0.70: punch 130 fills Carbon: your cards from Black to Carbon fan out (Black to Eclipse under the full card, which turns face up) and Obsidian is dealt ({d11})")
+    check(d11["t1"] == f"{sz[9]} punches.The card is full" and d11["t1s"] == "The last punch on card 10, Carbon" and d11["h1"] == "Card 11 is yours" and d11["sub"] == "Obsidian · Night II" and d11["capt"] == "10 cards, from Black to Carbon"
+          and d11["late"] == ["130 punches in all", f"{sz[10]} punches to Eclipse"] and d11["cnt"] == [f"{sz[9] - 1} of {sz[9]}", f"{sz[9]} of {sz[9]}", "on this card", "the card is full"] and d11["again"] == "Play again" and d11["go"] == "",
+          f"0.70: the words use the real card sizes: 10 punches, the card is full; Card 11 is yours; 130 punches in all, 15 to Eclipse ({d11})")
+    d2 = page.evaluate(dkm, d11["starts"][1])
+    check(d2["deck"] and d2["n"] == 1 and d2["fan"] == [] and d2["old"] == ["kc1", "kc1"] and d2["deal"] == "kc2" and d2["capt"] == "Your first card, Black" and d2["sub"] == "Graphite · Start II" and d2["t1"] == f"{sz[0]} punches.The card is full"
+          and d2["late"] == [f"{sz[0]} punches in all", f"{sz[1]} punches to Steel"], f"0.70: Black to Graphite: only your first card in the hand ({d2})")
+    gx = page.evaluate(dkm, d11["starts"][18])
+    check(gx["deck"] and gx["n"] == 18 and gx["fan"] == [f"kc{i}" for i in range(1, 18)] and gx["deal"] == "kc19" and gx["h1"] == "Card 19 is yours" and gx["sub"] == "Galaxy · the club’s top card" and gx["capt"] == "18 cards, from Black to Supernova"
+          and gx["late"] == [f"{d11['starts'][18]} punches in all", "Every 30 more punches adds a star"] and gx["t1"] == f"{sz[17]} punches.The card is full" and gx["go"] == "", f"0.70: punch 330 deals Galaxy from all 18 cards, the club's top card, with Continue ({gx})")
+    check(all(page.evaluate(dkm, k)["deck"] for k in (5, 15, 30, 75, 120, 165, 175, 210)) and not any(page.evaluate(dkm, k)["deck"] for k in (4, 77, 129, 131, 329, 360, 390)) and page.evaluate(dkm, 129)["punch"] == 1,
+          "0.70: the deck plays only when this workout's punch fills a card; an ordinary punch keeps its own screen, and so does a new star after Galaxy")
+    page.evaluate("() => { state.settings.lang = 'da'; }"); dda = page.evaluate(dkm, 130); page.evaluate("() => { state.settings.lang = 'en'; }")
+    check(dda["h1"] == "Kort 11 er dit" and dda["t1"] == f"{sz[9]} klip.Kortet er fuldt" and dda["sub"] == "Obsidian · Nat II" and dda["capt"] == "10 kort, fra Sort til Karbon" and dda["late"] == ["130 klip i alt", f"{sz[10]} klip til Formørkelse"] and dda["again"] == "Afspil igen",
+          f"0.70: and in Danish, as the draft ({dda})")
     s2 = page.evaluate(fcard, 390)
     check("kstar" in s2["cls"] and s2["h1"] == "A new star on Galaxy" and s2["sub"] == "390 punches. 2 stars on your Galaxy card." and s2["on"] == 2 and "star" not in page.evaluate(fcard, 391)["h1"] and "kgal" not in page.evaluate(fcard, 391)["cls"], f"after Galaxy every 30 workouts shows a new star ({s2})")
-    check(all(page.evaluate(fcard, k)["again"] == "Play again" for k in (77, 85, 120, 330, 360)), "0.46: every card screen (punch, upgrade, promotion, Galaxy, star) has Play again top right, as C3Finish, C7Upgrade, F3Promote and F4Galaxy")
+    check(all(page.evaluate(dkm, k)["again"] == "Play again" for k in (77, 85, 120, 330, 360)), "0.46: every card screen (punch, new card, star) has Play again top right, as C3Finish (0.70: the new card, also a new family and Galaxy, is dealt from the deck)")
     kf = page.evaluate("""(() => { const n = []; const walk = (rs) => { for (const r of rs) { if (r.type === 7) n.push(r.name); else if (r.cssRules) walk(r.cssRules); } }; for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (e) {} } return { dup: n.filter((x, i) => n.indexOf(x) !== i), peek: n.includes('kpIn'), pro: n.includes('kpNewIn') }; })()""")
     check(not kf["dup"] and kf["peek"] and kf["pro"], f"0.46: no @keyframes name is defined twice: the card peek sheet keeps kpIn, the promotion flies in with kpNewIn ({kf['dup']})")
     shot(page, "91_finish_numbers")
@@ -2311,6 +2332,52 @@ with sync_playwright() as p:
       saveWorkout(); return [...document.querySelectorAll('#finFx .ffs')].map((x) => x.dataset.k); }""")
     check([k for k in nofin if k != "badges"] == ["done", "card", "streak", "nums"] and page.locator(".ffs-nums #ffStreak").count() == 1 and page.locator("#ffStreak").count() == 1, f"no records and no goals: those screens are left out (0.62: the streak screen stays), and the streak is under the numbers too ({nofin})")
     page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(300); page.locator("#finFx .ffskip").click(); page.wait_for_timeout(400); act(page, "summaryDone")
+    # ---- 0.70: a new card is dealt from your deck (draft C, Bunken), live
+    page.evaluate("""() => { window.__deckRun = (P, motion) => { state.settings.motion = motion; applyMotion(); state.goal = null; state.goals = []; const H = state.history.filter((w) => startOfDay(w.start) < startOfDay(Date.now()));
+        const days = new Set(H.map(punchDay)); let t = startOfDay(H.length ? H[0].start : Date.now()) - DAY; while (days.size < P) { const w = JSON.parse(JSON.stringify(H[0] || state.history[0])); w.id = 'dk' + days.size; w.start = t + 17 * 3600000; w.end = w.start + 3600000; H.unshift(w); days.add(punchDay(w)); t -= DAY; }
+        const keepDays = [...days].sort((a, b) => a - b).slice(-P); state.history = H.filter((w) => keepDays.includes(punchDay(w))).filter((w, i, a) => a.findIndex((x) => punchDay(x) === punchDay(w)) === i); numReset();
+        ui.finish = null; const d = state.routines[0].days.find((x) => !x.rest); startWorkout(d.id); const s = state.active.ex[0].sets[0]; Object.assign(s, { kg: '20', reps: '5', done: true }); saveWorkout(); return punchCount(); }; }""")
+    dkst = """() => { const fx = document.getElementById('finFx'), q = (x) => fx && fx.querySelector(x), go = q('.ffgo'), op = (x) => { const e = q(x); return e ? +getComputedStyle(e).opacity : -1; };
+      const ry = (x) => { const e = q(x); const m = e && /rotateY\\((-?[\\d.]+)deg\\)/.exec(e.style.transform); return m ? +m[1] : null; };
+      return { k: fx ? fx.dataset.k : null, deck: !!q('.ffs-card.cur .kdeck'), mode: deck ? deck.mode : null, t: deck ? deck.t : -1, playing: deckPlaying(), go: go ? +getComputedStyle(go).opacity : -1, goPe: go ? getComputedStyle(go).pointerEvents : '',
+        deal: op('.kddeal'), old: op('.kdold'), fan: [...(fx ? fx.querySelectorAll('.kdfan[data-i]') : [])].map((e) => +getComputedStyle(e).opacity), t2: op('.kdt2'), late: op('.kdlate'), face: ry('.kddeal .kdflip'), tilt: q('.kdtilt') ? q('.kdtilt').style.transform : '' }; }"""
+    page.emulate_media(reduced_motion="no-preference")
+    pc = page.evaluate("() => window.__deckRun(cardStart(11) - 1, 'on')")
+    page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(500)
+    a0 = page.evaluate(dkst)
+    check(pc == st(page, "cardStart(11)") and a0["k"] == "card" and a0["deck"] and a0["mode"] == "full" and a0["playing"] and 0 < a0["t"] < 1.5 and a0["go"] < 0.05 and a0["goPe"] == "none", f"0.70: the punch that fills Carbon plays the deck, with Continue held back while it plays ({a0})")
+    page.wait_for_timeout(5200); a1 = page.evaluate(dkst)
+    check(a1["k"] == "card" and not a1["playing"] and a1["t"] >= 4.4 and a1["go"] == 1 and a1["goPe"] != "none" and a1["deal"] == 1 and a1["old"] == 0 and max(a1["fan"]) == 0 and a1["t2"] == 1 and a1["late"] == 1 and abs(a1["face"]) < 0.5,
+          f"0.70: it ends with Obsidian face up and settled, Card 11 is yours and Continue, and nothing goes on by itself ({a1})")
+    shot(page, "91b_finish_newcard")
+    page.locator("#finCardAgain").click(); page.wait_for_timeout(200); a2 = page.evaluate(dkst)
+    check(a2["k"] == "card" and a2["playing"] and a2["t"] < 0.8 and a2["go"] < 0.05 and a2["deal"] == 0 and a2["old"] > 0, f"0.70: Play again deals it again from the start ({a2})")
+    page.wait_for_timeout(300); page.mouse.click(195, 420); page.wait_for_timeout(450); a3 = page.evaluate(dkst)
+    check(a3["k"] == "card" and not a3["playing"] and a3["t"] >= 4.4 and a3["go"] == 1 and a3["deal"] == 1 and abs(a3["face"]) < 0.5, f"0.70: a tap while it plays jumps to the end and stays on the card ({a3})")
+    page.wait_for_timeout(300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(400)
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "streak" and page.evaluate("deck") is None, "0.70: then Continue goes on to the streak")
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500); act(page, "summaryDone")
+    page.evaluate("() => window.__deckRun(cardStart(11) - 1, 'less')")
+    page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(1700); r1 = page.evaluate(dkst)
+    check(r1["k"] == "card" and r1["mode"] == "calm" and not r1["playing"] and r1["deal"] == 1 and r1["old"] == 0 and max(r1["fan"]) == 0 and r1["t2"] == 1 and r1["late"] == 1 and r1["go"] == 1 and r1["face"] is None and r1["tilt"] == "none",
+          f"0.70: with Reduced animations the full card fades into the new one in about a second and nothing moves; the end is the same ({r1})")
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500)
+    check(page.locator("#finFx").count() == 0 and page.evaluate("deck === null || !deck.el.isConnected"), "0.70: Skip leaves the deck for the summary")
+    act(page, "summaryDone")
+    page.emulate_media(reduced_motion="reduce")
+    page.evaluate("() => window.__deckRun(cardStart(11) - 1, 'system')"); page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(1700); r2 = page.evaluate(dkst)
+    check(r2["mode"] == "calm" and r2["deal"] == 1 and r2["go"] == 1, f"0.70: Reduce Motion on the phone does the same ({r2})")
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500); act(page, "summaryDone")
+    page.emulate_media(reduced_motion="no-preference")
+    page.evaluate("() => window.__deckRun(cardStart(19) - 1, 'on')"); page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(2350)
+    g1 = page.evaluate("() => { const f = document.querySelector('#finFx .kdeck'); return { n: f ? +f.dataset.n : 0, fan: f ? f.querySelectorAll('.kdfan').length : 0, seen: f ? [...f.querySelectorAll('.kdfan[data-i]')].filter((e) => +getComputedStyle(e).opacity > 0.5).length : 0, deal: f ? f.querySelector('.kddeal .kdnf .kc').className : '' }; }")
+    page.wait_for_timeout(2700); g2 = page.evaluate(dkst)
+    check(g1["n"] == 18 and g1["fan"] == 18 and g1["seen"] == 17 and "kc19" in g1["deal"] and g2["k"] == "card" and g2["deal"] == 1 and abs(g2["face"]) < 0.5 and g2["go"] == 1 and page.locator("#finFx .ffgo").inner_text() == "Continue",
+          f"0.70: the last step deals Galaxy from all 18 cards fanned out, and waits on Continue ({g1}, {g2})")
+    page.locator("#finFx .ffgo").click(); page.wait_for_timeout(400)
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "streak", "0.70: Continue after Galaxy goes on")
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500); act(page, "summaryDone")
+    page.evaluate("() => { state.settings.motion = 'on'; applyMotion(); }")
     page.evaluate("() => { window.__noFinFx = true; }")
     page.evaluate("() => { state = JSON.parse(window.__keepPt); [ui.profTab, ui.trTab] = window.__keepUi; ui.summary = null; ui.finish = null; ui.stack = []; save(true); tab('today'); }")
 

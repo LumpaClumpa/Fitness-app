@@ -4060,6 +4060,37 @@ html:not([data-theme="light"]) .kgal .kgin .kc.kface{box-shadow:0 30px 70px rgba
 .ffheadp span{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .ffreplay{height:44px;padding:0 8px;font-size:15px;font-weight:600;color:var(--fg);flex:none;white-space:nowrap}
 /* ==== END an-finish ==== */
+/* ==== SECTION deck (0.70) ==== */
+/* a new card (draft C, Bunken): the hand, the deck, the deal. deckDraw moves it; the tops are the draft's, from the safe area (47 there) */
+.kdeck{position:absolute;inset:0;pointer-events:none;--kdt:96px;--kdc:271px}
+.kdscene{position:absolute;inset:0;perspective:1200px}
+.kdslot{position:absolute;left:20px;right:20px;top:calc(env(safe-area-inset-top) + var(--kdc));max-width:350px;margin:0 auto;aspect-ratio:350/214;transform-style:preserve-3d;will-change:transform,opacity}
+.kdslot .kc{max-width:none;margin:0;box-shadow:0 1px 2px rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.35)}
+html[data-theme="light"] .kdslot .kc{box-shadow:0 1px 2px rgba(0,0,0,.14),0 6px 16px rgba(0,0,0,.16)}
+html:not([data-theme="light"]) .kdfan .kc:is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.kc17,.kc18,.kc19){box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 6px 16px rgba(0,0,0,.5)}
+.kdfan{transform-origin:50% 150%;opacity:0}
+.kddeal{z-index:5;opacity:0}
+.kdflip,.kdtilt{position:absolute;inset:0;transform-style:preserve-3d}
+.kdface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.kdface.kdff{transform:rotateY(180deg)}
+.kdshd{position:absolute;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(var(--kg,160,165,175),.34),rgba(var(--kg,160,165,175),0));filter:blur(10px);will-change:transform,opacity}
+html[data-theme="light"] .kdshd{background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,0))}
+.kdspec,.kdtint{position:absolute;inset:0;border-radius:6.286% / 10.28%;pointer-events:none;opacity:0}
+.kdspec{background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 62%);background-size:300% 100%;background-repeat:no-repeat}
+.kdtint{background:#000}
+.kdcapt{position:absolute;left:24px;right:24px;margin:0;text-align:center;font-size:15px;line-height:20px;color:var(--muted);opacity:0;z-index:2}
+.kdcapt b{color:var(--fg);font-weight:700}
+.kdt{position:absolute;left:24px;right:24px;top:calc(env(safe-area-inset-top) + var(--kdt));text-align:center;z-index:2;opacity:0}
+.kdh{margin:0;font-size:min(34px,8.8vw);line-height:38px;font-weight:800;letter-spacing:-.01em}
+.kdt p{margin:6px 0 0;font-size:16px;line-height:22px;color:var(--ink2)}
+.kdlate{position:absolute;left:24px;right:24px;text-align:center;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:20px;color:var(--ink2);z-index:2;opacity:0}
+.kdlate b{font-size:17px;line-height:22px;color:var(--fg);font-weight:700}
+/* the punch and the count are drawn by deckDraw, not by the card screen's keyframes */
+.kdeck :is(.ktool,.khole,.kburst,.kchad,.kcnt2>span,.kctail>span){animation:none!important}
+.kctail{display:inline-grid;overflow:hidden;vertical-align:bottom}.kctail>span{grid-area:1/1}
+@media (max-height:700px){.kdeck{--kdt:80px;--kdc:236px}}
+@media (max-height:620px){.kdeck{--kdt:66px;--kdc:184px}}
+/* ==== END deck ==== */
 </style>
 </head>
 <body>
@@ -9321,8 +9352,8 @@ const FAQ = {
       'Your KAJZEN card with this card’s punches, your next workout as a ticket with the body parts it trains and a Start workout button, and your own goals. The exercises are in the split.',
       'Dit KAJZEN-kort med kortets klip, din næste træning som en billet med de kropsdele, den træner, og en Start træning-knap, og dine egne mål. Øvelserne står i splittet.'],
     ['What is the KAJZEN card?', 'Hvad er KAJZEN-kortet?',
-      'Your member card. The front shows your card’s family and step, your rank, name, workouts, member since and streak. The back is a punch card: a day you train is one punch, also if you train twice that day, and a full card is followed by the next one, each with its own pattern: 19 cards from Black to Galaxy. The first three cards take 5, 10 and 15 punches, and after that every family takes 10, 15 and 20. Cosmos is the hard one: 30, 40 and 50. At four workouts a week a new card comes every two to five weeks, Cosmos starts after about a year, and Galaxy comes after about a year and a half. After Galaxy every 30 more adds a star.',
-      'Dit medlemskort. Forsiden viser dit korts familie og trin, din rank, dit navn, træninger, medlem siden og streak. Bagsiden er et klippekort: en dag, du træner, er ét klip, også hvis du træner to gange den dag, og efter et fuldt kort kommer det næste, hvert med sit eget mønster: 19 kort fra Sort til Galakse. De første tre kort tager 5, 10 og 15 klip, og derefter tager hver familie 10, 15 og 20. Kosmos er den svære: 30, 40 og 50. Med fire træninger om ugen kommer der et nyt kort hver anden til femte uge, Kosmos begynder efter cirka et år, og Galakse kommer efter cirka halvandet år. Efter Galakse giver hvert 30. klip en stjerne.'],
+      'Your member card. The front shows your card’s family and step, your rank, name, workouts, member since and streak. The back is a punch card: a day you train is one punch, also if you train twice that day, and a full card is followed by the next one, each with its own pattern: 19 cards from Black to Galaxy. When a workout fills your card, your cards from Black fan out like a hand, close into a deck, and the next card is dealt from it. The first three cards take 5, 10 and 15 punches, and after that every family takes 10, 15 and 20. Cosmos is the hard one: 30, 40 and 50. At four workouts a week a new card comes every two to five weeks, Cosmos starts after about a year, and Galaxy comes after about a year and a half. After Galaxy every 30 more adds a star.',
+      'Dit medlemskort. Forsiden viser dit korts familie og trin, din rank, dit navn, træninger, medlem siden og streak. Bagsiden er et klippekort: en dag, du træner, er ét klip, også hvis du træner to gange den dag, og efter et fuldt kort kommer det næste, hvert med sit eget mønster: 19 kort fra Sort til Galakse. Når en træning fylder dit kort, folder dine kort fra Sort sig ud som en hånd, samles til en bunke, og det næste kort gives fra den. De første tre kort tager 5, 10 og 15 klip, og derefter tager hver familie 10, 15 og 20. Kosmos er den svære: 30, 40 og 50. Med fire træninger om ugen kommer der et nyt kort hver anden til femte uge, Kosmos begynder efter cirka et år, og Galakse kommer efter cirka halvandet år. Efter Galakse giver hvert 30. klip en stjerne.'],
     ['What are the card families?', 'Hvad er kortfamilierne?',
       'The 19 cards sit in six families of three, like Iron I to III in a ranked game: Start (Black, Graphite, Steel), Club (Navy, Forest, Bordeaux), Metal (Copper, Chrome, Pearl), Night (Carbon, Obsidian, Eclipse), Gem (Sapphire, Emerald, Ruby) and Cosmos (Aurora, Nebula, Supernova). On the front, the family and its step stand under KAJZEN, for example GEM I, with three small marks filled up to your step. The third card of a family promotes you to the next one. Galaxy is the top, one card with no steps, from 330 punches. Achievements shows the whole ladder: tap a card to see it with your name.',
       'De 19 kort er delt i seks familier af tre, som Iron I til III i et ranked spil: Start (Sort, Grafit, Stål), Klub (Marine, Skov, Bordeaux), Metal (Kobber, Krom, Perle), Nat (Karbon, Obsidian, Formørkelse), Ædelsten (Safir, Smaragd, Rubin) og Kosmos (Nordlys, Tåge, Supernova). På forsiden står familien og trinnet under KAJZEN, fx GEM I, med tre små streger fyldt op til dit trin. Det tredje kort i en familie rykker dig op i den næste. Galakse er toppen, ét kort uden trin, fra 330 klip. Præstationer viser hele stigen: tryk på et kort for at se det med dit navn.'],
@@ -9368,8 +9399,8 @@ const FAQ = {
       'Every workout in your history, also the ones you imported. The bar shows how far you are to the next milestone. Delete a workout and it no longer counts.',
       'Alle træninger i din historik, også dem du har importeret. Bjælken viser, hvor langt du er mod næste milepæl. Sletter du en træning, tæller den ikke med længere.'],
     ['What happens when I finish a workout?', 'Hvad sker der, når jeg afslutter en træning?',
-      'A few screens you tap through: Training finished, the punch on your card, your week with its stamps and your streak, any new records, the workout in numbers, and how much closer you got to your goals, with your streak under it. Tap anywhere or Continue for the next one, or Skip to go straight to the summary.',
-      'Et par skærme, du trykker dig igennem: Træning færdig, klippet i dit kort, din uge med stempler og din streak, eventuelle nye rekorder, træningen i tal, og hvor meget tættere du kom på dine mål, med din streak nedenunder. Tryk hvor som helst eller på Fortsæt for den næste, eller Spring over for at gå direkte til opsummeringen.'],
+      'A few screens you tap through: Training finished, the punch on your card (when it fills the card, your cards fan out into a deck and the new one is dealt from it), your week with its stamps and your streak, any new records, the workout in numbers, and how much closer you got to your goals, with your streak under it. Tap anywhere or Continue for the next one, or Skip to go straight to the summary.',
+      'Et par skærme, du trykker dig igennem: Træning færdig, klippet i dit kort (fylder det kortet, folder dine kort sig ud til en bunke, og det nye gives fra den), din uge med stempler og din streak, eventuelle nye rekorder, træningen i tal, og hvor meget tættere du kom på dine mål, med din streak nedenunder. Tryk hvor som helst eller på Fortsæt for den næste, eller Spring over for at gå direkte til opsummeringen.'],
     ['How long should I rest after a workout?', 'Hvor længe skal jeg hvile efter en træning?',
       'When you finish, Rest before next time shows in hours how long each muscle you trained needs and when it is ready. It comes from your hard sets, what you are used to and rest left from earlier workouts. Muscles that only helped are there too, with half sets. Muscles you did not train are free to train.',
       'Når du er færdig, viser Hvile før næste gang i timer, hvor længe hver muskel du trænede skal hvile, og hvornår den er klar. Det kommer fra dine hårde sæt, hvad du er vant til, og hvile der mangler fra tidligere træninger. Muskler, der kun hjalp, er også med, med halve sæt. Muskler du ikke trænede, kan du træne frit.'],
@@ -11265,6 +11296,9 @@ function vPrivacyPolicy() {
 /* ---------- changelog ---------- */
 const VERSION = '0.69';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.70', '2026-12-28', 'Tobias', [
+    ['A new card is dealt from your deck: when a workout fills your card, it turns face up, all your cards from Black fan out like a hand and close into a deck, and the new card is dealt from it, turns over and tips toward you as the light moves over it. Also for a new family and for Galaxy. Tap to see the end at once, or Play again to watch it again', 'Et nyt kort gives fra din bunke: når en træning fylder dit kort, vender det, alle dine kort fra Sort folder sig ud som en hånd og samles til en bunke, og det nye kort gives fra den, vender og vipper mod dig, mens lyset bevæger sig over det. Også for en ny familie og for Galakse. Tryk for at se slutningen med det samme, eller Afspil igen for at se det igen'],
+  ]],
   ['0.69', '2026-12-28', 'Tobias', [
     ['See who has the longest weekly streak: on the Arena, choose Streak to see the top three, Global or among Friends, each with their weeks in a row and your own place. The leaderboard can rank by streak too', 'Se, hvem der har den længste ugentlige streak: på Arena vælger du Streak for at se de tre øverste, Global eller blandt venner, hver med deres uger i træk og din egen plads. Ranglisten kan også rangere efter streak'],
     ['Carbon looks like carbon fibre now and no longer like Black: a bigger weave with a cool sheen, everywhere the card shows', 'Karbon ligner nu kulfiber og ikke længere Sort: en større vævning med en kølig glans, overalt hvor kortet vises', 'o'],
@@ -12487,26 +12521,23 @@ function finFxHtml(S) {
       <div class="ffbgrid${k === 1 ? ' one' : k > 3 ? ' many' : ''}">${bs.slice(0, 6).map((b, i) => `<button class="ffbadge" data-act="badgeInfo" data-id="${esc(b.id)}" style="--i:${i}" aria-label="${esc(L(`${badgeName(b)}: what it means`, `${badgeName(b)}: hvad den betyder`))}">${stampFace(b, true, k === 1 ? 132 : k <= 3 ? 72 : 60)}<b>${esc(badgeName(b))}</b></button>`).join('')}</div>
       ${k > 6 ? `<p class="ffline">${L(`and ${k - 6} more`, `og ${k - 6} mere`)}</p>` : ''}</div>`;
   }
-  { // the card (C3Finish, C7Upgrade): one punch for this workout; the last one fills the card and the next colour comes in
+  { // the card (C3Finish): one punch for this workout; the last one fills the card and the next card is dealt from your deck (0.70)
     const full = c.n > was.n || (c.n === TOP_CARD && c.done === 0 && c.stars > was.stars);
-    const promo = full && c.n > was.n && cardFamily(was.n).key !== cardFamily(c.n).key; // the last card of a family filled: a new family (F3Promote, F4Galaxy)
     const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.8z"/></svg>';
     const front = (k, w, cls) => `<span class="kc kc${k} kface${cls ? ' ' + cls : ''}"><span class="kin">${cardFrontInner({ ...c, n: k, stars: k === TOP_CARD ? cardOf(w).stars : 0 }, { workouts: n })}</span></span>`;
-    if (promo && c.n === TOP_CARD) { // Galaxy (F4Galaxy): rays, the card turns in, the stars to come
-      GO.card = L('Show my card', 'Vis mit kort');
-      H.card = `${headP(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kgal" style="--kg:${cardGlow(c.n)}">
-        <div class="kpstage" role="img" aria-label="${esc(L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`))}"><span class="kgrays" aria-hidden="true"></span><div class="kgin">${front(c.n, p)}</div></div>
-        <h1 class="ffbig kpt1">${esc(cardName(c.n))}</h1>
-        <p class="kpsub kpt2">${esc(L(`${p} punches. You reached the top card of the club.`, `${p} klip. Du har nået klubbens øverste kort.`))}</p>
-        <div class="kgstars kpt3"><span class="kgsrow" aria-hidden="true">${[0, 1, 2].map((i) => `<i${i === 0 ? ' class="on"' : ''}>${STAR}</i>`).join('')}</span><span>${L(`Every ${STAR_EVERY} more punches adds a star`, `For hver ${STAR_EVERY} klip mere får du en stjerne`)}</span></div></div>`;
-    } else if (promo) { // a new family (F3Promote): the three steps fill, the old card lifts away, the new one flies in
-      const fw = cardFamily(was.n), fn = cardFamily(c.n);
-      H.card = `${headP(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kpro" style="--kg:${cardGlow(c.n)}">
-        <div class="kpsteps"><span>${esc(L(`${fw.en}, all three steps`, `${fw.da}, alle tre trin`))}</span><span class="kpbars" aria-hidden="true"><i></i><i></i><i></i></span></div>
-        <div class="kpstage" role="img" aria-label="${esc(L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`))}"><div class="kpold" aria-hidden="true">${front(was.n, p - 1)}</div><span class="kpburst" aria-hidden="true"></span><div class="kpnew">${front(c.n, p)}</div></div>
-        <h1 class="ffbig kpt1">${esc(L(`Promoted to ${fn.en}`, `Forfremmet til ${fn.da}`))}</h1>
-        <p class="kpsub kpt2">${esc(L(`Card ${c.n}, ${cardName(c.n)}, in a new family with a new finish.`, `Kort ${c.n}, ${cardName(c.n)}, i en ny familie med en ny finish.`))}</p>
-        <div class="kppill kpt3"><b>${esc(cardFamilyLabel(c.n))}</b><span>${esc(L(`${cardName(c.n + 1)} at ${cardStart(c.n + 1)}`, `${cardName(c.n + 1)} ved ${cardStart(c.n + 1)}`))}</span></div></div>`;
+    if (full && c.n > was.n) { // 0.70: a new card, also a new family and Galaxy (draft C, Bunken): the full card turns face up, your cards from Black fan out like a hand,
+      // close into a deck, and the new card is dealt from it, turns over, lands and tips toward you. deckDraw moves it frame by frame
+      const N = was.n, top = c.n === TOP_CARD, of = L('of', 'af'), fr = (k, w) => cardFront({ ...c, n: k, stars: 0, total: w });
+      const cnt = `<b class="kcnt2"><span class="o">${was.size - 1} ${of} ${was.size}</span><span class="n">${was.size} ${of} ${was.size}</span></b> <span class="kctail"><span class="o">${L('on this card', 'på dette kort')}</span><span class="n">${L('the card is full', 'kortet er fuldt')}</span></span>`;
+      H.card = `${headP(`${L('Workout', 'Træning')} ${n}`)}<div class="kdeck" data-n="${N}" style="--kg:${cardGlow(c.n)}">
+        <div class="kdscene" role="img" aria-label="${esc(L(`Card ${c.n}, ${cardName(c.n)}, dealt from your ${N} ${N === 1 ? 'card' : 'cards'}`, `Kort ${c.n}, ${cardName(c.n)}, givet fra dine ${N} kort`))}"><div class="kdshd"></div>
+          ${Array.from({ length: N - 1 }, (_, i) => `<div class="kdslot kdfan" data-i="${i}" style="z-index:${10 + i}">${fr(i + 1, n - 1)}</div>`).join('')}
+          <div class="kdslot kdfan kdold" style="z-index:${10 + N}"><div class="kdflip"><div class="kdface">${cardBack({ ...c, n: N, done: was.size, size: was.size, stars: 0 }, { punch: true, countHtml: cnt })}</div><div class="kdface kdff">${fr(N, n - 1)}</div></div></div>
+          <div class="kdslot kddeal"><div class="kdtilt"><div class="kdflip"><div class="kdface kdff">${cardBack({ ...c, done: 0 })}</div><div class="kdface kdnf">${fr(c.n, n)}<i class="kdtint"></i><i class="kdspec"></i></div></div></div></div>
+          <p class="kdcapt">${N > 1 ? L(`<b>${N} cards</b>, from ${cardName(1)} to ${cardName(N)}`, `<b>${N} kort</b>, fra ${cardName(1)} til ${cardName(N)}`) : L(`<b>Your first card</b>, ${cardName(1)}`, `<b>Dit første kort</b>, ${cardName(1)}`)}</p></div>
+        <div class="kdt kdt1" aria-hidden="true"><h2 class="kdh">${L(`${was.size} punches.<br>The card is full`, `${was.size} klip.<br>Kortet er fuldt`)}</h2><p>${esc(L(`The last punch on card ${N}, ${cardName(N)}`, `Det sidste klip på kort ${N}, ${cardName(N)}`))}</p></div>
+        <div class="kdt kdt2"><h1 class="kdh">${L(`Card ${c.n} is yours`, `Kort ${c.n} er dit`)}</h1><p>${esc(`${cardName(c.n)} · ${top ? L('the club’s top card', 'klubbens øverste kort') : cardFamilyLabel(c.n)}`)}</p></div>
+        <div class="kdlate"><b>${L(`${p} punches in all`, `${p} klip i alt`)}</b><span>${esc(top ? L(`Every ${STAR_EVERY} more punches adds a star`, `For hver ${STAR_EVERY} klip mere får du en stjerne`) : L(`${c.size} punches to ${cardName(c.n + 1)}`, `${c.size} klip til ${cardName(c.n + 1)}`))}</span></div></div>`;
     } else if (full && c.n === TOP_CARD) { // after Galaxy: a small moment for each new star
       const k = c.stars, shown = Math.min(9, k + (k < 9 ? 1 : 0));
       H.card = `${headP(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kgal kstar" style="--kg:${cardGlow(c.n)}">
@@ -12514,15 +12545,6 @@ function finFxHtml(S) {
         <h1 class="ffbig kpt1">${esc(L(`A new star on ${cardName(TOP_CARD)}`, `En ny stjerne på ${cardName(TOP_CARD)}`))}</h1>
         <p class="kpsub kpt2">${esc(L(`${p} punches. ${k} ${k === 1 ? 'star' : 'stars'} on your ${cardName(TOP_CARD)} card.`, `${p} klip. ${k} ${k === 1 ? 'stjerne' : 'stjerner'} på dit ${cardName(TOP_CARD)}-kort.`))}</p>
         <div class="kgstars kpt3"><span class="kgsrow" aria-hidden="true">${Array.from({ length: shown }, (_, i) => `<i class="${i < k ? 'on' : ''}${i === Math.min(k, 9) - 1 ? ' new' : ''}">${STAR}</i>`).join('')}</span><span>${L(`The next star comes at ${p + STAR_EVERY}`, `Næste stjerne kommer ved ${p + STAR_EVERY}`)}</span></div></div>`;
-    } else if (full) {
-      const old = { ...c, ...was, done: was.size };
-      H.card = `${headP(`${L('Workout', 'Træning')} ${n}, ${S.name}`)}<div class="ffcard up"><p class="ffline ffgone">${L(`The last punch on card ${was.n}`, `Det sidste klip på kort ${was.n}`)}</p>
-        <h1 class="ffbig ffpopin">${c.n > was.n ? L(`Upgraded to ${cardName(c.n)}`, `Opgraderet til ${cardName(c.n)}`) : L(`A new star on ${cardName(TOP_CARD)}`, `En ny stjerne på ${cardName(TOP_CARD)}`)}</h1>
-        <div class="kup" style="--kg:${cardGlow(c.n)}"><span class="kglow" aria-hidden="true"></span><div class="kupin">
-          <span class="kc kc${was.n} kface kbk kback"><span class="kin">${cardBackInner(old, { punch: true, noQr: false, countHtml: `<b>${was.size} ${L('of', 'af')} ${was.size}</b>, ${L('the card is full', 'kortet er fuldt')}` })}</span></span>
-          <span class="kc kc${was.n} kface"><span class="kin">${cardFrontInner({ ...c, n: was.n, stars: was.stars }, { workouts: n - 1 })}</span></span>
-          <span class="kc kc${c.n} kface knew"><span class="kin">${cardFrontInner(c)}</span><span class="kshine"></span></span></div></div>
-        <div class="fflate"><b>${L(`Card ${c.n} of the club`, `Kort ${c.n} i klubben`)}</b><span>${esc(L(`${p} punches in all. `, `${p} klip i alt. `) + (c.n < TOP_CARD ? L(`${cardName(c.n + 1)} comes at ${cardStart(c.n + 1)}`, `${cardName(c.n + 1)} kommer ved ${cardStart(c.n + 1)}`) : L(`The next star comes at ${p + STAR_EVERY}`, `Næste stjerne kommer ved ${p + STAR_EVERY}`)))}</span></div></div>`;
     } else {
       const left = c.n < TOP_CARD ? L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to your next card`, `${c.left} klip til dit næste kort`) : L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to the next star`, `${c.left} klip til næste stjerne`);
       if (!fresh) H.card = `${head(`${S.name}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}`)}<div class="ffcard"><h1 class="ffbig">${L('Workout complete', 'Træning færdig')}</h1><p class="ffline">${L('One punch a day, and today’s is already on your card', 'Ét klip om dagen, og dagens er allerede på dit kort')}</p>
@@ -12604,6 +12626,99 @@ function finFxHtml(S) {
     ${slides.map((k) => `<section class="ffs ffs-${k}${k === 'done' ? ' cur' : ''}" data-k="${k}"${GO[k] ? ` data-go="${esc(GO[k])}"` : ''}>${H[k]}</section>`).join('')}
     <button class="btn ffgo" data-act="finNext">${L('Continue', 'Fortsæt')}</button></div>`;
 }
+/* ---- a new card (0.70, draft C Bunken): drawn frame by frame from one clock, so Play again, a tap to the end and Reduced animations are the same timeline.
+   Full: 4.4 s, Continue from 3.95 s. Reduced animations: a 1.4 s crossfade, Continue from 1 s. Punch on the card off: the end at once. Nothing goes on by itself */
+const DK = { dur: 4.4, go: 3.95, calmDur: 1.4, calmGo: 1, fan: 0.62, deck: 0.42 };
+const dkC = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), dkSeg = (t, a, b) => dkC((t - a) / (b - a)), dkMix = (a, b, k) => a + (b - a) * k;
+const dkE = { o3: (k) => 1 - Math.pow(1 - k, 3), i2: (k) => k * k, io3: (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2), io2: (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2) };
+const dkSpring = (dt, z = 0.6, w = 10) => { if (dt <= 0) return 0; const r = Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * dt) * (Math.cos(w * r * dt) + (z / r) * Math.sin(w * r * dt)); }; // a damped spring from 0 to 1, dt seconds after it lets go
+const dkCss = (el, o) => { if (el) for (const k in o) el.style[k] = o[k]; };
+const dkFade = (el, k, dy = 12) => dkCss(el, { opacity: k.toFixed(3), transform: `translateY(${((1 - k) * dy).toFixed(2)}px)` });
+const dkInOut = (t, a, b, c, d) => Math.min(dkE.o3(dkSeg(t, a, b)), 1 - dkE.i2(dkSeg(t, c, d))); // in a→b, out c→d
+let deck = null; // the deck on the card screen: { el, mode: full | calm | end, k: its size against the draft's 350, N: cards in the hand, t, done }
+const deckDur = (d) => (d.mode === 'calm' ? DK.calmDur : DK.dur), deckGo = (d) => (d.mode === 'calm' ? DK.calmGo : DK.go);
+function deckStart(sec) { // the card screen comes up, or Play again: from the start
+  const el = sec && sec.querySelector('.kdeck'); deck = null; if (!el) return;
+  const q = (x) => el.querySelector(x), sl = q('.kdold'), N = +el.dataset.n, k = (sl.offsetWidth || 350) / 350, y = sl.offsetTop, x = sl.offsetLeft;
+  const mode = calm() ? 'calm' : document.documentElement.classList.contains('nopunch') ? 'end' : 'full';
+  dkCss(q('.kdshd'), { top: `${y + 196 * k}px`, left: `${x + 25 * k}px`, width: `${300 * k}px`, height: `${44 * k}px` }); // the light under the new card
+  dkCss(q('.kdcapt'), { top: `${y + 290 * k}px` }); dkCss(q('.kdlate'), { top: `${y + 250 * k}px` });
+  const d = deck = { el, mode, k, N, spread: Math.min(60, 7 * (N - 1)), t: 0, done: false, t0: performance.now() };
+  if (mode === 'end') { deckDraw(d, 99); return; }
+  deckDraw(d, 0);
+  const tick = (now) => { if (deck !== d || d.done || !el.isConnected) return; deckDraw(d, (now - d.t0) / 1000); if (d.t < deckDur(d) + 0.02) requestAnimationFrame(tick); else d.done = true; };
+  requestAnimationFrame(tick);
+}
+function deckSeek(t) { if (deck) { deck.done = true; deckDraw(deck, t); } } // stops the clock and draws the time t (Play again starts it again)
+function deckEnd() { if (deck) { deck.done = true; deckDraw(deck, 99); } } // a tap: straight to the end, Continue ready
+const deckPlaying = () => !!(deck && deck.el.isConnected && deck.t < deckGo(deck));
+function deckDraw(d, t) {
+  const tt = Math.min(t, deckDur(d) + 0.02); d.t = tt;
+  if (d.mode === 'calm') deckCalm(d, tt); else deckFull(d, tt);
+  const go = document.querySelector('#finFx .ffgo'), g = deckGo(d), kk = dkE.o3(dkSeg(tt, g, g + 0.35)); // Continue comes in at the end; before it a tap goes to the end
+  if (go) { dkFade(go, kk, 10); go.style.pointerEvents = kk < 1 ? 'none' : ''; }
+}
+function deckPunch(root, t, tp) { // the last punch at time tp, as the card screen's own: the tool comes down, the hole, a ring, the chad falls, and the count rolls to full
+  const kp = root.querySelector('.kp'); if (!kp) return;
+  const q = (x) => kp.querySelector(x), down = dkE.io3(dkSeg(t, tp - 0.32, tp)), up = dkE.io3(dkSeg(t, tp + 0.08, tp + 0.4));
+  dkCss(q('.ktool'), { opacity: Math.min(dkSeg(t, tp - 0.32, tp - 0.2), 1 - dkSeg(t, tp + 0.25, tp + 0.4)).toFixed(3), transform: `translateY(${(-70 * (1 - down) - 70 * up).toFixed(1)}px)` });
+  dkCss(q('.khole'), { transform: `scale(${(t < tp ? 0 : dkSpring(t - tp, 0.45, 26)).toFixed(3)})` });
+  const b = dkSeg(t, tp, tp + 0.7), c = dkSeg(t, tp, tp + 0.8);
+  dkCss(q('.kburst'), { opacity: t < tp ? '0' : (1 - b).toFixed(3), transform: `scale(${(1 + 2.2 * dkE.o3(b)).toFixed(3)})` });
+  dkCss(q('.kchad'), { opacity: t < tp ? '0' : (1 - dkE.i2(c)).toFixed(3), transform: `translate(${(14 * c).toFixed(1)}px,${(150 * dkE.i2(c)).toFixed(1)}px) rotate(${(120 * c).toFixed(0)}deg)` });
+  const r = dkE.o3(dkSeg(t, tp + 0.12, tp + 0.5));
+  root.querySelectorAll('.kcnt2,.kctail').forEach((g) => {
+    dkCss(g.querySelector('.o'), { opacity: (1 - r).toFixed(3), transform: `translateY(${(-100 * r).toFixed(1)}%)` });
+    dkCss(g.querySelector('.n'), { opacity: r.toFixed(3), transform: `translateY(${(100 * (1 - r)).toFixed(1)}%)` }); });
+  kp.style.borderColor = t < tp ? '' : 'transparent'; // dashed until it is punched
+}
+function deckFull(d, t) {
+  const { el, N, k, spread } = d, q = (x) => el.querySelector(x), E = dkE, seg = dkSeg, mix = dkMix, H = 214 * k, FY = -112 * k, DY = 108 * k;
+  const ang = (i) => (N < 2 ? 0 : -spread / 2 + (i * spread) / (N - 1)), tf = (y, a, sc) => `translate3d(0,${y.toFixed(2)}px,0) rotate(${a.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+  // 1 the full card comes up and gets its last punch
+  const inP = dkSpring(t, 0.62, 9), oldF = q('.kdold .kdflip');
+  deckPunch(oldF, t, 0.75);
+  const knock = t > 0.75 ? Math.exp(-(t - 0.75) * 10) * Math.sin((t - 0.75) * 34) * 2.4 * k : 0;
+  // 2 it turns to its face and becomes the top card of a hand: Black on the left, it on the right
+  const f = E.io3(seg(t, 1.15, 1.75)), toFan = E.io3(seg(t, 1.15, 1.8));
+  // 3 the hand closes into a deck that drops below
+  const close = E.io3(seg(t, 2.1, 2.55)), drop = E.io3(seg(t, 2.25, 2.75)), gone = E.i2(seg(t, 2.85, 3.25));
+  const old = q('.kdold');
+  if (t < 1.15) dkCss(old, { opacity: seg(t, 0, 0.12).toFixed(3), transform: `translateY(${((1 - inP) * 240 * k + knock).toFixed(2)}px) rotateZ(${((1 - inP) * -8).toFixed(2)}deg)` });
+  else { const a = ang(N - 1) * (1 - close), y = t < 2.1 ? mix(0, FY, toFan) : mix(FY, DY, drop) - (N - 1) * 0.9 * k * close + gone * 40 * k, sc = t < 2.1 ? mix(1, DK.fan, toFan) : mix(DK.fan, DK.deck, drop);
+    dkCss(old, { opacity: (1 - gone).toFixed(3), transform: tf(y, a * toFan, sc) }); }
+  dkCss(oldF, { transform: `rotateY(${(180 * f).toFixed(2)}deg)` });
+  el.querySelectorAll('.kdfan[data-i]').forEach((e) => { const i = +e.dataset.i, a0 = 1.45 + (N - 2 - i) * Math.min(0.045, 0.6 / N), o = E.o3(seg(t, a0, a0 + 0.5)); // each card starts under the top card and swings out to its place
+    dkCss(e, { opacity: (Math.min(1, o * 3) * (1 - gone)).toFixed(3), transform: tf(mix(FY, DY, drop) - i * 0.9 * k * close + gone * 40 * k, mix(ang(N - 1), ang(i), o) * (1 - close), mix(DK.fan, DK.deck, drop)) }); });
+  dkFade(q('.kdcapt'), dkInOut(t, 1.6, 1.9, 2.15, 2.35), 8);
+  // 4 the deal: face down it slides off the deck, flies up, turns over and lands with a little weight
+  const ua = E.o3(seg(t, 2.42, 2.72)), b = seg(t, 2.62, 3.05), bk = E.io3(b), arc = Math.sin(Math.PI * b);
+  const land = dkSpring(t - 3.03, 0.42, 22), ldy = t > 3.03 ? (1 - land) * -6 * k : 0;
+  const dsc = mix(DK.fan, DK.deck, drop), dy = H * (1 - dsc) + mix(FY, DY, drop) - (N - 1) * 0.9 * k * close; // the deck's top card, wherever it is now
+  const ny = mix(dy - 118 * k * ua, 0, bk) - 46 * k * arc + ldy, nsc = mix(dsc, 1, bk) + (t > 3.03 ? (1 - land) * 0.025 : 0);
+  dkCss(q('.kddeal'), { opacity: t < 2.42 ? '0' : '1', zIndex: t < 2.7 ? 5 : 60, transform: `translate3d(0,${ny.toFixed(2)}px,${(80 * arc).toFixed(1)}px) scale(${nsc.toFixed(4)})` });
+  dkCss(q('.kddeal .kdflip'), { transform: `rotateY(${(-180 * (1 - E.io3(seg(t, 2.66, 3.05)))).toFixed(2)}deg) rotateX(${(14 * arc).toFixed(2)}deg)` });
+  // 5 like the phone in your hand: it tips toward you and settles, the light moving over it as it tilts
+  const tau = Math.max(0, t - 3.03), damp = Math.exp(-2.1 * tau);
+  const rx = 7 * damp * Math.sin(2 * Math.PI * 1.05 * tau), ry = -12 * damp * Math.sin(2 * Math.PI * 0.75 * tau + 0.25) * dkC(tau * 6);
+  dkCss(q('.kdtilt'), { transform: `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)` });
+  const light = document.documentElement.dataset.theme === 'light';
+  dkCss(q('.kdspec'), { opacity: (dkC((Math.abs(ry) + Math.abs(rx)) / 10) * (light ? 0.55 : 0.5)).toFixed(3), backgroundPosition: `${(50 - ry * 5.5 - rx * 2).toFixed(1)}% 0` });
+  dkCss(q('.kdtint'), { opacity: (dkC(rx / 8) * 0.25).toFixed(3) });
+  dkCss(q('.kdshd'), { opacity: (E.o3(seg(t, 2.75, 3.05)) * 0.95).toFixed(3), transform: `translateX(${(ry * 1.4 * k).toFixed(1)}px) scaleX(${(1 - Math.abs(ry) * 0.004).toFixed(3)})` });
+  dkFade(q('.kdt1'), dkInOut(t, 0.1, 0.45, 1.25, 1.5));
+  dkFade(q('.kdt2'), E.o3(seg(t, 3.1, 3.5)));
+  dkFade(q('.kdlate'), E.o3(seg(t, 3.35, 3.75)));
+}
+function deckCalm(d, t) { // Reduced animations: nothing moves, the full card fades into the new one and the words cross
+  const { el } = d, q = (x) => el.querySelector(x), kk = dkE.io2(dkSeg(t, 0.45, 0.95)), none = { transform: 'none' };
+  deckPunch(q('.kdold .kdflip'), 99, 0);
+  dkCss(q('.kdold'), { opacity: (1 - kk).toFixed(3), transform: 'none' }); dkCss(q('.kdold .kdflip'), none);
+  el.querySelectorAll('.kdfan[data-i]').forEach((e) => dkCss(e, { opacity: '0' })); dkCss(q('.kdcapt'), { opacity: '0' });
+  dkCss(q('.kddeal'), { opacity: kk.toFixed(3), zIndex: 60, transform: 'none' }); dkCss(q('.kddeal .kdflip'), none); dkCss(q('.kdtilt'), none);
+  dkCss(q('.kdspec'), { opacity: '0' }); dkCss(q('.kdtint'), { opacity: '0' }); dkCss(q('.kdshd'), { opacity: (kk * 0.95).toFixed(3), transform: 'none' });
+  dkFade(q('.kdt1'), 1 - dkE.io2(dkSeg(t, 0.4, 0.66)), 0); dkFade(q('.kdt2'), dkE.io2(dkSeg(t, 0.72, 0.98)), 0); dkFade(q('.kdlate'), dkE.o3(dkSeg(t, 0.8, 1.1)), 0);
+}
 function finShow(i) {
   const fx = document.getElementById('finFx'); if (!fx) return;
   const sl = [...fx.querySelectorAll('.ffs')]; if (i >= sl.length) { finEnd(); return; }
@@ -12611,6 +12726,7 @@ function finShow(i) {
   fx.dataset.k = sl[i].dataset.k;
   { const go = fx.querySelector('.ffgo'); if (go) go.textContent = sl[i].dataset.go || L('Continue', 'Fortsæt'); } // the Galaxy reveal says Show my card (F4Galaxy)
   fx.querySelectorAll('.ffdots i').forEach((d, k) => d.classList.toggle('on', k < i));
+  { const go = fx.querySelector('.ffgo'); if (go) dkCss(go, { opacity: '', transform: '', pointerEvents: '' }); deck = null; if (sl[i].dataset.k === 'card') deckStart(sl[i]); } // 0.70: a new card is dealt from your deck
   { const sk = fx.querySelector('.ffskip'); if (sk) fx.style.setProperty('--skw', sk.offsetWidth + 'px'); } // the card screens' Play again sits just left of Skip
   if (sl[i].dataset.k === 'nums' && !calm()) countUps(sl[i], 250, 1200); // 1.2 s, as AppD2Numbers
   window.__finAt = Date.now();
@@ -14310,9 +14426,9 @@ const A = {
   finUpdate(d) { ui.finish.updateRoutine = d.v === '1'; A.askFinish(); },
   saveWorkout() { closeModal(); saveWorkout(); },
   sumEx() { ui.sumEx = !ui.sumEx; render(); },
-  finNext() { if (Date.now() - (window.__finT0 || 0) < 1200 || Date.now() - (window.__finAt || 0) < 250) return; finShow(finI + 1); }, // the first 1.2 s keep a double tap on Finish from pressing anything
+  finNext() { if (Date.now() - (window.__finT0 || 0) < 1200 || Date.now() - (window.__finAt || 0) < 250) return; if (deckPlaying()) { deckEnd(); window.__finAt = Date.now(); return; } finShow(finI + 1); }, // 0.70: while a new card is dealt, a tap goes to its end // the first 1.2 s keep a double tap on Finish from pressing anything
   finReplay() { if (!ui.summary) return; ui.summary.intro = true; window.scrollTo(0, 0); render(); },
-  finCardAgain() { window.__finAt = Date.now(); const f = document.querySelector('#finFx .ffs-card .ffcard'); if (f) f.replaceWith(f.cloneNode(true)); }, // the card screens: Play again plays the card's animation from the start, the row on top stays (as the drafts)
+  finCardAgain() { window.__finAt = Date.now(); const sec = document.querySelector('#finFx .ffs-card'); if (sec && sec.querySelector('.kdeck')) { deckStart(sec); return; } const f = sec && sec.querySelector('.ffcard'); if (f) f.replaceWith(f.cloneNode(true)); }, // the card screens: Play again plays the card's animation from the start, the row on top stays (as the drafts)
   finCount(d, el) { window.__finAt = Date.now(); const sl = el && el.closest('.ffs'); if (sl && !calm()) countUps(sl, 0, 1200); }, // Your numbers: a tap counts again (AppD2Numbers)
   finSkip() { if (Date.now() - (window.__finT0 || 0) < 1200) return; finEnd(); },
   summaryDone() { ui.sumEx = false; ui.summary = null; ui.stack = []; ui.screen = 'today'; navDir = 'tab'; render(); window.scrollTo(0, 0); },
