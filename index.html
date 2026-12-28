@@ -3828,6 +3828,46 @@ html[data-theme="light"]{--faint:#6E6E73}
 @media (max-width:359px){.fftiles b{font-size:18px}}
 .fftiles .pr b{color:#1f8a4c}html:not([data-theme="light"]) .fftiles .pr b{color:var(--up)}
 /* ==== END streak screen ==== */
+/* ==== 0.70: milestone moments (streak_B Ugerækken, count_B Klippet, goal_A Ringen lukker); drawn from one clock in JS (FIN_MS) ==== */
+.ffs.ffmsh{isolation:isolate}
+.ffmsl{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.ffmsglow{position:absolute;border-radius:50%;pointer-events:none;opacity:0}
+.ffmswave{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.ffms{position:relative;flex:none;width:100%;text-align:center}
+.ffms>*{position:absolute;will-change:transform,opacity}
+.ffs-streak .kstr .ffnum.roll>span{animation-delay:var(--rd,.6s)} /* the card's own streak lands with the stamp */
+.ffms-st{height:220px;margin-top:24px}
+.ffsbmk{left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#FF9F2E;color:#000;display:flex;align-items:center;justify-content:center;opacity:0}
+.ffsbmk svg{width:14px;height:14px}
+.ffsbmk.sm{width:16px;height:16px;margin:-8px 0 0 -8px}
+.ffsbmk.xs{width:12px;height:12px;margin:-6px 0 0 -6px}
+.ffsbmk.now{box-shadow:0 0 0 4px rgba(255,159,46,.25)}
+.ffsbmed{left:50%;top:6px;width:136px;height:136px;margin-left:-68px;border-radius:50%;border:5px solid var(--c1);background:var(--c0);color:var(--c1);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+.ffsbmed svg{width:22px;height:28px;margin-bottom:-2px}
+.ffsbmed b{font-size:48px;line-height:50px;font-weight:800;letter-spacing:-.02em}
+.ffsbmed span{font-size:14px;line-height:16px;font-weight:700}
+.ffsblab,.ffcblab,.ffgattl{left:0;right:0;margin:0;text-align:center;color:var(--fg);opacity:0}
+.ffsbline,.ffcbline,.ffgasub,.ffgacnt{left:0;right:0;text-align:center;opacity:0}
+.ffsblab{top:158px;font-size:22px;line-height:28px;font-weight:800}
+.ffsbline{top:190px;font-size:15px;line-height:20px;color:var(--muted)}
+.ffms-ct{height:216px;margin-top:26px}
+#ffVolPct+.ffms-ct{margin-top:14px}
+.ffcbslot{left:50%;top:8px;width:140px;height:140px;margin-left:-70px;border-radius:50%;border:3px dashed var(--raised2);box-sizing:border-box;opacity:0} /* the place, as a stamp not earned yet */
+.ffcbst{left:50%;top:8px;width:140px;height:140px;margin-left:-70px;border-radius:50%;border:5px solid var(--c1);background:var(--c0);color:var(--c1);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform-origin:50% 50%}
+.ffcbst::before{content:'';position:absolute;inset:6px;border-radius:50%;border:1.5px solid currentColor;opacity:.45}
+.ffcbst b{font-size:46px;line-height:48px;font-weight:800;letter-spacing:-.02em}
+.ffcbst.long b{font-size:34px;line-height:40px}
+.ffcbst span{font-size:14px;line-height:16px;font-weight:700}
+.ffcblab{top:166px;font-size:17px;line-height:22px;font-weight:700}
+.ffcbline{top:192px;font-size:14px;line-height:18px;color:var(--muted)}
+.ffms-gl{height:318px;margin-top:36px;opacity:0}
+.ffgasvg{left:0;top:0;overflow:visible}
+.ffgacnt{font-size:15px;line-height:20px;color:var(--muted);opacity:1}
+.ffgattl{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-.01em}
+.ffgasub{font-size:15px;line-height:20px;color:var(--ink2)}
+.ffs-streak.ffmstight .ffbig{margin-top:8px}.ffs-streak.ffmstight .ffticket{max-width:270px}.ffs-streak.ffmstight .ffms-st{margin-top:12px} /* a short phone */
+.ffs-nums.ffmstight .ffbig{margin-top:8px}.ffs-nums.ffmstight .ffsub2,.ffs-nums.ffmstight #ffVolPct{display:none}.ffs-nums.ffmstight .ffnums{margin-top:16px}.ffs-nums.ffmstight .ffn{padding:10px 8px}.ffs-nums.ffmstight .ffms-ct{margin-top:12px}
+/* ==== END milestone moments ==== */
 .ffbadges{text-align:center;margin-top:40px}.ffbadges .ffline{margin-top:14px}.ffbadges .ffsub2{margin-top:6px}
 .ffbgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 10px;margin-top:28px}.ffbgrid>.ffbadge{width:calc((100% - 20px) / 3)}.ffbgrid.one{margin-top:36px}.ffbgrid.one>.ffbadge{width:100%}.ffbgrid.many{gap:12px 10px}
 @media (max-height:700px){.ffbadges{margin-top:12px}.ffbgrid.many{zoom:.82;margin-top:16px}.ffbadges .ffbig{font-size:30px;line-height:34px}}
@@ -8759,7 +8799,7 @@ function vSummary() {
   const g = state.goal;
   const w = state.history.find((x) => x.id === S.id);
   const goalHitNow = g && S.goalNow >= g.count;
-  if (goalHitNow && S.goalNow === g.count && !S.celebrated) { S.celebrated = true; S.celebrate = true; setTimeout(() => { confetti(); fanfare(); }, 250); }
+  if (goalHitNow && S.goalNow === g.count && !S.celebrated) { S.celebrated = true; S.celebrate = true; } // 0.70: no confetti or fanfare any more; the goal moment on the finish screens celebrates it
   let head;
   if (S.prs.length >= 2) head = L('Record day', 'Rekorddag');
   else if (S.prs.length === 1) head = L('New PR', 'Ny PR');
@@ -8966,7 +9006,7 @@ const MOTIONS = () => [['on', L('On', 'Til')], ['less', L('Reduced', 'Reduceret'
 function vSetLook() { const s = state.settings; return setPage('setLook', `${sxH('Light or dark', 'Lys eller mørk')}<div id="appearance"><div class="seg" role="group" aria-label="${L('Appearance', 'Udseende')}">${[['dark', L('Dark', 'Mørk')], ['light', L('Light', 'Lys')], ['auto', L('Automatic', 'Automatisk')]].map(([v, l]) => `<button data-act="setTheme" data-v="${v}" aria-pressed="${(s.theme || 'dark') === v}">${l}</button>`).join('')}</div>
       <p class="sxnote">${L('Automatic follows your phone’s light or dark mode', 'Automatisk følger telefonens lyse eller mørke tilstand')}</p></div>
     ${sxH('Animations', 'Animationer')}<div id="motionRow"><div class="seg" role="group" aria-label="${L('Animations', 'Animationer')}">${MOTIONS().map(([v, l]) => `<button data-act="setMotion" data-v="${v}" aria-pressed="${motionMode() === v}">${l}</button>`).join('')}</div>
-      <p class="sxnote">${{ on: L('Everything moves, also with Reduce Motion on', 'Alt bevæger sig, også med Reducer bevægelse slået til'), less: L('Screens fade, numbers do not count up, no confetti', 'Skærme toner, tal tæller ikke op, ingen konfetti'), system: L('Reduced when Reduce Motion is on', 'Reduceret, når Reducer bevægelse er slået til') }[motionMode()]}</p></div>`); }
+      <p class="sxnote">${{ on: L('Everything moves, also with Reduce Motion on', 'Alt bevæger sig, også med Reducer bevægelse slået til'), less: L('Screens fade, numbers do not count up, milestones just appear', 'Skærme toner, tal tæller ikke op, milepæle kommer bare frem'), system: L('Reduced when Reduce Motion is on', 'Reduceret, når Reducer bevægelse er slået til') }[motionMode()]}</p></div>`); }
 // each language is written in its own, and Settings shows it with a globe, so you can find back from the wrong one
 function vSetLang() { return setPage('setLang', `${sxH('App language', 'Appens sprog')}<div class="seg" id="langSeg" role="group" aria-label="Sprog / Language">${[['da', 'Dansk'], ['en', 'English']].map(([v, l]) => `<button data-act="setLang" data-v="${v}" lang="${v}" aria-pressed="${(DA() ? 'da' : 'en') === v}">${l}</button>`).join('')}</div>
       <p class="sxnote">${L('Exercises and ranks keep their English names', 'Øvelser og ranks beholder deres engelske navne')}</p>`); }
@@ -8981,7 +9021,7 @@ function vSetTraining() {
       ${sxRow({ t: 'Apple Health', s: L('Works in the iPhone app', 'Virker i iPhone-appen'), sw: switchHtml(s.health, 'toggleHealth', 'Apple Health') })}`)}
     ${sxH('Rest', 'Hvile')}${sxG(sxRow({ id: 'recWarnRow', t: L('Warn when muscles need rest', 'Advar, når muskler skal hvile'), s: L('Before a workout whose muscles are not fully recovered', 'Før en træning, hvis muskler ikke er helt restituerede'), sw: switchHtml(s.recWarn !== false, 'toggleRecWarn', L('Warn when muscles need rest', 'Advar, når muskler skal hvile')) }))}
     ${sxH('Pause', 'Pause')}${sxG(sxRow({ act: 'openPause', id: 'pauseRow', t: L('Holiday, ill or injured', 'Ferie, syg eller skadet'), v: pauseNow() ? L('On', 'Til') : '' }))}
-    ${sxH('Fun', 'Sjov')}${sxG(`${sxRow({ t: L('Celebrations', 'Fejringer'), s: L('Confetti and a short fanfare at a goal', 'Konfetti og en kort fanfare ved et mål'), sw: switchHtml(s.fx !== false, 'toggleFx', L('Celebrations', 'Fejringer')) })}
+    ${sxH('Fun', 'Sjov')}${sxG(`${sxRow({ t: L('Celebrations', 'Fejringer'), s: L('A short vibration when a goal or a milestone locks', 'En kort vibration, når et mål eller en milepæl låser'), sw: switchHtml(s.fx !== false, 'toggleFx', L('Celebrations', 'Fejringer')) })}
       ${sxRow({ id: 'punchRow', t: L('Punch on the card', 'Klip i kortet'), s: L('The card animation after each workout', 'Kortets animation efter hver træning'), sw: switchHtml(s.punch !== false, 'togglePunch', L('Punch on the card', 'Klip i kortet')) })}
       ${sxRow({ act: 'openSet', attrs: ' data-p="setLook"', t: L('Animations', 'Animationer'), v: MOTIONS().find(([v]) => v === motionMode())[1] })}`)}`);
 }
@@ -9374,22 +9414,22 @@ const FAQ = {
       'Yes, through your calendar. When the app knows your usual days, you can add a weekly event for each of them with an alert 30 minutes before. Find it under Training pattern or Settings › Notifications. If your habits change, delete the old events in your calendar and add them again.',
       'Ja, gennem din kalender. Når appen kender dine faste dage, kan du lægge en ugentlig begivenhed ind for hver af dem med en besked 30 minutter før. Find det under Træningsmønster eller Indstillinger › Notifikationer. Ændrer dine vaner sig, så slet de gamle begivenheder i kalenderen, og læg dem ind igen.'],
     ['How does the streak work?', 'Hvordan virker streaken?',
-      'It counts how many weeks in a row you have done at least one workout. Weeks run from Monday to Sunday. Your training goal has nothing to do with it. A week with a pause and no workout is skipped. The streak is on your card, and your best one is in the menu on Today.',
-      'Den tæller, hvor mange uger i træk du har trænet mindst én gang. Ugen går fra mandag til søndag. Dit træningsmål har intet med den at gøre. En uge med pause og uden træning bliver sprunget over. Streaken står på dit kort, og din bedste står i menuen på I dag.'],
+      'It counts how many weeks in a row you have done at least one workout. Weeks run from Monday to Sunday. Your training goal has nothing to do with it. A week with a pause and no workout is skipped. The streak is on your card, and your best one is in the menu on Today. At 10, 25, 52 and 100 weeks in a row, the streak screen after the workout celebrates it with a stamp.',
+      'Den tæller, hvor mange uger i træk du har trænet mindst én gang. Ugen går fra mandag til søndag. Dit træningsmål har intet med den at gøre. En uge med pause og uden træning bliver sprunget over. Streaken står på dit kort, og din bedste står i menuen på I dag. Ved 10, 25, 52 og 100 uger i træk fejrer streak-skærmen efter træningen det med et stempel.'],
     ['Can I train another day than the one shown?', 'Kan jeg træne en anden dag end den viste?',
       'Yes. Tap Choose another day. To switch split, tap the split’s name on the card.',
       'Ja. Tryk Vælg en anden dag. For at skifte split, tryk på splittets navn på kortet.']
   ],
   workout: [
     ['What does the number after a workout count?', 'Hvad tæller tallet efter en træning?',
-      'Every workout in your history, also the ones you imported. The bar shows how far you are to the next milestone. Delete a workout and it no longer counts.',
-      'Alle træninger i din historik, også dem du har importeret. Bjælken viser, hvor langt du er mod næste milepæl. Sletter du en træning, tæller den ikke med længere.'],
+      'Every workout in your history, also the ones you imported. The bar shows how far you are to the next milestone. When a workout lands on one (1, 5, 10, 25, 50, 75, 100 and so on), it is stamped in under Your numbers. Delete a workout and it no longer counts.',
+      'Alle træninger i din historik, også dem du har importeret. Bjælken viser, hvor langt du er mod næste milepæl. Når en træning lander på en (1, 5, 10, 25, 50, 75, 100 og så videre), bliver den stemplet ind under Dine tal. Sletter du en træning, tæller den ikke med længere.'],
     ['What happens when I start a workout?', 'Hvad sker der, når jeg starter en træning?',
       'Start workout on Today turns the button into a card reader. Your card turns to its punches, today’s spot gets a ring around it, and the card slides into the reader; the workout opens from its slot, and the clock runs from your tap. The ring shows that a workout is going. Nothing is punched yet: today’s punch comes when you finish and save the workout, so a discarded workout leaves no punch. Trained already today? Then the ring goes around today’s punch. With Reduced animations the workout just fades in.',
       'Start træning på I dag gør knappen til en kortlæser. Dit kort vender om til klippene, dagens plads får en ring om sig, og kortet glider ned i læseren; træningen åbner fra sprækken, og uret går fra dit tryk. Ringen viser, at en træning er i gang. Der bliver ikke klippet endnu: dagens klip kommer, når du afslutter og gemmer træningen, så en kasseret træning giver intet klip. Har du allerede trænet i dag, kommer ringen om dagens klip. Med Reducerede animationer toner træningen bare frem.'],
     ['What happens when I finish a workout?', 'Hvad sker der, når jeg afslutter en træning?',
-      'A few screens you tap through: Training finished, the punch on your card, your week with its stamps and your streak, any new records, the workout in numbers, and how much closer you got to your goals, with your streak under it. Tap anywhere or Continue for the next one, or Skip to go straight to the summary.',
-      'Et par skærme, du trykker dig igennem: Træning færdig, klippet i dit kort, din uge med stempler og din streak, eventuelle nye rekorder, træningen i tal, og hvor meget tættere du kom på dine mål, med din streak nedenunder. Tryk hvor som helst eller på Fortsæt for den næste, eller Spring over for at gå direkte til opsummeringen.'],
+      'A few screens you tap through: Training finished, the punch on your card, your week with its stamps and your streak, any new records, the workout in numbers, and how much closer you got to your goals, with your streak under it. On a milestone, such as 10 weeks in a row, workout 100 or the workout that reaches your weekly goal, that screen gets its own moment, and a tap shows its end at once. An achievement the moment already celebrates is not shown again after it. Tap anywhere or Continue for the next one, or Skip to go straight to the summary.',
+      'Et par skærme, du trykker dig igennem: Træning færdig, klippet i dit kort, din uge med stempler og din streak, eventuelle nye rekorder, træningen i tal, og hvor meget tættere du kom på dine mål, med din streak nedenunder. Ved en milepæl, som 10 uger i træk, træning 100 eller den træning, der når dit ugemål, får den skærm sit eget øjeblik, og et tryk viser slutningen med det samme. En præstation, som øjeblikket allerede fejrer, vises ikke igen bagefter. Tryk hvor som helst eller på Fortsæt for den næste, eller Spring over for at gå direkte til opsummeringen.'],
     ['How long should I rest after a workout?', 'Hvor længe skal jeg hvile efter en træning?',
       'When you finish, Rest before next time shows in hours how long each muscle you trained needs and when it is ready. It comes from your hard sets, what you are used to and rest left from earlier workouts. Muscles that only helped are there too, with half sets. Muscles you did not train are free to train.',
       'Når du er færdig, viser Hvile før næste gang i timer, hvor længe hver muskel du trænede skal hvile, og hvornår den er klar. Det kommer fra dine hårde sæt, hvad du er vant til, og hvile der mangler fra tidligere træninger. Muskler, der kun hjalp, er også med, med halve sæt. Muskler du ikke trænede, kan du træne frit.'],
@@ -9570,8 +9610,8 @@ const FAQ = {
       'Tap Workouts on your card, find it under Recent workouts and tap Edit workout. You can change the start, the minutes, weights, reps and set types, and add or remove sets and exercises.',
       'Tryk på Træninger på dit kort, find den under Seneste træninger, og tryk på Rediger træning. Du kan rette starten, minutterne, vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
     ['How do I unlock achievements?', 'Hvordan låser jeg præstationer op?',
-      'By training: workouts, streaks, records, tonnes lifted, cardio, early and late sessions, ranks, and a stamp for every new card up to Galaxy. Tap a badge to see what it takes and how close you are. The best ones show at the top of your profile. Tap them there to see all. Under the stamps, Cards shows all 19 cards by family.',
-      'Ved at træne: træninger, streaks, rekorder, tons løftet, cardio, tidlige og sene træninger, ranks og et stempel for hvert nyt kort op til Galakse. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. De bedste vises øverst på din profil. Tryk på dem der for at se alle. Under stemplerne viser Kort alle 19 kort efter familie.'],
+      'By training: workouts, streaks, records, tonnes lifted, cardio, early and late sessions, ranks, and a stamp for every new card up to Galaxy. Tap a badge to see what it takes and how close you are. New ones are stamped in after the workout, except one a milestone there already celebrates, such as 100 workouts. The best ones show at the top of your profile. Tap them there to see all. Under the stamps, Cards shows all 19 cards by family.',
+      'Ved at træne: træninger, streaks, rekorder, tons løftet, cardio, tidlige og sene træninger, ranks og et stempel for hvert nyt kort op til Galakse. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. Nye stemples ind efter træningen, undtagen en, som en milepæl der allerede fejrer, som 100 træninger. De bedste vises øverst på din profil. Tryk på dem der for at se alle. Under stemplerne viser Kort alle 19 kort efter familie.'],
     ['What are the badges under my bio?', 'Hvad er badgene under min bio?',
       'Your overall rank and your best achievements, best on the left. Tap them to see all. Turn them off for others under Settings › Privacy.',
       'Din samlede rank og dine bedste præstationer med den bedste til venstre. Tryk på dem for at se alle. Skjul dem for andre under Indstillinger › Privatliv.'],
@@ -9596,8 +9636,8 @@ const FAQ = {
       'Yes. Swipe left or right on Today, Splits, Arena or Profile to go to the tab next to it. On Profile a swipe to the left opens Analysis, and a swipe to the right goes back to Profile. On Today a swipe to the right opens the menu instead.',
       'Ja. Swipe til venstre eller højre på I dag, Splits, Arena eller Profil for at gå til fanen ved siden af. På Profil åbner et swipe til venstre Analyse, og et swipe til højre fører tilbage til Profil. På I dag åbner et swipe til højre menuen i stedet.'],
     ['Can I turn the animations down?', 'Kan jeg skrue ned for animationerne?',
-      'Yes. Go to Settings › Appearance › Animations. Reduced makes screens fade instead of sliding and leaves out confetti and counting numbers. Follow phone does the same when Reduce Motion is on in your phone’s settings.',
-      'Ja. Gå til Indstillinger › Udseende › Animationer. Reduceret får skærme til at tone i stedet for at glide og fjerner konfetti og tal, der tæller op. Følg telefonen gør det samme, når Reducer bevægelse er slået til i telefonens indstillinger.'],
+      'Yes. Go to Settings › Appearance › Animations. Reduced makes screens fade instead of sliding, leaves out counting numbers, and milestones just appear, without moving. Follow phone does the same when Reduce Motion is on in your phone’s settings.',
+      'Ja. Gå til Indstillinger › Udseende › Animationer. Reduceret får skærme til at tone i stedet for at glide, fjerner tal, der tæller op, og milepæle kommer bare frem uden at bevæge sig. Følg telefonen gør det samme, når Reducer bevægelse er slået til i telefonens indstillinger.'],
     ['Is there a light mode?', 'Er der en lys tilstand?',
       'Yes. Settings › Appearance: Dark, Light, or Automatic, which follows your phone’s light or dark mode.',
       'Ja. Indstillinger › Udseende: Mørk, Lys eller Automatisk, som følger telefonens lyse eller mørke tilstand.'],
@@ -10039,33 +10079,6 @@ function widgetSheetHtml() {
   const cur = state.settings.widgets || DEFAULT_WIDGETS;
   return `<h2 id="mt">Widgets</h2><p>${L('Pick up to four for your profile.', 'Vælg op til fire til din profil.')}</p><div class="list">${Object.entries(WIDGETS).map(([id, w]) => `<div class="row"><span>${esc(L(w.name[0], w.name[1]))}</span>${switchHtml(cur.includes(id), 'toggleWidget" data-w="' + id, L(w.name[0], w.name[1]))}</div>`).join('')}</div>
     <button class="btn" data-act="modalCancel">${L('Done', 'Færdig')}</button>`;
-}
-
-/* ---------- celebrating a reached weekly goal: confetti and a short fanfare ---------- */
-function fanfare() {
-  if (state.settings.fx === false) return;
-  try { if (navigator.vibrate) navigator.vibrate([30, 40, 30, 40, 80]); } catch (e) { /* not supported */ }
-  initAudio(); if (!actx) return;
-  [[523.25, 0], [659.25, 0.11], [783.99, 0.22], [1046.5, 0.33], [783.99, 0.5], [1046.5, 0.6]].forEach(([f, t], i) => {
-    const o = actx.createOscillator(), g = actx.createGain(); o.type = i > 3 ? 'square' : 'triangle'; o.frequency.value = f;
-    const at = actx.currentTime + t; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(i > 3 ? 0.05 : 0.12, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + (i === 5 ? 0.45 : 0.16));
-    o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + 0.5);
-  });
-}
-function confetti() {
-  if (state.settings.fx === false || calm()) return;
-  const c = document.createElement('canvas'); c.id = 'confetti'; c.setAttribute('aria-hidden', 'true');
-  c.style.cssText = 'position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));width:100%;height:calc(100% + var(--vfix,0px));pointer-events:none;z-index:40';
-  document.body.appendChild(c); const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const W = c.width = innerWidth * dpr, H = c.height = (innerHeight + vfix) * dpr; const ctx = c.getContext('2d');
-  const cols = ['#FFFFFF', '#EDEDEB', '#D8433A', '#2F6FD6', '#3E9B5F', '#C9A2F5'];
-  const P = Array.from({ length: 140 }, (_, i) => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35, vx: (Math.random() - 0.5) * 18 * dpr, vy: (-Math.random() * 16 - 6) * dpr, s: (4 + Math.random() * 6) * dpr, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length] }));
-  const t0 = performance.now();
-  (function frame(t) {
-    const k = (t - t0) / 2400; ctx.clearRect(0, 0, W, H);
-    P.forEach((p) => { p.vy += 0.45 * dpr; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); });
-    if (k < 1) requestAnimationFrame(frame); else c.remove();
-  })(t0);
 }
 
 /* ---------- notifications ----------
@@ -11286,6 +11299,11 @@ function vPrivacyPolicy() {
 const VERSION = '0.69';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
   ['0.70', '2026-12-28', 'Tobias', [
+    ['A streak of 10, 25, 52 or 100 weeks gets its own moment after the workout: a mark for each week flies in, this week last, and they gather into a big streak stamp that locks with a ring. 52 is a year in a row. Other weeks look as before', 'En streak på 10, 25, 52 eller 100 uger får sit eget øjeblik efter træningen: et mærke for hver uge flyver ind, denne uge sidst, og de samles til et stort streak-stempel, der låser med en ring. 52 er et år i træk. Andre uger ser ud som før'],
+    ['Workout 1, 5, 10, 25, 50, 100 and the counter’s other milestones are stamped in under Your numbers, in the colours of the workouts achievement, with the month, the total and the next milestone', 'Træning 1, 5, 10, 25, 50, 100 og tællerens andre milepæle bliver stemplet ind under Dine tal, i farverne fra præstationen for træninger, med måneden, det samlede antal og næste milepæl'],
+    ['The workout that reaches your weekly or monthly goal closes a ring: the last dot fills, the dots bend into a ring, and a tick is drawn in it', 'Den træning, der når dit ugemål eller månedsmål, lukker en ring: den sidste prik fyldes, prikkerne bøjer sig til en ring, og et flueben tegnes i den'],
+    ['An achievement a milestone already celebrates, such as 100 workouts or 52 weeks, is not stamped in a second time after the workout. It is still unlocked', 'En præstation, som en milepæl allerede fejrer, som 100 træninger eller 52 uger, bliver ikke stemplet ind en gang til efter træningen. Den er stadig låst op', 'o'],
+    ['No more confetti and fanfare when you reach your goal: the ring takes their place. Celebrations in Settings is now a short vibration when a goal or a milestone locks', 'Ikke mere konfetti og fanfare, når du når dit mål: ringen tager deres plads. Fejringer i Indstillinger er nu en kort vibration, når et mål eller en milepæl låser', 'o'],
     ['Starting a workout checks you in: Start workout turns into a card reader, your card turns to its punches and slides into it, today’s spot gets a ring, and the workout opens from the reader’s slot, lit in your card’s colour. The ring stays on your card while you train; the punch itself comes when the workout is saved. Resume workout does the same, a bit faster, and the torn ticket is gone', 'Når du starter en træning, tjekker du ind: Start træning bliver til en kortlæser, dit kort vender om til klippene og glider ned i den, dagens plads får en ring, og træningen åbner fra læserens sprække, der lyser i dit korts farve. Ringen bliver på dit kort, mens du træner; selve klippet kommer, når træningen gemmes. Fortsæt træning gør det samme, bare lidt hurtigere, og den revne billet er væk'],
   ]],
   ['0.69', '2026-12-28', 'Tobias', [
@@ -12484,11 +12502,21 @@ let finT = [], finI = 0;
 const CARD_GLOW = ['160,165,175', '170,170,180', '150,175,195', '70,110,210', '45,170,115', '205,55,85', '230,130,70', '215,220,230', '225,210,255', '160,160,165', '155,140,255', '255,179,92',
   '60,120,255', '35,200,130', '255,60,100', '63,208,162', '190,90,255', '255,140,60', '150,120,255'];
 const cardGlow = (n) => CARD_GLOW[Math.max(1, Math.min(TOP_CARD, n)) - 1];
+// 0.70: the milestone moments. Each plays only on its exact milestone: the streak reaching 10, 25, 52 or 100 weeks this week, the workout landing on one of
+// the counter's milestones (countHit), and the workout that reaches the training goal (S.goalNow === g.count, once a week or month, as the goal note)
+const STREAK_STEPS = [10, 25, 52, 100];
+const finStreakMs = (S) => { const st = S.streak, before = S.streakBefore == null ? st.n : S.streakBefore; return !!st && st.per === 'week' && st.n > before && STREAK_STEPS.includes(st.n); };
+const finCountMs = (S) => countHit(S.count || state.history.length);
+const finGoalMs = (S) => !!state.goal && S.goalNow === state.goal.count;
+function finBadges(S) { // an achievement a moment already celebrates (100 workouts, 52 weeks) is not stamped in again after the workout; it is still unlocked and shows everywhere else
+  const n = S.count || state.history.length, cm = finCountMs(S), sm = finStreakMs(S);
+  return (S.badges || []).map(badgeById).filter((b) => b && !(cm && b.k === 'workouts' && b.n === n) && !(sm && b.k === 'streak' && b.n === S.streak.n));
+}
 const finOwnGoals = (w) => goalsList().filter((x) => w && x.kind === 'lift' && w.ex.some((e) => e.exId === x.exId) && (!x.hit || x.hit >= w.start));
 function finSlides(S) {
   const w = state.history.find((x) => x.id === S.id), out = ['done', 'card', 'streak']; // 0.62: the streak screen is back (Tobias)
   if (S.prs.length) out.push('prs');
-  if (S.badges && S.badges.length) out.push('badges'); // 0.62: new achievements get their own screen
+  if (finBadges(S).length) out.push('badges'); // 0.62: new achievements get their own screen (0.70: not those a milestone moment already celebrates)
   out.push('nums');
   if (state.goal || finOwnGoals(w).length) out.push('goals');
   return out;
@@ -12505,6 +12533,7 @@ function finFxHtml(S) {
   const NW = L(['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'], ['', 'Ét', 'To', 'Tre', 'Fire', 'Fem', 'Seks', 'Syv', 'Otte', 'Ni', 'Ti']);
   const tierOf = (exId) => { const r = exId && RANK_STD[exId] && rankReady() ? rankOf(exId) : null; return TIERS[r && !r.none && r.t != null ? r.t : 4]; };
   const H = {}, GO = {}; // GO: the Continue button's words on a screen, when they are not Continue
+  const stMs = finStreakMs(S), ctMs = finCountMs(S), glMs = finGoalMs(S); // 0.70: the milestone moments
   H.done = `<div class="ffcheck"><svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--fg)" stroke-width="3"/><path d="M20 33l8 8 16-17" fill="none" stroke="var(--fg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <h1 class="ffbig">${L('Training finished', 'Træning færdig')}</h1><p class="ffline">${esc(S.name)}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}</p>`;
   { // the streak (K2Finish): the week is stamped on the card's stub, and the streak on the card goes up
@@ -12517,14 +12546,14 @@ function finFxHtml(S) {
     const tiles = [[String(S.sets), L('sets', 'sæt')], vol ? [vol, L('volume', 'volumen')] : [fmtDur(S.dur), L('time', 'tid')],
       prs ? [`${prs} ${prs === 1 ? 'PR' : 'PRs'}`, (() => { const two = S.prs.slice(0, 2).map((q) => q.name).join(', '); if (prs <= 2 && two.length <= 18) return two; const sh = S.prs.map((q) => q.name).sort((a, b) => a.length - b.length)[0]; return sh + (prs > 1 ? ` +${prs - 1}` : ''); })(), 'pr'] : vol ? [fmtDur(S.dur), L('time', 'tid')] : [fmtNum(n), L('workouts', 'træninger')]];
     H.streak = `${head(`${S.name}, ${fmtDur(S.dur)}`)}<h1 class="ffbig">${L('Week stamped.', 'Ugen er stemplet.')}</h1>
-      <div class="ffticket kc${c.n}" role="img" aria-label="${esc(L(`Your card: ${n} workouts, streak ${fmtStreak(st)}. Workouts this week: ${inPer}`, `Dit kort: ${n} træninger, streak ${fmtStreakL(st)}. Træninger denne uge: ${inPer}`))}">
+      <div class="ffticket kc${c.n}"${stMs ? ` style="--rd:${finStreakT(st.n).L - 280}ms"` : ''} role="img" aria-label="${esc(L(`Your card: ${n} workouts, streak ${fmtStreak(st)}. Workouts this week: ${inPer}`, `Dit kort: ${n} træninger, streak ${fmtStreakL(st)}. Træninger denne uge: ${inPer}`))}">
         <span class="kc kc${c.n} fftbg" aria-hidden="true">${KRING}</span>
         <div class="kc kc${c.n} ffttop"><div class="kin">${cardFrontInner(c, { workouts: n, workoutsHtml: `${n} <span class="ffplus">+1</span>`, streakHtml: `${roll(up ? before : st.n, st.n)}<span>${L('wk', 'u')}</span>` })}</div></div>
         <div class="ffstub"><i class="ffnotch" aria-hidden="true"></i><i class="ffnotch r" aria-hidden="true"></i><div class="ffstubt"><b>${L('This week', 'Denne uge')}</b><span>${inPer} ${L(inPer === 1 ? 'stamp' : 'stamps', inPer === 1 ? 'stempel' : 'stempler')}</span></div><div class="ffweek">${stamps}</div></div></div>
-      <div class="fftiles">${tiles.map(([v, k, cl]) => `<div${cl ? ` class="${cl}"` : ''}><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>`;
+      ${stMs ? finStreakMsHtml(st.n) : `<div class="fftiles">${tiles.map(([v, k, cl]) => `<div${cl ? ` class="${cl}"` : ''}><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>`}`; // 0.70: on a streak milestone the moment takes the tiles' place
   }
   { // 0.62: new achievements are stamped in, one after the other (a tap goes on, as on every screen)
-    const bs = (S.badges || []).map(badgeById).filter(Boolean), k = bs.length;
+    const bs = finBadges(S), k = bs.length;
     H.badges = `${head(S.name)}<div class="ffbadges"><h1 class="ffbig">${k === 1 ? L('New achievement', 'Ny præstation') : L(`${NW[k] || k} new achievements`, `${NW[k] || k} nye præstationer`)}</h1>
       <p class="ffsub2">${esc(k === 1 ? badgeDesc(bs[0]) : L('Tap one to see what it means', 'Tryk på en for at se, hvad den betyder'))}</p>
       <div class="ffbgrid${k === 1 ? ' one' : k > 3 ? ' many' : ''}">${bs.slice(0, 6).map((b, i) => `<button class="ffbadge" data-act="badgeInfo" data-id="${esc(b.id)}" style="--i:${i}" aria-label="${esc(L(`${badgeName(b)}: what it means`, `${badgeName(b)}: hvad den betyder`))}">${stampFace(b, true, k === 1 ? 132 : k <= 3 ? 72 : 60)}<b>${esc(badgeName(b))}</b></button>`).join('')}</div>
@@ -12601,7 +12630,7 @@ function finFxHtml(S) {
     H.nums = `${head(S.name)}<h1 class="ffbig">${L('Your numbers', 'Dine tal')}</h1><p class="ffsub2">${L('Tap to count again', 'Tryk for at tælle igen')}</p>
       <button class="ffnums" data-act="finCount" aria-label="${L('Count the numbers again', 'Tæl tallene igen')}">${tiles.map(([v, u, k], i) => `<span class="ffn" style="--k:${i}"><b><span class="cu">${esc(v)}</span>${u ? `<small>${u}</small>` : ''}</b><span class="ffl">${k}</span></span>`).join('')}</button>
       <div class="ffstrip kc${c.n}">${miniCard(c.n)}<b>${L('Workout', 'Træning')} ${n}</b><span>${c.done} ${L('of', 'af')} ${c.size}</span></div>
-      ${vp != null ? `<p class="ffline" id="ffVolPct">${vp >= 0 ? `<b class="pos">+${fmtNum(vp)}%</b> ` : `${fmtNum(vp)}% `}${L('volume compared with last time', 'volumen i forhold til sidst')}</p>` : ''}${slides.includes('goals') ? '' : streakLine}`;
+      ${vp != null ? `<p class="ffline" id="ffVolPct">${vp >= 0 ? `<b class="pos">+${fmtNum(vp)}%</b> ` : `${fmtNum(vp)}% `}${L('volume compared with last time', 'volumen i forhold til sidst')}</p>` : ''}${ctMs ? finCountMsHtml(n, w) : slides.includes('goals') ? '' : streakLine}`; // 0.70: a workout milestone takes the streak's place here (it was on the streak screen just before)
   }
   if (slides.includes('goals')) { // closer to your goal (AppD3Goal): the first goal big, the rest as small rows under it
     const g = state.goal, own = finOwnGoals(w).sort((x, y) => !!y.hit - !!x.hit).slice(0, 2), rows = [];
@@ -12615,8 +12644,12 @@ function finFxHtml(S) {
       <div class="ffbar2" aria-hidden="true"><i class="a" style="width:${a.toFixed(1)}%"></i><i class="b" style="--a:${a.toFixed(1)}%;width:${b.toFixed(1)}%"></i></div>
       <div class="ffends"><span>${esc(ends[0])}</span><span>${esc(ends[1])}</span></div>
       ${note ? `<div class="ffnote">${esc(note)}</div>` : ''}`;
+    const ownRow = (y) => { const b2 = goalVal(y, w.start), v2 = goalVal(y), pb2 = goalPct(y, b2, w.start), pn2 = goalPct(y, v2);
+      return `<div class="ffg ffown"><div class="ffgt"><span class="uw">${esc(goalTitle(y))}</span><b>${Math.round(pn2 * 100)}%</b></div>
+          <div class="ffbar"><i style="--a:${(pb2 * 100).toFixed(1)}%;--b:${(pn2 * 100).toFixed(1)}%"></i></div>
+          <span class="ffgl">${goalDone(y, v2) ? L('Goal reached', 'Mål nået') : goalLine(y, v2)}</span></div>`; };
     let top;
-    if (own.length) {
+    if (own.length && !glMs) {
       const x = own[0], b = goalVal(x, w.start), v = goalVal(x), pb = goalPct(x, b, w.start), pn = goalPct(x, v), made = x.mode === 'pct' && x.due && GOAL_SPANS[x.span] ? x.due - GOAL_SPANS[x.span][0] * DAY : x.t || 0; // a changed percent goal starts over from the day it was changed
       const start = x.from != null && x.mode === 'pct' ? x.from : x.kind === 'body' ? x.from : made ? goalVal(x, made) : 0;
       const reached = goalDone(x, v), near = reached ? null : goalNear(x), left = Math.round(Math.abs(x.kg - (v || 0)) * 10) / 10;
@@ -12629,10 +12662,10 @@ function finFxHtml(S) {
       top = hero(goalTitle(x), `${Math.round(pn * 100)}%`, gain > 0 ? `+${gain}%` : '', pb * 100, pn * 100,
         [near ? nearTxt(near) : start > 0 && start < v ? `Start ${kgs(start)}` : `${L('Now', 'Nu')} ${kgs(v || 0)}`, `${L('Goal', 'Mål')} ${kgs(x.kg)}${near ? ' × ' + x.reps : ''}`], note, reached);
       if (g) rows.push(weekRow());
-      own.slice(1).forEach((y) => { const b2 = goalVal(y, w.start), v2 = goalVal(y), pb2 = goalPct(y, b2, w.start), pn2 = goalPct(y, v2);
-        rows.push(`<div class="ffg ffown"><div class="ffgt"><span class="uw">${esc(goalTitle(y))}</span><b>${Math.round(pn2 * 100)}%</b></div>
-          <div class="ffbar"><i style="--a:${(pb2 * 100).toFixed(1)}%;--b:${(pn2 * 100).toFixed(1)}%"></i></div>
-          <span class="ffgl">${goalDone(y, v2) ? L('Goal reached', 'Mål nået') : goalLine(y, v2)}</span></div>`); });
+      own.slice(1).forEach((y) => rows.push(ownRow(y)));
+    } else if (glMs) { // 0.70: the goal reached, as a moment at the top (goal_A); your own goals as rows under the streak
+      top = finGoalMsHtml(g);
+      own.forEach((y) => rows.push(ownRow(y)));
     } else {
       const now = Math.min(S.goalNow, g.count), wz = Math.max(0, Math.min(g.count, S.goalNow - 1)), reached = S.goalNow >= g.count;
       top = `<div id="ffWeek">${hero(g.per === 'week' ? L(`${g.count} ${g.count === 1 ? 'workout' : 'workouts'} a week`, `${g.count} ${g.count === 1 ? 'træning' : 'træninger'} om ugen`) : L(`${g.count} workouts a month`, `${g.count} træninger om måneden`), `${now} ${L('of', 'af')} ${g.count}`, now > wz ? '+1' : '', wz / g.count * 100, now / g.count * 100,
@@ -12656,18 +12689,190 @@ function finShow(i) {
   fx.querySelectorAll('.ffdots i').forEach((d, k) => d.classList.toggle('on', k < i));
   { const sk = fx.querySelector('.ffskip'); if (sk) fx.style.setProperty('--skw', sk.offsetWidth + 'px'); } // the card screens' Play again sits just left of Skip
   if (sl[i].dataset.k === 'nums' && !calm()) countUps(sl[i], 250, 1200); // 1.2 s, as AppD2Numbers
+  finMoPlay(sl[i]); // 0.70: a milestone moment on this screen plays from its own clock
   window.__finAt = Date.now();
 }
 function finStart() {
-  finT.forEach(clearTimeout); finT = []; finI = 0; window.__finT0 = Date.now(); window.__finAt = Date.now();
+  finMoStop(); finT.forEach(clearTimeout); finT = []; finI = 0; window.__finT0 = Date.now(); window.__finAt = Date.now();
   // 0.69: nothing moves on by itself: you tap Continue (or the screen) to see the next one
 }
 function finEnd() {
-  finT.forEach(clearTimeout); finT = [];
+  finMoStop(); finT.forEach(clearTimeout); finT = [];
   const fx = document.getElementById('finFx'), m = document.querySelector('main.sumhold');
   if (m) { m.classList.remove('sumhold'); m.classList.add('sumin', 'sumquick'); if (!calm()) countUps(m, 250); const t = m.querySelector('.sumturn'); if (t) t.classList.remove('wait'); }
   if (!fx) return;
   fx.classList.add('out'); setTimeout(() => fx.remove(), calm() ? 0 : 320);
+}
+/* ---- 0.70: milestone moments on the finish screens, as the approved drafts ----
+   Streak (streak_B, Ugerækken): a mark for each week flies in, this week last and stamped; they gather into the streak's own stamp, which locks with one ring.
+   Workouts (count_B, Klippet): an empty stamp place waits under the numbers; the milestone falls into it in the workouts achievement's colours.
+   Goal (goal_A, Ringen lukker): the last dot fills, the dots bend into a ring, the gaps close and a tick is drawn in it. Black and white only.
+   Each draws itself from one clock. Nothing moves on by itself: Continue fades in when the moment has landed, a tap before that jumps to its end,
+   Skip works as always. Reduced (or Reduce Motion): the finished screen fades in, nothing moves. */
+const FMK = (() => {
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, p) => a + (b - a) * p;
+  const bez = (x1, y1, x2, y2) => { const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const X = (t) => ((ax * t + bx) * t + cx) * t, Y = (t) => ((ay * t + by) * t + cy) * t, dX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x) => { if (x <= 0) return 0; if (x >= 1) return 1; let t = x; for (let i = 0; i < 8; i++) { const d = dX(t); if (Math.abs(d) < 1e-6) break; t -= (X(t) - x) / d; } return Y(clamp(t)); }; };
+  const E = { lin: (x) => x, out2: (x) => 1 - (1 - x) * (1 - x), out3: (x) => 1 - Math.pow(1 - x, 3), in2: (x) => x * x, in3: (x) => x * x * x,
+    io2: (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2), io3: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), stamp: bez(0.3, 1.6, 0.5, 1) };
+  const k = (t, a, b, e = E.lin) => e(clamp((t - a) / (b - a)));
+  const NS = 'http://www.w3.org/2000/svg', sv = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const a in at) e.setAttribute(a, at[a]); if (parent) parent.appendChild(e); return e; };
+  const el = (cls, html, parent, before) => { const e = document.createElement('div'); e.className = cls; if (html) e.innerHTML = html; if (parent) parent.insertBefore(e, before || null); return e; };
+  const light = () => document.documentElement.dataset.theme === 'light';
+  const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+  const rise = (e, t, a, b, d = 10) => { const p = k(t, a, b, E.out3); e.style.opacity = k(t, a, b, E.out2); e.style.transform = `translateY(${(1 - p) * d}px)`; };
+  const at = (e, sec) => { let x = 0, y = 0; while (e && e !== sec) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }; // where a block sits in its screen
+  // the layer behind the screen's content, for the light and the ring
+  const layer = (sec) => { const o = sec.querySelector(':scope > .ffmsl'); if (o) o.remove(); sec.classList.add('ffmsh'); const l = el('ffmsl', '', sec, sec.firstChild); return l; };
+  function wave(lay, cx, cy, col) { // one ring runs out from where the moment locks, in its own colour
+    const s = sv('svg', { class: 'ffmswave', width: lay.clientWidth, height: lay.clientHeight, 'aria-hidden': 'true' }, lay), c = sv('circle', { cx, cy, r: 0, fill: 'none', stroke: col }, s);
+    return (t, a, r0, r1, dur = 820, w0 = 3, op = 0.85) => { const p = k(t, a, a + dur, E.out3);
+      c.setAttribute('r', lerp(r0, r1, p).toFixed(2)); c.setAttribute('stroke-width', lerp(w0, 0.6, p).toFixed(2)); c.setAttribute('opacity', (t < a ? 0 : op * (1 - k(t, a, a + dur, E.out2))).toFixed(3)); };
+  }
+  function glow(lay, cx, cy, r, hex) { // a soft light behind it (weaker on white)
+    const g = el('ffmsglow', '', lay), a = light() ? 0.6 : 1;
+    g.style.cssText = `left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px;background:radial-gradient(circle, ${hexA(hex, 0.3 * a)} 0, ${hexA(hex, 0.1 * a)} 36%, transparent 68%)`;
+    return (t, a2, hold = 0.5) => { g.style.opacity = k(t, a2 - 120, a2 + 240, E.out2) * (1 - (1 - hold) * k(t, a2 + 260, a2 + 1300, E.io2)); g.style.transform = `scale(${lerp(0.7, 1, k(t, a2 - 120, a2 + 480, E.out3))})`; };
+  }
+  const fit = (sec, box) => { // a short phone: the moment is drawn a little smaller, so it stays above Continue
+    box.style.transform = ''; sec.classList.remove('ffmstight');
+    const need = () => (sec.clientHeight - parseFloat(getComputedStyle(sec).paddingBottom) - box.offsetTop) / box.offsetHeight;
+    if (need() < 0.85) sec.classList.add('ffmstight'); // the screen's other parts get tighter first
+    const sc = clamp(need(), 0.6, 1); if (sc < 1) { box.style.transformOrigin = '50% 0'; box.style.transform = `scale(${sc.toFixed(3)})`; } return sc; };
+  return { clamp, lerp, E, k, sv, el, light, rise, at, layer, wave, glow, fit };
+})();
+// the streak's marks: one row up to 20 weeks, rows of 13 (52 is 13 × 4), rows of 20 for 100; this week lands last, then they gather and the stamp locks at L
+const finStreakT = (n) => { const g = n > 60 ? { cols: 20, size: 12, gap: 4, cls: 'xs', st: 8 } : n > 20 ? { cols: 13, size: 16, gap: 5, cls: 'sm', st: 13 } : { cols: n, size: 24, gap: 7, cls: '', st: 70 };
+  return { g, L: 300 + (n - 1) * g.st + 330 + 120 + 420 }; };
+function finStreakMsHtml(n) {
+  const next = STREAK_STEPS.find((x) => x > n), c = STAMP_COL.streak;
+  return `<div class="ffms ffms-st" data-ms="streak" data-n="${n}"><div class="ffsbmed" style="--c0:${c[0]};--c1:${c[1]}" aria-hidden="true"><svg viewBox="0 0 64 80"><path d="${FLAME_OUT}" fill="currentColor"/></svg><b>${n}</b><span>${L('weeks', 'uger')}</span></div>
+    <div class="ffsblab">${n === 52 ? L('A year in a row', 'Et år i træk') : L(`${n} weeks in a row`, `${n} uger i træk`)}</div>
+    <div class="ffsbline">${next ? (n === 52 ? L(`52 weeks. Next milestone: ${next} weeks`, `52 uger. Næste milepæl: ${next} uger`) : L(`Next milestone: ${next} weeks`, `Næste milepæl: ${next} uger`)) : L('100 weeks. Almost two years', '100 uger. Næsten to år')}</div></div>`;
+}
+function finCountMsHtml(n, w) {
+  const next = countNext(n), c = STAMP_COL.workouts, mk = w ? monthKey(w.start) : monthKey(Date.now()), mn = state.history.filter((x) => monthKey(x.start) === mk).length;
+  const month = new Date(mk).toLocaleDateString(LOC(), { month: 'long' }), big = fmtNum(n);
+  return `<div class="ffms ffms-ct" data-ms="count"><div class="ffcbslot" aria-hidden="true"></div>
+    <div class="ffcbst${big.length > 3 ? ' long' : ''}" style="--c0:${c[0]};--c1:${c[1]}" aria-hidden="true"><b>${big}</b><span>${n === 1 ? L('workout', 'træning') : L('workouts', 'træninger')}</span></div>
+    <div class="ffcblab">${n === 1 ? L('Your first workout', 'Din første træning') : L('Milestone reached', 'Milepæl nået')}</div>
+    <div class="ffcbline">${esc(n === 1 ? L(`Your first in ${month}. Next milestone at ${next}`, `Den første i ${month}. Næste milepæl ved ${next}`) : L(`${mn} in ${month}, ${big} in all. Next at ${fmtNum(next)}`, `${mn} i ${month}, ${big} i alt. Næste ved ${fmtNum(next)}`))}</div></div>`;
+}
+function finGoalMsHtml(g) {
+  const N = g.count, wk = g.per === 'week';
+  return `<div id="ffWeek" class="ffms ffms-gl" data-ms="goal" data-n="${N}" data-per="${g.per}"><div class="ffgacnt" aria-hidden="true"></div>
+    <h1 class="ffgattl">${wk ? L('Weekly goal reached', 'Ugens mål nået') : L('Monthly goal reached', 'Månedens mål nået')}</h1>
+    <div class="ffgasub">${N} ${L('of', 'af')} ${N} ${N === 1 ? L('workout', 'træning') : L('workouts', 'træninger')} ${wk ? L('this week', 'denne uge') : L('this month', 'denne måned')}</div></div>`;
+}
+const FIN_MS = {
+  streak(sec, box) { // streak_B
+    const { lerp, E, k, el, rise } = FMK, n = +box.dataset.n, T = finStreakT(n), g = T.g, cx = box.offsetWidth / 2, cy = 74;
+    const med = box.querySelector('.ffsbmed'), lab = box.querySelector('.ffsblab'), line = box.querySelector('.ffsbline');
+    box.querySelectorAll('.ffsbmk').forEach((e) => e.remove());
+    const rows = Math.ceil(n / g.cols), w = g.cols * g.size + (g.cols - 1) * g.gap, h = rows * g.size + (rows - 1) * g.gap;
+    const CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    const marks = Array.from({ length: n }, (_, i) => { const c = i % g.cols, r = Math.floor(i / g.cols), m = el('ffsbmk' + (g.cls ? ' ' + g.cls : '') + (i === n - 1 ? ' now' : ''), g.cls ? '' : CK, box, med);
+      const x = cx - w / 2 + g.size / 2 + c * (g.size + g.gap), y = cy - h / 2 + g.size / 2 + r * (g.size + g.gap); return { m, x, y, d: Math.hypot(x - cx, y - cy), i }; });
+    const maxD = Math.max(1, ...marks.map((q) => q.d)), LK = T.L, C0 = LK - 420, go = LK + 620;
+    const sc = FMK.fit(sec, box), lay = FMK.layer(sec), [bx, by] = FMK.at(box, sec), px = bx + cx, py = by + (6 + 68) * sc;
+    const W = FMK.wave(lay, px, py, '#FF8A3D'), G = FMK.glow(lay, px, py, 190 * sc, '#FF8A3D');
+    return { dur: go + 520, go, lock: LK, render(t) {
+      marks.forEach((q) => {
+        const a = 300 + q.i * g.st, now = q.i === n - 1, p = now ? k(t, a, a + 330, E.stamp) : k(t, a, a + 320, E.out3);
+        const ga = k(t, C0 + (1 - q.d / maxD) * 110, LK - 10, E.in2); // gather: the outer ones first, all into the middle
+        const x = lerp(q.x + (now ? 0 : 36), q.x, now ? 1 : p), gx = lerp(x, cx, ga), gy = lerp(q.y, cy, ga);
+        const s = (now ? lerp(1.9, 1, p) : lerp(0.6, 1, p)) * lerp(1, 0.35, ga);
+        q.m.style.opacity = (now ? (t >= a ? Math.min(1, k(t, a, a + 120)) : 0) : k(t, a, a + 200, E.out2)) * (1 - k(t, LK - 90, LK));
+        q.m.style.transform = `translate(${gx.toFixed(2)}px,${gy.toFixed(2)}px) scale(${s.toFixed(3)}) rotate(${now ? lerp(-24, 0, p).toFixed(2) : 0}deg)`;
+      });
+      const mp = k(t, LK - 80, LK + 330, E.stamp);
+      med.style.opacity = k(t, LK - 80, LK + 20, E.out2); med.style.transform = `scale(${lerp(0.35, 1, mp).toFixed(3)}) rotate(${lerp(-10, 0, mp).toFixed(2)}deg)`;
+      W(t, LK, 66 * sc, 170 * sc); G(t, LK, 0.5);
+      rise(lab, t, LK + 100, LK + 460, 10); rise(line, t, LK + 280, LK + 660, 8);
+    } };
+  },
+  count(sec, box) { // count_B
+    const { lerp, E, k, light, rise } = FMK, slot = box.querySelector('.ffcbslot'), st = box.querySelector('.ffcbst'), lab = box.querySelector('.ffcblab'), line = box.querySelector('.ffcbline');
+    const above = [...sec.children].filter((e) => e !== box && !e.classList.contains('ffhead') && !e.classList.contains('ffmsl'));
+    const sc = FMK.fit(sec, box), lay = FMK.layer(sec), [bx, by] = FMK.at(box, sec), px = bx + box.offsetWidth / 2, py = by + 78 * sc;
+    const W = FMK.wave(lay, px, py, '#7FD1C4'), G = FMK.glow(lay, px, py, 170 * sc, '#7FD1C4'), I = 1480, go = I + 720;
+    return { dur: go + 520, go, lock: I, render(t) {
+      slot.style.opacity = k(t, 300, 600, E.out2) * (1 - k(t, I, I + 60)); slot.style.transform = `scale(${lerp(0.92, 1, k(t, 300, 640, E.out3)).toFixed(3)})`;
+      const f = k(t, I - 250, I, E.in3), sq = k(t, I, I + 70, E.out2) - k(t, I + 70, I + 320, E.out3); // the fall, big and turned, then the press
+      st.style.opacity = t < I - 250 ? 0 : k(t, I - 250, I - 175);
+      st.style.transform = `rotate(${lerp(-30, -8, f).toFixed(2)}deg) scale(${(lerp(2.3, 1, f) * (1 - 0.05 * sq)).toFixed(3)})`;
+      st.style.boxShadow = t < I ? `0 ${lerp(26, 0, f).toFixed(1)}px ${lerp(44, 0, f).toFixed(1)}px rgba(0,0,0,${light() ? 0.22 : 0.5})` : 'none';
+      above.forEach((e) => { e.style.transform = sq ? `translateY(${(1.5 * sq).toFixed(2)}px)` : ''; });
+      W(t, I, 70 * sc, 175 * sc, 800, 3, 0.8); G(t, I, 0.35);
+      rise(lab, t, I + 150, I + 500, 8); rise(line, t, I + 300, I + 680, 8);
+    } };
+  },
+  goal(sec, box) { // goal_A
+    const { clamp, lerp, E, k, sv, light, rise } = FMK, N = +box.dataset.n, wk = box.dataset.per === 'week', cx = box.offsetWidth / 2, cy = 132, R = 68;
+    const big = N <= 6, dS = big ? 30 : Math.min(18, 330 / (N + 0.45 * (N - 1))), gap = big ? 18 : dS * 8 / 18, rowW = N * dS + (N - 1) * gap, rowY = cy;
+    box.querySelectorAll('.ffgasvg').forEach((e) => e.remove());
+    const svg = sv('svg', { class: 'ffgasvg', width: box.offsetWidth, height: 318, 'aria-hidden': 'true' }); box.insertBefore(svg, box.firstChild);
+    const arcs = Array.from({ length: N }, () => sv('path', { fill: 'none', stroke: 'var(--fg)', 'stroke-width': 9, 'stroke-linecap': 'round' }, svg));
+    const dots = Array.from({ length: N }, (_, i) => ({ i, c: sv('circle', { r: dS / 2 }, svg), x0: cx - rowW / 2 + dS / 2 + i * (dS + gap), a: 90 + 360 * (i + 0.5) / N }));
+    const tick = sv('path', { d: `M${cx - 24} ${cy + 2}l16 16 32-34`, fill: 'none', stroke: 'var(--fg)', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1 }, svg);
+    const cnt = box.querySelector('.ffgacnt'), ttl = box.querySelector('.ffgattl'), sub = box.querySelector('.ffgasub');
+    cnt.style.top = (rowY + dS / 2 + 16) + 'px'; ttl.style.top = (cy + R + 30) + 'px'; sub.style.top = (cy + R + 72) + 'px';
+    const rows = [...sec.querySelectorAll('.ffstk, .ffgoals')];
+    const lay = FMK.layer(sec), [bx, by] = FMK.at(box, sec), W = FMK.wave(lay, bx + cx, by + cy, light() ? '#000000' : '#FFFFFF');
+    const P = (a, r = R) => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
+    const F = 600, G0 = 980, G1 = 1420, A1 = 1760, LK = A1, go = LK + 640, per = wk ? L('this week', 'denne uge') : L('this month', 'denne måned');
+    return { dur: go + 520, go, lock: LK, render(t) {
+      box.style.opacity = k(t, 150, 450, E.out2);
+      const fillP = k(t, F, F + 320, E.stamp);
+      cnt.textContent = `${fillP > 0.3 ? N : N - 1} ${L('of', 'af')} ${N} ${per}`; cnt.style.opacity = 1 - k(t, G0, G0 + 200);
+      dots.forEach((d) => {
+        const gg = k(t, G0 + Math.abs(d.x0 - cx) / rowW * (big ? 120 : 140), G1, E.io3), [rx, ry] = P(d.a), x = lerp(d.x0, rx, gg), y = lerp(rowY, ry, gg);
+        const last = d.i === N - 1, on = !last || fillP > 0, r = lerp(dS / 2, 4.5, k(t, G1 - 260, G1, E.io2)) * (last ? 1 + 0.25 * Math.sin(Math.PI * clamp(fillP)) : 1);
+        d.c.setAttribute('cx', x.toFixed(2)); d.c.setAttribute('cy', y.toFixed(2)); d.c.setAttribute('r', r.toFixed(2));
+        d.c.setAttribute('fill', on ? 'var(--fg)' : 'none'); d.c.setAttribute('stroke', on ? 'none' : 'var(--raised2)'); d.c.setAttribute('stroke-width', on ? 0 : 3);
+        if (last && fillP > 0 && fillP < 1) d.c.setAttribute('fill-opacity', clamp(fillP * 2).toFixed(2)); else d.c.removeAttribute('fill-opacity');
+        d.c.style.opacity = 1 - k(t, A1 - 40, A1 + 40);
+      });
+      const ap = k(t, G1 - 20, A1, E.io2); // the gaps close: each arc grows from its dot to the next, all at once
+      arcs.forEach((p, i) => {
+        if (ap <= 0) { p.style.display = 'none'; return; } p.style.display = '';
+        const a0 = 90 + 360 * (i + 0.5) / N, a1 = a0 + (360 / N) * ap, [x0, y0] = P(a0), [x1, y1] = P(Math.min(a1, a0 + 359.9 / N * (ap >= 1 ? 1.0005 : 1)));
+        p.setAttribute('d', `M${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`);
+        p.setAttribute('stroke-width', (9 + 3 * k(t, LK - 40, LK + 80, E.out2) - 3 * k(t, LK + 80, LK + 400, E.out3)).toFixed(2));
+      });
+      tick.setAttribute('stroke-dasharray', `${k(t, LK + 40, LK + 300, E.out3).toFixed(3)} 2`); tick.style.opacity = t > LK + 40 ? 1 : 0;
+      W(t, LK, R, R + 110, 820, 3, light() ? 0.5 : 0.7);
+      rise(ttl, t, LK + 120, LK + 480, 12); rise(sub, t, LK + 260, LK + 620, 8);
+      rows.forEach((r, i) => rise(r, t, LK + 380 + i * 90, LK + 760 + i * 90, 14));
+    } };
+  },
+};
+let finMo = null;
+function finMoStop() { if (finMo) { cancelAnimationFrame(finMo.raf); finMo = null; } }
+function finBuzz() { if (state.settings.fx === false) return; try { if (navigator.vibrate) navigator.vibrate([20, 30, 40]); } catch (e) { /* not supported */ } } // Settings › Celebrations: a short vibration when a moment locks (0.70: the confetti and the fanfare are gone)
+function finMoPlay(sec) {
+  finMoStop();
+  const go = document.querySelector('#finFx .ffgo'); if (go) { go.style.opacity = ''; go.style.transform = ''; go.style.pointerEvents = ''; go.style.transition = ''; }
+  const box = sec.querySelector('[data-ms]'); if (!box || !FIN_MS[box.dataset.ms]) return;
+  if (go) go.style.transition = 'none'; // the moment fades Continue in itself
+  const { k, E } = FMK, quiet = calm(), tl = FIN_MS[box.dataset.ms](sec, box), dur = quiet ? 520 : tl.dur;
+  const M = finMo = { sec, tl, dur, raf: 0, done: false, buzzed: false, t0: performance.now() };
+  M.draw = (t) => {
+    let g;
+    if (quiet) { tl.render(tl.dur); sec.style.opacity = k(t, 0, 320, E.out2); g = k(t, 220, 520, E.out2); }
+    else { tl.render(t); g = k(t, tl.go, tl.go + 380, E.out3); }
+    if (!M.buzzed && (quiet || t >= tl.lock)) { M.buzzed = true; finBuzz(); }
+    if (go) { go.style.opacity = g; go.style.transform = quiet || g >= 1 ? '' : `translateY(${((1 - g) * 10).toFixed(2)}px)`; go.style.pointerEvents = g > 0.5 ? '' : 'none'; }
+  };
+  const loop = (now) => { if (finMo !== M) return; const t = Math.min(now - M.t0, dur); M.draw(t); if (t < dur) M.raf = requestAnimationFrame(loop); else M.done = true; };
+  M.draw(0); M.raf = requestAnimationFrame(loop);
+}
+function finMoEnd() { // a tap while a moment plays: it jumps to its end (the card's own CSS animations on that screen too)
+  const M = finMo; if (!M || M.done) return false;
+  cancelAnimationFrame(M.raf); M.done = true;
+  M.sec.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch (e) { /* an endless one */ } });
+  M.draw(M.dur); return true;
 }
 
 /* ---- A workout you forgot to finish (0.59) ----
@@ -14353,7 +14558,7 @@ const A = {
   finUpdate(d) { ui.finish.updateRoutine = d.v === '1'; A.askFinish(); },
   saveWorkout() { closeModal(); saveWorkout(); },
   sumEx() { ui.sumEx = !ui.sumEx; render(); },
-  finNext() { if (Date.now() - (window.__finT0 || 0) < 1200 || Date.now() - (window.__finAt || 0) < 250) return; finShow(finI + 1); }, // the first 1.2 s keep a double tap on Finish from pressing anything
+  finNext() { if (Date.now() - (window.__finT0 || 0) < 1200 || Date.now() - (window.__finAt || 0) < 250) return; if (finMoEnd()) { window.__finAt = Date.now(); return; } finShow(finI + 1); }, // 0.70: a tap while a milestone moment plays jumps it to its end // the first 1.2 s keep a double tap on Finish from pressing anything
   finReplay() { if (!ui.summary) return; ui.summary.intro = true; window.scrollTo(0, 0); render(); },
   finCardAgain() { window.__finAt = Date.now(); const f = document.querySelector('#finFx .ffs-card .ffcard'); if (f) f.replaceWith(f.cloneNode(true)); }, // the card screens: Play again plays the card's animation from the start, the row on top stays (as the drafts)
   finCount(d, el) { window.__finAt = Date.now(); const sl = el && el.closest('.ffs'); if (sl && !calm()) countUps(sl, 0, 1200); }, // Your numbers: a tap counts again (AppD2Numbers)
