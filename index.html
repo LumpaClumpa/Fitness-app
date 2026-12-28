@@ -3899,6 +3899,7 @@ body:has(#finFx) .backdrop{z-index:65} /* a sheet on top of the finish screens: 
 .whorow{display:flex;align-items:center;gap:12px;min-height:56px}.whorow .whol{flex:1 1 auto;min-width:0;font-size:15px;line-height:1.3}
 .whorow .wseg{flex:0 0 auto;width:auto;margin:0}.whorow .wseg button{padding:0 10px;min-height:36px;font-size:13px;white-space:nowrap}.whorow .wseg button[disabled]{opacity:.35}
 @media (max-width:359px){.whorow{flex-wrap:wrap;gap:6px;padding-top:8px;padding-bottom:8px}.whorow .wseg{width:100%}.whorow .wseg button{flex:1}}
+:where(.recaprow.rccard){--cbg:#000;--cfg:#fff;--csub:#AEAEB2} /* 0.70: the card defaults, so light mode keeps white text on cards like Supernova */
 .home .recaprow.rccard{border:0;background:var(--cbg);color:var(--cfg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);overflow:hidden;aspect-ratio:auto;max-width:none;width:auto;display:flex;border-radius:16px}
 .home .recaprow.rccard .rct{color:var(--cfg);text-shadow:0 1px 2px rgba(0,0,0,.25)}.home .recaprow.rccard :is(.rcn,.rcx,.rcmain>svg){color:var(--cfg);opacity:.85}
 .home .recaprow.rccard .rcn{font-weight:600}
