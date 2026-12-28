@@ -203,34 +203,60 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .sidewrap.open .sidescrim{opacity:1}
 .sidewrap.open .side{transform:none;visibility:visible;transition:transform .32s var(--glide),visibility 0s}
 .side>*{flex-shrink:0}
-.side .shead{display:flex;align-items:center;gap:12px;padding:4px;border-radius:16px;text-align:left}
-.side .shead .sidebtn{width:48px;height:48px;border-radius:24px;background:var(--raised);font-size:18px}
-.side .slabel{display:flex;justify-content:space-between;margin:22px 4px 8px;font-size:13px;color:var(--faint)}
-.side .sbox{display:block;width:100%;background:var(--surface);border-radius:16px;padding:16px;text-align:left}
-.side .sbig{display:flex;align-items:baseline;gap:8px}
-.side .sbig b{font-size:34px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
-.side .sweeks{display:grid;gap:4px;margin-top:12px}
-.side .sweeks span{height:6px;border-radius:3px;background:var(--raised2)}
-.side .sweeks span.on,.sheet .sbox .sweeks span.on{background:var(--streak)}
-.side .srank{display:flex;align-items:center;gap:12px}
-.side .sbar{height:6px;border-radius:3px;background:var(--raised2);overflow:hidden;margin-top:12px}
-.side .sbar i{display:block;height:100%;background:var(--fg)}
-.side .snotes{background:var(--surface);border-radius:16px;overflow:hidden}
-.side .snote{display:flex;gap:10px;width:100%;padding:12px 16px;border-bottom:1px solid var(--raised);font-size:14px;text-align:left}
-.side .snote:last-child{border-bottom:0}
-.side .snote .nd{width:8px;height:8px;margin-top:6px;border-radius:4px;flex:none}
-.side .snote.new .nd{background:var(--fg)}
-.side .snote .tm{color:var(--faint);flex:none}
-.side .snote.old{color:var(--faint)}
-.side :is(#sideRecaps,#sideWorkouts) .snote{align-items:center}
-.side :is(#sideRecaps,#sideWorkouts) .nd{margin-top:0}
-.side .srt{flex:1;min-width:0}
-.side .srs{display:block;margin-top:1px;font-size:13px;color:var(--faint)}
-.side :is(#sideRecaps,#sideWorkouts) :is(.tm,svg){flex:none;white-space:nowrap}
-@media (max-width:389px){.side :is(#sideRecaps,#sideWorkouts) .snote{gap:7px}.side :is(#sideRecaps,#sideWorkouts) .nd{margin-right:3px}.side :is(#sideRecaps,#sideWorkouts) .tm{font-size:13px}}
-/* the smallest phones: the number of workouts goes under the dates */
-@media (max-width:359px){.side :is(#sideRecaps,#sideWorkouts) .snote{display:grid;grid-template-columns:8px 1fr 16px;gap:1px 10px}.side :is(#sideRecaps,#sideWorkouts) .nd{grid-row:1/3;margin-right:0}.side :is(#sideRecaps,#sideWorkouts) .tm{grid-area:2/2}.side :is(#sideRecaps,#sideWorkouts) svg{grid-area:1/3/3/4}}
-.side .sfoot{margin-top:auto;padding-top:20px;display:flex;align-items:center;gap:12px;height:48px;font-size:16px}
+/* 0.69: the side menu as one calm list ("rolig liste"): one card with the streak, the week's goal and the PR streak, the rank card, the recaps as rows, a quiet footer */
+#side{--dl:rgba(255,255,255,.08);padding:calc(env(safe-area-inset-top) + 18px) 14px calc(env(safe-area-inset-bottom) + 14px)}
+html[data-theme="light"] #side{--dl:rgba(0,0,0,.08)}
+#side button{font:inherit;color:var(--fg);text-align:left;width:100%}
+#side .sm-head{display:flex;align-items:center;gap:12px;padding:4px 6px 4px 4px;border-radius:16px}
+#side .sm-head .sidebtn{width:44px;height:44px;border-radius:22px;background:var(--fill2);font-size:17px;flex:none}
+#side .sm-head .sm-nm{display:block;font-size:17px;font-weight:650;line-height:1.2}
+#side .sm-head .sm-hd{display:block;font-size:13px;color:var(--faint);margin-top:1px}
+#side .sm-head>span:nth-child(2){flex:1;min-width:0}
+#side .sm-chev{color:var(--faint);flex:none;display:flex}
+#side .sm-card{background:var(--fill);border-radius:18px;overflow:hidden}
+#side #sideStreak{container:smcard/inline-size}
+#side .sm-card + .sm-card{margin-top:10px}
+#side .sm-first{margin-top:20px}
+#side .sm-shero{display:flex;align-items:center;gap:14px;padding:18px 16px 16px}
+#side .sm-shero .sflame{flex:none}
+#side .sm-num{font-size:46px;line-height:.9;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#side .sm-shero>div{min-width:0}
+#side .sm-nl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px} /* a narrow phone puts weeks in a row under the number */
+#side .sm-unit{white-space:nowrap;font-size:15px;color:var(--muted)}
+#side .sm-sub{display:block;font-size:13px;color:var(--faint);margin-top:6px}
+#side .sm-row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--dl);min-height:56px}
+#side .sm-row .sm-t{flex:1;min-width:0}
+#side .sm-row .sm-t b{display:block;font-size:15px;font-weight:600;line-height:1.25}
+#side .sm-row .sm-t span{display:block;font-size:13px;color:var(--faint);margin-top:2px}
+#side .sm-dots{display:flex;flex-wrap:wrap;gap:5px;flex:none;max-width:51px} /* four dots a row: a goal of 5 to 8 takes two rows */
+#side .sm-dots i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line2)}
+#side .sm-dots i.sm-on{background:var(--fg);box-shadow:none}
+#side .sm-gn{font-size:15px;font-weight:600;min-width:34px;text-align:right;flex:none}
+@container smcard (max-width:274px){#side .sm-dots{display:none}} /* a narrow phone: the dots go, n/N says the same */
+#side .sm-row.sm-hit .sm-t b{color:var(--streak)}
+#side .sm-row.sm-hit .sm-dots i.sm-on{background:var(--streak)}
+#side .sm-prn{font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;flex:none;min-width:22px;text-align:right}
+#side .sm-ficon{width:28px;display:flex;justify-content:center;flex:none}
+#side .sm-rank{display:block;padding:14px 16px 16px}
+#side .sm-rtop{display:flex;align-items:center;gap:12px}
+#side .sm-rtop>svg{flex:none}
+#side .sm-rtop .sm-t{flex:1;min-width:0}
+#side .sm-rtop .sm-t b{display:block;font-size:16px;font-weight:650}
+#side .sm-rtop .sm-t span{display:block;font-size:13px;color:var(--faint);margin-top:2px}
+#side .sm-rbar{display:block;height:4px;border-radius:2px;background:var(--fill2);overflow:hidden;margin-top:14px}
+#side .sm-rbar i{display:block;height:100%;border-radius:2px}
+#side .sm-rcap{display:block;margin-top:8px;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+#side .sm-lab{margin:22px 6px 8px;font-size:13px;color:var(--faint)}
+#side .sm-rc{display:flex;align-items:center;gap:10px;padding:0 16px;height:50px;border-top:1px solid var(--dl)}
+#side .sm-rc:first-child{border-top:0}
+#side .sm-rc .sm-l{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side .sm-rc .sm-v{font-size:15px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+#side .sm-rc .sm-v b{color:var(--fg);font-weight:650;margin-right:4px}
+#side .sm-foot{margin-top:auto;padding-top:16px}
+#side .sm-frow{display:flex;align-items:center;gap:12px;height:46px;padding:0 8px;font-size:15px;border-radius:12px}
+#side .sm-frow svg{color:var(--muted);flex:none}
+/* an unlit flame is a soft grey in light mode, not a dark blot (the menu and the streak sheet) */
+html[data-theme="light"] :is(#side,#streakSheet) .sflame path[fill="#3A3A3C"]{fill:#C7C7CC}
 .sidewrap.dragging{pointer-events:auto}.sidewrap.dragging .side{visibility:visible;transition:none}.sidewrap.dragging .sidescrim{transition:none}
 @media (prefers-reduced-motion:reduce){.sidewrap .side,.sidewrap .sidescrim{transition:none}}
 .prevlist{display:flex;flex-direction:column}
@@ -297,7 +323,6 @@ select{background:var(--field);border:1px solid var(--line);border-radius:8px;he
 .app .pausecard,.pausecard,.weighline{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:18px;background:var(--fill);text-align:left;color:var(--fg)}
 .pcmain{flex:1;min-width:0;text-align:left;color:var(--fg)}.pcmain b,.weighline b,.sidew b{display:block;font-size:15px;line-height:20px;font-weight:700}.pcmain span,.weighline span span,.sidew span span{display:block;font-size:13px;line-height:18px;color:var(--ink2)}
 .pausecard .pillbtn{flex:none}.weighline>span{flex:1}
-.side .sweeks span.pz,.sheet .sbox .sweeks span.pz{background:repeating-linear-gradient(90deg,var(--faint) 0 3px,transparent 3px 6px)}
 .sidepause{display:block;margin-top:8px;min-height:32px;font-size:14px;text-align:left}.side .sbox.sidew{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;text-align:left}.sidew>span{flex:1}
 .pausedays{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}.pausedays .text{display:block;width:100%;min-width:0;margin-top:8px;-webkit-appearance:none;appearance:none}
 @media (max-width:389px){.pausedays{grid-template-columns:minmax(0,1fr)}}
@@ -1954,8 +1979,6 @@ html[data-theme="light"] .rback{background:var(--fill);box-shadow:none}
 html[data-theme="light"] .acard{background:var(--fill);box-shadow:none}
 html[data-theme="light"] :is(.mecard,.lbrow.me){background:var(--fill)}
 .acard,.rback,.pcard,.sbox,.folds .fold,.sumcard{border-radius:18px}
-.shead .sidebtn{border:0;background:var(--fill);border-radius:50%}
-.side .sbox{background:var(--fill);border:0}
 .label{font-weight:600}
 .row{border-top-color:var(--line)}
 .sheet{border-radius:24px 24px 0 0}
@@ -2346,9 +2369,6 @@ nav.tabs button[aria-current="page"]{font-weight:700;color:var(--fg)}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs .tl{line-height:13px}
 html[data-theme="light"] nav.tabs button{--tabdim:#6E6E73}
-/* the side menu keeps Help above Settings */
-.side .shelp{margin-top:auto;color:var(--fg)}
-.side .shelp + .sfoot{margin-top:0;padding-top:0}
 /* notifications, as in AppB3Notes */
 .notesscr{gap:0;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 40px)}
 .notesscr .nbar{display:flex;align-items:center;justify-content:space-between;height:44px}
@@ -3590,7 +3610,7 @@ html[data-theme="light"] .recap .rhole:not(.on){border-color:#C7C7CC}
 .kpflipw:has(.kflipin.turned) :is(.kprank,.kpworks,.kpstreak,.kpsince){display:none}
 .kpsince{position:absolute;left:28%;bottom:4%;width:25%;height:32%;min-height:44px;border-radius:12px} /* 0.62: Member since opens when you joined */
 .kpstreak{position:absolute;left:54%;bottom:4%;width:32%;height:32%;min-height:44px;border-radius:12px}
-.sheet .sbox{background:var(--fill);border-radius:16px;padding:16px}.sheet .sbox .sbig{display:flex;align-items:baseline;gap:8px}.sheet .sbox .sbig b{font-size:34px;line-height:1;font-weight:600}.sheet .sbox .sweeks{display:grid;gap:4px;margin-top:12px}.sheet .sbox .sweeks span{height:6px;border-radius:3px;background:var(--raised2)}
+.sheet .sbox{background:var(--fill);border-radius:16px;padding:16px}.sheet .sbox .sbig{display:flex;align-items:baseline;gap:8px}.sheet .sbox .sbig b{font-size:34px;line-height:1;font-weight:600}
 .kpworks{position:absolute;left:3%;bottom:4%;width:24%;height:32%;min-height:44px;border-radius:12px}
 /* the round arrows on the card's top edge: this card can be turned. Half over the edge, so it never covers the rank or your username */
 .kpturn{position:absolute;top:-22px;left:50%;margin-left:-22px;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--fg)}
@@ -3791,22 +3811,12 @@ body:has(#finFx) .backdrop{z-index:65} /* a sheet on top of the finish screens: 
 :is(.ffs-goals,.ffs-prs){top:calc(env(safe-area-inset-top) + 26px);bottom:calc(92px + env(safe-area-inset-bottom));padding-top:0;padding-bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 :is(.ffs-goals,.ffs-prs) .ffhead{position:sticky;top:0;z-index:1;background:var(--bg)}
 @media (max-height:600px){.ffs-card .ffcard>.kc{margin-top:24px}.ffs-card .ffpill{margin-top:20px}}
-/* the recaps in the side menu: three small tiles in a row (0.62) */
-.side .srtiles{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
-.side .srtile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:10px;border-radius:14px;background:var(--surface);text-align:left;color:var(--fg)}
-.side .srtile .srl{font-size:12px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.side .srtile b{font-size:20px;line-height:1.15;font-weight:600}
-.side .srtile .sru{font-size:12px;color:var(--faint);white-space:nowrap;max-width:100%}
-@media (max-width:359px){.side .srtiles{gap:6px}.side .srtile{padding:8px}.side .srtile .sru{font-size:11px}}
-.side .srtile .srsh{display:none}@media (max-width:389px){.side .srtile .srlg{display:none}.side .srtile .srsh{display:inline}}
 .ffstamp.ffprfl{position:relative;width:120px;height:140px;border:0;border-radius:0;background:none;display:inline-block}
 .ffstamp.ffprfl .sflame{width:112px;height:140px;filter:drop-shadow(0 8px 28px color-mix(in srgb,var(--prfl) 45%,transparent))}
 .ffstamp.ffprfl b{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:40px;line-height:1;font-weight:800;color:#FFF}
 .ffprb.ffprbf{width:52px;height:52px;border:0;border-radius:14px;background:color-mix(in srgb,var(--prfl) 16%,transparent)}
 .ffprb.ffprbf .sflame{width:27px;height:34px}
 .ffstk.ffprstk{margin-top:8px}.ffstk.ffprstk .sflame{width:22px;height:27px;flex:none}
-/* the PR streak's own box in the side menu (0.62) */
-.side .sbox.sprbox .sbig b{font-size:28px}
 .kgtaps{list-style:none;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;gap:6px}
 .kgtaps li{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.35;color:var(--ob-hint,var(--muted));animation:ffUp .4s var(--d) cubic-bezier(.3,1.3,.5,1) both}
 .kgtaps li b{color:var(--fg);font-weight:500}
@@ -5487,7 +5497,8 @@ function bestStreak() { // the most weeks in a row you have trained
 }
 function lastWeeks(m) { const wk = trainedWeeks(), out = []; let k = weekKey(Date.now()); while (out.length < m) { out.unshift(wk.has(k) ? 'on' : pausedWeek(k) ? 'pz' : ''); k = weekBefore(k); } return out; }
 // 0.62: your streak in numbers: the side menu shows it, and a tap on the streak on your card opens it in a sheet
-// 0.62: how many workouts are left to the goal you set when you started, under the streak in the menu (and the streak sheet)
+// 0.62: how many workouts are left to the goal you set when you started, in the menu (and the streak sheet)
+// 0.69: in the menu it is a row in the streak card: Ugens mål, how many more, a dot per workout, n/N
 function goalLeftHtml(sheet) {
   const g = state.goal; if (!g || !g.count) return '';
   const cur = goalPeriods().slice(-1)[0]; const n = cur.n, left = Math.max(0, g.count - n);
@@ -5495,46 +5506,56 @@ function goalLeftHtml(sheet) {
   const txt = left
     ? L(`${left} more ${left === 1 ? 'workout' : 'workouts'} to your goal this ${g.per}`, `${left} ${left === 1 ? 'træning' : 'træninger'} mere til dit mål ${wk ? 'i denne uge' : 'i denne måned'}`)
     : L(`Goal reached this ${g.per}`, `Mål nået ${wk ? 'i denne uge' : 'i denne måned'}`);
+  if (!sheet) {
+    const more = left ? L(`${left} more ${left === 1 ? 'workout' : 'workouts'}`, `${left} ${left === 1 ? 'træning' : 'træninger'} mere`) : L('Goal reached', 'Mål nået');
+    return `<button class="sm-row${left ? '' : ' sm-hit'}" id="sideGoal" data-act="sideGo" data-to="openGoal" aria-label="${esc(txt)}, ${L('change your goal', 'ændr dit mål')}">
+      <span class="sm-t"><b>${wk ? L('Weekly goal', 'Ugens mål') : L('Monthly goal', 'Månedens mål')}</b><span>${more}</span></span>
+      ${g.count <= 8 ? `<span class="sm-dots" aria-hidden="true">${Array.from({ length: g.count }, (_, i) => `<i class="${i < n ? 'sm-on' : ''}"></i>`).join('')}</span>` : ''}
+      <span class="sm-gn tnum">${n}/${g.count}</span><span class="sm-chev">${ICON.next}</span></button>`;
+  }
   const inner = `<span class="sgdots" aria-hidden="true">${Array.from({ length: dots }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span><span class="sgtxt"><b>${txt}</b><span class="muted">${L(`${n} of ${g.count}`, `${n} af ${g.count}`)}</span></span>`;
-  return sheet ? `<div class="sgoal${left ? '' : ' hit'}" id="streakGoal">${inner}</div>` : `<button class="sgoal${left ? '' : ' hit'}" id="sideGoal" data-act="sideGo" data-to="openGoal" aria-label="${esc(txt)}, ${L('change your goal', 'ændr dit mål')}">${inner}</button>`;
+  return `<div class="sgoal${left ? '' : ' hit'}" id="streakGoal">${inner}</div>`;
 }
-// 0.62: the PR streak in its own box in the menu, under the streak: workouts in a row with a record, in blue
+// 0.62: the PR streak, workouts in a row with a record, in blue. 0.69: a quieter row at the bottom of the streak card, the number on the right
 function sidePrHtml() {
   const r = prRun();
-  return `<div class="sbig">${prFlame(r.n > 0, 26)}<b>${r.n}</b><span class="muted">${L(r.n === 1 ? 'workout in a row' : 'workouts in a row', r.n === 1 ? 'træning i træk' : 'træninger i træk')}</span></div>
-    <div class="muted small" style="margin-top:8px">${r.best ? L(`With a record every time. Best: ${prRunTxt(r.best)}`, `Med en rekord hver gang. Bedste: ${prRunTxt(r.best)}`) : L('Set a record to start it', 'Sæt en rekord for at starte den')}</div>`;
+  return `<div class="sm-row" id="sidePrStreak"><span class="sm-ficon">${prFlame(r.n > 0, 22)}</span><span class="sm-t"><b>${L('PR streak', 'PR-streak')}</b><span>${r.best ? L(`Records in a row · best ${r.best}`, `Rekord i træk · bedste ${r.best}`) : L('Set a record to start it', 'Sæt en rekord for at starte den')}</span></span><span class="sm-prn tnum">${r.n}</span></div>`;
 }
-function streakBoxHtml(sheet) {
-  const st = streakInfo(); const per = lastWeeks(8);
-  return `<div class="sbig">${smallFlame(st.n > 0, 26)}<b>${st.n}</b><span class="muted">${L(st.per === 'week' ? (st.n === 1 ? 'week in a row' : 'weeks in a row') : (st.n === 1 ? 'month in a row' : 'months in a row'), st.per === 'week' ? 'uger i træk' : 'måneder i træk')}</span></div>
-        ${goalLeftHtml(sheet)}
-        <div class="sweeks" style="grid-template-columns:repeat(${per.length},1fr)" aria-hidden="true">${per.map((c) => `<span class="${c}"></span>`).join('')}</div>
+const streakUnit = (st) => st.per === 'week' ? L(st.n === 1 ? 'week in a row' : 'weeks in a row', st.n === 1 ? 'uge i træk' : 'uger i træk') : L(st.n === 1 ? 'month in a row' : 'months in a row', st.n === 1 ? 'måned i træk' : 'måneder i træk');
+// the streak sheet, from a tap on the streak on your card: the streak, the goal, your best and Pause (0.69: no week bars)
+function streakBoxHtml() {
+  const st = streakInfo();
+  return `<div class="sbig">${smallFlame(st.n > 0, 26)}<b>${st.n}</b><span class="muted">${streakUnit(st)}</span></div>
+        ${goalLeftHtml(true)}
         <div class="muted small" style="margin-top:8px">${L('Best', 'Bedste')}: ${fmtStreakL({ n: bestStreak(), per: st.per })}</div>
-        ${sheet && prRun().best ? `<div class="muted small" id="sidePr" style="margin-top:4px">${L(`PR streak: ${prRunTxt(prRun().n)} in a row, best ${prRun().best}`, `PR-streak: ${prRunTxt(prRun().n)} i træk, bedst ${prRun().best}`)}</div>` : ''}
-        <button class="link sidepause" ${sheet ? 'data-act="streakPause"' : 'data-act="sideGo" data-to="openPause" id="sidePause"'}>${pauseNow() ? L('On a pause', 'Du holder pause') + ', ' + esc(pauseTo(pauseNow())) : L('Holiday, ill or injured? Pause', 'Ferie, syg eller skadet? Hold pause')}</button>`;
+        ${prRun().best ? `<div class="muted small" id="sidePr" style="margin-top:4px">${L(`PR streak: ${prRunTxt(prRun().n)} in a row, best ${prRun().best}`, `PR-streak: ${prRunTxt(prRun().n)} i træk, bedst ${prRun().best}`)}</div>` : ''}
+        <button class="link sidepause" data-act="streakPause">${pauseNow() ? L('On a pause', 'Du holder pause') + ', ' + esc(pauseTo(pauseNow())) : L('Holiday, ill or injured? Pause', 'Ferie, syg eller skadet? Hold pause')}</button>`;
 }
+// 0.69: the menu is one calm list: your streak card (streak, the goal of the week, the PR streak), your rank, the recaps as rows, then Help and Settings.
+// No week bars and no Pause here: Pause is under Settings › Training and in the streak sheet
 function sideHtml() {
-  const s = state.settings; const st = streakInfo(); const per = lastWeeks(8);
+  const s = state.settings; const st = streakInfo();
   const o = rankReady() ? overallRank(rankAll()) : null; const r = o && o.t != null ? o : null;
-  const seen = state.notesSeen || 0; const notes = state.notes.slice(0, 3); const n = unreadNotes();
   const handle = s.username ? '@' + esc(s.username) : L('Your profile', 'Din profil');
   return `<div class="sidewrap${ui.side ? ' open' : ''}" id="sideWrap">
     <button class="sidescrim" data-act="closeSide" aria-label="${L('Close menu', 'Luk menu')}" tabindex="-1"></button>
     <aside class="side" id="side" role="dialog" aria-modal="true" aria-label="${L('Streak, rank and recaps', 'Streak, rank og opsummeringer')}" ${ui.side ? '' : 'inert'}>
-      <button class="shead" data-act="sideGo" data-to="profile"><span class="sidebtn">${avatarFace(s.name)}</span><span><span style="display:block;font-size:17px;font-weight:600" id="sideName">${esc(s.name || L('You', 'Dig'))}</span><span style="display:block;font-size:13px;color:var(--faint)">${handle}</span></span></button>
-      <div class="slabel"><span>${L('Streak', 'Streak')}</span></div>
-      <div class="sbox" id="sideStreak">${streakBoxHtml()}</div>
-      <div class="slabel"><span>${L('PR streak', 'PR-streak')}</span></div>
-      <div class="sbox sprbox" id="sidePrStreak">${sidePrHtml()}</div>
-      <div class="slabel"><span>${L('Rank', 'Rank')}</span></div>
-      <button class="sbox" id="rankCorner" data-act="sideGo" data-to="openRanks" aria-label="${r ? L('Your rank: ', 'Din rank: ') + esc(rankName(r)) : L('Strength ranks', 'Styrke-ranks')}">
-        <span class="srank">${rankEmblem(r, 32)}<span style="flex:1"><span style="display:block;font-size:16px;font-weight:600">${r ? esc(rankName(r)) : L('Unranked', 'Ingen rank endnu')}</span><span style="display:block;font-size:13px;color:var(--faint)">${r ? L('Overall rank', 'Samlet rank') : L('Rank three lifts to get one', 'Få rank i tre løft for at få en')}</span></span>${ICON.next}</span>
-        ${r ? `<span class="sbar" style="display:block"><i style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(0)}%;background:${tierInk(r.t)}"></i></span><span style="display:block;margin-top:8px;font-size:13px;color:var(--faint)">${r.nextRank ? L(`${Math.round(r.p * 100)}% to ${rankName(r.nextRank)}`, `${Math.round(r.p * 100)}% til ${rankName(r.nextRank)}`) : L('Top rank', 'Højeste rank')}</span>` : ''}
+      <button class="sm-head" data-act="sideGo" data-to="profile"><span class="sidebtn">${avatarFace(s.name)}</span><span><span class="sm-nm" id="sideName">${esc(s.name || L('You', 'Dig'))}</span><span class="sm-hd">${handle}</span></span><span class="sm-chev">${ICON.next}</span></button>
+      <section class="sm-card sm-first" id="sideStreak" aria-label="${L('Streak', 'Streak')}">
+        <div class="sm-shero">${smallFlame(st.n > 0, 40)}<div><div class="sm-nl"><span class="sm-num" id="sideStreakN">${st.n}</span><span class="sm-unit">${streakUnit(st)}</span></div><span class="sm-sub">${L('Best', 'Bedste')}: ${fmtStreakL({ n: bestStreak(), per: st.per })}</span></div></div>
+        ${goalLeftHtml()}
+        ${sidePrHtml()}
+      </section>
+      <button class="sm-card sm-rank" id="rankCorner" data-act="sideGo" data-to="openRanks" aria-label="${r ? L('Your rank: ', 'Din rank: ') + esc(rankName(r)) : L('Strength ranks', 'Styrke-ranks')}">
+        <span class="sm-rtop">${rankEmblem(r, 38)}<span class="sm-t"><b>${r ? esc(rankName(r)) : L('Unranked', 'Ingen rank endnu')}</b><span>${r ? L('Overall rank', 'Samlet rank') : L('Rank three lifts to get one', 'Få rank i tre løft')}</span></span><span class="sm-chev">${ICON.next}</span></span>
+        ${r ? `<span class="sm-rbar"><i style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(0)}%;background:${tierInk(r.t)}"></i></span><span class="sm-rcap">${r.nextRank ? L(`${Math.round(r.p * 100)}% to ${rankName(r.nextRank)}`, `${Math.round(r.p * 100)}% til ${rankName(r.nextRank)}`) : L('Top rank', 'Højeste rank')}</span>` : ''}
       </button>
-      <div class="slabel"><span>${L('Recaps', 'Opsummeringer')}</span></div>
-      <div class="srtiles" id="sideRecaps">${recapRowsHtml()}</div>
-      ${helpBtn('today').replace('class="iconbtn helpbtn"', 'class="sfoot shelp"').replace('</svg></button>', `</svg>${L('Help and questions', 'Hjælp og spørgsmål')}</button>`)}
-      <button class="sfoot" data-act="sideGo" data-to="openSettings">${svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 22, 1.8)}${L('Settings', 'Indstillinger')}</button>
+      <div class="sm-lab">${L('Recaps', 'Opsummeringer')}</div>
+      <div class="sm-card" id="sideRecaps">${recapRowsHtml()}</div>
+      <div class="sm-foot">
+        <button class="sm-frow" data-act="openHelp" data-s="today">${svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.2h.01"/>', 20, 1.8)}${L('Help and questions', 'Hjælp og spørgsmål')}</button>
+        <button class="sm-frow" data-act="sideGo" data-to="openSettings">${svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 20, 1.8)}${L('Settings', 'Indstillinger')}</button>
+      </div>
     </aside></div>`;
 }
 function setSide(open) { // slides without a re-render, so the slide plays; the next render keeps it where it is
@@ -9185,11 +9206,11 @@ const FAQ = {
       'Your friend code. It is a QR code with a link to KAJZEN and your username. A friend scans it with the phone camera, and the app keeps your username until accounts open. It holds nothing else. Without a username there is no code.',
       'Din vennekode. Det er en QR-kode med et link til KAJZEN og dit brugernavn. En ven scanner den med telefonens kamera, og appen gemmer dit brugernavn, indtil konti åbner. Den rummer intet andet. Uden et brugernavn er der ingen kode.'],
     ['Where are my rank and notifications?', 'Hvor er min rank og mine notifikationer?',
-      'Tap the three lines at the top left: they open the menu with your streak, how many workouts are left to your goal this week, your rank and recaps. You can also swipe right anywhere on Today. The bell at the top right opens all notifications, and a dot on it means a new one.',
-      'Tryk på de tre streger øverst til venstre: de åbner menuen med din streak, hvor mange træninger du mangler til dit mål i denne uge, rank, dine notifikationer og opsummeringer. Du kan også swipe til højre et sted på I dag. Klokken øverst til højre åbner alle notifikationer, og en prik på den betyder en ny.'],
+      'Tap the three lines at the top left: they open the menu with your streak and your best, how many workouts are left to your goal this week, your PR streak, your rank and the recaps of last week, last month and your year, with Help and Settings at the bottom. You can also swipe right anywhere on Today. The bell at the top right opens all notifications, and a dot on it means a new one.',
+      'Tryk på de tre streger øverst til venstre: de åbner menuen med din streak og din bedste, hvor mange træninger du mangler til dit mål i denne uge, din PR-streak, din rank og opsummeringerne af sidste uge, sidste måned og dit år, med Hjælp og Indstillinger nederst. Du kan også swipe til højre et sted på I dag. Klokken øverst til højre åbner alle notifikationer, og en prik på den betyder en ny.'],
     ['What is the recap?', 'Hvad er opsummeringen?',
-      'A short story of your last week or month: workouts, time, total weight, top exercise, how much stronger you got, your goals, records and new achievements. The app goes by the date: from Monday Today recommends last week’s recap, and from the 1st last month’s, until you open it or swipe it away. You always find both in the menu on Today, under Notifications.',
-      'En kort historie om din sidste uge eller måned: træninger, tid, samlet vægt, topøvelse, hvor meget stærkere du er blevet, dine mål, rekorder og nye præstationer. Appen går efter datoen: fra mandag anbefaler I dag sidste uges opsummering, og fra den 1. sidste måneds, indtil du åbner den eller swiper den væk. Du finder altid begge i menuen på I dag, under Notifikationer.'],
+      'A short story of your last week or month: workouts, time, total weight, top exercise, how much stronger you got, your goals, records and new achievements. The app goes by the date: from Monday Today recommends last week’s recap, and from the 1st last month’s, until you open it or swipe it away. You always find both in the menu on Today, under Recaps.',
+      'En kort historie om din sidste uge eller måned: træninger, tid, samlet vægt, topøvelse, hvor meget stærkere du er blevet, dine mål, rekorder og nye præstationer. Appen går efter datoen: fra mandag anbefaler I dag sidste uges opsummering, og fra den 1. sidste måneds, indtil du åbner den eller swiper den væk. Du finder altid begge i menuen på I dag, under Opsummeringer.'],
     ['How is today’s target worked out?', 'Hvordan bliver dagens mål regnet ud?',
       'From your last sets of that exercise and the rep range in your split. Until every set reaches the top of the range, the target is one more rep. When they all do, the weight goes up. In Assisted Pull-up you take less help instead.',
       'Ud fra dine sidste sæt i øvelsen og rep-intervallet i dit split. Indtil alle sæt når toppen af intervallet, er målet én rep mere. Når de alle gør, går vægten op. I Assisted Pull-up tager du mindre hjælp i stedet.'],
@@ -9197,8 +9218,8 @@ const FAQ = {
       'Either the lift has stalled: 4 sessions over at least 2 weeks without beating your earlier best. Then you get one week at about 10% less, and after that you go back to the weight you had. Or it is 3 weeks or more since you did it: then you start 5 to 20% lighter, depending on how long it was. After a holiday you logged as a pause that begins at 2 weeks. After illness or an injury it begins at 1 week, with 10 to 30% less. The next time takes you halfway back, and the third time you are at the weight from before.',
       'Enten står løftet stille: 4 træninger over mindst 2 uger uden at slå dit tidligere bedste. Så får du én uge med cirka 10% mindre, og derefter går du tilbage til den vægt, du havde. Eller også er det 3 uger eller mere siden, du lavede det: så starter du 5 til 20% lettere, alt efter hvor længe det var. Efter en ferie, du har sat som pause, gælder det fra 2 uger. Efter sygdom eller en skade gælder det fra 1 uge med 10 til 30% mindre. Næste gang kommer du halvvejs tilbage, og tredje gang er du på vægten fra før.'],
     ['I am going on holiday, or I am ill or injured. What about my streak?', 'Jeg skal på ferie, eller jeg er syg eller skadet. Hvad med min streak?',
-      'Set a pause: tap the three lines on Today and then Holiday, ill or injured, or find it under Settings › Training. Choose the first and the last day, or leave the last day empty. A week with a pause and no workout is skipped, so the streak neither grows nor breaks, and it is not a missed week for your training goal. Reminders keep quiet. You can also add a pause you have already had.',
-      'Sæt en pause: Tryk på de tre streger på I dag og så på Ferie, syg eller skadet, eller find den under Indstillinger › Træning. Vælg den første og den sidste dag, eller lad den sidste dag stå tom. En uge med pause og uden træning bliver sprunget over, så din streak hverken vokser eller brydes, og ugen tæller ikke som misset for dit træningsmål. Påmindelserne er stille. Du kan også sætte en pause, du allerede har haft.'],
+      'Set a pause under Settings › Training › Holiday, ill or injured, or tap the streak on your card and then Pause. Choose the first and the last day, or leave the last day empty. A week with a pause and no workout is skipped, so the streak neither grows nor breaks, and it is not a missed week for your training goal. Reminders keep quiet. You can also add a pause you have already had.',
+      'Sæt en pause under Indstillinger › Træning › Ferie, syg eller skadet, eller tryk på streaken på dit kort og så på Hold pause. Vælg den første og den sidste dag, eller lad den sidste dag stå tom. En uge med pause og uden træning bliver sprunget over, så din streak hverken vokser eller brydes, og ugen tæller ikke som misset for dit træningsmål. Påmindelserne er stille. Du kan også sætte en pause, du allerede har haft.'],
     ['How do I log my weight?', 'Hvordan logger jeg min vægt?',
       'Tap Log your weight on Today, or under Settings › Body or Analysis › Body. Your last weight is filled in, so change it with − and + and tap Save. Choose another day if you forgot. Under All weigh-ins you can change or delete each one, and turn off the line on Today.',
       'Tryk på Log din vægt på I dag, eller under Indstillinger › Krop eller Analyse › Krop. Din sidste vægt er udfyldt, så ret den med − og +, og tryk på Gem. Vælg en anden dag, hvis du glemte det. Under Alle vejninger kan du rette eller slette hver enkelt og slå linjen på I dag fra.'],
@@ -9402,8 +9423,8 @@ const FAQ = {
       'In whole hours, for each muscle: 24 hours plus 6 per hard set. A muscle that helps gets half a set. In this sum only, a set to failure weighs 1.25 and a set under 60% of your top weight in that exercise 0.5; the number of hard sets you see is always the plain count. Then it compares with what you are used to (your usual hard sets for that muscle the 6 weeks before): less than usual takes it down to ×0.85, double up to ×1.3, and a first time or the first in 3 weeks ×1.15. Half of any rest the muscle still needed from earlier workouts is added. The result is between 24 and 96 hours. Sleep, food and stress count too, so treat it as a guide.',
       'I hele timer, for hver muskel: 24 timer plus 6 pr. hårdt sæt. En muskel, der hjælper til, får et halvt sæt. Kun i den beregning vejer et sæt til failure 1,25 og et sæt under 60% af din tungeste vægt i øvelsen 0,5; antallet af hårde sæt, du ser, er altid det rene antal. Så sammenlignes med, hvad du er vant til (dine normale hårde sæt for musklen de 6 uger før): mindre end normalt trækker ned til ×0,85, det dobbelte op til ×1,3, og første gang eller første gang i 3 uger ×1,15. Halvdelen af den hvile, musklen stadig manglede fra tidligere træninger, lægges til. Resultatet ligger mellem 24 og 96 timer. Søvn, mad og stress tæller også, så brug det som en rettesnor.'],
     ['How can I fix a workout I logged wrong?', 'Hvordan retter jeg en træning, jeg har logget forkert?',
-      'Open the menu on Today, or tap Workouts on your card, find it under Recent workouts and tap Edit workout. You can change the start, the minutes, weights, reps and set types, and add or remove sets and exercises.',
-      'Åbn menuen på I dag, eller tryk på Træninger på dit kort, find den under Seneste træninger, og tryk på Rediger træning. Du kan rette starten, minutterne, vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
+      'Tap Workouts on your card, find it under Recent workouts and tap Edit workout. You can change the start, the minutes, weights, reps and set types, and add or remove sets and exercises.',
+      'Tryk på Træninger på dit kort, find den under Seneste træninger, og tryk på Rediger træning. Du kan rette starten, minutterne, vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
     ['How do I unlock achievements?', 'Hvordan låser jeg præstationer op?',
       'By training: workouts, streaks, records, tonnes lifted, cardio, early and late sessions, ranks, and a stamp for every new card up to Galaxy. Tap a badge to see what it takes and how close you are. The best ones show at the top of your profile. Tap them there to see all. Under the stamps, Cards shows all 19 cards by family.',
       'Ved at træne: træninger, streaks, rekorder, tons løftet, cardio, tidlige og sene træninger, ranks og et stempel for hvert nyt kort op til Galakse. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. De bedste vises øverst på din profil. Tryk på dem der for at se alle. Under stemplerne viser Kort alle 19 kort efter familie.'],
@@ -10412,15 +10433,15 @@ document.addEventListener('keydown', (e) => {
   if (ui.screen !== 'recap' || ui.modal || ui.tour || (e.target && e.target.closest && e.target.closest('input,textarea,select'))) return;
   if (e.key === 'ArrowRight') { e.preventDefault(); A.recapNext(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); A.recapPrev(); } else if (e.key === 'Escape') A.closeRecap();
 });
-function recapRowsHtml() { // 0.62: last week, last month and your year as three small tiles side by side in the side menu
-  const tile = (per, label, n, unit, sub, id) => `<button class="srtile" data-act="sideGo" data-to="openRecap" data-p="${per}"${id ? ` id="${id}"` : ''} aria-label="${esc(`${sub}: ${n} ${unit}`)}"><span class="srl">${label}</span><b class="tnum">${n}</b><span class="sru">${unit}</span></button>`;
+function recapRowsHtml() { // 0.62: last week, last month and your year in the side menu. 0.69: three list rows: the period, its count, a chevron
+  const row = (per, label, n, unit, sub, id) => `<button class="sm-rc" data-act="sideGo" data-to="openRecap" data-p="${per}"${id ? ` id="${id}"` : ''} aria-label="${esc(`${sub}: ${n} ${unit}`)}"><span class="sm-l">${label}</span><span class="sm-v"><b>${n}</b>${unit}</span><span class="sm-chev">${ICON.next}</span></button>`;
   const isoWk = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7)); const w1 = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - w1) / DAY - 3 + ((w1.getDay() + 6) % 7)) / 7); };
-  const short = (per, r) => { if (per === 'week') return L('Week ', 'Uge ') + isoWk(r.s); const cap = (m) => m.charAt(0).toUpperCase() + m.slice(1), lg = cap(new Date(r.s).toLocaleDateString(LOC(), { month: 'long' })), sh = cap(new Date(r.s).toLocaleDateString(LOC(), { month: 'short' }));
-    return lg === sh ? lg : `<span class="srlg">${lg}</span><span class="srsh">${sh}</span>`; }; // a narrow phone gets the short month
-  const row = (per, label) => { const r = periodRange(per, 1); const n = nums(r.s, r.e).n; return tile(per, short(per, r), n, L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger'), label + ', ' + rangeLabel(per, r)); };
+  const cap = (m) => m.charAt(0).toUpperCase() + m.slice(1);
+  const one = (per, label) => { const r = periodRange(per, 1); const n = nums(r.s, r.e).n;
+    return row(per, per === 'week' ? L('Week ', 'Uge ') + isoWk(r.s) : cap(new Date(r.s).toLocaleDateString(LOC(), { month: 'long' })), n, L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger'), label + ', ' + rangeLabel(per, r)); };
   const y = yearPick(), yr = y === null ? null : yearRange(y), yd = yr ? nums(yr.s, yr.e).days : 0;
-  return row('week', L('Last week', 'Sidste uge')) + row('month', L('Last month', 'Sidste måned'))
-    + (y === null ? '' : tile('year', String(y), yd, L(yd === 1 ? 'punch' : 'punches', 'klip'), L(`Your year in KAJZEN`, `Året i KAJZEN`), 'sideYear'));
+  return one('week', L('Last week', 'Sidste uge')) + one('month', L('Last month', 'Sidste måned'))
+    + (y === null ? '' : row('year', String(y), yd, L(yd === 1 ? 'punch' : 'punches', 'klip'), L('Your year in KAJZEN', 'Året i KAJZEN'), 'sideYear'));
 }
 
 /* ---------- Punches that remember (0.61) ----------
@@ -11068,6 +11089,7 @@ const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from t
   ['0.69', '2026-12-28', 'Tobias', [
     ['See who has the longest weekly streak: on the Arena, choose Streak to see the top three, Global or among Friends, each with their weeks in a row and your own place. The leaderboard can rank by streak too', 'Se, hvem der har den længste ugentlige streak: på Arena vælger du Streak for at se de tre øverste, Global eller blandt venner, hver med deres uger i træk og din egen plads. Ranglisten kan også rangere efter streak'],
     ['Carbon looks like carbon fibre now and no longer like Black: a bigger weave with a cool sheen, everywhere the card shows', 'Karbon ligner nu kulfiber og ikke længere Sort: en større vævning med en kølig glans, overalt hvor kortet vises', 'o'],
+    ['The menu on Today is one calm list: a card with your streak, the week’s goal and your PR streak, then your rank with a thin bar, the recaps of last week, last month and your year as three rows, and Help and Settings at the bottom. The week bars and Pause are gone from it: Pause is under Settings › Training and in the streak on your card', 'Menuen på I dag er én rolig liste: et kort med din streak, ugens mål og din PR-streak, så din rank med en tynd bar, opsummeringerne af sidste uge, sidste måned og dit år som tre rækker, og Hjælp og Indstillinger nederst. Ugebarerne og Pause er væk derfra: Pause ligger under Indstillinger › Træning og i streaken på dit kort', 'o'],
     ['The privacy policy describes the backup to your own server: what is sent, where, and only when you choose it', 'Privatlivspolitikken beskriver backup til din egen server: hvad der sendes, hvortil, og kun når du vælger det', 'o'],
     ['The text under your card in setup is much shorter', 'Teksten under dit kort i opsætningen er meget kortere', 'o'],
     ['Shorter text across the app: explanations that repeated what the screen shows are gone', 'Kortere tekst i hele appen: forklaringer, der gentog det, skærmen viser, er væk', 'o'],
@@ -14025,7 +14047,7 @@ const A = {
       ${first ? `<div class="muted small" style="margin-top:8px" id="sinceFirst">${L('Your first workout', 'Din første træning')}: ${esc(new Date(first).toLocaleDateString(LOC(), { day: 'numeric', month: 'long', year: 'numeric' }))}</div>` : ''}</div>
       <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`, '.sheet .btn-quiet');
   },
-  openStreak() { openSheet(`<h2 id="mt">${L('Streak', 'Streak')}</h2><div class="sbox" id="streakSheet">${streakBoxHtml(true)}</div><button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`, '.sheet .btn-quiet'); },
+  openStreak() { openSheet(`<h2 id="mt">${L('Streak', 'Streak')}</h2><div class="sbox" id="streakSheet">${streakBoxHtml()}</div><button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`, '.sheet .btn-quiet'); },
   streakPause() { closeModal(); A.openPause(); },
   pauseWhy(d) { ui.pause.why = d.k; render(); },
   pauseNew() { ui.pause = null; render(); },

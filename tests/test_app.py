@@ -273,15 +273,23 @@ with sync_playwright() as p:
     check(page.locator("#side").is_visible() and page.locator("#sideBtn").get_attribute("aria-expanded") == "true", "tapping the menu button opens the side menu")
     sb = page.locator("#side").bounding_box()
     check(sb["x"] <= 1 and sb["width"] > 250, f"it comes in from the left ({sb})")
-    check(page.locator("#sideStreak .sbig b").inner_text() == str(n_st) and "Best" in page.locator("#sideStreak").inner_text(), "the menu shows your streak and your best")
-    check(page.locator("#rankCorner .srank > svg").count() == 2 and "rank" in page.locator("#rankCorner").get_attribute("aria-label").lower(), "and your rank")
+    check(page.locator("#sideStreak .sm-shero .sm-num").inner_text() == str(n_st) and "Best" in page.locator("#sideStreak .sm-sub").inner_text() and "in a row" in page.locator("#sideStreak .sm-unit").inner_text(), "the menu shows your streak big, weeks in a row and your best")
+    check(page.locator("#rankCorner .sm-rtop svg").count() == 2 and "rank" in page.locator("#rankCorner").get_attribute("aria-label").lower(), "and your rank")
+    # 0.69: the calm list: no week bars and no Pause in the menu
+    check(page.locator("#side .sweeks, #side #sidePause, #side [data-to='openPause'], #side [data-act='streakPause']").count() == 0 and "Pause" not in page.locator("#side").inner_text() and "Holiday" not in page.locator("#side").inner_text(), "0.69: no week bars and no Pause in the menu")
+    sord = page.evaluate("() => [...document.querySelectorAll('#side > *')].map((e) => e.id || e.className)")
+    check(sord == ["sm-head", "sideStreak", "rankCorner", "sm-lab", "sideRecaps", "sm-foot"], f"0.69: the menu is your name, the streak card, the rank, Recaps and the footer, in that order ({sord})")
+    sk = page.evaluate("() => [...document.querySelectorAll('#sideStreak > *')].map((e) => e.id || e.className)")
+    check(sk[0] == "sm-shero" and sk[-1] == "sidePrStreak" and (sk[1:2] == ["sideGoal"] if st(page, "!!(state.goal && state.goal.count)") else len(sk) == 2), f"the streak card holds the streak, the goal of the week and the PR streak ({sk})")
+    fr = page.locator("#side .sm-foot .sm-frow"); ftx = [fr.nth(i).inner_text().strip() for i in range(fr.count())]
+    check(ftx == ["Help and questions", "Settings"] and fr.nth(0).get_attribute("data-act") == "openHelp" and fr.nth(1).get_attribute("data-to") == "openSettings", f"Help and Settings are quiet rows at the bottom ({ftx})")
     check(page.locator("#side #sideWeight").count() == 0 and "Log your weight" not in page.locator("#side").inner_text() and "weight" not in page.locator("#side").get_attribute("aria-label").lower(), "0.62: no weight in the menu")
     check(page.locator("#side #sideNotes, #side #notifBell").count() == 0 and page.locator("#bellBtn").count() == 1, "0.62: no notifications in the menu: they are behind the bell on Today")
-    rc = page.locator("#sideRecaps .srtile"); rt = [rc.nth(i).inner_text().replace("\n", " ") for i in range(rc.count())]
-    check(2 <= len(rt) <= 3 and re.match(r"^Week \d+ \d+ workouts?$", rt[0]) and "Last week" in rc.nth(0).get_attribute("aria-label") and "Last month" in rc.nth(1).get_attribute("aria-label") and re.search(r"\d+ workouts?$", rt[1]) and all(re.search(r"^\d{4} \d+ punch(es)?$", x) and "Your year in KAJZEN" in rc.nth(2).get_attribute("aria-label") for x in rt[2:]), f"and last week's, last month's and the year's recap as three small tiles (0.62) ({rt})")
-    check(page.evaluate("() => [...document.querySelectorAll('#sideRecaps .srl')].every((e) => e.scrollWidth <= e.clientWidth + 1)"), "no tile label is cut short")
+    rc = page.locator("#sideRecaps .sm-rc"); rt = [rc.nth(i).inner_text().replace("\n", " ") for i in range(rc.count())]
+    check(2 <= len(rt) <= 3 and re.match(r"^Week \d+ \d+ ?workouts?$", rt[0]) and "Last week" in rc.nth(0).get_attribute("aria-label") and "Last month" in rc.nth(1).get_attribute("aria-label") and re.search(r"^[A-Z][a-z]+ \d+ ?workouts?$", rt[1]) and all(re.search(r"^\d{4} \d+ ?punch(es)?$", x) and "Your year in KAJZEN" in rc.nth(2).get_attribute("aria-label") for x in rt[2:]), f"and last week's, last month's and the year's recap as list rows (0.69) ({rt})")
+    check(page.evaluate("() => [...document.querySelectorAll('#sideRecaps .sm-l, #sideRecaps .sm-v')].every((e) => e.scrollWidth <= e.clientWidth + 1)") and rc.locator(".sm-chev svg").count() == rc.count(), "no recap label is cut short, and each row has a chevron")
     tb = [rc.nth(i).bounding_box() for i in range(rc.count())]
-    check(len({round(b["y"]) for b in tb}) == 1 and all(b["height"] < 90 for b in tb), f"side by side in one short row ({[round(b['height']) for b in tb]})")
+    check(len({round(b["x"]) for b in tb}) == 1 and all(tb[i + 1]["y"] >= tb[i]["y"] + tb[i]["height"] - 1 for i in range(len(tb) - 1)) and all(44 <= b["height"] <= 56 for b in tb), f"one under the other, as rows in one card ({[round(b['height']) for b in tb]})")
     shot(page, "01a_side_menu")
     page.keyboard.press("Escape"); page.wait_for_timeout(400)
     check(not page.locator("#side").is_visible(), "Escape closes it")
@@ -324,20 +332,38 @@ with sync_playwright() as p:
     check(st(page, "ui.screen") == "ranks" and not st(page, "!!ui.side"), "the rank in the menu opens Ranks and closes the menu")
     act(page, "back"); page.wait_for_timeout(300)
     check(st(page, "ui.screen") == "today" and not page.locator("#side").is_visible(), "back on Today, the menu is closed")
+    # 0.69: the rank row: emblem, name, Overall rank, a thin bar in the tier colour and how far to the next
+    page.locator("#sideBtn").click(); page.wait_for_timeout(400)
+    rk = page.evaluate("""() => { const o = rankReady() ? overallRank(rankAll()) : null, r = o && o.t != null ? o : null, b = document.querySelector('#rankCorner .sm-rbar i');
+      return { r: !!r, name: r ? rankName(r) : '', txt: document.querySelector('#rankCorner').innerText, bar: b ? [getComputedStyle(b).backgroundColor, getComputedStyle(b.parentNode).height] : null, ink: r ? tierInk(r.t) : '', cap: (document.querySelector('#rankCorner .sm-rcap') || {}).innerText || '' }; }""")
+    inkrgb = page.evaluate("(c) => { const d = document.createElement('i'); d.style.color = c; document.body.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v; }", rk["ink"]) if rk["r"] else ""
+    check((not rk["r"] and "Unranked" in rk["txt"]) or (rk["name"] in rk["txt"] and "Overall rank" in rk["txt"] and rk["bar"] and rk["bar"][0] == inkrgb and rk["bar"][1] == "4px" and (re.match(r"^\d+% to ", rk["cap"]) or rk["cap"] == "Top rank")), f"0.69: the rank row has the name, Overall rank, a thin bar in the tier colour and how far to the next ({rk})")
+    # 0.69: the PR streak is a quieter row in the streak card, its number on the right
+    pr = page.evaluate("() => { const r = prRun(), row = document.querySelector('#sideStreak #sidePrStreak'); return row ? { n: r.n, best: r.best, num: row.querySelector('.sm-prn').innerText, txt: row.innerText, last: row === row.parentNode.lastElementChild, right: row.querySelector('.sm-prn').getBoundingClientRect().right > row.querySelector('.sm-t').getBoundingClientRect().right, tap: row.tagName } : null; }")
+    check(pr and pr["num"] == str(pr["n"]) and "PR streak" in pr["txt"] and (f"Records in a row · best {pr['best']}" in pr["txt"] if pr["best"] else "Set a record" in pr["txt"]) and pr["last"] and pr["right"] and page.locator("#sidePrStreak .prfl").count() == 1, f"0.69: the PR streak row: blue flame, Records in a row with your best, the number on the right ({pr})")
+    # 0.69: each of the three recap rows opens its own recap and closes the menu
+    rseen = st(page, "JSON.stringify([state.recapSeen, state.recapSeenM, state.recapSeenY])")
+    page.keyboard.press("Escape"); page.wait_for_timeout(350)
+    for per in (["week", "month", "year"] if st(page, "yearPick() !== null") else ["week", "month"]):
+        page.locator("#sideBtn").click(); page.wait_for_timeout(400)
+        page.locator(f'#sideRecaps .sm-rc[data-p="{per}"][data-act="sideGo"][data-to="openRecap"]').click(); page.wait_for_timeout(400)
+        check(st(page, "ui.screen") == "recap" and st(page, "ui.recap && ui.recap.per") == per and not st(page, "!!ui.side"), f"the {per} row opens the {per} recap and closes the menu")
+        act(page, "closeRecap"); page.wait_for_timeout(300)
+    page.evaluate(f"() => {{ const a = {rseen}; ['recapSeen', 'recapSeenM', 'recapSeenY'].forEach((k, i) => {{ if (a[i] == null) delete state[k]; else state[k] = a[i]; }}); save(true); ui.stack = []; tab('today'); }}"); page.wait_for_timeout(300)
     # 0.62: the menu shows how many workouts are left to your goal, right under the streak
     g0 = st(page, "JSON.stringify(state.goal || null)")
     page.evaluate("() => { state.goal = { count: goalPeriods().slice(-1)[0].n + 2, per: 'week' }; NUM.box.clear(); render(); }")
     page.locator("#sideBtn").click(); page.wait_for_timeout(400)
-    gtxt = page.locator("#sideStreak #sideGoal").inner_text()
-    check("2 more workouts to your goal this week" in gtxt and page.locator("#sideGoal .sgdots i").count() == st(page, "state.goal.count") and page.locator("#sideGoal .sgdots i.on").count() == st(page, "goalPeriods().slice(-1)[0].n"), f"menu: workouts left to the weekly goal, with a dot per workout ({gtxt!r})")
-    check(page.evaluate("() => { const b = document.querySelector('#sideStreak .sbig').getBoundingClientRect(), g = document.querySelector('#sideGoal').getBoundingClientRect(); return g.top >= b.bottom && g.top - b.bottom < 24; }"), "and it sits right under the streak")
+    gtxt = page.locator("#sideStreak #sideGoal").inner_text().replace("\n", " "); gc, gn = st(page, "state.goal.count"), st(page, "goalPeriods().slice(-1)[0].n")
+    check("Weekly goal" in gtxt and "2 more workouts" in gtxt and f"{gn}/{gc}" in gtxt and page.locator("#sideGoal .sm-dots i").count() == (gc if gc <= 8 else 0) and page.locator("#sideGoal .sm-dots i.sm-on").count() == (gn if gc <= 8 else 0) and page.locator("#sideGoal .sm-chev svg").count() == 1 and "2 more workouts to your goal this week" in page.locator("#sideGoal").get_attribute("aria-label"), f"menu: Weekly goal, workouts left, a dot per workout up to eight, n/N and a chevron ({gtxt!r})")
+    check(page.evaluate("() => { const b = document.querySelector('#sideStreak .sm-shero').getBoundingClientRect(), g = document.querySelector('#sideGoal').getBoundingClientRect(); return g.top >= b.bottom - 1 && g.top - b.bottom < 12; }"), "and it is the row right under the streak")
     page.evaluate("() => { state.goal.count = goalPeriods().slice(-1)[0].n + 1; NUM.box.clear(); render(); }")
-    check("1 more workout to your goal this week" in page.locator("#sideGoal").inner_text(), "one left: 1 more workout")
+    check("1 more workout" in page.locator("#sideGoal").inner_text() and "1 more workouts" not in page.locator("#sideGoal").inner_text(), "one left: 1 more workout")
     nw = page.evaluate("() => { let n = goalPeriods().slice(-1)[0].n; window.__addW = 0; if (!n && state.history.length) { const w = state.history[state.history.length - 1]; state.history.push({ ...w, id: 'zz' + Date.now(), start: Date.now() - 7e6, end: Date.now() - 6e6 }); window.__addW = 1; numReset(); n = goalPeriods().slice(-1)[0].n; } state.goal.count = Math.max(1, n); NUM.box.clear(); render(); return n; }")  # on a Monday with no workout yet, add one for the check
-    check("Goal reached this week" in page.locator("#sideGoal").inner_text() and page.locator("#sideGoal.hit").count() == 1, f"reached: Goal reached this week ({nw})")
+    check("Goal reached" in page.locator("#sideGoal").inner_text() and page.locator("#sideGoal.sm-hit").count() == 1 and "Goal reached this week" in page.locator("#sideGoal").get_attribute("aria-label"), f"reached: Goal reached ({nw})")
     page.evaluate("() => { if (window.__addW) { state.history.pop(); numReset(); } NUM.box.clear(); render(); }")
     page.evaluate("() => { state.goal = { count: 6, per: 'month' }; NUM.box.clear(); render(); }")
-    check("this month" in page.locator("#sideGoal").inner_text(), "a monthly goal says this month")
+    check("Monthly goal" in page.locator("#sideGoal").inner_text() and "this month" in page.locator("#sideGoal").get_attribute("aria-label"), "a monthly goal says Monthly goal")
     page.locator("#sideGoal").click(); page.wait_for_timeout(400)
     check(st(page, "ui.screen") == "goal" and not st(page, "!!ui.side"), "tapping it opens Training goal and closes the menu")
     page.evaluate("() => { state.goal = null; NUM.box.clear(); ui.stack = []; tab('today'); A.openSide ? A.openSide() : setSide(true); render(); }"); page.wait_for_timeout(300)
@@ -412,8 +438,8 @@ with sync_playwright() as p:
     page.keyboard.press("Escape"); page.wait_for_timeout(300)
     # 0.62: the PR streak has its own box in the menu, under the streak, with a blue flame
     page.locator("#sideBtn").click(); page.wait_for_timeout(400)
-    order = page.evaluate("[...document.querySelectorAll('#side .slabel')].map(e => e.innerText.trim())")
-    check(order[:2] == ["Streak", "PR streak"] and page.locator("#sidePrStreak .prfl").count() == 1 and page.locator("#sideStreak #sidePr").count() == 0 and "in a row" in page.locator("#sidePrStreak").inner_text(), f"the PR streak is its own section right under the streak, with a blue flame ({order[:3]})")
+    order = page.evaluate("[...document.querySelectorAll('#side .sm-lab')].map(e => e.innerText.trim())")
+    check(order == ["Recaps"] and page.locator("#sideStreak #sidePrStreak .prfl").count() == 1 and page.locator("#sideStreak #sidePr").count() == 0 and "in a row" in page.locator("#sidePrStreak").inner_text(), f"0.69: the PR streak is a row at the bottom of the streak card, with a blue flame; Recaps is the only heading ({order})")
     check(page.evaluate("() => getComputedStyle(document.querySelector('#sidePrStreak .prfl path')).fill") != page.evaluate("() => getComputedStyle(document.querySelector('#sideStreak .sflame path')).fill") or st(page, "prRun().n") == 0, "and its flame is blue, not the streak's orange")
     page.evaluate("() => setSide(false)"); page.wait_for_timeout(300)
     # 0.62: Membership holds your cards like a hand of eight, yours on top
@@ -526,7 +552,7 @@ with sync_playwright() as p:
     page.locator('nav [data-s="today"]').click(); page.wait_for_timeout(300)
     check(page.get_by_text("Repeat a workout").count() == 0 and page.locator('main.home [data-act="repeat"]').count() == 0, "home has no Repeat a workout section")
     # avatar -> settings
-    page.locator("#sideBtn").click(); page.wait_for_timeout(350); page.locator("#side .shead").click()
+    page.locator("#sideBtn").click(); page.wait_for_timeout(350); page.locator("#side .sm-head").click()
     expect(page.get_by_role("heading", name="Profile")).to_be_visible(); ok("your name in the menu opens your profile")
     page.locator('nav [data-s="today"]').click()
 
@@ -1409,7 +1435,7 @@ with sync_playwright() as p:
     favs = page.locator('section:has-text("Favourite exercises") [data-act="openLift"]').count()
     check(favs == 3, f"top 3 favourite exercises ({favs})")
     page.evaluate("() => { tab('today'); setSide(true); }"); page.wait_for_timeout(500)
-    sw = page.evaluate("[...document.querySelectorAll('#side .slabel')].map(e => e.innerText.trim().split('\\n')[0])")
+    sw = page.evaluate("[...document.querySelectorAll('#side .sm-lab')].map(e => e.innerText.trim().split('\\n')[0])")
     check(sw[-1:] == ["Recaps"] and "Notifications" not in sw and "Recent workouts" not in sw and page.locator('#sideWorkouts, #sideAllWorkouts').count() == 0, f"the side menu ends with Recaps: no recent workouts and no notifications (0.62) ({sw})")
     page.evaluate("() => setSide(false)"); page.wait_for_timeout(300); page.locator('.kpflipw .kpworks').first.click(); page.wait_for_timeout(400)
     act(page, "toggleAll"); check(page.locator('#recentWorkouts [data-act="openWorkout"]').count() == st(page, "state.history.length"), "Workouts on the card opens Recent workouts; Show all lists every workout"); act(page, "toggleAll"); act(page, "back")
@@ -1487,7 +1513,7 @@ with sync_playwright() as p:
     shot(page, "14g_profile_avatar")
     t_png = st(page, "avatar.t")
     page.evaluate("() => { ui.stack = []; tab('today'); }")
-    check(page.locator("#side .shead img").count() == 1, "the picture shows on Today")
+    check(page.locator("#side .sm-head img").count() == 1, "the picture shows on Today")
     page.evaluate("() => { ui.stack = []; tab('profile'); }"); page.evaluate("() => A.viewAs()"); page.wait_for_timeout(200)
     check(page.locator("#pubAvatar img").count() == 1, "and in View as")
     act(page, "back")
@@ -1495,7 +1521,7 @@ with sync_playwright() as p:
     page.evaluate("() => { ui.stack = []; tab('profile'); }")
     check(page.locator("#profAvatar .avatar img").count() == 1 and st(page, "avatar.t") == t_png, "the picture is still there after a reload")
     page.evaluate("() => { ui.stack = []; tab('today'); }")
-    check(page.locator("#side .shead img").count() == 1, "and on Today after a reload")
+    check(page.locator("#side .sm-head img").count() == 1, "and on Today after a reload")
     # a JPEG from Edit profile, with EXIF rotation, moved and zoomed
     page.evaluate("() => { ui.stack = []; tab('profile'); }"); act(page, "editProfile")
     check(page.locator("#avatarEdit .avatar img").count() == 1 and page.locator('#avatarEdit [data-act="askRemoveAvatar"]').count() == 1, "Edit profile shows the picture with Change and Remove")
@@ -1661,7 +1687,7 @@ with sync_playwright() as p:
     act(page, "askDemo"); act(page, "modalOk")
     check(st(page, "state.settings.name") == "Tobi" and st(page, "state.body.height") == 183 and st(page, "state.goal.count") == 5, "Load demo data keeps name, body and goal")
     page.locator('nav [data-s="today"]').click()
-    check(page.locator("#sideName").text_content() == "Tobi" and page.locator("#side .shead .sidebtn").text_content().strip() == "T", "your name updates in the menu")
+    check(page.locator("#sideName").text_content() == "Tobi" and page.locator("#side .sm-head .sidebtn").text_content().strip() == "T", "your name updates in the menu")
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings"); setgo(page, "setPrivacy")
     hist_before = st(page, "state.history.length")
     act(page, "askDeleteAll"); act(page, "modalOk")
@@ -2538,12 +2564,13 @@ with sync_playwright() as p:
     page.evaluate("() => { closeModal(); ui.stack = []; tab('today'); }"); time.sleep(0.5)
     page.locator(".kpstreak").click(); page.wait_for_selector("#streakSheet")
     check(page.locator("#streakSheet .sbig b").first.inner_text() == str(st(page, "streakInfo().n")) and "Best" in page.locator("#streakSheet").inner_text(), "0.62: a tap on the streak on your card shows your streak")
+    check(page.locator("#streakSheet .sweeks").count() == 0 and page.locator('#streakSheet [data-act="streakPause"]').count() == 1, "0.69: the streak sheet has no week bars, and keeps its Pause")
     page.locator('#streakSheet [data-act="streakPause"]').click(); check(st(page, "ui.screen") == "pause" and page.locator(".sheet").count() == 0, "and Pause opens from there")
     page.evaluate("() => { ui.stack = []; tab('today'); A.openSide(); }"); time.sleep(0.5)
     lock = page.evaluate("""() => { const sd = document.getElementById('side'), mv = (el, y0, y1) => { const T = (y) => new Touch({ identifier: 3, target: el, clientX: 100, clientY: y });
       el.dispatchEvent(new TouchEvent('touchstart', { touches: [T(y0)], bubbles: true, cancelable: true })); const e = new TouchEvent('touchmove', { touches: [T(y1)], bubbles: true, cancelable: true }); el.dispatchEvent(e);
       el.dispatchEvent(new TouchEvent('touchend', { changedTouches: [T(y1)], bubbles: true, cancelable: true })); return e.defaultPrevented; };
-      return [mv(sd.querySelector('.sbox'), 500, 400), mv(document.querySelector('.sidescrim'), 500, 400), getComputedStyle(document.documentElement).overflow, sd.scrollHeight > sd.clientHeight + 1]; }""")
+      return [mv(sd.querySelector('#sideStreak'), 500, 400), mv(document.querySelector('.sidescrim'), 500, 400), getComputedStyle(document.documentElement).overflow, sd.scrollHeight > sd.clientHeight + 1]; }""")
     lock = [lock[0] == (not lock[3]), lock[1], lock[2]]  # 0.62: a menu that fits has nothing to scroll, so the swipe is held there too
     check(lock == [True, True, "hidden"], f"0.62: with the menu open, a swipe in the menu scrolls the menu, and Today behind it stays put ({lock})")
     page.evaluate("() => A.closeSide()"); time.sleep(0.4)
@@ -2954,7 +2981,7 @@ with sync_playwright() as p:
     lw = page.locator("#lastWorkout").inner_text()
     check("Last workout" in lw and page.locator("#lastWorkout .mrow").count() >= 1, "Analysis shows the last workout with the muscles worked")
     page.evaluate("() => { ui.stack = []; tab('today'); }")
-    check(page.locator("#rankCorner .srank > svg").count() == 2 and "rank" in page.locator("#rankCorner").get_attribute("aria-label").lower(), "rank emblem in the side menu")
+    check(page.locator("#rankCorner .sm-rtop svg").count() == 2 and "rank" in page.locator("#rankCorner").get_attribute("aria-label").lower(), "rank emblem in the side menu")
     page.locator("#sideBtn").click(); page.wait_for_timeout(350); page.locator("#rankCorner").click(); expect(page.get_by_role("heading", name="Strength ranks")).to_be_visible(); ok("the rank opens the ranks"); act(page, "back")
     page.evaluate("() => { ui.stack = []; ui.profTab = 'analysis'; tab('profile'); }")
     check(page.locator("#widgets .widget").count() == 2, "two widgets under Analysis by default")
@@ -3804,7 +3831,11 @@ with sync_playwright() as p:
     check(n0 == 3 and r5.evaluate("() => [streakInfo().n, bestStreak(), lastWeeks(8).join()]") == [7, 7, "on,on,on,pz,pz,on,on,on"], "two weeks of holiday are skipped: 3 + 4 weeks are a streak of 7")
     check(r5.evaluate("() => { syncBadges(); return historyScan().S ? historyScan().S.streak : 7; }") == 7, "achievements count the same streak")
     # on the page: choose, save, see it on Today, come back
-    r5.evaluate("() => SET([[30, 'bench', [[100, 8]]], [4, 'bench', [[100, 8]]]])"); r5.evaluate("() => A.openSide()"); r5.click("#sidePause"); r5.wait_for_selector("#pausePage")
+    r5.evaluate("() => SET([[30, 'bench', [[100, 8]]], [4, 'bench', [[100, 8]]]])"); r5.evaluate("() => A.openSide()"); r5.wait_for_timeout(300)
+    check(r5.locator("#side #sidePause, #side [data-to='openPause']").count() == 0, "0.69: Pause is not in the menu")
+    r5.evaluate("() => { setSide(false); ui.stack = []; go('settings'); }"); setgo(r5, "setTraining"); r5.wait_for_selector("#pauseRow")
+    check("Holiday, ill or injured" in r5.locator("#pauseRow").inner_text() or "Ferie, syg eller skadet" in r5.locator("#pauseRow").inner_text(), "it is under Settings › Training")
+    r5.click("#pauseRow"); r5.wait_for_selector("#pausePage")
     r5.click("#pauseSave"); check(r5.evaluate("() => state.breaks.length") == 0, "a pause needs a reason")
     r5.click('#pauseWhy [data-k="sick"]'); r5.fill("#pauseTo", "2020-01-01"); r5.click("#pauseSave"); check(r5.evaluate("() => state.breaks.length") == 0, "the last day cannot come before the first")
     r5.fill("#pauseTo", ""); r5.click("#pauseSave"); check(r5.evaluate("() => state.breaks.map(p => [p.why, p.to, p.from === startOfDay(Date.now())])") == [["sick", None, True]] and r5.locator("#pauseNowRow").is_visible(), "ill from today, no last day")
