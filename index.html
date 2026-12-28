@@ -1592,7 +1592,7 @@ html[data-theme="light"] .switch[aria-checked="true"]::after{background:#FFFFFF}
 .kc7{--cbg:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 2px,rgba(0,0,0,.08) 2px 3px),linear-gradient(110deg,#6e3418 0%,#b8693c 28%,#f2b98f 40%,#a85a30 52%,#5a2a12 76%,#8c4a26 100%);--csub:#F3D2BF;--cstr:#FFB35C} /* Brushed copper */
 .kc8{--cbg:linear-gradient(115deg,#f4f5f7 0,#a7aab0 30%,#fbfbfc 46%,#7e828a 52%,#d3d5d9 70%,#9a9ea6 100%);--cfg:#000;--csub:#111113;--cring:#000;--cstr:#7A2E00} /* Mirror */
 .kc9{--cbg:conic-gradient(from 200deg at 70% 40%,#fff,#f1e6ff,#e0f2ff,#fdf0e6,#e8faf1,#fff);--cfg:#000;--csub:#48484A;--cring:#000;--cstr:#8A3A00} /* Mother of pearl */
-.kc10{--cbg:linear-gradient(115deg,rgba(255,255,255,.08),transparent 45%),conic-gradient(#1f1f1f 0 25%,#0c0c0c 0 50%,#1f1f1f 0 75%,#0c0c0c 0) 0 0/6px 6px;--csub:#AEAEB2} /* Carbon fibre */
+.kc10{--cbg:linear-gradient(115deg,rgba(170,192,220,.16),transparent 36%,transparent 64%,rgba(170,192,220,.08)),repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 1px,transparent 1px 4px),conic-gradient(#262a30 0 25%,#111417 0 50%,#262a30 0 75%,#111417 0) 0 0/8px 8px;--csub:#B8C4D2} /* Carbon fibre (0.69: a bigger twill weave with a cool sheen, so it no longer looks like Black) */
 .kc11{--cbg:conic-gradient(from 30deg at 30% 60%,#0a0a0c,#1b1430 12%,#0a0a0c 20%,#241a3f 33%,#0c2a2e 45%,#0a0a0c 58%,#1b1430 72%,#0a0a0c);--csub:#C9C2E8;--cring:#9B8CFF} /* Volcanic glass */
 .kc12{--cbg:radial-gradient(circle at 78% 34%,#000 0 17%,#ffb35c 18.5%,#5a2a00 21%,#0b0b0d 34%,#000 70%);--csub:#C7C7CC;--cring:#FFB35C;--cstr:#FF9F2E} /* Eclipse */
 .kc13{--cbg:radial-gradient(ellipse 80% 60% at 30% 0%,rgba(150,190,255,.35),transparent 60%),radial-gradient(circle at 70% 45%,transparent 30%,rgba(4,12,50,.55) 90%),conic-gradient(from 20deg at 70% 45%,#1a49b8,#0d2a78 12%,#2a63d6 22%,#0f2f86 35%,#1d4fc4 48%,#0b2373 62%,#2759cc 76%,#102c80 88%,#1a49b8);--csub:#C9D8FF;--cstr:#FFB35C} /* Deep cut */
@@ -9016,7 +9016,7 @@ const rolesHtml = (u, tap) => { const ks = rolesOf(u); return ks.length ? `<div 
 const STAMP_COL = { workouts: ['#132623', '#7FD1C4'], volume: ['#132623', '#7FD1C4'], bigday: ['#132623', '#7FD1C4'], streak: ['#2A1D14', '#ff9f2e'], weekend: ['#2A1D14', '#ff9f2e'], prs: ['#24183A', '#C9A2F5'], prday: ['#24183A', '#C9A2F5'], full: ['#24183A', '#C9A2F5'], fsplit: ['#24183A', '#C9A2F5'],
   km: ['#14261A', '#8FD9A8'], xmas: ['#14261A', '#8FD9A8'], early: ['#1E2126', '#C9CFD8'], long: ['#1E2126', '#C9CFD8'], newyear: ['#1E2126', '#C9CFD8'], night: ['#16233F', '#9DB8F2'], goalw: ['#16233F', '#9DB8F2'], og: ['#16233F', '#9DB8F2'], friends: ['#16233F', '#9DB8F2'] };
 // a card stamp takes the card's own colours
-const CARD_STAMP = { 2: ['#2c2c2e', '#C7C7CC'], 3: ['#2f3940', '#D5DDE3'], 4: ['#0f1f3d', '#B9C7E2'], 5: ['#0d2e20', '#B5D6C6'], 6: ['#3d0c18', '#E7B9C3'], 7: ['#5a2a12', '#f3d2bf'], 8: ['#a7aab0', '#2C2C2E'], 9: ['#e9e6f0', '#48484A'], 10: ['#0b0b0b', '#AEAEB2'], 11: ['#1b1430', '#C9C2E8'],
+const CARD_STAMP = { 2: ['#2c2c2e', '#C7C7CC'], 3: ['#2f3940', '#D5DDE3'], 4: ['#0f1f3d', '#B9C7E2'], 5: ['#0d2e20', '#B5D6C6'], 6: ['#3d0c18', '#E7B9C3'], 7: ['#5a2a12', '#f3d2bf'], 8: ['#a7aab0', '#2C2C2E'], 9: ['#e9e6f0', '#48484A'], 10: ['#1c2026', '#B8C4D2'], 11: ['#1b1430', '#C9C2E8'],
   12: ['#0b0b0d', '#FFB35C'], 13: ['#0b2373', '#C9D8FF'], 14: ['#05452b', '#C4F0DC'], 15: ['#5c0616', '#FFD0DA'], 16: ['#0f3b4a', '#9FF5D6'], 17: ['#1a0e33', '#FFB8E0'], 18: ['#5a0f2e', '#FFF1C9'], 19: ['#05040d', '#CFC4FF'] };
 const BADGE_KINDS = () => [['all', L('All', 'Alle')], ['workout', L('Workout', 'Træning')], ['today', L('Today', 'I dag')], ['friends', L('Friends', 'Venner')], ['routines', L('Routines', 'Rutiner')], ['streak', 'Streak'], ['goals', L('Goals', 'Mål')], ['cards', L('Cards', 'Kort')]];
 const badgeKind = (b) => b.g;
@@ -10994,6 +10994,7 @@ function vPrivacyPolicy() {
 const VERSION = '0.69';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
   ['0.69', '2026-12-28', 'Tobias', [
+    ['Carbon looks like carbon fibre now and no longer like Black: a bigger weave with a cool sheen, everywhere the card shows', 'Karbon ligner nu kulfiber og ikke længere Sort: en større vævning med en kølig glans, overalt hvor kortet vises', 'o'],
     ['The privacy policy describes the backup to your own server: what is sent, where, and only when you choose it', 'Privatlivspolitikken beskriver backup til din egen server: hvad der sendes, hvortil, og kun når du vælger det', 'o'],
     ['The text under your card in setup is much shorter', 'Teksten under dit kort i opsætningen er meget kortere', 'o'],
     ['Lateral Raise with dumbbells is ranked too: the weight of one dumbbell, each side, with sets up to 20 reps', 'Sideløft med håndvægte får også en rank: vægten af én håndvægt, hver side, med sæt op til 20 reps'],
