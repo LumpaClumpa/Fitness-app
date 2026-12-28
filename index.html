@@ -3397,7 +3397,7 @@ html[data-theme="light"] .ar{--arm:#6E6E73;--ark:#C7C7CC;--artrack:#E5E5EA;--ard
 .arena .arhead .helpbtn{position:absolute;right:-10px;top:-4px}
 .arrank{margin-top:14px;padding:16px;border-radius:20px;display:flex;align-items:center;gap:14px;width:100%;text-align:left}
 .arrank:active{transform:scale(.985)}
-.arrko{width:58px;height:58px;border-radius:50%;border:4px solid;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;flex:none}
+.arrko{width:58px;height:58px;display:flex;flex:none}
 .arrkx{flex:1;min-width:0;display:flex;flex-direction:column}
 .arrkx .t1,.arrkx .t3{font-size:13px}.arrkx .t2{font-size:22px;font-weight:800}
 .arrank svg{flex:none}
@@ -3476,11 +3476,16 @@ html[data-theme="light"] .ar{--arm:#6E6E73;--ark:#C7C7CC;--artrack:#E5E5EA;--ard
 .arstr .arnote2{margin-top:-8px}
 .arstr .lbchips{margin:0 -20px;padding:0 20px}
 /* Ranks */
-.artiers{margin-top:12px;display:flex;gap:4px}
-.artiers span{flex:1;height:8px;border-radius:4px}
-.ar .rank-row.arrk{display:block;min-height:0;padding:12px 0;border-top:0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.artiers{margin-top:14px;display:flex;justify-content:space-between;gap:2px}
+.artiers span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.artiers i{font-style:normal;font-size:10.5px;font-weight:500;color:var(--arm);white-space:nowrap}
+.kre{gap:.4em}.kre>svg{width:1.55em;height:1.55em;flex:none}
+html[data-theme="light"] svg.orbit:not([opacity]) .orboff{stroke-opacity:.5} /* on white the unlit arcs of a rank emblem need a little more to be seen; not in the dark pills */
+html[data-theme="light"] :is(.kre,.arrko) svg.orbit .orboff{stroke-opacity:.3}
+.ar .rank-row.arrk{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:center;min-height:0;padding:12px 0;border-top:0;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .ar .rank-row.arrk:active{transform:none;opacity:.7}
-.arrkt{display:flex;align-items:center;gap:10px}
+.arrkt{display:flex;align-items:center;gap:10px;grid-column:2}
+.arrke{grid-row:1/3;display:flex}.arrkbar{grid-column:2}
 .arrkm{flex:1;min-width:0;display:flex;flex-direction:column}
 .arrkm b{font-size:16px;font-weight:600}.arrkm span{font-size:13px;color:var(--arm)}
 .arpill{height:25.2px;padding:0 9px;border-radius:12.6px;font-size:11.7px;font-weight:600;display:inline-flex;align-items:center;white-space:nowrap;flex:none}
@@ -4384,7 +4389,7 @@ function nameFit(n) { const l = [...(n || '')].length; if (l <= 18) return ''; c
 const KFLAME = `<svg class="kfl" viewBox="0 0 64 80" aria-hidden="true"><path d="M32 2c4 14 22 24 22 46a22 22 0 0 1-44 0c0-12 7-20 12-26 1 8 4 12 8 14-2-14 0-24 2-34z"/></svg>`;
 const KRING = `<svg class="kring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke-width="7"/><circle cx="50" cy="50" r="30" fill="none" stroke-width="2"/><circle cx="50" cy="50" r="9" class="kd"/></svg>`;
 const kstars = (k) => (k ? `<span class="kstars" aria-label="${k} ${L(k === 1 ? 'star' : 'stars', k === 1 ? 'stjerne' : 'stjerner')}">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.8z"/></svg>'.repeat(Math.min(k, 9))}</span>` : '');
-const krank = (r) => (r ? `<span class="krank" style="background:${TIERS[r.t].fill};color:${TIERS[r.t].ring}">${esc(rankName(r))}</span>` : '');
+const krank = (r, emb = true) => (r ? `<span class="krank${emb ? ' kre' : ''}" style="background:${TIERS[r.t].fill};color:${TIERS[r.t].ring}${emb ? ';padding-left:.3em' : ''}">${emb ? rankEmblem(r, 20) : ''}${esc(rankName(r))}</span>` : ''); // 0.69: with the rank emblem in front
 const kword = (sub) => `<div class="kword"><b>KAJZEN</b><span>${sub}</span></div>`;
 // three small steps after the family name, filled up to this card's step (like a rank's divisions); none on Galaxy
 const kpips = (step) => (step == null ? '' : `<span class="kpips" aria-hidden="true">${[0, 1, 2].map((i) => `<i${i <= step ? ' class="on"' : ''}></i>`).join('')}</span>`);
@@ -6154,7 +6159,7 @@ function pickListHtml() { // 0.42: as the draft AppC3Picker
   const newGroup = ui.muscle === 'All' ? 'Other' : ui.muscle;
   const sub = (x) => { const mm = exMuscles(x.id); const ms = mm ? mm.main.map(mName) : [mName(groupOf(x))];
     const t = ms.map((m, i) => (i ? m.toLowerCase() : m)).join(', '); return t + (x.custom ? ', ' + L('custom', 'egen') : ''); };
-  const rk = (x) => { if (isCardio(x.id) || !RANK_STD[x.id] || !rankReady()) return ''; const r = rankOf(x.id); return r && !r.none && r.t != null ? `<span class="pkrank">${krank(r)}</span>` : ''; };
+  const rk = (x) => { if (isCardio(x.id) || !RANK_STD[x.id] || !rankReady()) return ''; const r = rankOf(x.id); return r && !r.none && r.t != null ? `<span class="pkrank">${krank(r, false)}</span>` : ''; };
   let h = '';
   MUSCLES.forEach((m) => {
     const first = (x) => (!q ? 0 : x.name.toLowerCase().startsWith(q) ? 0 : normQ(x.name).includes(normQ(q)) ? 1 : 2); // a name that starts with what you type comes first, then a name with it inside
@@ -10158,14 +10163,14 @@ function vNotes() {
    heavy lifters are judged fairly. Pull-ups and dips count bodyweight + added weight.
    Machines and cables are not ranked: they differ too much between gyms. */
 const tierInk = (t) => (themeNow() === 'light' ? TIERS[t].ink : TIERS[t].ring); // a rank name as text
-const TIERS = [
-  { id: 'iron', name: 'Iron', ring: '#8E929B', fill: '#1A1C20', ink: '#5A5F68' },
-  { id: 'bronze', name: 'Bronze', ring: '#C8875A', fill: '#2A1D14', ink: '#8A5226' },
-  { id: 'silver', name: 'Silver', ring: '#C9CFD8', fill: '#1E2126', ink: '#5A6270' },
-  { id: 'gold', name: 'Gold', ring: '#E0B45A', fill: '#2B2414', ink: '#83600F' },
-  { id: 'platinum', name: 'Platinum', ring: '#7FD1C4', fill: '#132623', ink: '#1A7366' },
-  { id: 'diamond', name: 'Diamond', ring: '#9DB8F2', fill: '#16233F', ink: '#2E58B0' },
-  { id: 'master', name: 'Master', ring: '#C9A2F5', fill: '#24183A', ink: '#7440B8' }
+const TIERS = [ // hi, lo and deep: the light, dark and darkest shade of the ring's metal in the rank emblem (0.69)
+  { id: 'iron', name: 'Iron', ring: '#8E929B', fill: '#1A1C20', ink: '#5A5F68', hi: '#E4E7EC', lo: '#4C5058', deep: '#1B1D21' },
+  { id: 'bronze', name: 'Bronze', ring: '#C8875A', fill: '#2A1D14', ink: '#8A5226', hi: '#FAD7B2', lo: '#86501F', deep: '#2B170A' },
+  { id: 'silver', name: 'Silver', ring: '#C9CFD8', fill: '#1E2126', ink: '#5A6270', hi: '#FFFFFF', lo: '#77808E', deep: '#23272E' },
+  { id: 'gold', name: 'Gold', ring: '#E0B45A', fill: '#2B2414', ink: '#83600F', hi: '#FFF0C2', lo: '#9C6F16', deep: '#352505' },
+  { id: 'platinum', name: 'Platinum', ring: '#7FD1C4', fill: '#132623', ink: '#1A7366', hi: '#E2FFF9', lo: '#2A8679', deep: '#0A2E29' },
+  { id: 'diamond', name: 'Diamond', ring: '#9DB8F2', fill: '#16233F', ink: '#2E58B0', hi: '#EEF3FF', lo: '#4669C2', deep: '#101C40' },
+  { id: 'master', name: 'Master', ring: '#C9A2F5', fill: '#24183A', ink: '#7440B8', hi: '#F8EEFF', lo: '#7A47C4', deep: '#22103B' }
 ];
 // where Bronze, Silver, Gold, Platinum, Diamond and Master start, as a bodyweight multiple (men).
 // f: women, either a factor on the men's numbers or their own list. Our own starting table; tune it on real user data later.
@@ -10241,14 +10246,69 @@ function overallRank(all) { // the average of every ranked lift; needs at least 
   const t = Math.floor(sc / 3), div = Math.floor(sc % 3) + 1;
   return { count: got.length, t, div, score: sc, p: t === 6 && div === 3 ? 1 : (sc % 3) - (div - 1), nextRank: t === 6 && div === 3 ? null : div < 3 ? { t, div: div + 1 } : { t: t + 1, div: 1 } };
 }
-function rankEmblem(r, size = 48) { // hexagon in the tier's colour with the division (1–3) inside; r null = locked
-  const T = r ? TIERS[r.t] : null; const ring = T ? T.ring : '#2A2D33', fill = T ? T.fill : '#121418';
-  const fs = Math.max(18, Math.ceil(11 * 56 / size)); // 18 in the 56 grid, bigger when the emblem is drawn small
-  const hex = (rad) => [0, 1, 2, 3, 4, 5].map((i) => { const a = Math.PI / 3 * i - Math.PI / 2; return (28 + rad * Math.cos(a)).toFixed(1) + ',' + (28 + rad * Math.sin(a)).toFixed(1); }).join(' ');
-  return `<svg width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true">
-    <polygon points="${hex(26)}" fill="${fill}" stroke="${ring}" stroke-width="2" stroke-linejoin="round"/>
-    <polygon points="${hex(20)}" fill="none" stroke="${ring}" stroke-width="1" stroke-linejoin="round"${r && r.t === 6 ? '' : ' stroke-dasharray="2 3" opacity=".7"'}/>
-    <text x="28" y="${(28 + fs * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${r ? '#F2F3F5' : '#4A4E57'}">${r ? r.div : '–'}</text></svg>`;
+/* The rank emblem, Orbit (0.69): a ring of three arcs that light up for division 1, 2 and 3 around a dark disc with a metal shape for the tier:
+   Iron a dot, Bronze a triangle, Silver a square, Gold a pentagon, Platinum a hexagon, Diamond a cut diamond, Master an 8-point star.
+   Diamond and Master have a thin line around the ring. At 34 px and smaller it is drawn simpler and bolder so it still reads.
+   Drawn in a 64 grid as SVG (rankEmblem) and on a canvas (rankEmblemCanvas, for the share picture), from the same shapes.
+   Its gradients are defined once for the page (#rankDefs), so emblems never repeat an id however many are on a screen, and the same rank
+   always gives the same html (a workout card whose html did not change is not drawn again). r null, none or without a tier = unranked */
+const RANK_GREY = { ring: '#8E929B', hi: '#B8BCC4', lo: '#5A5E66', deep: '#2A2C31' };
+const orbN = (n) => +n.toFixed(2);
+function orbitSpec(r, size) {
+  const locked = !r || r.none || r.t == null || !TIERS[r.t], t = locked ? null : r.t, sm = size <= 34, G = sm ? 9.8 : 8.6, P = (x, y) => [orbN(x), orbN(y)];
+  const ngon = (n, R, rot = 0, dy = 0) => Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + rot + 2 * Math.PI * i / n; return P(32 + R * Math.cos(a), 32 + dy + R * Math.sin(a)); });
+  const glyph = locked ? null : t === 0 ? { c: orbN(G * 0.62) } : t === 1 ? ngon(3, G * 1.12, 0, G * 0.2) : t === 2 ? ngon(4, G * 0.98, Math.PI / 4) : t === 3 ? ngon(5, G * 1.02, 0, G * 0.06) : t === 4 ? ngon(6, G)
+    : t === 5 ? [P(32, 32 - G * 1.22), P(32 + G * 0.8, 32), P(32, 32 + G * 1.22), P(32 - G * 0.8, 32)]
+    : Array.from({ length: 16 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 8, q = i % 2 ? G * 0.52 : G * 1.2; return P(32 + q * Math.cos(a), 32 + q * Math.sin(a)); });
+  const gap = sm ? 22 : 15, div = locked ? 0 : r.div;
+  return { locked, t, sm, c: locked ? RANK_GREY : TIERS[t], k: locked ? 'n' : String(t), R: 27, W: sm ? 6.6 : 5.2, edge: sm ? 1.8 : 1.4, D: sm ? 18.6 : 19.4, rimW: sm ? 2 : 1.5, sw: sm ? 1.1 : 0.8,
+    segs: [0, 1, 2].map((k) => ({ a: k * 120 + gap / 2, b: (k + 1) * 120 - gap / 2, on: k < div })), halo: !sm && !locked && t >= 5, inner: !sm && !locked, glyph };
+}
+const orbOff = (s) => [mixHex(s.c.ring, '#808080', 0.35), s.locked ? 0.6 : 0.3]; // an arc that is not lit: its colour and opacity
+const orbStops = (s) => { const c = s.c; return { // the three gradients: a the ring's metal, g the shape's two-tone metal, d the dark disc
+  a: [[0, c.hi], [0.45, c.ring], [1, c.lo]], g: [[0, c.hi], [0.5, mixHex(c.hi, c.ring, 0.55)], [0.5, c.ring], [1, mixHex(c.ring, c.lo, 0.5)]],
+  d: [[0, mixHex(c.deep, c.lo, s.locked ? 0.15 : 0.38)], [1, mixHex(c.deep, '#000000', 0.4)]] }; };
+function rankDefs() { // the emblems' gradients, once in the page, outside #app so a redraw never takes them away
+  if (document.getElementById('rankDefs')) return;
+  const st = (z) => z.map(([o, col]) => `<stop offset="${o}" stop-color="${col}"/>`).join('');
+  const defs = [...TIERS.map((_, t) => ({ t, div: 1 })), null].map((r) => { const s = orbitSpec(r, 48), z = orbStops(s), id = 'ro' + s.k;
+    return `<linearGradient id="${id}a" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">${st(z.a)}</linearGradient><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1">${st(z.g)}</linearGradient><radialGradient id="${id}d" cx="32" cy="26" r="24" gradientUnits="userSpaceOnUse">${st(z.d)}</radialGradient>`; }).join('');
+  document.body.insertAdjacentHTML('afterbegin', `<svg id="rankDefs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>${defs}</defs></svg>`);
+}
+function rankEmblem(r, size = 48) { // r: { t, div } or null / { none } = unranked. Same signature as the old hexagon
+  rankDefs();
+  const s = orbitSpec(r, size), c = s.c, id = 'ro' + s.k;
+  const at = (q, deg) => { const a = deg * Math.PI / 180; return orbN(32 + q * Math.sin(a)) + ' ' + orbN(32 - q * Math.cos(a)); };
+  const [offC, offO] = orbOff(s);
+  const segs = s.segs.map((g) => { const d = `M${at(s.R, g.a)}A${s.R} ${s.R} 0 0 1 ${at(s.R, g.b)}`;
+    return g.on ? `<path class="orbon" d="${d}" fill="none" stroke="${c.deep}" stroke-width="${orbN(s.W + s.edge)}"/><path d="${d}" fill="none" stroke="url(#${id}a)" stroke-width="${s.W}"/>`
+      : `<path class="orboff" d="${d}" fill="none" stroke="${offC}" stroke-opacity="${offO}" stroke-width="${s.W}"/>`; }).join('');
+  const halo = s.halo ? `<circle cx="32" cy="32" r="31.2" fill="none" stroke="${c.ring}" stroke-opacity=".5" stroke-width=".6"/>` : '';
+  const core = `<circle cx="32" cy="32" r="${s.D}" fill="url(#${id}d)" stroke="url(#${id}a)" stroke-width="${s.rimW}"/>`;
+  const inner = s.inner ? `<circle cx="32" cy="32" r="${orbN(s.D - 2.6)}" fill="none" stroke="${c.ring}" stroke-opacity=".16" stroke-width=".6"/>` : '';
+  const gst = `fill="url(#${id}g)" stroke="${c.deep}" stroke-width="${s.sw}" stroke-linejoin="round"`;
+  const mark = s.locked ? `<rect x="26" y="30.6" width="12" height="2.8" rx="1.4" fill="${c.ring}"/>` : s.glyph.c ? `<circle class="orbg" cx="32" cy="32" r="${s.glyph.c}" ${gst}/>` : `<polygon class="orbg" points="${s.glyph.map((p) => p.join(',')).join(' ')}" ${gst}/>`;
+  return `<svg class="orbit" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true" data-t="${s.locked ? '' : s.t}" data-div="${s.locked ? 0 : r.div}"${s.locked ? ' opacity=".42"' : ''}>${halo}${segs}${core}${inner}${mark}</svg>`;
+}
+function rankEmblemCanvas(x, r, X, Y, px, size = px) { // the same emblem on a canvas, px wide from X, Y; size: the size it stands for (34 or less: the simpler one)
+  const s = orbitSpec(r, size), c = s.c, z = orbStops(s), rad = Math.PI / 180;
+  const grad = (g, stops) => { stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+  const metal = () => grad(x.createLinearGradient(8, 6, 56, 58), z.a);
+  x.save(); x.translate(X, Y); x.scale(px / 64, px / 64); if (s.locked) x.globalAlpha *= 0.42; const A = x.globalAlpha; x.lineCap = 'butt';
+  const ring = (q) => { x.beginPath(); x.arc(32, 32, q, 0, 2 * Math.PI); };
+  if (s.halo) { ring(31.2); x.globalAlpha = A * 0.5; x.strokeStyle = c.ring; x.lineWidth = 0.6; x.stroke(); x.globalAlpha = A; }
+  const [offC, offO] = orbOff(s);
+  s.segs.forEach((g) => { const arc = () => { x.beginPath(); x.arc(32, 32, s.R, (g.a - 90) * rad, (g.b - 90) * rad); };
+    if (g.on) { arc(); x.strokeStyle = c.deep; x.lineWidth = s.W + s.edge; x.stroke(); x.strokeStyle = metal(); x.lineWidth = s.W; x.stroke(); }
+    else { arc(); x.globalAlpha = A * offO; x.strokeStyle = offC; x.lineWidth = s.W; x.stroke(); x.globalAlpha = A; } });
+  ring(s.D); x.fillStyle = grad(x.createRadialGradient(32, 26, 0, 32, 26, 24), z.d); x.fill(); x.strokeStyle = metal(); x.lineWidth = s.rimW; x.stroke();
+  if (s.inner) { ring(s.D - 2.6); x.globalAlpha = A * 0.16; x.strokeStyle = c.ring; x.lineWidth = 0.6; x.stroke(); x.globalAlpha = A; }
+  if (s.locked) { siRound(x, 26, 30.6, 12, 2.8, 1.4); x.fillStyle = c.ring; x.fill(); }
+  else { let b; x.beginPath(); if (s.glyph.c) { const q = s.glyph.c; x.arc(32, 32, q, 0, 2 * Math.PI); b = [32 - q, 32 - q, 32 + q, 32 + q]; }
+    else { s.glyph.forEach(([px2, py2], i) => (i ? x.lineTo(px2, py2) : x.moveTo(px2, py2))); x.closePath(); const xs = s.glyph.map((p) => p[0]), ys = s.glyph.map((p) => p[1]); b = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+    x.save(); x.translate(b[0], b[1]); x.scale(b[2] - b[0], b[3] - b[1]); x.fillStyle = grad(x.createLinearGradient(0, 0, 1, 1), z.g); x.fill(); x.restore(); // the shape's gradient spans its own box, as in the SVG
+    x.strokeStyle = c.deep; x.lineWidth = s.sw; x.lineJoin = 'round'; x.stroke(); }
+  x.restore();
 }
 const rankBarHtml = (r) => `<div class="rank-bar" aria-hidden="true"><div class="rank-fill" style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(1)}%;background:${tierInk(r.t)}"></div></div>`;
 function rankGapText(r) {
@@ -10276,27 +10336,26 @@ function rankRowHtml(r) {
     <span style="display:flex;justify-content:space-between;gap:8px"><span>${esc(exName(r.exId))}</span><span style="font-weight:600;color:${tierInk(r.t)}">${esc(rankName(r))}</span></span>
     ${rankBarHtml(r)}<span class="muted small">${esc(rankGapText(r))}</span></span></button>`;
 }
-const arPill = (r) => `<span class="arpill" style="background:${TIERS[r.t].fill};color:${TIERS[r.t].ring}">${esc(rankName(r))}</span>`;
-const arInitial = (r) => TIERS[r.t].name.charAt(0) + r.div;
+const arPill = (r) => `<span class="arpill kre" style="background:${TIERS[r.t].fill};color:${TIERS[r.t].ring};padding-left:.3em">${rankEmblem(r, 20)}${esc(rankName(r))}</span>`;
 function rankSectionHtml() { // the strength rank card at the top of the Arena
   const chev = (c) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
   const card = (act, bg, ring, soft, mark, t2, t3, ink = '#FFFFFF') => `<section id="rankSection"><button class="arrank" id="overallRank" data-act="${act}" style="background:${bg};color:${ink}">
-    <span class="arrko" style="border-color:${ring};color:${ring}">${mark}</span><span class="arrkx"><span class="t1" style="color:${soft}">${L('Your strength rank', 'Din styrkerank')}</span><span class="t2">${t2}</span><span class="t3" style="color:${soft}">${t3}</span></span>${chev(ring)}</button></section>`;
-  if (!rankReady()) return card('openBody', 'var(--fill)', 'var(--arm)', 'var(--arm)', '–', L('No rank yet', 'Ingen rank endnu'), L('Add your weight and sex to get your rank', 'Tilføj din vægt og dit køn for at få din rank'), 'var(--fg)');
+    <span class="arrko">${rankEmblem(mark, 58)}</span><span class="arrkx"><span class="t1" style="color:${soft}">${L('Your strength rank', 'Din styrkerank')}</span><span class="t2">${t2}</span><span class="t3" style="color:${soft}">${t3}</span></span>${chev(ring)}</button></section>`;
+  if (!rankReady()) return card('openBody', 'var(--fill)', 'var(--arm)', 'var(--arm)', null, L('No rank yet', 'Ingen rank endnu'), L('Add your weight and sex to get your rank', 'Tilføj din vægt og dit køn for at få din rank'), 'var(--fg)');
   const all = rankAll(); const o = overallRank(all);
   if (o.t == null) { const need = 3 - o.count;
-    return card('openRanks', 'var(--fill)', 'var(--arm)', 'var(--arm)', '–', L('Unranked', 'Ingen rank endnu'), L(`Train ${need} more ranked lift${need === 1 ? '' : 's'} to get your overall rank`, `Træn ${need} rankede løft mere for at få din samlede rank`), 'var(--fg)'); }
+    return card('openRanks', 'var(--fill)', 'var(--arm)', 'var(--arm)', null, L('Unranked', 'Ingen rank endnu'), L(`Train ${need} more ranked lift${need === 1 ? '' : 's'} to get your overall rank`, `Træn ${need} rankede løft mere for at få din samlede rank`), 'var(--fg)'); }
   const T = TIERS[o.t]; const soft = { platinum: '#A8D8CF' }[T.id] || mixHex(T.ring, '#FFFFFF', 0.2);
   const near = all.filter((x) => !x.none && x.nextRank && x.gap).sort((a, b) => b.p - a.p)[0];
   const gap = near ? (near.gap.reps ? L(`${near.gap.reps} rep${near.gap.reps === 1 ? '' : 's'}`, `${near.gap.reps} rep`) : `${fmtNum(near.gap.kg)} kg`) : '';
   const t3 = near ? L(`${exName(near.exId)} ${gap} from ${rankName(near.nextRank)}`, `${exName(near.exId)} ${gap} fra ${rankName(near.nextRank)}`) : L('Top rank', 'Højeste rank');
-  return card('openRanks', T.fill, T.ring, soft, arInitial(o), esc(rankName(o)), esc(t3));
+  return card('openRanks', T.fill, T.ring, soft, o, esc(rankName(o)), esc(t3));
 }
 function arRankRow(r) {
   const nm = esc(exName(r.exId)) + (RANK_STD[r.exId] && RANK_STD[r.exId].side ? `<span class="arside"> · ${L('each side', 'hver side')}</span>` : '');
-  if (r.none) return `<button class="rank-row arrk" data-act="openLift" data-id="${esc(r.exId)}"><span class="arrkt"><span class="arrkm"><b>${nm}</b><span>${L('Not ranked yet · log a working set', 'Ingen rank endnu · log et arbejdssæt')}</span></span><span class="arpill" style="background:var(--fill);color:var(--arm)">${L('Unranked', 'Ingen rank')}</span></span><span class="arrkbar"><i style="width:0"></i></span></button>`;
+  if (r.none) return `<button class="rank-row arrk" data-act="openLift" data-id="${esc(r.exId)}"><span class="arrke">${rankEmblem(null, 40)}</span><span class="arrkt"><span class="arrkm"><b>${nm}</b><span>${L('Not ranked yet · log a working set', 'Ingen rank endnu · log et arbejdssæt')}</span></span><span class="arpill kre" style="background:var(--fill);color:var(--arm);padding-left:.3em">${rankEmblem(null, 20)}${L('Unranked', 'Ingen rank')}</span></span><span class="arrkbar"><i style="width:0"></i></span></button>`;
   const s = r.best.set; const set = RANK_STD[r.exId].bw ? (s.kg > 0 ? `+${fmtNum(s.kg)} kg × ${s.reps}` : `BW × ${s.reps}`) : fmtSet(s);
-  return `<button class="rank-row arrk" data-act="openLift" data-id="${esc(r.exId)}" aria-label="${esc(`${exName(r.exId)}, ${rankName(r)}. ${set}. ${rankGapText(r)}`)}"><span class="arrkt"><span class="arrkm"><b>${nm}</b><span>${esc(set)}</span></span>${arPill(r)}</span>
+  return `<button class="rank-row arrk" data-act="openLift" data-id="${esc(r.exId)}" aria-label="${esc(`${exName(r.exId)}, ${rankName(r)}. ${set}. ${rankGapText(r)}`)}"><span class="arrke">${rankEmblem(r, 40)}</span><span class="arrkt"><span class="arrkm"><b>${nm}</b><span>${esc(set)}</span></span>${arPill(r)}</span>
     <span class="arrkbar"><i style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(1)}%;background:${tierInk(r.t)}"></i></span></button>`;
 }
 function vRanks() {
@@ -10306,7 +10365,7 @@ function vRanks() {
   return `<main class="screen tabbed ar arranks">${arBar(backLabel('Arena'), '', undefined, 'arena')}
     <h1 class="title">${L('Strength ranks', 'Styrkeranks')}</h1>
     <div class="arsub">${L('Your best set against your body weight. Iron to Master', 'Dit bedste sæt mod din kropsvægt. Fra Iron til Master')}</div>
-    <div class="artiers" role="img" aria-label="Iron, Bronze, Silver, Gold, Platinum, Diamond, Master">${TIERS.map((t) => `<span style="background:${t.ring}"></span>`).join('')}</div>
+    <div class="artiers" role="img" aria-label="Iron, Bronze, Silver, Gold, Platinum, Diamond, Master">${TIERS.map((t, i) => `<span>${rankEmblem({ t: i, div: 3 }, 40)}<i>${t.name}</i></span>`).join('')}</div>
     ${ready ? `<section class="list arrl" id="rankList"><h2 class="arh2">${L('Your lifts', 'Dine løft')}</h2>${[...done, ...todo].map(arRankRow).join('')}</section>`
     : `<section class="list arrl arlist"><h2 class="arh2">${L('Your lifts', 'Dine løft')}</h2>${rankBodyRow()}</section>`}
     <button class="arhow" data-act="ranksHow" aria-expanded="${!!ui.ranksHow}"${ui.ranksHow ? ' aria-controls="ranksHow"' : ''}>${info}${L('How ranks work', 'Sådan virker ranks')}</button>
@@ -10487,7 +10546,7 @@ function recapSlides(d) {
   if (d.rankUps.length) {
     const k = d.rankUps.length;
     add('ranks', `${rhead(L('Rank ups', 'Nye ranks'), `${rn(k)} ${L(k === 1 ? 'rank up' : 'rank ups', k === 1 ? 'ny rank' : 'nye ranks')}`, L('Your best sets against your body weight', 'Dine bedste sæt mod din kropsvægt'))}
-      ${rrows(d.rankUps.slice(0, 5).map((u) => rrow(esc(exName(u.exId)), u.from ? `<span class="rrfrom">${esc(rankName(u.from))}</span> →` : null, `<span class="rtier" style="background:${TIERS[u.to.t].fill};color:${TIERS[u.to.t].ring}">${esc(rankName(u.to))}</span>`)))}`);
+      ${rrows(d.rankUps.slice(0, 5).map((u) => rrow(esc(exName(u.exId)), u.from ? `<span class="rrfrom">${esc(rankName(u.from))}</span> →` : null, `<span class="rtier kre" style="background:${TIERS[u.to.t].fill};color:${TIERS[u.to.t].ring};padding-left:.3em">${rankEmblem(u.to, 20)}${esc(rankName(u.to))}</span>`)))}`);
   }
   // 10. goals
   const st = streakInfo(); const g = state.goal;
@@ -10777,7 +10836,8 @@ function siCard(x, c, X, Y, W, o = {}) { // the front of a card; small: only the
   if (!o.small) {
     let q = X + 22 * u + siText(x, f.face, X + 22 * u, Y + 53.5 * u, 400, 10 * u, V.sub, { sp: 3.2 * u }) + 5 * u; x.shadowBlur = 0;
     if (f.step != null) [0, 1, 2].forEach((i) => { x.globalAlpha = i <= f.step ? 1 : .3; x.fillStyle = V.ring; siRound(x, q + i * 13 * u, Y + 48.5 * u, 10 * u, 3 * u, 1.5 * u); x.fill(); }); x.globalAlpha = 1;
-    if (c.rank) { const t = TIERS[c.rank.t], l = rankName(c.rank); siFont(x, 600, 13 * u); const w = x.measureText(l).width + 20 * u; x.fillStyle = t.fill; siRound(x, X + W - 22 * u - w, Y + 20 * u, w, 28 * u, 14 * u); x.fill(); siText(x, l, X + W - 12 * u - w, Y + 38.6 * u, 600, 13 * u, t.ring); }
+    if (c.rank) { const t = TIERS[c.rank.t], l = rankName(c.rank), E = 20 * u; siFont(x, 600, 13 * u); const w = x.measureText(l).width + 14 * u + E + 5 * u, px = X + W - 22 * u - w; // the pill as on the card: the emblem, then the rank
+      x.save(); x.shadowColor = 'transparent'; x.fillStyle = t.fill; siRound(x, px, Y + 20 * u, w, 28 * u, 14 * u); x.fill(); rankEmblemCanvas(x, c.rank, px + 4 * u, Y + 24 * u, E, 20); x.restore(); siText(x, l, px + 4 * u + E + 5 * u, Y + 38.6 * u, 600, 13 * u, t.ring); }
     if (![8, 9].includes(c.n)) x.shadowBlur = 3 * u;
     siText(x, c.name, X + 22 * u, Y + 140 * u, 700, 26 * u, V.fg, { max: 300 * u, min: 15 * u });
     let sx = X + 22 * u; [[L('Workouts', 'Træninger'), String(o.works != null ? o.works : c.total)], [L('Member since', 'Medlem siden'), String(c.since)], ['Streak', streakShort(c.st)]].forEach(([k, v], i) => {
@@ -11210,6 +11270,7 @@ const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from t
     ['Carbon looks like carbon fibre now and no longer like Black: a bigger weave with a cool sheen, everywhere the card shows', 'Karbon ligner nu kulfiber og ikke længere Sort: en større vævning med en kølig glans, overalt hvor kortet vises', 'o'],
     ['The menu on Today is one calm list: a card with your streak, the week’s goal and your PR streak, then your rank with a thin bar, the recaps of last week, last month and your year as three rows, and Help and Settings at the bottom. The week bars and Pause are gone from it: Pause is under Settings › Training and in the streak on your card', 'Menuen på I dag er én rolig liste: et kort med din streak, ugens mål og din PR-streak, så din rank med en tynd bar, opsummeringerne af sidste uge, sidste måned og dit år som tre rækker, og Hjælp og Indstillinger nederst. Ugebarerne og Pause er væk derfra: Pause ligger under Indstillinger › Træning og i streaken på dit kort', 'o'],
     ['Analysis has a new design: a calendar of the days you trained with a ring around today, tiles for strength, hard sets, muscles and your best time, insights as chips you swipe sideways, and Review, Recovery and Body in one toolbar', 'Analyse har fået et nyt design: en kalender over de dage, du har trænet, med en ring om i dag, felter med styrke, hårde sæt, muskler og dit bedste tidspunkt, indsigt som chips, du swiper sidelæns, og Gennemgang, Restitution og Krop i én værktøjslinje'],
+    ['New rank emblems: a ring whose three arcs light up for the division, with a shape for each tier, from a dot for Iron to a star for Master. They are on your card, in the pills and in the share picture too', 'Nye rank-emblemer: en ring, hvis tre buer lyser op for trinnet, med en form for hvert niveau, fra en prik for Iron til en stjerne for Master. De er også på dit kort, i mærkerne og på delebilledet', 'o'],
     ['The privacy policy describes the backup to your own server: what is sent, where, and only when you choose it', 'Privatlivspolitikken beskriver backup til din egen server: hvad der sendes, hvortil, og kun når du vælger det', 'o'],
     ['The text under your card in setup is much shorter', 'Teksten under dit kort i opsætningen er meget kortere', 'o'],
     ['Shorter text across the app: explanations that repeated what the screen shows are gone', 'Kortere tekst i hele appen: forklaringer, der gentog det, skærmen viser, er væk', 'o'],

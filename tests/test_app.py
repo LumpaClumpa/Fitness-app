@@ -24,6 +24,15 @@ URL = f"http://127.0.0.1:{PORT}/index.html"
 
 results, errors = [], []
 
+
+# 0.69: every rank emblem on the screen and the gradients it uses: ids are never repeated, and each url(#...) points to a gradient in #rankDefs
+ORBIT_IDS = """() => { const ids = [...document.querySelectorAll('[id]')].map((e) => e.id), seen = new Set(), dup = [];
+  ids.forEach((i) => { if (seen.has(i)) dup.push(i); seen.add(i); });
+  const em = [...document.querySelectorAll('#app svg.orbit, #modal svg.orbit')]; let bad = 0;
+  em.forEach((s) => s.querySelectorAll('[fill^="url(#"], [stroke^="url(#"]').forEach((e) => ['fill', 'stroke'].forEach((a) => {
+    const m = /^url\\(#([^)]+)\\)/.exec(e.getAttribute(a) || ''); if (m) { const g = document.getElementById(m[1]); if (!g || !g.closest('#rankDefs') || !/Gradient$/.test(g.tagName)) bad++; } })));
+  return { n: em.length, dup, bad, own: em.filter((s) => s.querySelector('defs, [id]')).length }; }"""
+
 def ok(name): results.append(("PASS", name)); print("PASS", name)
 def check(cond, name):
     if cond: ok(name)
@@ -2886,6 +2895,8 @@ with sync_playwright() as p:
     page.evaluate("() => { ui.stack = []; tab('friends'); }"); act(page, "openFriendsBoard"); page.evaluate("() => { ui.lbScope = 'global'; render(); }")
     expect(page.get_by_role("heading", name="Leaderboard")).to_be_visible()
     check(page.locator("#podium .pod").count() == 3 and page.locator("#podium .pod.p1").count() == 1, "podium with the top 3")
+    lbo = page.evaluate(ORBIT_IDS)
+    check(lbo["n"] >= 5 and lbo["dup"] == [] and lbo["bad"] == 0 and lbo["own"] == 0, f"0.69: the leaderboard's rank emblems ({lbo['n']}) share the page's gradients: no id twice, every gradient found ({lbo['dup'][:3]}, {lbo['bad']} missing)")
     order = [page.locator("#podium .pod .step").nth(i).inner_text() for i in range(3)]
     check(order == ["2", "1", "3"], f"podium order 2-1-3: 2 left, 1 middle, 3 right ({order})")
     page.wait_for_timeout(1200)  # let the steps finish rising
@@ -2939,6 +2950,29 @@ with sync_playwright() as p:
     act(page, "openRanks")
     expect(page.get_by_role("heading", name="Strength ranks")).to_be_visible()
     check(page.locator("#rankList .rank-row").count() == 9 and "each side" in page.locator("#rankList").inner_text(), "Ranks screen lists all 8 ranked lifts")
+    rko = page.evaluate(ORBIT_IDS)
+    check(rko["n"] >= 20 and rko["dup"] == [] and rko["bad"] == 0 and rko["own"] == 0, f"0.69: the Ranks screen's emblems ({rko['n']}: the seven tiers, each lift and its pill) never repeat an id and every gradient is found ({rko['dup'][:3]}, {rko['bad']} missing)")
+    check(page.locator(".artiers svg.orbit").count() == 7 and page.locator("#rankList .arrke svg.orbit").count() == 9 and page.locator("#rankList .arpill svg.orbit").count() == 9, "0.69: Ranks shows the seven tier emblems under the title, and every lift has its emblem in front and in its pill")
+    orb = page.evaluate("""() => { const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.querySelector('svg'); };
+      const shape = (s) => { const g = s.querySelector('.orbg'); return !g ? null : g.tagName === 'circle' ? 'dot' : g.getAttribute('points').trim().split(/\\s+/).length; };
+      const out = { lit: [], shapes: [], small: [], halo: [] };
+      for (let t = 0; t < 7; t++) { for (let d = 1; d <= 3; d++) { const s = el(rankEmblem({ t, div: d }, 48)), m = el(rankEmblem({ t, div: d }, 20));
+          out.lit.push([s.querySelectorAll('.orbon').length, s.querySelectorAll('.orboff').length, m.querySelectorAll('.orbon').length, m.querySelectorAll('.orboff').length].join('') === [d, 3 - d, d, 3 - d].join('') ? 1 : 0); }
+        const s = el(rankEmblem({ t, div: 2 }, 64)); out.shapes.push(shape(s)); out.halo.push(s.querySelectorAll('circle[r="31.2"]').length);
+        out.small.push(el(rankEmblem({ t, div: 2 }, 20)).querySelectorAll('circle[r="31.2"]').length); }
+      const un = [null, { none: true }, { count: 2 }].map((r) => el(rankEmblem(r, 40)));
+      out.un = un.every((s) => s.querySelectorAll('.orbon').length === 0 && s.querySelectorAll('.orboff').length === 3 && !s.querySelector('.orbg') && s.querySelector('rect') && s.getAttribute('opacity') === '.42');
+      out.same = rankEmblem({ t: 3, div: 2 }, 40) === rankEmblem({ t: 3, div: 2 }, 40) && !/<defs|id=/.test(rankEmblem({ t: 3, div: 2 }, 40));
+      out.size = el(rankEmblem({ t: 1, div: 1 }, 120)).getAttribute('width') === '120';
+      const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d', { willReadFrequently: true }); rankEmblemCanvas(x, { t: 3, div: 1 }, 0, 0, 128);
+      const px = (deg) => { const a = deg * Math.PI / 180, q = x.getImageData(Math.round(64 + 54 * Math.sin(a)), Math.round(64 - 54 * Math.cos(a)), 1, 1).data; return (q[0] + q[1] + q[2]) * q[3] / 255; }; // brightness over a black page
+      out.canvas = px(60) > 200 && px(60) > px(180) * 2 && x.getImageData(64, 64, 1, 1).data[3] === 255;
+      return out; }""")
+    check(sum(orb["lit"]) == 21, f"0.69: the Orbit emblem lights one, two or three arcs for division 1, 2 and 3 in every tier, big and small ({orb['lit']})")
+    check(orb["shapes"] == ["dot", 3, 4, 5, 6, 4, 16], f"0.69: a shape for each tier: dot, triangle, square, pentagon, hexagon, diamond, 8-point star ({orb['shapes']})")
+    check(orb["halo"] == [0, 0, 0, 0, 0, 1, 1] and orb["small"] == [0] * 7, f"0.69: Diamond and Master have the thin outer line, not at 20 px ({orb['halo']}, {orb['small']})")
+    check(orb["un"] is True and orb["same"] is True and orb["size"] is True, "0.69: an unranked emblem has three dim arcs and a dash; the same rank always gives the same html, without ids of its own")
+    check(orb["canvas"] is True, "0.69: the share picture draws the same emblem on its canvas: the lit arc bright, the others dim")
     check(st(page, "rankOf('bench').best.set.kg") == 100 and st(page, "rankName(rankOf('bench'))") == "Platinum 2", f"bench 100 kg x 6 at 83 kg is Platinum 2 ({st(page, 'rankName(rankOf(\'bench\'))')})")
     check(st(page, "rankOf('bench').gap.kg > 0") is True, "shows kg left to the next rank")
     shot(page, "85_ranks")
