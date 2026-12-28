@@ -4390,14 +4390,14 @@ function cardGuideHtml() {
     <h2 class="kgh" id="cardGuideT">${L('How your card works', 'Sådan virker dit kort')}</h2>
     <div class="kgstage" id="kgStage" data-side="front" data-act="cardGuideFlip" aria-hidden="true">${side('front', cardFront(c))}${side('back', cardBack(c))}</div>
     <ul class="vh">
-      ${item(L('The front', 'Forsiden'), L(`${cardFamilyLabel(c.n)} under KAJZEN is your card’s family and its step, like the divisions of a rank; your card now is card ${c.n}, ${cardName(c.n)}. Then your name, all your workouts, the year you joined, and your streak: weeks in a row with at least one workout.`, `${cardFamilyLabel(c.n)} under KAJZEN er dit korts familie og trin, som inddelingerne i en rank; dit kort nu er kort ${c.n}, ${cardName(c.n)}. Så dit navn, alle dine træninger, året du blev medlem, og din streak: uger i træk med mindst én træning.`))}
-      ${item(L('Rank', 'Rank'), L('Your strength rank, from your best sets against your body weight. Lift more to go up, Iron to Master', 'Din styrkerank ud fra dine bedste sæt mod din kropsvægt. Løft mere for at stige, fra Iron til Master'))}
-      ${item(L('The back', 'Bagsiden'), L(`One punch for every day you train, ${c.done} of ${c.size} on this card. A full card gives you the next. And your friend code that friends scan to add you`, `Ét klip for hver dag, du træner, ${c.done} af ${c.size} på dette kort. Et fuldt kort giver dig det næste. Og din vennekode, som venner scanner for at tilføje dig`))}
+      ${item(L('The front', 'Forsiden'), L(`${cardFamilyLabel(c.n)} under KAJZEN is your card’s family and step: card ${c.n}, ${cardName(c.n)}. Then your name, workouts, the year you joined and your streak: weeks in a row with a workout.`, `${cardFamilyLabel(c.n)} under KAJZEN er dit korts familie og trin: kort ${c.n}, ${cardName(c.n)}. Så dit navn, dine træninger, året du blev medlem, og din streak: uger i træk med en træning.`))}
+      ${item(L('Rank', 'Rank'), L('Your strength rank against your body weight, Iron to Master', 'Din styrkerank mod din kropsvægt, fra Iron til Master'))}
+      ${item(L('The back', 'Bagsiden'), L(`One punch per training day, ${c.done} of ${c.size} on this card, and your friend code`, `Ét klip pr. træningsdag, ${c.done} af ${c.size} på dette kort, og din vennekode`))}
     </ul>
     ${cardTapsHtml()}
     <div class="kglabel">${L('A new card for every full one, in families of three', 'Et nyt kort for hvert fuldt, i familier af tre')}</div>
     <div class="kgcols">${CARDS.map(([k]) => `<span class="kgc" style="--d:${(k * 0.06).toFixed(2)}s">${miniCard(k)}<b>${k === TOP_CARD ? cardStart(k) + '+' : cardStart(k)}</b></span>`).join('')}</div>
-    <p class="kgnote">${L('19 cards, from Black to Galaxy. One punch a day; a full card gives you the next.', '19 kort, fra Sort til Galakse. Ét klip om dagen; et fuldt kort giver dig det næste.')}</p>
+    <p class="kgnote">${L('19 cards, from Black to Galaxy. One punch a day.', '19 kort, fra Sort til Galakse. Ét klip om dagen.')}</p>
   </section>`;
 }
 const kgStill = () => calm() || !!window.__kgStill; // 0.46: it plays even with the phone's Reduce Motion (the app's rule); only Settings › Animations › Follow phone with Reduce Motion shows it all at once
@@ -5029,8 +5029,8 @@ function saveBadSheet() {
   ui.modal = {};
   mountModal(`<div class="backdrop" data-act="modalCancel"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt" data-act="noop" id="saveBadSheet">
     <h2 id="mt">${L('Your changes are not saved', 'Dine ændringer er ikke gemt')}</h2>
-    <p>${L(`Since ${t} the phone has not let KAJZEN save. It is usually out of space. Keep the app open, or what you did since then is lost.`, `Siden ${t} har telefonen ikke ladet KAJZEN gemme. Som regel mangler den plads. Hold appen åben, ellers går det tabt, du har lavet siden da.`)}</p>
-    <p>${L('Free up some space, then try again. You can also save your whole profile as a file.', 'Frigør lidt plads, og prøv igen. Du kan også gemme hele din profil som en fil.')}</p>
+    <p>${L(`Nothing saved since ${t}, usually because the phone is full. Keep the app open, or it is lost.`, `Intet gemt siden ${t}, som regel fordi telefonen er fuld. Hold appen åben, ellers går det tabt.`)}</p>
+    <p>${L('Free up space and try again, or save your profile as a file.', 'Frigør plads, og prøv igen, eller gem din profil som en fil.')}</p>
     <button class="btn" data-act="saveRetry">${L('Try again', 'Prøv igen')}</button>
     <button class="btn ghost" data-act="askExportProfile">${L('Save your profile as a file', 'Gem din profil som en fil')}</button>
     <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button></div></div>`);
@@ -5038,8 +5038,8 @@ function saveBadSheet() {
 }
 function vRescue() { // the saved data can't be read: it is left alone until you decide
   return `<main class="screen" id="rescue"><header><h1 class="title">${L('Your data could not be opened', 'Dine data kunne ikke åbnes')}</h1></header>
-    <section><p>${L('Something in the saved data is damaged, so KAJZEN can’t read it. Nothing is deleted, and the app has not written over it.', 'Noget i de gemte data er beskadiget, så KAJZEN kan ikke læse dem. Intet er slettet, og appen har ikke gemt oven i dem.')}</p>
-      <p>${L('Try again first. If it does not help, save the data as a file, so it can be repaired later.', 'Prøv først igen. Hjælper det ikke, så gem dataene som en fil, så de kan repareres senere.')}</p></section>
+    <section><p>${L('Some saved data is damaged and can’t be read. Nothing is deleted or written over.', 'Nogle gemte data er beskadiget og kan ikke læses. Intet er slettet eller gemt oven i.')}</p>
+      <p>${L('Try again. If that fails, save the data as a file so it can be repaired.', 'Prøv igen. Hjælper det ikke, så gem dataene som en fil, så de kan repareres.')}</p></section>
     <section><button class="btn" data-act="rescueRetry">${L('Try again', 'Prøv igen')}</button>
       <button class="btn ghost" data-act="rescueFile">${L('Save the data as a file', 'Gem dataene som en fil')}</button>
       <button class="btn-quiet danger" data-act="rescueReset">${L('Start with an empty app', 'Start med en tom app')}</button></section></main>`;
@@ -5210,13 +5210,13 @@ function vMake() {
   return `<main class="screen onb obs obc obmake${deal ? ' obdealing' : ''}${go}" id="makeCard" style="--ty:${ty.toFixed(2)}s;--t:${ty.toFixed(2)}s"><div class="obfirst">
     <div class="obtop"><span></span><button class="obtopbtn" data-act="skipName">${L('Skip', 'Spring over')}</button></div>
     <header class="obmhead">${deal ? `<div class="obdealh" aria-hidden="true"><div class="title obh">${L(`${TOP_CARD} cards to earn`, `${TOP_CARD} kort at optjene`)}</div><div class="obsub">${L('One workout at a time.', 'Én træning ad gangen.')}</div></div>` : ''}
-      <div class="obmh"><h1 class="title obh">${L('Make your card', 'Lav dit kort')}</h1><div class="obsub">${L('This one is yours. Tap it and write your name.', 'Det her er dit. Tryk på det, og skriv dit navn.')}</div></div></header>
+      <div class="obmh"><h1 class="title obh">${L('Make your card', 'Lav dit kort')}</h1><div class="obsub">${L('Tap it and write your name.', 'Tryk på det, og skriv dit navn.')}</div></div></header>
     <div class="obcardw obn">${deal ? `<div class="cdk-stage obstage" aria-hidden="true"><div class="cdk-glow"></div>${fly}</div>` : ''}${nameCard(ui.nameDraft)}</div>
     <div class="obrest">
       <button class="obid" data-act="idToggle" id="idToggle" aria-expanded="${!!ui.idOpen}" aria-controls="idBox"><span id="idFlag">${ui.countryDraft ? flagSvg(ui.countryDraft, 20) : ''}</span><span class="obidu" id="idUser">${idUserHtml()}</span><span class="obide">${ui.idOpen ? L('Done', 'Færdig') : L('Change', 'Skift')}</span></button>
       ${ui.idOpen ? `<div class="obidbox" id="idBox"><div class="obsec"><label class="oblabel" for="username">${L('Username', 'Brugernavn')}</label>
         <div class="atfield obinput"><span aria-hidden="true">@</span><input id="username" class="text" maxlength="21" autocomplete="username" autocapitalize="none" spellcheck="false" data-input="userDraft" value="${esc(ui.userDraft)}" placeholder="${L('yourname', 'ditnavn')}"></div>
-        <div class="obhint" id="userHint">${L('Friends find and add you by this name. Letters, numbers, dots and underscores. When accounts arrive, we check that no one else has it.', 'Venner finder og tilføjer dig med det navn. Bogstaver, tal, punktum og understregning. Når konti kommer, tjekker vi, at ingen andre har det.')}</div></div>
+        <div class="obhint" id="userHint">${L('Friends find you by this name. Letters, numbers, dots and underscores.', 'Venner finder dig med dette navn. Bogstaver, tal, punktum og bundstreg.')}</div></div>
       <div class="obsec"><label class="oblabel" for="country">${L('Country', 'Land')}</label>
         <div class="obcountry"><span id="countryFlag" style="display:flex">${flagSvg(ui.countryDraft, 30)}</span><select id="country" class="text obinput" autocomplete="country" data-change="countryDraft">${countryOptions(ui.countryDraft)}</select></div></div></div>` : ''}
       <h2 class="obq" id="obq">${L('Workouts a week?', 'Træninger om ugen?')}</h2>
@@ -5235,8 +5235,8 @@ function cardEtaHtml(g) {
 function goalRecoHtml(g) {
   const w = g.per === 'week' ? g.count : g.count / 4, sweet = w >= 2.8 && w <= 4.2;
   const t = sweet ? L('Most people start with 3 or 4', 'De fleste starter med 3 eller 4')
-    : w < 2.8 ? L('A good start. 3–4 a week is what we recommend to get stronger faster', 'En god start. Vi anbefaler 3–4 om ugen for at blive stærkere hurtigere')
-      : L('For experienced lifters. Keep at least one or two rest days a week', 'Til øvede. Hold mindst en eller to hviledage om ugen');
+    : w < 2.8 ? L('A good start. 3–4 a week gets you stronger faster', 'En god start. 3–4 om ugen gør dig stærkere hurtigere')
+      : L('For experienced lifters. Keep one or two rest days a week', 'Til øvede. Hold en eller to hviledage om ugen');
   return `<div class="goalreco" id="goalReco"><span>${t}</span></div>`;
 }
 // the card intro (0.47, I4Deck / I5DeckYou): a fast deal from the best card down to yours. From Galaxy down to the card above yours, a card
@@ -5256,7 +5256,7 @@ function cardDeckHtml(edit, still) {
     .replace('<div class="kc', `<div style="z-index:${i + 1};--t:${(DECK_T0 + i * DECK_STEP).toFixed(2)}s" class="kc`)).join('');
   const mine = cardFront(c, { cls: 'dk you', noRank: true }).replace('<div class="kc', `<div style="z-index:60;--t:${ty.toFixed(2)}s" class="kc`).replace(/<\/div>$/, '<i class="cdk-flash" aria-hidden="true"></i></div>');
   const left = c.left === 1 ? L('1 workout', '1 træning') : L(`${c.left} workouts`, `${c.left} træninger`);
-  const tag = !edit ? L(`${TOP_CARD} cards. You earn them one workout at a time. Yours starts black.`, `${TOP_CARD} kort. Du tjener dem én træning ad gangen. Dit starter sort.`)
+  const tag = !edit ? L(`${TOP_CARD} cards, earned one workout at a time. Yours starts black.`, `${TOP_CARD} kort, optjent én træning ad gangen. Dit starter sort.`)
     : c.n < TOP_CARD ? L(`Your card now: ${cardName(c.n)}. ${left} to ${cardName(c.n + 1)}.`, `Dit kort nu: ${cardName(c.n)}. ${left} til ${cardName(c.n + 1)}.`)
       : L(`Your card now: ${cardName(c.n)}. ${left} to the next star.`, `Dit kort nu: ${cardName(c.n)}. ${left} til næste stjerne.`);
   return `<div class="cdk-mid${still ? ' done' : ''}" id="cardDeckIn" style="--ty:${ty.toFixed(2)}s;--te:${te.toFixed(2)}s">
@@ -5277,7 +5277,7 @@ function vGoal() {
   const g = ui.goalDraft;
   return `<main class="screen k42 kgoalw">
     ${kBack(L('Profile', 'Profil'))}
-    <header><h1 class="title">${L('Training goal', 'Træningsmål')}</h1><div class="muted" style="margin-top:8px">${L('How often do you want to train? You can change it any time.', 'Hvor ofte vil du træne? Du kan ændre det når som helst.')}</div></header>
+    <header><h1 class="title">${L('Training goal', 'Træningsmål')}</h1><div class="muted" style="margin-top:8px">${L('How often do you want to train?', 'Hvor ofte vil du træne?')}</div></header>
     <section><div class="seg"><button data-act="goalPer" data-p="week" aria-pressed="${g.per === 'week'}">${L('Per week', 'Om ugen')}</button><button data-act="goalPer" data-p="month" aria-pressed="${g.per === 'month'}">${L('Per month', 'Om måneden')}</button></div></section>
     <section><div class="headrow" style="align-items:center">
       <button class="chip" style="width:48px;height:48px;font-size:20px" data-act="goalStep" data-d="-1" aria-label="${L('One fewer', 'Én færre')}">−</button>
@@ -5392,7 +5392,7 @@ function personalLine() {
     if (r && r.p >= 0.7) return L(`${exName(r.exId)} is close to ${rankName(r.nextRank)}: ${rankGapText(r).replace(/ to .*/, '')} to go.`, `${exName(r.exId)} er tæt på ${rankName(r.nextRank)}: ${rankGapText(r)}.`); }
   if (nd && nd.day && !nd.day.rest && nd.day.ex.length) { const e0 = nd.day.ex[0]; const ls = lastSets(e0.exId); const w = ls && ls.find((x) => !isWarm(x) && isWeightSet(x));
     const t0 = nextTarget(e0.exId, e0);
-    if (t0 && t0.stall) return L(`${nd.day.name} next. ${exName(e0.exId)} has stalled, so today aims for ${fmtTarget(t0)}: a lighter week to build back up.`, `${nd.day.name} er næste. ${exName(e0.exId)} står stille, så i dag sigter vi efter ${fmtTarget(t0)}: en lettere uge til at bygge op igen.`);
+    if (t0 && t0.stall) return L(`${nd.day.name} next. ${exName(e0.exId)} has stalled, so today aims lighter: ${fmtTarget(t0)}.`, `${nd.day.name} er næste. ${exName(e0.exId)} står stille, så i dag sigter vi lettere: ${fmtTarget(t0)}.`);
     if (t0 && t0.back) return L(`${nd.day.name} next. Start lighter: ${exName(e0.exId)} at ${fmtTarget(t0)}.`, `${nd.day.name} er næste. Start lettere: ${exName(e0.exId)} med ${fmtTarget(t0)}.`);
     if (t0) return L(`${nd.day.name} next. Today's target for ${exName(e0.exId)} is ${fmtTarget(t0)}${t0.up ? (t0.help ? ', less help than last time' : ', more weight than last time') : ''}.`, `${nd.day.name} er næste. Dagens mål for ${exName(e0.exId)} er ${fmtTarget(t0)}${t0.up ? (t0.help ? ', mindre hjælp end sidst' : ', mere vægt end sidst') : ''}.`);
     if (w) return L(`${nd.day.name} next. Last time you did ${exName(e0.exId)} ${(w.kg > 0 ? fmtNum(w.kg) : 'BW') + ' × ' + w.reps}. Beat it.`, `${nd.day.name} er næste. Sidst tog du ${exName(e0.exId)} ${(w.kg > 0 ? fmtNum(w.kg) : 'BW') + ' × ' + w.reps}. Slå det.`); }
@@ -5555,7 +5555,7 @@ function historySheetHtml(exId) { // the last sessions of one exercise, opened f
   return `<h2 id="mt">${esc(exName(exId))}</h2>
     <div class="stats" style="grid-template-columns:repeat(2,1fr)"><div><div class="muted small">${best && best.kg > 0 ? L('Best estimated 1RM', 'Bedste anslåede 1RM') : L('Sessions', 'Træninger')}</div><div class="stat-v">${best && best.kg > 0 ? fmtE1(best) : ss.length}</div></div>
       ${r && !r.none ? `<div><div class="muted small">Rank</div><div class="stat-v" style="font-family:inherit;color:${tierInk(r.t)}">${esc(rankName(r))}</div></div>` : ''}</div>
-    <div class="hist" id="histList">${rows || '<div class="empty">' + L('No earlier sessions yet. This is the first time.', 'Ingen tidligere gange endnu. Det er første gang.') + '</div>'}</div>
+    <div class="hist" id="histList">${rows || '<div class="empty">' + L('This is the first time.', 'Det er første gang.') + '</div>'}</div>
     <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
 }
 const WK_CHECK = svg('<path d="M5 12.5 10 17l9-10"/>', 15, 3);
@@ -5591,7 +5591,7 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
       <span class="wk-acts"><button class="wk-finish" id="wkFinish" data-act="askFinish">${L('Finish', 'Afslut')}</button>${helpTop('workout')}</span></header>
     <div class="wk-prog" aria-hidden="true"><span class="f" id="wkF" data-tw style="width:${pct.toFixed(1)}%"></span><span class="t" id="wkT" data-tw style="left:${pct.toFixed(1)}%"></span></div></div>
     <main class="wk-body">`;
-  if (!a.ex.length) h += `<div class="empty">${L('No exercises yet. Tap Add exercise to add one.', 'Ingen øvelser endnu. Tryk på Tilføj øvelse.')}</div>`;
+  if (!a.ex.length) h += `<div class="empty">${L('No exercises yet.', 'Ingen øvelser endnu.')}</div>`;
   ui.openEx = ui.openEx || {};
   a.ex.forEach((e, ei) => {
     h += WK_CUT;
@@ -5842,9 +5842,9 @@ function vSplit() {
     <div class="spweek spact">${creating ? `<div class="spwrow"><span>${L('Make this my active split', 'Gør dette til mit aktive split')}</span>${switchHtml(ui.makeActive, 'toggleMakeActive', L('Make this my active split', 'Gør dette til mit aktive split'))}</div>`
       : isActive ? `<div class="spwrow"><span>${L('This is your active split', 'Dette er dit aktive split')}</span><span class="spbadge on">${L('Active', 'Aktiv')}</span></div>` : `<div class="spwrow"><span>${L('Not your active split', 'Ikke dit aktive split')}</span><button class="spgo sm" data-act="setActive" data-id="${r.id}">${L('Use this split', 'Brug dette split')}</button></div>`}</div>
     <h2 class="sph2">${L('Schedule', 'Skema')}</h2>${seg}
-    <div class="spnote">${cycle ? L('Days run in order. Miss one and the split waits for you.', 'Dagene kører i rækkefølge. Springer du en over, venter splittet på dig.') : L('Pick a day for each weekday. Today\'s pick shows on the home screen.', 'Vælg en dag til hver ugedag. Dagens valg vises på forsiden.')}</div>
+    <div class="spnote">${cycle ? L('Days run in order. Miss one and the split waits for you.', 'Dagene kører i rækkefølge. Springer du en over, venter splittet på dig.') : L('Pick a day for each weekday.', 'Vælg en dag til hver ugedag.')}</div>
     ${week}
-    <h2 class="sph2">${L('Days', 'Dage')}</h2><div class="spdlist${mvIn('days')}">${rows}</div>${r.days.length > 1 ? `<div class="spnote" id="mvNote">${L('Hold the three lines and drag to move a day.', 'Hold på de tre streger, og træk for at flytte en dag.')}</div>` : ''}
+    <h2 class="sph2">${L('Days', 'Dage')}</h2><div class="spdlist${mvIn('days')}">${rows}</div>${r.days.length > 1 ? `<div class="spnote" id="mvNote">${L('Drag the three lines to move a day.', 'Træk i de tre streger for at flytte en dag.')}</div>` : ''}
     <div class="spbtns"><button class="spbtn" data-act="newDay">+ ${L('Add day', 'Tilføj dag')}</button></div>${creating && !r.days.length ? readyHtml() : ''}${planHtml(r)}
     <div class="spfoot">${creating ? `<button class="spbtn b52 dark" data-act="saveSplit">${L('Save split', 'Gem split')}</button>`
       : `<div class="spgrid"><button class="spbtn b52" data-act="shareSplit" id="shareSplitBtn">${SP_SHARE(18)}${L('Share split', 'Del split')}</button><button class="spbtn b52" data-act="shareFile" id="shareFileBtn">${ICON.importf}${L('As a file', 'Som fil')}</button></div><button class="spdel" data-act="askDeleteRoutine">${L('Delete split', 'Slet split')}</button>`}</div>
@@ -5881,7 +5881,7 @@ function optSheetHtml() {
   const o = ui.optFor, wk = o.w === 'workout', e = wk ? state.active && state.active.ex[o.i] : (dayById(ui.dayId) || { ex: [] }).ex[o.i]; if (!e) return '';
   const all = wk ? optWork(e).length : e.sets, cur = wk ? optCount(e) : optN(e);
   const row = (n) => `<button class="row" data-act="optSet" data-n="${n}" aria-pressed="${n === cur}"><span class="row-main">${!n ? L('No, all sets count', 'Nej, alle sæt tæller med') : n === all ? L('The whole exercise', 'Hele øvelsen') : n === 1 ? L('The last set', 'Det sidste sæt') : L(`The last ${n} sets`, `De sidste ${n} sæt`)}</span><span class="right">${n === cur ? ICON.check : ''}</span></button>`;
-  return `<h2 id="mt">${L('Optional', 'Valgfri')}</h2><p>${esc(exName(e.exId))}. ${L('Do optional sets when you have the time and energy. Skipped ones do not count as missing when you finish.', 'Tag valgfri sæt, når du har tid og kræfter. Dem, du springer over, tæller ikke som manglende, når du afslutter.')}</p>
+  return `<h2 id="mt">${L('Optional', 'Valgfri')}</h2><p>${esc(exName(e.exId))}. ${L('Skipped optional sets do not count as missing.', 'Valgfri sæt, du springer over, tæller ikke som manglende.')}</p>
     <div class="list" id="optList">${Array.from({ length: all + 1 }, (_, n) => row(n)).join('')}</div>
     <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
 }
@@ -6180,7 +6180,7 @@ function vLift() {
         <path d="${d}" fill="none" class="lfl" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last.t).toFixed(1)}" cy="${Y(val(last)).toFixed(1)}" r="5" class="lfd"/>
         <text x="${px}" y="${H}" font-size="11" class="lft">${esc(mon(ta))}</text><text x="${(W / 2).toFixed(1)}" y="${H}" font-size="11" class="lft" text-anchor="middle">${esc(mon(ta + span / 2))}</text><text x="${W - px}" y="${H}" font-size="11" class="lft" text-anchor="end">${esc(mon(tb))}</text></svg></div>`;
     }
-    if (own && !bw && cur) h += `<p class="lfnote" id="bwNote">${as ? L(`What you could do once, with your body weight counted (${fmtNum(bwNow())} kg). Below 0 is the help you would need.`, `Det, du nok kan én gang, når din kropsvægt er regnet med (${fmtNum(bwNow())} kg). Under 0 er den hjælp, du skal bruge.`) : L(`What you could add for one rep, with your body weight counted (${fmtNum(bwNow())} kg).`, `Det, du nok kan hænge på i én rep, når din kropsvægt er regnet med (${fmtNum(bwNow())} kg).`)}${latestWeight() ? '' : L(' Log your weight to get your own number.', ' Log din vægt for at få dit eget tal.')}</p>`;
+    if (own && !bw && cur) h += `<p class="lfnote" id="bwNote">${as ? L(`What you could do once, body weight included (${fmtNum(bwNow())} kg). Below 0 is the help you need.`, `Det, du nok kan én gang, med kropsvægt (${fmtNum(bwNow())} kg). Under 0 er den hjælp, du skal bruge.`) : L(`What you could add for one rep, body weight included (${fmtNum(bwNow())} kg).`, `Det, du nok kan hænge på i én rep, med kropsvægt (${fmtNum(bwNow())} kg).`)}${latestWeight() ? '' : L(' Log your weight to get your own number.', ' Log din vægt for at få dit eget tal.')}</p>`;
     const t = nextTarget(id);
     if (t) h += `<div class="lfnext" id="nextSession">${t.stall ? L('Stalled. Try', 'Står stille. Prøv') : L('Next time:', 'Næste gang:')} <b>${esc(fmtTarget(t))}</b>. ${esc(t.why)}</div>`;
     h += ss.length ? `<h2 class="lfh">${L('Latest', 'Seneste')}</h2>${rowsOf(ss.slice(-3).reverse())}` : `<div class="empty lfempty">${L('No sessions yet.', 'Ingen træninger endnu.')}</div>`;
@@ -6190,7 +6190,7 @@ function vLift() {
   } else {
     h += `<div class="lfstats"><div><div class="k">${bw ? L('Best reps', 'Flest reps') : L('Best estimated 1RM', 'Bedste anslåede 1RM')}</div><div class="v cu">${!bestS ? '—' : bw ? bestS.reps : fmtE1(bestS, id)}</div></div>
       ${bestS ? `<div><div class="k">${L('Best set', 'Bedste sæt')}</div><div class="v">${esc(fmtSet(bestS, id))}</div></div>` : ''}</div>
-      ${bw ? '' : `<p class="lfnote">${L(`Estimated with the Epley formula, using your best set of ${E1_MAX} reps or fewer. Values marked ≈ come from higher-rep sets and are rough.`, `Anslået med Epleys formel ud fra dit bedste sæt på ${E1_MAX} reps eller færre. Værdier med ≈ kommer fra sæt med flere reps og er grove.`)}</p>`}
+      ${bw ? '' : `<p class="lfnote">${L(`From your best set of ${E1_MAX} reps or fewer. ≈ marks a rough value from a set with more reps.`, `Ud fra dit bedste sæt på ${E1_MAX} reps eller færre. ≈ er et groft tal fra et sæt med flere reps.`)}</p>`}
       ${siLastPr(id) ? `<button class="btn ghost" data-act="shareImg" data-k="record" data-ex="${esc(id)}" id="shareLift" style="margin-top:16px">${L('Share your newest record', 'Del din nyeste rekord')}</button>` : ''}
       ${liftRankHtml(id)}${liftInsightsHtml(id)}${exImgHtml(id, 'on-page')}`;
   }
@@ -6230,7 +6230,7 @@ function bodySectionHtml() {
   const b = state.body; const w = latestWeight();
   if (!w && !b.height && !b.sex) {
     return `<section class="list"><div class="label">${L('Body', 'Krop')}</div>
-      <button class="row" data-act="openBody"><span><span class="row-main" style="display:block">${L('Add weight, height and sex', 'Tilføj vægt, højde og køn')}</span><span class="sub">${L('Get your BMI and body fat worked out for you', 'Så regner appen din BMI og fedtprocent ud')}</span></span><span class="pillbtn">${L('Add', 'Tilføj')}</span></button></section>`;
+      <button class="row" data-act="openBody"><span><span class="row-main" style="display:block">${L('Add weight, height and sex', 'Tilføj vægt, højde og køn')}</span><span class="sub">${L('For your BMI and body fat', 'Til din BMI og fedtprocent')}</span></span><span class="pillbtn">${L('Add', 'Tilføj')}</span></button></section>`;
   }
   const bmi = w ? bmiOf(w.kg, b.height) : null; const bf = bodyFat(b);
   const first = b.weights[0];
@@ -6275,11 +6275,11 @@ function vBody() {
       ${d.fatMode === 'manual' ? numField('fatManual', L('Body fat', 'Fedtprocent'), '%', d.fatManual, L('From a scan or caliper test', 'Fra en scanning eller fedttang'))
         : numField('waist', L('Waist', 'Talje'), 'cm', d.waist, L('At the belly button', 'Ved navlen')) + numField('neck', L('Neck', 'Hals'), 'cm', d.neck, L('Just below the Adam’s apple', 'Lige under adamsæblet')) + (d.sex === 'female' ? numField('hip', L('Hips', 'Hofter'), 'cm', d.hip, L('At the widest point', 'På det bredeste sted')) : '')}</section>
     <section class="list"><div class="label">${L('Results', 'Resultater')}</div><div id="bodyResults">${bodyResultsHtml()}</div>
-      <div class="muted small" style="padding-top:8px">${L(`BMI doesn't tell muscle from fat, so it can read high if you lift. The estimate uses the U.S. Navy tape-measure method.`, 'BMI kan ikke se forskel på muskler og fedt, så tallet kan blive højt, når du styrketræner. Fedtprocenten regnes ud med den amerikanske flådes målebåndsmetode.')}</div></section>
+      <div class="muted small" style="padding-top:8px">${L(`BMI can’t tell muscle from fat, so it can read high if you lift.`, 'BMI kan ikke se forskel på muskler og fedt, så tallet kan blive højt, når du styrketræner.')}</div></section>
     <section><button class="btn" data-act="saveBody">${L('Save', 'Gem')}</button></section>
     <section class="list"><div class="headrow"><span class="label">${L('Progress photos', 'Fremskridtsbilleder')}</span><button class="link" style="min-height:32px" data-act="addPhoto">${L('+ Add photo', '+ Tilføj billede')}</button></div>
       ${photos.length ? `<div class="pgrid">${photos.slice().reverse().map((ph) => { const dt = new Date(ph.t).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: 'numeric' }); return `<button class="pthumb" data-act="openPhoto" data-id="${esc(ph.id)}" aria-label="${L(`Progress photo from ${dt}`, `Fremskridtsbillede fra ${dt}`)}"><img src="${esc(ph.data)}" alt=""><span>${dt}</span></button>`; }).join('')}</div>`
-        : `<div class="empty">${L('No photos yet. Photos are kept only on this device, and only leave it if you export your whole profile.', 'Ingen billeder endnu. Billeder gemmes kun på denne enhed og forlader den kun, hvis du eksporterer hele din profil.')}</div>`}</section>
+        : `<div class="empty">${L('No photos yet. They stay on this device unless you export your profile.', 'Ingen billeder endnu. De bliver på denne enhed, medmindre du eksporterer din profil.')}</div>`}</section>
     ${hist ? `<section class="list"><div class="label">${L('Weight history', 'Vægthistorik')}</div>${chartSvg(state.body.weights.slice(-20).map((w) => w.kg), L('Weight trend', 'Vægtens udvikling'))}${hist}</section>` : ''}
   </main>`;
 }
@@ -6350,7 +6350,7 @@ function goalRowHtml(g, extra = '') {
 function goalsCardHtml() {
   const gs = goalsList();
   return `<section class="pcard" id="goalsCard"><div class="headrow"><h2 class="ph2">${L('Goals', 'Mål')}</h2><button class="link-muted" data-act="newGoal">${L('Add goal', 'Tilføj mål')}</button></div>
-    ${gs.length ? `<div class="goallist">${gs.map((g) => goalRowHtml(g)).join('')}</div>` : `<p class="muted small goalempty">${L('Set your own goal, like 100 kg in bench press or a body weight. You get a note every week on how close you are.', 'Sæt dit eget mål, fx 100 kg i bænkpres eller en kropsvægt. Du får en besked hver uge om, hvor tæt du er.')}</p>`}</section>`;
+    ${gs.length ? `<div class="goallist">${gs.map((g) => goalRowHtml(g)).join('')}</div>` : `<p class="muted small goalempty">${L('Set your own goal, like 100 kg in bench press or a body weight.', 'Sæt dit eget mål, fx 100 kg i bænkpres eller en kropsvægt.')}</p>`}</section>`;
 }
 // marks goals you have just reached, with a note; called after a workout, after logging your weight and when the day turns over
 function checkGoals() { numReset(); fixGoals(); // a goal or your weight may just have changed
@@ -6362,7 +6362,7 @@ function checkGoals() { numReset(); fixGoals(); // a goal or your weight may jus
 function pctGoalLine(d) {
   if (!d.exId) return '';
   const e1now = liftE1(d.exId), pc = parseNum(d.pct), sp = GOAL_SPANS[d.span] || GOAL_SPANS.quarter;
-  if (!e1now) return L('Lift it once first, so the goal knows where you start', 'Løft den én gang først, så målet ved, hvor du starter');
+  if (!e1now) return L('Lift it once first to set your starting point', 'Løft den én gang først, så du har et udgangspunkt');
   return L(`Your estimated 1RM now: ${fmtNum(Math.round(e1now))} kg`, `Dit estimerede 1RM nu: ${fmtNum(Math.round(e1now))} kg`) + (pc > 0 && pc <= 100 ? ` · ${L('goal', 'mål')} ${fmtNum(Math.round(e1now * (1 + pc / 100)))} kg ${L('by', 'inden')} ${fmtDayY(Date.now() + sp[0] * DAY)}` : '');
 }
 function vGoalEdit() {
@@ -6551,7 +6551,7 @@ function vPublicProfile() { // a friend's profile (an example friend until the s
       <h2>${L('This profile is private', 'Profilen er privat')}</h2><p>${esc(L(`Send a friend request. When ${s.name || 'they'} accepts, you see workouts, ranks and stats.`, `Send en venneanmodning. Når ${s.name || 'de'} siger ja, ser du træninger, ranks og tal.`))}</p></section>` : shares}
     ${btns}
     <div class="arviewas"><div class="seg" role="group" aria-label="${L('See your profile as', 'Se din profil som')}">${[['public', L('Not a friend', 'Ikke ven')], ['friend', L('A friend', 'En ven')]].map(([v, l]) => `<button data-act="viewAsMode" data-v="${v}" aria-pressed="${mode === v}">${l}</button>`).join('')}</div>
-      <div class="arnote2" id="viewAsNote">${friend ? L('This is how your profile looks to your friends. They see only what you chose under What friends see.', 'Sådan ser din profil ud for dine venner. De ser kun det, du har valgt under Hvad venner ser.') : pv.private ? L('This is how your profile looks to people who are not your friends. Your profile is private.', 'Sådan ser din profil ud for folk, der ikke er dine venner. Din profil er privat.') : L('This is how your profile looks to people who are not your friends.', 'Sådan ser din profil ud for folk, der ikke er dine venner.')}</div></div>
+      <div class="arnote2" id="viewAsNote">${friend ? L('How your friends see your profile: only what you chose.', 'Sådan ser dine venner din profil: kun det, du har valgt.') : pv.private ? L('How others see your private profile.', 'Sådan ser andre din private profil.') : L('How people who are not your friends see your profile.', 'Sådan ser folk, der ikke er dine venner, din profil.')}</div></div>
     <section class="phead arabout" id="pubAbout">
       <div class="pavrow"><span class="avatar big${avatar ? ' has' : ''}" id="pubAvatar" aria-hidden="true">${avatarFace(s.name)}</span>
         <div class="pid"><div class="pname"><span class="pn">${esc(s.name || L('No name', 'Intet navn'))}</span>${s.country ? flagSvg(s.country, 22) : ''}${pv.private ? `<span class="ptag">${lockI} ${L('Private', 'Privat')}</span>` : ''}${friend ? `<span class="chip pfriend">${svg('<path d="M20 6 9 17l-5-5"/>', 14, 2)} ${L('Friends', 'Venner')}</span>` : ''}</div>
@@ -6742,7 +6742,7 @@ function arGlobalRowsHtml() {
 function arPeopleHtml() {
   const sc = ui.arScope === 'global' ? 'global' : 'friends';
   const see = sc === 'global' ? 'data-act="arBoard" data-v="global"' : 'data-act="tab" data-s="friends"';
-  const note = sc === 'global' ? L('Example players until the server is live. Your own place is real', 'Eksempler på spillere, indtil serveren er klar. Din egen plads er rigtig')
+  const note = sc === 'global' ? L('Example players for now. Your own place is real', 'Eksempelspillere indtil videre. Din egen plads er rigtig')
     : friendCards().length ? '' : L('Example friends until you trade cards with a real one', 'Eksempler, indtil du bytter kort med en rigtig ven');
   return `<section id="arFriends" class="arfsec"><div class="arh2row"><div class="seg arpseg" role="group" aria-label="${L('Global or friends', 'Global eller venner')}">${[['global', 'Global'], ['friends', L('Friends', 'Venner')]].map(([v, l]) => `<button data-act="arScope" data-v="${v}" aria-pressed="${sc === v}">${l}</button>`).join('')}</div><button class="link arsee" id="arSeeAll" ${see}>${L('See all', 'Se alle')}${ICON.next}</button></div>
       <div class="arflist" id="arFriendList" data-scope="${sc}">${sc === 'global' ? arGlobalRowsHtml() : friendRowsHtml(3)}</div>
@@ -6764,19 +6764,19 @@ function vFriends() {
   return `<main class="screen tabbed ar arfriends">
     ${back.replace('<div class="arbar-r"></div>', `<div class="arbar-r"><button class="arscan" data-act="scanFriend" aria-label="${esc(L('Scan a friend’s card', 'Scan en vens kort'))}">${scan}Scan</button></div>`)}
     <h1 class="title">${L('Friends', 'Venner')}</h1>
-    <div class="arsub">${L('The card shows how long someone has trained, family by family up to Galaxy', 'Kortet viser, hvor længe nogen har trænet, familie for familie op til Galakse')}</div>
+    <div class="arsub">${L('A card shows how long someone has trained', 'Et kort viser, hvor længe nogen har trænet')}</div>
     <label class="arsearch" for="fsearch">${look}<input id="fsearch" type="search" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="${esc(L('Search by username', 'Søg på brugernavn'))}" data-input="friendSearch" value="${esc(ui.friendSearch || '')}"></label>
-    ${ui.friendSearch ? `<div class="arnote" id="searchNote">${L(`Searching for @${esc(cleanUser(ui.friendSearch))} starts with the server update. Then you send a request, and once they accept you both see everything.`, `Søgning efter @${esc(cleanUser(ui.friendSearch))} starter med serveropdateringen. Så sender du en anmodning, og når den er godkendt, kan I begge se det hele.`)}</div>` : ''}
+    ${ui.friendSearch ? `<div class="arnote" id="searchNote">${L(`Searching for @${esc(cleanUser(ui.friendSearch))} comes with the server update.`, `Søgning efter @${esc(cleanUser(ui.friendSearch))} kommer med serveropdateringen.`)}</div>` : ''}
     <div class="ar2btn one"><button class="arbtn dark" data-act="swapCards" id="swapCards">${L('Trade cards', 'Byt kort')}</button></div>
     <div class="arflist" id="friendList">${friendRowsHtml()}</div>
     <section class="ticket kcode arcode" id="friendCode"><div class="kcodein">${s.username ? QR.svg(friendLink(s.username), 64, L(`Friend code for @${s.username}`, `Vennekode for @${s.username}`)) : '<span class="arqrnone" aria-hidden="true"></span>'}<div><b>${L('Your friend code', 'Din vennekode')}</b><span>${s.username ? L('On the back of your card. Turn it on your profile', 'Bag på dit kort. Vend det på din profil') : L('Choose a username on your profile so friends can find you', 'Vælg et brugernavn på din profil, så venner kan finde dig')}</span></div></div></section>
-    ${friendCards().length ? '' : `<div class="arnote" id="friendsEx">${L('Example friends. They go away when you have a card from a real one', 'Eksempler på venner. De forsvinder, når du har et kort fra en rigtig ven')}</div>`}
+    ${friendCards().length ? '' : `<div class="arnote" id="friendsEx">${L('Example friends, until you have a card from a real one', 'Eksempler på venner, indtil du har et kort fra en rigtig ven')}</div>`}
     <section class="arbox" id="friendsEmpty">
       <h2>${L('Train with your friends', 'Træn med dine venner')}</h2>
-      <p>${L('Trade cards to see how far each other has come. Friends that update by themselves need an account, so they arrive with the server update.', 'Byt kort for at se, hvor langt I hver især er nået. Venner, der opdaterer sig selv, kræver en konto, så de kommer med serveropdateringen.')}</p>
+      <p>${L('Trade cards to see how far each other has come. Live friends come with the server update.', 'Byt kort for at se, hvor langt I hver især er nået. Venner, der opdaterer sig selv, kommer med serveropdateringen.')}</p>
       <button class="arbtn dark" id="inviteBtn" data-act="invite">${L('Invite friends', 'Invitér venner')}</button>
       <button class="arbtn quiet" data-act="openFriendsBoard">${L('See the friends leaderboard', 'Se venneranglisten')}</button></section>
-    <section class="list arlist" id="requests"><h2 class="arh2">${L('Friend requests', 'Venneanmodninger')}</h2><div class="arnote2">${L('No requests yet. When someone sends you one, it shows up here and in your notifications.', 'Ingen anmodninger endnu. Når nogen sender dig en, kommer den her og i dine notifikationer.')}</div></section>
+    <section class="list arlist" id="requests"><h2 class="arh2">${L('Friend requests', 'Venneanmodninger')}</h2><div class="arnote2">${L('No requests yet.', 'Ingen anmodninger endnu.')}</div></section>
     <section class="list arlist"><h2 class="arh2">${L('Coming with friends', 'Kommer med venner')}</h2>
       ${soon(L('Attendance duel', 'Fremmødeduel'), L('Who trains most times in a week or a month', 'Hvem træner flest gange på en uge eller en måned'))}
       ${soon(L('Strength duel', 'Styrkeduel'), L('Who improves most on a lift you pick', 'Hvem forbedrer sig mest på et løft, I vælger'))}
@@ -6827,11 +6827,11 @@ function weeklySetsHtml() {
   const rows = MUSCLES.filter((m) => m !== 'Cardio' && m !== 'Other').map((m) => ({ m, v: (by[m] || 0) / weeksFrom(since) }));
   if (!rows.some((r) => r.v)) return '';
   const max = 25;
-  return `<section class="list" id="weeklySets"><h2 class="sh">${L('Hard sets per week', 'Hårde sæt om ugen')}</h2><div class="ak" style="padding:4px 0 12px">${weeksFrom(since) < 4 ? L('Per muscle, average since your first workout. A helping muscle gets half a set', 'Pr. muskel, gennemsnit siden din første træning. En hjælpemuskel får et halvt sæt') : L('Per muscle, average of the last 4 weeks. A helping muscle gets half a set', 'Pr. muskel, gennemsnit af de sidste 4 uger. En hjælpemuskel får et halvt sæt')}</div>
+  return `<section class="list" id="weeklySets"><h2 class="sh">${L('Hard sets per week', 'Hårde sæt om ugen')}</h2><div class="ak" style="padding:4px 0 12px">${weeksFrom(since) < 4 ? L('Per muscle, average since your first workout', 'Pr. muskel, gennemsnit siden din første træning') : L('Per muscle, average of the last 4 weeks', 'Pr. muskel, gennemsnit af de sidste 4 uger')}</div>
     ${rows.map((r) => `<div class="row msrow"><span style="width:104px;flex:none">${esc(mName(r.m))}</span>
       <span class="msbar" aria-hidden="true"><span class="msfill${r.v >= 10 ? ' ok' : ''}" style="width:${Math.min(100, r.v / max * 100).toFixed(1)}%"></span><span class="mstick" style="left:${10 / max * 100}%"></span></span>
       <span class="tnum" style="width:36px;text-align:right;flex:none${r.v >= 10 ? ';color:var(--fg)' : ';color:var(--faint)'}" aria-label="${L(`${fmtNum(Math.round(r.v * 10) / 10)} sets per week`, `${fmtNum(Math.round(r.v * 10) / 10)} sæt om ugen`)}">${fmtNum(Math.round(r.v * 10) / 10)}</span></div>`).join('')}
-    <div class="muted small" style="padding-top:12px">${L('The line marks 10 sets. In a 2017 meta-analysis (Schoenfeld, Ogborn &amp; Krieger) 10 or more hard sets per muscle per week gave the most growth.', 'Stregen markerer 10 sæt. I en metaanalyse fra 2017 (Schoenfeld, Ogborn &amp; Krieger) gav 10 eller flere hårde sæt per muskel om ugen mest vækst.')}</div></section>`;
+    <div class="muted small" style="padding-top:12px">${L('The line marks 10 sets a week, linked with the most growth (Schoenfeld and others, 2017).', 'Stregen markerer 10 sæt om ugen, som hænger sammen med mest vækst (Schoenfeld m.fl., 2017).')}</div></section>`;
 }
 const dayKey = (t) => new Date(t).toDateString();
 function calendarHtml() {
@@ -7190,7 +7190,7 @@ const fmtKg = (v) => fmtPlate(v); // a weight to lift or type, never rounded: 31
 const EX_STEPS = [0.5, 1, 1.25, 2, 2.5, 4, 5, 10];
 const exStep = (id) => { const v = (state.exStep || {})[id]; return EX_STEPS.includes(v) ? v : 0; };
 const stepTxt = (id) => (exStep(id) ? fmtKg(exStep(id)) + ' kg' : L('Automatic', 'Automatisk'));
-const stepSheetHtml = (id) => `<h2 id="mt">${L('Weight step', 'Vægtspring')}</h2><p>${esc(exName(id))}. ${L('How much the weight goes up at a time where you train. Used by the target and by + and − on the number pad.', 'Hvor meget vægten går op ad gangen, dér hvor du træner. Bruges i målet og på + og − på taltastaturet.')}</p>
+const stepSheetHtml = (id) => `<h2 id="mt">${L('Weight step', 'Vægtspring')}</h2><p>${esc(exName(id))}. ${L('How much the weight goes up at a time, for the target and + and − on the number pad.', 'Hvor meget vægten går op ad gangen, i målet og på + og − på taltastaturet.')}</p>
     <div class="stepset" id="stepSet">${[0, ...EX_STEPS].map((v) => `<button class="chip${exStep(id) === v ? ' on' : ''}" data-act="stepSet" data-id="${esc(id)}" data-v="${v}" aria-pressed="${exStep(id) === v}">${v ? fmtKg(v) + ' kg' : L('Automatic', 'Automatisk')}</button>`).join('')}</div>
     <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
 const fmtTarget = (t) => (t.kg > 0 ? (t.help ? '−' : '') + fmtKg(t.kg) + ' kg' : 'BW') + ' × ' + t.reps;
@@ -7212,7 +7212,7 @@ function targetOf(exId, range) {
   const S = liftSessions(exId);
   if (!S.length) { // never logged: a starting weight from an imported split, if there is one
     const kg = range && range.kg > 0 ? range.kg : null; if (kg === null) return null;
-    return { kg, reps: range.min || 8, start: true, why: L('Starting weight from the split you imported. Change it if it feels too heavy.', 'Startvægt fra det split, du importerede. Ret den, hvis den føles for tung.') };
+    return { kg, reps: range.min || 8, start: true, why: L('Starting weight from the split you imported.', 'Startvægt fra det split, du importerede.') };
   }
   const dl = deloadInfo(exId, S);
   const last = dl && dl.over ? dl.from : S[S.length - 1]; const r = range && range.min && range.max ? range : exRange(exId);
@@ -7309,11 +7309,11 @@ function vReview() {
       ${gains.length ? gains.map((g) => `<button class="krvg" data-act="openLift" data-id="${esc(g.id)}"><span class="krvgn">${esc(exName(g.id))}</span><span class="krvgs">${esc(fmtSet(g.from, g.id) + ' → ' + fmtSet(g.to, g.id))}</span><span class="krvgp">${fmtPct(g.pct)}</span></button>`).join('') : `<div class="krvbox">${L('Train a lift twice in this period to see it here.', 'Træn et løft to gange i perioden for at se det her.')}</div>`}</section>
     <section id="reviewStalled"><h2 class="kah">${L('Stalled lifts', 'Løft der står stille')}</h2>
       <div class="krvst">${stalled.length ? stalled.map((x) => { const t = nextTarget(x.id), ts = topSet(x.id); return `<button class="krvbox" data-act="openLift" data-id="${esc(x.id)}"><b>${esc(exName(x.id))}</b> ${ts ? esc(fmtSet(ts)) + ' ' : ''}${L('since', 'siden')} ${esc(new Date(x.s.since).toLocaleDateString(LOC(), { day: 'numeric', month: 'long' }))}.${t ? ' ' + L('Try', 'Prøv') + ' ' + esc(fmtTarget(t)) + ' ' + L('next time', 'næste gang') + '.' : ''}</button>`; }).join('')
-        : `<div class="krvbox">${L('Nothing has stalled. Every lift beat its earlier best within its last 4 sessions.', 'Intet står stille. Alle løft har slået deres tidligere bedste inden for de sidste 4 træninger.')}</div>`}</div></section>
+        : `<div class="krvbox">${L('Nothing has stalled.', 'Intet står stille.')}</div>`}</div></section>
     <section id="reviewNext"><h2 class="kah">${L('Work on next', 'Arbejd videre med')}</h2>
       ${low.map((x) => `<div class="krvr2"><span>${esc(mName(x.m))}</span><span>${fmtNum(Math.round(x.v * 10) / 10)} ${L('sets a week', 'sæt om ugen')}</span></div>`).join('')}
       <div class="krvr2"><span>${L('Ready to train now', 'Klar til træning nu')}</span><span style="white-space:normal;max-width:60%;text-align:right">${readyNow.length ? esc(readyNow.map(mName).join(', ')) : '—'}</span></div>
-      <div class="krvnote">${low.length ? L('These muscles got fewer than 10 hard sets a week, the amount linked with the most growth.', 'Disse muskler fik færre end 10 hårde sæt om ugen, den mængde der hænger sammen med mest vækst.') : L('Every muscle got 10 or more hard sets a week.', 'Alle muskler fik 10 eller flere hårde sæt om ugen.')}</div></section>
+      <div class="krvnote">${low.length ? L('Under 10 hard sets a week, the amount linked with the most growth.', 'Under 10 hårde sæt om ugen, den mængde der hænger sammen med mest vækst.') : L('Every muscle got 10 or more hard sets a week.', 'Alle muskler fik 10 eller flere hårde sæt om ugen.')}</div></section>
     <section id="reviewPatterns"><h2 class="kah">${L('Your patterns', 'Dine mønstre')}</h2>
       <div class="krvr2"><span>${L('Busiest day', 'Travleste dag')}</span><span>${esc(DA() ? DAYS_DA[bestDay] : WEEKDAYS[bestDay])} · ${dayN[bestDay]}</span></div>
       <div class="krvr2"><span>${L('Usually trains', 'Træner oftest')}</span><span>${{ m: L('in the morning', 'om morgenen'), a: L('in the afternoon', 'om eftermiddagen'), e: L('in the evening', 'om aftenen') }[todK]}</span></div>
@@ -7714,7 +7714,7 @@ function analysisHtml() {
 }
 const reviewNavHtml = () => `<button class="acard rvcard" data-act="openReview" id="reviewCard">
     <span class="ah"><span class="at">${L('Review', 'Gennemgang')}</span><span class="chev" aria-hidden="true">${ICON.next}</span></span>
-    <span><span class="rvt">${L('Progress across your training', 'Fremgang i hele din træning')}</span><span class="ak">${L('Compare periods and see which exercises to work on next', 'Sammenlign perioder og se, hvilke øvelser du skal arbejde videre med')}</span></span></button>`;
+    <span><span class="rvt">${L('Progress across your training', 'Fremgang i hele din træning')}</span><span class="ak">${L('Compare periods and see what to work on next', 'Sammenlign perioder og se, hvad du skal arbejde videre med')}</span></span></button>`;
 
 /* ---- Training: total, weekly bars, strength over time, every lift ---- */
 let EXL = { items: [], st: { pct: null, count: 0, byId: {} } }; // the lift list behind the search field
@@ -7797,14 +7797,14 @@ function insightsPaneHtml(p, since, W) {
   const ids = Object.keys(A.ex).filter((id) => !isCardio(id)), stalled = stalledIn(p);
   const row = (id, right, sub, cls) => `<button class="lrow" data-act="openLift" data-id="${esc(id)}"><span class="lmain"><span class="lname">${esc(exName(id))}</span><span class="lsub">${sub}</span></span><span class="ld${cls ? ' ' + cls : ''}">${right}</span></button>`;
   const cmp = [[L('Workouts', 'Træninger'), A.n, B.n, (v) => fmtNum(v)], [L('Hard sets', 'Hårde sæt'), A.sets, B.sets, (v) => fmtNum(v)], [L('Volume', 'Volumen'), A.vol, B.vol, (v) => fmtNum(Math.round(v)) + ' kg'], [L('Time', 'Tid'), A.min, B.min, (v) => fmtHM(v)]];
-  return `<div class="insintro"><h2>${L('Find your training patterns', 'Find dine træningsmønstre')}</h2><p>${L('Your biggest gains, your plateaus and how your training compares over time.', 'Din største fremgang, hvor du står stille, og hvordan din træning udvikler sig over tid.')}</p></div>
+  return `<div class="insintro"><h2>${L('Find your training patterns', 'Find dine træningsmønstre')}</h2><p>${L('Gains, plateaus and periods compared.', 'Fremgang, stilstand og perioder sammenlignet.')}</p></div>
     ${patternCardHtml('insPattern')}
     <section class="acard static" id="mvm"><span><span class="at">${L('Month against month', 'Måned mod måned')}</span><span class="ak" style="display:block">${L('Average estimated strength', 'Gennemsnitlig estimeret styrke')}</span></span>${mvm}</section>
     <section class="llist" id="insGains"><div class="lhead"><h2 class="sh">${L('Biggest gains', 'Største fremgang')}</h2></div>
       ${gains.length ? gains.map((g) => row(g.id, esc(fmtPct(g.pct)), esc(fmtSet(g.from, g.id) + ' → ' + fmtSet(g.to, g.id)))).join('') : `<div class="empty">${L('Train a lift twice in this period to see it here.', 'Træn et løft to gange i perioden for at se det her.')}</div>`}</section>
-    <section class="llist" id="insPlateaus"><div class="lhead"><h2 class="sh">${L('Plateaus', 'Står stille')}</h2>${stalled.length ? `<div class="ak" style="margin-top:4px">${L('No progress in 4 sessions. A lighter target helps you break through.', 'Ingen fremgang i 4 træninger. Et lettere mål hjælper dig videre.')}</div>` : ''}</div>
+    <section class="llist" id="insPlateaus"><div class="lhead"><h2 class="sh">${L('Plateaus', 'Står stille')}</h2>${stalled.length ? `<div class="ak" style="margin-top:4px">${L('No progress in 4 sessions. Try a lighter target.', 'Ingen fremgang i 4 træninger. Prøv et lettere mål.')}</div>` : ''}</div>
       ${stalled.length ? stalled.slice(0, ui.plAll ? stalled.length : 5).map((x) => { const t = nextTarget(x.id); return row(x.id, `<span class="acc">${L('try', 'prøv')} ${esc(fmtTarget(t))}</span>`, L('No progress since', 'Ingen fremgang siden') + ' ' + esc(fmtDM(x.s.since))); }).join('')
-        : `<div class="empty">${ids.length ? L('Nothing has stalled. Every lift beat its earlier best within its last 4 sessions.', 'Intet står stille. Alle løft har slået deres tidligere bedste inden for de sidste 4 træninger.') : L('Log a few sessions of a lift to spot plateaus.', 'Log et par træninger af et løft for at se, om noget står stille.')}</div>`}</section>
+        : `<div class="empty">${ids.length ? L('Nothing has stalled.', 'Intet står stille.') : L('Log a few sessions of a lift to spot plateaus.', 'Log et par træninger af et løft for at se, om noget står stille.')}</div>`}</section>
     ${stalled.length > 5 ? `<div class="morewrap" style="margin-top:-12px"><button class="morebtn" data-act="plAll">${ui.plAll ? L('Show fewer', 'Vis færre') : L('Show all', 'Vis alle') + ' ' + stalled.length}</button></div>` : ''}
     <section class="acard static" id="insCompare"><span><span class="at">${L('Against the period before', 'Mod perioden før')}</span><span class="ak" style="display:block">${p === 30 ? esc(L(`${monthLong(now)} against ${monthLong(period(p).before)}`, `${monthLong(now)} mod ${monthLong(period(p).before)}`)) : `${esc(perName(p))} ${L('against', 'mod')} ${esc(periodWord(p))}`}</span></span>
       ${cmp.map(([k, a, b, f]) => { const mx = Math.max(a, full ? b : 0, 1e-9); return `<div class="cmprow"><div class="cmphead"><span>${esc(k)}</span><span><b>${esc(f(a))}</b>${full ? ` <span class="muted">${L('vs', 'mod')} ${esc(f(b))}</span>` : ''}</span></div>
@@ -7916,7 +7916,7 @@ async function shareRemind() {
 }
 function remindHtml() {
   const D = remindDays(); if (!D.length) return '';
-  return `<section class="acard static" id="ptRemind"><div><h2 class="at">${L('A reminder before you train', 'En påmindelse før du træner')}</h2><div class="ak" style="margin-top:6px">${L('Your calendar tells you 30 minutes before your usual time, also when the app is closed. Change or delete it in your calendar.', 'Din kalender siger til 30 minutter før dit sædvanlige tidspunkt, også når appen er lukket. Ret eller slet den i din kalender.')}</div></div>
+  return `<section class="acard static" id="ptRemind"><div><h2 class="at">${L('A reminder before you train', 'En påmindelse før du træner')}</h2><div class="ak" style="margin-top:6px">${L('Your calendar reminds you 30 minutes before your usual time, also when the app is closed.', 'Din kalender minder dig om det 30 minutter før dit sædvanlige tidspunkt, også når appen er lukket.')}</div></div>
       <div>${D.map((q) => `<div class="ptrow"><span class="ptn">${L(WEEKDAYS[q.i], PT_DAY_DA[q.i][0].toUpperCase() + PT_DAY_DA[q.i].slice(1))} ${L('at', 'kl.')} ${q.at}</span><span class="ptv">${L('alert', 'besked')} ${q.al}</span></div>`).join('')}</div>
       <button class="btn" data-act="addRemind">${L('Add to my calendar', 'Læg i min kalender')}</button></section>`;
 }
@@ -7938,7 +7938,7 @@ function ptVerdict(D, F = ptFinds(D)) { // [headline, one line under it]
   const f = F[0], p = (v) => fmtNum(Math.round(Math.abs(v) * 1000) / 10) + '%';
   if (f) return [(f.eff > 0 ? L('Strongest ', 'Stærkest ') : L('Weakest ', 'Svagest ')) + f.name, `${p(f.eff)} ${f.eff > 0 ? L('above', 'over') : L('below', 'under')} ${L('the same lifts at your other workouts', 'de samme løft i dine andre træninger')}`];
   if (ptCompared(D)) return [L('No clear difference', 'Ingen tydelig forskel'), L('Nothing stands out from your normal ups and downs yet', 'Intet skiller sig ud fra dine normale udsving endnu')];
-  return [L('Too early to compare', 'For tidligt at sammenligne'), L('Train the same lifts at different times or days to see where you are strongest', 'Træn de samme løft på forskellige tidspunkter eller dage for at se, hvor du er stærkest')];
+  return [L('Too early to compare', 'For tidligt at sammenligne'), L('Train the same lifts at different times and days to compare', 'Træn de samme løft på forskellige tidspunkter og dage for at sammenligne')];
 }
 function patternCardHtml(id) { // on the Analysis overview and in Training › Insights
   const v = ptVerdict(ptData());
@@ -7963,7 +7963,7 @@ function vPatterns() {
   const strip = `<div class="ptweek" role="img" aria-label="${esc(B.share.map((x, i) => ptDayName(i) + ' ' + Math.round(x * 100) + '%' + (x && B.times[i] && B.times[i].steady ? ' ' + B.times[i].at : '')).join(', '))}">${B.share.map((x, i) => `<span class="${B.usual.includes(i) ? 'on' : ''}"><i><b style="height:${Math.round(x * 100)}%"></b></i><em>${L(WEEKDAYS[i].slice(0, 3), PT_DAY_DA[i].slice(0, 3))}</em><small>${x && B.times[i] && B.times[i].steady ? B.times[i].at : ''}</small></span>`).join('')}</div>`;
   return `<main class="screen apage" id="patternsPage">${pageHead(L('Training pattern', 'Træningsmønster'))}
     <section class="acard static" id="ptHabit"><div><h2 class="at">${esc(ptHabitText(B))}</h2><div class="ak" style="margin-top:6px">${B.ready ? `${wk} ${wk === '1' ? L('workout', 'træning') : L('workouts', 'træninger')} ${L(`a week, last ${B.weeks} weeks`, `om ugen, sidste ${B.weeks} uger`)}`
-      : L('Your habits show after 6 workouts over 2 weeks, and start over after a break of 3 weeks', 'Dine vaner vises efter 6 træninger over 2 uger og begynder forfra efter en pause på 3 uger')}</div></div>${B.n ? strip + `<span class="ak">${L('How often you train each day, and your usual start time', 'Hvor ofte du træner hver dag, og hvornår du plejer at starte')}</span>` : ''}</section>
+      : L('Your habits show after 6 workouts over 2 weeks', 'Dine vaner vises efter 6 træninger over 2 uger')}</div></div>${B.n ? strip + `<span class="ak">${L('How often you train each day, and your usual start time', 'Hvor ofte du træner hver dag, og hvornår du plejer at starte')}</span>` : ''}</section>
     ${remindHtml()}
     <section class="acard static" id="ptBest"><div><h2 class="at">${ptEsc(v[0])}</h2><div class="ak" style="margin-top:6px">${esc(v[1])}</div></div>
       ${more.length ? `<div>${more.map((f) => `<div class="ptrow"><span class="ptn">${ptEsc((f.eff > 0 ? L('Stronger ', 'Stærkere ') : L('Weaker ', 'Svagere ')) + f.name)}</span><span class="ptv${f.eff > 0 ? ' pos' : ''}">${esc(fmtPct(f.eff))}</span></div>`).join('')}</div>` : ''}</section>
@@ -7989,7 +7989,7 @@ function vMuscles() {
     <section id="trainSplit" class="secg"><h2 class="sh">${L('Training split', 'Træningsfordeling')}</h2>${splitDonutHtml(split, animIf('donut', p))}</section>
     <button class="acard" data-act="openAn" data-s="readiness" id="recCard">
       <span class="ah"><span class="at">${L('Muscle recovery', 'Muskelrestitution')}</span><span class="ah2"><span class="rdmini">${rd.pct}%</span><span class="chev" aria-hidden="true">${ICON.next}</span></span></span>
-      <span class="ak">${L('See how ready each muscle is, estimated from your logged sets, with a breakdown by muscle group.', 'Se hvor klar hver muskel er, skønnet ud fra dine sæt, opdelt på muskelgrupper.')}</span></button>
+      <span class="ak">${L('How ready each muscle is, from your logged sets.', 'Hvor klar hver muskel er, ud fra dine sæt.')}</span></button>
     ${weeklySetsHtml()}
     ${exGroupsHtml(G.groups)}
   </main>`;
@@ -8022,7 +8022,7 @@ function vReadiness() {
     ${state.history.length ? `<div class="krcl" id="recRows">${rows}</div>` : `<div class="krvbox" style="margin-top:12px">${L('Log a workout to see how your muscles recover.', 'Log en træning for at se, hvordan dine muskler restituerer.')}</div>`}
     ${recoveryHtml()}
     <section class="krvbox krcready" id="readyCard"><span class="kak">${L('Muscle readiness', 'Muskelparathed')}</span><span class="krcpct"><span class="cu" id="readyPct">${rd.pct}</span>%</span></section>
-    <p class="krvnote" style="margin:8px 0 0">${L(`Readiness is the average recovery of your ${BODY_MUSCLES.length} muscle groups. Each muscle needs 24 hours plus 6 per hard set, more if it was more than you are used to, plus half of any rest still left from before: between 24 and 96 hours.`, `Parathed er gennemsnittet af restitutionen i dine ${BODY_MUSCLES.length} muskelgrupper. Hver muskel skal bruge 24 timer plus 6 pr. hårdt sæt, mere hvis det var mere, end du er vant til, plus halvdelen af den hvile, der stadig mangler fra før: mellem 24 og 96 timer.`)}</p>
+    <p class="krvnote" style="margin:8px 0 0">${L(`The average recovery of your ${BODY_MUSCLES.length} muscle groups.`, `Gennemsnittet af restitutionen i dine ${BODY_MUSCLES.length} muskelgrupper.`)}</p>
   </main>`;
 }
 
@@ -8248,7 +8248,7 @@ function vWeights() { // every weigh-in, newest first
     <section><span class="kabig cu">${l ? fmtNum(l.kg) + ' kg' : '—'}</span>${trendTxt() ? `<div class="krvnote" id="trendLine">${esc(trendTxt())}</div>` : ''}
       <div class="kachips wchips" role="group" aria-label="${L('Period', 'Periode')}">${[[30, L('Month', 'Måned')], [90, L('3 mo', '3 mdr')], [365, L('Year', 'År')], [0, L('All', 'Alt')]].map(([v, n]) => `<button class="kachip" data-act="bpRange" data-r="${v}" aria-pressed="${r === v}">${n}</button>`).join('')}</div>
       ${inW.length > 1 ? weightLineSvg(inW, Math.min(chartW(), 390), '') : `<div class="kbnochart">${L('Fewer than two weigh-ins in this period', 'Færre end to vejninger i perioden')}</div>`}
-      ${ws.length > 2 ? `<div class="krvnote">${L('Dots are your weigh-ins. The line is evened out, so a day with more water or food does not count for much.', 'Prikkerne er dine vejninger. Kurven er udjævnet, så en dag med mere vand eller mad ikke betyder så meget.')}</div>` : ''}</section>
+      ${ws.length > 2 ? `<div class="krvnote">${L('Dots are weigh-ins. The line is evened out, so one heavy day counts little.', 'Prikkerne er vejninger. Kurven er udjævnet, så én tung dag betyder lidt.')}</div>` : ''}</section>
     <button class="btn" data-act="weighOpen" id="weighNew">${L('Log your weight', 'Log din vægt')}</button>
     <h2 class="kah">${L('Weigh-ins', 'Vejninger')}</h2>
     <section class="kbmeas" id="weighList">${show.slice().reverse().map((w) => `<button class="kbmrow" data-act="weighOpen" data-t="${w.t}"><span class="lmain"><span class="mk">${esc(fmtDate(w.t))}</span></span><span class="mv">${fmtNum(w.kg)} kg</span><span class="chev" aria-hidden="true">${svg('<path d="M9 5l7 7-7 7"/>', 16, 1.8)}</span></button>`).join('') || `<div class="kbnochart">${L('No weigh-ins yet', 'Ingen vejninger endnu')}</div>`}</section>
@@ -8341,13 +8341,13 @@ const strDay = (v) => (/^\d{4}-\d\d-\d\d$/.test(v || '') ? startOfDay(new Date(v
 function vPause() {
   const d = ui.pause || (ui.pause = { id: null, why: '', from: dayStr(Date.now()), to: '' }), now = pauseNow(), list = (state.breaks || []).slice().sort((a, b) => b.from - a.from);
   return `<main class="screen sx" id="pausePage">${sxTop(backLabel(L('Back', 'Tilbage')))}
-    <h1 class="title sxt">${L('Pause', 'Pause')}</h1><div class="sxlead">${L('For a holiday, illness or an injury. Your streak stays, reminders keep quiet, and your first workouts back start lighter.', 'Til ferie, sygdom eller en skade. Din streak bliver stående, påmindelserne er stille, og de første træninger tilbage starter lettere.')}</div>
+    <h1 class="title sxt">${L('Pause', 'Pause')}</h1><div class="sxlead">${L('For holiday, illness or injury. Your streak stays, reminders go quiet, and you start lighter after.', 'Til ferie, sygdom eller skade. Din streak bliver, påmindelser tier, og du starter lettere bagefter.')}</div>
     ${now && !d.id ? `${sxH('Right now', 'Lige nu')}${sxG(`${sxRow({ act: 'pauseEdit', attrs: ` data-id="${esc(now.id)}"`, id: 'pauseNowRow', t: L(...PAUSE_WHY[now.why]), s: esc(pauseSpan(now)), v: L('Change', 'Ret') })}`)}<div class="sxgap"></div><button class="btn" data-act="pauseStop" id="pauseStop">${L('I am back', 'Jeg er tilbage')}</button>`
       : `${sxH(d.id ? 'Change the pause' : 'New pause', d.id ? 'Ret pausen' : 'Ny pause')}
     <div class="seg" role="group" aria-label="${L('Why', 'Hvorfor')}" id="pauseWhy">${Object.entries(PAUSE_WHY).map(([k, v]) => `<button data-act="pauseWhy" data-k="${k}" aria-pressed="${d.why === k}">${L(...v)}</button>`).join('')}</div>
     <div class="pausedays"><label for="pauseFrom"><span class="label">${L('First day', 'Første dag')}</span><input id="pauseFrom" class="text" type="date" data-input="pauseField" data-change="pauseField" data-f="from" value="${esc(d.from)}"></label>
       <label for="pauseTo"><span class="label">${L('Last day', 'Sidste dag')}</span><input id="pauseTo" class="text" type="date" data-input="pauseField" data-change="pauseField" data-f="to" value="${esc(d.to)}"></label></div>
-    <p class="sxnote">${L('Leave the last day empty if you do not know yet. The pause then ends when you save your next workout.', 'Lad den sidste dag stå tom, hvis du ikke kender den endnu. Så slutter pausen, når du gemmer din næste træning.')}</p>
+    <p class="sxnote">${L('No last day? Then the pause ends with your next workout.', 'Ingen sidste dag? Så slutter pausen med din næste træning.')}</p>
     <button class="btn" data-act="pauseSave" id="pauseSave">${d.id ? L('Save', 'Gem') : L('Save pause', 'Gem pause')}</button>${d.id ? `<button class="btn-quiet danger" data-act="pauseDelete" data-id="${esc(d.id)}" id="pauseDelete">${L('Delete pause', 'Slet pause')}</button><button class="btn-quiet" data-act="pauseNew">${L('Cancel', 'Annuller')}</button>` : ''}`}
     ${!d.id && list.filter((p) => p !== now).length ? `${sxH('Your pauses', 'Dine pauser')}${sxG(list.filter((p) => p !== now).map((p) => sxRow({ act: 'pauseEdit', attrs: ` data-id="${esc(p.id)}"`, t: L(...PAUSE_WHY[p.why]) + (p.from > Date.now() ? ', ' + L('planned', 'planlagt') : ''), s: esc(pauseSpan(p)) })).join(''), 'pauseList')}` : ''}
   </main>`;
@@ -8489,7 +8489,7 @@ function sumMusclesHtml(w) {
     <div class="resthead" id="restHead">${last > now ? `<span class="rhbig">${esc(fmtRestFor(last - now, true))}</span><span class="rhtxt">${L('until everything you trained today is recovered', 'til alt, du trænede i dag, er restitueret')} · ${esc(fmtWhen(last))}</span>` : `<span class="rhbig">${L('Ready', 'Klar')}</span><span class="rhtxt">${L('The muscles you trained are already recovered', 'Musklerne du trænede, er allerede restitueret')}</span>`}</div>
     <div class="bmwrap">${bodyMapHtml(fill, L('Trained today: ', 'Trænet i dag: ') + ms.map(mName).join(', '), 'sumMap')}</div>
     <div class="list">${ms.map(row).join('')}</div>
-    <p class="muted small" style="margin:0">${L('Other muscles are free to train. Each time comes from your hard sets today, what you are used to, and rest still left from earlier workouts. Bars run from 0 to 96 hours.', 'Andre muskler kan du træne frit. Hver tid kommer fra dine hårde sæt i dag, hvad du er vant til, og hvile, der stadig mangler fra tidligere træninger. Bjælkerne går fra 0 til 96 timer.')}</p></section>`;
+    <p class="muted small" style="margin:0">${L('Other muscles are free to train.', 'Andre muskler kan du træne frit.')}</p></section>`;
 }
 // after a workout: your weekly goal and your own goals, with what this workout added
 function sumGoalsHtml(S, w) {
@@ -8583,7 +8583,7 @@ function vEditProfile() {
     <section id="avatarEdit"><div class="label">${L('Profile picture', 'Profilbillede')}</div>
       <div class="avedit"><button class="avbtn" data-act="avatarMenu" aria-label="${avatar ? L('Change or remove your profile picture', 'Skift eller fjern dit profilbillede') : L('Add a profile picture', 'Tilføj et profilbillede')}"><span class="avatar big${avatar ? ' has' : ''}">${avatarFace(s.name)}</span></button>
         <div class="aveditr"><div style="display:flex;gap:16px;flex-wrap:wrap"><button class="link" data-act="pickAvatar">${avatar ? L('Change photo', 'Skift billede') : L('+ Add a photo', '+ Tilføj et billede')}</button>${avatar ? `<button class="link-muted" data-act="askRemoveAvatar">${L('Remove photo', 'Fjern billede')}</button>` : ''}</div>
-        <div class="muted small">${L(`JPEG, PNG, WebP or HEIC, up to ${AVATAR_MAX_MB} MB. Kept only on this device, and only leaves it if you export your whole profile.`, `JPEG, PNG, WebP eller HEIC, op til ${AVATAR_MAX_MB} MB. Gemmes kun på denne enhed og forlader den kun, hvis du eksporterer hele din profil.`)}</div></div></div></section>
+        <div class="muted small">${L(`JPEG, PNG, WebP or HEIC, up to ${AVATAR_MAX_MB} MB. Stays on this device unless you export your profile.`, `JPEG, PNG, WebP eller HEIC, op til ${AVATAR_MAX_MB} MB. Bliver på denne enhed, medmindre du eksporterer din profil.`)}</div></div></div></section>
     <section><label class="label" for="puser">${L('Username', 'Brugernavn')}</label>
       <div class="atfield"><span aria-hidden="true">@</span><input id="puser" class="text" maxlength="21" autocapitalize="none" spellcheck="false" data-input="profUser" value="${esc(ui.profUser)}"></div>
       <div class="muted small">${L('When accounts arrive, we check that no one else has it.', 'Når der kommer konti, tjekker vi, at ingen andre har det.')}</div></section>
@@ -8596,13 +8596,13 @@ function vEditProfile() {
       <label class="label" for="pgym" style="margin-top:8px">${L('Gym', 'Center')}</label><input id="pgym" class="text" maxlength="40" data-input="profGym" placeholder="${L('Where you train', 'Hvor du træner')}" value="${esc(ui.profGym)}">
       <label class="label" for="pcity" style="margin-top:8px">${L('City', 'By')}</label><input id="pcity" class="text" maxlength="40" data-input="profCity" placeholder="${L('Your city', 'Din by')}" value="${esc(ui.profCity)}"></section>
     <section class="list" id="privacyEdit"><div class="label">${L('Privacy', 'Privatliv')}</div>
-      <div class="row"><div><div>${L('Private profile', 'Privat profil')}</div><div class="sub">${L('Only friends see your workouts, ranks and stats. Others see your name, picture and gym, and can send a friend request.', 'Kun venner ser dine træninger, ranks og tal. Andre ser dit navn, billede og center og kan sende en venneanmodning.')}</div></div>${switchHtml(ui.profPriv.private, 'profPrivate', L('Private profile', 'Privat profil'))}</div>
+      <div class="row"><div><div>${L('Private profile', 'Privat profil')}</div><div class="sub">${L('Only friends see your workouts, ranks and stats. Others see your name, picture and gym.', 'Kun venner ser dine træninger, ranks og tal. Andre ser dit navn, billede og center.')}</div></div>${switchHtml(ui.profPriv.private, 'profPrivate', L('Private profile', 'Privat profil'))}</div>
       </section>
     <section class="list" id="whoEdit"><div class="label">${L('Who sees what', 'Hvem ser hvad')}</div>
       ${Object.keys(PRIV_ITEMS).map((k) => { const v = whoNow(k), l = L(PRIV_ITEMS[k], PRIV_DA[k]);
         return `<div class="row whorow"><span class="whol">${l}</span><div class="seg wseg" role="group" aria-label="${esc(L(`Who sees ${PRIV_ITEMS[k].toLowerCase()}`, `Hvem ser ${PRIV_DA[k].toLowerCase()}`))}">${WHO_OPTS.map(([o, en, da]) => { const off = o === 'all' && ui.profPriv.private;
           return `<button data-act="profWho" data-k="${k}" data-v="${o}" aria-pressed="${v === o}"${off ? ' disabled aria-disabled="true"' : ''}>${L(en, da)}</button>`; }).join('')}</div></div>`; }).join('')}
-      <div class="muted small" style="padding-top:8px" id="whoNote">${ui.profPriv.private ? L('Your profile is private, so only friends can see anything. Your name, picture and username are always shown, so people know it is you.', 'Din profil er privat, så kun venner kan se noget. Dit navn, billede og brugernavn vises altid, så folk ved, det er dig.') : L('Everyone means anyone who finds you; friends always see what everyone sees. Your name, picture and username are always shown, so people know it is you.', 'Alle betyder alle, der finder dig; venner ser altid det, alle ser. Dit navn, billede og brugernavn vises altid, så folk ved, det er dig.')}</div></section>
+      <div class="muted small" style="padding-top:8px" id="whoNote">${ui.profPriv.private ? L('Private: only friends see anything. Your name, picture and username always show.', 'Privat: kun venner ser noget. Dit navn, billede og brugernavn vises altid.') : L('Friends always see what everyone sees. Your name, picture and username always show.', 'Venner ser altid det, alle ser. Dit navn, billede og brugernavn vises altid.')}</div></section>
     <section><label class="label" for="pcountry">${L('Country', 'Land')}</label>
       <div style="display:flex;align-items:center;gap:12px"><span id="countryFlag" style="display:flex">${flagSvg(ui.profCountry, 30)}</span><select id="pcountry" class="text" style="max-width:none;flex:1" data-change="profCountry">${countryOptions(ui.profCountry)}</select></div></section>
     <section><button class="btn" data-act="saveProfile">${L('Save', 'Gem')}</button></section></main>`;
@@ -8732,10 +8732,10 @@ const MOTIONS = () => [['on', L('On', 'Til')], ['less', L('Reduced', 'Reduceret'
 function vSetLook() { const s = state.settings; return setPage('setLook', `${sxH('Light or dark', 'Lys eller mørk')}<div id="appearance"><div class="seg" role="group" aria-label="${L('Appearance', 'Udseende')}">${[['dark', L('Dark', 'Mørk')], ['light', L('Light', 'Lys')], ['auto', L('Automatic', 'Automatisk')]].map(([v, l]) => `<button data-act="setTheme" data-v="${v}" aria-pressed="${(s.theme || 'dark') === v}">${l}</button>`).join('')}</div>
       <p class="sxnote">${L('Automatic follows your phone’s light or dark mode', 'Automatisk følger telefonens lyse eller mørke tilstand')}</p></div>
     ${sxH('Animations', 'Animationer')}<div id="motionRow"><div class="seg" role="group" aria-label="${L('Animations', 'Animationer')}">${MOTIONS().map(([v, l]) => `<button data-act="setMotion" data-v="${v}" aria-pressed="${motionMode() === v}">${l}</button>`).join('')}</div>
-      <p class="sxnote">${{ on: L('Everything moves, also when Reduce Motion is on in your phone’s settings', 'Alt bevæger sig, også når Reducer bevægelse er slået til i telefonens indstillinger'), less: L('Screens fade instead of sliding, numbers do not count up, and there is no confetti', 'Skærme toner i stedet for at glide, tal tæller ikke op, og der er ingen konfetti'), system: L('Reduced when Reduce Motion is on in your phone’s settings', 'Reduceret, når Reducer bevægelse er slået til i telefonens indstillinger') }[motionMode()]}</p></div>`); }
+      <p class="sxnote">${{ on: L('Everything moves, also with Reduce Motion on', 'Alt bevæger sig, også med Reducer bevægelse slået til'), less: L('Screens fade, numbers do not count up, no confetti', 'Skærme toner, tal tæller ikke op, ingen konfetti'), system: L('Reduced when Reduce Motion is on', 'Reduceret, når Reducer bevægelse er slået til') }[motionMode()]}</p></div>`); }
 // each language is written in its own, and Settings shows it with a globe, so you can find back from the wrong one
 function vSetLang() { return setPage('setLang', `${sxH('App language', 'Appens sprog')}<div class="seg" id="langSeg" role="group" aria-label="Sprog / Language">${[['da', 'Dansk'], ['en', 'English']].map(([v, l]) => `<button data-act="setLang" data-v="${v}" lang="${v}" aria-pressed="${(DA() ? 'da' : 'en') === v}">${l}</button>`).join('')}</div>
-      <p class="sxnote">${L('Exercises and ranks keep their English names. What you have named yourself is not changed', 'Øvelser og ranks beholder deres engelske navne. Det, du selv har givet navn, ændres ikke')}</p>`); }
+      <p class="sxnote">${L('Exercises and ranks keep their English names', 'Øvelser og ranks beholder deres engelske navne')}</p>`); }
 function vSetUnits() { return setPage('setUnits', `${sxG(`${sxRow({ t: L('Weight', 'Vægt'), v: 'kg' })}${sxRow({ t: L('Body', 'Krop'), v: 'cm' })}${sxRow({ t: L('Week starts', 'Ugen starter'), v: L('Monday', 'Mandag') })}`)}`); }
 function vSetTraining() {
   const s = state.settings, R = s.rest;
@@ -8743,7 +8743,7 @@ function vSetTraining() {
       ${sxRow({ act: 'openRest', id: 'restDefaultRow', t: L('Default', 'Standard'), v: restTxt(R.secs) })}
       ${sxRow({ t: L('Sound and vibration', 'Lyd og vibration'), sw: switchHtml(R.sound, 'restSound', L('Sound and vibration', 'Lyd og vibration')) })}`)}
     ${sxH('Logging', 'Logning')}${sxG(`${sxRow({ id: 'numpadRow', t: L('Number pad', 'Taltastatur'), s: L('In place of the keyboard in a workout', 'I stedet for tastaturet under træningen'), sw: switchHtml(padOn(), 'toggleNumpad', L('Number pad', 'Taltastatur')) })}
-      ${sxRow({ id: 'awakeRow', t: L('Keep the screen on', 'Hold skærmen tændt'), s: awakeCan() ? L('In a workout, so you see the rest timer', 'Under træningen, så du kan se pausetimeren') : L('This phone or browser cannot do it. On iPhone it takes iOS 18.4', 'Denne telefon eller browser kan det ikke. På iPhone kræver det iOS 18.4'), sw: switchHtml(awakeOn(), 'toggleAwake', L('Keep the screen on', 'Hold skærmen tændt')) })}
+      ${sxRow({ id: 'awakeRow', t: L('Keep the screen on', 'Hold skærmen tændt'), s: awakeCan() ? L('In a workout, so you see the rest timer', 'Under træningen, så du kan se pausetimeren') : L('Not on this phone. iPhone needs iOS 18.4', 'Ikke på denne telefon. iPhone kræver iOS 18.4'), sw: switchHtml(awakeOn(), 'toggleAwake', L('Keep the screen on', 'Hold skærmen tændt')) })}
       ${sxRow({ t: 'Apple Health', s: L('Works in the iPhone app', 'Virker i iPhone-appen'), sw: switchHtml(s.health, 'toggleHealth', 'Apple Health') })}`)}
     ${sxH('Rest', 'Hvile')}${sxG(sxRow({ id: 'recWarnRow', t: L('Warn when muscles need rest', 'Advar, når muskler skal hvile'), s: L('Before a workout whose muscles are not fully recovered', 'Før en træning, hvis muskler ikke er helt restituerede'), sw: switchHtml(s.recWarn !== false, 'toggleRecWarn', L('Warn when muscles need rest', 'Advar, når muskler skal hvile')) }))}
     ${sxH('Pause', 'Pause')}${sxG(sxRow({ act: 'openPause', id: 'pauseRow', t: L('Holiday, ill or injured', 'Ferie, syg eller skadet'), v: pauseNow() ? L('On', 'Til') : '' }))}
@@ -8755,14 +8755,14 @@ function vSetTraining() {
 const phonePerm = () => (typeof Notification === 'undefined' ? 'none' : Notification.permission);
 function phoneNotifyRow() {
   const p = phonePerm(), v = { granted: L('Allowed', 'Tilladt'), denied: L('Off on this phone', 'Slået fra på telefonen'), default: L('Not asked yet', 'Ikke spurgt endnu'), none: L('Add to Home Screen first', 'Føj til hjemmeskærm først') }[p];
-  return `${sxH('On your phone', 'På din telefon')}${sxG(sxRow({ act: 'phoneNotify', id: 'phoneNotify', t: L('Phone notification settings', 'Telefonens notifikationsindstillinger'), s: L('Whether KAJZEN may show notifications at all', 'Om KAJZEN overhovedet må vise notifikationer'), v }))}`;
+  return `${sxH('On your phone', 'På din telefon')}${sxG(sxRow({ act: 'phoneNotify', id: 'phoneNotify', t: L('Phone notification settings', 'Telefonens notifikationsindstillinger'), s: L('Whether KAJZEN may notify you', 'Om KAJZEN må sende dig notifikationer'), v }))}`;
 }
 function vSetNotify() { return setPage('setNotify', `${phoneNotifyRow()}${sxH('In the app', 'I appen')}${sxG(Object.entries(NOTE_KINDS).map(([k, v]) => sxRow({ t: DA() && v.da ? v.da[0] : v.name, s: DA() && v.da ? v.da[1] : v.desc, v: v.soon ? L('Soon', 'Snart') : null, sw: v.soon ? '' : switchHtml(notifyOn(k), 'toggleNotify" data-k="' + k, DA() && v.da ? v.da[0] : v.name) })).join(''), 'notifySettings')}
-    ${sxH('Before you train', 'Før du træner')}${sxG(sxRow({ act: 'openAn', attrs: ' data-s="patterns"', id: 'remindRow', t: L('Reminder in your calendar', 'Påmindelse i din kalender'), s: remindDays().length ? L('30 minutes before your usual time', '30 minutter før dit sædvanlige tidspunkt') : L('When the app knows your usual days: after 6 workouts over 2 weeks', 'Når appen kender dine faste dage: efter 6 træninger over 2 uger') }))}`); }
+    ${sxH('Before you train', 'Før du træner')}${sxG(sxRow({ act: 'openAn', attrs: ' data-s="patterns"', id: 'remindRow', t: L('Reminder in your calendar', 'Påmindelse i din kalender'), s: remindDays().length ? L('30 minutes before your usual time', '30 minutter før dit sædvanlige tidspunkt') : L('After 6 workouts over 2 weeks', 'Efter 6 træninger over 2 uger') }))}`); }
 function vSetData() {
   const n = state.lib.filter((x) => x.custom && !x.hidden).length;
   return setPage('setData', `<div id="dataSettings"><button class="sxtk" data-act="importClick" id="importTicket">      <span class="sxtkh"><span class="sxtki">${svg('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>', 22, 1.8)}</span><span class="sxtkt"><b>${L('Import from Hevy or Strong', 'Importér fra Hevy eller Strong')}</b><span>${L('Your history, your split and your punches', 'Din historik, dit split og dine klip')}</span></span></span>
-      <span class="sxtkcut" aria-hidden="true"><span class="sxtkn l"></span><span class="sxtkn r"></span><span class="sxtkl"></span></span><span class="sxtkp">${L('Every day in your import is a punch on your card, and a full card gives you the next.', 'Hver dag, du importerer, er et klip i dit kort, og et fuldt kort giver dig det næste.')}</span></button>
+      <span class="sxtkcut" aria-hidden="true"><span class="sxtkn l"></span><span class="sxtkn r"></span><span class="sxtkl"></span></span><span class="sxtkp">${L('Every day you import is a punch on your card.', 'Hver dag, du importerer, er et klip i dit kort.')}</span></button>
     ${sxH('Your exercises', 'Dine øvelser')}${sxG(`${sxRow({ act: 'openMyEx', t: L('Your custom exercises', 'Dine egne øvelser'), v: n })}${sxRow({ act: 'newCustom', t: L('Make an exercise', 'Lav en øvelse'), v: '' })}`)}
     ${sxH('Server', 'Server')}${sxG(`${sxRow({ act: 'serverBackup', id: 'serverBackupRow', t: L('Server backup', 'Backup på server'), s: L('Your own server, only when you choose it', 'Din egen server, kun når du vælger det') })}`)}
     ${sxH('Your whole profile', 'Hele din profil')}${sxG(`${sxRow({ act: 'askExportProfile', id: 'exportProfileRow', t: L('Export your whole profile', 'Eksportér hele din profil'), s: L('Workouts, splits, weight, goals and pictures in one file', 'Træninger, splits, vægt, mål og billeder i én fil') })}${sxRow({ act: 'pickProfileFile', id: 'restoreProfileRow', t: L('Restore from a file', 'Gendan fra en fil'), s: L('On a new phone, or if the app was deleted', 'På en ny telefon, eller hvis appen blev slettet') })}`, 'profileFileBox')}
@@ -8771,7 +8771,7 @@ function vSetData() {
 }
 function vSetSetup() { const t = TOUR.filter(tourTried).length; return setPage('setSetup', `${sxG(`${sxRow({ act: 'tourReplay', id: 'tourReplay', t: L('Take the tour', 'Tag rundvisningen'), s: L(`${t} of ${TOUR.length} things tried`, `${t} af ${TOUR.length} ting prøvet`) })}
       ${sxRow({ act: 'cardIntro', id: 'cardIntroRow', t: L('Watch the card intro', 'Se kort-introen'), s: L('From Galaxy down to your card', 'Fra Galakse ned til dit kort') })}
-      ${sxRow({ act: 'openCardGuide', id: 'cardGuideRow', t: L('How your card works', 'Sådan virker dit kort'), s: L('What everything on it means, front and back', 'Hvad det hele på det betyder, for og bag') })}
+      ${sxRow({ act: 'openCardGuide', id: 'cardGuideRow', t: L('How your card works', 'Sådan virker dit kort'), s: L('Front and back explained', 'For- og bagside forklaret') })}
       ${sxRow({ act: 'askRedoSetup', t: L('Go through setup again', 'Gennemgå opsætningen igen'), s: L('Name, username, country and goal', 'Navn, brugernavn, land og mål') })}`)}`); }
 function vSetPrivacy() {
   const f = privacy().friends, n = WHO_ITEMS.filter(([k]) => f[k]).length, all = WHO_ITEMS.length;
@@ -8788,7 +8788,7 @@ function vWhoSees() {
   const f = privacy().friends;
   return `<main class="screen sx" id="whoSees">${sxTop(backLabel(L('Privacy', 'Privatliv')))}
     <h1 class="title sxt">${L('What friends see', 'Hvad venner ser')}</h1>
-    <p class="sxlead">${L('You choose. Your card front is always shown to friends', 'Du vælger. Forsiden af dit kort vises altid for venner')}</p>
+    <p class="sxlead">${L('Friends always see your card front', 'Venner ser altid forsiden af dit kort')}</p>
     <div class="sxwcard kpriv">${cardFront(cardInfo(), { cls: 'small', noRank: !f.ranks, workoutsHtml: f.workouts ? null : '–', streakHtml: f.workouts ? null : '–', label: L('Your card, as friends see it', 'Dit kort, som venner ser det') })}</div>
     ${sxH('Shown to friends', 'Vist for venner')}${sxG(WHO_ITEMS.filter((x) => x[3]).map(whoRow).join(''), 'friendsSee')}
     <p class="sxnote">${L('Body weight is off from the start', 'Kropsvægt er slået fra fra start')}</p>
@@ -8997,7 +8997,7 @@ function showSheetHtml() {
   const got = topBadges(), on = chosenBadges(), lift = state.settings.showLift === 'fav' ? 'fav' : 'strong';
   return `<h2 id="mt">${L('Your showcase', 'Fremhævet på din profil')}</h2>
     <h3 class="kah">${L('Exercise', 'Øvelse')}</h3><div class="seg" role="group" aria-label="${L('Exercise', 'Øvelse')}">${[['strong', L('Strongest', 'Stærkeste')], ['fav', L('Most trained', 'Mest trænede')]].map(([v, l]) => `<button data-act="showLiftPick" data-v="${v}" aria-pressed="${lift === v}">${l}</button>`).join('')}</div>
-    ${strongestLift() ? '' : `<p class="krvnote">${L('Your strongest comes from your ranks: add your weight and sex, and lift one of the ranked exercises. Until then the one you train most shows.', 'Din stærkeste kommer fra dine ranks: tilføj vægt og køn, og løft en af øvelserne med rank. Indtil da vises den, du træner mest.')}</p>`}
+    ${strongestLift() ? '' : `<p class="krvnote">${L('Strongest needs a rank: add your weight and sex, and lift a ranked exercise. Until then your most trained shows.', 'Stærkeste kræver en rank: tilføj vægt og køn, og løft en øvelse med rank. Indtil da vises din mest trænede.')}</p>`}
     <h3 class="kah">${L('Achievements', 'Præstationer')}</h3>
     ${got.length ? `<p class="krvnote" id="showNote" role="status">${showNote(on.length)}</p><div class="kpick" id="showPick">${got.map((b) => { const k = on.indexOf(b.id); return `<button data-act="showPick" data-id="${b.id}" aria-pressed="${k >= 0}">${stampFace(b, true, 60)}<i aria-hidden="true">${ICON.check}</i><span>${esc(badgeName(b))}</span></button>`; }).join('')}</div>` : `<p class="krvnote">${L('Your first achievement comes with your first workout.', 'Din første præstation kommer med din første træning.')}</p>`}
     <button class="btn" data-act="modalCancel">${L('Done', 'Færdig')}</button>`;
@@ -9084,7 +9084,7 @@ function vBadges() {
   const n = BADGES.filter((b) => state.badges[b.id]).length, f = ui.badgeKind || 'all', c = cardInfo();
   const list = badgeShowList(f), more = f === 'all' && list.length < BADGES.length;
   return `<main class="screen k42 kbg" id="badgesPage">${kBack(L('Profile', 'Profil'))}
-    <header><h1 class="title">${L('Achievements', 'Præstationer')}</h1><div class="kintro">${L(`${n} of ${BADGES.length} unlocked. Each one is a stamp on your card`, `${n} af ${BADGES.length} låst op. Hver af dem er et stempel på dit kort`)}</div></header>
+    <header><h1 class="title">${L('Achievements', 'Præstationer')}</h1><div class="kintro">${L(`${n} of ${BADGES.length} unlocked`, `${n} af ${BADGES.length} låst op`)}</div></header>
     <div class="kbgchips" role="group" aria-label="${L('Show', 'Vis')}">${BADGE_KINDS().map(([k, l]) => `<button class="kachip" data-act="badgeKind" data-k="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
     <section><button class="vh" id="badgeReplay" data-act="badgeReplay">${L('Your stamps. Tap to stamp them again', 'Dine stempler. Tryk for at stemple dem igen')}</button><div class="bgrid kstgrid" id="allBadges" data-act="badgeReplay" title="${L('Tap to stamp them again', 'Tryk for at stemple dem igen')}">${list.map(stampHtml).join('')}</div>${more || (f === 'all' && ui.badgeFull) ? `<button class="kbgmore" data-act="badgeFull">${ui.badgeFull ? L('Show your best', 'Vis dine bedste') : L(`See all ${BADGES.length}`, `Se alle ${BADGES.length}`)}</button>` : ''}</section>
     <section class="kcoll" id="cardColl"><h2 class="kah">${L(`Cards, ${c.n} of ${TOP_CARD}`, `Kort, ${c.n} af ${TOP_CARD}`)}</h2>${cardCollHtml(c)}</section></main>`;
@@ -9432,13 +9432,13 @@ function helpSheetHtml(sec) {
    Each stop says whether you have tried it yet (taps are remembered in state.tried); the last card lists what is left.
    Take it again from Settings or from the ? on any screen. Keep TOUR in step with the app, like the FAQ. */
 const TOUR = [ // seven short stops, as listed on "You're set": the essentials, nothing more
-  { s: 'today', sel: '#hero', t: ['Today: your next workout', 'I dag: din næste træning'], empty: ['Start here: build your split, the days you train. Then this card shows your next workout.', 'Start her: byg dit split, de dage du træner. Så viser kortet her din næste træning.'], x: ['Tap Start when you are at the gym, or pick another day.', 'Tryk Start, når du er i fitness, eller vælg en anden dag.'], live: ['Your workout is running. Tap here to go back to it.', 'Din træning kører. Tryk her for at gå tilbage til den.'], tried: ['start', 'chooseDay'] },
-  { s: 'today', sel: '[data-act="start"]', alt: '#hero', t: ['Log sets with the number pad', 'Log sæt med taltastaturet'], x: ['In a workout, type weight and reps on the number pad and tick each set. The rest timer starts by itself.', 'Under træningen skriver du vægt og reps på taltastaturet og sætter flueben ved hvert sæt. Pausetimeren starter af sig selv.'], live: ['In your workout, type weight and reps on the number pad and tick each set. The rest timer starts by itself.', 'I din træning skriver du vægt og reps på taltastaturet og sætter flueben ved hvert sæt. Pausetimeren starter af sig selv.'], tried: ['toggleSet'] },
-  { s: 'today', sel: '#todayCard', t: ['Your card gets a punch', 'Dit kort får et klip'], x: ['A day you train is one punch on the back: tap the card to turn it. A full card gives you the next, with its own pattern, up the families to Galaxy. One workout a week keeps the streak on it going.', 'En dag, du træner, er ét klip på bagsiden: tryk på kortet for at vende det. Et fuldt kort giver dig det næste med sit eget mønster, op gennem familierne til Galakse. Én træning om ugen holder streaken på det i gang.'], tried: ['openRecap', 'flipCard'] },
-  { s: 'routines', sel: '#activeSplit', alt: '[data-act="newRoutine"]', t: ['Splits you can share', 'Splits, du kan dele'], x: ['The days you train. Tap Edit to change them, or share a split with a friend. Swipe left or right to switch tabs.', 'De dage du træner. Tryk Edit for at ændre dem, eller del et split med en ven. Swipe til venstre eller højre for at skifte fane.'], noSplit: ['A split is the days you train. Make your first one here, and share it when you like. Swipe left or right to switch tabs.', 'Et split er de dage, du træner. Lav dit første her, og del det, når du vil. Swipe til venstre eller højre for at skifte fane.'], tried: ['openRoutine', 'newRoutine', 'shareSplit'] },
+  { s: 'today', sel: '#hero', t: ['Today: your next workout', 'I dag: din næste træning'], empty: ['Build your split, the days you train. Then your next workout shows here.', 'Byg dit split, de dage du træner. Så vises din næste træning her.'], x: ['Tap Start when you are at the gym, or pick another day.', 'Tryk Start, når du er i fitness, eller vælg en anden dag.'], live: ['Your workout is running. Tap here to go back to it.', 'Din træning kører. Tryk her for at gå tilbage til den.'], tried: ['start', 'chooseDay'] },
+  { s: 'today', sel: '[data-act="start"]', alt: '#hero', t: ['Log sets with the number pad', 'Log sæt med taltastaturet'], x: ['Type weight and reps on the number pad and tick each set. The rest timer starts by itself.', 'Skriv vægt og reps på taltastaturet, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv.'], live: ['Type weight and reps on the number pad and tick each set. The rest timer starts by itself.', 'Skriv vægt og reps på taltastaturet, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv.'], tried: ['toggleSet'] },
+  { s: 'today', sel: '#todayCard', t: ['Your card gets a punch', 'Dit kort får et klip'], x: ['Each day you train is a punch on the back: tap the card to turn it. A full card gives you the next, up to Galaxy.', 'Hver dag, du træner, er et klip på bagsiden: tryk på kortet for at vende det. Et fuldt kort giver dig det næste, op til Galakse.'], tried: ['openRecap', 'flipCard'] },
+  { s: 'routines', sel: '#activeSplit', alt: '[data-act="newRoutine"]', t: ['Splits you can share', 'Splits, du kan dele'], x: ['The days you train. Tap Edit to change them, or share one. Swipe to switch tabs.', 'De dage du træner. Tryk Edit for at ændre dem, eller del et. Swipe for at skifte fane.'], noSplit: ['A split is the days you train. Make your first one here. Swipe to switch tabs.', 'Et split er de dage, du træner. Lav dit første her. Swipe for at skifte fane.'], tried: ['openRoutine', 'newRoutine', 'shareSplit'] },
   { s: 'arena', sel: '#rankSection', t: ['Arena, ranks and friends', 'Arena, ranks og venner'], x: ['A rank for every lift, the leaderboard and your friends.', 'En rank for hvert løft, ranglisten og dine venner.'], tried: ['openRanks', 'openLift'] },
-  { s: 'profile', sel: '#goalsCard', alt: '[data-act="editProfile"]', t: ['Profile and analysis', 'Profil og analyse'], x: ['Your card, your goals and how your training is going. Set your own goals, like a weight in bench press. Tap ? on any screen for help.', 'Dit kort, dine mål og hvordan din træning går. Sæt dine egne mål, fx en vægt i bænkpres. Tryk ? på en skærm for hjælp.'], tried: ['newGoal', 'openHelp'] },
-  { s: 'profile', sel: '[data-act="openSettings"]', t: ['Settings', 'Indstillinger'], x: ['Units, the rest timer, privacy and this tour again. Your streak, rank and recaps are in the menu on Today: tap your streak or swipe right.', 'Enheder, pausetimeren, privatliv og denne rundvisning igen. Din streak, rank og opsummeringer ligger i menuen på I dag: tryk på din streak eller swipe til højre.'], tried: ['openSettings', 'openSide', 'sideGo'] }
+  { s: 'profile', sel: '#goalsCard', alt: '[data-act="editProfile"]', t: ['Profile and analysis', 'Profil og analyse'], x: ['Your card, goals and progress. Tap ? on any screen for help.', 'Dit kort, dine mål og din fremgang. Tryk ? på en skærm for hjælp.'], tried: ['newGoal', 'openHelp'] },
+  { s: 'profile', sel: '[data-act="openSettings"]', t: ['Settings', 'Indstillinger'], x: ['Units, rest timer, privacy and this tour. Streak, rank and recaps are in the menu on Today: tap your streak or swipe right.', 'Enheder, pausetimer, privatliv og denne rundvisning. Streak, rank og opsummeringer ligger i menuen på I dag: tryk på din streak eller swipe til højre.'], tried: ['openSettings', 'openSide', 'sideGo'] }
 ];
 const tourTried = (st) => st.tried.some((a) => state.tried && state.tried[a]) || (st.tried.includes('start') && state.history.length > 0) || (st.tried.includes('toggleSet') && state.history.length > 0);
 const markTried = (act) => { if (!state.tried) state.tried = {}; if (!state.tried[act] && TOUR.some((st) => st.tried.includes(act))) { state.tried[act] = Date.now(); save(true); } };
@@ -9459,14 +9459,14 @@ const READY = {
 };
 function recoSplit() {
   const g = state.goal, w = !g ? 3 : g.per === 'week' ? g.count : g.count / 4;
-  if (w <= 3.2) return { ...READY.full(), why: L('Two full body workouts with a rest day between them: every muscle twice a week', 'To træninger for hele kroppen med en hviledag imellem: hver muskel to gange om ugen') };
+  if (w <= 3.2) return { ...READY.full(), why: L('Full body with a rest day between: every muscle twice a week', 'Hele kroppen med en hviledag imellem: hver muskel to gange om ugen') };
   if (w <= 4.4) return { ...READY.ul(), why: L('Upper body and legs on separate days, four times a week', 'Overkrop og ben på hver sin dag, fire gange om ugen') };
   return { ...READY.ppl(), why: L('Push, pull and legs, then a rest day. Each muscle about twice a week', 'Skub, træk og ben, så en hviledag. Hver muskel cirka to gange om ugen') };
 }
 const readyHtml = () => `<h2 class="sph2">${L('Or start with a ready split', 'Eller start med et færdigt split')}</h2><div class="spdlist" id="readySplits">${Object.keys(READY).map((k) => { const x = READY[k](); return `<button class="spdrow" data-act="useReady" data-k="${k}"><span class="spdm"><b class="row-main">${esc(x.name)}</b><span>${esc(x.sub)}</span></span><span class="spdr">${L('Use', 'Brug')}</span></button>`; }).join('')}</div>`;
 function recoCardHtml() {
   if (state.routines.length && !ui.recoAdded) return '';
-  if (ui.recoAdded) return `<section class="pcard recocard" id="recoCard"><div class="recotop"><span class="recotag">${L('Added', 'Tilføjet')}</span></div><div class="reconame">${esc(ui.recoAdded)}</div><p class="muted small" style="margin:0">${L('It is your split now. Change it any time under Splits.', 'Det er dit split nu. Ret det når som helst under Splits.')}</p></section>`;
+  if (ui.recoAdded) return `<section class="pcard recocard" id="recoCard"><div class="recotop"><span class="recotag">${L('Added', 'Tilføjet')}</span></div><div class="reconame">${esc(ui.recoAdded)}</div><p class="muted small" style="margin:0">${L('It is your split now.', 'Det er dit split nu.')}</p></section>`;
   const r = recoSplit(), days = r.spec.filter((d) => d[0] !== 'Rest');
   return `<section class="pcard recocard" id="recoCard"><div class="recotop"><span class="recotag">${L('Recommended for you', 'Anbefalet til dig')}</span></div>
     <div class="reconame">${esc(r.name)}</div><p class="muted small" style="margin:0">${r.why}</p>
@@ -9669,9 +9669,9 @@ function loginDemo() { const t = document.querySelector('#login .kdt'); if (t) t
 function authOffline(kind, email, mode) {
   const how = kind === 'email' ? null : AUTH_NAME[kind];
   openSheet(`<h2 id="mt">${L('Accounts open soon', 'Konti åbner snart')}</h2>
-    <p id="authOffMsg">${how ? L(`Signing in with ${how} works once our server is ready. Until then you start on this phone, and you can sign in with ${how} later under Settings › Account.`, `Log ind med ${how} virker, når vores server er klar. Indtil da starter du på denne telefon, og du kan logge ind med ${how} senere under Indstillinger › Konto.`)
-      : mode === 'login' ? L(`We have no server yet, so logging in can’t work right now. ${esc(email)} is kept on this phone, so you can log in with it later. Your password is not saved.`, `Vi har ingen server endnu, så du kan ikke logge ind lige nu. ${esc(email)} gemmes på denne telefon, så du kan logge ind med den senere. Din adgangskode gemmes ikke.`)
-      : L(`We have no server yet, so your account can’t be made right now. ${esc(email)} is kept on this phone, so you can finish with it later. Your password is not saved.`, `Vi har ingen server endnu, så din konto kan ikke oprettes lige nu. ${esc(email)} gemmes på denne telefon, så du kan gøre det færdigt senere. Din adgangskode gemmes ikke.`)}</p>
+    <p id="authOffMsg">${how ? L(`${how} sign-in works once our server is ready. Until then you start on this phone and can sign in later under Settings › Account.`, `Log ind med ${how} virker, når vores server er klar. Indtil da starter du på denne telefon og kan logge ind senere under Indstillinger › Konto.`)
+      : mode === 'login' ? L(`Logging in needs our server, which is not ready yet. ${esc(email)} is kept here for later. Your password is not saved.`, `Login kræver vores server, som ikke er klar endnu. ${esc(email)} gemmes her til senere. Din adgangskode gemmes ikke.`)
+      : L(`Accounts need our server, which is not ready yet. ${esc(email)} is kept here for later. Your password is not saved.`, `Konti kræver vores server, som ikke er klar endnu. ${esc(email)} gemmes her til senere. Din adgangskode gemmes ikke.`)}</p>
     <button class="btn" data-act="authOfflineOk" data-k="${kind}">${L('Continue on this phone', 'Fortsæt på denne telefon')}</button>
     <button class="btn-quiet" data-act="modalCancel">${L('Back', 'Tilbage')}</button>`, '.sheet .btn');
 }
@@ -9694,7 +9694,7 @@ function vSetAccount() {
     ${sxH('Account', 'Konto')}${sxG(`${sxRow({ t: L('Signed in', 'Logget ind'), v: a.method === 'local' && !a.want ? L('No, this phone only', 'Nej, kun denne telefon') : esc(how) + ' · ' + L('waiting for the server', 'venter på serveren'), vid: 'accState', vcls: 'wrap uw' })}
       ${sxRow({ t: L('Email', 'E-mail'), v: a.email ? `<span class="uw">${esc(a.email)}</span>` : L('None yet', 'Ingen endnu'), vcls: 'wrap' })}`)}
     <div class="sxbtns"><button class="sxbtn" data-act="openLogin" id="openLogin">${L('Sign in or create an account', 'Log ind eller opret en konto')}</button><button class="sxbtn line" data-act="openLogin" id="changeLogin">${L('Change how you sign in', 'Skift hvordan du logger ind')}</button></div>
-    <p class="sxnote lh">${L('Sign-in comes with the server. Until then your workouts and cards live on this phone. Your password is never saved here.', 'Login kommer med serveren. Indtil da bor dine træninger og kort på denne telefon. Din adgangskode gemmes aldrig her.')}</p>
+    <p class="sxnote lh">${L('Sign-in comes with the server. Until then your training stays on this phone. Your password is never saved.', 'Login kommer med serveren. Indtil da bliver din træning på denne telefon. Din adgangskode gemmes aldrig.')}</p>
     <button class="sxforget" data-act="authForget" id="authForget">${L('Forget it on this phone', 'Glem det på denne telefon')}</button>`, 'membership');
 }
 
@@ -9840,9 +9840,9 @@ const NOTE_KINDS = {
   ranks: { name: 'Rank ups', desc: 'When a lift reaches a new rank', da: ['Nye ranks', 'Når et løft når en ny rank'] },
   streak: { name: 'Streak', desc: 'Reached goals, and a nudge when a streak is at risk', da: ['Streak', 'Nåede mål og en påmindelse, når en streak er i fare'] },
   recaps: { name: 'Recaps', desc: 'When last week’s or last month’s recap is ready', da: ['Opsummeringer', 'Når sidste uges eller måneds opsummering er klar'] },
-  habit: { name: 'Training days', desc: 'On the days you usually train, with your usual time', da: ['Træningsdage', 'På de dage, du plejer at træne, med dit sædvanlige tidspunkt'] },
+  habit: { name: 'Training days', desc: 'On your usual training days', da: ['Træningsdage', 'På dine faste træningsdage'] },
   badges: { name: 'Achievements', desc: 'New achievements', da: ['Præstationer', 'Nye præstationer'] },
-  goals: { name: 'Goals', desc: 'Every week, how close you are to your own goals, and when you reach one', da: ['Mål', 'Hver uge hvor tæt du er på dine egne mål, og når du når et'] },
+  goals: { name: 'Goals', desc: 'Weekly progress, and when you reach a goal', da: ['Mål', 'Ugentlig status, og når du når et mål'] },
   friends: { name: 'Friends’ workouts', desc: 'Starts with the server update', da: ['Venners træninger', 'Starter med serveropdateringen'], soon: true }
 };
 const notifyOn = (kind) => (state.settings.notify || {})[kind] !== false;
@@ -9935,7 +9935,7 @@ function vNotes() {
     <h1 class="title">${L('Notifications', 'Notifikationer')}</h1>
     ${state.notes.length ? groups.map(([l, f]) => { const ns = state.notes.filter(f); if (!ns.length) return ''; const h = `<h2 class="nh${first ? ' first' : ''}">${l}</h2>`; first = false; return `<section class="ngroup">${h}${ns.map(row).join('')}</section>`; }).join('')
       : `<section class="card-s" id="notesEmpty" style="gap:8px"><h2 style="margin:0;font-size:18px">${L('Nothing yet', 'Intet endnu')}</h2><p class="muted" style="margin:0">${L('Records, rank ups, achievements and streak reminders show up here.', 'Rekorder, nye ranks, præstationer og streak-påmindelser kommer her.')}</p></section>`}
-    <p class="nfoot">${L('Friends’ finished workouts will show up here once the server is live. Choose what you get in Settings.', 'Venners færdige træninger kommer her, når serveren er live. Vælg hvad du får i Indstillinger.')}</p>
+    <p class="nfoot">${L('Friends’ workouts show up here once the server is live.', 'Venners træninger kommer her, når serveren er live.')}</p>
   </main>`;
 }
 
@@ -10431,7 +10431,7 @@ const isApp = () => navigator.standalone === true || (window.matchMedia && match
 function tradeSheetHtml() {
   const code = cardCode(), q = QR.svg(cardLink(code), 148, L('Your card as a code', 'Dit kort som kode'));
   return `<div class="spshh"><h2 id="mt">${L('Trade cards', 'Byt kort')}</h2><button class="spx" data-act="modalCancel" aria-label="${L('Close', 'Luk')}">${SP_X}</button></div>
-    <p class="spshp">${L('Your friend scans the code or opens your link and sees your card as it is today. It is not sent to a server.', 'Din ven scanner koden eller åbner dit link og ser dit kort, som det er i dag. Det bliver ikke sendt til en server.')}</p>
+    <p class="spshp">${L('Your friend scans the code or opens the link. Nothing goes to a server.', 'Din ven scanner koden eller åbner linket. Intet sendes til en server.')}</p>
     <div class="swapqr" id="swapQr">${q || `<span class="spqrno">${L('Too big for a code. Send the link instead.', 'For stort til en kode. Send linket i stedet.')}</span>`}</div>
     <div class="spgrid sp50"><button class="spbtn" data-act="cardSend" id="cardSend">${SP_SHARE(18)}${L('Send link', 'Send link')}</button><button class="spbtn" data-act="cardCopy" id="cardCopy">${L('Copy code', 'Kopiér kode')}</button></div>
     <h2 class="sph2"><label for="cardIn">${L('Got a code from a friend?', 'Har du fået en kode af en ven?')}</label></h2>
@@ -10442,7 +10442,7 @@ function cardInHtml(f) { // a card that just came in: see it, then keep it
   return `<h2 id="mt">${esc(L(`${fcName(f)}’s card`, `Kortet fra ${fcName(f)}`))}</h2><div class="swapcard">${fcFront(f)}</div>
     <p id="cardInTxt">${esc(L(`As it was on ${fmtDate(f.t)}.`, `Som det var den ${fmtDate(f.t)}.`))} ${old ? L('It takes the place of the one you have.', 'Det erstatter det, du har.') : L('It stays on this phone.', 'Det bliver på denne telefon.')}</p>
     <button class="btn" data-act="cardKeep" id="cardKeep">${old ? L('Update the card', 'Opdatér kortet') : L('Keep the card', 'Gem kortet')}</button>
-    ${isApp() ? '' : `<button class="btn ghost" data-act="cardCopyIn">${L('Copy code', 'Kopiér kode')}</button><p class="small muted">${L('Do you have KAJZEN on your home screen? Then copy the code, open the app there and paste it under Friends › Trade cards.', 'Har du KAJZEN på hjemmeskærmen? Så kopiér koden, åbn appen dér, og indsæt den under Venner › Byt kort.')}</p>`}
+    ${isApp() ? '' : `<button class="btn ghost" data-act="cardCopyIn">${L('Copy code', 'Kopiér kode')}</button><p class="small muted">${L('Using KAJZEN from your home screen? Copy the code and paste it there under Friends › Trade cards.', 'Bruger du KAJZEN fra hjemmeskærmen? Kopiér koden, og indsæt den dér under Venner › Byt kort.')}</p>`}
     <button class="btn-quiet" data-act="modalCancel">${L('Not now', 'Ikke nu')}</button>`;
 }
 function openCardCode(text) {
@@ -10462,7 +10462,7 @@ function vFriendCard() {
   return `<main class="screen tabbed ar arpub" id="friendCardPage">${arBar(backLabel(L('Friends', 'Venner')), '', undefined, 'friends')}
     <section class="kpub" id="pubCard">${fcFront(f)}</section>
     <h2 class="arh2">${esc(L(`On the card`, `På kortet`))}</h2>${row(L('Card', 'Kort'), `${c.n}, ${cardName(c.n)}`)}${row(L('Punches on it', 'Klip på det'), `${c.done} ${L('of', 'af')} ${c.size}`)}${f.user ? row(L('Username', 'Brugernavn'), '@' + f.user) : ''}${row(L('As it was on', 'Som det var'), fmtDate(f.t))}
-    <p class="arnote">${L('A card shows the day it was made. Ask for a new one to see how far your friend has come.', 'Et kort viser den dag, det blev lavet. Bed om et nyt for at se, hvor langt din ven er nået.')}</p>
+    <p class="arnote">${L('A card shows the day it was made. Ask for a new one for the latest.', 'Et kort viser den dag, det blev lavet. Bed om et nyt for det seneste.')}</p>
     <div class="ar2btn arpbtn"><button class="arbtn" data-act="cardForget" data-id="${esc(f.id)}">${L('Remove card', 'Fjern kort')}</button><button class="arbtn dark" data-act="cardSend">${L('Send my card', 'Send mit kort')}</button></div>
   </main>${arTabs('arena')}`;
 }
@@ -10909,7 +10909,7 @@ const HOW = {
 };
 const howHtml = (id) => { const h = HOW[id]; if (!h) return ''; const [a, b, c] = L(h[0], h[1]).split('|');
   return `<ol class="how" id="howSteps"><li><b aria-hidden="true">1</b><span>${esc(a)}.</span></li><li><b aria-hidden="true">2</b><span>${esc(b)}.</span></li><li class="tip"><b aria-hidden="true">!</b><span>${esc(c)}.</span></li></ol>`; };
-const howSheetHtml = (x) => `<h2 id="mt">${esc(x.name)}</h2>${howHtml(x.id) || `<p>${L('You made this exercise yourself, so there is no guide. Add a note in a workout to remember how you do it.', 'Du har selv lavet øvelsen, så der er ingen vejledning. Skriv en note i en træning for at huske, hvordan du gør.')}</p>`}
+const howSheetHtml = (x) => `<h2 id="mt">${esc(x.name)}</h2>${howHtml(x.id) || `<p>${L('Your own exercise has no guide. Add a note in a workout to remember how you do it.', 'Din egen øvelse har ingen vejledning. Skriv en note i en træning for at huske, hvordan du gør.')}</p>`}
     ${exImgHtml(x.id, 'on-page')}<button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
 const muscleLegend = (main, help) => `<div class="exmleg"><span><i class="m"></i>${esc(main.map(mName).join(', '))}</span>${help.length ? `<span><i class="h"></i>${esc(help.map(mName).join(', '))}</span>` : ''}</div>`;
 const exMuscleLegend = (id) => { const mm = exMuscles(id); return mm ? muscleLegend(mm.main, mm.help.filter((m) => !mm.main.includes(m))) : ''; };
@@ -10994,6 +10994,7 @@ const VERSION = '0.69';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
   ['0.69', '2026-12-28', 'Tobias', [
     ['The text under your card in setup is much shorter', 'Teksten under dit kort i opsætningen er meget kortere', 'o'],
+    ['Shorter text across the app: explanations that repeated what the screen shows are gone', 'Kortere tekst i hele appen: forklaringer, der gentog det, skærmen viser, er væk', 'o'],
     ['Lateral Raise with dumbbells is ranked too: the weight of one dumbbell, each side, with sets up to 20 reps', 'Sideløft med håndvægte får også en rank: vægten af én håndvægt, hver side, med sæt op til 20 reps'],
     ['Tap an achievement wherever it is, on your profile, in the showcase, on a profile others see or in a recap, to see what it means. The count next to them opens all of them', 'Tryk på en præstation, hvor den end er, på din profil, i Fremhævet, på en profil andre ser eller i en opsummering, for at se, hvad den betyder. Tallet ved siden af åbner dem alle'],
     ['After a workout nothing moves on by itself: Training finished stays until you tap Continue', 'Efter en træning går intet videre af sig selv: Træning færdig bliver stående, til du trykker Fortsæt', 'f'],
@@ -11836,7 +11837,7 @@ function recWarnSheet(dayId) {
   openSheet(`<h2 id="mt">${L('Not fully recovered', 'Ikke helt restitueret')}</h2>
     <p class="muted" id="recWarnLead">${esc(L(`${d.name} trains muscles that still need rest:`, `${d.name} træner muskler, der stadig skal hvile:`))}</p>
     <div class="list" id="recWarnList">${ms.slice(0, 5).map((m) => `<div class="row"><span class="row-main">${esc(mName(m))}</span><span class="muted">${fmtIn(R[m].readyAt - now)}</span></div>`).join('')}</div>
-    <p class="muted small">${L('Training them now is fine, but you may lift a little less. A rest day, or another split day, gives them time.', 'Det er fint at træne dem nu, men du løfter måske lidt mindre. En hviledag eller en anden splitdag giver dem tid.')}</p>
+    <p class="muted small">${L('You can train, but you may lift a little less.', 'Du kan godt træne, men du løfter måske lidt mindre.')}</p>
     <button class="btn" data-act="recAnyway" data-id="${esc(dayId)}" id="recAnyway">${L('Train anyway', 'Træn alligevel')}</button>
     <button class="btn-quiet" data-act="modalCancel" id="recNotNow">${L('Not now', 'Ikke nu')}</button>
     <button class="btn-quiet" data-act="recNever" data-id="${esc(dayId)}" id="recNever">${L('Don’t warn me again', 'Advar mig ikke igen')}</button>`, '#recAnyway');
@@ -12225,7 +12226,7 @@ function finFxHtml(S) {
         <div class="kpsteps"><span>${esc(L(`${fw.en}, all three steps`, `${fw.da}, alle tre trin`))}</span><span class="kpbars" aria-hidden="true"><i></i><i></i><i></i></span></div>
         <div class="kpstage" role="img" aria-label="${esc(L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`))}"><div class="kpold" aria-hidden="true">${front(was.n, p - 1)}</div><span class="kpburst" aria-hidden="true"></span><div class="kpnew">${front(c.n, p)}</div></div>
         <h1 class="ffbig kpt1">${esc(L(`Promoted to ${fn.en}`, `Forfremmet til ${fn.da}`))}</h1>
-        <p class="kpsub kpt2">${esc(L(`Card ${c.n}, ${cardName(c.n)}. A new family, so the card gets a new finish too.`, `Kort ${c.n}, ${cardName(c.n)}. En ny familie, så kortet får også en ny finish.`))}</p>
+        <p class="kpsub kpt2">${esc(L(`Card ${c.n}, ${cardName(c.n)}, in a new family with a new finish.`, `Kort ${c.n}, ${cardName(c.n)}, i en ny familie med en ny finish.`))}</p>
         <div class="kppill kpt3"><b>${esc(cardFamilyLabel(c.n))}</b><span>${esc(L(`${cardName(c.n + 1)} at ${cardStart(c.n + 1)}`, `${cardName(c.n + 1)} ved ${cardStart(c.n + 1)}`))}</span></div></div>`;
     } else if (full && c.n === TOP_CARD) { // after Galaxy: a small moment for each new star
       const k = c.stars, shown = Math.min(9, k + (k < 9 ? 1 : 0));
@@ -12438,10 +12439,10 @@ function profileRowsHtml(st, pics) { // what is in the file, as one list
 function exportProfileHtml() {
   const on = ui.exPics !== false, n = profilePics().length;
   return `<h2 id="mt">${L('Export your whole profile', 'Eksportér hele din profil')}</h2>
-    <p>${L('One file with everything: your profile, body measurements, workouts, splits, goals, notes and settings. Use it as a backup, or to move to a new phone.', 'Én fil med det hele: din profil, dine kropsmål, træninger, splits, mål, noter og indstillinger. Brug den som backup, eller når du skifter telefon.')}</p>
+    <p>${L('Everything in one file, as a backup or to move to a new phone.', 'Det hele i én fil, som backup eller når du skifter telefon.')}</p>
     ${profileRowsHtml(state, on ? n : null)}
     ${n ? `<div class="list"><div class="row"><span>${L('Include pictures', 'Tag billeder med')}</span>${switchHtml(on, 'exPics', L('Include pictures', 'Tag billeder med'))}</div></div>` : ''}
-    <p class="muted small">${L('Anyone who gets the file can read it, also your weight and pictures. Keep it somewhere only you can open.', 'Alle, der får filen, kan læse den, også din vægt og dine billeder. Gem den et sted, kun du kan åbne.')}</p>
+    <p class="muted small">${L('Anyone with the file can read it, also your weight and pictures. Keep it safe.', 'Alle med filen kan læse den, også din vægt og dine billeder. Gem den sikkert.')}</p>
     <button class="btn" data-act="exportProfile" id="exportProfileGo">${L('Export', 'Eksportér')}</button><button class="btn-quiet" data-act="modalCancel">${L('Cancel', 'Annuller')}</button>`;
 }
 // iPhone: the share sheet (Save to Files, AirDrop, Mail). Elsewhere: a download
@@ -12484,14 +12485,14 @@ async function readProfileFile(file) {
   if (!file) return;
   let f = null; try { f = JSON.parse(await file.text()); } catch (e) { f = null; }
   if (!f || f.kind !== 'profile' || !f.state) { profileBad(L('Not a KAJZEN profile', 'Ikke en KAJZEN-profil'), L('Choose the file you got from Export your whole profile. Its name starts with kajzen-profile.', 'Vælg den fil, du fik fra Eksportér hele din profil. Navnet starter med kajzen-profil.')); return; }
-  if (!(f.format <= PROFILE_FORMAT)) { profileBad(L('The file is from a newer version', 'Filen er fra en nyere version'), L('Close the app, open it again to update it, and try once more.', 'Luk appen, åbn den igen, så den opdateres, og prøv en gang til.')); return; }
+  if (!(f.format <= PROFILE_FORMAT)) { profileBad(L('The file is from a newer version', 'Filen er fra en nyere version'), L('Reopen the app to update it, then try again.', 'Åbn appen igen for at opdatere den, og prøv så igen.')); return; }
   let s = cleanIn(f.state), ok = profileStateOk(s);
   if (ok) { // draw the main screens with it once before anything is replaced
     const keep = state;
     try { s = migrate(s); s.account = keep.account || { method: 'local', at: Date.now() }; s.settings.onboarded = true; state = s; fixGoals(); [vToday, vRoutines, vArena, vProfile].forEach((v) => v()); historyScan(); } catch (e) { console.warn(e); ok = false; }
     state = keep;
   }
-  if (!ok) { profileBad(L('The file is damaged', 'Filen er beskadiget'), L('Nothing on this phone has changed. Export the profile again and try with the new file.', 'Intet på denne telefon er ændret. Eksportér profilen igen, og prøv med den nye fil.')); return; }
+  if (!ok) { profileBad(L('The file is damaged', 'Filen er beskadiget'), L('Nothing has changed. Export the profile again and use the new file.', 'Intet er ændret. Eksportér profilen igen, og brug den nye fil.')); return; }
   const pics = (Array.isArray(f.pictures) ? f.pictures : []).map(cleanPic).filter(Boolean), d = new Date(f.exported), here = state.history.length;
   ui.restore = { s, pics };
   openSheet(`<h2 id="mt">${s.settings.name ? L(`Restore ${esc(s.settings.name)}?`, `Gendan ${esc(s.settings.name)}?`) : L('Restore this profile?', 'Gendan denne profil?')}</h2>
@@ -12586,7 +12587,7 @@ function importedSplitHtml(res, n, sets) {
   const r = res.r, pl = (k, en, enP, da, daP) => k + ' ' + L(k === 1 ? en : enP, k === 1 ? da : daP);
   const wdN = L(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn']);
   return `<h2 id="mt">${res.made ? L('Your split came along', 'Dit split kom med') : L('Workouts imported', 'Træninger importeret')}</h2>
-    <p id="impSplitLead">${L(`${pl(n, 'workout', 'workouts', 'træning', 'træninger')} and ${sets} sets imported.`, `${pl(n, 'workout', 'workouts', 'træning', 'træninger')} og ${sets} sæt importeret.`)} ${res.made ? L('From the workouts you came back to, we made your split. Change it any time under Splits.', 'Ud fra de træninger, du kom tilbage til, har vi lavet dit split. Du kan altid ændre det under Splits.') : L(`They count for your split ${r.name}.`, `De tæller med i dit split ${r.name}.`)}</p>
+    <p id="impSplitLead">${L(`${pl(n, 'workout', 'workouts', 'træning', 'træninger')} and ${sets} sets imported.`, `${pl(n, 'workout', 'workouts', 'træning', 'træninger')} og ${sets} sæt importeret.`)} ${res.made ? L('We made your split from the workouts you came back to.', 'Vi har lavet dit split ud fra de træninger, du kom tilbage til.') : L(`They count for your split ${r.name}.`, `De tæller med i dit split ${r.name}.`)}</p>
     <div class="impcard" id="impSplit"><div class="impname uw">${esc(r.name)}</div>
       <div class="muted small" id="impSplitMode">${r.mode === 'cycle' ? L('Cycle, in the order you trained', 'Cyklus, i den rækkefølge du trænede') : L('Weekdays, the days you trained', 'Ugedage, de dage du trænede')} · ${pl(r.days.length, 'day', 'days', 'dag', 'dage')}</div>
       <div class="impdays">${r.days.map((d) => { const w = r.mode === 'week' ? r.week.indexOf(d.id) : -1; return `<span>${esc(d.name)}${w >= 0 ? ' (' + wdN[w] + ')' : ''} · ${pl(d.ex.length, 'exercise', 'exercises', 'øvelse', 'øvelser')}</span>`; }).join('<br>')}</div></div>
@@ -12774,7 +12775,7 @@ function shareSheetHtml() {
   if (!r) return list ? `<h2 id="mt">${L('Share or import', 'Del eller importér')}</h2><p>${L('Make a split first, then you can share it here.', 'Lav et split først, så kan du dele det her.')}</p>${imp}<button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>` : '';
   const on = !!(ui.share && ui.share.kg);
   return `<h2 id="mt">${list ? L('Share or import', 'Del eller importér') : L('Share as a file', 'Del som fil')}</h2>
-    <p>${esc(L(`Sends “${r.name}” as a file, by Messages, AirDrop or mail. Your friend opens KAJZEN, taps Share under Routines and then Import a split.`, `Sender “${r.name}” som en fil, med Beskeder, AirDrop eller mail. Din ven åbner KAJZEN, trykker på Del under Routines og så Importér et split.`))}</p>
+    <p>${esc(L(`Sends “${r.name}” as a file. Your friend imports it under Splits › Share.`, `Sender “${r.name}” som en fil. Din ven importerer den under Splits › Del.`))}</p>
     ${list && state.routines.length > 1 ? `<div class="list" id="sharePick"><div class="label">${L('Which split', 'Hvilket split')}</div>${state.routines.map((x) => `<button class="row" data-act="sharePick" data-id="${x.id}" aria-pressed="${x.id === r.id}"><span class="row-main uw">${esc(x.name)}</span><span class="right">${x.id === r.id ? ICON.check : ''}</span></button>`).join('')}</div>` : ''}
     <div class="list"><div class="row"><div><div>${L('Include weights', 'Tag vægte med')}</div><div class="sub" id="shareKgSub">${esc(shareKgSub(on))}</div></div>${switchHtml(on, 'shareKg', L('Include weights', 'Tag vægte med'))}</div></div>
     <button class="btn" data-act="shareSplitGo">${L('Share split', 'Del split')}</button>
@@ -12867,7 +12868,7 @@ function shareCodeSheetHtml() { // draft E4: the split as a ticket with its code
   return `${head}
     <section class="spticket dark" id="shareTicket">
       <div class="spst1"><span>${esc(s.username ? L('Split from @', 'Split fra @') + s.username : s.name ? L('Split from ', 'Split fra ') + firstName(s.name) : L('Your split', 'Dit split'))}</span><b class="uw">${esc(r.name)}</b><span class="spst1s">${esc(spDays(r))}, ${esc(spPl(exN, 'exercise', 'exercises', 'øvelse', 'øvelser'))}</span></div><div class="spsep" aria-hidden="true"><i class="sph l"></i><i class="sph r"></i><i class="spdash"></i></div>
-      <div class="spst2"><span class="spqr" id="shareQr" aria-busy="true"></span><span class="spst2t">${L('A friend scans this in their app, and the split is copied to theirs. Your weights stay with you.', 'En ven scanner den i sin app, og splittet bliver kopieret over til vennen. Dine vægte bliver hos dig.')}</span></div></section>
+      <div class="spst2"><span class="spqr" id="shareQr" aria-busy="true"></span><span class="spst2t">${L('A friend scans this to copy the split. Your weights stay with you.', 'En ven scanner den for at kopiere splittet. Dine vægte bliver hos dig.')}</span></div></section>
     <div class="spgrid sp50"><button class="spbtn" data-act="sendSplitLink" id="sendSplitLink">${SP_SHARE(18)}${L('Send link', 'Send link')}</button><button class="spbtn" data-act="copySplitCode" id="copySplitCode">${L('Copy code', 'Kopiér kode')}</button></div>
     ${imp}`;
 }
@@ -12880,7 +12881,7 @@ async function spFillQr() { // the code is packed once the sheet is up; the QR f
 }
 function scanSheetHtml() {
   return `<div class="spshh"><h2 id="mt">${L('Scan a friend’s code', 'Scan en vens kode')}</h2><button class="spx" data-act="modalCancel" aria-label="${L('Close', 'Luk')}">${SP_X}</button></div>
-    <p class="spshp">${L('Open the camera on your phone and point it at the code on your friend’s screen. The link opens KAJZEN, and you see the split before it is added.', 'Åbn kameraet på din telefon, og ret det mod koden på din vens skærm. Linket åbner KAJZEN, og du ser splittet, før det bliver tilføjet.')}</p>
+    <p class="spshp">${L('Point your phone camera at the code on your friend’s screen. You see the split before it is added.', 'Ret telefonens kamera mod koden på din vens skærm. Du ser splittet, før det bliver tilføjet.')}</p>
     <h2 class="sph2"><label for="splitCodeIn">${L('Or paste a code', 'Eller indsæt en kode')}</label></h2>
     <input id="splitCodeIn" class="text spin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${L('Link or code from a friend', 'Link eller kode fra en ven')}">
     <button class="spbtn b56 dark" data-act="pasteSplitGo">${L('See the split', 'Se splittet')}</button>`;
@@ -12889,7 +12890,7 @@ function scanSheetHtml() {
 function parseSplitCsv(text, fileName) {
   text = String(text || '').replace(/^\uFEFF/, '');
   if (!text.trim()) return { error: L('The file is empty.', 'Filen er tom.') };
-  if (/\u0000/.test(text)) return { error: L('That is not a CSV file. Choose a .csv file, like one a friend shared from this app.', 'Det er ikke en CSV-fil. Vælg en .csv-fil, fx en som en ven har delt fra appen.') };
+  if (/\u0000/.test(text)) return { error: L('That is not a CSV file. Choose a .csv file.', 'Det er ikke en CSV-fil. Vælg en .csv-fil.') };
   // the separator: whichever of , ; or tab the header line uses most (Danish Excel saves with ;)
   const lines = text.split(/\r\n|\n|\r/, 30);
   const hl = lines.find((l) => /exercise|øvelse|ovelse/i.test(l)) || lines.find((l) => l.trim()) || '';
@@ -12899,7 +12900,7 @@ function parseSplitCsv(text, fileName) {
   const hi = rows.slice(0, 30).findIndex((r) => r.some((c) => SPLIT_HEAD.exercise.includes(norm(c))));
   const head = (rows[hi < 0 ? 0 : hi] || []).map(norm);
   if (head.includes('date') || head.includes('start_time')) return { error: L('This file is a workout history, not a split. Import it under Settings › Data.', 'Filen er en træningshistorik, ikke et split. Importér den under Indstillinger › Data.') };
-  if (hi < 0) return { error: L('No exercise column found. The first row needs column names like day_name, exercise, sets, rep_min and rep_max, as in a file shared from this app.', 'Ingen kolonne med øvelser. Første række skal have kolonnenavne som day_name, exercise, sets, rep_min og rep_max, som i en fil delt fra appen.') };
+  if (hi < 0) return { error: L('No exercise column found. The first row needs column names like day_name, exercise, sets, rep_min and rep_max.', 'Ingen kolonne med øvelser. Første række skal have kolonnenavne som day_name, exercise, sets, rep_min og rep_max.') };
   const col = {}; Object.keys(SPLIT_HEAD).forEach((k) => { col[k] = head.findIndex((h) => SPLIT_HEAD[k].includes(h)); });
   const cell = (r, k) => { if (col[k] < 0) return ''; let s = String(r[col[k]] ?? '').trim(); if (/^'[=+\-@]/.test(s)) s = s.slice(1); return s; };
   const clean = (s) => s.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40).trim();
@@ -12986,8 +12987,8 @@ async function readSplitFile(file) {
   const nm = String(file.name || ''), type = String(file.type || '');
   const sheetMsg = L('This is a spreadsheet, not a CSV file. In Excel or Numbers, export it as CSV and try again.', 'Det er et regneark, ikke en CSV-fil. Eksportér det som CSV i Excel eller Numbers, og prøv igen.');
   if (/\.(xlsx|xlsm|xls|numbers|ods)$/i.test(nm)) return splitImportError(sheetMsg);
-  if (!/\.(csv|txt|tsv)$/i.test(nm) && type && !/csv|comma-separated|text\/plain|ms-excel/i.test(type)) return splitImportError(L('That is not a CSV file. Choose a .csv file, like one a friend shared from this app.', 'Det er ikke en CSV-fil. Vælg en .csv-fil, fx en som en ven har delt fra appen.'));
-  if (file.size > SPLIT_MAX.bytes) return splitImportError(L('The file is too big. A split is a few kB, and this file is over 1 MB.', 'Filen er for stor. Et split fylder et par kB, og denne fil er over 1 MB.'));
+  if (!/\.(csv|txt|tsv)$/i.test(nm) && type && !/csv|comma-separated|text\/plain|ms-excel/i.test(type)) return splitImportError(L('That is not a CSV file. Choose a .csv file.', 'Det er ikke en CSV-fil. Vælg en .csv-fil.'));
+  if (file.size > SPLIT_MAX.bytes) return splitImportError(L('The file is too big for a split: over 1 MB.', 'Filen er for stor til et split: over 1 MB.'));
   if (!file.size) return splitImportError(L('The file is empty.', 'Filen er tom.'));
   let text = '';
   try {
@@ -13007,7 +13008,7 @@ function splitImportHtml() {
   const p = ui.splitImport; if (!p) return '';
   const pl = (n, en, enP, da, daP) => n + ' ' + L(n === 1 ? en : enP, n === 1 ? da : daP);
   return `<h2 id="mt">${L('Import split', 'Importér split')}</h2>
-    <p>${L('It is added as a new split. Your own splits stay as they are.', 'Det bliver tilføjet som et nyt split. Dine egne splits forbliver, som de er.')}</p>
+    <p>${L('It is added as a new split.', 'Det bliver tilføjet som et nyt split.')}</p>
     <div class="impcard" id="impSummary"><div class="impname uw" id="impName">${esc(uniqueSplitName(p.name))}</div>
       <div class="muted small" id="impCounts">${p.mode === 'cycle' ? L('Cycle', 'Cyklus') : L('Weekdays', 'Ugedage')} · ${pl(p.days.length, 'day', 'days', 'dag', 'dage')} · ${pl(p.exCount, 'exercise', 'exercises', 'øvelse', 'øvelser')}${p.from ? ' · ' + esc(L('from ', 'fra ') + (p.from.u ? '@' + p.from.u : p.from.f)) : ''}</div>
       <div class="impdays">${p.days.map((d) => `<span>${esc(d.name)}</span>`).join(' · ')}</div></div>
@@ -13137,7 +13138,7 @@ async function setAvatarFile(file) {
   const bmp = await decodeImage(file);
   const w0 = bmp && (bmp.naturalWidth || bmp.width), h0 = bmp && (bmp.naturalHeight || bmp.height);
   if (!bmp || !w0 || !h0) {
-    avatarError(kind === 'heic' ? L('This browser can’t open HEIC photos. Choose a JPEG, PNG or WebP instead. On iPhone, Settings → Camera → Formats → Most Compatible saves new photos as JPEG.', 'Denne browser kan ikke åbne HEIC-billeder. Vælg en JPEG, PNG eller WebP i stedet. På iPhone gemmer Indstillinger → Kamera → Formater → Mest kompatibel nye billeder som JPEG.')
+    avatarError(kind === 'heic' ? L('This browser can’t open HEIC photos. Choose a JPEG, PNG or WebP. On iPhone, Settings → Camera → Formats → Most Compatible saves JPEG.', 'Denne browser kan ikke åbne HEIC-billeder. Vælg en JPEG, PNG eller WebP. På iPhone gemmer Indstillinger → Kamera → Formater → Mest kompatibel som JPEG.')
       : L('That photo couldn’t be opened. It may be damaged or only partly downloaded. ', 'Billedet kunne ikke åbnes. Det er måske beskadiget eller kun delvist hentet. ') + AVATAR_OK());
     return;
   }
@@ -13335,7 +13336,7 @@ const A = {
     if (d.kind === 'lift' && d.mode === 'pct') { // +x % on your estimated 1RM, within a month, a quarter or a year
       const pc = parseNum(d.pct), base = liftE1(d.exId), sp = GOAL_SPANS[d.span] ? d.span : 'quarter';
       if (!(pc > 0 && pc <= 100)) { toast(L('Type a percent from 1 to 100', 'Skriv en procent fra 1 til 100')); focusInput('goalPct'); return; }
-      if (!base) { toast(L('Lift it once first, so the goal knows where you start', 'Løft den én gang først, så målet ved, hvor du starter')); return; }
+      if (!base) { toast(L('Lift it once first to set your starting point', 'Løft den én gang først, så du har et udgangspunkt')); return; }
       if (!state.goals) state.goals = [];
       let g = d.id && state.goals.find((x) => x.id === d.id);
       if (!g) { g = { id: 'g_' + uid(), t: Date.now() }; state.goals.push(g); }
@@ -13442,7 +13443,7 @@ const A = {
   toggleNotify(d) { const n = state.settings.notify = state.settings.notify || {}; n[d.k] = !notifyOn(d.k); save(true); render(); },
   chooseDay() {
     const r = activeRoutine(); if (!r) return; const nd = nextDay();
-    openSheet(`<h2 id="mt">${L('Train another day', 'Træn en anden dag')}</h2><p>${L('Pick the day you want to do now. Your split carries on from there.', 'Vælg den dag, du vil træne nu. Dit split fortsætter derfra.')}</p><div class="list" id="dayChoices">
+    openSheet(`<h2 id="mt">${L('Train another day', 'Træn en anden dag')}</h2><p>${L('Your split carries on from the day you pick.', 'Dit split fortsætter fra den dag, du vælger.')}</p><div class="list" id="dayChoices">
       ${r.days.filter((d) => !d.rest && d.ex.length).map((d) => `<button class="row" data-act="start" data-id="${d.id}"><span><span class="row-main" style="display:block">${esc(d.name)}${nd && nd.day && nd.day.id === d.id ? ' <span class="muted small">' + L('· next', '· næste') + '</span>' : ''}</span><span class="sub">${L(`${d.ex.length} exercises · ${d.ex.slice(0, 3).map((x) => esc(exName(x.exId))).join(', ')}`, `${d.ex.length} øvelser · ${d.ex.slice(0, 3).map((x) => esc(exName(x.exId))).join(', ')}`)}</span></span><span class="right">Start</span></button>`).join('')}</div>
       <button class="btn-quiet" data-act="openRoutine" data-id="${r.id}">${L('Edit split', 'Rediger split')}</button><button class="btn-quiet" data-act="modalCancel">${L('Cancel', 'Annuller')}</button>`);
   },
@@ -13464,7 +13465,7 @@ const A = {
     b.classList.toggle('turned', ui.cardBack); b.setAttribute('aria-pressed', String(ui.cardBack));
     b.setAttribute('aria-label', L(`${F ? first + '’s' : 'Your'} card${ui.cardBack ? ', back' : ''}. Tap to turn`, `${F ? first + 's' : 'Dit'} kort${ui.cardBack ? ', bagsiden' : ''}. Tryk for at vende`));
     const t = document.getElementById('pubTurn'); if (t) { t.classList.toggle('on', ui.cardBack); t.setAttribute('aria-label', ui.cardBack ? L('Show the front', 'Vis forsiden') : L('Turn the card', 'Vend kortet')); } },
-  friendMore() { toast(L('This is an example friend. Muting and removing friends come with the server update', 'Dette er en eksempelven. At skjule og fjerne venner kommer med serveropdateringen')); },
+  friendMore() { toast(L('An example friend. Muting and removing come with the server update', 'En eksempelven. At skjule og fjerne kommer med serveropdateringen')); },
   pubCopySplit() { toast(L('Copying a friend’s split starts with the server update', 'At kopiere en vens split starter med serveropdateringen')); },
   pubTrain() { toast(L('Training together starts with the server update', 'At træne sammen starter med serveropdateringen')); },
   scanFriend() { toast(L('Point your phone camera at the code on the back of a friend’s card', 'Ret telefonens kamera mod koden bag på en vens kort')); },
@@ -13566,7 +13567,7 @@ const A = {
     checkGoals(); syncBadges(); save(true); back(); toast(L('Workout updated', 'Træning opdateret')); // the sets changed: new numbers before the achievements are checked
   },
   askRedoSetup() {
-    confirmSheet({ title: L('Go through setup again?', 'Gå opsætningen igennem igen?'), text: L('You go through name, username, country and goal again, with your current answers filled in. Workouts, splits and photos stay as they are.', 'Du går navn, brugernavn, land og mål igennem igen med dine nuværende svar udfyldt. Træninger, splits og billeder bliver, som de er.'), ok: L('Start setup', 'Start opsætningen'), onOk() {
+    confirmSheet({ title: L('Go through setup again?', 'Gå opsætningen igennem igen?'), text: L('Name, username, country and goal, with your answers filled in. Workouts, splits and photos stay.', 'Navn, brugernavn, land og mål, med dine svar udfyldt. Træninger, splits og billeder bliver.'), ok: L('Start setup', 'Start opsætningen'), onOk() {
       const st = state.settings;
       ui.nameDraft = st.name || ''; ui.userDraft = st.username || ''; ui.userTouched = !!st.username; ui.countryDraft = st.country || guessCountry();
       ui.body = null; ui.goalDraft = null;
@@ -13708,7 +13709,7 @@ const A = {
   shareMenu() { const a = spWalletOrder().sel; ui.share = { kg: false, list: true, rid: a ? a.id : null }; openSheet(shareCodeSheetHtml(), '#mt', 'spsheet'); spFillQr(); },
   sharePick(d) { if (!ui.share) return; ui.share.rid = d.id; const r = routineById(d.id); // only the rows and the text change, so the sheet stays where it is
     document.querySelectorAll('#sharePick .row').forEach((b) => { const on = b.dataset.id === d.id; b.setAttribute('aria-pressed', String(on)); b.querySelector('.right').innerHTML = on ? ICON.check : ''; });
-    const p = document.querySelector('.sheet h2 + p'); if (p && r) p.textContent = L(`Sends “${r.name}” as a file, by Messages, AirDrop or mail. Your friend opens KAJZEN, taps Share under Routines and then Import a split.`, `Sender “${r.name}” som en fil, med Beskeder, AirDrop eller mail. Din ven åbner KAJZEN, trykker på Del under Routines og så Importér et split.`); },
+    const p = document.querySelector('.sheet h2 + p'); if (p && r) p.textContent = L(`Sends “${r.name}” as a file. Your friend imports it under Splits › Share.`, `Sender “${r.name}” som en fil. Din ven importerer den under Splits › Del.`); },
   shareSplitGo() { const r = routineById((ui.share && ui.share.rid) || ui.routineId); if (!r) return; const kg = !!(ui.share && ui.share.kg); closeModal(); shareSplitFile(r, kg); },
   importSplitClick() { closeModal(); const f = document.getElementById('splitFile'); f.value = ''; f.click(); },
   impKg(d, el) { const p = ui.splitImport; if (!p) return; p.useKg = !p.useKg; el.setAttribute('aria-checked', String(p.useKg)); },
@@ -13848,7 +13849,7 @@ const A = {
   },
   removeExercise(d) {
     const a = state.active; const i = Number(d.e); const e = a.ex[i]; closeModal();
-    confirmSheet({ title: L('Remove ', 'Fjern ') + exName(e.exId) + '?', text: L('It is removed from this workout only, unless you save changes to the routine when you finish.', 'Den fjernes kun fra denne træning, medmindre du gemmer ændringerne i splittet, når du afslutter.'), ok: L('Remove exercise', 'Fjern øvelse'), danger: true, onOk() { a.ex.splice(i, 1); mapOpen((k) => (k === i ? -1 : k > i ? k - 1 : k)); normalizeSS(a.ex); a.changed = true; save(true); render(); toast(exName(e.exId) + L(' removed', ' fjernet'), () => { if (state.active !== a) return; a.ex.splice(i, 0, e); mapOpen((k) => (k >= i ? k + 1 : k)); normalizeSS(a.ex); }); } });
+    confirmSheet({ title: L('Remove ', 'Fjern ') + exName(e.exId) + '?', text: L('Only from this workout, unless you save the changes to your split.', 'Kun fra denne træning, medmindre du gemmer ændringerne i splittet.'), ok: L('Remove exercise', 'Fjern øvelse'), danger: true, onOk() { a.ex.splice(i, 1); mapOpen((k) => (k === i ? -1 : k > i ? k - 1 : k)); normalizeSS(a.ex); a.changed = true; save(true); render(); toast(exName(e.exId) + L(' removed', ' fjernet'), () => { if (state.active !== a) return; a.ex.splice(i, 0, e); mapOpen((k) => (k >= i ? k + 1 : k)); normalizeSS(a.ex); }); } });
   },
   editNote(d) {
     const e = state.active.ex[Number(d.e)];
@@ -13913,7 +13914,7 @@ const A = {
     closeModal();
     const a = state.active; const i = Number(d.e); const e = a.ex[i];
     if (e.sets.length > 1) { e.sets.pop(); save(true); render(); return; }
-    confirmSheet({ title: L('Remove ', 'Fjern ') + exName(e.exId) + '?', text: L('It is removed from this workout only, unless you save changes to the routine when you finish.', 'Den fjernes kun fra denne træning, medmindre du gemmer ændringerne i splittet, når du afslutter.'), ok: L('Remove exercise', 'Fjern øvelse'), danger: true, onOk() { a.ex.splice(i, 1); a.changed = true; save(true); render(); toast(exName(e.exId) + L(' removed', ' fjernet'), () => { if (state.active !== a) return; a.ex.splice(i, 0, e); normalizeSS(a.ex); }); } });
+    confirmSheet({ title: L('Remove ', 'Fjern ') + exName(e.exId) + '?', text: L('Only from this workout, unless you save the changes to your split.', 'Kun fra denne træning, medmindre du gemmer ændringerne i splittet.'), ok: L('Remove exercise', 'Fjern øvelse'), danger: true, onOk() { a.ex.splice(i, 1); a.changed = true; save(true); render(); toast(exName(e.exId) + L(' removed', ' fjernet'), () => { if (state.active !== a) return; a.ex.splice(i, 0, e); normalizeSS(a.ex); }); } });
   },
   restMinus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd -= 15000; if (a.restEnd <= Date.now()) { a.restEnd = null; a.readyAt = Date.now(); } save(true); updateRestBar(); updateExBars(); },
   restPlus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd += 15000; a.restDur += 15; save(true); updateRestBar(); },
@@ -13932,8 +13933,8 @@ const A = {
       : [L('Open your phone’s Settings', 'Åbn telefonens Indstillinger'), L('Tap Apps, then KAJZEN', 'Tryk på Apps og så KAJZEN'), L('Tap Notifications', 'Tryk på Notifikationer'), L('Turn them on', 'Slå dem til')];
     const p = phonePerm();
     const lead = p === 'none' ? L('Notifications need KAJZEN on your Home Screen: in Safari tap Share, then Add to Home Screen, and open it from there.', 'Notifikationer kræver KAJZEN på din hjemmeskærm: tryk Del i Safari, så Føj til hjemmeskærm, og åbn den derfra.')
-      : p === 'granted' ? L('KAJZEN may show notifications. To change that, or how they look, go here on your phone:', 'KAJZEN må vise notifikationer. Vil du ændre det, eller hvordan de ser ud, så gå hertil på din telefon:')
-      : L('Notifications are off for KAJZEN on this phone. A web app cannot open Settings for you, so here is the way:', 'Notifikationer er slået fra for KAJZEN på denne telefon. En webapp kan ikke åbne Indstillinger for dig, så her er vejen:');
+      : p === 'granted' ? L('Notifications are on. To change them, go here on your phone:', 'Notifikationer er slået til. Vil du ændre dem, så gå hertil på din telefon:')
+      : L('Notifications are off for KAJZEN on this phone. To turn them on:', 'Notifikationer er slået fra for KAJZEN på denne telefon. Sådan slår du dem til:');
     openSheet(`<h2 id="mt">${L('Phone notification settings', 'Telefonens notifikationsindstillinger')}</h2><p class="muted" id="phoneLead">${lead}</p>
       ${p === 'none' ? '' : `<ol class="phsteps" id="phoneSteps">${steps.map((x) => `<li>${x}</li>`).join('')}</ol>`}<button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`, '.sheet .btn-quiet');
   },
@@ -14109,7 +14110,7 @@ const A = {
   rescueRetry: () => location.reload(),
   rescueFile() { if (loadBad) downloadFile(loadBad.raw, 'kajzen-data-' + new Date(Date.now()).toISOString().slice(0, 10) + '.json', 'application/json'); },
   rescueReset() {
-    confirmSheet({ title: L('Start with an empty app?', 'Start med en tom app?'), text: L('A copy of the damaged data stays on this phone, but the app can’t show it. Save it as a file first if you want to be sure to keep it.', 'En kopi af de beskadigede data bliver på telefonen, men appen kan ikke vise den. Gem dem som en fil først, hvis du vil være sikker på at beholde dem.'), ok: L('Start empty', 'Start tom'), danger: true, onOk() {
+    confirmSheet({ title: L('Start with an empty app?', 'Start med en tom app?'), text: L('A copy of the damaged data stays on this phone. Save it as a file first to be safe.', 'En kopi af de beskadigede data bliver på telefonen. Gem dem som en fil først for en sikkerheds skyld.'), ok: L('Start empty', 'Start tom'), danger: true, onOk() {
       const raw = loadBad.raw;
       try { localStorage.removeItem(KEY); localStorage.setItem(RESCUE_KEY, raw); } // moved, not copied: there may not be room for both
       catch (e) { try { localStorage.setItem(KEY, raw); } catch (e2) { /* it is still in loadBad */ } toast(L('Save the data as a file first', 'Gem dataene som en fil først')); return; }
@@ -14131,7 +14132,7 @@ const A = {
     } });
   },
   askDemo() {
-    confirmSheet({ title: L('Load demo data?', 'Indlæs demodata?'), text: L('This replaces your splits and workouts with two sample splits and a year of workouts. Your name, body stats and goal are kept.', 'Det erstatter dine splits og træninger med to eksempelsplits og et års træninger. Dit navn, dine kropsdata og dit mål beholdes.'), ok: L('Load demo data', 'Indlæs demodata'), onOk() {
+    confirmSheet({ title: L('Load demo data?', 'Indlæs demodata?'), text: L('Your splits and workouts are replaced with sample ones. Your name, body stats and goal are kept.', 'Dine splits og træninger erstattes med eksempler. Dit navn, dine kropsdata og dit mål beholdes.'), ok: L('Load demo data', 'Indlæs demodata'), onOk() {
       const settings = state.settings; const body = state.body; const goal = state.goal, account = state.account; // keep username, country, bio, rest settings and how you signed in too
       state = demoState(); state.settings = settings; state.body = body; state.goal = goal; state.account = account; save(true); ui.stack = []; ui.screen = 'today'; render(); toast(L('Demo data loaded', 'Demodata indlæst'));
     } });
@@ -14161,8 +14162,8 @@ const INPUT = {
     if (!ui.userTouched) { ui.userDraft = suggestUser(el.value); if (u) u.value = ui.userDraft; }
     const iu = document.getElementById('idUser'); if (iu) iu.innerHTML = idUserHtml();
   },
-  userDraft(el) { ui.userTouched = true; ui.userDraft = cleanUser(el.value); el.classList.remove('err'); const iu = document.getElementById('idUser'); if (iu) iu.innerHTML = idUserHtml(); const h = document.getElementById('userHint'); if (h) { const e = ui.userDraft ? userError(ui.userDraft) : ''; h.textContent = e || L('Friends will find and add you by this name. Letters, numbers, dots and underscores.', 'Venner finder og tilføjer dig med dette navn. Bogstaver, tal, punktum og bundstreg.'); h.className = 'small ' + (e ? 'danger' : 'muted'); } },
-  friendSearch(el) { const had = !!ui.friendSearch; ui.friendSearch = el.value; if (!!el.value !== had) { render(); const f = document.getElementById('fsearch'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } } else { const n = document.getElementById('searchNote'); if (n) n.textContent = L(`Searching for @${cleanUser(el.value)} starts with the server update. Then you send a request, and once they accept you both see everything.`, `Søgning efter @${cleanUser(el.value)} starter med serveropdateringen. Så sender du en anmodning, og når den er godkendt, kan I begge se det hele.`); } },
+  userDraft(el) { ui.userTouched = true; ui.userDraft = cleanUser(el.value); el.classList.remove('err'); const iu = document.getElementById('idUser'); if (iu) iu.innerHTML = idUserHtml(); const h = document.getElementById('userHint'); if (h) { const e = ui.userDraft ? userError(ui.userDraft) : ''; h.textContent = e || L('Friends find you by this name. Letters, numbers, dots and underscores.', 'Venner finder dig med dette navn. Bogstaver, tal, punktum og bundstreg.'); h.className = 'small ' + (e ? 'danger' : 'muted'); } },
+  friendSearch(el) { const had = !!ui.friendSearch; ui.friendSearch = el.value; if (!!el.value !== had) { render(); const f = document.getElementById('fsearch'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } } else { const n = document.getElementById('searchNote'); if (n) n.textContent = L(`Searching for @${cleanUser(el.value)} comes with the server update.`, `Søgning efter @${cleanUser(el.value)} kommer med serveropdateringen.`); } },
   profUser(el) { ui.profUser = cleanUser(el.value); el.classList.remove('err'); },
   profGym(el) { ui.profGym = el.value; el.classList.remove('err'); },
   profCity(el) { ui.profCity = el.value; el.classList.remove('err'); },

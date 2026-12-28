@@ -114,7 +114,7 @@ with sync_playwright() as p:
     check(page.locator("#countryFlag svg").get_attribute("aria-label") == "Flag of Denmark", "flag preview updates when choosing a country")
     shot(page, "00a_welcome_country")
     check(page.locator("#firstname").get_attribute("aria-label") == "Your name" and page.locator("#firstname").get_attribute("autocomplete") == "name", "setup asks for your name, not your first name")
-    check("check that no one else has it" in page.locator("#userHint").inner_text(), "the username hint says it is checked once accounts arrive")
+    check("Friends find you by this name" in page.locator("#userHint").inner_text(), "the username hint says what the name is for and which characters it takes")
     check(st(page, "firstName('Tobias Sejer Lind')") == "Tobias" and st(page, "usernameFree.length") == 1, "the greeting uses the first word of your name; the username check is ready for the server")
     page.evaluate("document.activeElement.blur()")
     check(page.locator(".knewm #firstname").count() == 1 and page.locator("#firstname").count() == 1 and page.locator(".obcue").is_visible(), "you write your name on the card itself: one field, on the card, with a blinking caret")
@@ -2171,7 +2171,7 @@ with sync_playwright() as p:
         stars: (c.querySelector('.kgstars') || {}).textContent || '', again: (c.querySelector('.ffhead #finCardAgain') || {}).textContent || '', on: c.querySelectorAll('.kgsrow i.on').length, go: c.dataset.go || '', steps: (c.querySelector('.kpsteps') || {}).textContent || '',
         glow: (f.style.getPropertyValue('--kg') || (c.querySelector('.kup') ? c.querySelector('.kup').style.getPropertyValue('--kg') : '')).trim(), cards: [...c.querySelectorAll('.kc')].map((k) => [...k.classList].find((x) => /^kc\\d+$/.test(x))) }; }"""
     pr = page.evaluate(fcard, 165)
-    check("kpro" in pr["cls"] and pr["h1"] == "Promoted to Gem" and pr["sub"] == "Card 13, Sapphire. A new family, so the card gets a new finish too." and pr["pill"] == "Gem IEmerald at 175" and pr["steps"] == "Night, all three steps" and pr["cards"] == ["kc12", "kc13"] and pr["glow"] == "60,120,255", f"workout 165 fills Night: Promoted to Gem, Eclipse lifts away, Sapphire flies in, Gem I and Emerald at 175 ({pr})")
+    check("kpro" in pr["cls"] and pr["h1"] == "Promoted to Gem" and pr["sub"] == "Card 13, Sapphire, in a new family with a new finish." and pr["pill"] == "Gem IEmerald at 175" and pr["steps"] == "Night, all three steps" and pr["cards"] == ["kc12", "kc13"] and pr["glow"] == "60,120,255", f"workout 165 fills Night: Promoted to Gem, Eclipse lifts away, Sapphire flies in, Gem I and Emerald at 175 ({pr})")
     check(all("kpro" in page.evaluate(fcard, k)["cls"] for k in (30, 75, 120, 210)) and "up" in page.evaluate(fcard, 175)["cls"].split() and page.evaluate(fcard, 175)["glow"] == "35,200,130", "every new family (30, 75, 120, 165, 210) is a promotion; a card inside a family is the upgrade, with a glow in the new card's light")
     gx = page.evaluate(fcard, 330)
     check("kgal" in gx["cls"] and gx["h1"] == "Galaxy" and gx["sub"] == "330 punches. You reached the top card of the club." and gx["stars"] == "Every 30 more punches adds a star" and gx["on"] == 1 and gx["go"] == "Show my card" and gx["cards"] == ["kc19"], f"punch 330 reveals Galaxy, with Show my card ({gx})")
