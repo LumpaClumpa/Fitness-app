@@ -3003,6 +3003,58 @@ with sync_playwright() as p:
     check(page.locator('#newBadges').count() == 1 and "Master lift" in page.locator("#newBadges").inner_text(), "summary shows the new rank achievement")
     check(st(page, "BADGES.filter(b => b.k === 'rank').length") == 5, "five rank achievements (Silver to Master)")
     page.evaluate("() => { state.history.pop(); ui.summary = null; ui.stack = []; tab('today'); }")
+    # ---- 0.70: a rank up gets its own screen after the workout (draft A, Orbit-lås): the arc sweeps in and the emblem locks
+    rk = page.evaluate("""() => { window.__noFinFx = false; state.settings.motion = 'on'; applyMotion(); ui.finish = null; ui.summary = null;
+      state.active = { id: uid(), dayId: null, name: 'Rank bench', start: Date.now() - 40 * 60000, changed: false, ex: [{ exId: 'bench', sets: [{ kg: '190', reps: '3', done: true, type: 'normal' }] }] }; saveWorkout();
+      const ks = [...document.querySelectorAll('#finFx .ffs')].map((x) => x.dataset.k), sec = document.querySelector('#finFx .ffs-ranks');
+      return { ks, ups: ui.summary.rankUps.length, lab: sec && sec.querySelector('.rkulab').textContent, ttl: sec && sec.querySelector('.rkuttl').textContent, top: sec && sec.querySelector('.rkutop').textContent,
+        rows: sec ? sec.querySelectorAll('.rkurow').length : -1, again: sec && !!sec.querySelector('.ffhead #finRankAgain'), dots: document.querySelectorAll('#finFx .ffdots i').length, sum: !!document.querySelector('main #rankUps') }; }""")
+    ks = rk["ks"]
+    check(rk["ups"] == 1 and "ranks" in ks and ks.index("ranks") == ks.index("prs") + 1 and ks[ks.index("ranks") + 1] in ("badges", "nums") and rk["dots"] == len(ks), f"0.70: a rank up gets its own screen after the records and before the achievements ({ks})")
+    check(rk["lab"] == "New tier" and rk["ttl"].startswith("Master") and rk["top"] == "Bench Press" and rk["rows"] == 0 and rk["again"] and rk["sum"], f"0.70: a new tier says New tier with the new rank in its colour, the lift above, Play again in the row on top, and the summary keeps its rank up rows ({rk})")
+    page.evaluate("() => { window.__finT0 = Date.now() - 5000; finShow([...document.querySelectorAll('#finFx .ffs')].findIndex((x) => x.dataset.k === 'ranks')); }"); page.wait_for_timeout(60)  # as if you had tapped through the screens before it
+    p0 = page.evaluate("() => ({ busy: RKU.busy(), play: !!document.querySelector('.ffs-ranks.rkuplay'), go: +getComputedStyle(document.querySelector('#finFx .ffgo')).opacity, layers: document.querySelectorAll('.ffs-ranks .rkuhero svg.orbit > g:first-child > g').length })")
+    check(p0["busy"] and p0["play"] and p0["go"] < 0.5 and p0["layers"] == 2, f"0.70: the screen plays: Continue waits until the emblem has locked, and a new tier fades from the old tier's metal to the new one ({p0})")
+    page.wait_for_timeout(300); page.mouse.click(195, 400); page.wait_for_timeout(100)
+    p1 = page.evaluate("() => { const h = document.querySelector('.ffs-ranks .rkuhero svg.orbit'); return { k: document.querySelector('#finFx').dataset.k, busy: RKU.busy(), lit: h.querySelectorAll('.orbon').length, div: +h.dataset.div, t: h.dataset.t, go: +getComputedStyle(document.querySelector('#finFx .ffgo')).opacity, ttl: +getComputedStyle(document.querySelector('.ffs-ranks .rkuttl')).opacity, glow: +getComputedStyle(document.querySelector('.ffs-ranks .rkuglow')).opacity }; }")
+    check(p1["k"] == "ranks" and not p1["busy"] and p1["lit"] == p1["div"] == st(page, "ui.summary.rankUps[0].to.div") and p1["t"] == "6" and p1["go"] == 1 and p1["ttl"] == 1 and 0.5 < p1["glow"] < 0.6, f"0.70: a tap while it plays shows the end: the Master emblem with its arcs lit for the division, the name, the glow and Continue ({p1})")
+    page.locator("#finRankAgain").click(); page.wait_for_timeout(100)
+    d = st(page, "RKU.dur()")
+    check(st(page, "RKU.busy()") is True and page.evaluate("document.querySelector('#finFx').dataset.k") == "ranks" and 2000 < d < 4000, f"0.70: Play again locks the emblem in again from the start ({d} ms)")
+    page.wait_for_timeout(int(d) + 1500)
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "ranks" and st(page, "RKU.busy()") is False and st(page, "document.querySelectorAll('.ffs-ranks .rkuhero .orbon').length") == st(page, "ui.summary.rankUps[0].to.div"), "0.70: nothing goes on by itself: at the end the rank screen stays until you tap")
+    page.locator("#finFx .ffgo").click(); page.wait_for_timeout(400)
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") == ks[ks.index("ranks") + 1], "0.70: Continue goes on from the rank screen")
+    page.evaluate("() => finShow([...document.querySelectorAll('#finFx .ffs')].findIndex((x) => x.dataset.k === 'ranks'))"); page.wait_for_timeout(300)
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500)
+    check(page.locator("#finFx").count() == 0 and st(page, "RKU.busy()") is False and page.locator("main #rankUps").is_visible(), "0.70: Skip on the rank screen goes to the summary, where the rank up rows still are")
+    # division, tier and several, straight from the html (the end state)
+    lab = page.evaluate("""() => { const S0 = ui.summary, one = (ups) => { const d = document.createElement('div'); d.innerHTML = finFxHtml({ ...S0, rankUps: ups }); return d.querySelector('.ffs-ranks'); };
+      const div = { exId: 'bench', from: { t: 4, div: 2 }, to: { t: 4, div: 3 } }, tier = { exId: 'bench', from: { t: 4, div: 3 }, to: { t: 5, div: 1 } }, dl = { exId: 'deadlift', from: { t: 4, div: 1 }, to: { t: 4, div: 2 } }, sq = { exId: 'squat', from: { t: 3, div: 2 }, to: { t: 3, div: 3 } }, fst = { exId: 'row', from: null, to: { t: 2, div: 2 } };
+      const o = {}, rd = (s) => [s.querySelector('.rkulab').textContent, s.querySelectorAll('.rkuhero .orbon').length, s.querySelector('.rkuhero svg').dataset.t, s.querySelector('.rkuline').textContent];
+      o.div = rd(one([div])); o.tier = rd(one([tier])); o.first = rd(one([fst]));
+      const m = one([dl, tier, sq]); o.many = [m.querySelector('.rkutop').textContent, m.querySelectorAll('.rkuhero').length, m.querySelectorAll('.rkurow').length, m.querySelector('.rkuttl').textContent, [...m.querySelectorAll('.rkurow .rkurn')].map((e) => e.textContent).join(','), m.querySelectorAll('.rkurow .orbon').length, m.querySelector('.rkuline').textContent, !!m.querySelector('.rkufx.many')];
+      const five = one([dl, tier, sq, fst, { exId: 'ohp', from: { t: 1, div: 1 }, to: { t: 1, div: 2 } }]); o.five = [five.querySelectorAll('.rkurow').length, five.querySelector('.rkumore') ? five.querySelector('.rkumore').textContent : ''];
+      state.settings.lang = 'da'; o.da = [one([div]).querySelector('.rkulab').textContent, one([tier]).querySelector('.rkulab').textContent, one([dl, tier, sq]).querySelector('.rkutop').textContent, one([fst]).querySelector('.rkuline').textContent, one([div]).querySelector('#finRankAgain').textContent]; state.settings.lang = 'en';
+      o.none = (() => { const d = document.createElement('div'); d.innerHTML = finFxHtml({ ...S0, rankUps: [] }); return !d.querySelector('.ffs-ranks'); })();
+      return o; }""")
+    check(lab["div"] == ["New rank", 3, "4", "Platinum 2 → Platinum 3"] and lab["tier"] == ["New tier", 1, "5", "Platinum 3 → Diamond 1"] and lab["first"][0] == "New rank" and lab["first"][3] == "First rank", f"0.70: a new division says New rank and ends with its arcs lit, a new tier says New tier with the new shape and one arc ({lab['div']}, {lab['tier']}, {lab['first']})")
+    check(lab["many"][:3] == ["3 rank ups", 1, 2] and lab["many"][3] == "Diamond 1" and lab["many"][4] == "Platinum 2,Gold 3" and lab["many"][5] == 5 and lab["many"][6].startswith("Bench Press · ") and lab["many"][7], f"0.70: 3 rank ups: the highest is the big emblem, the other two are rows under it ({lab['many']})")
+    check(lab["five"] == [2, "and 2 more in the summary"] and lab["none"], f"0.70: more than three: two rows and the rest in the summary; no rank up, no screen ({lab['five']})")
+    check(lab["da"] == ["Ny rank", "Ny tier", "3 nye ranks", "Første rank", "Afspil igen"], f"0.70: the rank screen in Danish ({lab['da']})")
+    # the sweep: half way through a new division the next arc is part drawn, with the spark at its tip
+    page.evaluate("""() => { ui.summary.rankUps = [{ exId: 'bench', from: { t: 4, div: 2 }, to: { t: 4, div: 3 } }]; ui.summary.intro = true; render(); finShow([...document.querySelectorAll('#finFx .ffs')].findIndex((x) => x.dataset.k === 'ranks')); }""")
+    sw = page.evaluate("""() => { const h = () => document.querySelector('.ffs-ranks .rkuhero svg.orbit'), part = () => [...h().querySelectorAll('.orbon')].filter((p) => p.style.display !== 'none' && p.getAttribute('stroke-dasharray') !== 'none').length, spark = () => [...h().querySelectorAll('circle[filter]')].filter((c) => c.parentNode.style.display !== 'none').length;
+      window.__rkSeek(350 + 400); const mid = [part(), spark()]; window.__rkSeek(350 + 800 + 300); const lock = [part(), spark(), +document.querySelector('.ffs-ranks .rkuwave circle').getAttribute('opacity') > 0]; return { mid, lock }; }""")
+    check(sw["mid"] == [1, 1] and sw["lock"][:2] == [0, 0] and sw["lock"][2], f"0.70: the missing arc sweeps round with a spark at its tip, then the emblem locks with one ring ({sw})")
+    # Reduced animations: the end state, nothing moves
+    for mo in ("less", "system"):
+        if mo == "system": page.emulate_media(reduced_motion="reduce")
+        rc = page.evaluate(f"""() => {{ state.settings.motion = '{mo}'; applyMotion(); ui.summary.intro = true; render(); finShow([...document.querySelectorAll('#finFx .ffs')].findIndex((x) => x.dataset.k === 'ranks'));
+          const s = document.querySelector('.ffs-ranks'), h = s.querySelector('.rkuhero'); return {{ busy: RKU.busy(), play: s.classList.contains('rkuplay'), lit: h.querySelectorAll('.orbon').length, tr: h.style.transform, an: s.getAnimations({{ subtree: true }}).filter((a) => !(a.effect && a.effect.getKeyframes().every((f) => Object.keys(f).every((x) => ['opacity', 'offset', 'easing', 'composite', 'computedOffset'].includes(x))))).length, ttl: s.querySelector('.rkuttl').style.opacity }}; }}""")
+        check(not rc["busy"] and not rc["play"] and rc["lit"] == 3 and rc["tr"] == "" and rc["an"] == 0 and rc["ttl"] == "", f"0.70: with reduced animations ({mo}) the rank screen shows its end at once and only fades in ({rc})")
+    page.emulate_media(reduced_motion="no-preference")
+    page.evaluate("() => { state.settings.motion = 'on'; applyMotion(); finEnd(); window.__noFinFx = true; state.history.pop(); ui.summary = null; ui.stack = []; tab('today'); }"); page.wait_for_timeout(400)
 
     # ---- 0.62: no weekly quests
     page.evaluate("() => { ui.summary = null; ui.stack = []; tab('arena'); }")

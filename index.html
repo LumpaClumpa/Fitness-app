@@ -4060,6 +4060,36 @@ html:not([data-theme="light"]) .kgal .kgin .kc.kface{box-shadow:0 30px 70px rgba
 .ffheadp span{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .ffreplay{height:44px;padding:0 8px;font-size:15px;font-weight:600;color:var(--fg);flex:none;white-space:nowrap}
 /* ==== END an-finish ==== */
+/* ==== SECTION rankup (0.70, draft A Orbit-lås) ==== */
+/* a rank up after a workout: the big emblem in the middle with its glow and ring, the name under it, other rank ups as rows below */
+.rkufx{display:flex;flex-direction:column;align-items:center;text-align:center}
+.rkufx>*{position:relative}
+.rkutop{margin:80px 0 0;font-size:20px;line-height:26px;font-weight:700;color:var(--fg)}
+.rkufx.many .rkutop{margin-top:42px;font-size:15px;line-height:20px;font-weight:600;color:var(--muted)}
+.rkuorb{--S:200px;width:var(--S);height:var(--S);flex:none;margin-top:96px}
+.rkufx.many .rkuorb{margin-top:75px}
+.rkuglow{position:absolute;left:calc(var(--S) * -.75);top:calc(var(--S) * -.75);width:calc(var(--S) * 2.5);height:calc(var(--S) * 2.5);border-radius:50%;pointer-events:none;opacity:.55}
+.rkuwave{position:absolute;left:calc(var(--S) * -.7);top:calc(var(--S) * -.7);pointer-events:none;overflow:visible}
+.rkuhero{position:relative;width:100%;height:100%;transform-origin:50% 50%}
+.rkuhero svg{display:block;overflow:visible}
+.rkutxt{margin-top:44px;display:flex;flex-direction:column;align-items:center}
+.rkufx.many .rkutxt{margin-top:20px}
+.rkulab{font-size:15px;line-height:20px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.rkuttl{font-size:36px;line-height:42px;font-weight:800;letter-spacing:-.01em}
+.rkufx.many .rkuttl{font-size:32px}
+.rkuline{margin-top:6px;font-size:15px;line-height:20px;color:var(--muted)}
+.rkurows{margin-top:24px;width:100%;display:flex;flex-direction:column;gap:10px}
+.rkurow{height:72px;display:flex;align-items:center;gap:14px;padding:0 16px 0 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-align:left}
+.rkuro{position:relative;width:44px;height:44px;flex:none}
+.rkuro>svg.orbit{display:block;overflow:visible;position:relative;z-index:1}
+.rkurwave{position:absolute;left:-38px;top:-38px;pointer-events:none;overflow:visible}
+.rkum{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rkum b{font-size:16px;line-height:20px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkum span{font-size:13px;line-height:17px;color:var(--muted)}
+.rkurn{font-size:15px;font-weight:700;white-space:nowrap;transform-origin:100% 50%}
+.rkumore{margin:12px 0 0;font-size:15px;color:var(--muted)}
+@media (max-height:700px){.rkutop{margin-top:24px}.rkufx.many .rkutop{margin-top:12px}.rkuorb{margin-top:48px}.rkufx.many .rkuorb{margin-top:32px}.rkutxt{margin-top:28px}.rkurows{margin-top:16px;gap:8px}}
+/* ==== END rankup ==== */
 </style>
 </head>
 <body>
@@ -9368,8 +9398,8 @@ const FAQ = {
       'Every workout in your history, also the ones you imported. The bar shows how far you are to the next milestone. Delete a workout and it no longer counts.',
       'Alle træninger i din historik, også dem du har importeret. Bjælken viser, hvor langt du er mod næste milepæl. Sletter du en træning, tæller den ikke med længere.'],
     ['What happens when I finish a workout?', 'Hvad sker der, når jeg afslutter en træning?',
-      'A few screens you tap through: Training finished, the punch on your card, your week with its stamps and your streak, any new records, the workout in numbers, and how much closer you got to your goals, with your streak under it. Tap anywhere or Continue for the next one, or Skip to go straight to the summary.',
-      'Et par skærme, du trykker dig igennem: Træning færdig, klippet i dit kort, din uge med stempler og din streak, eventuelle nye rekorder, træningen i tal, og hvor meget tættere du kom på dine mål, med din streak nedenunder. Tryk hvor som helst eller på Fortsæt for den næste, eller Spring over for at gå direkte til opsummeringen.'],
+      'A few screens you tap through: Training finished, the punch on your card, your week with its stamps and your streak, any new records, any new ranks with the emblem locking in, any new achievements, the workout in numbers, and how much closer you got to your goals, with your streak under it. Nothing goes on by itself: tap anywhere or Continue for the next one, or Skip to go straight to the summary. While a rank locks in, a tap shows the end first.',
+      'Et par skærme, du trykker dig igennem: Træning færdig, klippet i dit kort, din uge med stempler og din streak, eventuelle nye rekorder, eventuelle nye ranks, hvor emblemet låser på plads, eventuelle nye præstationer, træningen i tal, og hvor meget tættere du kom på dine mål, med din streak nedenunder. Intet går videre af sig selv: Tryk hvor som helst eller på Fortsæt for den næste, eller Spring over for at gå direkte til opsummeringen. Mens en rank låser på plads, viser et tryk først slutningen.'],
     ['How long should I rest after a workout?', 'Hvor længe skal jeg hvile efter en træning?',
       'When you finish, Rest before next time shows in hours how long each muscle you trained needs and when it is ready. It comes from your hard sets, what you are used to and rest left from earlier workouts. Muscles that only helped are there too, with half sets. Muscles you did not train are free to train.',
       'Når du er færdig, viser Hvile før næste gang i timer, hvor længe hver muskel du trænede skal hvile, og hvornår den er klar. Det kommer fra dine hårde sæt, hvad du er vant til, og hvile der mangler fra tidligere træninger. Muskler, der kun hjalp, er også med, med halve sæt. Muskler du ikke trænede, kan du træne frit.'],
@@ -9468,8 +9498,8 @@ const FAQ = {
       'Your own numbers side by side: this week, month or year so far, the one before at the same point, all of it, and your best. It is there until the leaderboard has real people on it. Open it from Arena › Friends › See the friends leaderboard, and choose workouts, volume or streak.',
       'Dine egne tal ved siden af hinanden: denne uge, måned eller år til nu, den før på samme tid, hele den, og din bedste. Det er der, indtil ranglisten har rigtige mennesker på. Åbn det fra Arena › Venner › Se venneranglisten, og vælg træninger, volumen eller streak.'],
     ['How do ranks work?', 'Hvordan virker ranks?',
-      'Each lift gets a rank from your best set compared with your bodyweight: Iron, Bronze, Silver, Gold, Platinum, Diamond and Master, each with divisions 1 to 3, where 3 is best. Ranks need your sex and weight.',
-      'Hvert løft får en rank ud fra dit bedste sæt sammenlignet med din kropsvægt: Iron, Bronze, Silver, Gold, Platinum, Diamond og Master, hver med division 1 til 3, hvor 3 er bedst. Ranks kræver dit køn og din vægt.'],
+      'Each lift gets a rank from your best set compared with your bodyweight: Iron, Bronze, Silver, Gold, Platinum, Diamond and Master, each with divisions 1 to 3, where 3 is best. Ranks need your sex and weight. When a workout takes a lift to a new rank, it gets its own screen after the workout, and the summary lists it too.',
+      'Hvert løft får en rank ud fra dit bedste sæt sammenlignet med din kropsvægt: Iron, Bronze, Silver, Gold, Platinum, Diamond og Master, hver med division 1 til 3, hvor 3 er bedst. Ranks kræver dit køn og din vægt. Når en træning giver et løft en ny rank, får den sin egen skærm efter træningen, og opsummeringen viser den også.'],
     ['What is my overall rank?', 'Hvad er min samlede rank?',
       'The average of all your ranked lifts. It needs at least 3 ranked lifts and shows in the menu on Today (the menu button at the top left) and on your profile.',
       'Gennemsnittet af alle dine rankede løft. Den kræver mindst 3 rankede løft og står i menuen på I dag (menuknappen øverst til venstre) og på din profil.'],
@@ -11265,6 +11295,9 @@ function vPrivacyPolicy() {
 /* ---------- changelog ---------- */
 const VERSION = '0.69';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.70', '2026-12-28', 'Tobias', [
+    ['A rank up gets its own screen after a workout, after your records: the missing arc of the emblem sweeps round, and the emblem locks with a ring and a glow in the tier’s colour. A new tier spins the ring, and the shape and metal turn into the new tier’s. Several rank ups show the highest big and the others as rows under it. Tap to see the end at once, or Play again', 'En ny rank får sin egen skærm efter træningen, efter dine rekorder: Den bue, der mangler i emblemet, fejer rundt, og emblemet låser med en ring og et lys i tierens farve. En ny tier får ringen til at spinne, og formen og metallet skifter til den nye tiers. Flere nye ranks viser den højeste stort og de andre som rækker under den. Tryk for at se slutningen med det samme, eller Afspil igen']
+  ]],
   ['0.69', '2026-12-28', 'Tobias', [
     ['See who has the longest weekly streak: on the Arena, choose Streak to see the top three, Global or among Friends, each with their weeks in a row and your own place. The leaderboard can rank by streak too', 'Se, hvem der har den længste ugentlige streak: på Arena vælger du Streak for at se de tre øverste, Global eller blandt venner, hver med deres uger i træk og din egen plads. Ranglisten kan også rangere efter streak'],
     ['Carbon looks like carbon fibre now and no longer like Black: a bigger weave with a cool sheen, everywhere the card shows', 'Karbon ligner nu kulfiber og ikke længere Sort: en større vævning med en kølig glans, overalt hvor kortet vises', 'o'],
@@ -12445,6 +12478,7 @@ const finOwnGoals = (w) => goalsList().filter((x) => w && x.kind === 'lift' && w
 function finSlides(S) {
   const w = state.history.find((x) => x.id === S.id), out = ['done', 'card', 'streak']; // 0.62: the streak screen is back (Tobias)
   if (S.prs.length) out.push('prs');
+  if (S.rankUps && S.rankUps.length) out.push('ranks'); // 0.70: a rank up gets its own screen, between the records and the achievements
   if (S.badges && S.badges.length) out.push('badges'); // 0.62: new achievements get their own screen
   out.push('nums');
   if (state.goal || finOwnGoals(w).length) out.push('goals');
@@ -12458,7 +12492,7 @@ function finFxHtml(S) {
   const roll = (a, b) => `<span class="ffnum${a !== b ? ' roll' : ''}" aria-label="${b}"><span class="o">${a}</span><span class="n">${b}</span></span>`;
   // the row under the dots, as in the drafts: what you trained on the left, Skip on the right
   const head = (t) => `<div class="ffhead"><span>${esc(t)}</span></div>`;
-  const headP = (t) => `<div class="ffhead ffheadp"><span>${esc(t)}</span><button class="ffreplay" id="finCardAgain" data-act="finCardAgain">${L('Play again', 'Afspil igen')}</button></div>`; // the card screens: Play again top right, as C3Finish, C7Upgrade, F3Promote and F4Galaxy
+  const headP = (t, rank) => `<div class="ffhead ffheadp"><span>${esc(t)}</span><button class="ffreplay" ${rank ? 'id="finRankAgain" data-act="finRankAgain"' : 'id="finCardAgain" data-act="finCardAgain"'}>${L('Play again', 'Afspil igen')}</button></div>`; // the card screens: Play again top right, as C3Finish, C7Upgrade, F3Promote and F4Galaxy
   const NW = L(['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'], ['', 'Ét', 'To', 'Tre', 'Fire', 'Fem', 'Seks', 'Syv', 'Otte', 'Ni', 'Ti']);
   const tierOf = (exId) => { const r = exId && RANK_STD[exId] && rankReady() ? rankOf(exId) : null; return TIERS[r && !r.none && r.t != null ? r.t : 4]; };
   const H = {}, GO = {}; // GO: the Continue button's words on a screen, when they are not Continue
@@ -12550,6 +12584,7 @@ function finFxHtml(S) {
       <p class="ffsub2">${sub}</p>${prRun().n > 1 ? `<p class="ffsub2" id="ffPrRun">${L(`PR streak: ${prRunTxt(prRun().n)} in a row`, `PR-streak: ${prRunTxt(prRun().n)} i træk`)}</p>` : ''}</div>
       <div class="ffprs">${S.prs.slice(0, 4).map((q, i) => { return `<div class="ffpr" style="--k:${i}"><span class="ffprb ffprbf" aria-hidden="true">${prFlame(true, 34)}</span><span class="ffprt"><b class="ffprn">${esc(q.name)}</b>${q.prior ? `<span>${L('was', 'var')} ${esc(v(q.prior, q.exId))}</span>` : q.diff ? `<span>${esc(q.diff)}</span>` : ''}</span><b class="ffprv">${esc(v(q.set, q.exId))}</b></div>`; }).join('')}</div>${k > 4 ? `<p class="ffsub2" id="ffPrMore">${L(`and ${k - 4} more in the summary`, `og ${k - 4} mere i opsummeringen`)}</p>` : ''}`;
   }
+  if (slides.includes('ranks')) H.ranks = RKU.html(S, headP(S.name, true)); // 0.70 (draft A, Orbit-lås): the emblem locks in, Play again as on the card screens
   { // the workout in numbers (AppD2Numbers): they count up, a tap counts again
     const reps = w ? w.ex.reduce((t, e) => t + (isCardio(e.exId) ? 0 : e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).reduce((u, x) => u + (Number(x.reps) || 0), 0)), 0) : 0;
     const tiles = [[String(S.sets), '', L('Sets', 'Sæt')], S.volume > 0 ? [fmtNum(Math.round(S.volume)), ' kg', L('Volume', 'Volumen')] : null, [fmtNum(reps), '', 'Reps'],
@@ -12613,6 +12648,7 @@ function finShow(i) {
   fx.querySelectorAll('.ffdots i').forEach((d, k) => d.classList.toggle('on', k < i));
   { const sk = fx.querySelector('.ffskip'); if (sk) fx.style.setProperty('--skw', sk.offsetWidth + 'px'); } // the card screens' Play again sits just left of Skip
   if (sl[i].dataset.k === 'nums' && !calm()) countUps(sl[i], 250, 1200); // 1.2 s, as AppD2Numbers
+  if (sl[i].dataset.k === 'ranks') RKU.play(sl[i]); else RKU.stop();
   window.__finAt = Date.now();
 }
 function finStart() {
@@ -12621,11 +12657,192 @@ function finStart() {
 }
 function finEnd() {
   finT.forEach(clearTimeout); finT = [];
+  RKU.stop();
   const fx = document.getElementById('finFx'), m = document.querySelector('main.sumhold');
   if (m) { m.classList.remove('sumhold'); m.classList.add('sumin', 'sumquick'); if (!calm()) countUps(m, 250); const t = m.querySelector('.sumturn'); if (t) t.classList.remove('wait'); }
   if (!fx) return;
   fx.classList.add('out'); setTimeout(() => fx.remove(), calm() ? 0 : 320);
 }
+/* ---- Rank up (0.70, draft A Orbit-lås): its own screen after the records. The ring does the work.
+   A new division: the next arc sweeps round with a spark at its tip, the emblem presses in and locks with one ring and a glow in the tier's colour.
+   A new tier: the full ring spins and drains to one arc, the shape turns into the new tier's shape and metal (Diamond and Master draw their outer line), then it locks.
+   More than one: the highest is the big emblem, the others come in as rows under it and lock in turn.
+   The screen's html is the end state, drawn with rankEmblem; while it plays, emblems built from the same orbitSpec, orbOff and #rankDefs take their place.
+   Nothing goes on by itself: Continue comes up at the end and waits; a tap while it plays shows the end. Reduced animations: the end state fades in. */
+const RKU = (() => {
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, p) => a + (b - a) * p;
+  const E = { out2: (x) => 1 - (1 - x) * (1 - x), out3: (x) => 1 - Math.pow(1 - x, 3), in2: (x) => x * x,
+    io2: (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2), io3: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+    back: (s) => (x) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2) };
+  const k = (t, a, b, e) => { const p = clamp((t - a) / (b - a)); return e ? e(p) : p; }; // progress of t (ms) between a and b, eased
+  const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+  const glowOf = (t, a) => hexA(TIERS[t].ring, themeNow() === 'light' ? a * 0.7 : a);
+  const NS = 'http://www.w3.org/2000/svg', sv = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const x in at) e.setAttribute(x, at[x]); if (parent) parent.appendChild(e); return e; };
+  const isTier = (u) => !!u.from && u.from.t !== u.to.t;
+  const litOf = (div) => [0, 1, 2].map((i) => (i < div ? 1 : 0));
+  const order = (ups) => [...ups].sort((a, b) => rankLevel(b.to) - rankLevel(a.to)); // the highest first, as the summary's notification
+  // the tier's shape as a radius for each angle around the middle (every shape is star-shaped around 32,32), so one can turn into the next
+  const GN = 240;
+  function radii(t) {
+    const g = orbitSpec({ t, div: 1 }, 48).glyph;
+    if (g.c) return Array(GN).fill(g.c);
+    return Array.from({ length: GN }, (_, i) => { const th = -Math.PI / 2 + 2 * Math.PI * i / GN, dx = Math.cos(th), dy = Math.sin(th); let best = 1e9;
+      g.forEach(([x1, y1], j) => { const [x2, y2] = g[(j + 1) % g.length], ex = x2 - x1, ey = y2 - y1, ox = x1 - 32, oy = y1 - 32, den = dx * ey - dy * ex;
+        if (Math.abs(den) < 1e-9) return; const s = (ox * ey - oy * ex) / den, u = (ox * dy - oy * dx) / den; if (s > 0 && u >= -1e-6 && u <= 1 + 1e-6) best = Math.min(best, s); });
+      return best; });
+  }
+  // an emblem that can move: the same parts as rankEmblem, but each arc can be part lit, two tiers can cross-fade, the shape can morph and the ring can turn
+  class Orb {
+    constructor(size, a, b) {
+      rankDefs(); this.size = size; this.a = a; this.b = b;
+      this.el = sv('svg', { class: 'orbit', width: size, height: size, viewBox: '0 0 64 64', overflow: 'visible', 'aria-hidden': 'true' });
+      this.root = sv('g', {}, this.el);
+      this.layers = (a === b ? [a] : [a, b]).map((t) => this.layer(t));
+      this.fx = sv('g', {}, this.el);
+      this.ra = radii(a); this.rb = radii(b);
+      this.set({});
+    }
+    at(q, deg) { const r = deg * Math.PI / 180; return [orbN(32 + q * Math.sin(r)), orbN(32 - q * Math.cos(r))]; }
+    layer(t) {
+      const s = orbitSpec({ t, div: 3 }, this.size), c = s.c, id = 'ro' + s.k, [offC, offO] = orbOff(s), g = sv('g', {}, this.root), L = { t, s, g };
+      if (s.halo) L.halo = sv('circle', { cx: 32, cy: 32, r: 31.2, fill: 'none', stroke: c.ring, 'stroke-opacity': '.5', 'stroke-width': '.6', pathLength: 1, transform: 'rotate(-90 32 32)' }, g);
+      L.ring = sv('g', {}, g);
+      L.segs = s.segs.map((sg) => { const d = `M${this.at(s.R, sg.a).join(' ')}A${s.R} ${s.R} 0 0 1 ${this.at(s.R, sg.b).join(' ')}`;
+        return { off: sv('path', { class: 'orboff', d, fill: 'none', stroke: offC, 'stroke-opacity': offO, 'stroke-width': s.W }, L.ring),
+          on: [sv('path', { class: 'orbon', d, fill: 'none', stroke: c.deep, 'stroke-width': orbN(s.W + s.edge), pathLength: 1 }, L.ring), sv('path', { d, fill: 'none', stroke: `url(#${id}a)`, 'stroke-width': s.W, pathLength: 1 }, L.ring)] }; });
+      sv('circle', { cx: 32, cy: 32, r: s.D, fill: `url(#${id}d)`, stroke: `url(#${id}a)`, 'stroke-width': s.rimW }, g);
+      if (s.inner) sv('circle', { cx: 32, cy: 32, r: orbN(s.D - 2.6), fill: 'none', stroke: c.ring, 'stroke-opacity': '.16', 'stroke-width': '.6' }, g);
+      L.gw = sv('g', {}, g);
+      const gst = { fill: `url(#${id}g)`, stroke: c.deep, 'stroke-width': s.sw, 'stroke-linejoin': 'round' };
+      L.poly = sv('polygon', { class: 'orbg', ...gst }, L.gw); L.dot = sv('circle', { class: 'orbg', cx: 32, cy: 32, r: 1, ...gst }, L.gw);
+      return L;
+    }
+    arcPoint(i, f) { const s = this.layers[0].s, sg = s.segs[i]; return this.at(s.R, lerp(sg.a, sg.b, f)); }
+    // st: lit [3] (0..1 each), mix (0 tier a, 1 tier b), morph (shape a to b), gs (shape scale), rot (deg), halo (0..1 drawn), scale
+    set(st) {
+      const lit = st.lit || [1, 0, 0], mix = st.mix ?? 0, morph = st.morph ?? mix, gs = st.gs ?? 1, rot = st.rot || 0, halo = st.halo ?? 1;
+      this.root.setAttribute('transform', st.scale != null && st.scale !== 1 ? `translate(32 32) scale(${st.scale}) translate(-32 -32)` : '');
+      const exact = morph <= 0 ? this.a : morph >= 1 ? this.b : null;
+      const pts = exact != null ? null : Array.from({ length: GN }, (_, i) => { const th = -Math.PI / 2 + 2 * Math.PI * i / GN, r = lerp(this.ra[i], this.rb[i], morph); return orbN(32 + r * Math.cos(th)) + ',' + orbN(32 + r * Math.sin(th)); }).join(' ');
+      this.layers.forEach((L, li) => {
+        const op = this.layers.length === 1 ? 1 : li === 0 ? (mix >= 1 ? 0 : 1) : mix;
+        L.g.style.opacity = op; L.g.style.display = op <= 0 ? 'none' : '';
+        L.ring.setAttribute('transform', rot ? `rotate(${rot} 32 32)` : '');
+        L.segs.forEach((q, i) => { const f = clamp(lit[i]); q.off.style.display = f >= 1 ? 'none' : '';
+          q.on.forEach((p) => { p.style.display = f <= 0 ? 'none' : ''; p.setAttribute('stroke-dasharray', f >= 1 ? 'none' : `${f} 2`); }); });
+        if (L.halo) { const hf = li === 0 && this.layers.length > 1 ? 1 : halo; L.halo.setAttribute('stroke-dasharray', hf >= 1 ? 'none' : `${clamp(hf)} 2`); L.halo.style.display = hf <= 0 ? 'none' : ''; }
+        L.gw.setAttribute('transform', gs !== 1 ? `translate(32 32) scale(${gs}) translate(-32 -32)` : '');
+        if (exact != null) { const g = orbitSpec({ t: exact, div: 1 }, this.size).glyph;
+          if (g.c) { L.dot.style.display = ''; L.dot.setAttribute('r', g.c); L.poly.style.display = 'none'; } else { L.dot.style.display = 'none'; L.poly.style.display = ''; L.poly.setAttribute('points', g.map((p) => p.join(',')).join(' ')); }
+        } else { L.dot.style.display = 'none'; L.poly.style.display = ''; L.poly.setAttribute('points', pts); }
+      });
+    }
+  }
+  // the spark that rides the tip of the arc being drawn, in the tier's own colour
+  function spark(orb, t) {
+    if (!document.getElementById('rkuDefs')) document.body.insertAdjacentHTML('afterbegin', '<svg id="rkuDefs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><filter id="rkuBlur" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="2.2"/></filter></defs></svg>');
+    const c = TIERS[t], g = sv('g', {}, orb.fx), blur = sv('circle', { r: 5, fill: c.ring, opacity: 0.5, filter: 'url(#rkuBlur)' }, g), dot = sv('circle', { r: 2.1, fill: c.hi }, g);
+    return (tip, rot) => {
+      if (!tip || tip.a <= 0) { g.style.display = 'none'; return; }
+      g.style.display = ''; g.style.opacity = tip.a; g.setAttribute('transform', `rotate(${rot} 32 32)`);
+      const [x, y] = orb.arcPoint(tip.k, tip.f); [blur, dot].forEach((e) => { e.setAttribute('cx', x); e.setAttribute('cy', y); });
+    };
+  }
+  // the emblem over time for one rank up. t0: when its move starts; sc: time scale (the rows play quicker). lock: when it locks
+  function lockState(u, t, t0, sc = 1) {
+    const rel = (t - t0) / sc;
+    if (isTier(u)) {
+      const from = litOf(u.from.div), to = litOf(u.to.div), p = k(rel, 150, 650, E.io2);
+      return { lock: t0 + 1000 * sc, tip: null, st: {
+        lit: [0, 1, 2].map((i) => lerp(from[i], to[i], p)), mix: k(rel, 480, 900, E.io2), morph: k(rel, 450, 900, E.io2),
+        gs: rel < 900 ? lerp(1, 0.42, k(rel, 200, 560, E.io3)) : lerp(0.42, 1, k(rel, 950, 1350, E.back(2.2))),
+        rot: 380 * k(rel, 0, 960, E.io3) - 20 * k(rel, 960, 1300, E.out3), halo: k(rel, 950, 1550, E.out3),
+        scale: 1 - 0.05 * k(rel, 850, 1000, E.in2) + 0.05 * k(rel, 1000, 1380, E.back(2)) } };
+    }
+    const a = u.from ? u.from.div : 0, b = u.to.div, n = Math.max(1, b - a), F = k(rel, 0, 800, E.io3) * n, i = Math.min(b - 1, a + Math.floor(F)), f = clamp(F - (i - a));
+    return { lock: t0 + 800 * sc,
+      st: { lit: [0, 1, 2].map((j) => (j < a ? 1 : j >= b ? 0 : clamp(F - (j - a)))), rot: -10 * k(rel, 0, 800, E.io2) + 10 * k(rel, 800, 1150, E.back(2.5)),
+        gs: 1 + 0.14 * k(rel, 800, 950, E.out2) - 0.14 * k(rel, 950, 1300, E.out3), scale: 1 - 0.04 * k(rel, 650, 800, E.in2) + 0.04 * k(rel, 800, 1150, E.back(2.2)) },
+      tip: { k: i, f, a: F > 0 && F < n ? 1 : F >= n ? 1 - k(rel, 800, 1000) : 0 } };
+  }
+  const ROWS = 2; // under the big one; more than that are in the summary
+  const rk = (r) => (r ? r.t + '.' + r.div : '');
+  const unrk = (s) => { if (!s) return null; const [t, div] = s.split('.').map(Number); return { t, div }; };
+  // the screen at its end: what Reduced animations shows, and what a tap jumps to
+  function html(S, head) {
+    const ups = order(S.rankUps), main = ups[0], many = ups.length > 1, sz = many ? 150 : 200;
+    const step = (u) => (u.from ? `${esc(rankName(u.from))} → ${esc(rankName(u.to))}` : L('First rank', 'Første rank'));
+    const lab = isTier(main) ? L('New tier', 'Ny tier') : L('New rank', 'Ny rank');
+    const rows = ups.slice(1, 1 + ROWS).map((u) => `<div class="rkurow" data-from="${rk(u.from)}" data-to="${rk(u.to)}"><span class="rkuro">${rankEmblem(u.to, 44)}</span>
+      <span class="rkum"><b>${esc(exName(u.exId))}</b><span>${step(u)}</span></span><b class="rkurn" style="color:${tierInk(u.to.t)}">${esc(rankName(u.to))}</b></div>`).join('');
+    const more = ups.length - 1 - Math.min(ROWS, ups.length - 1);
+    return `${head}<div class="rkufx${many ? ' many' : ''}" data-n="${ups.length}">
+      <p class="rkutop">${many ? L(`${ups.length} rank ups`, `${ups.length} nye ranks`) : esc(exName(main.exId))}</p>
+      <div class="rkuorb" style="--S:${sz}px"><span class="rkuglow" aria-hidden="true" style="background:radial-gradient(circle, ${glowOf(main.to.t, 0.34)} 0, ${glowOf(main.to.t, 0.12)} 34%, transparent 68%)"></span>
+        <svg class="rkuwave" width="${sz * 2.4}" height="${sz * 2.4}" aria-hidden="true"><circle cx="${sz * 1.2}" cy="${sz * 1.2}" r="${sz / 2}" fill="none" stroke="${tierInk(main.to.t)}" opacity="0"/></svg>
+        <div class="rkuhero" data-from="${rk(main.from)}" data-to="${rk(main.to)}" role="img" aria-label="${esc(main.from ? `${exName(main.exId)}: ${rankName(main.from)} → ${rankName(main.to)}` : `${exName(main.exId)}: ${rankName(main.to)}`)}">${rankEmblem(main.to, sz)}</div></div>
+      <div class="rkutxt"><span class="rkulab">${lab}</span><b class="rkuttl" style="color:${tierInk(main.to.t)}">${esc(rankName(main.to))}</b>
+        <span class="rkuline">${many ? `${esc(exName(main.exId))} · ` : ''}${step(main)}</span></div>
+      ${rows ? `<div class="rkurows">${rows}</div>` : ''}${more > 0 ? `<p class="rkumore">${L(`and ${more} more in the summary`, `og ${more} mere i opsummeringen`)}</p>` : ''}</div>`;
+  }
+  let P = null; // what plays: { sec, saved, raf, dur, go, render, cur }
+  const goBtn = () => document.querySelector('#finFx .ffgo');
+  function clearGo() { const g = goBtn(); if (g) { g.style.transition = 'none'; g.style.opacity = ''; g.style.transform = ''; g.style.pointerEvents = ''; void g.offsetWidth; g.style.transition = ''; } } // the end shows at once, without the button's own fade
+  function stop() { // the end state, as the html has it
+    if (!P) return; cancelAnimationFrame(P.raf); const f = P.sec.querySelector('.rkufx'); if (f && P.saved != null) f.outerHTML = P.saved;
+    P.sec.classList.remove('rkuplay'); P = null; clearGo();
+  }
+  function build(sec) {
+    const fx = sec.querySelector('.rkufx'), many = fx.classList.contains('many'), sz = many ? 150 : 200;
+    const heroW = fx.querySelector('.rkuhero'), main = { from: unrk(heroW.dataset.from), to: unrk(heroW.dataset.to) };
+    const orb = new Orb(sz, (main.from && isTier(main) ? main.from : main.to).t, main.to.t); heroW.replaceChildren(orb.el);
+    const tip = spark(orb, main.to.t), glow = fx.querySelector('.rkuglow'), ring = fx.querySelector('.rkuwave circle');
+    const top = fx.querySelector('.rkutop'), lab = fx.querySelector('.rkulab'), ttl = fx.querySelector('.rkuttl'), line = fx.querySelector('.rkuline'), more = fx.querySelector('.rkumore');
+    const t0 = many ? 300 : 350, L0 = lockState(main, 0, t0).lock;
+    const rows = [...fx.querySelectorAll('.rkurow')].map((el, i) => { const u = { from: unrk(el.dataset.from), to: unrk(el.dataset.to) }, w = el.querySelector('.rkuro');
+      const o = new Orb(44, (u.from && isTier(u) ? u.from : u.to).t, u.to.t); w.replaceChildren(o.el);
+      const rw = sv('svg', { class: 'rkurwave', width: 120, height: 120, viewBox: '0 0 120 120', 'aria-hidden': 'true' }, w), rr = sv('circle', { cx: 60, cy: 60, fill: 'none', stroke: tierInk(u.to.t), opacity: 0 }, rw);
+      return { u, el, o, tp: spark(o, u.to.t), rr, rn: el.querySelector('.rkurn'), in: L0 + 250 + i * 130, t0: L0 + 450 + i * 160 }; });
+    const last = rows.length ? lockState(rows[rows.length - 1].u, 0, rows[rows.length - 1].t0, 0.7).lock : L0, go = last + (many ? 450 : 1000);
+    const rise = (t, el, a, b, d) => { if (!el) return; el.style.opacity = k(t, a, b, E.out2); el.style.transform = `translateY(${(1 - k(t, a, b, E.out3)) * d}px)`; };
+    function render(t) {
+      const ap = k(t, 0, 320, E.out3); heroW.style.opacity = ap; heroW.style.transform = `scale(${lerp(0.9, 1, ap)})`;
+      top.style.opacity = k(t, 60, 400, E.out2); top.style.transform = `translateY(${(1 - k(t, 60, 400, E.out3)) * 8}px)`;
+      const s = lockState(main, t, t0); orb.set(s.st); tip(s.tip, s.st.rot || 0);
+      const Lk = s.lock, wp = k(t, Lk, Lk + 820, E.out3);
+      ring.setAttribute('r', lerp(sz * 0.5, sz * 1.08, wp)); ring.setAttribute('stroke-width', lerp(3, 0.6, wp));
+      ring.setAttribute('opacity', t < Lk ? 0 : 0.85 * (1 - k(t, Lk, Lk + 820, E.out2)));
+      glow.style.opacity = k(t, Lk - 120, Lk + 260, E.out2) * (1 - 0.45 * k(t, Lk + 260, Lk + 1300, E.io2));
+      glow.style.transform = `scale(${lerp(0.7, 1, k(t, Lk - 120, Lk + 500, E.out3))})`;
+      rise(t, lab, Lk + 80, Lk + 440, 8); rise(t, ttl, Lk + 160, Lk + 600, 14); rise(t, line, Lk + 300, Lk + 700, 8);
+      rows.forEach((r) => {
+        rise(t, r.el, r.in, r.in + 420, 16);
+        const q = lockState(r.u, t, r.t0, 0.7); r.o.set(q.st); r.tp(q.tip, q.st.rot || 0);
+        const p = k(t, q.lock, q.lock + 600, E.out3);
+        r.rr.setAttribute('r', lerp(22, 36, p)); r.rr.setAttribute('stroke-width', lerp(2, 0.6, p)); r.rr.setAttribute('opacity', t < q.lock ? 0 : 0.8 * (1 - k(t, q.lock, q.lock + 600, E.out2)));
+        r.rn.style.opacity = k(t, q.lock, q.lock + 300, E.out2); r.rn.style.transform = `scale(${lerp(0.9, 1, k(t, q.lock, q.lock + 400, E.back(2)))})`;
+      });
+      rise(t, more, go - 200, go + 200, 8);
+      const g = goBtn(), gp = k(t, go, go + 380, E.out3); if (g) { g.style.transition = 'none'; g.style.opacity = gp; g.style.transform = `translateY(${(1 - gp) * 10}px)`; g.style.pointerEvents = gp > 0.5 ? '' : 'none'; }
+    }
+    return { dur: go + 520, go, render };
+  }
+  function play(sec) {
+    stop(); if (!sec || !sec.querySelector('.rkufx')) return;
+    if (calm()) { // the end state fades in, nothing moves (as the draft's calm version)
+      sec.querySelector('.rkufx').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
+      const g = goBtn(); if (g) g.animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' });
+      return;
+    }
+    const saved = sec.querySelector('.rkufx').outerHTML, tl = build(sec);
+    P = { sec, saved, raf: 0, ...tl, t0: performance.now(), cur: 0 }; sec.classList.add('rkuplay');
+    const loop = (now) => { if (!P) return; if (!P.sec.isConnected) { P = null; return; } const t = now - P.t0; P.cur = Math.min(t, P.dur); P.render(P.cur); if (t >= P.dur) stop(); else P.raf = requestAnimationFrame(loop); };
+    P.render(0); P.raf = requestAnimationFrame(loop);
+  }
+  const seek = (t) => { if (!P) return; cancelAnimationFrame(P.raf); P.cur = Math.min(t, P.dur); P.render(P.cur); }; // for the tests and the review video: the clock stepped by hand
+  return { html, play, stop, seek, busy: () => !!P, dur: () => (P ? P.dur : 0), order };
+})();
+window.__rkSeek = (t) => RKU.seek(t);
 
 /* ---- A workout you forgot to finish (0.59) ----
    lastTick is when you ticked the last set. Come back 2 hours or more after it (3 hours if nothing is ticked), and the app asks if it ended there. */
@@ -14310,8 +14527,9 @@ const A = {
   finUpdate(d) { ui.finish.updateRoutine = d.v === '1'; A.askFinish(); },
   saveWorkout() { closeModal(); saveWorkout(); },
   sumEx() { ui.sumEx = !ui.sumEx; render(); },
-  finNext() { if (Date.now() - (window.__finT0 || 0) < 1200 || Date.now() - (window.__finAt || 0) < 250) return; finShow(finI + 1); }, // the first 1.2 s keep a double tap on Finish from pressing anything
+  finNext() { if (Date.now() - (window.__finT0 || 0) < 1200 || Date.now() - (window.__finAt || 0) < 250) return; if (RKU.busy()) { RKU.stop(); window.__finAt = Date.now(); return; } finShow(finI + 1); }, // 0.70: a tap while a rank locks in shows its end; the next tap goes on // the first 1.2 s keep a double tap on Finish from pressing anything
   finReplay() { if (!ui.summary) return; ui.summary.intro = true; window.scrollTo(0, 0); render(); },
+  finRankAgain() { window.__finAt = Date.now(); RKU.play(document.querySelector('#finFx .ffs-ranks')); }, // the rank screen's Play again: the emblem locks in again from the start
   finCardAgain() { window.__finAt = Date.now(); const f = document.querySelector('#finFx .ffs-card .ffcard'); if (f) f.replaceWith(f.cloneNode(true)); }, // the card screens: Play again plays the card's animation from the start, the row on top stays (as the drafts)
   finCount(d, el) { window.__finAt = Date.now(); const sl = el && el.closest('.ffs'); if (sl && !calm()) countUps(sl, 0, 1200); }, // Your numbers: a tap counts again (AppD2Numbers)
   finSkip() { if (Date.now() - (window.__finT0 || 0) < 1200) return; finEnd(); },
