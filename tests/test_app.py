@@ -2252,11 +2252,9 @@ with sync_playwright() as p:
     page.wait_for_timeout(1700)
     check(page.evaluate("document.querySelector('#finFx').dataset.k") == "done", "0.69: Training finished does not go on by itself")
     page.locator("#finFx .ffgo").click(); page.wait_for_timeout(300)
-    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "card" and page.locator(".ffs-card .kholes .kp").count() == 1, "Continue goes on to the card, which gets its punch (0.42)")
-    page.wait_for_timeout(1300); old = page.evaluate("(() => { window.__oldCard = document.querySelector('.ffs-card .ffcard'); return document.querySelector('#finCardAgain').textContent; })()")
-    page.locator("#finCardAgain").click(); page.wait_for_timeout(150)
-    ag = page.evaluate("(() => { const f = document.querySelector('.ffs-card .ffcard'), a = f.querySelector('.kpunchin').getAnimations().find((x) => x.animationName === 'kcardIn'); return { k: document.querySelector('#finFx').dataset.k, fresh: f !== window.__oldCard, t: a ? a.currentTime : -1, h: document.querySelector('#finCardAgain').getBoundingClientRect().height }; })()")
-    check(old == "Play again" and ag["k"] == "card" and ag["fresh"] and 0 <= ag["t"] < 400 and ag["h"] == 44, f"0.46: Play again top right on the card screen plays the card's animation from the start and stays on the card (C3Finish) ({ag})")
+    pc0 = page.evaluate("() => { const c = document.querySelector('.ffs-card .kpunchin'); return [document.querySelector('#finFx').dataset.k, document.querySelectorAll('.ffs-card .kp, .ffs-card .ktool').length, c.querySelectorAll('.kholes i.on').length === cardInfo().done, !!document.querySelector('#finCardAgain'), document.querySelector('.ffs-card h1').textContent]; }")
+    check(pc0 == ["card", 0, True, False, "Your card"], f"Continue goes on to the card (0.42); 0.70: it starts punched, as the punch is in the finish, so there is nothing to play again, and its heading is Your card ({pc0})")
+    page.wait_for_timeout(1300)
     page.wait_for_timeout(300)
     page.locator("#finFx .ffgo").click(); page.wait_for_timeout(450)
     check(page.evaluate("document.querySelector('#finFx').dataset.k") == "streak" and page.locator(".ffs-streak .ffticket").count() == 1, "0.62: Continue shows the streak screen, Week stamped")
@@ -2304,9 +2302,9 @@ with sync_playwright() as p:
           f"0.70: and in Danish, as the draft ({dda})")
     s2 = page.evaluate(fcard, 390)
     check("kstar" in s2["cls"] and s2["h1"] == "A new star on Galaxy" and s2["sub"] == "390 punches. 2 stars on your Galaxy card." and s2["on"] == 2 and "star" not in page.evaluate(fcard, 391)["h1"] and "kgal" not in page.evaluate(fcard, 391)["cls"], f"after Galaxy every 30 workouts shows a new star ({s2})")
-    check(all(page.evaluate(dkm, k)["again"] == "Play again" for k in (77, 85, 120, 330, 360)), "0.46: every card screen (punch, new card, star) has Play again top right, as C3Finish (0.70: the new card, also a new family and Galaxy, is dealt from the deck)")
-    kf = page.evaluate("""(() => { const n = []; const walk = (rs) => { for (const r of rs) { if (r.type === 7) n.push(r.name); else if (r.cssRules) walk(r.cssRules); } }; for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (e) {} } return { dup: n.filter((x, i) => n.indexOf(x) !== i), peek: n.includes('kpIn'), pro: n.includes('kpNewIn') }; })()""")
-    check(not kf["dup"] and kf["peek"] and kf["pro"], f"0.46: no @keyframes name is defined twice: the card peek sheet keeps kpIn, the promotion flies in with kpNewIn ({kf['dup']})")
+    check(all(page.evaluate(dkm, k)["again"] == "Play again" for k in (85, 120, 330, 360)) and not any(page.evaluate(dkm, k)["again"] for k in (77, 129)), "0.46: the card screens with an animation (new card, star) have Play again top right, as C3Finish; 0.70: an ordinary punch has none, it starts punched")
+    kf = page.evaluate("""(() => { const n = []; const walk = (rs) => { for (const r of rs) { if (r.type === 7) n.push(r.name); else if (r.cssRules) walk(r.cssRules); } }; for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (e) {} } return { dup: n.filter((x, i) => n.indexOf(x) !== i), peek: n.includes('kpIn'), old: ['kpNewIn', 'kturnA', 'kwipe', 'kgIn', 'kgRays', 'ktool', 'kcOld'].filter((x) => n.includes(x)) }; })()""")
+    check(not kf["dup"] and kf["peek"] and not kf["old"], f"0.46: no @keyframes name is defined twice and the card peek sheet keeps kpIn; 0.70: the old upgrade, promotion, Galaxy reveal and card-screen punch are gone ({kf})")
     shot(page, "91_finish_numbers")
     page.mouse.click(195, 300); page.wait_for_timeout(300)
     check(page.evaluate("document.querySelector('#finFx').dataset.k") == "nums", "a tap on the numbers counts them again (AppD2Numbers)")
@@ -3666,6 +3664,109 @@ with sync_playwright() as p:
     check(tr == [True, "workout", 3, True], f"and Train anyway puts the card in the reader ({tr})")
     page.evaluate("() => { readerFx && readerFx.seek(1260); window.__noRecWarn = true; }")
     page.evaluate("() => { state = JSON.parse(window.__keepTear); save(true); numReset(); A.setMotion({ v: 'system' }); ui.stack = []; tab('today'); }")
+
+    # ---- 0.70: finishing goes out through the reader (draft B, "Ud af læseren · kortet som stub"): Finish workout flattens into the reader, the workout closes
+    # onto the slot, the card comes up with its punches to you and the ring from the start closes into today's punch; the card stays as a stub on Training finished
+    page.evaluate("""() => { window.__keepFin = JSON.stringify(state); window.__noFinFx = false; state.settings.motion = 'on'; state.settings.punch = true; applyMotion(); state.active = null; ui.summary = null; ui.finish = null;
+      state.goal = null; state.goals = []; window.__finSet = (P) => { const H = state.history.filter((w) => startOfDay(w.start) < startOfDay(Date.now())); const days = new Set(H.map(punchDay)); let t = startOfDay(H.length ? H[0].start : Date.now()) - DAY;
+          while (days.size < P) { const w = JSON.parse(JSON.stringify(H[0] || state.history[0])); w.id = 'fz' + days.size; w.start = t + 17 * 3600000; w.end = w.start + 3600000; H.unshift(w); days.add(punchDay(w)); t -= DAY; }
+          const keepDays = [...days].sort((a, b) => a - b).slice(-P); state.history = H.filter((w) => keepDays.includes(punchDay(w))).filter((w, i, a) => a.findIndex((x) => punchDay(x) === punchDay(w)) === i); numReset(); save(true); };
+      window.__finOpen = () => { ui.finish = null; ui.summary = null; beginWorkout({ name: 'Legs B', dayId: null, ex: [{ exId: 'bench', sets: [{ kg: '60', reps: '8', done: true, type: 'normal' }, { kg: '60', reps: '8', done: true, type: 'normal' }] }] });
+        state.active.start = Math.max(startOfDay(Date.now()) + 1000, Date.now() - 50 * 60000); save(true); ui.stack = []; ui.screen = 'workout'; render(); window.scrollTo(0, 0); A.askFinish(); window.__p0 = punchCount(); window.__h0 = state.history.length; }; }""")
+    FST = """() => { const fx = document.getElementById('finFx'), L = [...document.querySelectorAll('.rdfx')], st = fx && fx.querySelector('.ffcl .ffcs'), r = st && st.getBoundingClientRect(), kc = st && st.querySelector('.kc');
+      const hs = kc ? [...kc.querySelectorAll('.kholes i')] : [], sp = finRd ? finRd.spot : -1, h = hs[sp], ring = h && h.querySelector('.klive');
+      return { k: fx ? fx.dataset.k : null, screen: ui.screen, active: !!state.active, layers: L.length, inert: L.every((e) => e.inert && e.getAttribute('aria-hidden') === 'true' && getComputedStyle(e).pointerEvents === 'none'),
+        playing: !!(finRd && finRd.playing), spot: sp, fresh: finRd ? finRd.fresh : null, full: finRd ? finRd.full : null, n0: finRd ? finRd.n0 : -1, n1: finRd ? finRd.n1 : -1, on: hs.filter((e) => e.classList.contains('on')).length,
+        hole: !!h && h.classList.contains('on'), ring: ring ? +getComputedStyle(ring).opacity : -1, chad: !!(h && h.querySelector('.ffchad')), cnt: kc ? kc.querySelector('.kcount').textContent.replace(/\\s+/g, ' ').trim() : '',
+        w: r ? Math.round(r.width) : 0, cy: r ? Math.round(r.top + r.height / 2) : 0, op: st ? +getComputedStyle(st).opacity : -1, chk: fx ? +getComputedStyle(fx.querySelector('.ffs-done .ffcheck svg')).opacity : -1,
+        title: fx ? fx.querySelector('.ffs-done .ffbig').textContent : '', bg: fx ? getComputedStyle(fx).backgroundColor : '', p: punchCount(), done: cardInfo().done, size: cardInfo().size, saved: state.history.length }; }"""
+    page.evaluate("() => { window.__finSet(cardStart(10) + 4); window.__finOpen(); }"); page.wait_for_timeout(700)
+    page.locator('.sheet [data-act="saveWorkout"]').click()
+    f0 = page.evaluate(FST)
+    check(f0["screen"] == "summary" and not f0["active"] and f0["saved"] == st(page, "window.__h0") + 1 and f0["k"] == "done" and f0["layers"] == 2 and f0["inert"] and f0["playing"] and f0["bg"] == "rgba(0, 0, 0, 0)",
+          f"0.70: Finish workout saves at once and plays the reader over Training finished: the workout and the reader are only inert pictures ({f0})")
+    check(f0["fresh"] and not f0["full"] and f0["spot"] == f0["n0"] == 4 and f0["n1"] == 5 and f0["p"] == st(page, "window.__p0") + 1 and f0["done"] == f0["n1"] and f0["cnt"] == f"4 of {f0['size']} on this card" and not f0["hole"],
+          f"the card that comes up is the one you trained with: the ring on today's spot, the next hole, and the saved punch is exactly one more ({f0})")
+    page.evaluate("() => finRd.seek(300)"); f1 = page.evaluate(FST)
+    page.evaluate("() => finRd.seek(900)"); f2 = page.evaluate(FST)
+    clip = page.evaluate("() => document.querySelector('#finFx .ffcl').style.clipPath")
+    check(f1["op"] == 0 and f2["op"] == 1 and f2["ring"] > 0.5 and not f2["hole"] and clip == "", f"the card comes up out of the slot after the workout has closed, the ring still round today's spot ({f1['op']}, {f2['op']}, {f2['ring']}, {clip!r})")
+    page.evaluate("() => finRd.seek(1080)"); f3 = page.evaluate(FST)
+    check(f3["hole"] and f3["chad"] and f3["cnt"] == f"5 of {f3['size']} on this card" and f3["on"] == 5 and f3["ring"] < 0.5, f"the ring closes into the punch: the hole fills, a paper disc drops out and the count goes 4 → 5 ({f3})")
+    page.evaluate("() => finRd.seek(1720)"); f4 = page.evaluate(FST)
+    cw = st(page, "Math.min(350, innerWidth - 40)")
+    check(not f4["playing"] and f4["layers"] == 0 and f4["k"] == "done" and f4["op"] == 1 and abs(f4["w"] - cw * 0.42) < 2 and f4["cy"] < 260 and f4["chk"] == 1 and f4["title"] == "Training finished" and f4["ring"] == -1 and not f4["chad"] and f4["on"] == 5 and f4["bg"] != "rgba(0, 0, 0, 0)",
+          f"it ends on Training finished, the card a small stub on top with its new punch, nothing of the reader left ({f4})")
+    page.wait_for_timeout(2600); f5 = page.evaluate(FST)
+    check(f5["k"] == "done" and f5["op"] == 1 and f5["w"] == f4["w"], f"nothing goes on by itself: Training finished and the stub wait ({f5['k']}, {f5['w']})")
+    page.locator("#finFx .ffgo").click()
+    g0 = page.evaluate("""() => { const sec = document.querySelector('#finFx .ffs-card'), t = sec.querySelector('.kpunchin'); finGrowFx.seek(200); const s = document.querySelector('#finFx .ffcl .ffcs').getBoundingClientRect();
+      return { k: document.getElementById('finFx').dataset.k, cls: sec.className, hid: getComputedStyle(t).visibility, w: Math.round(s.width), tw: Math.round(t.getBoundingClientRect().width), anim: t.getAnimations().map((a) => a.animationName) }; }""")
+    page.evaluate("() => finGrowFx && finGrowFx.seek(420)")
+    g1 = page.evaluate("""() => { const sec = document.querySelector('#finFx .ffs-card'), t = sec.querySelector('.kpunchin'), f = sec.querySelector('.ffcard');
+      return { stub: document.querySelectorAll('#finFx .ffcl').length, grow: !!finGrowFx, hid: getComputedStyle(t).visibility, kp: sec.querySelectorAll('.kp, .ktool').length, on: t.querySelectorAll('.kholes i.on').length, again: !!sec.querySelector('#finCardAgain'),
+        h1: f.querySelector('h1').textContent, cnt: t.querySelector('.kcount').textContent.replace(/\\s+/g, ' ').trim(), anim: t.getAnimations().map((a) => a.animationName) }; }""")
+    check(g0["k"] == "card" and "ffstubin" in g0["cls"] and g0["hid"] == "hidden" and f4["w"] < g0["w"] < g0["tw"] and g0["anim"] == [], f"0.70: Continue grows the stub into the card on the card screen, which waits hidden until it lands ({g0})")
+    check(g1["stub"] == 0 and not g1["grow"] and g1["hid"] == "visible" and g1["kp"] == 0 and g1["on"] == 5 == f4["on"] and g1["cnt"] == f"5 of {f3['size']} on this card" and not g1["again"] and g1["h1"] == "Your card" and g1["anim"] == [],
+          f"and the card screen starts punched: no punch of its own, the count already on, nothing to play again, and its own heading, Your card ({g1})")
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500); act(page, "summaryDone"); page.wait_for_timeout(300)
+    # a second workout the same day: no new punch, the ring just fades
+    page.evaluate("() => window.__finOpen()"); page.wait_for_timeout(600); page.locator('.sheet [data-act="saveWorkout"]').click()
+    s0 = page.evaluate(FST); page.evaluate("() => finRd.seek(1080)"); s1 = page.evaluate(FST); page.evaluate("() => finRd.seek(1260)"); s2 = page.evaluate(FST)
+    check(not s0["fresh"] and s0["p"] == st(page, "window.__p0") and s0["spot"] == s0["done"] - 1 and s0["hole"] and s1["cnt"] == s0["cnt"] == f"5 of {s0['size']} on this card" and not s1["chad"] and 0 < s1["ring"] < 1 and s2["ring"] == 0 and s2["on"] == 5,
+          f"0.70: a second workout the same day: the ring is round today's punch, it just fades, and nothing more is punched ({s0}, {s1['ring']}, {s2['ring']})")
+    page.evaluate("() => finRd.seek(1720)"); page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(600)
+    s3 = page.evaluate("() => { const sec = document.querySelector('#finFx .ffs-card'); return [sec.querySelector('h1').textContent, sec.textContent.includes('One punch a day'), sec.querySelectorAll('.kp').length, document.querySelectorAll('#finFx .ffcl').length]; }")
+    check(s3 == ["Your card", True, 0, 0], f"and its card screen says today's punch is already on the card ({s3})")
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500); act(page, "summaryDone"); page.wait_for_timeout(300)
+    # the punch that fills the card strikes the last hole, and the card screen deals the next card from the full card, without a last punch of its own
+    page.evaluate("() => { window.__finSet(cardStart(11) - 1); window.__finOpen(); }"); page.wait_for_timeout(600); page.locator('.sheet [data-act="saveWorkout"]').click()
+    page.evaluate("() => finRd.seek(1100)"); c0 = page.evaluate(FST)
+    check(c0["full"] and c0["n1"] == c0["n0"] + 1 == st(page, "CARD_SIZES[9]") and c0["on"] == c0["n1"] and c0["cnt"] == f"{c0['n1']} of {c0['n1']}, the card is full" and c0["p"] == st(page, "cardStart(11)"),
+          f"0.70: the last punch fills the card: 10 of 10, the card is full ({c0})")
+    page.evaluate("() => finRd.seek(1720)"); page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click()
+    DKP = """(t) => { deckSeek(t); const o = document.querySelector('#finFx .kdold'), q = (x) => o.querySelector(x); return { mode: deck.mode, old: +getComputedStyle(o).opacity, tf: o.style.transform, tool: +getComputedStyle(q('.ktool')).opacity,
+        hole: q('.khole').style.transform, n: +q('.kcnt2 .n').style.opacity, o: +q('.kcnt2 .o').style.opacity, tail: +q('.kctail .n').style.opacity, hid: getComputedStyle(o).visibility, stub: document.querySelectorAll('#finFx .ffcl').length }; }"""
+    page.evaluate("() => finGrowFx && finGrowFx.seek(420)")
+    d0 = page.evaluate(DKP, 0); d1 = page.evaluate(DKP, 0.8)
+    check(d0["mode"] == "full" and d0["old"] == 1 and d0["tf"] == "none" and d0["n"] == 1 and d0["o"] == 0 and d0["tail"] == 1 and d1["tool"] == 0 and d1["hole"] in ("scale(1)", "scale(1.000)") and d0["hid"] == "visible" and d0["stub"] == 0,
+          f"0.70: the deck opens from the full card, already punched, with its own last punch left out ({d0}, {d1})")
+    page.locator("#finCardAgain").click(); page.wait_for_timeout(200)
+    d2 = page.evaluate("() => ({ playing: deckPlaying(), t: deck.t, tool: +getComputedStyle(document.querySelector('#finFx .kdold .ktool')).opacity })")
+    page.wait_for_timeout(4600); d3 = page.evaluate("() => ({ playing: deckPlaying(), t: deck.t, deal: +getComputedStyle(document.querySelector('#finFx .kddeal')).opacity, k: document.getElementById('finFx').dataset.k })")
+    check(d2["playing"] and d2["t"] < 0.6 and d2["tool"] == 0 and not d3["playing"] and d3["deal"] == 1 and d3["k"] == "card", f"and Play again deals it again from the full card ({d2}, {d3})")
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500); act(page, "summaryDone"); page.wait_for_timeout(300)
+    # Punch on the card off: the card comes up already punched
+    page.evaluate("() => { state.settings.punch = false; applyMotion(); window.__finSet(cardStart(10) + 4); window.__finOpen(); }"); page.wait_for_timeout(600); page.locator('.sheet [data-act="saveWorkout"]').click()
+    page.evaluate("() => finRd.seek(700)"); o0 = page.evaluate(FST)
+    check(o0["layers"] == 2 and o0["hole"] and not o0["chad"] and o0["ring"] == 0 and o0["cnt"] == f"5 of {o0['size']} on this card", f"0.70: with Punch on the card off the card comes up already punched, no punch to watch ({o0})")
+    page.evaluate("() => { finRd.seek(1720); finEnd(); state.settings.punch = true; applyMotion(); }"); page.wait_for_timeout(400); act(page, "summaryDone"); page.wait_for_timeout(300)
+    # Discard: no reader, and the ring is gone from the card
+    page.evaluate("() => { window.__finSet(cardStart(10) + 4); window.__finOpen(); }"); page.wait_for_timeout(600)
+    page.locator('.sheet [data-act="askDiscard"]').click(); page.locator('.sheet [data-act="modalOk"]').click(); page.wait_for_timeout(100)
+    dz = page.evaluate("() => [ui.screen, !!state.active, document.querySelectorAll('.rdfx').length, !!finRd, !!document.getElementById('finFx'), punchCount() === window.__p0, document.querySelectorAll('#todayCard .kholes i.live, #todayCard .klive').length]")
+    check(dz == ["today", False, 0, False, False, True, 0], f"0.70: Discard workout plays no reader, punches nothing and takes the ring off the card ({dz})")
+    page.wait_for_timeout(400)
+    # Reduced animations: Training finished fades in over 240 ms, and the card screen shows the punched card
+    page.evaluate("() => { state.settings.motion = 'less'; applyMotion(); window.__finOpen(); }"); page.wait_for_timeout(300); page.locator('.sheet [data-act="saveWorkout"]').click()
+    rz = page.evaluate("() => { const fx = document.getElementById('finFx'), an = fx.getAnimations(); return [document.querySelectorAll('.rdfx').length, !!finRd, fx.dataset.k, an.length, an[0] && an[0].effect.getTiming().duration, an[0] && JSON.stringify(an[0].effect.getKeyframes().map((k) => k.opacity)), document.querySelectorAll('#finFx .ffcl').length, punchCount() === window.__p0 + 1]; }")
+    check(rz == [0, False, "done", 1, 240, '["0","1"]', 0, True], f"0.70: with reduced animations there is no reader: Training finished fades in over 240 ms ({rz})")
+    page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(300)
+    rc = page.evaluate("() => { const t = document.querySelector('#finFx .ffs-card .kpunchin'); return [document.getElementById('finFx').dataset.k, t.querySelectorAll('.kholes i.on').length === cardInfo().done, document.querySelectorAll('#finFx .kp').length, getComputedStyle(t).visibility]; }")
+    check(rc == ["card", True, 0, "visible"], f"and the card screen shows the card punched ({rc})")
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(300); act(page, "summaryDone")
+    page.emulate_media(reduced_motion="reduce"); page.evaluate("() => { state.settings.motion = 'system'; applyMotion(); window.__finOpen(); }"); page.wait_for_timeout(300); page.locator('.sheet [data-act="saveWorkout"]').click()
+    rz2 = page.evaluate("() => [calm(), document.querySelectorAll('.rdfx').length, !!finRd, document.getElementById('finFx').getAnimations().length]")
+    check(rz2 == [True, 0, False, 1], f"and the same when the phone asks for reduced motion ({rz2})")
+    page.emulate_media(reduced_motion="no-preference"); page.evaluate("() => finEnd()"); page.wait_for_timeout(300); act(page, "summaryDone")
+    # in Danish
+    page.evaluate("() => { state.settings.lang = 'da'; state.settings.motion = 'on'; applyMotion(); window.__finSet(cardStart(11) - 1); window.__finOpen(); }"); page.wait_for_timeout(600); page.locator('.sheet [data-act="saveWorkout"]').click()
+    page.evaluate("() => finRd.seek(1100)"); da = page.evaluate(FST)
+    page.evaluate("() => finRd.seek(1720)"); da2 = page.evaluate(FST)
+    dh = page.evaluate("() => { const d = document.createElement('div'); d.innerHTML = finFxHtml({ ...ui.summary, count: ui.summary.count + 1, punches: ui.summary.punches + 1 }); return d.querySelector('.ffs-card h1').textContent; }")
+    check(da["cnt"] == f"{da['n1']} af {da['n1']}, kortet er fuldt" and da2["title"] == "Træning færdig" and dh == "Dit kort", f"0.70: and in Danish: 10 af 10, kortet er fuldt; Træning færdig; Dit kort ({da['cnt']}, {da2['title']}, {dh})")
+    page.evaluate("() => finEnd()"); page.wait_for_timeout(300); act(page, "summaryDone")
+    page.evaluate("() => { state = JSON.parse(window.__keepFin); state.active = null; window.__noFinFx = true; save(true); numReset(); A.setMotion({ v: 'system' }); ui.summary = null; ui.stack = []; tab('today'); }")
 
     # long text without spaces never makes the page wider than a small phone
     page.set_viewport_size({"width": 320, "height": 568})
