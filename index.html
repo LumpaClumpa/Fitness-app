@@ -1359,11 +1359,8 @@ button.acard:active{transform:scale(.985)}
 .rdmini{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rvcard{gap:10px}.rvcard .at{font-size:24px}
 .rvt{display:block;font-size:17px;font-weight:500;margin-bottom:4px}
-.anl{gap:16px}
 .anlhead{align-items:center;margin-bottom:4px}
 .anlhead .title{margin:0;font-size:28px;font-weight:600;letter-spacing:-.025em;flex:none}
-.anl>#widgets,.anl>#lastWorkout{margin-top:16px}
-.anl>#widgets h2{font-size:20px!important;font-weight:600;letter-spacing:-.015em}
 /* floating period pill + small menus */
 .ppwrap{position:fixed;right:max(20px,calc(50vw - 195px));bottom:calc(env(safe-area-inset-bottom) + 24px - var(--vfix,0px));z-index:6;transition:transform .32s var(--ease),opacity .22s ease}
 .ppwrap.off{transform:translateY(calc(100% + 32px));opacity:0;pointer-events:none}
@@ -1477,7 +1474,6 @@ html[data-theme="light"] .actleg i{background:linear-gradient(90deg,#A9A9B1,#1C1
 .mrow2 .mk{font-size:17px;color:var(--muted)}
 .mrow2 .lsub{font-size:14px}
 .mrow2 .mv{flex:none;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.anl .widget .ws{white-space:normal;overflow:visible}
 #metrics .metric .v{font-size:16px;white-space:normal;overflow:visible}
 .acard.half .hnum3{font-size:clamp(22px,7.4vw,30px)}
 .acard.half .ah{gap:4px}.acard.half .ah .ak{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2979,38 +2975,99 @@ html[data-theme="light"] :is(.k42,.kp42){--kpm:#6e6e73;--kpl:#e5e5ea;--kpi:#3a3a
 .kp42 .kprow{display:flex;align-items:center;justify-content:space-between;min-height:52px;font-size:16px;font-weight:600;width:100%;text-align:left;color:var(--fg)}
 .kp42 .kprow+.kprow{border-top:1px solid var(--kpl)}
 .kp42 .kprow .chev,.k42 .chev{color:var(--kpm);display:inline-flex}
-/* Analysis (AppF1Analysis) */
-.ka42{display:flex;flex-direction:column;gap:0;margin-top:14px}
-.ka42 .kachips{display:flex;gap:8px}
+/* shared by Analysis' sub pages: chips, small labels, tiles */
 .kachip{height:36px;padding:0 14px;border-radius:18px;background:var(--kpf);color:var(--fg);font-size:14px;font-weight:600;white-space:nowrap;flex:none}
 .kachip[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
-.ka42 .kawk{margin-top:16px;display:block;width:100%;text-align:left;color:var(--fg)}
-.kawh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.kawh>span:first-child{display:flex;flex-direction:column}
 .kak{display:block;font-size:13px;color:var(--kpm)}
 .kabig{display:block;font-size:28px;font-weight:800}
-.kavs{font-size:14px;color:var(--kpm);text-align:right}
-.kabars{margin-top:10px;display:flex;gap:6px}
-.kab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
-.kabw{width:100%;height:120px;display:flex;align-items:flex-end}
-.kabf{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--kpd)}
-.kabf.cur{background:var(--fg)}
-.kabl{font-size:11px;color:var(--kpm);height:14px;line-height:14px;align-self:flex-start;white-space:nowrap}
-.kabars.anim .kabf{animation:kabUp .5s var(--glide) both;transform-origin:bottom}
-@keyframes kabUp{from{transform:scaleY(0)}}
 .kagrid{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .katile{display:block;text-align:left;padding:14px 16px;border-radius:16px;background:var(--kpf);color:var(--fg);min-width:0}
 .kav{display:block;font-size:22px;font-weight:800;margin-top:2px;overflow-wrap:anywhere}
 .kah{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--kpm)}
-.kainsl{display:flex;flex-direction:column;gap:8px}
-.kains{display:block;text-align:left;padding:12px 14px;border-radius:14px;background:var(--kpf);color:var(--fg);width:100%}
-.kait{display:block;font-size:15px;font-weight:700}
-.kaix{display:block;font-size:13px;color:var(--kpi);margin-top:2px;line-height:18px}
-.kalinks{margin-top:10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.kalink{height:40px;border-radius:20px;border:1.5px solid var(--kpl);color:var(--fg);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 10px;white-space:nowrap}
-.ka42 #widgets{margin-top:24px}
-.ka42 #lastWorkout{margin-top:10px;background:var(--kpf);border-radius:18px}
-@media (prefers-reduced-motion:reduce){.kabars.anim .kabf{animation:none}}
+/* Analysis (0.69: design B, Kontrolpanel). Black, grey and white; the only colour is the green of a change for the better */
+.dB{display:flex;flex-direction:column;gap:10px;padding-bottom:28px}
+:where(.dB) button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;border-radius:0;height:auto;min-height:0;width:auto;box-shadow:none}
+.dB .chev{color:var(--faint);flex:none;display:inline-flex}
+.bSeg{display:grid;grid-template-columns:repeat(4,1fr);padding:3px;border-radius:14px;background:var(--surface);margin:4px 0 6px}
+.dB .bSeg button{height:34px;border-radius:11px;font-size:14px;font-weight:600;color:var(--muted);text-align:center}
+.dB .bSeg button[aria-pressed="true"]{background:var(--raised2);color:var(--fg)}
+html[data-theme="light"] .dB .bSeg button[aria-pressed="true"]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bT{display:block;border-radius:22px;background:var(--surface);padding:16px;position:relative;width:100%;box-sizing:border-box;min-width:0}
+.bK{display:block;font-size:13px;color:var(--muted);font-weight:500}
+.bV{display:block;font-size:34px;line-height:1;font-weight:800;letter-spacing:-.02em;margin-top:8px;white-space:nowrap}
+.bV small{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:3px}
+.bS{display:block;font-size:13px;color:var(--muted);margin-top:6px;line-height:1.3}
+.bHero{padding:18px 18px 16px}
+.bHt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.bBig{display:flex;align-items:baseline;gap:8px;margin-top:6px;flex-wrap:wrap}
+.bBig b{font-size:72px;line-height:.9;font-weight:800;letter-spacing:-.04em}
+.bBig span{font-size:16px;font-weight:600;color:var(--muted)}
+.bUp{display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;box-sizing:border-box;border-radius:13px;font-size:13px;font-weight:700;color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent);text-align:right;line-height:1.2}
+.bUp.flat{color:var(--muted);background:var(--raised)}
+.bGrid{display:block;margin-top:18px;overflow:visible}
+.bGrid text{font-family:var(--kfont);font-size:11px}
+.bRl{fill:var(--faint);font-weight:600}.bRl.best{fill:var(--fg)}
+.bOn{fill:var(--fg)}
+.bOff{fill:var(--raised2);opacity:.55}
+html[data-theme="light"] .bOff{opacity:.75}
+.bOut{opacity:.22}
+.bToday{fill:none;stroke:var(--fg);stroke-width:2}
+.bFut{fill:none;stroke:var(--line2);stroke-width:1.5}
+.bAx{fill:var(--faint)}.bAxNow{fill:var(--fg);font-weight:700}
+.bGrid.anim .bOn{animation:bPop .42s var(--glide) both}
+@keyframes bPop{from{opacity:0}}
+.bLeg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12.5px;color:var(--muted);align-items:center}
+.bLeg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bLeg .a{background:var(--fg)}.bLeg .b{background:var(--raised2);opacity:.7}.bLeg .c{box-shadow:inset 0 0 0 1.5px var(--fg)}
+html[data-theme="light"] .bLeg .b{opacity:1}
+.bLeg .bSc i{margin:0 0 0 3px}.bLeg .bSc i:last-child{margin-right:6px}
+.bLeg .r{margin-left:auto;color:var(--fg);font-weight:600}
+.bBento{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:10px}
+.dB .bTall{grid-row:span 2;display:flex;flex-direction:column}
+.bStr .bV{font-size:min(44px,11.2vw)}.bStr.pos .bV{color:var(--up)}
+.bLifts{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:8px}
+.bLifts span{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}
+.bLifts span b{color:var(--fg);font-weight:600;white-space:nowrap}
+.bLifts em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bLifts .t{font-size:12px;color:var(--faint)}
+.bWide{grid-column:span 2}
+.dB .bTime{display:flex;align-items:center;gap:14px}
+.bTime .bIc{width:46px;height:46px;border-radius:15px;background:var(--fg);color:var(--bg);display:grid;place-items:center;flex:none}
+.bTime .bV{margin-top:4px;font-size:28px;white-space:normal}
+.bTime .l{flex:1;min-width:0}
+.bMus{display:flex;gap:3px;margin-top:12px;height:22px;align-items:flex-end}
+.bMus i{flex:1;background:var(--raised2);border-radius:2px}.bMus i.z{opacity:.35}
+.bWg{display:flex;flex-direction:column;gap:10px}
+.bWv .bV{font-size:min(24px,6vw);line-height:1.1;color:var(--wc,var(--fg));white-space:normal;overflow-wrap:break-word}
+html[data-theme="light"] .bWv .bV{color:var(--wi,var(--fg))}
+.dB .bEdit{grid-column:span 2;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:16px;box-shadow:inset 0 0 0 1.5px var(--line2);font-size:14px;font-weight:600;color:var(--muted);text-align:center}
+.bGl{font-size:12px;font-weight:700;color:var(--faint);letter-spacing:.02em;margin:10px 2px -2px;text-transform:uppercase}
+.bChips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 20px;overscroll-behavior-x:contain}
+.bChips::-webkit-scrollbar{display:none}
+.dB .bChip{flex:none;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 12px;border-radius:28px;background:var(--surface);scroll-snap-align:start;max-width:calc(100vw - 64px);box-sizing:border-box}
+.bChip .d{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--raised);flex:none;font-size:13px;font-weight:800}
+.dB .bChip.hot{background:var(--fg);color:var(--bg)}
+.bChip.hot .d{background:var(--bg);color:var(--fg)}
+.bCt{display:block;min-width:0}
+.bChip b,.bChip span.s{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bChip b{font-size:14px;font-weight:700;line-height:1.15}
+.bChip span.s{font-size:12.5px;opacity:.7;line-height:1.2;margin-top:1px}
+.bGo{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-radius:20px;overflow:hidden}
+.dB .bGo button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px 12px;font-size:13px;font-weight:600;text-align:center;min-width:0}
+.dB .bGo button+button{box-shadow:inset 1px 0 0 var(--line2)}
+.bLh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bLh .bK+.bK{white-space:nowrap}
+.bLn{display:block;margin:4px 0 0;font-size:20px;font-weight:800;line-height:1.2}
+.bMb{display:flex;gap:3px;height:8px;border-radius:4px;overflow:hidden;margin-top:14px}
+.bMb span{background:var(--fg)}
+.bMl{display:flex;gap:14px;margin-top:8px;font-size:13px;color:var(--muted);align-items:center}
+.bMl .bMr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bMl b{color:var(--fg);font-weight:600;margin-left:3px}
+.bMl i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--fg);margin-right:5px}
+.bMl .go{margin-left:auto;color:var(--fg);font-weight:700;display:inline-flex;align-items:center;gap:2px;white-space:nowrap;flex:none}
+.dB .bMl .go .chev{color:inherit}
+.dB>button:active,.dB .bBento>button:active,.dB .bChip:active,.dB .bGo button:active{opacity:.7}
+@media (prefers-reduced-motion:reduce){.bGrid.anim .bOn{animation:none}}
 /* sub pages: back row, 32 px title (AppF2..F6) */
 .k42.screen{gap:0;padding-top:calc(env(safe-area-inset-top) + 16px)}
 .kbackrow{display:flex;align-items:center;justify-content:space-between;height:44px;flex:none}
@@ -7753,57 +7810,119 @@ function splitDonutHtml(split, anim) {
     <div class="slegend">${parts.map((x, i) => `<div class="sleg"><i style="background:${col(i)}"></i><span>${esc(name(x.label))}</span><span class="pc">${pc[i]}%</span></div>`).join('')}</div></div>`;
 }
 
-/* ---- the overview in Profile → Analysis (0.42: as the draft AppF1Analysis) ---- */
-function anBuckets(p, since, now) { // bars of workouts a week: weeks for Month and 3 months, 12 equal parts for Year and All
-  const H = state.history, out = [];
-  if (p <= 120) {
-    const wk = weekKey(now), n = Math.max(4, Math.round((wk - weekKey(since)) / (7 * DAY)) + 1); // every week the period touches
-    for (let i = n - 1; i >= 0; i--) { const a = weekBack(wk, i), b = weekBack(wk, i - 1); out.push({ a, v: nums(a, b).n, cur: i === 0 }); }
-  } else {
-    const n = 12, span = (now - since) / n;
-    for (let i = 0; i < n; i++) { const a = since + i * span, b = a + span; out.push({ a, v: nums(a, b).n / (span / (7 * DAY)), cur: i === n - 1 }); }
+/* ---- the overview in Profile › Analysis (0.69: design B, Kontrolpanel) ---- */
+/* The hero is a calendar: a column per week, a row per weekday, a filled square for a day you trained and today ringed.
+   Month and 3 months draw every day. A year holds too many weeks for squares you can read on a phone, so on Year (and on an All
+   longer than 13 weeks) a column is a month, or a few months on a long All, and a square is darker the more of that weekday in it you trained. */
+const AN_DAYS = () => (DA() ? ['M', 'T', 'O', 'T', 'F', 'L', 'S'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S']);
+const dayAdd = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+function anGrid(p, all, since, now, bd) {
+  const H = state.history, td = startOfDay(now), wk = weekKey(now), on = new Set(H.map((w) => startOfDay(w.start)));
+  const W = 301, lw = 20, ch = 17, gap = 5, nW = Math.round((wk - weekKey(since)) / (7 * DAY)) + 1;
+  const byWeek = all ? nW <= 13 : p !== 365, cols = [];
+  if (byWeek) { const n = Math.max(4, nW); for (let i = n - 1; i >= 0; i--) cols.push({ a: weekBack(wk, i), b: weekBack(wk, i - 1) }); }
+  else {
+    const d0 = new Date(since), d1 = new Date(now), M = (d1.getFullYear() - d0.getFullYear()) * 12 + d1.getMonth() - d0.getMonth() + 1, k = Math.max(1, Math.ceil(M / 13));
+    for (let j = Math.ceil(M / k) - 1; j >= 0; j--) cols.push({ a: Math.max(startOfDay(since), new Date(d1.getFullYear(), d1.getMonth() - (j + 1) * k + 1, 1).getTime()), b: new Date(d1.getFullYear(), d1.getMonth() - j * k + 1, 1).getTime(), k });
   }
-  let last = -1, lastI = -9; out.forEach((x, i) => { const m = new Date(x.a).getMonth(); if (m !== last && i - lastI >= 3) { x.lab = MONS[DA() ? 'da' : 'en'][m].replace('.', ''); lastI = i; } last = m; });
-  return out;
+  const n = cols.length, cw = (W - lw - (n - 1) * gap) / n, X = (i) => lw + i * (cw + gap), Y = (r) => r * (ch + gap), out = [];
+  const ring = (x, y) => `<rect class="bToday" x="${f1(x + 1)}" y="${y + 1}" width="${f1(cw - 2)}" height="${ch - 2}" rx="4"/>`;
+  const fut = (x, y) => `<rect class="bFut" x="${f1(x + 0.75)}" y="${y + 0.75}" width="${f1(cw - 1.5)}" height="${ch - 1.5}" rx="4.5"/>`;
+  const inner = (x, y, o) => `<rect class="bOn" x="${f1(x + 3.5)}" y="${y + 3.5}" width="${f1(cw - 7)}" height="${ch - 7}" rx="2.5"${o ? ` fill-opacity="${o}"` : ''}/>`;
+  AN_DAYS().forEach((l, r) => out.push(`<text class="bRl${r === bd ? ' best' : ''}" x="0" y="${Y(r) + ch - 4}">${l}</text>`));
+  let trained = 0;
+  cols.forEach((c, i) => { const x = X(i);
+    for (let r = 0; r < 7; r++) { const y = Y(r);
+      if (byWeek) { const t = dayAdd(c.a, r), got = on.has(t);
+        if (t > td) out.push(fut(x, y));
+        else if (t < startOfDay(since)) out.push(`<rect class="${got ? 'bOn' : 'bOff'} bOut" x="${f1(x)}" y="${y}" width="${f1(cw)}" height="${ch}" rx="5"/>`);
+        else { if (got) trained++; out.push(t === td ? ring(x, y) + (got ? inner(x, y) : '') + `<rect class="bHit" data-d="${t}"${got ? ' data-on="1"' : ''} x="${f1(x)}" y="${y}" width="${f1(cw)}" height="${ch}" fill="none"/>`
+          : `<rect class="${got ? 'bOn' : 'bOff'}" data-d="${t}" x="${f1(x)}" y="${y}" width="${f1(cw)}" height="${ch}" rx="5"/>`); }
+      } else { // how many of this weekday in the column you trained, up to today
+        let tot = 0, got = 0, today = false;
+        for (let t = dayAdd(c.a, (r - (new Date(c.a).getDay() + 6) % 7 + 7) % 7); t < c.b && t <= td; t = dayAdd(t, 7)) { tot++; if (on.has(t)) got++; if (t === td) today = true; }
+        trained += got; const s = tot ? got / tot : 0, o = s > 0.75 ? 1 : s > 0.5 ? 0.75 : s > 0.25 ? 0.52 : 0.32;
+        if (today) out.push(ring(x, y) + (got ? inner(x, y, o) : '') + `<rect class="bHit" data-s="${f1(s)}" x="${f1(x)}" y="${y}" width="${f1(cw)}" height="${ch}" fill="none"/>`);
+        else if (!tot) out.push(fut(x, y));
+        else out.push(`<rect class="${got ? 'bOn' : 'bOff'}" data-s="${f1(s)}" x="${f1(x)}" y="${y}" width="${f1(cw)}" height="${ch}" rx="5"${got && o < 1 ? ` fill-opacity="${o}"` : ''}/>`);
+      }
+    } });
+  const ax = Y(7) + 12, lab = (t, k) => { const d = new Date(t); return monS(t).replace('.', '') + (k > 1 ? ' ' + String(d.getFullYear()).slice(2) : ''); };
+  let lastM = -1, lastI = -9;
+  cols.forEach((c, i) => { if (i === n - 1) return; let s = '';
+    if (byWeek && n <= 6) s = fmtDM(c.a).replace(/\.$/, '');
+    else if (byWeek) { const m = new Date(c.a).getMonth(); if (m !== lastM && i - lastI >= 3 && i < n - 2) { s = lab(c.a, 1); lastI = i; } lastM = m; }
+    else if ((n - 1 - i) % 3 === 0) s = lab(c.a, c.k);
+    if (s) out.push(`<text class="bAx" x="${f1(X(i))}" y="${ax}">${esc(s)}</text>`); });
+  out.push(`<text class="bAx bAxNow" x="${f1(X(n - 1) + cw / 2)}" y="${ax}" text-anchor="middle">${L('now', 'nu')}</text>`);
+  const aria = byWeek ? L(`Your training days, ${n} weeks: ${trained} days trained`, `Dine træningsdage, ${n} uger: ${trained} dage trænet`)
+    : L(`How often you trained each weekday, ${n} ${cols[0].k > 1 ? 'columns of ' + cols[0].k + ' months' : 'months'}: ${trained} days trained`, `Hvor tit du trænede hver ugedag, ${n} ${cols[0].k > 1 ? 'kolonner á ' + cols[0].k + ' måneder' : 'måneder'}: ${trained} dage trænet`);
+  return { byWeek, n, svg: `<svg class="bGrid${animIf('ovGrid', String(p) + all)}" id="ovGrid" data-cols="${n}" data-mode="${byWeek ? 'days' : 'months'}" viewBox="0 0 ${W} ${Y(7) + 17}" width="100%" role="img" aria-label="${esc(aria)}">${out.join('')}</svg>` };
+}
+// weeks you trained in, of the finished weeks the period covers since your first workout. A week on a pause without a workout counts neither way
+function anWeeks(since, now) {
+  const H = state.history; if (!H.length) return { K: 0, X: 0 };
+  let K = 0, X = 0; const wk = weekKey(now);
+  for (let a = weekKey(Math.max(since, H[0].start)); a < wk; a = weekBack(a, -1)) { const b = weekBack(a, -1), got = nums(a, b).n > 0; if (!got && pausedWeek(a)) continue; K++; if (got) X++; }
+  return { K, X };
 }
 function analysisHtml() {
   const fresh = lastView !== 'profile' || !ANIM._anl; if (fresh) ANIM = { _anl: 1 };
   const H = state.history, P0 = period(ui.anAll ? 'all' : ui.period), { now, since, before, cur: P, full, perWeek: wa, prevPerWeek: wb, str: st } = P0, first = H.length ? H[0].start : now;
   const all = !!ui.anAll, p = all ? Math.max(14, Math.ceil((now - first) / DAY) + 1) : ui.period;
-  const d1 = Math.round((wa - wb) * 10) / 10;
+  const d1 = Math.round((wa - wb) * 10) / 10, up = !all && full && d1 > 0;
   const vsTxt = all ? (H.length ? L('since', 'siden') + ' ' + monS(first).replace('.', '') + ' ' + new Date(first).getFullYear() : '')
-    : !full ? L('Nothing earlier to compare with yet', 'Intet tidligere at sammenligne med endnu')
-    : `${d1 > 0 ? '+' : d1 < 0 ? '−' : '±'}${fmtNum(Math.abs(d1))} ${{ 30: L('vs ', 'mod ') + monthLong(before), 90: L('vs the 3 months before', 'mod de 3 måneder før'), 365: L('vs the year before', 'mod året før') }[p] || ''}`;
-  const B = anBuckets(p, since, now), mx = Math.max(1e-9, ...B.map((x) => x.v));
-  const cur = B[B.length - 1];
+    : !full ? L('Nothing to compare yet', 'Intet at sammenligne endnu')
+    : `${d1 > 0 ? '+' : d1 < 0 ? '−' : '±'}${fmtNum(Math.abs(d1))} ${{ 30: L('vs ', 'mod ') + monthLong(before), 90: L('vs 3 mo before', 'mod 3 mdr før'), 365: L('vs the year before', 'mod året før') }[p] || ''}`;
   const by = setsPerMuscle(since), nMus = BODY_MUSCLES.filter((m) => (by[m] || 0) > 0).length;
   // your best time: the weekday you lift heaviest on, at the time you usually start
-  const D = ptData(), Hb = ptHabit(), V = ptVerdict(D);
+  const D = ptData(), Hb = ptHabit(), F = ptFinds(D), V = ptVerdict(D, F, true);
   const days = Object.keys(D.day || {}).map(Number).filter((k) => D.day[k].eff !== null && D.day[k].eff !== undefined);
   const bd = days.length ? days.sort((x, y) => D.day[y].eff - D.day[x].eff)[0] : (Hb.usual && Hb.usual.length ? Hb.usual[0] : null);
   const at = bd !== null && Hb.times && Hb.times[bd] ? Hb.times[bd].at : Hb.time ? Hb.time.at : '';
-  const best = bd === null ? '—' : (L(WEEKDAYS[bd].slice(0, 3), PT_DAY_DA[bd].slice(0, 3)) + (at ? ' ' + at : ''));
+  const best = bd === null ? '—' : (L(WEEKDAYS[bd], PT_DAY_DA[bd]) + (at ? ' ' + at : ''));
   const stall = stalledIn(all ? 'all' : p)[0];
-  const tile = (id, s2, tab, k, v) => `<button class="katile" data-act="openAn" data-s="${s2}"${tab ? ` data-tab="${tab}"` : ''} id="${id}"><span class="kak">${k}</span><span class="kav cu">${v}</span></button>`;
-  const ins = (id, act, extra, t, x) => `<button class="kains" data-act="${act}"${extra} id="${id}"><span class="kait">${t}</span><span class="kaix">${x}</span></button>`;
+  const G = anGrid(p, all, since, now, bd), wkR = anWeeks(since, now), wk = weekKey(now), nNow = nums(wk, now + 1).n;
+  const goal = state.goal ? goalNeed(state.goal, 'week') : Math.round(wa);
+  const often = !wkR.K ? L('in your first week', 'i din første uge') : wkR.X === wkR.K && wkR.K > 1 ? L(`every week for ${wkR.K} weeks`, `hver uge i ${wkR.K} uger`)
+    : L(`in ${wkR.X} of ${wkR.K} ${wkR.K === 1 ? 'week' : 'weeks'}`, `i ${wkR.X} af ${wkR.K} ${wkR.K === 1 ? 'uge' : 'uger'}`);
+  const top = liftChanges(st).filter((x) => x.pct > 0.0005).sort((a, b) => b.pct - a.pct).slice(0, 3);
+  const mus = BODY_MUSCLES.map((m) => by[m] || 0).sort((a, b) => b - a), mMax = Math.max(1, mus[0]);
+  const chev = `<span class="chev" aria-hidden="true">${svg('<path d="m9 18 6-6-6-6"/>', 16, 1.8)}</span>`;
+  const ic = (d, s = 20) => svg(d, s, 1.8);
+  const chip = (id, act, extra, hot, mark, t, x) => `<button class="bChip${hot ? ' hot' : ''}" data-act="${act}"${extra} id="${id}"><span class="d" aria-hidden="true">${mark}</span><span class="bCt"><b>${t}</b><span class="s">${x}</span></span></button>`;
   const per = [[30, L('Month', 'Måned')], [90, L('3 mo', '3 mdr')], [365, L('Year', 'År')], ['all', L('All', 'Alt')]];
-  return `<section id="analysisTab" class="anl ka42${fresh ? ' anl-in' : ''}"><h2 class="vh">${L('Analysis', 'Analyse')}</h2>
-    <div class="kachips" role="group" aria-label="${L('Period', 'Periode')}">${per.map(([v, l]) => `<button class="kachip" data-act="${v === 'all' ? 'anPer' : 'period'}" data-p="${v}" aria-pressed="${v === 'all' ? all : !all && p === v}">${l}</button>`).join('')}</div>
-    <button class="kawk" data-act="openAn" data-s="training" id="ovTraining">
-      <span class="kawh"><span><span class="kak">${L('Workouts a week', 'Træninger om ugen')}</span><span class="kabig cu" id="ovWeek">${fmtNum(Math.round(wa * 10) / 10)}</span></span><span class="kavs">${esc(vsTxt)}</span></span>
-      <span class="kabars${animIf('ovBars', String(p) + all)}" role="img" aria-label="${esc(L(`Workouts per week, ${perLast(p) || L('all your training', 'al din træning')}. ${p <= 120 ? 'This week' : 'Lately'} ${fmtNum(Math.round(cur.v * 10) / 10)}`, `Træninger om ugen, ${perLast(p) || 'al din træning'}. ${p <= 120 ? 'Denne uge' : 'For nylig'} ${fmtNum(Math.round(cur.v * 10) / 10)}`))}">${B.map((x, i) => `<span class="kab"><span class="kabw"><span class="kabf${x.cur ? ' cur' : ''}" style="height:${x.v ? Math.max(2, x.v / mx * 100).toFixed(1) : 0}%;animation-delay:${i * 22}ms"></span></span><span class="kabl">${x.lab || ''}</span></span>`).join('')}</span></button>
-    <div class="kagrid">
-      ${tile('ovStrength', 'training', 'graph', L('Estimated strength', 'Estimeret styrke'), st.pct === null ? '—' : esc(fmtPct(st.pct)))}
-      ${tile('ovSets', 'training', '', !all && p === 30 ? L(`Hard sets in ${monthLong(now)}`, `Hårde sæt i ${monthLong(now)}`) : L('Hard sets', 'Hårde sæt'), fmtNum(P.sets))}
-      ${tile('ovBest', 'patterns', '', L('Your best time', 'Dit bedste tidspunkt'), esc(best))}
-      ${tile('ovMuscles', 'muscles', '', L('Muscles trained', 'Muskler trænet'), nMus)}</div>
-    <h2 class="kah">${L('Insights', 'Indsigt')}</h2>
-    <div class="kainsl">${ins('ovPattern', 'openAn', ' data-s="patterns"', ptEsc(V[0]), esc(V[1]))}
-      ${stall ? ins('ovStall', 'openLift', ` data-id="${esc(stall.id)}"`, esc(L(`${exName(stall.id)} has stalled`, `${exName(stall.id)} står stille`)), esc(L(`Since ${fmtDM(stall.s.since)}. Try ${fmtTarget(nextTarget(stall.id))} next time`, `Siden ${fmtDM(stall.s.since).replace(/\.$/, '')}. Prøv ${fmtTarget(nextTarget(stall.id))} næste gang`)))
-        : ins('ovHabit', 'openAn', ' data-s="patterns"', L('Your rhythm', 'Din rytme'), esc(ptHabitText(Hb)))}</div>
-    <div class="kalinks"><button class="kalink" data-act="openReview" id="reviewCard">${L('Review', 'Gennemgang')}</button><button class="kalink" data-act="openAn" data-s="readiness" id="ovReady">${L('Recovery', 'Restitution')}</button><button class="kalink" data-act="openAn" data-s="bodyProgress" id="ovBody">${L('Body', 'Krop')}</button></div>
+  const pMark = F[0] ? (F[0].eff > 0 ? '↑' : '↓') : '≈';
+  const insights = [stall ? chip('ovStall', 'openLift', ` data-id="${esc(stall.id)}"`, true, '!', esc(L(`${exName(stall.id)} has stalled`, `${exName(stall.id)} står stille`)), esc(L(`Since ${fmtDM(stall.s.since)}. Try ${fmtTarget(nextTarget(stall.id))}`, `Siden ${fmtDM(stall.s.since).replace(/\.$/, '')}. Prøv ${fmtTarget(nextTarget(stall.id))}`))) : '',
+    chip('ovPattern', 'openAn', ' data-s="patterns"', false, pMark, ptEsc(V[0]), esc(V[1])),
+    stall ? '' : chip('ovHabit', 'openAn', ' data-s="patterns"', false, '↻', L('Your rhythm', 'Din rytme'), esc(ptHabitText(Hb)))].join('');
+  return `<section id="analysisTab" class="dB${fresh ? ' anl-in' : ''}"><h2 class="vh">${L('Analysis', 'Analyse')}</h2>
+    <div class="bSeg" role="group" aria-label="${L('Period', 'Periode')}">${per.map(([v, l]) => `<button data-act="${v === 'all' ? 'anPer' : 'period'}" data-p="${v}" aria-pressed="${v === 'all' ? all : !all && p === v}">${l}</button>`).join('')}</div>
+    <button class="bT bHero" data-act="openAn" data-s="training" id="ovTraining">
+      <span class="bHt"><span class="bK">${L('Workouts a week', 'Træninger om ugen')}</span>${vsTxt ? `<span class="bUp${up ? '' : ' flat'}" id="ovVs">${esc(vsTxt)}</span>` : ''}</span>
+      <span class="bBig"><b class="cu" id="ovWeek">${fmtNum(Math.round(wa * 10) / 10)}</b><span id="ovOften">${esc(often)}</span></span>
+      ${G.svg}
+      <span class="bLeg">${G.byWeek ? `<span><i class="a"></i>${L('Trained', 'Trænet')}</span><span><i class="b"></i>${L('Rest', 'Hvile')}</span>`
+        : `<span class="bSc">${L('Less', 'Mindre')}<i class="b"></i><i class="a" style="opacity:.32"></i><i class="a" style="opacity:.52"></i><i class="a" style="opacity:.75"></i><i class="a"></i>${L('More', 'Mere')}</span>`}<span><i class="c"></i>${L('Today', 'I dag')}</span><span class="r" id="ovThisWeek">${goal > 0 ? L(`${nNow} of ${goal} this week`, `${nNow} af ${goal} i denne uge`) : L(`${nNow} this week`, `${nNow} i denne uge`)}</span></span>
+    </button>
+    <div class="bBento">
+      <button class="bT bTall bStr${st.pct > 0.0005 ? ' pos' : ''}" data-act="openAn" data-s="training" data-tab="graph" id="ovStrength">
+        <span class="bK">${L('Estimated strength', 'Estimeret styrke')}</span><span class="bV cu">${st.pct === null ? '—' : esc(fmtPct(st.pct))}</span><span class="bS" id="ovStrN">${st.count ? L(`average of ${st.count} ${st.count === 1 ? 'lift' : 'lifts'}`, `gennemsnit af ${st.count} løft`) : L('Train a lift twice to see it', 'Træn et løft to gange for at se den')}</span>
+        ${top.length ? `<span class="bLifts" id="ovTop"><span class="t">${L('Most improved', 'Mest frem')}</span>${top.map((x) => `<span><em>${esc(exName(x.id))}</em><b>${esc(fmtPct(x.pct))}</b></span>`).join('')}</span>` : ''}
+      </button>
+      <button class="bT" data-act="openAn" data-s="training" id="ovSets"><span class="bK">${!all && p === 30 ? L(`Hard sets in ${monthLong(now)}`, `Hårde sæt i ${monthLong(now)}`) : L('Hard sets', 'Hårde sæt')}</span><span class="bV cu">${fmtNum(P.sets)}</span><span class="bS" id="ovSetsWk">${L(`about ${fmtNum(Math.round(P.sets / P0.weeks))} a week`, `ca. ${fmtNum(Math.round(P.sets / P0.weeks))} om ugen`)}</span></button>
+      <button class="bT" data-act="openAn" data-s="muscles" id="ovMuscles"><span class="bK">${L('Muscles trained', 'Muskler trænet')}</span><span class="bV"><span class="cu">${nMus}</span><small>/${BODY_MUSCLES.length}</small></span><span class="bMus" aria-hidden="true">${mus.map((v) => `<i${v ? '' : ' class="z"'} style="height:${v ? Math.max(12, v / mMax * 100).toFixed(0) : 12}%"></i>`).join('')}</span></button>
+      <button class="bT bWide bTime" data-act="openAn" data-s="patterns" id="ovBest"><span class="bIc">${ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 22)}</span><span class="l"><span class="bK">${L('Your best time', 'Dit bedste tidspunkt')}</span><span class="bV">${esc(best)}</span></span>${chev}</button>
+    </div>
     ${widgetsHtml()}
-    ${lastWorkoutHtml()}</section>`;
+    <h2 class="bGl">${L('Insights', 'Indsigt')}</h2>
+    <div class="bChips" id="ovChips" data-nodrag>${insights}</div>
+    <div class="bGo" role="group" aria-label="${L('Go to', 'Gå til')}">
+      <button data-act="openReview" id="reviewCard">${ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}${L('Review', 'Gennemgang')}</button>
+      <button data-act="openAn" data-s="readiness" id="ovReady">${ic('<path d="M12 21s-7-4.4-9.2-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.2 6c-2.2 4.6-9.2 9-9.2 9z"/><path d="M7.5 12.5h2.5l1.5-2.5 2 4 1.5-1.5h1.5"/>')}${L('Recovery', 'Restitution')}</button>
+      <button data-act="openAn" data-s="bodyProgress" id="ovBody">${ic('<circle cx="12" cy="4.5" r="2"/><path d="M6 8.5h12M12 8.5v5.5M12 14l-3 7M12 14l3 7"/>')}${L('Body', 'Krop')}</button>
+    </div>
+    ${lastWorkoutHtml(chev)}</section>`;
 }
 const reviewNavHtml = () => `<button class="acard rvcard" data-act="openReview" id="reviewCard">
     <span class="ah"><span class="at">${L('Review', 'Gennemgang')}</span><span class="chev" aria-hidden="true">${ICON.next}</span></span>
@@ -8027,11 +8146,11 @@ function ptFinds(D) { // the clear differences in words, the clearest first
   return D.finds.map((f) => ({ ...f, name: name[f.g](f.k) }));
 }
 const ptCompared = (D) => ['time', 'day', 'often'].some((g) => Object.values(D[g]).filter((o) => o.m >= PT_MIN).length >= 2);
-function ptVerdict(D, F = ptFinds(D)) { // [headline, one line under it]
+function ptVerdict(D, F = ptFinds(D), short) { // [headline, one line under it]; short: the line for a chip on Analysis
   const f = F[0], p = (v) => fmtNum(Math.round(Math.abs(v) * 1000) / 10) + '%';
-  if (f) return [(f.eff > 0 ? L('Strongest ', 'Stærkest ') : L('Weakest ', 'Svagest ')) + f.name, `${p(f.eff)} ${f.eff > 0 ? L('above', 'over') : L('below', 'under')} ${L('the same lifts at your other workouts', 'de samme løft i dine andre træninger')}`];
-  if (ptCompared(D)) return [L('No clear difference', 'Ingen tydelig forskel'), L('Nothing stands out from your normal ups and downs yet', 'Intet skiller sig ud fra dine normale udsving endnu')];
-  return [L('Too early to compare', 'For tidligt at sammenligne'), L('Train the same lifts at different times and days to compare', 'Træn de samme løft på forskellige tidspunkter og dage for at sammenligne')];
+  if (f) return [(f.eff > 0 ? L('Strongest ', 'Stærkest ') : L('Weakest ', 'Svagest ')) + f.name, short ? `${p(f.eff)} ${f.eff > 0 ? L('above', 'over') : L('below', 'under')} ${L('your other workouts', 'dine andre træninger')}` : `${p(f.eff)} ${f.eff > 0 ? L('above', 'over') : L('below', 'under')} ${L('the same lifts at your other workouts', 'de samme løft i dine andre træninger')}`];
+  if (ptCompared(D)) return [L('No clear difference', 'Ingen tydelig forskel'), short ? L('Nothing stands out yet', 'Intet skiller sig ud endnu') : L('Nothing stands out from your normal ups and downs yet', 'Intet skiller sig ud fra dine normale udsving endnu')];
+  return [L('Too early to compare', 'For tidligt at sammenligne'), short ? L('Train at different times', 'Træn på forskellige tidspunkter') : L('Train the same lifts at different times and days to compare', 'Træn de samme løft på forskellige tidspunkter og dage for at sammenligne')];
 }
 function patternCardHtml(id) { // on the Analysis overview and in Training › Insights
   const v = ptVerdict(ptData());
@@ -9402,8 +9521,8 @@ const FAQ = {
       'On your profile, tap Add goal under Goals. Pick a lift with a weight and reps, a lift to get a percent stronger in within a month, a quarter or a year, or a body weight to reach. Sets with fewer reps than the goal count on the way, worked out as estimated 1RM, but you only reach it with all the reps. Tap a goal to change or delete it. Every Monday you get a note on how close you are, and one when you reach it.',
       'På din profil trykker du Tilføj mål under Mål. Vælg et løft med en vægt og reps, et løft du vil blive en procent stærkere i inden for en måned, et kvartal eller et år, eller en kropsvægt du vil nå. Sæt med færre reps end målet tæller med på vejen, regnet ud som anslået 1RM, men det er først nået med alle reps. Tryk på et mål for at ændre eller slette det. Hver mandag får du en besked om, hvor tæt du er, og en når du når det.'],
     ['What is under Analysis?', 'Hvad er der under Analyse?',
-      'Your progress: estimated strength, training volume, reps and time per week, muscle recovery, muscle activity on the body, your training pattern and a review that compares periods.',
-      'Din fremgang: estimeret styrke, træningsvolumen, reps og tid per uge, muskelrestitution, muskelaktivitet på kroppen, dit træningsmønster og en gennemgang, der sammenligner perioder.'],
+      'Your progress for the period you choose. At the top is a calendar: a column per week and a row per weekday, a filled square for each day you trained and a ring around today. On Year and All a column is a month, and the more of that weekday you trained, the stronger the square. Under it are tiles for estimated strength with the lifts that improved most, hard sets, muscles trained and your best time, your own At a glance tiles (choose them with Edit tiles), insights you swipe sideways, Review, Recovery and Body in one row, and your last workout. Tap any of them for the whole page.',
+      'Din fremgang i den periode, du vælger. Øverst er en kalender: en kolonne for hver uge og en række for hver ugedag, et udfyldt felt for hver dag, du har trænet, og en ring om i dag. På År og Alt er en kolonne en måned, og jo flere af den ugedag du har trænet, jo kraftigere er feltet. Under den er felter med estimeret styrke og de løft, der er gået mest frem, hårde sæt, muskler trænet og dit bedste tidspunkt, dine egne Kort fortalt-felter (vælg dem med Rediger felter), indsigt, du swiper sidelæns, Gennemgang, Restitution og Krop på én række og din seneste træning. Tryk på et af dem for hele siden.'],
     ['Which days do Month, 3 months and Year cover?', 'Hvilke dage dækker Måned, 3 måneder og År?',
       'Month is this calendar month. 3 months is the last 13 weeks, Monday to Sunday, with this week as the last. Year is the last 12 calendar months. It is the same on every page. A change is measured against the period before, up to the same point in it, so a month that has just begun is not compared with a whole one.',
       'Måned er denne kalendermåned. 3 måneder er de seneste 13 uger, mandag til søndag, med denne uge som den sidste. År er de seneste 12 kalendermåneder. Det er det samme på alle sider. En ændring måles mod perioden før, frem til samme tidspunkt i den, så en måned, der lige er begyndt, ikke sammenlignes med en hel.'],
@@ -9857,23 +9976,23 @@ function musclesHtml(w) { // muscles worked: one bar split by share, the legend 
     <div class="mlegend">${top.map(([m, n], k) => `<span class="mrow" role="listitem"><i style="opacity:${shade[k]}"></i>${esc(mName(m))} <span class="mono">${n}</span></span>`).join('')}</div></div>`;
 }
 const calloutsHtml = (cs) => cs.length ? `<div class="callouts">${cs.map((c) => `<div class="callout"><span class="cdot ${c.up === true ? 'up' : c.up === false ? 'down' : ''}" aria-hidden="true"></span><span>${esc(c.text)}</span></div>`).join('')}</div>` : '';
-function lastWorkoutHtml() {
+function lastWorkoutHtml(chev = '') { // 0.69: one wide tile on Analysis: name, when, minutes, the muscles as one bar, See workout
   const w = state.history[state.history.length - 1]; if (!w || state.active) return '';
   const ago = Math.floor((startOfDay(Date.now()) - startOfDay(w.start)) / DAY);
   const when = ago === 0 ? L('Today', 'I dag') : ago === 1 ? L('Yesterday', 'I går') : ago < 7 ? new Date(w.start).toLocaleDateString(LOC(), { weekday: 'long' }) : new Date(w.start).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' });
-  const prs = workoutPrs(w); const cs = workoutCallouts(w);
-  const top = prs.length ? topPr(prs) : null;
-  return `<section class="card-s" id="lastWorkout">
-    <div><div class="headrow" style="align-items:baseline"><span class="hero-label">${L(`Last workout · ${when}`, `Seneste træning · ${when}`)}</span><span class="mono small muted" style="white-space:nowrap">${fmtDur(w.end - w.start)}</span></div><h2 style="margin:2px 0 0;font-size:20px">${esc(w.name)}</h2></div>
-    ${prs.length ? `<div class="prline" id="lastPrs"><span class="acc" style="font-weight:500">${prs.length === 1 ? L('New record', 'Ny rekord') : prs.length + L(' new records', ' nye rekorder')}</span><span class="mono">${esc(exName(top.exId))} · ${esc(fmtSet(top.set, top.exId))}</span></div>` : ''}
-    ${musclesHtml(w)}
-    ${calloutsHtml(cs.slice(0, 2))}
-    <button class="link" style="align-self:flex-start" data-act="openWorkout" data-id="${esc(w.id)}">${L(`See workout${ICON.next}`, `Se træning${ICON.next}`)}</button></section>`;
+  const q = wNum(w), rows = Object.entries(q.sets ? q.by : q.byAny).sort((a, b) => b[1] - a[1]); // the same sets as the number on the workout
+  const top = rows.slice(0, 5), rest = rows.slice(5).reduce((t, r) => t + r[1], 0); if (rest) top.push(['Other', rest]);
+  const shade = [1, .45, .3, .2, .14, .1], nm = (m) => (m === 'Other' ? L('Other', 'Andet') : mName(m));
+  return `<button class="bT bLast" id="lastWorkout" data-act="openWorkout" data-id="${esc(w.id)}">
+    <span class="bLh"><span class="bK">${L(`Last workout · ${when}`, `Seneste træning · ${when}`)}</span><span class="bK">${fmtDur(w.end - w.start)}</span></span>
+    <span class="bLn">${esc(w.name)}</span>
+    ${top.length ? `<span class="bMb" role="img" aria-label="${esc(L('Muscles worked, in working sets: ', 'Muskler, du har trænet, i arbejdssæt: ') + top.map(([m, n]) => nm(m) + ' ' + n).join(', '))}">${top.map(([, n], k) => `<span style="flex:${n};opacity:${shade[k]}"></span>`).join('')}</span>` : ''}
+    <span class="bMl">${top.slice(0, 2).map(([m, n], k) => `<span class="bMr"><i style="opacity:${shade[k]}"></i>${esc(nm(m))}<b>${n}</b></span>`).join('')}<span class="go">${L('See workout', 'Se træning')}${chev}</span></span></button>`;
 }
 
 /* ---------- widgets on Today ---------- */
 const WIDGETS = {
-  rank: { name: ['Overall rank', 'Samlet rank'], html() { if (!rankReady()) return ['Rank', '—', L('Add weight and sex', 'Tilføj vægt og køn')]; const o = overallRank(rankAll()); return o.t == null ? ['Rank', L('Unranked', 'Ingen rank'), L(`${o.count} of 3 lifts`, `${o.count} af 3 løft`)] : ['Rank', rankName(o), o.nextRank ? L('Next ', 'Næste ') + rankName(o.nextRank) : L('Top rank', 'Højeste rank'), TIERS[o.t].ring]; }, act: 'openRanks' },
+  rank: { name: ['Overall rank', 'Samlet rank'], html() { if (!rankReady()) return ['Rank', '—', L('Add weight and sex', 'Tilføj vægt og køn')]; const o = overallRank(rankAll()); return o.t == null ? ['Rank', L('Unranked', 'Ingen rank'), L(`${o.count} of 3 lifts`, `${o.count} af 3 løft`)] : ['Rank', rankName(o), o.nextRank ? L('Next ', 'Næste ') + rankName(o.nextRank) : L('Top rank', 'Højeste rank'), TIERS[o.t].ring, TIERS[o.t].ink]; }, act: 'openRanks' },
   volume: { name: ['Volume this week', 'Volumen i denne uge'], html() {
     const wk = weekKey(Date.now()); const v = (a, b) => nums(a, b).vol;
     const into = numNow() - wk; const now = v(wk, Infinity), last = v(weekBack(wk, 1), weekBack(wk, 1) + into); // same point in last week, so Monday morning is no −100%
@@ -9884,12 +10003,12 @@ const WIDGETS = {
   hours: { name: ['Time trained', 'Tid trænet'], html() { const wk = weekKey(Date.now()); const ms = nums(wk, Infinity).ms; return [L('Time', 'Tid'), fmtDur(ms) || '0 min', L('This week', 'Denne uge')]; }, act: 'openProgress' }
 };
 const DEFAULT_WIDGETS = ['volume', 'rank']; // 0.62: no weekly quests
-function widgetsHtml() {
+function widgetsHtml() { // 0.69: At a glance on Analysis, tiles in the same grid as the numbers above, and Edit tiles under them
   if (!state.history.length) return '';
   const ids = (state.settings.widgets || DEFAULT_WIDGETS).filter((id) => WIDGETS[id]);
-  if (!ids.length) return `<section><button class="link" data-act="editWidgets">${L('+ Add widgets', '+ Tilføj widgets')}</button></section>`;
-  return `<section id="widgets"><div class="headrow" style="align-items:baseline"><h2 style="margin:0;font-size:15px">${L('At a glance', 'Kort fortalt')}</h2><button class="link-muted" data-act="editWidgets">${L('Edit', 'Rediger')}</button></div>
-    <div class="wgrid">${ids.map((id) => { const [k, v, sub, col] = WIDGETS[id].html(); return `<button class="widget" data-act="openWidget" data-w="${id}"><span class="wk">${esc(k)}</span><span class="wv"${col ? ` style="color:${col}"` : ''}>${esc(v)}</span><span class="ws">${esc(sub)}</span></button>`; }).join('')}</div></section>`;
+  const edit = `<button class="bEdit" data-act="editWidgets" id="editTiles">${svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', 16, 1.8)}${ids.length ? L('Edit tiles', 'Rediger felter') : L('Add tiles', 'Tilføj felter')}</button>`;
+  return `<section id="widgets" class="bWg"><h2 class="bGl">${L('At a glance', 'Kort fortalt')}</h2>
+    <div class="bBento">${ids.map((id) => { const [k, v, sub, col, ink] = WIDGETS[id].html(); return `<button class="bT bWv" data-act="openWidget" data-w="${id}"${col ? ` style="--wc:${col};--wi:${ink || col}"` : ''}><span class="bK">${esc(k)}</span><span class="bV">${esc(v)}</span><span class="bS">${esc(sub)}</span></button>`; }).join('')}${edit}</div></section>`;
 }
 function widgetSheetHtml() {
   const cur = state.settings.widgets || DEFAULT_WIDGETS;
@@ -11090,6 +11209,7 @@ const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from t
     ['See who has the longest weekly streak: on the Arena, choose Streak to see the top three, Global or among Friends, each with their weeks in a row and your own place. The leaderboard can rank by streak too', 'Se, hvem der har den længste ugentlige streak: på Arena vælger du Streak for at se de tre øverste, Global eller blandt venner, hver med deres uger i træk og din egen plads. Ranglisten kan også rangere efter streak'],
     ['Carbon looks like carbon fibre now and no longer like Black: a bigger weave with a cool sheen, everywhere the card shows', 'Karbon ligner nu kulfiber og ikke længere Sort: en større vævning med en kølig glans, overalt hvor kortet vises', 'o'],
     ['The menu on Today is one calm list: a card with your streak, the week’s goal and your PR streak, then your rank with a thin bar, the recaps of last week, last month and your year as three rows, and Help and Settings at the bottom. The week bars and Pause are gone from it: Pause is under Settings › Training and in the streak on your card', 'Menuen på I dag er én rolig liste: et kort med din streak, ugens mål og din PR-streak, så din rank med en tynd bar, opsummeringerne af sidste uge, sidste måned og dit år som tre rækker, og Hjælp og Indstillinger nederst. Ugebarerne og Pause er væk derfra: Pause ligger under Indstillinger › Træning og i streaken på dit kort', 'o'],
+    ['Analysis has a new design: a calendar of the days you trained with a ring around today, tiles for strength, hard sets, muscles and your best time, insights as chips you swipe sideways, and Review, Recovery and Body in one toolbar', 'Analyse har fået et nyt design: en kalender over de dage, du har trænet, med en ring om i dag, felter med styrke, hårde sæt, muskler og dit bedste tidspunkt, indsigt som chips, du swiper sidelæns, og Gennemgang, Restitution og Krop i én værktøjslinje'],
     ['The privacy policy describes the backup to your own server: what is sent, where, and only when you choose it', 'Privatlivspolitikken beskriver backup til din egen server: hvad der sendes, hvortil, og kun når du vælger det', 'o'],
     ['The text under your card in setup is much shorter', 'Teksten under dit kort i opsætningen er meget kortere', 'o'],
     ['Shorter text across the app: explanations that repeated what the screen shows are gone', 'Kortere tekst i hele appen: forklaringer, der gentog det, skærmen viser, er væk', 'o'],

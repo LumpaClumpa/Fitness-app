@@ -1044,8 +1044,29 @@ with sync_playwright() as p:
     check(page.locator("#favEx").count() == 0 and page.locator('nav [data-s="profile"]').get_attribute("aria-current") == "page", "Analysis tab replaces the profile, Profile stays lit")
     check([b.inner_text() for b in page.locator('[data-act="profTab"]').all()] == ["Profile", "Analysis"], "the profile switch reads Profile | Analysis")
     check(all(page.locator(f"#{i}").count() == 1 for i in ["ovTraining", "ovStrength", "ovReady", "ovMuscles", "ovBody", "reviewCard"]), "Analysis has cards for Training, Strength, Readiness, Muscle activity, Body progress and Review")
-    ovv = page.locator("#ovTraining .kabars").get_attribute("aria-label")
-    check(re.match(r"^\d+(,\d)?$", page.locator("#ovWeek").inner_text()) is not None and page.locator("#ovTraining .kab").count() == 13 and page.locator("#ovMuscles .kav").inner_text().isdigit(), f"workouts a week with 13 bars and the four numbers, as the draft ({ovv})")
+    # 0.69: design B. The hero is a calendar: a column per week, a row per weekday, a square per day you trained, today ringed
+    ovv = page.locator("#ovGrid").get_attribute("aria-label")
+    check(re.match(r"^\d+(,\d)?$", page.locator("#ovWeek").inner_text()) is not None and re.match(r"^(every week for \d+ weeks|in \d+ of \d+ weeks?|in your first week)$", page.locator("#ovOften").inner_text()) is not None and re.match(r"^\d+/13$", page.locator("#ovMuscles .bV").inner_text().replace(" ", "")) is not None, f"workouts a week, how often, and muscles as N/13 ({ovv}, {page.locator('#ovOften').inner_text()})")
+    GRID = """(p) => { const g = document.getElementById('ovGrid'), cells = [...g.querySelectorAll('[data-d]')], on = new Set(state.history.map((w) => startOfDay(w.start))), td = startOfDay(Date.now()), filled = (c) => c.classList.contains('bOn') || c.dataset.on === '1';
+      const ring = g.querySelector('.bToday'), hit = cells.find((c) => +c.dataset.d === td);
+      return { mode: g.dataset.mode, cols: +g.dataset.cols, n: cells.length, days: p ? Math.round((td - periodOf(p).since) / DAY) + 1 : 0, bad: cells.filter((c) => on.has(+c.dataset.d) !== filled(c)).length,
+        filled: cells.filter(filled).length, trained: [...on].filter((t) => t >= periodOf(p || 90).since && t <= td).length, rings: g.querySelectorAll('.bToday').length,
+        ringToday: !!(ring && hit && Math.abs(ring.getBBox().x - hit.getBBox().x) < 2 && Math.abs(ring.getBBox().y - hit.getBBox().y) < 2), fut: g.querySelectorAll('.bFut').length, left: 6 - (new Date().getDay() + 6) % 7, rows: g.querySelectorAll('.bRl').length }; }"""
+    g = page.evaluate(GRID, 90)
+    check(g["mode"] == "days" and g["cols"] == 13 and g["rows"] == 7 and g["n"] == g["days"] == 13 * 7 - g["left"] and g["fut"] == g["left"], f"3 mo: 13 weeks of 7 days, one cell for every day up to today and an outline for the days still to come ({g})")
+    check(g["bad"] == 0 and g["filled"] == g["trained"], f"every day you trained is filled and no other ({g['filled']} of {g['n']})")
+    check(g["rings"] == 1 and g["ringToday"], "today is ringed, once")
+    leg = page.locator("#ovTraining .bLeg").inner_text()
+    check(all(x in leg for x in ("Trained", "Rest", "Today")) and re.search(r"\d+ (of \d+ )?this week", page.locator("#ovThisWeek").inner_text()), f"the legend reads Trained, Rest, Today and this week's count ({leg!r})")
+    tl = page.evaluate("""() => { const P = period(90), st = P.str, top = liftChanges(st).filter((x) => x.pct > 0.0005).sort((a, b) => b.pct - a.pct).slice(0, 3).map((x) => exName(x.id));
+      return { n: document.getElementById('ovStrN').textContent, count: st.count, top, shown: [...document.querySelectorAll('#ovTop em')].map((e) => e.textContent), wk: document.getElementById('ovSetsWk').textContent, want: Math.round(P.cur.sets / P.weeks), tall: document.getElementById('ovStrength').getBoundingClientRect().height > document.getElementById('ovSets').getBoundingClientRect().height * 1.6,
+        wide: Math.abs(document.getElementById('ovBest').getBoundingClientRect().width - document.querySelector('#analysisTab .bBento').getBoundingClientRect().width) < 1, bars: document.querySelectorAll('#ovMuscles .bMus i').length }; }""")
+    check(tl["n"] == f"average of {tl['count']} {'lift' if tl['count'] == 1 else 'lifts'}" and tl["shown"] == tl["top"] and len(tl["shown"]) <= 3, f"Estimated strength says how many lifts it averages and the three that improved most, from the strength curve ({tl})")
+    check(tl["wk"] == f"about {tl['want']} a week" and tl["tall"] and tl["wide"] and tl["bars"] == 13, f"Hard sets says about N a week, strength is the tall tile, your best time the wide one, 13 tiny muscle bars ({tl['wk']})")
+    go_ = page.locator("#analysisTab .bGo button")
+    check([b.get_attribute("id") for b in go_.all()] == ["reviewCard", "ovReady", "ovBody"] and [b.inner_text().strip() for b in go_.all()] == ["Review", "Recovery", "Body"] and page.locator("#analysisTab .bGo svg").count() == 3, "Review, Recovery and Body are one toolbar with an icon each")
+    ch = page.evaluate("""() => { const c = document.getElementById('ovChips'), b = [...c.children]; return { ids: b.map((x) => x.id), hot: b.filter((x) => x.classList.contains('hot')).map((x) => x.id), ov: getComputedStyle(c).overflowX, nodrag: c.hasAttribute('data-nodrag'), oneRow: new Set(b.map((x) => Math.round(x.getBoundingClientRect().top))).size === 1 }; }""")
+    check(ch["ov"] == "auto" and ch["nodrag"] and ch["oneRow"] and "ovPattern" in ch["ids"] and ch["hot"] == (["ovStall"] if "ovStall" in ch["ids"] else []) and (ch["ids"][0] == "ovStall" or "ovHabit" in ch["ids"]), f"insights are chips in one row that scrolls sideways, the stalled lift first and highlighted ({ch})")
     check(page.get_by_text("Plus", exact=True).count() == 0 and "unlock" not in page.locator("#analysisTab").inner_text().lower(), "no paywall: every feature is simply there")
     shot(page, "14b_profile_analysis_tab")
     page.locator('[data-act="profTab"][data-v="profile"]').click(); expect(page.locator("#favEx")).to_be_visible(); ok("back to the Profile tab")
@@ -1055,7 +1076,15 @@ with sync_playwright() as p:
     check(page.locator(".anl-in").count() == 1, "the overview rises in when the tab opens")
     shot(page, "11_analysis_year")
     page.locator('#analysisTab [data-act="period"][data-p="30"]').click()
-    check(st(page, "ui.period") == 30 and page.locator("#ovTraining .kab").count() in (4, 5), f"Month filter changes the bars to weeks ({page.locator('#ovTraining .kab').count()})")
+    g = page.evaluate(GRID, 30)
+    check(st(page, "ui.period") == 30 and g["mode"] == "days" and g["cols"] in (4, 5, 6) and g["n"] == g["days"] and g["bad"] == 0 and g["rings"] == 1 and g["ringToday"], f"Month: the grid is the weeks of this month, a cell for each day since the 1st ({g['cols']} weeks, {g['n']} days)")
+    check(page.locator("#ovGrid .bOut").count() == st(page, "Math.round((periodOf(30).since - weekBack(weekKey(Date.now()), +document.getElementById('ovGrid').dataset.cols - 1)) / DAY)"), "days before the 1st are drawn faint and are not counted")
+    page.locator('#analysisTab [data-act="period"][data-p="365"]').click()
+    yr = page.evaluate("() => { const g = document.getElementById('ovGrid'); return { mode: g.dataset.mode, cols: +g.dataset.cols, cells: g.querySelectorAll('[data-s]').length, rings: g.querySelectorAll('.bToday').length, leg: document.querySelector('#ovTraining .bLeg').textContent }; }")
+    check(yr["mode"] == "months" and yr["cols"] == 12 and yr["rings"] == 1 and "Less" in yr["leg"] and "More" in yr["leg"], f"Year: a column per month, darker the more of that weekday you trained, today ringed ({yr})")
+    page.locator('#analysisTab [data-act="anPer"]').click()
+    al = page.evaluate("() => { const g = document.getElementById('ovGrid'); return { mode: g.dataset.mode, cols: +g.dataset.cols, weeks: Math.round((weekKey(Date.now()) - weekKey(state.history[0].start)) / (7 * DAY)) + 1 }; }")
+    check(st(page, "ui.anAll") and (al["mode"] == "days" if al["weeks"] <= 13 else al["mode"] == "months" and al["cols"] <= 13), f"All fits the grid to the width ({al})")
     check(page.locator(".anl-in").count() == 0, "changing the period does not replay the opening animation")
     page.locator('#analysisTab [data-act="period"][data-p="90"]').click(); check(st(page, "ui.period") == 90, "3 mo filter")
 
@@ -2062,11 +2091,11 @@ with sync_playwright() as p:
     HS = """(hist) => { const num = (t) => Number(String(t).replace(/[^0-9]/g, '')); const out = {};
       const tab2 = (p, all) => { ui.stack = []; ui.period = p; ui.anAll = !!all; ui.profTab = 'analysis'; tab('profile'); };
       const txt = (sel, i = 0) => (document.querySelectorAll(sel)[i] || {}).textContent;
-      for (const p of [30, 90, 365]) { const o = out[p] = {}; tab2(p); o.tile = num(txt('#ovSets .kav')); o.label = txt('#ovSets .kak');
+      for (const p of [30, 90, 365]) { const o = out[p] = {}; tab2(p); o.tile = num(txt('#ovSets .bV')); o.label = txt('#ovSets .bK');
         A.openReview(); o.rv = ui.rvPeriod; o.review = num(document.querySelectorAll('#reviewCompare .krvc')[2].textContent);
         ui.stack = []; ui.trTab = 'insights'; go('training'); o.ins = num(document.querySelectorAll('#insCompare .cmprow')[1].querySelector('b').textContent);
         o.nums = num([...document.querySelectorAll('#metrics .metric')].find((x) => /Hard sets/.test(x.textContent)).querySelector('.v').textContent); }
-      tab2(30, true); out.all = num(txt('#ovSets .kav')); out.week = txt('#ovWeek'); ui.anAll = false; ui.trTab = 'graph'; return out; }"""
+      tab2(30, true); out.all = num(txt('#ovSets .bV')); out.week = txt('#ovWeek'); ui.anAll = false; ui.trTab = 'graph'; return out; }"""
     hs = page.evaluate("""() => { const keep = JSON.stringify(state); window.__keepHS = keep; const T = Date.now(), S = (kg, type) => ({ kg, reps: 8, type: type || 'normal' });
       const w = { id: 'hs1', name: 'Push', start: T - 80 * 60000, end: T - 1000, ex: [
         { exId: 'bench', sets: [S(40, 'warmup'), S(100), S(100, 'failure'), S(50), S(95), S(95)] },
@@ -2086,7 +2115,7 @@ with sync_playwright() as p:
     # 0.53: How it is calculated. Each number worked through with your own training must end in the number the app shows
     HC = """(prep) => { window.__keepHC = window.__keepHC || JSON.stringify(state); eval(prep); numReset(); ui.stack = []; ui.anAll = false; ui.period = 30; ui.profTab = 'analysis'; tab('profile');
       const g = (q) => { const e = document.querySelector(q); return e ? e.textContent.trim() : null; }, out = { bad: [], none: [], app: {}, page: {}, sums: [] }, num = (t) => Number(t.replace(/[^0-9,−-]/g, '').replace('−', '-').replace(',', '.'));
-      out.app.hcSets = g('#ovSets .kav'); out.app.hcWeek = g('#ovWeek'); out.app.hcStrength = g('#ovStrength .kav');
+      out.app.hcSets = g('#ovSets .bV'); out.app.hcWeek = g('#ovWeek'); out.app.hcStrength = g('#ovStrength .bV');
       out.onAn = document.querySelectorAll('#analysisTab [data-act="openHowCalc"]').length; go('settings'); document.getElementById('howCalcRow').click(); out.screen = ui.screen; out.back = g('.back'); out.closed = document.querySelectorAll('.hch[aria-expanded="false"]').length;
       [...document.querySelectorAll('.hch')].map((b) => b.dataset.id).forEach((k) => { document.querySelector('#hc-' + k + ' .hch').click(); const b = document.getElementById('hcb-' + k);
         if (!b || document.querySelector('#hc-' + k + ' .hch').getAttribute('aria-expanded') !== 'true' || /NaN|undefined|null|Infinity|—/.test(b.innerText)) out.bad.push(k); if (b && b.querySelector('.hcnone')) out.none.push(k); });
@@ -2115,7 +2144,7 @@ with sync_playwright() as p:
     page.evaluate("() => { ui.stack = []; ui.period = 90; ui.profTab = 'profile'; numReset(); tab('today'); }")
     # 0.53: one place for the numbers. They are kept, and thrown away the moment something changes
     kp = page.evaluate("""() => { const keep0 = JSON.stringify(state), out = {}; const txt = (q) => (document.querySelector(q) || {}).textContent;
-      const at = (p) => { ui.stack = []; ui.period = p; ui.profTab = 'analysis'; tab('profile'); const o = { str: txt('#ovStrength .kav'), sets: txt('#ovSets .kav') }; ui.trTab = 'graph'; ui.tmetric = 'volume'; go('training'); o.str2 = txt('#strPct'); o.vol = txt('#trainTotal'); A.openReview();
+      const at = (p) => { ui.stack = []; ui.period = p; ui.profTab = 'analysis'; tab('profile'); const o = { str: txt('#ovStrength .bV'), sets: txt('#ovSets .bV') }; ui.trTab = 'graph'; ui.tmetric = 'volume'; go('training'); o.str2 = txt('#strPct'); o.vol = txt('#trainTotal'); A.openReview();
         const c = [...document.querySelectorAll('#reviewCompare .krvrow')].map((r) => (r.querySelector('.krvc') || {}).textContent); o.str3 = c[c.length - 1]; o.vol2 = c[3]; return o; };
       for (const p of [30, 90, 365]) out[p] = at(p);
       out.same = nums(0, Infinity) === nums(0, Infinity) && period(90) === period(90) && recordsAll() === recordsAll() && historyScan() === historyScan();
@@ -2151,6 +2180,7 @@ with sync_playwright() as p:
       state.history = H; }"""
     page.evaluate(f"() => {{ ({PT})(0.05); ui.stack = []; ui.profTab = 'analysis'; tab('profile'); }}")
     check("Strongest at 18:00–21:00" in page.locator("#ovPattern").inner_text(), "Analysis has an insight with your strongest time")
+    check(page.locator("#ovChips > button").evaluate_all("els => els.map(e => e.id)") == ["ovPattern", "ovHabit"] and page.locator("#ovChips .hot").count() == 0, "steady progress: no stalled lift, so the chips are your pattern and your rhythm")
     act_ov = page.locator("#ovPattern"); act_ov.click()
     check(page.locator("#patternsPage").is_visible() and re.search(r"\b(3,9|4|4,1) workouts a week", page.locator("#ptHabit").inner_text()) is not None, f"the pattern page shows how often you train ({page.locator('#ptHabit .ak').first.inner_text()})")
     ev = st(page, "ptData().time"); check(abs(ev["4"]["eff"] - 0.05) < 0.01 and ev["4"]["clear"] and abs(ev["0"]["eff"]) < 0.01, f"evenings 5 % stronger are found through 15 % of progress ({ev['4']['eff']:.3f})")
@@ -2979,16 +3009,17 @@ with sync_playwright() as p:
     page.evaluate("() => { ui.profTab = 'analysis'; tab('profile'); }")
     expect(page.locator("#analysisTab #lastWorkout")).to_be_visible()
     lw = page.locator("#lastWorkout").inner_text()
-    check("Last workout" in lw and page.locator("#lastWorkout .mrow").count() >= 1, "Analysis shows the last workout with the muscles worked")
+    check("Last workout" in lw and "See workout" in lw and page.locator("#lastWorkout .bMr").count() >= 1 and page.locator("#lastWorkout .bMb span").count() >= 1, "Analysis shows the last workout as one tile: name, when, minutes, the muscles as one bar")
+    page.locator("#lastWorkout").click(); check(st(page, "ui.screen") == "workoutDetail" and st(page, "ui.workoutId") == st(page, "state.history[state.history.length - 1].id"), "See workout opens the workout"); act(page, "back")
     page.evaluate("() => { ui.stack = []; tab('today'); }")
     check(page.locator("#rankCorner .sm-rtop svg").count() == 2 and "rank" in page.locator("#rankCorner").get_attribute("aria-label").lower(), "rank emblem in the side menu")
     page.locator("#sideBtn").click(); page.wait_for_timeout(350); page.locator("#rankCorner").click(); expect(page.get_by_role("heading", name="Strength ranks")).to_be_visible(); ok("the rank opens the ranks"); act(page, "back")
     page.evaluate("() => { ui.stack = []; ui.profTab = 'analysis'; tab('profile'); }")
-    check(page.locator("#widgets .widget").count() == 2, "two widgets under Analysis by default")
-    page.locator('[data-act="editWidgets"]').click()
+    check(page.locator('#widgets [data-act="openWidget"]').count() == 2 and page.locator("#widgets h2").inner_text().lower() == "at a glance" and page.locator("#editTiles").inner_text().strip() == "Edit tiles", "two tiles under At a glance by default, with Edit tiles")
+    page.locator("#editTiles").click()
     for w in ("weight", "prs"): page.locator(f'.sheet [data-w="{w}"]').click()
     page.locator('.sheet [data-act="modalCancel"]').last.click()
-    check(page.locator("#widgets .widget").count() == 4, "add two more widgets to get four")
+    check(page.locator('#widgets [data-act="openWidget"]').count() == 4 and page.locator("#widgets .bBento > button").count() == 5, "add two more widgets to get four, in the same grid")
     shot(page, "92_today_highlight")
     page.locator('[data-act="editWidgets"]').click()
     page.locator('.sheet [data-w="hours"]').click()
