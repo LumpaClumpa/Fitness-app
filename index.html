@@ -8738,6 +8738,7 @@ function vSetData() {
   return setPage('setData', `<div id="dataSettings"><button class="sxtk" data-act="importClick" id="importTicket">      <span class="sxtkh"><span class="sxtki">${svg('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>', 22, 1.8)}</span><span class="sxtkt"><b>${L('Import from Hevy or Strong', 'Importér fra Hevy eller Strong')}</b><span>${L('Your history, your split and your punches', 'Din historik, dit split og dine klip')}</span></span></span>
       <span class="sxtkcut" aria-hidden="true"><span class="sxtkn l"></span><span class="sxtkn r"></span><span class="sxtkl"></span></span><span class="sxtkp">${L('Every day in your import is a punch on your card, and a full card gives you the next.', 'Hver dag, du importerer, er et klip i dit kort, og et fuldt kort giver dig det næste.')}</span></button>
     ${sxH('Your exercises', 'Dine øvelser')}${sxG(`${sxRow({ act: 'openMyEx', t: L('Your custom exercises', 'Dine egne øvelser'), v: n })}${sxRow({ act: 'newCustom', t: L('Make an exercise', 'Lav en øvelse'), v: '' })}`)}
+    ${sxH('Server', 'Server')}${sxG(`${sxRow({ act: 'serverBackup', id: 'serverBackupRow', t: L('Server backup', 'Backup på server'), s: L('Your own server, only when you choose it', 'Din egen server, kun når du vælger det') })}`)}
     ${sxH('Your whole profile', 'Hele din profil')}${sxG(`${sxRow({ act: 'askExportProfile', id: 'exportProfileRow', t: L('Export your whole profile', 'Eksportér hele din profil'), s: L('Workouts, splits, weight, goals and pictures in one file', 'Træninger, splits, vægt, mål og billeder i én fil') })}${sxRow({ act: 'pickProfileFile', id: 'restoreProfileRow', t: L('Restore from a file', 'Gendan fra en fil'), s: L('On a new phone, or if the app was deleted', 'På en ny telefon, eller hvis appen blev slettet') })}`, 'profileFileBox')}
     ${sxH('Export', 'Eksport')}${sxG(sxRow({ act: 'exportCsv', t: L('Export all workouts', 'Eksportér alle træninger'), v: '<span style="white-space:nowrap">CSV</span>' }))}
     ${sxH('Delete', 'Slet')}${sxG(`<button class="sxdel" data-act="askDeleteAll">${L('Delete all data', 'Slet alle data')}</button>`)}</div>`);
@@ -14435,6 +14436,101 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     if (fresh && updateNowOk()) { fresh = false; save(true); location.reload(); }
   });
 }
+</script>
+<script>
+/* Optional backup to the user's own PocketBase server. Nothing is sent before the user logs in and asks for it. */
+(() => {
+  const CFG = 'kajzen:backup', COL = '/api/collections/states/records';
+  const cfg = () => { try { return JSON.parse(localStorage.getItem(CFG)) || {}; } catch (e) { return {}; } };
+  const set = (v) => localStorage.setItem(CFG, JSON.stringify({ ...cfg(), ...v }));
+  const T = (en, da) => L(en, da);
+  let timer, busy = false, applying = false;
+
+  async function api(path, method = 'GET', body) {
+    const c = cfg();
+    const res = await fetch(c.url + path, { method, cache: 'no-store', headers: { 'Content-Type': 'application/json', ...(c.token && { Authorization: c.token }) }, body: body && JSON.stringify(body) });
+    if (!res.ok) { const e = new Error((await res.json().catch(() => ({}))).message || res.status); e.status = res.status; throw e; }
+    return res.json();
+  }
+  async function record() { // refreshing first turns an expired login into a clear error
+    const auth = await api('/api/collections/users/auth-refresh', 'POST');
+    set({ token: auth.token });
+    return { user: auth.record.id, rec: (await api(COL + '?perPage=1')).items[0] };
+  }
+  async function backup(manual) {
+    if (busy || applying || !cfg().token) return;
+    busy = true;
+    try {
+      const { user, rec } = await record();
+      if (!state.history.length && !state.active && rec) { // an empty app must not wipe a backup by itself
+        if (!manual || !confirm(T('This phone has no workouts. Overwrite the backup anyway?', 'Denne telefon har ingen træninger. Overskriv backuppen alligevel?'))) return;
+      }
+      const data = JSON.parse(profileJson(true));
+      if (rec) await api(COL + '/' + rec.id, 'PATCH', { data }); else await api(COL, 'POST', { user, data });
+      set({ at: Date.now() });
+      if (manual) toast(T('Backup saved', 'Backup gemt'));
+    } catch (e) {
+      console.warn('Backup failed', e);
+      if (e.status === 401) set({ token: null });
+      if (manual) toast(T('Backup failed: ', 'Backup fejlede: ') + e.message);
+    } finally { busy = false; }
+  }
+  async function restore() {
+    try {
+      const { rec } = await record();
+      if (!rec) return toast(T('There is no backup yet', 'Der er ingen backup endnu'));
+      if (!confirm(T('Replace everything on this phone with the backup?', 'Erstat alt på denne telefon med backuppen?'))) return;
+      const s = migrate(cleanIn(rec.data.state));
+      if (!profileStateOk(s)) throw new Error('Bad backup');
+      applying = true; clearTimeout(timer); clearTimeout(saveTimer);
+      await setPics((rec.data.pictures || []).map(cleanPic).filter(Boolean));
+      s.account = state.account || { method: 'local', at: Date.now() }; s.settings.onboarded = true;
+      state = s; localStorage.setItem(KEY, JSON.stringify(s));
+      location.reload();
+    } catch (e) { applying = false; toast(T('Restore failed: ', 'Gendannelse fejlede: ') + e.message); }
+  }
+  function changed() {
+    if (applying || !cfg().auto || !cfg().token) return;
+    clearTimeout(timer); timer = setTimeout(() => backup(false), 3000);
+  }
+  const oldSave = save; save = (now) => { oldSave(now); changed(); };
+  const oldRun = PDB.run.bind(PDB);
+  PDB.run = async (mode, fn) => { const r = await oldRun(mode, fn); if (mode === 'readwrite') changed(); return r; };
+
+  function dialog() {
+    document.getElementById('bkDlg')?.remove();
+    const d = document.createElement('dialog'), c = cfg(); d.id = 'bkDlg';
+    d.style.cssText = 'border:1px solid #555;border-radius:16px;padding:20px;width:min(320px,85vw);background:#1c1c1e;color:#fff';
+    const f = 'display:block;box-sizing:border-box;width:100%;margin:8px 0;padding:12px;border-radius:8px;border:1px solid #555;font-size:16px;background:#2c2c2e;color:#fff';
+    const btn = (id, text) => `<button id="${id}" style="${f}">${text}</button>`;
+    d.innerHTML = `<p>${T('Backup to your own server', 'Backup til din egen server')}</p>` + (c.token
+      ? `${btn('bkNow', T('Back up now', 'Tag backup nu'))}${btn('bkGet', T('Restore backup', 'Gendan backup'))}<label><input type="checkbox" id="bkAuto"${c.auto ? ' checked' : ''}> ${T('Back up automatically', 'Tag backup automatisk')}</label>${btn('bkOut', T('Log out', 'Log ud'))}`
+      : `<input id="bkUrl" type="url" placeholder="https://fitness.yourdomain.com" style="${f}"><input id="bkMail" type="email" placeholder="Email" autocomplete="username" style="${f}"><input id="bkPass" type="password" placeholder="${T('Password', 'Kodeord')}" autocomplete="current-password" style="${f}"><p id="bkErr"></p>${btn('bkIn', T('Log in', 'Log ind'))}`) + btn('bkNo', T('Close', 'Luk'));
+    document.body.appendChild(d); d.showModal();
+    const q = (id) => d.querySelector('#' + id), close = () => { d.close(); d.remove(); };
+    d.addEventListener('click', (e) => e.stopPropagation());
+    q('bkNo').onclick = close;
+    if (c.token) {
+      q('bkNow').onclick = () => { close(); backup(true); };
+      q('bkGet').onclick = () => { close(); restore(); };
+      q('bkAuto').onchange = (e) => { set({ auto: e.target.checked }); changed(); };
+      q('bkOut').onclick = () => { set({ token: null, auto: false }); dialog(); };
+    } else {
+      q('bkUrl').value = c.url || '';
+      q('bkIn').onclick = async () => {
+        let url = q('bkUrl').value.trim().replace(/\/+$/, '');
+        if (url && !/^https?:\/\//.test(url)) url = 'https://' + url;
+        set({ url, token: null });
+        try {
+          const r = await api('/api/collections/users/auth-with-password', 'POST', { identity: q('bkMail').value.trim(), password: q('bkPass').value });
+          set({ token: r.token }); dialog();
+        } catch (e) { q('bkErr').textContent = T('Could not log in. Check the address and password.', 'Kunne ikke logge ind. Tjek adressen og kodeordet.'); }
+      };
+    }
+  }
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-act="serverBackup"]')) { e.stopPropagation(); dialog(); } }, true);
+  addEventListener('online', changed);
+})();
 </script>
 </body>
 </html>
