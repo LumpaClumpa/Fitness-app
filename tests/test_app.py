@@ -54,8 +54,25 @@ def open_split(page, rid):  # Splits (0.42): a tap pulls a split out of the wall
     c.click()
 def setgo(page, p): page.locator(f'[data-act="openSet"][data-p="{p}"]').click()  # a row in Settings opens its own screen
 
+# TEST_CLOCK=HH:MM runs every page as if it were that time of day today, in the time zone of TZ (Europe/Copenhagen by default); the clock keeps running from there.
+# The suite has to pass at any hour: try TEST_CLOCK=00:30 and TEST_CLOCK=23:30, where a workout "3 hours ago" is yesterday or "75 days ago" crosses summer time
+CLOCK_JS = ""
+if os.environ.get("TEST_CLOCK"):
+    import datetime, zoneinfo
+    _tz = zoneinfo.ZoneInfo(os.environ.get("TZ") or "Europe/Copenhagen"); _hh, _mm = map(int, os.environ["TEST_CLOCK"].split(":"))
+    _off = int(datetime.datetime.now(_tz).replace(hour=_hh, minute=_mm, second=0, microsecond=0).timestamp() * 1000 - time.time() * 1000)
+    CLOCK_JS = f"""(() => {{ const RD = Date, real = RD.now.bind(RD), off = {_off}; class FD extends RD {{ constructor(...a) {{ if (a.length) super(...a); else super(real() + off); }} static now() {{ return real() + off; }} }}
+      window.Date = FD; }})();"""
+    print("TEST_CLOCK", os.environ["TEST_CLOCK"], "offset", _off, "ms")
+
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    # every context, also the ones the tests open further down: the clock (TEST_CLOCK), and no automatic light version of the moments (0.70):
+    # a busy test machine would look like a slow phone. The light version is tested on its own, with window.__noFxLite turned off
+    _new_context = b.new_context
+    def _ctx(*a, **k):
+        c = _new_context(*a, **k); c.add_init_script(CLOCK_JS + "window.__noFxLite = true;"); return c
+    b.new_context = _ctx
     ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, accept_downloads=True)
     ctx.add_init_script("window.__LOEFT_NOSPLASH = true; window.__noRecWarn = true; window.__noPad = true; window.__noFinFx = true; window.__noRestFull = true")  # the intro and the number pad are tested on their own below
     page = ctx.new_page()
@@ -1405,6 +1422,7 @@ with sync_playwright() as p:
     act(page, "openBody")
     page.locator('[data-act="fatMode"][data-m="manual"]').click()
     page.locator("#fatManual").fill("16"); page.locator("#weight").fill("83")
+    page.evaluate("() => { const w = state.body.weights[state.body.weights.length - 1]; w.t = Math.max(startOfDay(Date.now()), Date.now() - 60000); }")  # weighed earlier today, also when the suite has run past midnight
     act(page, "saveBody")
     check(st(page, "state.body.weights.length") == 1 and st(page, "state.body.weights[0].kg") == 83, "same-day weight updates instead of duplicating")
     act(page, "openBody"); check(page.get_by_text("16%").first.is_visible() or page.locator("#fatManual").input_value() == "16", "manual body fat kept"); act(page, "back")
@@ -2372,6 +2390,9 @@ with sync_playwright() as p:
     page.wait_for_timeout(2700); g2 = page.evaluate(dkst)
     check(g1["n"] == 18 and g1["fan"] == 18 and g1["seen"] == 17 and "kc19" in g1["deal"] and g2["k"] == "card" and g2["deal"] == 1 and abs(g2["face"]) < 0.5 and g2["go"] == 1 and page.locator("#finFx .ffgo").inner_text() == "Continue",
           f"0.70: the last step deals Galaxy from all 18 cards fanned out, and waits on Continue ({g1}, {g2})")
+    lt = page.evaluate("""() => { const f = document.querySelector('#finFx .kdeck'), seen = () => [...f.querySelectorAll('.kdfan[data-i]')].filter((e) => +getComputedStyle(e).opacity > 0.5).length, spec = () => +getComputedStyle(f.querySelector('.kdspec')).opacity;
+      deckSeek(3.3); const full = [seen(), spec() > 0, f.querySelector('.kdspec > i').style.transform]; FX_LITE.deck = true; deckSeek(2.0); const lite = [seen()]; deckSeek(3.3); lite.push(spec()); delete FX_LITE.deck; deckSeek(99); return { full, lite }; }""")
+    check(lt["full"][1] and lt["full"][2].startswith("translateX(") and lt["lite"] == [8, 0], f"0.70: the light on the new card slides as a picture; the light version of the deck fans the 8 cards nearest the top and leaves the light out ({lt})")
     page.locator("#finFx .ffgo").click(); page.wait_for_timeout(400)
     check(page.evaluate("document.querySelector('#finFx').dataset.k") == "streak", "0.70: Continue after Galaxy goes on")
     page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500); act(page, "summaryDone")
@@ -2877,6 +2898,17 @@ with sync_playwright() as p:
     check(tp.locator("#tour .label").first.inner_text() == f"4 of {n}", "tapping a row in the list jumps to that stop")
     tp.keyboard.press("Escape"); time.sleep(0.2)
     check(tp.locator("#tour").count() == 0 and st(tp, "ui.screen") == "today", "Escape ends the tour on Today")
+    # 0.70: every stop lights up something that is there: its own target with the demo data, its own or its stand-in on a new phone and during a workout
+    TT = """async (mode) => { const keep = JSON.stringify(state), raf = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      if (mode !== 'new') { const s = state.settings; state = demoState(); state.settings = s; numReset(); }
+      if (mode === 'live') { const d = activeRoutine().days.find((x) => !x.rest && x.ex.length); beginWorkout({ name: d.name, dayId: d.id, ex: d.ex.map((e) => ({ exId: e.exId, sets: [{ kg: '', reps: '', type: 'normal' }] })) }); }
+      const vis = (q) => { const e = q && $app.querySelector(q); return !!e && e.getClientRects().length > 0; }, out = [];
+      for (let i = 0; i < TOUR.length; i++) { const s = TOUR[i]; tourGo(i); await raf(); out.push([i + 1, s.sel, vis(s.sel) || (mode !== 'demo' && !!s.alt && vis(s.alt)), !!tourTarget(s)]); }
+      A.tourEnd(); state = JSON.parse(keep); numReset(); save(true); ui.stack = []; tab('today'); return out.filter((x) => !(x[2] && x[3])); }"""
+    for mode_ in ("new", "demo", "live"):
+        bad_ = tp.evaluate(TT, mode_)
+        check(bad_ == [], f"0.70: every tour stop points at something that is on its screen ({mode_}: {bad_ or 'all there'})")
+    check(tp.locator("#tour").count() == 0 and st(tp, "ui.screen") == "today" and st(tp, "!state.active"), "and the check leaves the tour closed on Today")
     tp.locator("#streakHome").click(); time.sleep(0.4); tp.keyboard.press("Escape"); time.sleep(0.3)
     check(st(tp, "!!state.tried.openSide"), "tapping something the tour shows is remembered")
     tp.reload(); time.sleep(0.3)
@@ -2888,11 +2920,11 @@ with sync_playwright() as p:
     yn = st(tp, "cardInfo().n")
     check(tp.locator("#cardIntro").is_visible() and tp.locator("#cardIntro .dk.dkfly").count() == (19 - yn if yn < 19 else 9) and tp.locator(f"#cardIntro .dk.you.kc{yn}").count() == 1, f"Settings › Setup opens the card intro: Galaxy down to the card above yours, then your card {yn}")
     check(tp.locator("#cardDeckTag").inner_text().startswith(f"Your card now: {st(tp, 'cardName(cardInfo().n)')}.") and st(tp, "cardInfo().name") in tp.locator("#cardIntro .dk.you").inner_text(), "it ends on your card now, with your name and stats, and how many workouts to the next")
-    pc = tp.evaluate("""() => { const h = state.history.slice(); state.history = Array.from({ length: 75 }, (_, i) => ({ ...h[h.length - 1], id: 'dk' + i, start: Date.now() - (75 - i) * DAY })); numReset(); const r = document.createElement('div'); r.innerHTML = cardDeckHtml(true, false);
+    pc = tp.evaluate("""() => { const h = state.history.slice(); state.history = Array.from({ length: 75 }, (_, i) => ({ ...h[h.length - 1], id: 'dk' + i, start: dayPlus(startOfDay(Date.now()), i - 75) + 12 * 3600000 })); // one a day at noon: 75 days, whatever the hour and summer time numReset(); const r = document.createElement('div'); r.innerHTML = cardDeckHtml(true, false);
       const out = [r.querySelectorAll('.dkfly').length, r.querySelector('.dk.you').className.match(/kc(\\d+)/)[1], r.querySelector('#cardDeckCnt').textContent, r.querySelector('#cardDeckTag').textContent];
       state.settings.lang = 'da'; r.innerHTML = cardDeckHtml(true, false); out.push(r.querySelector('#cardDeckCnt').textContent, r.querySelector('#cardDeckTag').textContent); state.settings.lang = 'en'; state.history = h; numReset(); return out; }""")
     check(pc == [12, "7", "Card 7 of 19 · Metal I", "Your card now: Copper. 10 workouts to Chrome.", "Kort 7 af 19 · Metal I", "Dit kort nu: Kobber. 10 træninger til Krom."], f"on Copper (75 workouts): Galaxy down to Chrome, then Copper, 10 workouts to Chrome, in English and Danish ({pc})")
-    gx = tp.evaluate("""() => { const h = state.history.slice(); state.history = Array.from({ length: 400 }, (_, i) => ({ ...h[h.length - 1], id: 'dg' + i, start: Date.now() - (400 - i) * DAY })); numReset(); const r = document.createElement('div'); r.innerHTML = cardDeckHtml(true, false);
+    gx = tp.evaluate("""() => { const h = state.history.slice(); state.history = Array.from({ length: 400 }, (_, i) => ({ ...h[h.length - 1], id: 'dg' + i, start: dayPlus(startOfDay(Date.now()), i - 400) + 12 * 3600000 })); numReset(); const r = document.createElement('div'); r.innerHTML = cardDeckHtml(true, false);
       const out = [[...r.querySelectorAll('.dkfly')].map(e => +e.className.match(/kc(\\d+)/)[1]).join(','), r.querySelector('.dk.you').className.match(/kc(\\d+)/)[1], r.querySelector('#cardDeckTag').textContent]; state.history = h; numReset(); return out; }""")
     check(gx[0] == "18,17,16,15,14,13,12,11,10" and gx[1] == "19" and "to the next star" in gx[2], f"on Galaxy with stars: a short pass of the cards, then Galaxy ({gx})")
     act(tp, "cardIntroNext"); time.sleep(0.4)
@@ -3215,6 +3247,16 @@ with sync_playwright() as p:
     sw = page.evaluate("""() => { const h = () => document.querySelector('.ffs-ranks .rkuhero svg.orbit'), part = () => [...h().querySelectorAll('.orbon')].filter((p) => p.style.display !== 'none' && p.getAttribute('stroke-dasharray') !== 'none').length, spark = () => [...h().querySelectorAll('circle[filter]')].filter((c) => c.parentNode.style.display !== 'none').length;
       window.__rkSeek(350 + 400); const mid = [part(), spark()]; window.__rkSeek(350 + 800 + 300); const lock = [part(), spark(), +document.querySelector('.ffs-ranks .rkuwave circle').getAttribute('opacity') > 0]; return { mid, lock }; }""")
     check(sw["mid"] == [1, 1] and sw["lock"][:2] == [0, 0] and sw["lock"][2], f"0.70: the missing arc sweeps round with a spark at its tip, then the emblem locks with one ring ({sw})")
+    # 0.70: a slow phone gets a lighter moment by itself: the first 10 frames after the first are timed, and over 45 ms on average that moment
+    # leaves out its rings and soft light for the rest of the session. The tests turn it off (window.__noFxLite), so here it is turned on by hand
+    fl = page.evaluate("""() => { window.__noFxLite = false; const run = (ms) => { const w = fxWatch('ztest'); for (let i = 0; i <= 11; i++) w(1000 + i * ms); return fxLite('ztest'); };
+      const fast = run(30), slow = run(50), cls = document.documentElement.classList.contains('fxlite-ztest'), once = run(10);
+      delete FX_LITE.ztest; document.documentElement.classList.remove('fxlite-ztest');
+      const h = () => document.querySelector('.ffs-ranks .rkuhero svg.orbit'), blur = () => [...h().querySelectorAll('circle[filter]')].filter((c) => c.parentNode.style.display !== 'none' && c.style.display !== 'none').length, ring = () => +document.querySelector('.ffs-ranks .rkuwave circle').getAttribute('opacity');
+      FX_LITE.rank = true; window.__rkSeek(350 + 400); const mid = [blur(), h().querySelectorAll('circle:not([filter])').length > 0]; window.__rkSeek(350 + 800 + 300); const lock = [ring(), h().querySelectorAll('.orbon').length];
+      delete FX_LITE.rank; window.__rkSeek(350 + 800 + 300); const back = ring() > 0; window.__noFxLite = true; return { fast, slow, cls, once, mid, lock, back }; }""")
+    check(fl["fast"] is False and fl["slow"] is True and fl["cls"] and fl["once"] is True, f"0.70: a moment whose first frames average over 45 ms switches to its light version for the session, one at 30 ms does not ({fl})")
+    check(fl["mid"][0] == 0 and fl["mid"][1] and fl["lock"][0] == 0 and fl["lock"][1] >= 1 and fl["back"], f"0.70: the light rank up: the spark without its blurred light and no ring, the emblem still locks ({fl['mid']}, {fl['lock']})")
     # Reduced animations: the end state, nothing moves
     for mo in ("less", "system"):
         if mo == "system": page.emulate_media(reduced_motion="reduce")
@@ -3738,7 +3780,8 @@ with sync_playwright() as p:
     check(tr == [True, 0, "today"], f"0.70: a discarded workout leaves no punch and no ring ({tr})")
     page.wait_for_timeout(400)
     # a second workout the same day: the ring goes around today's punch
-    tr = page.evaluate("""() => { const d = activeRoutine().days.find((x) => !x.rest && x.ex.length); state.history.push({ id: 'rdtoday', name: d.name, dayId: d.id, start: Date.now() - 3 * 3600000, end: Date.now() - 2 * 3600000, ex: d.ex.map((e) => ({ exId: e.exId, sets: [{ kg: 20, reps: 10, done: true }] })) });
+    tr = page.evaluate("""() => { const d = activeRoutine().days.find((x) => !x.rest && x.ex.length); const s0 = Math.max(Date.now() - 3 * 3600000, startOfDay(Date.now()) + 1000); // earlier today, also just after midnight (the suite passes at any hour)
+      state.history.push({ id: 'rdtoday', name: d.name, dayId: d.id, start: s0, end: s0 + Math.min(3600000, (Date.now() - s0) / 2), ex: d.ex.map((e) => ({ exId: e.exId, sets: [{ kg: 20, reps: 10, done: true }] })) });
       numReset(); const r = activeRoutine(); r.next = r.days.indexOf(d); r.rest = startOfDay(Date.now()); save(true); ui.stack = []; tab('today'); window.__n1 = punchCount();
       document.querySelector('#hero [data-act="start"]').click(); return [punchedToday(), readerFx.spot === cardInfo().done - 1, readerFx.drawn, readerFx.punched]; }""")
     check(tr == [True, True, True, True], f"0.70: a second workout the same day rings today's punch, which is already on the card ({tr})")
@@ -3828,15 +3871,16 @@ with sync_playwright() as p:
           f"0.70: the last punch fills the card: 10 of 10, the card is full ({c0})")
     page.evaluate("() => finRd.seek(1720)"); page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click()
     DKP = """(t) => { deckSeek(t); const o = document.querySelector('#finFx .kdold'), q = (x) => o.querySelector(x); return { mode: deck.mode, old: +getComputedStyle(o).opacity, tf: o.style.transform, tool: +getComputedStyle(q('.ktool')).opacity,
-        hole: q('.khole').style.transform, n: +q('.kcnt2 .n').style.opacity, o: +q('.kcnt2 .o').style.opacity, tail: +q('.kctail .n').style.opacity, hid: getComputedStyle(o).visibility, stub: document.querySelectorAll('#finFx .ffcl').length }; }"""
+        hole: q('.khole').style.transform, n: +q('.kcnt2 .n').style.opacity, o: +q('.kcnt2 .o').style.opacity, tail: +q('.kctail .n').style.opacity, hid: getComputedStyle(o).visibility, stub: [...document.querySelectorAll('#finFx .ffcl')].filter((e) => e.getClientRects().length).length }; }"""
     page.evaluate("() => finGrowFx && finGrowFx.seek(420)")
     d0 = page.evaluate(DKP, 0); d1 = page.evaluate(DKP, 0.8)
     check(d0["mode"] == "full" and d0["old"] == 1 and d0["tf"] == "none" and d0["n"] == 1 and d0["o"] == 0 and d0["tail"] == 1 and d1["tool"] == 0 and d1["hole"] in ("scale(1)", "scale(1.000)") and d0["hid"] == "visible" and d0["stub"] == 0,
           f"0.70: the deck opens from the full card, already punched, with its own last punch left out ({d0}, {d1})")
     page.locator("#finCardAgain").click(); page.wait_for_timeout(200)
     d2 = page.evaluate("() => ({ playing: deckPlaying(), t: deck.t, tool: +getComputedStyle(document.querySelector('#finFx .kdold .ktool')).opacity })")
-    page.wait_for_timeout(4600); d3 = page.evaluate("() => ({ playing: deckPlaying(), t: deck.t, deal: +getComputedStyle(document.querySelector('#finFx .kddeal')).opacity, k: document.getElementById('finFx').dataset.k })")
+    page.wait_for_timeout(4600); d3 = page.evaluate("() => ({ playing: deckPlaying(), t: deck.t, deal: +getComputedStyle(document.querySelector('#finFx .kddeal')).opacity, k: document.getElementById('finFx').dataset.k, stub: document.querySelectorAll('#finFx .ffcl').length })")
     check(d2["playing"] and d2["t"] < 0.6 and d2["tool"] == 0 and not d3["playing"] and d3["deal"] == 1 and d3["k"] == "card", f"and Play again deals it again from the full card ({d2}, {d3})")
+    check(d3["stub"] == 0, f"0.70: the stub, hidden while the deck played, is gone once it has ended ({d3['stub']})")
     page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500); act(page, "summaryDone"); page.wait_for_timeout(300)
     # Punch on the card off: the card comes up already punched
     page.evaluate("() => { state.settings.punch = false; applyMotion(); window.__finSet(cardStart(10) + 4); window.__finOpen(); }"); page.wait_for_timeout(600); page.locator('.sheet [data-act="saveWorkout"]').click()
@@ -4267,7 +4311,7 @@ with sync_playwright() as p:
     r5.evaluate("() => tab('today')"); check("Syg" in r5.inner_text("#pauseCard"), "the pause stands on Today")
     check(r5.evaluate("() => { state.notes = []; checkNotes(); return (state.notes || []).filter(n => ['streak', 'habit'].includes(n.kind)).length; }") == 0, "no reminders in a pause")
     r5.click('#pauseCard [data-act="pauseStop"]'); check(r5.evaluate("() => state.breaks.length") == 0 and r5.locator("#pauseCard").count() == 0, "back the same day: nothing is left of it")
-    r5.evaluate("() => { const t = startOfDay(Date.now()); state.breaks = [{ id: 'p', why: 'sick', from: dayPlus(t, -9), to: null }]; state.active = { id: 'a', dayId: null, name: 'X', start: Date.now() - 6e5, restEnd: null, restDur: 0, changed: false, ex: [{ exId: 'bench', sets: [{ kg: '80', reps: '8', done: true, type: 'normal' }] }] }; save(true); saveWorkout(); }")
+    r5.evaluate("() => { const t = startOfDay(Date.now()); state.breaks = [{ id: 'p', why: 'sick', from: dayPlus(t, -9), to: null }]; state.active = { id: 'a', dayId: null, name: 'X', start: Math.max(Date.now() - 6e5, t + 1000), restEnd: null, restDur: 0, changed: false, ex: [{ exId: 'bench', sets: [{ kg: '80', reps: '8', done: true, type: 'normal' }] }] }; save(true); saveWorkout(); }")
     check(r5.evaluate("() => state.breaks[0].to === dayPlus(startOfDay(Date.now()), -1)"), "a pause with no last day ends when you save a workout")
     # lighter back
     BK = "(why, d) => { SET([[d + 7, 'bench', [[100, 8]]], [d, 'bench', [[100, 8]]]], { breaks: why ? [{ id: 'p', why, from: startOfDay(Date.now() - (d - 1) * DAY), to: startOfDay(Date.now() - DAY) }] : [] }); const t = nextTarget('bench', { min: 6, max: 10 }); return [t.kg, !!t.back]; }"

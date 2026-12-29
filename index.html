@@ -440,6 +440,7 @@ html[data-theme="light"] .sfield input::placeholder{color:#8E8E93}
 /* the card reader (0.70): Today and your card lie behind the workout that opens from the slot, the reader lies in front of it */
 .rdfx{position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));pointer-events:none;overflow:hidden}
 .rdfx.rdover{z-index:17}
+#app.rdlite .bodymap.bmin .bmm{animation:none} /* 0.70: the muscles on the figures do not fade in behind the reader: the workout is still closed when that fade would end */
 .rdfx,.mghost{background:none!important} /* the page's own background rule would reach the host */
 /* the finish (0.70, Out of the reader): the workout and its sheet under the finish screens, the reader over them; the card in the finish screens' own layer */
 .rdfx.finback{z-index:59}.rdfx.finfront{z-index:61}
@@ -453,7 +454,6 @@ html[data-theme="light"] .sfield input::placeholder{color:#8E8E93}
 .ffs.ffs-card.cur.ffstubin{animation:ffStubIn .23s .11s both}
 @keyframes ffStubIn{from{opacity:0}}
 .ffs.ffs-card.ffstubin :is(.kpunchin,.kstar .kgin){animation:none}
-.ffs-card.ffstubhide :is(.kpunchin,.kdold,.kpstage .kgin){visibility:hidden}
 .rdlip{position:absolute;left:0;top:0;border-radius:999px;overflow:hidden;display:flex;align-items:center;justify-content:center;will-change:transform,opacity}
 .rdlip span{white-space:nowrap}
 .rdlip i{position:absolute;left:12px;right:12px;top:50%;height:2px;margin-top:-1px;border-radius:1px;opacity:0}
@@ -2504,6 +2504,7 @@ html[data-theme="light"] .prck .pri{fill-opacity:.16}html[data-theme="light"] .p
 .wkx .check.pr.pop svg path{stroke-dasharray:none;animation:none}
 .wkx .check.pr.pop .prc{animation:prcirc .22s linear both}
 .wkx .check.pr.pop svg.prck{animation:prfire .62s linear both,prglow .62s linear both}
+html.fxlite-flame .wkx .check.pr.pop svg.prck,html.fxlite-flame .exfold .fpr.pop svg{animation:prfire .62s linear both} /* 0.70: a slow phone (fxWatch): the flame without its glow */
 .wkx .check.pr.pop .prck .pro,.wkx .check.pr.pop .prck .prt{stroke-dasharray:40;animation:prtick .18s .2s cubic-bezier(.2,.8,.2,1) both}
 .wkx .prmk{display:inline-block;margin-left:7px;font-size:13px;font-weight:700;color:var(--prfl);font-variant-numeric:tabular-nums}
 .wkx .set-grid.prset.justdone .prmk{animation:prmk .16s .3s cubic-bezier(.2,.8,.2,1) both}
@@ -4127,6 +4128,7 @@ html:not([data-theme="light"]) .kgal .kgin .kc.kface{box-shadow:0 30px 70px rgba
 html[data-theme="light"] .kdslot .kc{box-shadow:0 1px 2px rgba(0,0,0,.14),0 6px 16px rgba(0,0,0,.16)}
 html:not([data-theme="light"]) .kdfan .kc:is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.kc17,.kc18,.kc19){box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 6px 16px rgba(0,0,0,.5)}
 .kdfan{transform-origin:50% 150%;opacity:0}
+.kdeck.kdrest :is(.kdslot,.kdshd){will-change:auto}
 .kddeal{z-index:5;opacity:0}
 .kdflip,.kdtilt{position:absolute;inset:0;transform-style:preserve-3d}
 .kdface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -4134,7 +4136,7 @@ html:not([data-theme="light"]) .kdfan .kc:is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.
 .kdshd{position:absolute;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(var(--kg,160,165,175),.34),rgba(var(--kg,160,165,175),0));filter:blur(10px);will-change:transform,opacity}
 html[data-theme="light"] .kdshd{background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,0))}
 .kdspec,.kdtint{position:absolute;inset:0;border-radius:6.286% / 10.28%;pointer-events:none;opacity:0}
-.kdspec{background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 62%);background-size:300% 100%;background-repeat:no-repeat}
+.kdspec{overflow:hidden}.kdspec>i{position:absolute;left:0;top:0;width:300%;height:100%;background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 62%);}
 .kdtint{background:#000}
 .kdcapt{position:absolute;left:24px;right:24px;margin:0;text-align:center;font-size:15px;line-height:20px;color:var(--muted);opacity:0;z-index:2}
 .kdcapt b{color:var(--fg);font-weight:700}
@@ -5238,14 +5240,14 @@ function confirmSheet({ title, text, ok, danger, onOk }) {
 /* Sheets. Closing is synchronous for the code (the sheet is gone from the page at once, so the next sheet can open right away),
    while a copy of it slides down and fades in a closed shadow root that nothing can click, find or focus. */
 let ghostCss = null, mGhost = null;
+// the page's theme rules start at html, which is out of reach in a shadow root: they start at the host instead
+const ghostTxt = () => document.querySelector('head style').textContent.replaceAll('html:not([data-theme="light"])', ':host(:not([data-theme="light"]))').replace(/html(\[data-theme="(?:light|dark)"\])/g, ':host($1)');
+function ghostSheet() { if (!ghostCss) { const c = new CSSStyleSheet(); c.replaceSync(ghostTxt()); ghostCss = c; } return ghostCss; } // 0.70: made once, when the phone is idle (fxWarm), not in the tap that starts the reader
 function ghostRoot(host) {
   const root = host.attachShadow({ mode: 'closed' });
   host.dataset.theme = document.documentElement.dataset.theme || 'dark';
-  const css = document.querySelector('head style');
-  // the page's theme rules start at html, which is out of reach in here: they start at the host instead
-  const txt = () => css.textContent.replaceAll('html:not([data-theme="light"])', ':host(:not([data-theme="light"]))').replace(/html(\[data-theme="(?:light|dark)"\])/g, ':host($1)');
-  try { if (!ghostCss) { ghostCss = new CSSStyleSheet(); ghostCss.replaceSync(txt()); } root.adoptedStyleSheets = [ghostCss]; }
-  catch (e) { const st = document.createElement('style'); st.textContent = txt(); root.appendChild(st); }
+  try { ghostSheet(); root.adoptedStyleSheets = [ghostCss]; }
+  catch (e) { const st = document.createElement('style'); st.textContent = ghostTxt(); root.appendChild(st); }
   return root;
 }
 function ghostOut(bd, top, h) {
@@ -5364,7 +5366,8 @@ function beepWav() { // the same three beeps as a 16 kHz WAV, for the <audio> el
   let s = ''; const u8 = new Uint8Array(b.buffer); for (let i = 0; i < u8.length; i += 4096) s += String.fromCharCode.apply(null, u8.subarray(i, i + 4096));
   return 'data:audio/wav;base64,' + btoa(s);
 }
-function beepEl() { if (!AUD.el) { try { AUD.el = new Audio(beepWav()); AUD.el.preload = 'auto'; } catch (e) { AUD.el = null; } } return AUD.el; }
+const beepUrl = () => AUD.wav || (AUD.wav = beepWav()); // 0.70: worked out once, ahead of time when the phone is idle (fxWarm)
+function beepEl() { if (!AUD.el) { try { AUD.el = new Audio(beepUrl()); AUD.el.preload = 'auto'; } catch (e) { AUD.el = null; } } return AUD.el; }
 function audioUnlock() { // in a tap: wake the context, and play the <audio> element once without sound, so it may play later without a tap
   initAudio();
   if (AUD.elOk) return; const el = beepEl(); if (!el) return;
@@ -9160,7 +9163,7 @@ function vSetTraining() {
   const s = state.settings, R = s.rest;
   return setPage('setTraining', `${sxH('Rest timer', 'Pausetimer')}${sxG(`${sxRow({ t: L('Start after each set', 'Start efter hvert sæt'), sw: switchHtml(R.on, 'restOn', L('Start after each set', 'Start efter hvert sæt')) })}
       ${sxRow({ act: 'openRest', id: 'restDefaultRow', t: L('Default', 'Standard'), v: restTxt(R.secs) })}
-      ${sxRow({ id: 'restSoundRow', t: L('Sound and vibration', 'Lyd og vibration'), sw: `<button class="sxtest" data-act="restSoundTest" id="restSoundTest">${L('Test the sound', 'Test lyden')}</button>` + switchHtml(R.sound, 'restSound', L('Sound and vibration', 'Lyd og vibration')) })}`)}
+      ${sxRow({ id: 'restSoundRow', t: L('Sound and vibration', 'Lyd og vibration'), s: L('On iPhone also on silent', 'På iPhone også på lydløs'), sw: `<button class="sxtest" data-act="restSoundTest" id="restSoundTest">${L('Test the sound', 'Test lyden')}</button>` + switchHtml(R.sound, 'restSound', L('Sound and vibration', 'Lyd og vibration')) })}`)}
     ${sxH('Logging', 'Logning')}${sxG(`${sxRow({ id: 'numpadRow', t: L('Number pad', 'Taltastatur'), s: L('In place of the keyboard in a workout', 'I stedet for tastaturet under træningen'), sw: switchHtml(padOn(), 'toggleNumpad', L('Number pad', 'Taltastatur')) })}
       ${sxRow({ id: 'awakeRow', t: L('Keep the screen on', 'Hold skærmen tændt'), s: awakeCan() ? L('In a workout, so you see the rest timer', 'Under træningen, så du kan se pausetimeren') : L('Not on this phone. iPhone needs iOS 18.4', 'Ikke på denne telefon. iPhone kræver iOS 18.4'), sw: switchHtml(awakeOn(), 'toggleAwake', L('Keep the screen on', 'Hold skærmen tændt')) })}
       ${sxRow({ t: 'Apple Health', s: L('Works in the iPhone app', 'Virker i iPhone-appen'), sw: switchHtml(s.health, 'toggleHealth', 'Apple Health') })}`)}
@@ -9781,8 +9784,8 @@ const FAQ = {
       'Yes. Swipe left or right on Today, Splits, Arena or Profile to go to the tab next to it. On Profile a swipe to the left opens Analysis, and a swipe to the right goes back to Profile. On Today a swipe to the right opens the menu instead.',
       'Ja. Swipe til venstre eller højre på I dag, Splits, Arena eller Profil for at gå til fanen ved siden af. På Profil åbner et swipe til venstre Analyse, og et swipe til højre fører tilbage til Profil. På I dag åbner et swipe til højre menuen i stedet.'],
     ['Can I turn the animations down?', 'Kan jeg skrue ned for animationerne?',
-      'Yes. Go to Settings › Appearance › Animations. Reduced makes screens fade instead of sliding, leaves out counting numbers, and milestones just appear, without moving. Follow phone does the same when Reduce Motion is on in your phone’s settings.',
-      'Ja. Gå til Indstillinger › Udseende › Animationer. Reduceret får skærme til at tone i stedet for at glide, fjerner tal, der tæller op, og milepæle kommer bare frem uden at bevæge sig. Følg telefonen gør det samme, når Reducer bevægelse er slået til i telefonens indstillinger.'],
+      'Yes. Go to Settings › Appearance › Animations. Reduced makes screens fade instead of sliding, leaves out counting numbers, and milestones just appear, without moving. Follow phone does the same when Reduce Motion is on in your phone’s settings. On a slow phone, a moment that stutters switches to a lighter version by itself, with less glow.',
+      'Ja. Gå til Indstillinger › Udseende › Animationer. Reduceret får skærme til at tone i stedet for at glide, fjerner tal, der tæller op, og milepæle kommer bare frem uden at bevæge sig. Følg telefonen gør det samme, når Reducer bevægelse er slået til i telefonens indstillinger. På en langsom telefon skifter et øjeblik, der hakker, selv til en lettere udgave med mindre lys.'],
     ['Is there a light mode?', 'Er der en lys tilstand?',
       'Yes. Settings › Appearance: Dark, Light, or Automatic, which follows your phone’s light or dark mode.',
       'Ja. Indstillinger › Udseende: Mørk, Lys eller Automatisk, som følger telefonens lyse eller mørke tilstand.'],
@@ -9854,11 +9857,11 @@ function helpSheetHtml(sec) {
    Each stop says whether you have tried it yet (taps are remembered in state.tried); the last card lists what is left.
    Take it again from Settings or from the ? on any screen. Keep TOUR in step with the app, like the FAQ. */
 const TOUR = [ // seven short stops, as listed on "You're set": the essentials, nothing more
-  { s: 'today', sel: '#hero', t: ['Today: your next workout', 'I dag: din næste træning'], empty: ['Build your split, the days you train. Then your next workout shows here.', 'Byg dit split, de dage du træner. Så vises din næste træning her.'], x: ['Tap Start when you are at the gym, or pick another day.', 'Tryk Start, når du er i fitness, eller vælg en anden dag.'], live: ['Your workout is running. Tap here to go back to it.', 'Din træning kører. Tryk her for at gå tilbage til den.'], tried: ['start', 'chooseDay'] },
-  { s: 'today', sel: '[data-act="start"]', alt: '#hero', t: ['Log sets with the number pad', 'Log sæt med taltastaturet'], x: ['Type weight and reps on the number pad and tick each set. The rest timer starts by itself.', 'Skriv vægt og reps på taltastaturet, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv.'], live: ['Type weight and reps on the number pad and tick each set. The rest timer starts by itself.', 'Skriv vægt og reps på taltastaturet, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv.'], tried: ['toggleSet'] },
-  { s: 'today', sel: '#todayCard', t: ['Your card gets a punch', 'Dit kort får et klip'], x: ['Each day you train is a punch on the back: tap the card to turn it. A full card gives you the next, up to Galaxy.', 'Hver dag, du træner, er et klip på bagsiden: tryk på kortet for at vende det. Et fuldt kort giver dig det næste, op til Galakse.'], tried: ['openRecap', 'flipCard'] },
+  { s: 'today', sel: '#hero', t: ['Today: your next workout', 'I dag: din næste træning'], empty: ['Build your split, the days you train. Then your next workout shows here.', 'Byg dit split, de dage du træner. Så vises din næste træning her.'], x: ['Tap Start when you are at the gym: your card checks in. Or pick another day.', 'Tryk Start, når du er i fitness: dit kort tjekker ind. Eller vælg en anden dag.'], live: ['Your workout is running. Tap here to go back to it.', 'Din træning kører. Tryk her for at gå tilbage til den.'], tried: ['start', 'chooseDay'] },
+  { s: 'today', sel: '[data-act="start"]', alt: '#hero', t: ['Log sets with the number pad', 'Log sæt med taltastaturet'], x: ['Type weight and reps on the number pad and tick each set. The rest timer starts by itself, and a record turns the tick into a blue flame.', 'Skriv vægt og reps på taltastaturet, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv, og en rekord gør fluebenet til en blå flamme.'], live: ['Type weight and reps on the number pad and tick each set. The rest timer starts by itself, and a record turns the tick into a blue flame.', 'Skriv vægt og reps på taltastaturet, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv, og en rekord gør fluebenet til en blå flamme.'], tried: ['toggleSet'] },
+  { s: 'today', sel: '#todayCard', t: ['Your card gets a punch', 'Dit kort får et klip'], x: ['Each day you train is a punch on the back, made when you finish: tap the card to turn it. A full card deals you the next, up to Galaxy.', 'Hver dag, du træner, er et klip på bagsiden, som du får, når du afslutter: tryk på kortet for at vende det. Et fuldt kort giver dig det næste, op til Galakse.'], tried: ['openRecap', 'flipCard'] },
   { s: 'routines', sel: '#activeSplit', alt: '[data-act="newRoutine"]', t: ['Splits you can share', 'Splits, du kan dele'], x: ['The days you train. Tap Edit to change them, or share one. Swipe to switch tabs.', 'De dage du træner. Tryk Edit for at ændre dem, eller del et. Swipe for at skifte fane.'], noSplit: ['A split is the days you train. Make your first one here. Swipe to switch tabs.', 'Et split er de dage, du træner. Lav dit første her. Swipe for at skifte fane.'], tried: ['openRoutine', 'newRoutine', 'shareSplit'] },
-  { s: 'arena', sel: '#rankSection', t: ['Arena, ranks and friends', 'Arena, ranks og venner'], x: ['A rank for every lift, the leaderboard and your friends.', 'En rank for hvert løft, ranglisten og dine venner.'], tried: ['openRanks', 'openLift'] },
+  { s: 'arena', sel: '#rankSection', t: ['Arena, ranks and friends', 'Arena, ranks og venner'], x: ['A rank for every lift, the leaderboard and your friends. A rank up gets its own screen after the workout.', 'En rank for hvert løft, ranglisten og dine venner. En ny rank får sin egen skærm efter træningen.'], tried: ['openRanks', 'openLift'] },
   { s: 'profile', sel: '#goalsCard', alt: '[data-act="editProfile"]', t: ['Profile and analysis', 'Profil og analyse'], x: ['Your card, goals and progress. Tap ? on any screen for help.', 'Dit kort, dine mål og din fremgang. Tryk ? på en skærm for hjælp.'], tried: ['newGoal', 'openHelp'] },
   { s: 'profile', sel: '[data-act="openSettings"]', t: ['Settings', 'Indstillinger'], x: ['Units, rest timer, privacy and this tour. Streak, rank and recaps are in the menu on Today: tap your streak or swipe right.', 'Enheder, pausetimer, privatliv og denne rundvisning. Streak, rank og opsummeringer ligger i menuen på I dag: tryk på din streak eller swipe til højre.'], tried: ['openSettings', 'openSide', 'sideGo'] }
 ];
@@ -11155,7 +11158,7 @@ const figPicKey = (fill, svgId, side) => [themeNow(), DA() ? 'da' : 'en', side, 
 function figPicHtml(fill, label, svgId, side) {
   const key = figPicKey(fill, svgId, side), pic = FIG_PIC.get(key);
   // a workout that opens draws its figures, so they fade in as always; redraws on the same screen use the pictures
-  let same = false; try { same = lastView === ui.screen; } catch (e) { /* before the first screen is drawn */ }
+  let same = false; try { same = lastView === ui.screen || $app.classList.contains('rdlite'); } catch (e) { /* before the first screen is drawn */ } // 0.70: opened through the reader, the fade is behind it anyway: the pictures, which are quicker
   // marked with the figure it shows, so a card that only swapped its drawing for the same picture counts as unchanged (patchWorkout)
   const id = figKeyId(key), wrap = (h) => `<!--f${id}-->${h}<!--/f-->`;
   if (!pic || !same) { if (!pic && !FIG_JOBS.has(key)) { FIG_JOBS.set(key, svgId); figPicSoon(); } return wrap(bodyMapHtml(fill, label, svgId, null, false, side)); }
@@ -11169,7 +11172,9 @@ let figPicT = null;
 const figPicSoon = () => { if (!figPicT) figPicT = setTimeout(figPicRun, 120); };
 async function figPicRun() { // turns the figures on the screen into pictures, one at a time, between taps
   figPicT = null;
+  if (fxBusy()) { figPicT = setTimeout(figPicRun, 300); return; } // 0.70: not while the reader or a moment plays: reading every shape's style would stall its frames
   for (const [key, svgId] of [...FIG_JOBS]) {
+    if (fxBusy()) { figPicT = setTimeout(figPicRun, 300); return; }
     const live = document.querySelector(`#app svg.bodymap[id="${svgId}"]`);
     if (!live || key !== figPicKey(liveFill(live), svgId, live.closest('.exfig.bk') ? 'b' : 'f')) { FIG_JOBS.delete(key); continue; } // gone, or drawn for the other mode
     try { const pic = await figPicMake(live); if (pic) FIG_PIC.set(key, pic); } catch (e) { /* it stays a drawing, which looks the same */ }
@@ -11184,6 +11189,7 @@ async function figPicRun() { // turns the figures on the screen into pictures, o
 let figSwapT = null;
 function figSwap() {
   figSwapT = null; if (ui.screen !== 'workout') return;
+  if (fxBusy()) { figSwapT = setTimeout(figSwap, 300); return; }
   let later = false;
   document.querySelectorAll('#app .exfig svg.bodymap[id]:not(.bmptxt)').forEach((live) => {
     const side = live.closest('.exfig.bk') ? 'b' : 'f', svgId = live.id, pic = FIG_PIC.get(figPicKey(liveFill(live), svgId, side)); if (!pic) return;
@@ -11454,7 +11460,9 @@ const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from t
     ['A rank up gets its own screen after a workout, after your records: the missing arc of the emblem sweeps round, and the emblem locks with a ring and a glow in the tier’s colour. A new tier spins the ring, and the shape and metal turn into the new tier’s. Several rank ups show the highest big and the others as rows under it. Tap to see the end at once, or Play again', 'En ny rank får sin egen skærm efter træningen, efter dine rekorder: Den bue, der mangler i emblemet, fejer rundt, og emblemet låser med en ring og et lys i tierens farve. En ny tier får ringen til at spinne, og formen og metallet skifter til den nye tiers. Flere nye ranks viser den højeste stort og de andre som rækker under den. Tryk for at se slutningen med det samme, eller Afspil igen'],
     ['A new card is dealt from your deck: when a workout fills your card, it turns face up, all your cards from Black fan out like a hand and close into a deck, and the new card is dealt from it, turns over and tips toward you as the light moves over it. Also for a new family and for Galaxy. Tap to see the end at once, or Play again to watch it again', 'Et nyt kort gives fra din bunke: når en træning fylder dit kort, vender det, alle dine kort fra Sort folder sig ud som en hånd og samles til en bunke, og det nye kort gives fra den, vender og vipper mod dig, mens lyset bevæger sig over det. Også for en ny familie og for Galakse. Tryk for at se slutningen med det samme, eller Afspil igen for at se det igen'],
     ['Finishing a workout checks you out: Finish workout turns into the card reader, the workout closes into its slot, and your card comes back up with the punch side to you. The ring from the start closes into today’s punch, the hole fills and the count goes up by one; a punch that fills the card strikes the last hole. Your card stays as a small stub over Training finished, and Continue turns it into the card screen, which now starts punched and has its own heading, Your card. A second workout the same day adds no punch: the ring just fades', 'Når du afslutter en træning, tjekker du ud: Afslut træning bliver til kortlæseren, træningen lukker sig ned i sprækken, og dit kort kommer op igen med klipsiden mod dig. Ringen fra starten lukker sig til dagens klip, hullet fyldes, og tallet går én op; et klip, der fylder kortet, slår det sidste hul. Dit kort bliver liggende som en lille stub over Træning færdig, og Fortsæt gør det til kortskærmen, som nu starter klippet og har sin egen overskrift, Dit kort. En træning mere samme dag giver intet nyt klip: ringen toner bare ud'],
-    ['The beeps when a rest is over are heard now: on iPhone also with the silent switch on and when you come back to the app just after, a little louder and without clicks, and the big rest screen says Rest is over. Test the sound next to Sound and vibration in Settings › Training', 'Bippene, når en pause er slut, kan nu høres: på iPhone også med lydløs-knappen slået til, og når du kommer tilbage til appen lige efter, lidt højere og uden klik, og den store pauseskærm siger Pausen er slut. Test lyden ved siden af Lyd og vibration under Indstillinger › Træning', 'f']
+    ['The beeps when a rest is over are heard now: on iPhone also with the silent switch on and when you come back to the app just after, a little louder and without clicks, and the big rest screen says Rest is over. Test the sound next to Sound and vibration in Settings › Training', 'Bippene, når en pause er slut, kan nu høres: på iPhone også med lydløs-knappen slået til, og når du kommer tilbage til appen lige efter, lidt højere og uden klik, og den store pauseskærm siger Pausen er slut. Test lyden ved siden af Lyd og vibration under Indstillinger › Træning', 'f'],
+    ['Smoother animations on older phones: starting or resuming a workout, finishing it and a new card dealt from your deck do less work while they play, and a moment that still stutters on a slow phone switches by itself to a lighter version with less glow', 'Glattere animationer på ældre telefoner: når du starter, fortsætter eller afslutter en træning, og når et nyt kort gives fra din bunke, arbejder telefonen mindre, og et øjeblik, der stadig hakker på en langsom telefon, skifter selv til en lettere udgave med mindre lys', 'f'],
+    ['The tour and Help tell about the new moments: your card checks in when you start, the punch comes when you finish, a record turns the tick into a blue flame and a rank up gets its own screen. Sound and vibration in Settings › Training says the beeps sound on silent on iPhone too', 'Rundvisningen og Hjælp fortæller om de nye øjeblikke: dit kort tjekker ind, når du starter, klippet kommer, når du afslutter, en rekord gør fluebenet til en blå flamme, og en ny rank får sin egen skærm. Lyd og vibration under Indstillinger › Træning siger, at bippene også lyder på lydløs på iPhone', 'o']
   ]],
   ['0.69', '2026-12-28', 'Tobias', [
     ['See who has the longest weekly streak: on the Arena, choose Streak to see the top three, Global or among Friends, each with their weeks in a row and your own place. The leaderboard can rank by streak too', 'Se, hvem der har den længste ugentlige streak: på Arena vælger du Streak for at se de tre øverste, Global eller blandt venner, hver med deres uger i træk og din egen plads. Ranglisten kan også rangere efter streak'],
@@ -12165,7 +12173,7 @@ function readerPlay(g, ms) { // after the render: the workout is the screen, now
   g.page.style.cssText = `position:absolute;left:0;right:0;top:${-g.scroll}px`; backRoot.appendChild(g.page);
   document.body.insertBefore(back, $app); app.setProperty('background-color', 'var(--bg)');
   const fx = { raf: 0, t: 0, els: [back], calm: g.calm }; readerFx = fx;
-  fx.done = () => { cancelAnimationFrame(fx.raf); clearTimeout(fx.t); if (fx.anim) fx.anim.cancel(); fx.els.forEach((e) => e.remove()); ['clip-path', 'background-color'].forEach((p) => app.removeProperty(p));
+  fx.done = () => { cancelAnimationFrame(fx.raf); clearTimeout(fx.t); if (fx.anim) fx.anim.cancel(); fx.els.forEach((e) => e.remove()); ['clip-path', 'background-color'].forEach((p) => app.removeProperty(p)); $app.classList.remove('rdlite');
     const bd = $app.querySelector('.wk-body'); if (bd) bd.style.removeProperty('transform'); if (readerFx === fx) readerFx = null; };
   if (g.calm) { fx.anim = $app.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' }); fx.anim.onfinish = fx.done; fx.t = setTimeout(fx.done, 520); return; }
   // the card, under the workout; everything below the slot is inside the reader
@@ -12189,7 +12197,8 @@ function readerPlay(g, ms) { // after the render: the workout is the screen, now
     const pf = RD.out(seg(t, 40, 300)); g.page.style.opacity = 1 - pf; g.page.style.transform = `translateY(${-6 * pf}px)`; // Today steps back
     // the lip: the button's size → a reader 54 px narrower than the screen and 10 px high, on the button's centre line; then a line across the screen
     const pl = RD.glide(seg(t, 60, 400)), pr = RD.glide(seg(t, 830, 1150)), w = mix(mix(g.b.w, A.width - 54, pl), A.width, pr), h = mix(mix(g.b.h, 10, pl), 2, pr), s = t < 0 ? 1 : 1 - 0.03 * Math.sin(Math.PI * seg(t, 0, 130));
-    Object.assign(lip.style, { left: cx - w / 2 + 'px', top: g.sy - h / 2 + 'px', width: w + 'px', height: h + 'px', transform: `scale(${s})`, opacity: 1 - seg(t, 900, 1060), boxShadow: `0 ${8 * pl}px ${18 * pl}px rgba(0,0,0,${dk * pl})` });
+    const lite = fxLite('reader');
+    Object.assign(lip.style, { left: cx - w / 2 + 'px', top: g.sy - h / 2 + 'px', width: w + 'px', height: h + 'px', transform: `scale(${s})`, opacity: 1 - seg(t, 900, 1060), boxShadow: lite ? 'none' : `0 ${8 * pl}px ${18 * pl}px rgba(0,0,0,${dk * pl})` });
     lbl.style.opacity = 1 - seg(t, 50, 170); slit.style.opacity = seg(t, 220, 380); led.style.opacity = seg(t, 760, 800) * (1 - seg(t, 920, 1040));
     // the card: lifts, turns over, waits for the ring, then goes in
     const pm = RD.std(seg(t, 80, 470)), pi = RD.in(seg(t, 590, 830)), dip = 3 * Math.sin(Math.PI * seg(t, 480, 560));
@@ -12197,16 +12206,16 @@ function readerPlay(g, ms) { // after the render: the workout is the screen, now
     wrap.style.transform = `translate(${x - g.c.x}px,${y - g.c.y}px) scale(${sc})`;
     inner.style.transform = `rotateY(${turned ? 180 : 180 * RD.inout(seg(t, 100, 470))}deg)`;
     const lift = Math.sin(Math.PI * cl(pm * 0.5 + pi * 0.5)) * (1 - pi * 0.6);
-    wrap.style.filter = `drop-shadow(0 ${10 * lift}px ${18 * lift}px rgba(0,0,0,${ck * lift}))`;
+    wrap.style.filter = lite ? 'none' : `drop-shadow(0 ${10 * lift}px ${18 * lift}px rgba(0,0,0,${ck * lift}))`; // slow phone: no soft shadow (fxWatch)
     if (ring) ring.style.strokeDashoffset = String(1 - RD.out(seg(t, 480, 680))); // the ring draws itself where the punch would go
     // the workout opens up and down from the slot
     const pv = RD.glide(seg(t, 830, 1250)), y0 = g.sy * (1 - pv), y1 = g.sy + (vh - g.sy) * pv, eo = t < 830 ? 0 : 1 - seg(t, 950, 1250);
     app.setProperty('clip-path', `inset(${y0 - A.top}px 0px ${Math.max(0, H - (y1 - A.top))}px 0px)`);
     const bd = $app.querySelector('.wk-body'); if (bd) bd.style.transform = `translateY(${mix(10, 0, pv)}px)`;
-    eT.style.cssText += `;top:${y0}px;opacity:${eo}`; eB.style.cssText += `;top:${y1 - 1}px;opacity:${eo}`;
+    eT.style.top = y0 + 'px'; eT.style.opacity = eo; eB.style.top = y1 - 1 + 'px'; eB.style.opacity = eo;
   };
-  const S = RD.dur / ms, t0 = performance.now();
-  const step = (now) => { const t = (now - t0) * S; if (t >= RD.dur) { fx.done(); return; } frame(t); fx.raf = requestAnimationFrame(step); };
+  const S = RD.dur / ms, t0 = performance.now(), watch = fxWatch('reader');
+  const step = (now) => { const t = (now - t0) * S; if (t >= RD.dur) { fx.done(); return; } watch(now); frame(t); fx.raf = requestAnimationFrame(step); };
   frame(0); fx.raf = requestAnimationFrame(step); fx.t = setTimeout(fx.done, ms + 400);
   fx.seek = (t) => { cancelAnimationFrame(fx.raf); clearTimeout(fx.t); if (t >= RD.dur) fx.done(); else frame(t); }; // for pictures of a moment: stop and show t
 }
@@ -12265,7 +12274,8 @@ function finPlay(g) { // after the save: the finish screens are the screen, now 
     // 1 the sheet goes, its button stays as the reader: a lip with a slot, then a line across the screen
     const ps = RD.std(seg(u, 40, 280)), pl = RD.glide(seg(u, 60, 380)), pr = RD.glide(seg(u, 860, 1060)), w = mix(mix(g.b.w, A.width - 54, pl), A.width, pr), h = mix(mix(g.b.h, 10, pl), 2, pr);
     g.bd.style.opacity = 1 - RD.std(seg(u, 380, 480)); if (sheet) set(sheet, { transform: `translateY(${30 * ps}px)`, opacity: 1 - ps });
-    set(lip, { left: cx - w / 2 + 'px', top: sy - h / 2 + 'px', width: w + 'px', height: h + 'px', transform: `scale(${1 - 0.03 * Math.sin(Math.PI * seg(u, 0, 130))})`, opacity: 1 - seg(u, 940, 1060), boxShadow: `0 ${8 * pl}px ${18 * pl}px rgba(0,0,0,${dk * pl})` });
+    const lite = fxLite('finish');
+    set(lip, { left: cx - w / 2 + 'px', top: sy - h / 2 + 'px', width: w + 'px', height: h + 'px', transform: `scale(${1 - 0.03 * Math.sin(Math.PI * seg(u, 0, 130))})`, opacity: 1 - seg(u, 940, 1060), boxShadow: lite ? 'none' : `0 ${8 * pl}px ${18 * pl}px rgba(0,0,0,${dk * pl})` });
     lbl.style.opacity = 1 - seg(u, 50, 170); slit.style.opacity = seg(u, 220, 380); led.style.opacity = seg(u, 440, 480) * (1 - seg(u, 840, 960));
     // 2 the workout closes onto the slot line
     const pc = RD.inout(seg(u, 100, 480)), eo = seg(u, 100, 180) * (1 - seg(u, 440, 520));
@@ -12289,7 +12299,7 @@ function finPlay(g) { // after the save: the finish screens are the screen, now 
     cir.style.strokeDashoffset = 176 * (1 - RD.std(seg(hu, 140, 460))); pth.style.strokeDashoffset = 40 * (1 - RD.out(seg(hu, 360, 540)));
     const ph = seg(hu, 220, 520), pn = seg(hu, 320, 560), pg = seg(hu, 300, 520);
     set(h1, { opacity: ph, transform: `scale(${mix(0.6, 1, RD.pop(ph))})` }); set(line, { opacity: pn, transform: `translateY(${8 * (1 - RD.out(pn))}px)` }); set(go, { transition: 'none', opacity: pg, pointerEvents: pg < 1 ? 'none' : '' });
-    set(card, { opacity: u < 480 ? 0 : 1, transform: `translate(${W / 2 - cw * s / 2}px,${y - ch * s / 2}px) scale(${s})`, filter: `drop-shadow(0 ${12 * lift}px ${22 * lift}px rgba(0,0,0,${ck * lift}))` });
+    set(card, { opacity: u < 480 ? 0 : 1, transform: `translate(${W / 2 - cw * s / 2}px,${y - ch * s / 2}px) scale(${s})`, filter: lite ? 'none' : `drop-shadow(0 ${12 * lift}px ${22 * lift}px rgba(0,0,0,${ck * lift}))` });
     tilt.style.transform = `perspective(900px) rotateX(${mix(42, 0, RD.out(seg(u, 480, 900)))}deg)`;
   };
   const R = finRd = { raf: 0, t: 0, playing: true, grown: false, lay, fx, spot, fresh, full, off, n0: was.done, n1: fresh ? (full ? was.size : was.done + 1) : was.done, stub: { cw, ch, s: FN.stub, x: W / 2, y: sCy } };
@@ -12299,7 +12309,7 @@ function finPlay(g) { // after the save: the finish screens are the screen, now 
     if (chad) chad.remove(); if (ring) ring.remove(); if (hole) { hole.style.transform = ''; hole.classList.remove('live'); }
   };
   R.kill = () => { R.end(); if (finGrowFx) finGrowFx.end(); lay.remove(); if (finRd === R) finRd = null; };
-  const t0 = performance.now(), step = (now) => { const t = now - t0; if (t >= FN.dur) { R.end(); return; } frame(t); R.raf = requestAnimationFrame(step); };
+  const t0 = performance.now(), watch = fxWatch('finish'), step = (now) => { const t = now - t0; if (t >= FN.dur) { R.end(); return; } watch(now); frame(t); R.raf = requestAnimationFrame(step); };
   frame(0); R.raf = requestAnimationFrame(step); R.t = setTimeout(R.end, FN.dur + 400);
   R.seek = (t) => { cancelAnimationFrame(R.raf); clearTimeout(R.t); if (t >= FN.dur) R.end(); else frame(t); }; // for pictures of a moment: stop and show t
 }
@@ -12308,13 +12318,17 @@ function finGrow(sec) { // Continue on Training finished: the stub grows into th
   const lay = R.lay, card = lay.firstElementChild;
   const tg = !calm() && (sec.querySelector('.kdold') || sec.querySelector('.kpstage') || sec.querySelector('.kpunchin'));
   if (!tg) { lay.remove(); return; }
-  sec.classList.add('ffstubin', 'ffstubhide');
+  sec.classList.add('ffstubin');
+  // what the stub lands on waits hidden; set on those parts themselves (0.70), so showing them again restyles them, not the whole screen with its deck
+  const hid = [...sec.querySelectorAll('.kpunchin, .kdold, .kpstage .kgin')], hide = (on) => hid.forEach((e) => { if (on) e.style.visibility = 'hidden'; else e.style.removeProperty('visibility'); });
+  let hidOn = true; hide(true);
   const r = tg.getBoundingClientRect(), { cw, ch } = R.stub, s1 = r.width / cw, x1 = r.left + r.width / 2, y1 = r.top + r.height / 2, fade = !!sec.querySelector('.kstar'); // a new star: the back crosses into the front
   const frame = (t) => { const p = RD.glide(RD.seg(t, 0, FN.grow)), s = RD.mix(R.stub.s, s1, p);
     Object.assign(card.style, { transform: `translate(${RD.mix(R.stub.x, x1, p) - cw * s / 2}px,${RD.mix(R.stub.y, y1, p) - ch * s / 2}px) scale(${s})`, opacity: fade ? 1 - RD.seg(t, 260, FN.grow) : 1 });
-    if (fade) sec.classList.toggle('ffstubhide', t < 260); };
+    if (fade && hidOn !== t < 260) { hidOn = t < 260; hide(hidOn); } };
   const G = finGrowFx = { raf: 0, t: 0 }, t0 = performance.now();
-  G.end = () => { cancelAnimationFrame(G.raf); clearTimeout(G.t); lay.remove(); sec.classList.remove('ffstubhide'); if (finGrowFx === G) finGrowFx = null; };
+  G.end = () => { cancelAnimationFrame(G.raf); clearTimeout(G.t); hide(false); if (finGrowFx === G) finGrowFx = null;
+    if (fxBusy()) { lay.style.display = 'none'; fxIdle(() => lay.remove()); } else lay.remove(); }; // 0.70: taken out while the deck plays, the stub would restyle the whole screen in the middle of it: it waits, hidden
   const step = (now) => { const t = now - t0; if (t >= FN.grow || !lay.isConnected) { G.end(); return; } frame(t); G.raf = requestAnimationFrame(step); };
   frame(0); G.raf = requestAnimationFrame(step); G.t = setTimeout(G.end, FN.grow + 400);
   G.seek = (t) => { cancelAnimationFrame(G.raf); clearTimeout(G.t); if (t >= FN.grow) G.end(); else frame(t); };
@@ -12401,7 +12415,7 @@ function render() {
   if (fresh) enterScreen(prev); else if (snap) sameScreen(snap);
   pillSegs($app, !fresh && snap ? snap.seg : null);
   navDir = null;
-  if (ui.pop) { const el = document.getElementById(ui.pop); if (el) { el.classList.add('pop'); const row = el.closest('.set-grid'); if (row && el.classList.contains('on')) row.classList.add('justdone'); } ui.pop = null; }
+  if (ui.pop) { const el = document.getElementById(ui.pop); if (el) { el.classList.add('pop'); if (el.classList.contains('pr') && !calm()) fxWatchRaf('flame'); const row = el.closest('.set-grid'); if (row && el.classList.contains('on')) row.classList.add('justdone'); } ui.pop = null; }
   if (ui.prFold != null) { const f = !calm() && document.querySelector(`#ex-${ui.prFold}.exfold .fpr`); if (f) { f.classList.add('pop'); f.addEventListener('animationend', () => f.classList.remove('pop'), { once: true }); } ui.prFold = null; }
   updateRestBar(); updateMiniBar(); saveNav(); tickSync();
   if (ui.tour && tourEl && !tourEl.classList.contains('settling')) tourPlace();
@@ -12414,6 +12428,7 @@ function render() {
    ============================================================ */
 function openWorkoutScreen(el, ms) { // el: the button you tapped; on Today's ticket your card goes into the reader
   const g = readerGrab(el);
+  if (g && !g.calm) $app.classList.add('rdlite'); // 0.70: while the reader plays (see #app.rdlite)
   ui.stack = []; ui.screen = 'workout'; navDir = g ? 'reader' : 'up'; render();
   if (g) { window.scrollTo(0, 0); readerPlay(g, ms); }
 }
@@ -12858,13 +12873,13 @@ function finFxHtml(S) {
     const front = (k, w, cls) => `<span class="kc kc${k} kface${cls ? ' ' + cls : ''}"><span class="kin">${cardFrontInner({ ...c, n: k, stars: k === TOP_CARD ? cardOf(w).stars : 0 }, { workouts: n })}</span></span>`;
     if (full && c.n > was.n) { // 0.70: a new card, also a new family and Galaxy (draft C, Bunken): the full card turns face up, your cards from Black fan out like a hand,
       // close into a deck, and the new card is dealt from it, turns over, lands and tips toward you. deckDraw moves it frame by frame
-      const N = was.n, top = c.n === TOP_CARD, of = L('of', 'af'), fr = (k, w) => cardFront({ ...c, n: k, stars: 0, total: w });
+      const N = was.n, top = c.n === TOP_CARD, of = L('of', 'af'), fr = (k, w, cls) => cardFront({ ...c, n: k, stars: 0, total: w }, { cls });
       const cnt = `<b class="kcnt2"><span class="o">${was.size - 1} ${of} ${was.size}</span><span class="n">${was.size} ${of} ${was.size}</span></b> <span class="kctail"><span class="o">${L('on this card', 'på dette kort')}</span><span class="n">${L('the card is full', 'kortet er fuldt')}</span></span>`;
       H.card = `${headP(`${L('Workout', 'Træning')} ${n}`)}<div class="kdeck" data-n="${N}" style="--kg:${cardGlow(c.n)}">
         <div class="kdscene" role="img" aria-label="${esc(L(`Card ${c.n}, ${cardName(c.n)}, dealt from your ${N} ${N === 1 ? 'card' : 'cards'}`, `Kort ${c.n}, ${cardName(c.n)}, givet fra dine ${N} kort`))}"><div class="kdshd"></div>
-          ${Array.from({ length: N - 1 }, (_, i) => `<div class="kdslot kdfan" data-i="${i}" style="z-index:${10 + i}">${fr(i + 1, n - 1)}</div>`).join('')}
+          ${Array.from({ length: N - 1 }, (_, i) => `<div class="kdslot kdfan" data-i="${i}" style="z-index:${10 + i}">${fr(i + 1, n - 1, 'kstill')}</div>`).join('')}
           <div class="kdslot kdfan kdold" style="z-index:${10 + N}"><div class="kdflip"><div class="kdface">${cardBack({ ...c, n: N, done: was.size, size: was.size, stars: 0 }, { punch: true, countHtml: cnt })}</div><div class="kdface kdff">${fr(N, n - 1)}</div></div></div>
-          <div class="kdslot kddeal"><div class="kdtilt"><div class="kdflip"><div class="kdface kdff">${cardBack({ ...c, done: 0 })}</div><div class="kdface kdnf">${fr(c.n, n)}<i class="kdtint"></i><i class="kdspec"></i></div></div></div></div>
+          <div class="kdslot kddeal"><div class="kdtilt"><div class="kdflip"><div class="kdface kdff">${cardBack({ ...c, done: 0 })}</div><div class="kdface kdnf">${fr(c.n, n)}<i class="kdtint"></i><i class="kdspec"><i></i></i></div></div></div></div>
           <p class="kdcapt">${N > 1 ? L(`<b>${N} cards</b>, from ${cardName(1)} to ${cardName(N)}`, `<b>${N} kort</b>, fra ${cardName(1)} til ${cardName(N)}`) : L(`<b>Your first card</b>, ${cardName(1)}`, `<b>Dit første kort</b>, ${cardName(1)}`)}</p></div>
         <div class="kdt kdt1" aria-hidden="true"><h2 class="kdh">${L(`${was.size} punches.<br>The card is full`, `${was.size} klip.<br>Kortet er fuldt`)}</h2><p>${esc(L(`The last punch on card ${N}, ${cardName(N)}`, `Det sidste klip på kort ${N}, ${cardName(N)}`))}</p></div>
         <div class="kdt kdt2"><h1 class="kdh">${L(`Card ${c.n} is yours`, `Kort ${c.n} er dit`)}</h1><p>${esc(`${cardName(c.n)} · ${top ? L('the club’s top card', 'klubbens øverste kort') : cardFamilyLabel(c.n)}`)}</p></div>
@@ -12981,13 +12996,15 @@ function deckStart(sec) { // the card screen comes up, or Play again: from the s
   dkCss(q('.kdshd'), { top: `${y + 196 * k}px`, left: `${x + 25 * k}px`, width: `${300 * k}px`, height: `${44 * k}px` }); // the light under the new card
   dkCss(q('.kdcapt'), { top: `${y + 290 * k}px` }); dkCss(q('.kdlate'), { top: `${y + 250 * k}px` });
   const d = deck = { el, mode, k, N, spread: Math.min(60, 7 * (N - 1)), t: 0, done: false, t0: performance.now() };
-  if (mode === 'end') { deckDraw(d, 99); return; }
+  el.classList.remove('kdrest');
+  if (mode === 'end') { deckDraw(d, 99); deckRest(d); return; }
   deckDraw(d, 0);
-  const tick = (now) => { if (deck !== d || d.done || !el.isConnected) return; deckDraw(d, (now - d.t0) / 1000); if (d.t < deckDur(d) + 0.02) requestAnimationFrame(tick); else d.done = true; };
+  const watch = fxWatch('deck'), tick = (now) => { if (deck !== d || d.done || !el.isConnected) return; watch(now); deckDraw(d, (now - d.t0) / 1000); if (d.t < deckDur(d) + 0.02) requestAnimationFrame(tick); else { d.done = true; deckRest(d); } };
   requestAnimationFrame(tick);
 }
 function deckSeek(t) { if (deck) { deck.done = true; deckDraw(deck, t); } } // stops the clock and draws the time t (Play again starts it again)
-function deckEnd() { if (deck) { deck.done = true; deckDraw(deck, 99); } } // a tap: straight to the end, Continue ready
+function deckEnd() { if (deck) { deck.done = true; deckDraw(deck, 99); deckRest(deck); } } // a tap: straight to the end, Continue ready
+const deckRest = (d) => d.el.classList.add('kdrest'); // 0.70: the end stands still: the cards are no longer layers of their own (will-change), which only cost memory now
 const deckPlaying = () => !!(deck && deck.el.isConnected && deck.t < deckGo(deck));
 function deckDraw(d, t) {
   const tt = Math.min(t, deckDur(d) + 0.02); d.t = tt;
@@ -13024,7 +13041,9 @@ function deckFull(d, t) {
   else { const a = ang(N - 1) * (1 - close), y = t < 2.1 ? mix(0, FY, toFan) : mix(FY, DY, drop) - (N - 1) * 0.9 * k * close + gone * 40 * k, sc = t < 2.1 ? mix(1, DK.fan, toFan) : mix(DK.fan, DK.deck, drop);
     dkCss(old, { opacity: (1 - gone).toFixed(3), transform: tf(y, a * toFan, sc) }); }
   dkCss(oldF, { transform: `rotateY(${(180 * f).toFixed(2)}deg)` });
+  const lite = fxLite('deck'); // a slow phone: the hand is the 8 cards nearest the top, and the light on the new card stays still
   el.querySelectorAll('.kdfan[data-i]').forEach((e) => { const i = +e.dataset.i, a0 = 1.45 + (N - 2 - i) * Math.min(0.045, 0.6 / N), o = E.o3(seg(t, a0, a0 + 0.5)); // each card starts under the top card and swings out to its place
+    if (lite && i < N - 9) { dkCss(e, { opacity: '0' }); return; }
     dkCss(e, { opacity: (Math.min(1, o * 3) * (1 - gone)).toFixed(3), transform: tf(mix(FY, DY, drop) - i * 0.9 * k * close + gone * 40 * k, mix(ang(N - 1), ang(i), o) * (1 - close), mix(DK.fan, DK.deck, drop)) }); });
   dkFade(q('.kdcapt'), dkInOut(t, 1.6, 1.9, 2.15, 2.35), 8);
   // 4 the deal: face down it slides off the deck, flies up, turns over and lands with a little weight
@@ -13039,8 +13058,9 @@ function deckFull(d, t) {
   const rx = 7 * damp * Math.sin(2 * Math.PI * 1.05 * tau), ry = -12 * damp * Math.sin(2 * Math.PI * 0.75 * tau + 0.25) * dkC(tau * 6);
   dkCss(q('.kdtilt'), { transform: `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)` });
   const light = document.documentElement.dataset.theme === 'light';
-  dkCss(q('.kdspec'), { opacity: (dkC((Math.abs(ry) + Math.abs(rx)) / 10) * (light ? 0.55 : 0.5)).toFixed(3), backgroundPosition: `${(50 - ry * 5.5 - rx * 2).toFixed(1)}% 0` });
-  dkCss(q('.kdtint'), { opacity: (dkC(rx / 8) * 0.25).toFixed(3) });
+  // the light moves as a picture (0.70): its band, three times the card's width, slides with transform instead of the background being drawn again each frame
+  const sp = 50 - ry * 5.5 - rx * 2; dkCss(q('.kdspec'), { opacity: lite ? '0' : (dkC((Math.abs(ry) + Math.abs(rx)) / 10) * (light ? 0.55 : 0.5)).toFixed(3) }); dkCss(q('.kdspec > i'), { transform: `translateX(${(-sp * 2 / 3).toFixed(2)}%)` });
+  dkCss(q('.kdtint'), { opacity: lite ? '0' : (dkC(rx / 8) * 0.25).toFixed(3) });
   dkCss(q('.kdshd'), { opacity: (E.o3(seg(t, 2.75, 3.05)) * 0.95).toFixed(3), transform: `translateX(${(ry * 1.4 * k).toFixed(1)}px) scaleX(${(1 - Math.abs(ry) * 0.004).toFixed(3)})` });
   dkFade(q('.kdt1'), dkInOut(t, 0.1, 0.45, 1.25, 1.5));
   dkFade(q('.kdt2'), E.o3(seg(t, 3.1, 3.5)));
@@ -13105,13 +13125,13 @@ const FMK = (() => {
   const layer = (sec) => { const o = sec.querySelector(':scope > .ffmsl'); if (o) o.remove(); sec.classList.add('ffmsh'); const l = el('ffmsl', '', sec, sec.firstChild); return l; };
   function wave(lay, cx, cy, col) { // one ring runs out from where the moment locks, in its own colour
     const s = sv('svg', { class: 'ffmswave', width: lay.clientWidth, height: lay.clientHeight, 'aria-hidden': 'true' }, lay), c = sv('circle', { cx, cy, r: 0, fill: 'none', stroke: col }, s);
-    return (t, a, r0, r1, dur = 820, w0 = 3, op = 0.85) => { const p = k(t, a, a + dur, E.out3);
+    return (t, a, r0, r1, dur = 820, w0 = 3, op = 0.85) => { if (fxLite('mile')) { c.setAttribute('opacity', 0); return; } const p = k(t, a, a + dur, E.out3); // slow phone: no ring
       c.setAttribute('r', lerp(r0, r1, p).toFixed(2)); c.setAttribute('stroke-width', lerp(w0, 0.6, p).toFixed(2)); c.setAttribute('opacity', (t < a ? 0 : op * (1 - k(t, a, a + dur, E.out2))).toFixed(3)); };
   }
   function glow(lay, cx, cy, r, hex) { // a soft light behind it (weaker on white)
     const g = el('ffmsglow', '', lay), a = light() ? 0.6 : 1;
     g.style.cssText = `left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px;background:radial-gradient(circle, ${hexA(hex, 0.3 * a)} 0, ${hexA(hex, 0.1 * a)} 36%, transparent 68%)`;
-    return (t, a2, hold = 0.5) => { g.style.opacity = k(t, a2 - 120, a2 + 240, E.out2) * (1 - (1 - hold) * k(t, a2 + 260, a2 + 1300, E.io2)); g.style.transform = `scale(${lerp(0.7, 1, k(t, a2 - 120, a2 + 480, E.out3))})`; };
+    return (t, a2, hold = 0.5) => { if (fxLite('mile')) { g.style.opacity = 0; return; } g.style.opacity = k(t, a2 - 120, a2 + 240, E.out2) * (1 - (1 - hold) * k(t, a2 + 260, a2 + 1300, E.io2)); g.style.transform = `scale(${lerp(0.7, 1, k(t, a2 - 120, a2 + 480, E.out3))})`; };
   }
   const fit = (sec, box) => { // a short phone: the moment is drawn a little smaller, so it stays above Continue
     box.style.transform = ''; sec.classList.remove('ffmstight');
@@ -13243,7 +13263,8 @@ function finMoPlay(sec) {
     if (!M.buzzed && (quiet || t >= tl.lock)) { M.buzzed = true; finBuzz(); }
     if (go) { go.style.opacity = g; go.style.transform = quiet || g >= 1 ? '' : `translateY(${((1 - g) * 10).toFixed(2)}px)`; go.style.pointerEvents = g > 0.5 ? '' : 'none'; }
   };
-  const loop = (now) => { if (finMo !== M) return; const t = Math.min(now - M.t0, dur); M.draw(t); if (t < dur) M.raf = requestAnimationFrame(loop); else M.done = true; };
+  const watch = fxWatch('mile'); M.lite = () => fxLite('mile');
+  const loop = (now) => { if (finMo !== M) return; watch(now); const t = Math.min(now - M.t0, dur); M.draw(t); if (t < dur) M.raf = requestAnimationFrame(loop); else M.done = true; };
   M.draw(0); M.raf = requestAnimationFrame(loop);
 }
 function finMoEnd() { // a tap while a moment plays: it jumps to its end (the card's own CSS animations on that screen too)
@@ -13333,7 +13354,7 @@ const RKU = (() => {
     const c = TIERS[t], g = sv('g', {}, orb.fx), blur = sv('circle', { r: 5, fill: c.ring, opacity: 0.5, filter: 'url(#rkuBlur)' }, g), dot = sv('circle', { r: 2.1, fill: c.hi }, g);
     return (tip, rot) => {
       if (!tip || tip.a <= 0) { g.style.display = 'none'; return; }
-      g.style.display = ''; g.style.opacity = tip.a; g.setAttribute('transform', `rotate(${rot} 32 32)`);
+      g.style.display = ''; g.style.opacity = tip.a; g.setAttribute('transform', `rotate(${rot} 32 32)`); blur.style.display = fxLite('rank') ? 'none' : ''; // slow phone: the dot without its blurred light
       const [x, y] = orb.arcPoint(tip.k, tip.f); [blur, dot].forEach((e) => { e.setAttribute('cx', x); e.setAttribute('cy', y); });
     };
   }
@@ -13400,7 +13421,7 @@ const RKU = (() => {
       const s = lockState(main, t, t0); orb.set(s.st); tip(s.tip, s.st.rot || 0);
       const Lk = s.lock, wp = k(t, Lk, Lk + 820, E.out3);
       ring.setAttribute('r', lerp(sz * 0.5, sz * 1.08, wp)); ring.setAttribute('stroke-width', lerp(3, 0.6, wp));
-      ring.setAttribute('opacity', t < Lk ? 0 : 0.85 * (1 - k(t, Lk, Lk + 820, E.out2)));
+      const lite = fxLite('rank'); ring.setAttribute('opacity', t < Lk || lite ? 0 : 0.85 * (1 - k(t, Lk, Lk + 820, E.out2))); // slow phone: no rings
       glow.style.opacity = k(t, Lk - 120, Lk + 260, E.out2) * (1 - 0.45 * k(t, Lk + 260, Lk + 1300, E.io2));
       glow.style.transform = `scale(${lerp(0.7, 1, k(t, Lk - 120, Lk + 500, E.out3))})`;
       rise(t, lab, Lk + 80, Lk + 440, 8); rise(t, ttl, Lk + 160, Lk + 600, 14); rise(t, line, Lk + 300, Lk + 700, 8);
@@ -13408,7 +13429,7 @@ const RKU = (() => {
         rise(t, r.el, r.in, r.in + 420, 16);
         const q = lockState(r.u, t, r.t0, 0.7); r.o.set(q.st); r.tp(q.tip, q.st.rot || 0);
         const p = k(t, q.lock, q.lock + 600, E.out3);
-        r.rr.setAttribute('r', lerp(22, 36, p)); r.rr.setAttribute('stroke-width', lerp(2, 0.6, p)); r.rr.setAttribute('opacity', t < q.lock ? 0 : 0.8 * (1 - k(t, q.lock, q.lock + 600, E.out2)));
+        r.rr.setAttribute('r', lerp(22, 36, p)); r.rr.setAttribute('stroke-width', lerp(2, 0.6, p)); r.rr.setAttribute('opacity', t < q.lock || lite ? 0 : 0.8 * (1 - k(t, q.lock, q.lock + 600, E.out2)));
         r.rn.style.opacity = k(t, q.lock, q.lock + 300, E.out2); r.rn.style.transform = `scale(${lerp(0.9, 1, k(t, q.lock, q.lock + 400, E.back(2)))})`;
       });
       rise(t, more, go - 200, go + 200, 8);
@@ -13425,12 +13446,26 @@ const RKU = (() => {
     }
     const saved = sec.querySelector('.rkufx').outerHTML, tl = build(sec);
     P = { sec, saved, raf: 0, ...tl, t0: performance.now(), cur: 0 }; sec.classList.add('rkuplay');
-    const loop = (now) => { if (!P) return; if (!P.sec.isConnected) { P = null; return; } const t = now - P.t0; P.cur = Math.min(t, P.dur); P.render(P.cur); if (t >= P.dur) stop(); else P.raf = requestAnimationFrame(loop); };
+    const watch = fxWatch('rank'), loop = (now) => { if (!P) return; if (!P.sec.isConnected) { P = null; return; } watch(now); const t = now - P.t0; P.cur = Math.min(t, P.dur); P.render(P.cur); if (t >= P.dur) stop(); else P.raf = requestAnimationFrame(loop); };
     P.render(0); P.raf = requestAnimationFrame(loop);
   }
   const seek = (t) => { if (!P) return; cancelAnimationFrame(P.raf); P.cur = Math.min(t, P.dur); P.render(P.cur); }; // for the tests and the review video: the clock stepped by hand
   return { html, play, stop, seek, busy: () => !!P, dur: () => (P ? P.dur : 0), order };
 })();
+// 0.70: something is drawing itself frame by frame: the reader at the start or the finish, the stub growing, the deck, a rank up or a milestone. Work that can wait, waits for it
+/* 0.70: on a slow phone a moment that stutters gets lighter by itself. Each moment times its first 10 frames (after the first
+   two, which carry the work of drawing the screen); when they average over 45 ms, that moment leaves out its soft shadows, glows, rings and its farthest cards
+   for the rest of the session. FX_LITE says which (window.__fxLite for the tests), and <html> gets fxlite-<moment> for the CSS. A new start of the app tries the full one again */
+const FX_LITE = window.__fxLite = {}, FX_SLOW = 45, fxLite = (k) => !!FX_LITE[k];
+function fxWatch(k) { // returns the function the moment's frame loop calls with each frame's time
+  if (FX_LITE[k] || window.__noFxLite) return () => {};
+  let n = -2, t0 = 0;
+  return (now) => { if (n >= 10) return; if (n < 0) { if (++n === 0) t0 = now; return; } // the first two frames carry the new screen's own drawing
+    if (++n === 10 && (now - t0) / 10 > FX_SLOW) { FX_LITE[k] = true; document.documentElement.classList.add('fxlite-' + k); } };
+}
+function fxWatchRaf(k) { const w = fxWatch(k); let n = 0; const f = (now) => { w(now); if (++n < 12 && !FX_LITE[k]) requestAnimationFrame(f); }; requestAnimationFrame(f); } // for a moment that CSS draws: the flame
+const fxIdle = (f) => { const go = () => (fxBusy() ? setTimeout(go, 250) : f()); go(); }; // runs f once nothing plays
+function fxBusy() { return !!readerFx || !!(finRd && finRd.playing) || !!finGrowFx || !!(deck && !deck.done && deck.el.isConnected) || RKU.busy() || !!(finMo && !finMo.done); }
 window.__rkSeek = (t) => RKU.seek(t);
 
 /* ---- A workout you forgot to finish (0.59) ----
@@ -15524,6 +15559,9 @@ restoreNav();
 applyTheme(); applyMotion();
 try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (state.settings.theme === 'auto') { applyTheme(); render(); } }); } catch (e) { /* old browsers: no live follow */ }
 render();
+// 0.70: what the reader and the rest beeps need, made once while the phone is idle, so the tap that starts a workout does less
+function fxWarm() { if (fxBusy()) { setTimeout(fxWarm, 1000); return; } try { ghostSheet(); } catch (e) { /* an old browser: a <style> per layer, as before */ } try { beepUrl(); } catch (e) { /* no beeps from the <audio> element */ } }
+setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(fxWarm, { timeout: 4000 }) : fxWarm()), 1500);
 // a friend code (0.42): the QR on the back of a card opens the app at #add=username
 (function friendFromLink() {
   const m = /^#add=([A-Za-z0-9._]{1,21})$/.exec(location.hash || ''); if (!m) return;
