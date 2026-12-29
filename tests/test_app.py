@@ -4654,6 +4654,120 @@ with sync_playwright() as p:
     sd.evaluate(SWK, True); sd.evaluate("() => { state.active = null; save(true); ui.stack = []; go('settings'); }"); setgo(sd, "setTraining"); sd.locator("#restSoundTest").click(); sd.wait_for_timeout(400); s7 = sd.evaluate(SND)
     check(len(s7["osc"]) == 3 and s7["type"][:1] == ["playback"] and s7["vib"] == ["200,100,200"], f"and on a phone with Web Audio and the Audio Session API, the test plays the three beeps there ({s7['osc']}, {s7['type']})")
     check(sde == [], f"no errors in the rest sound {sde[:2]}"); sdc.close()
+
+    # ---- 0.70: Share on the big moments, their vibration, and Celebrations as All, Only the big ones or Off (navigator.share, canShare and vibrate are stand-ins that keep what they get) ----
+    SH_STUB = """window.__LOEFT_NOSPLASH = true; window.__noRecWarn = true; window.__noPad = true; window.__noRestFull = true;
+      window.__sh = { vib: [], shared: [], can: true };
+      Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (p) => { __sh.vib.push(Array.isArray(p) ? p.join() : String(p)); return true; } });
+      Object.defineProperty(navigator, 'canShare', { configurable: true, value: (d) => __sh.can && !!(d && d.files && d.files.length) });
+      Object.defineProperty(navigator, 'share', { configurable: true, value: async (d) => { const f = d.files[0], u = new Uint8Array(await f.arrayBuffer()); __sh.shared.push({ title: d.title, name: f.name, type: f.type, n: u.length, w: (u[16] << 24) | (u[17] << 16) | (u[18] << 8) | u[19], h: (u[20] << 24) | (u[21] << 16) | (u[22] << 8) | u[23], png: u[1] === 80 && u[2] === 78 && u[3] === 71 }); } });"""
+    shc = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, accept_downloads=True); shc.add_init_script(SH_STUB); she = []
+    sh = shc.new_page(); sh.on("pageerror", lambda e: she.append(str(e))); sh.on("console", lambda m: she.append(m.text) if m.type == "error" else None); sh.goto(URL)
+    # a workout with every big moment at once: a rank up, a new card, 52 weeks in a row, workout 100 and the weekly goal
+    SHM = """(o) => { closeModal(); const f0 = document.getElementById('finFx'); if (f0) f0.remove(); finMoStop(); RKU.stop(); window.__noFinFx = false;
+      state = demoState(); Object.assign(state.settings, { onboarded: true, lang: o.lang || 'en', theme: o.theme || 'dark', motion: o.motion || 'on', shareHide: false }); state.settings.fx = o.fx === undefined ? 'all' : o.fx; applyTheme(); applyMotion();
+      state.body.sex = 'male'; state.body.weights = [{ t: Date.now() - 400 * 864e5, kg: 80 }]; state.goal = { per: 'week', count: 3 }; state.goals = []; ui.stack = []; ui.finish = null; ui.summary = null;
+      beginWorkout({ name: 'Push', dayId: null, ex: [{ exId: 'bench', sets: [{ kg: '100', reps: '5', done: true, type: 'normal' }, { kg: '90', reps: '5', done: true, type: 'normal' }] }] }); state.active.start = Math.max(Date.now() - 30 * 60000, startOfDay(Date.now()) + 1000); saveWorkout();
+      const f1 = document.getElementById('finFx'); if (f1) f1.remove(); finMoStop(); RKU.stop();
+      Object.assign(ui.summary, { streak: { ...ui.summary.streak, n: 52, per: 'week' }, streakBefore: 51, count: 100, goalNow: 3, punches: cardStart(6), punch: true, intro: true,
+        rankUps: [{ exId: 'bench', from: o.div ? { t: 4, div: 1 } : { t: 3, div: 3 }, to: o.div ? { t: 4, div: 2 } : { t: 4, div: 1 } }] });
+      FSH.pics = {}; render(); __sh.vib = []; __sh.shared = []; return [...document.querySelectorAll('#finFx .ffs')].map((e) => e.dataset.k); }"""
+    SHOW = "(k) => { window.__finT0 = 0; window.__finAt = 0; finShow([...document.querySelectorAll('#finFx .ffs')].findIndex((e) => e.dataset.k === k)); }"
+    SHST = """(m) => { const b = document.getElementById('finShare-' + m), fx = document.getElementById('finFx'), go = fx && fx.querySelector('.ffgo'); return { k: fx ? fx.dataset.k : null, there: !!b, on: !!b && b.classList.contains('on'), vis: b ? getComputedStyle(b).visibility : '',
+      label: b ? b.getAttribute('aria-label') : '', inHead: !!b && !!b.closest('.ffhead'), go: go ? +getComputedStyle(go).opacity : -1, again: !!(fx && fx.querySelector('.ffs.cur .ffreplay')), vib: [...__sh.vib] }; }"""
+    MOMS = [("card", "card", 5000), ("streak", "streak", 4300), ("ranks", "rank", 3600), ("nums", "count", 3300), ("goals", "goal", 3300)]
+    ks = sh.evaluate(SHM, {})
+    check(all(k in ks for k in ("card", "streak", "ranks", "nums", "goals")) and sh.evaluate("() => !!document.querySelector('#finFx .ffs-card .kdeck') && document.querySelectorAll('#finFx .ffms').length === 3"), f"0.70: one workout with a rank up, a new card and the three milestones ({ks})")
+    WANT = {"card": ("Card 6, " , "kajzen-new-card.png"), "streak": ("A year in a row", "kajzen-streak-52.png"), "rank": ("New tier: Platinum 1 in Bench Press", "kajzen-rank.png"), "count": ("100 workouts", "kajzen-workouts-100.png"), "goal": ("Weekly goal reached", "kajzen-goal.png")}
+    for k, m, wait in MOMS:
+        sh.evaluate("() => { __sh.vib = []; }"); sh.evaluate(SHOW, k); sh.wait_for_timeout(200); s0 = sh.evaluate(SHST, m)
+        check(s0["k"] == k and s0["there"] and s0["inHead"] and s0["label"] == "Share" and not s0["on"] and s0["vis"] == "hidden" and s0["go"] < 0.5, f"0.70: {k}: Share sits in the row on top and waits, as Continue does, while the moment plays ({s0})")
+        sh.wait_for_timeout(wait); s1 = sh.evaluate(SHST, m)
+        check(s1["k"] == k and s1["on"] and s1["vis"] == "visible" and s1["go"] == 1, f"0.70: {k}: when the moment has landed, Share comes up with Continue ({s1})")
+        if k == "card": shot(sh, "95_share_newcard")
+        if k == "ranks": shot(sh, "95_share_rank")
+        sh.locator(f"#finShare-{m}").click(); sh.wait_for_timeout(300)
+        got = sh.evaluate("() => __sh.shared.slice()")
+        check(len(got) == 1 and got[0]["type"] == "image/png" and got[0]["png"] and (got[0]["w"], got[0]["h"]) == (1080, 1350) and got[0]["title"].startswith(WANT[m][0]) and got[0]["name"] == WANT[m][1],
+              f"0.70: {k}: Share opens the phone's share sheet with a 1080 × 1350 PNG, as the card's share picture, titled {WANT[m][0]!r} ({got[:1]})")
+        check(sh.evaluate("() => document.getElementById('finFx').dataset.k") == k, f"0.70: {k}: sharing does not move on to the next screen")
+        sh.evaluate("() => { __sh.shared = []; }")
+    vib = {}
+    def vibrun(fx, div=False, motion="on"):
+        sh.evaluate(SHM, {"fx": fx, "div": div, "motion": motion}); out = {}
+        for k, m, wait in MOMS:
+            sh.evaluate("() => { __sh.vib = []; }"); sh.evaluate(SHOW, k); sh.wait_for_timeout(wait if motion == "on" else 1300); out[k] = sh.evaluate("() => __sh.vib.slice()")
+        return out
+    v = vibrun("all")
+    check(v == {"card": ["24,70,34"], "streak": ["20,30,40"], "ranks": ["22,60,30"], "nums": ["20,30,40"], "goals": ["20,30,40"]}, f"0.70: All: a double pulse as the new card lands and as a new tier locks, and finBuzz's pulse as each milestone locks ({v})")
+    v = vibrun("all", div=True)
+    check(v["ranks"] == ["24"], f"0.70: a new division locks with one short pulse ({v['ranks']})")
+    sh.evaluate(SHOW, "ranks"); sh.wait_for_timeout(300); sh.evaluate("() => { __sh.vib = []; }"); sh.mouse.click(195, 420); sh.wait_for_timeout(200)
+    check(sh.evaluate("() => __sh.vib.slice()") == ["24"] and sh.evaluate("() => RKU.busy()") is False, "0.70: a tap before the emblem locks shows the end and gives the pulse then")
+    v = vibrun("big")
+    check(v == {"card": ["24,70,34"], "streak": ["20,30,40"], "ranks": ["22,60,30"], "nums": ["20,30,40"], "goals": ["20,30,40"]}, f"0.70: Only the big ones: a new card, a new tier and the milestones still vibrate ({v})")
+    v = vibrun("big", div=True)
+    check(v["ranks"] == [], f"0.70: Only the big ones: a new division plays but does not vibrate ({v['ranks']})")
+    v = vibrun("all", motion="less")
+    check(v == {"card": ["24,70,34"], "streak": ["20,30,40"], "ranks": ["22,60,30"], "nums": ["20,30,40"], "goals": ["20,30,40"]}, f"0.70: Reduced animations keeps the vibration: it is not motion ({v})")
+    # a record mid-workout: one short pulse as the flame lights, only with All
+    REC = """(fx) => { closeModal(); const f0 = document.getElementById('finFx'); if (f0) f0.remove(); state = demoState(); Object.assign(state.settings, { onboarded: true, lang: 'en', motion: 'on' }); state.settings.fx = fx; state.settings.rest.on = false;
+      const t = Date.now() - 3 * 864e5; state.history = [{ id: 'h1', name: 'Push', start: t, end: t + 36e5, ex: [{ exId: 'bench', sets: [{ kg: 100, reps: 8 }] }] }]; numReset(); ui.stack = []; ui.finish = null; ui.summary = null;
+      state.active = { id: 'a1', dayId: null, name: 'Push', start: Date.now() - 6e5, restEnd: null, restDur: 0, changed: false, ex: [{ exId: 'bench', min: 6, max: 10, ss: null, note: '', sets: [{ ...emptySet('bench'), kg: '105', reps: '8' }, { ...emptySet('bench'), kg: '60', reps: '8' }] }] };
+      ui.screen = 'workout'; save(true); render(); __sh.vib = []; }"""
+    rv = {}
+    for fx in ("all", "big", "off", True, False):
+        sh.evaluate(REC, fx); sh.locator("#chk-0-0").click(); sh.wait_for_timeout(150); sh.locator("#chk-0-1").click(); sh.wait_for_timeout(150); rv[str(fx)] = sh.evaluate("() => __sh.vib.slice()")
+    check(rv == {"all": ["18"], "big": [], "off": [], "True": ["18"], "False": []} and sh.evaluate("() => liveRecs(state.active).size") == 1, f"0.70: a record flame lights with one short pulse with All, none with Only the big ones or Off, and an ordinary set gives none; the old switch still works ({rv})")
+    # Off: no moment plays; the screens are there and show their end at once; no vibration, no Play again; Share is still there; nothing goes on by itself
+    sh.evaluate(SHM, {"fx": "off"}); off = {}
+    for k, m, wait in MOMS:
+        sh.evaluate(SHOW, k); sh.wait_for_timeout(120)
+        off[k] = sh.evaluate("""(k) => { const s = document.querySelector('#finFx .ffs.cur'), go = document.querySelector('#finFx .ffgo'), op = (q) => { const e = s.querySelector(q); return e ? +getComputedStyle(e).opacity : -1; };
+          return { k: s.dataset.k, go: +getComputedStyle(go).opacity, goPe: getComputedStyle(go).pointerEvents, again: !!s.querySelector('.ffreplay'), deck: deck ? [deck.mode, deck.t >= 4.4, op('.kddeal'), op('.kdt2')] : null, rk: [RKU.busy(), s.classList.contains('rkuplay'), s.querySelectorAll('.rkuhero .orbon').length], mo: finMo ? finMo.done : null,
+            med: op('.ffsbmed'), st: op('.ffcbst'), ttl: op('.ffgattl') }; }""", k)
+        sh.wait_for_timeout(700); off[k]["on"] = sh.evaluate(SHST, m)["on"]
+    sh.wait_for_timeout(1500)
+    check(off["card"]["deck"] == ["end", True, 1, 1] and not off["card"]["again"] and off["card"]["go"] == 1 and off["card"]["goPe"] != "none", f"0.70: Off: the new card screen shows the dealt card at once, Continue is ready, no Play again ({off['card']})")
+    check(off["ranks"]["rk"][:2] == [False, False] and off["ranks"]["rk"][2] == 1 and not off["ranks"]["again"] and off["ranks"]["go"] == 1, f"0.70: Off: the rank screen shows the locked emblem at once ({off['ranks']})")
+    check(all(off[k]["mo"] is True and off[k]["go"] == 1 for k in ("streak", "nums", "goals")) and off["streak"]["med"] == 1 and off["nums"]["st"] == 1 and off["goals"]["ttl"] == 1, f"0.70: Off: the milestones show their stamp and ring at once ({[off[k] for k in ('streak', 'nums', 'goals')]})")
+    check(all(off[k]["on"] for k in off) and sh.evaluate("() => __sh.vib.slice()") == [] and sh.evaluate("() => document.getElementById('finFx').dataset.k") == "goals", f"0.70: Off: Share is there on each, nothing vibrates, and nothing goes on by itself ({sh.evaluate('() => __sh.vib.slice()')})")
+    shot(sh, "95_share_off_goal")
+    sh.evaluate("() => { __sh.can = false; }")
+    with sh.expect_download() as dl: sh.locator("#finShare-goal").click()
+    check(dl.value.suggested_filename == "kajzen-goal.png" and "downloads" in sh.locator("#toast").inner_text() and sh.evaluate("() => __sh.shared.length") == 0, f"0.70: a phone without a share sheet for files: the picture is downloaded, as the card's ({dl.value.suggested_filename})")
+    sh.evaluate("() => { __sh.can = true; }")
+    # nothing goes on by itself with All either: the screen waits after its moment
+    sh.evaluate(SHM, {}); sh.evaluate(SHOW, "ranks"); sh.wait_for_timeout(5200)
+    check(sh.evaluate("() => document.getElementById('finFx').dataset.k") == "ranks" and sh.evaluate("() => RKU.busy()") is False, "0.70: All: after the moment the screen stays until you tap")
+    # Danish
+    sh.evaluate(SHM, {"lang": "da"}); sh.evaluate(SHOW, "ranks"); sh.wait_for_timeout(3600); sh.locator("#finShare-rank").click(); sh.wait_for_timeout(300); da = sh.evaluate("() => [__sh.shared.slice(-1)[0], document.getElementById('finShare-rank').getAttribute('aria-label')]")
+    check(da[0]["title"] == "Ny tier: Platinum 1 i Bench Press" and da[1] == "Del", f"0.70: in Danish the button is Del and the picture is titled in Danish ({da[0]['title']}, {da[1]})")
+    sh.evaluate("() => { const f = document.getElementById('finFx'); if (f) f.remove(); finMoStop(); RKU.stop(); }")
+    # the setting: three choices in Settings › Training › Fun, saved; the old switch becomes its choice
+    sh.evaluate("() => { state.settings.lang = 'en'; state.settings.fx = 'all'; state.active = null; ui.summary = null; save(true); ui.stack = []; go('settings'); }"); setgo(sh, "setTraining")
+    r0 = sh.evaluate("() => [document.querySelector('#fxRow b').textContent, document.querySelector('#fxRow .sub').textContent, document.querySelector('#fxVal').textContent]")
+    check(r0[0] == "Celebrations" and r0[2] == "All" and "vibration" in r0[1], f"Settings › Training: Celebrations shows All with what it means ({r0})")
+    sh.locator("#fxRow").click(); sh.wait_for_timeout(300)
+    opts = sh.evaluate("() => [...document.querySelectorAll('#fxList [role=radio]')].map((b) => [b.dataset.v, b.querySelector('.row-main span').textContent, b.getAttribute('aria-checked')])")
+    check(opts == [["all", "All", "true"], ["big", "Only the big ones", "false"], ["off", "Off", "false"]] and "iPhone" in sh.locator("#fxNote").inner_text(), f"it opens three choices, All checked, and says an iPhone cannot vibrate ({opts})")
+    shot(sh, "96_celebrations")
+    sh.locator('#fxList [data-v="big"]').click(); sh.wait_for_timeout(300)
+    check(sh.evaluate("() => state.settings.fx") == "big" and sh.locator("#fxVal").inner_text() == "Only the big ones" and sh.locator(".sheet").count() == 0 and "new tier" in sh.locator("#fxRow .sub").inner_text(), "choosing Only the big ones saves it and the row says so")
+    sh.locator("#fxRow").click(); sh.locator('#fxList [data-v="off"]').click(); sh.wait_for_timeout(300)
+    check(sh.evaluate("() => [state.settings.fx, fxLevel(), JSON.parse(localStorage.getItem(KEY)).settings.fx]") == ["off", "off", "off"] and sh.locator("#fxVal").inner_text() == "Off", "Off is saved on the phone")
+    sh.evaluate("() => { state.settings.lang = 'da'; render(); }")
+    sh.locator("#fxRow").click(); sh.wait_for_timeout(300)
+    dao = sh.evaluate("() => [document.querySelector('#fxRow b').textContent, ...[...document.querySelectorAll('#fxList [role=radio] .row-main > span:first-child')].map((e) => e.textContent)]")
+    check(dao == ["Fejringer", "Alle", "Kun de store", "Fra"], f"in Danish: Fejringer, Alle, Kun de store, Fra ({dao})")
+    sh.evaluate("() => closeModal()")
+    mig = []
+    for old in (True, False):
+        sh.evaluate("(v) => { state.settings.fx = v; save(true); }", old); check(sh.evaluate("() => JSON.parse(localStorage.getItem(KEY)).settings.fx") is old, f"(the old switch, {old}, as an older version saved it)"); sh.reload(); sh.wait_for_timeout(400)
+        mig.append(sh.evaluate("() => [state.settings.fx, fxLevel()]"))
+    sh.evaluate("() => { delete state.settings.fx; }"); mig.append(sh.evaluate("() => fxLevel()"))
+    check(mig == [["all", "all"], ["off", "off"], "all"], f"the old Celebrations switch becomes its choice: on is All, off is Off; a new user gets All ({mig})")
+    check(she == [], f"no errors with Share and Celebrations ({she[:2]})"); shc.close()
     b.close()
 
 srv.shutdown()
