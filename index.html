@@ -322,7 +322,7 @@ html[data-theme="light"] :is(#side,#streakSheet) .sflame path[fill="#3A3A3C"]{fi
 .plansets .sph2+.spnote{margin-top:2px}
 .app .pausecard,.pausecard,.weighline{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:18px;background:var(--fill);text-align:left;color:var(--fg)}
 .pcmain{flex:1;min-width:0;text-align:left;color:var(--fg)}.pcmain b,.weighline b,.sidew b{display:block;font-size:15px;line-height:20px;font-weight:700}.pcmain span,.weighline span span,.sidew span span{display:block;font-size:13px;line-height:18px;color:var(--ink2)}
-.pausecard .pillbtn{flex:none}.weighline>span{flex:1}
+.pausecard .pillbtn{flex:none}.weighline{padding:0;gap:0}.wlgo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:14px 0 14px 16px;text-align:left;color:var(--fg)}.wlgo>span{flex:1}.wlgo>svg{flex:none}.wlx{flex:none;align-self:stretch;width:48px;min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .sidepause{display:block;margin-top:8px;min-height:32px;font-size:14px;text-align:left}.side .sbox.sidew{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;text-align:left}.sidew>span{flex:1}
 .pausedays{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}.pausedays .text{display:block;width:100%;min-width:0;margin-top:8px;-webkit-appearance:none;appearance:none}
 @media (max-width:389px){.pausedays{grid-template-columns:minmax(0,1fr)}}
@@ -330,7 +330,7 @@ html[data-theme="light"] :is(#side,#streakSheet) .sflame path[fill="#3A3A3C"]{fi
 .weighrow{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;gap:12px;margin:8px 0 4px}.weighrow>button{display:grid;place-items:center;width:56px;padding:0;height:56px;border-radius:28px;background:var(--fill);font-size:24px;font-weight:600;color:var(--fg)}
 .weighrow label{display:flex;align-items:baseline;justify-content:center;gap:6px;font-size:17px;color:var(--ink2)}.weighrow label>span[aria-hidden]{white-space:nowrap}.weighrow .num{flex:none;width:112px;height:64px;padding:0;border:0;border-radius:14px;background:none;text-align:center;font-family:var(--kfont);font-size:40px;font-weight:700;letter-spacing:-.02em;color:var(--fg)}.weighrow .num:focus{box-shadow:inset 0 0 0 2px var(--fg)}.weighrow .num.err{box-shadow:inset 0 0 0 2px var(--danger)}
 .weighday{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-size:15px}.weighday .text{width:auto;min-width:150px;-webkit-appearance:none;appearance:none}
-.wchips{display:flex;gap:8px;margin-top:14px}.kbdots{opacity:.38}.wlinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}#weightsPage>.btn{margin-top:16px}
+.wchips{display:flex;gap:8px;margin-top:14px}.kbdots{opacity:.38}.wlinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}@media (max-width:350px){.wlinks .btn{font-size:14px;padding:0 8px}}#weightsPage>.btn{margin-top:16px}
 .krvrow2{display:flex;align-items:center;justify-content:space-between;min-height:52px;margin-top:12px;font-size:16px;font-weight:600}
 .plgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;margin-top:8px}.plgrid>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-height:40px;padding-top:10px;border-bottom:1px solid var(--line);font-size:15px}.plgrid span{min-width:0}.plgrid b{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.plgrid i{font-style:normal;font-weight:500;color:var(--muted)}
 @media (max-width:359px){.plgrid{column-gap:16px}.plgrid>div{font-size:14px}}
@@ -1303,17 +1303,19 @@ html[data-theme="light"] :is(.exfig,.actbody,.ovmap) .bodymap .bm.bmsel{fill:#1C
 .startkg{font-size:12px;color:var(--muted);font-family:var(--mono)}
 .impchip .ic{display:none}
 @media (max-width:359px){.hdacts{gap:6px}.hdacts .helpbtn{width:30px}.hdacts .nsw{display:none}.hdacts .chip{padding:0 10px;font-size:13px}.impchip{width:36px;padding:0!important;display:flex;align-items:center;justify-content:center}.impchip .ic{display:flex}.impchip .tx{display:none}}
-/* 0.19 analysis: an overview in Profile, a page per topic (round back button, big title, big numbers, light grey charts on black) */
-.screen.apage{gap:28px;padding-bottom:calc(env(safe-area-inset-bottom) + 136px)}
-.phd{position:relative;z-index:9}
+/* 0.19 analysis: an overview in Profile, a page per topic (back row, big title, big numbers, light grey charts on black) */
+.screen.apage{gap:28px;padding-top:calc(env(safe-area-inset-top) + 16px);padding-bottom:calc(env(safe-area-inset-bottom) + 136px)}
+/* the same back row and 32 px title as the other sub pages, with room for a chip to the right of the title */
+.phd{position:relative;z-index:9;margin-bottom:-12px}
+.phd+.ddwrap{margin-top:0}
 .hchip{position:relative;margin-left:auto;flex:none}
 .pchip{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px 0 14px;border-radius:17px;background:#222224;border:1px solid rgba(237,237,235,.1);font-size:14px;font-weight:500;color:var(--fg);white-space:nowrap}
 .pchip .chev{display:flex;color:var(--faint);transition:transform .2s var(--ease)}
 .pchip[aria-expanded="true"] .chev{transform:rotate(180deg)}
 .pmenu.down.right{left:auto;right:0;transform-origin:top right}
-.phd{display:flex;align-items:center;gap:16px;min-height:48px;margin-top:-8px}
+.phd header{display:flex;align-items:center;gap:16px;margin-top:4px}
 .rback{width:46px;height:46px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#2B2B2E,#1E1E20);border:1px solid rgba(237,237,235,.12);color:var(--fg);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 16px rgba(0,0,0,.35)}
-.phd h1{margin:0;font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.1;min-width:0}
+.phd header h1.title{margin:0;min-width:0}
 .hnum{font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hsub{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:10px;font-size:15px;color:var(--muted)}
 .hsub .chg{display:inline-flex;align-items:center;gap:2px;color:var(--fg);font-variant-numeric:tabular-nums}
@@ -1505,8 +1507,7 @@ html[data-theme="light"] .actleg i{background:linear-gradient(90deg,#A9A9B1,#1C1
 .home-bar .avatar{overflow:visible}
 .lbchips{padding:4px 20px 6px;margin:-4px -20px -4px}
 @media (max-width:359px){.dmeta{row-gap:16px}.rrbtn{padding:0 8px}.rrbtn svg{display:none}.dayex .stepper{gap:4px}.dayex .stepper span{min-width:40px}} /* rep range and sets share one line on a 320 px phone */
-@media (max-width:360px){.hnum{font-size:36px}.phd h1{font-size:28px}.rdv{font-size:88px}.hnum2{font-size:34px}.split{grid-template-columns:36vw minmax(0,1fr);gap:14px}.sleg{font-size:14px;gap:8px}}
-@media (max-width:339px){.phd h1{font-size:24px}}
+@media (max-width:360px){.hnum{font-size:36px}.rdv{font-size:88px}.hnum2{font-size:34px}.split{grid-template-columns:36vw minmax(0,1fr);gap:14px}.sleg{font-size:14px;gap:8px}}
 /* exercise images: the credit always sits right under the image */
 .eximg-fig{margin:0;display:flex;flex-direction:column;gap:6px}
 .eximg-fig.in-card{flex-direction:row;align-items:center;gap:12px;padding:0 4px 10px}
@@ -1613,6 +1614,9 @@ html[data-theme="light"] .seg.pill::before,html[data-theme="light"] .pseg.pill::
 .switch[aria-checked="true"],html[data-theme="light"] .switch[aria-checked="true"]{background:var(--fg)}
 .switch[aria-checked="true"]::after{background:var(--bg)}
 html[data-theme="light"] .switch[aria-checked="true"]::after{background:#FFFFFF}
+/* on a sheet the grey behind is the track's own grey, so a switch that is off gets a track you can see */
+.sheet .switch:not([aria-checked="true"]){background:#5A5A5E}
+html[data-theme="light"] .sheet .switch:not([aria-checked="true"]){background:#B4B4BA}
 .card-s{border-radius:18px;padding:18px}
 .tabs button{width:72px;height:56px;gap:4px;font-size:11px;font-weight:500}
 .tabs button[aria-current="page"]{font-weight:700}
@@ -2463,6 +2467,12 @@ body.padopen .wk-body{padding-bottom:calc(var(--padh,300px) + 24px)}
 .wkx .set-grid.nextset{background:var(--fill)}
 .wkx .set-grid.isdone{background:none}
 .wkx .stype{width:36px;height:46px;font-size:16px;color:var(--muted);text-align:left;font-family:var(--kfont);padding:0}
+.set-grid.sd{grid-template-columns:72px 1fr 1fr 44px}.wkx .set-grid.sd{grid-template-columns:66px minmax(0,1fr) 70px 52px 36px}
+.stw{display:flex;align-items:center;min-width:0}.wkx .stw .stype{width:26px;flex:none}
+.sideb{position:relative;width:40px;height:46px;flex:none;display:grid;place-items:center start;padding:0}
+.sideb span{min-width:30px;height:28px;padding:0 5px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:600;line-height:1;color:var(--muted);border:1px dashed var(--line2,#48484A)}
+.sideb.on span{font-size:14px;font-weight:700;color:var(--fg);background:var(--fill2);border:1px solid transparent}
+@media (max-width:350px){.wkx .set-grid.sd{grid-template-columns:54px minmax(0,1fr) 64px 48px 36px}.wkx .stw .stype{width:18px}.wkx .stw .sideb{width:36px}.wkx .set-grid.sd .num[data-input="kg"]{width:58px}.wkx .set-grid.sd .wk-prev{font-size:13px;padding-right:2px}.wkx .set-grid.sd.prset .wk-prev{font-size:0}.wkx .set-grid.sd.prset .prmk{font-size:12px;margin:0}}
 .wkx .stype.drop{color:#6A8FD8}.wkx .stype.failure{color:var(--danger)}
 .wkx .wk-prev{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
 .wkx .set-grid .num{width:100%;height:34px;padding:0;border:0;border-radius:9px;background:var(--fill);font-family:var(--kfont);font-size:16px;font-weight:700;color:var(--fg);text-align:center;box-shadow:none;outline:none}
@@ -2578,9 +2588,12 @@ html:not([data-theme="light"]) .numpad .pk:active,html:not([data-theme="light"])
 #restfull.over .rfbtns{visibility:hidden}
 @media (prefers-reduced-motion:reduce){#restfull.over .rfarc{transition:none}}
 .sx .sxtest{flex:none;height:32px;padding:0 12px;border:0;border-radius:16px;background:var(--fill2);color:var(--fg);font-size:14px;font-weight:600;white-space:nowrap}
-.sx .sxtest:active{opacity:.6}
+.sx .sxtest:active{opacity:.6}@media (max-width:350px){.sx .sxtest{padding:0 9px;font-size:12px}#restSoundRow{gap:8px}#restSoundRow .sxl{flex:1 1 0;min-width:0}}
+.kstn{text-wrap:balance}
 @media (max-height:700px){#restfull .rft{margin-top:8px}#restfull .rfring{margin-top:16px;width:min(240px,calc(100vw - 80px))}#restfull .rfbtns,#restfull .rfnext{margin-top:16px}#restfull .rfc b{font-size:56px}}
+@media (max-height:600px){#restfull .rfring{margin-top:10px;width:210px}#restfull .rfc b{font-size:50px}}
 #restbar{cursor:pointer}
+#restfull .rfbtns .rmute{width:48px;padding:0;display:grid;place-items:center}.rmute.off,#restfull .rfbtns .rmute.off{color:var(--muted)}#restbar .restbtns{gap:6px}#restbar .rmute{width:40px;padding:0;display:grid;place-items:center;flex:none}@media (max-width:419px){#restbar .restbtns .chip:not(.rmute){width:44px}#restbar .restbtns .skip{width:60px}}@media (max-width:359px){#restbar .restrow{gap:6px}#restbar .restbtns{gap:4px}#restbar .restbtns .chip:not(.rmute){width:40px;padding:0}#restbar .rmute{width:36px}#restbar .restbtns .skip{width:54px;font-size:14px}#restbar .restv{font-size:30px}}
 #restbar .restopen{display:block;text-align:left;padding:0;min-width:0}
 /* exercise picker, as AppC3Picker */
 .screen.pk2{gap:0;padding-top:calc(env(safe-area-inset-top) + 16px)}
@@ -3114,6 +3127,7 @@ html[data-theme="light"] .bWv .bV{color:var(--wi,var(--fg))}
 .krvhd .krvc,.krvhd .krvd{font-weight:400}
 .krvd.krvn{font-weight:400;color:var(--kpm);font-size:13px}
 .krvnote{font-size:12px;color:var(--kpm);margin-top:6px}
+.mednote.krvnote{margin:12px 0 0}.mednote.small{margin:0;padding-top:8px}
 .krvg{display:flex;align-items:center;gap:10px;min-height:42px;width:100%;text-align:left;color:var(--fg)}
 .krvgn{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.2;padding:3px 0}
 .krvgs{font-size:14px;color:var(--kpm);min-width:0;flex:0 1 auto;text-align:right;line-height:1.2}
@@ -3198,7 +3212,7 @@ html[data-theme="light"] .bWv .bV{color:var(--wi,var(--fg))}
 .kbst{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--fg);background:none;padding:0;border:0;min-width:0}
 .kstc{width:72px;height:72px;border-radius:50%;border:3px dashed var(--kpd);background:var(--kpf);box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:var(--kpm);font-size:18px;font-weight:800;flex:none;border-style:dashed}
 .kstc:not(.off){border-style:solid}
-.kstc .sm{font-size:15px}
+.kstc .sm{font-size:15px}.kstc small{display:block;margin-top:1px;font-size:.67em;line-height:1;text-align:center}.kstc>span:has(small){line-height:1}
 .kstn{font-size:13px;font-weight:600;line-height:normal}
 .kbst.off .kstn{font-weight:400;color:var(--kpm)}
 .kbg .kcoll .kah{margin:20px 0 8px}
@@ -3288,15 +3302,16 @@ html:not([data-theme="light"]) .screen.sx{--sxm:#8E8E93}
 .sx .sxt+.sxh{margin-top:14px}
 .sx .sxt+.sxg{margin-top:14px}
 .sx .sxg{padding:0 16px;border-radius:18px;background:var(--fill)}
-.sx .sxr{box-sizing:content-box;display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:52px;padding:0;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;color:var(--fg);font-size:16px}
+.sx .sxr{box-sizing:content-box;display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:32px;padding:10px 0;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;color:var(--fg);font-size:16px}
 .sx .sxr:last-child{border-bottom:0}
-.sx .sxr.two{min-height:52px;padding:4px 0}
+.sx .sxr.two{min-height:38px;padding:11px 0} /* 60 px with one line under the title; text that wraps keeps its air */
+:is(#phoneNotify,#fxRow) .sxl{flex:1 1 0;min-width:0}:is(#phoneNotify,#fxRow) .sxv{white-space:normal;text-align:right;flex:0 0 auto;max-width:42%} /* the value wraps, never on top of the chevron */
 .sx .sxl{flex:1 1 auto;display:flex;flex-direction:column}
 .sx .sxl>b{font-size:16px;line-height:normal;font-weight:600;overflow-wrap:break-word}
 .sx .sxl>.sub{margin-top:1px;font-size:13px;line-height:normal;color:var(--sxm)}
 .sx .sxv{font-size:15px;color:var(--sxm);white-space:nowrap;flex:0 1 auto;min-width:0;font-family:inherit;max-width:60%}
 @media (max-width:389px){.sx .sxv{white-space:normal;text-align:right;overflow-wrap:break-word}}
-.sx .sxv.wrap{white-space:normal;text-align:right;flex:0 1 auto;line-height:19px;padding:6px 0;overflow-wrap:anywhere}
+.sx .sxv.wrap{white-space:normal;text-align:right;flex:0 1 auto;line-height:19px;overflow-wrap:anywhere}
 .sx .sxr>svg:last-child{flex:none;color:var(--sxm)}
 .sx .sxr>.switch{flex:none}
 .sx .sxi{width:32px;height:32px;border-radius:9px;background:var(--fill);display:flex;align-items:center;justify-content:center;flex:none;color:var(--fg)}
@@ -3314,6 +3329,10 @@ html:not([data-theme="light"]) .sx .sxg .switch:not([aria-checked="true"]){backg
 #settings .kset .ksett b{font-size:16px;line-height:normal;font-weight:700;overflow-wrap:break-word}
 #settings .kset .ksett>span{font-size:13px;line-height:normal;overflow-wrap:break-word}
 #settings .kset svg{flex:none;color:var(--cfg)}
+/* where a card's pattern is too bright behind the text: in this row only, the pattern is multiplied by a shade (the dark parts stay as they are) and the small text is white. The card itself is untouched */
+#setCard:is(.kc3,.kc6,.kc7,.kc12,.kc13,.kc14,.kc15,.kc16,.kc17,.kc18,.kc19){--csub:#fff}
+#setCard:is(.kc3,.kc7,.kc12,.kc15,.kc16,.kc17,.kc18,.kc19){background:linear-gradient(var(--ksh),var(--ksh)),var(--cbg);background-blend-mode:multiply,normal,normal,normal,normal}
+#setCard.kc3{--ksh:#D0D4D8}#setCard.kc7{--ksh:#B08468}#setCard.kc12{--ksh:#B08060}#setCard.kc15{--ksh:#C8A0A8}#setCard.kc16{--ksh:#949CA8}#setCard.kc17{--ksh:#C0A8C8}#setCard.kc18{--ksh:#B2542A}#setCard.kc19{--ksh:#747280;background-blend-mode:multiply,normal,normal,normal,normal,normal,normal,normal,normal,normal,normal,normal,normal,normal,normal,normal,normal,normal,normal}
 .sx .kmini.big{width:56px;height:34px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .sx .kmini.big i{left:7px;top:7px;width:20px;height:3px;min-height:0;border-radius:2px}
 .sx .kmini.big b{right:-10px;bottom:-10px;width:31px;height:31px;border-width:3px;box-sizing:border-box}
@@ -3580,6 +3599,7 @@ html[data-theme="light"] .arpv.pvpill{background:var(--fill)}
 .arstr .lbgap{border-top:0;color:var(--arm)}
 .arstr .mecard{background:var(--fill)!important;border:0!important;border-radius:18px}
 .arstr .mecard .pos{font-family:inherit;font-weight:800;color:var(--fg)}
+.arstr .mecard .top{margin-bottom:12px}.arstr .mecard .rank-name{line-height:1.25}
 .arstr .mecard .stat-v{white-space:normal;overflow-wrap:anywhere}
 .arstr .lbnote{background:var(--fill);border:0;border-radius:14px;color:var(--arm)}
 /* ==== END arena ==== */
@@ -4194,13 +4214,13 @@ window.__splT = performance.now();
   <div class="rfpr" id="rfPr" hidden aria-live="polite"></div>
   <div class="rfring"><svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="118" class="rfbg"/><circle cx="140" cy="140" r="118" class="rfarc" id="rfArc"/><circle cx="140" cy="140" r="78" class="rfin"/></svg>
     <div class="rfc"><b id="rfTime" role="timer">0:00</b><span id="rfOf"></span></div></div>
-  <div class="rfbtns"><button class="chip" data-act="restMinus" aria-label="15 seconds less">−15 s</button><button class="chip" data-act="restPlus" aria-label="15 seconds more">+15 s</button></div>
+  <div class="rfbtns"><button class="chip" data-act="restMinus" aria-label="15 seconds less">−15 s</button><button class="chip rmute" data-act="restMute" id="rfMute"></button><button class="chip" data-act="restPlus" aria-label="15 seconds more">+15 s</button></div>
   <div class="rfnext"><span id="rfNextL">Up next</span><b id="rfNext"></b><span class="rfn2" id="rfNext2"></span></div>
   <button class="btn" data-act="restSkip" id="rfSkip">Skip rest</button>
 </section>
 <aside id="restbar" hidden aria-label="Rest timer" data-act="restShow">
   <div class="restrow"><button class="restopen" data-act="restShow" id="rbOpen" aria-label="Show the rest timer"><span class="muted small" id="rbL">Rest</span><span class="restv" id="restlabel">0:00</span></button>
-    <div class="restbtns"><button class="chip" data-act="restMinus" id="rbMinus" aria-label="15 seconds less">−15</button><button class="chip" data-act="restPlus" id="rbPlus" aria-label="15 seconds more">+15</button><button class="skip" data-act="restSkip" id="rbSkip">Skip</button></div></div>
+    <div class="restbtns"><button class="chip rmute" data-act="restMute" id="rbMute"></button><button class="chip" data-act="restMinus" id="rbMinus" aria-label="15 seconds less">−15</button><button class="chip" data-act="restPlus" id="rbPlus" aria-label="15 seconds more">+15</button><button class="skip" data-act="restSkip" id="rbSkip">Skip</button></div></div>
   <div class="track"><div class="fill" id="restfill"></div></div></aside>
 <input type="file" id="importFile" accept=".csv,text/csv" hidden data-change="import">
 <input type="file" id="profileFile" accept=".json,application/json" hidden data-change="profileFile">
@@ -4328,6 +4348,35 @@ const speedOf = (s) => (s.km && s.min ? s.km / (s.min / 60) : null);
 const helpOf = (s, id) => (s.help != null ? s.help : isAssist(id) ? s.kg : 0); // the kilos of help in an assisted set
 const fmtSet = (s, id) => !isWeightSet(s) ? fmtCardio(s) : (isWarm(s) ? 'Warm-up ' : '') + (helpOf(s, id) > 0 ? '−' + fmtNum(helpOf(s, id)) + ' kg' : s.kg > 0 && s.help == null ? fmtNum(s.kg) + ' kg' : 'BW') + ' × ' + s.reps;
 const SET_TYPES = ['normal', 'warmup', 'drop', 'failure'];
+/* ---- left and right (0.71) ----
+   A set can belong to one side (x.side 'L' or 'R'), for lifts with one arm or one leg at a time. No side means both, as always.
+   Left and right are the two halves of one set: they share a number, count as one hard set together, and you rest after the second.
+   state.exSides[exercise]: 0 off, 1 the side button is on the sets, 2 every set is split in left and right. Not chosen: 1 when the name says one side at a time */
+const setsN = (xs) => { let b = 0, l = 0, r = 0; xs.forEach((x) => { if (x.side === 'L') l++; else if (x.side === 'R') r++; else b++; }); return b + Math.max(l, r); }; // how many sets: a left and a right are one
+const setNo = (xs, i) => { const w = isWarm(xs[i]); let b = 0, l = 0, r = 0; for (let k = 0; k <= i; k++) { const x = xs[k]; if (isWarm(x) !== w) continue; if (x.side === 'L') l++; else if (x.side === 'R') r++; else b++; } const q = xs[i].side; return b + (q === 'L' ? l : q === 'R' ? r : Math.max(l, r)); }; // the number a set wears
+const sideTag = (q) => (q === 'L' ? L('L', 'V') : q === 'R' ? L('R', 'H') : '');
+const sideWord = (q) => (q === 'L' ? L('left', 'venstre') : q === 'R' ? L('right', 'højre') : '');
+const setSideTxt = (x) => (x.side ? ' ' + sideTag(x.side) : '');
+const oneSided = (id) => /(single|one)[- ](arm|leg|hand)|split squat|(en|ét|et)[- ]?(arms|bens|arm|ben)\b|enkeltarm/i.test((exById(id) || {}).name || '');
+const sideMode = (id) => (isCardio(id) ? 0 : (state.exSides || {})[id] ?? (oneSided(id) ? 1 : 0));
+const nextSide = (xs, i) => { const cur = xs[i].side || null, pr = xs[i - 1], o = pr && pr.side === 'L' && !isWarm(pr) === !isWarm(xs[i]) ? ['R', 'L', null] : ['L', 'R', null]; return o[(o.indexOf(cur) + 1) % 3]; }; // a tap: left, right, both. After a left set it starts with right
+const putSide = (x, q) => { if (q) x.side = q; else delete x.side; };
+const mergeSides = (xs) => xs.filter((x, i) => !(x.side === 'R' && xs.some((y, k) => y.side === 'L' && !isWarm(y) === !isWarm(x) && setNo(xs, k) === setNo(xs, i)))).map((x) => { const y = { ...x }; delete y.side; return y; }); // back to sets for both sides
+const sideBtn = (xs, i, act, ei) => { const q = xs[i].side, n = setNo(xs, i); return `<button class="sideb${q ? ' on' : ''}" data-act="${act}" data-e="${ei}" data-s="${i}" aria-label="${L(`Set ${n}: ${q ? sideWord(q) : 'both sides'}. Tap to change side`, `Sæt ${n}: ${q ? sideWord(q) : 'begge sider'}. Tryk for at skifte side`)}"><span>${q ? sideTag(q) : L('L/R', 'V/H')}</span></button>`; };
+const setWord = (e, si) => (e.sets.some((x) => x.side) ? setNo(e.sets, si) + (e.sets[si].side ? ' ' + sideWord(e.sets[si].side) : '') : String(si + 1)); // "2 left" in the texts about the next set
+function sideRows(exId, n, last = []) { // the open working sets a workout starts with: laid out by side as last time
+  const m = sideMode(exId), type = (i, q) => (last.find((x, k) => (!q || !x.side || x.side === q) && setNo(last, k) === i + 1) || {}).type, mk = (i, q) => ({ ...emptySet(exId, type(i, q)), ...(q ? { side: q } : {}) });
+  if (m === 2) return Array.from({ length: n }, (_, i) => [mk(i, 'L'), mk(i, 'R')]).flat();
+  if (m === 1 && last.some((x) => x.side)) { const o = last.filter((x, k) => setNo(last, k) <= n).map((x) => ({ ...emptySet(exId, x.type), ...(x.side ? { side: x.side } : {}) })); while (setsN(o) < n) o.push(emptySet(exId)); return o; }
+  return Array.from({ length: n }, (_, i) => mk(i));
+}
+function sideSheetHtml(ei) {
+  const e = state.active && state.active.ex[ei]; if (!e) return ''; const on = sideMode(e.exId) > 0, open = e.sets.some((x) => !x.done && !x.side && !isWarm(x));
+  return `<h2 id="mt">${L('Left and right', 'Venstre og højre')}</h2><p>${L('For one arm or one leg at a time. Tap L/R by a set to choose its side. Left and right count as one set together, and you rest after the second.', 'Til én arm eller ét ben ad gangen. Tryk på V/H ved et sæt for at vælge side. Venstre og højre tæller som ét sæt tilsammen, og pausen kommer efter den anden side.')}</p>
+    <div class="list"><label class="row" for="sideShow"><span class="row-main">${L('Choose a side on each set', 'Vælg side på hvert sæt')}</span><button class="switch" role="switch" id="sideShow" aria-checked="${on}" data-act="sideShow" data-e="${ei}" aria-label="${L('Choose a side on each set', 'Vælg side på hvert sæt')}"></button></label></div>
+    ${open ? `<button class="btn" data-act="sideSplit" data-e="${ei}" id="sideSplit">${L('Split into left and right', 'Del i venstre og højre')}</button>` : ''}
+    <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
+}
 const TYPE_TAG = { warmup: 'W', drop: 'D', failure: 'F' };
 const TYPE_NAME = { normal: 'working set', warmup: 'warm-up', drop: 'drop set', failure: 'to failure' };
 const typeName = (t) => L(TYPE_NAME[t], { normal: 'arbejdssæt', warmup: 'opvarmning', drop: 'dropsæt', failure: 'til failure' }[t]);
@@ -4963,7 +5012,7 @@ function baseState() {
     goal: null,
     friends: [],
     notes: [], noteKeys: {}, notesSeen: 0, goals: [],
-    exNotes: {}, exStep: {}, breaks: [], cards: [],
+    exNotes: {}, exSides: {}, exStep: {}, breaks: [], cards: [],
     badges: {}
   });
 }
@@ -5027,6 +5076,7 @@ function migrate(s) {
     if (!Array.isArray(s.goals)) s.goals = [];
     if (s.notesSeen === undefined) s.notesSeen = 0;
     if (!s.exNotes) s.exNotes = {};
+    if (!s.exSides || typeof s.exSides !== 'object') s.exSides = {}; // 0.71
     if (!s.exStep) s.exStep = {};
     s.cards = (Array.isArray(s.cards) ? s.cards : []).map(cardOk).filter(Boolean).slice(-200); // friends' cards, 0.61
     s.breaks = (Array.isArray(s.breaks) ? s.breaks : []).filter((p) => p && PAUSE_WHY[p.why] && Number.isFinite(p.from) && (p.to == null || (Number.isFinite(p.to) && p.to >= p.from))); // 0.60
@@ -5127,8 +5177,8 @@ const restWarm = () => state.settings.rest.warm ?? 60;
 const restAfter = (e, s) => (isWarm(s) && restWarm() ? Math.min(restWarm(), restFor(e.exId)) : restFor(e.exId));
 function lastSets(exId) {
   for (let i = state.history.length - 1; i >= 0; i--) {
-    const e = state.history[i].ex.find((x) => x.exId === exId);
-    if (e && e.sets.length) return e.sets;
+    const of = state.history[i].ex.filter((x) => x.exId === exId && x.sets.length); if (!of.length) continue;
+    if (of.length === 1) return of[0].sets; const b = bestSet(of.flatMap((x) => x.sets), exId); return (of.find((x) => x.sets.includes(b)) || of[0]).sets; // 0.71: the same lift twice in one workout: the time you were strongest
   }
   return null;
 }
@@ -5137,7 +5187,10 @@ function prevSet(e, si, prev = lastSets(e.exId)) {
   if (!prev || !prev.length) return null;
   if (isCardio(e.exId)) return prev[Math.min(si, prev.length - 1)];
   const w = isWarm(e.sets[si]), of = prev.filter((x) => isWarm(x) === w); if (!of.length) return w ? prev[Math.min(si, prev.length - 1)] : null; // your first warm-up starts from last time's set
-  return of[Math.min(e.sets.slice(0, si).filter((x) => isWarm(x) === w).length, of.length - 1)];
+  const q = e.sets[si].side, mine = e.sets.slice(0, si).filter((x) => isWarm(x) === w); // 0.71: left is compared with left, right with right
+  if (q) { const same = of.filter((x) => x.side === q), n = mine.filter((x) => x.side === q).length; if (same.length) return same[Math.min(n, same.length - 1)]; return of[Math.min(n, of.length - 1)]; }
+  if (of.some((x) => x.side)) { const k = of.findIndex((x, i) => setNo(of, i) === setsN(mine) + 1); return of[k < 0 ? of.length - 1 : k]; } // sides last time, both now: the same set number
+  return of[Math.min(mine.length, of.length - 1)];
 }
 function clampNext(r) { if (!r) return; if (!r.days.length || r.next >= r.days.length || r.next < 0) r.next = 0; if (r.mode === 'cycle') restPassed(r); }
 // a rest day in a cycle is over when its day is over: r.rest is the day it began (the day after your last workout, or the day you chose it)
@@ -5686,7 +5739,7 @@ function vToday() {
   let card = '';
   if (a) {
     card = ticket(`<div class="hero-label">${L('In progress · started', 'I gang · startet')} ${new Date(a.start).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' })}</div><h2 class="hero-day">${esc(a.name)}</h2>`,
-      `<button class="btn" data-act="resume">${L('Resume workout', 'Fortsæt træning')}</button>`);
+      `<button class="btn" data-act="resume">${L('Resume workout', 'Fortsæt træning')}</button>`, '', true); // 0.71: as wide as Start workout
   } else {
     const nd = nextDay();
     if (!nd) {
@@ -5694,7 +5747,7 @@ function vToday() {
         `<button class="btn" data-act="${state.routines.length ? 'splitMenu' : 'newRoutine'}">${state.routines.length ? L('Choose a split', 'Vælg et split') : L('Create a split', 'Opret et split')}</button>`);
     } else {
       const r = nd.r;
-      const where = r.mode === 'cycle' ? (nd.index >= 0 ? L(`Day ${nd.index + 1} of`, `Dag ${nd.index + 1} af`) : L('Next in', 'Næste i')) : WEEKDAYS[todayIndex()] + L(' in', ' i');
+      const where = r.mode === 'cycle' ? (nd.index >= 0 ? L(`Day ${nd.index + 1} of`, `Dag ${nd.index + 1} af`) : L('Next in', 'Næste i')) : L(WEEKDAYS[todayIndex()] + ' in', rcap(PT_DAY_DA[todayIndex()]) + ' i');
       const meta = (tail) => `<div class="herometa"><span class="hero-where">${where}</span>${splitMenuHtml()}${tail ? `<span>· ${tail}</span>` : ''}</div>`;
       if (!r.days.length) {
         card = ticket(`${nextLbl}<h2 class="hero-day">${L('No days yet', 'Ingen dage endnu')}</h2>${meta('')}`, `<button class="btn" data-act="openRoutine" data-id="${r.id}">${L('Add days', 'Tilføj dage')}</button>`);
@@ -5829,7 +5882,7 @@ function setVal(e, si) { // what a set shows: typed values, else last time's
 function nextSetText() { // the next set, for the mini bar during a rest
   const a = state.active; if (!a) return '';
   { const at = openAt(a);
-    if (at) { const [ei, si] = at, e = a.ex[ei], v = isCardio(e.exId) ? '' : setVal(e, si); return L(`${exName(e.exId)}, set ${si + 1}${v ? ' · ' + v : ''}`, `${exName(e.exId)}, sæt ${si + 1}${v ? ' · ' + v : ''}`); } }
+    if (at) { const [ei, si] = at, e = a.ex[ei], v = isCardio(e.exId) ? '' : setVal(e, si); return L(`${exName(e.exId)}, set ${setWord(e, si)}${v ? ' · ' + v : ''}`, `${exName(e.exId)}, sæt ${setWord(e, si)}${v ? ' · ' + v : ''}`); } }
   return L('All sets done · finish when ready', 'Alle sæt er lavet · afslut, når du er klar');
 }
 function historySheetHtml(exId) { // the last sessions of one exercise, opened from inside a workout
@@ -5838,7 +5891,7 @@ function historySheetHtml(exId) { // the last sessions of one exercise, opened f
   const best = cardio ? null : bestSet(ss.flatMap((q) => q.sets), exId);
   const r = RANK_STD[exId] && rankReady() ? rankOf(exId) : null;
   const rows = ss.slice(-5).reverse().map((q) => `<div class="hs"><span class="d">${new Date(q.t).toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'short' })}</span>
-    <span class="v">${q.sets.filter((x) => !isWarm(x)).map((x) => esc(cardio ? fmtCardio(x) : fmtSet(x, exId).replace(' kg', ''))).join('<br>') || '—'}</span></div>`).join('');
+    <span class="v">${q.sets.filter((x) => !isWarm(x)).map((x) => esc(cardio ? fmtCardio(x) : fmtSet(x, exId).replace(' kg', '') + setSideTxt(x))).join('<br>') || '—'}</span></div>`).join('');
   return `<h2 id="mt">${esc(exName(exId))}</h2>
     <div class="stats" style="grid-template-columns:repeat(2,1fr)"><div><div class="muted small">${best && best.kg > 0 ? L('Best estimated 1RM', 'Bedste anslåede 1RM') : L('Sessions', 'Træninger')}</div><div class="stat-v">${best && best.kg > 0 ? fmtE1(best) : ss.length}</div></div>
       ${r && !r.none ? `<div><div class="muted small">Rank</div><div class="stat-v" style="font-family:inherit;color:${tierInk(r.t)}">${esc(rankName(r))}</div></div>` : ''}</div>
@@ -5885,7 +5938,7 @@ const isSugg = (s, k) => !s.done && Array.isArray(s.sugg) && s.sugg.includes(k);
 const cellLabel = (base, sug) => base + (sug ? ', ' + L('suggested', 'foreslået') : '');
 const phSugg = (ph) => /\d|^BW$/.test(ph); // a number or BW, not the unit's name
 function setCell(st, k, ei, si, val, ph, max, name) {
-  const own = isSugg(st, k), empty = val === '' || val == null, base = `${L('Set', 'Sæt')} ${si + 1} ${name}`, pad = k === 'reps' ? 'numeric' : 'decimal';
+  const own = isSugg(st, k), empty = val === '' || val == null, base = `${L('Set', 'Sæt')} ${st.side ? setNo(state.active.ex[ei].sets, si) + ' ' + sideWord(st.side) : si + 1} ${name}`, pad = k === 'reps' ? 'numeric' : 'decimal';
   return `<input class="num${own ? ' sug' : ''}" inputmode="${padOn() ? 'none' : pad}" data-pad="${pad}" autocomplete="off" maxlength="${max}" data-input="${k}" data-e="${ei}" data-s="${si}" value="${esc(val)}" placeholder="${ph}" data-l="${esc(base)}" aria-label="${esc(cellLabel(base, empty ? phSugg(ph) : own))}">`;
 }
 function setInput(el) { // typed in a cell: it is yours now, also when it is the suggested number
@@ -5923,10 +5976,10 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
       const best = cardio ? null : bestSet(cleanSets(e)), pr = e.sets.some((x, si) => recs.has(ei + '-' + si));
       h += `<button class="exfold ex card done" id="ex-${ei}" data-act="unfold" data-e="${ei}" aria-label="${esc(exName(e.exId))}, ${L('done', 'færdig')}${pr ? ', ' + L('new record', 'ny rekord') : ''}. ${L('Tap to show sets', 'Tryk for at se sættene')}">${exProgHtml(a, ei)}
         <span class="nm"><span class="okmark">${svg('<path d="M20 6 9 17l-5-5"/>', 14, 2)}</span><span>${esc(exName(e.exId))}</span></span>
-        <span class="mono">${pr ? `<span class="fpr">${prFlame(true, 15)}</span>` : ''}${e.sets.length} ${e.sets.length === 1 ? L('set', 'sæt') : L('sets', 'sæt')}${best ? ', ' + esc((best.kg > 0 ? fmtNum(best.kg) : 'BW') + ' × ' + best.reps) : cardio ? ', ' + esc(fmtCardio(cardioTotal(cleanSets(e)))) : ''}</span></button>`;
+        <span class="mono">${pr ? `<span class="fpr">${prFlame(true, 15)}</span>` : ''}${setsN(e.sets)} ${setsN(e.sets) === 1 ? L('set', 'sæt') : L('sets', 'sæt')}${best ? ', ' + esc((best.kg > 0 ? fmtNum(best.kg) : 'BW') + ' × ' + best.reps) : cardio ? ', ' + esc(fmtCardio(cardioTotal(cleanSets(e)))) : ''}</span></button>`;
       return;
     }
-    const n = e.sets.length; const setsTxt = `${n} ${n === 1 ? L('set', 'sæt') : L('sets', 'sæt')}`;
+    const n = setsN(e.sets); const setsTxt = `${n} ${n === 1 ? L('set', 'sæt') : L('sets', 'sæt')}`;
     const restTxt = restOn ? (nextEx && e.ss && nextEx.ss === e.ss ? L('rest after superset', 'pause efter supersæt') : L('rest ', 'pause ') + restWords(restFor(e.exId))) : L('rest off', 'pause slået fra');
     const meta = cardio ? `<span class="wk-sub">${setsTxt}, ${L('cardio', 'kondition')}</span>`
       : `<button class="wk-sub link-muted" data-act="openRest" aria-label="${esc(setsTxt + ', ' + restTxt)}. ${L('Change rest', 'Ret pausen')}">${setsTxt}, ${restTxt}</button>`;
@@ -5936,7 +5989,7 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
       ${allOpt(e) ? `<span class="wk-opt">${L('Optional exercise', 'Valgfri øvelse')}</span>` : ''}${meta}${linked ? `<span class="wk-sub pos">${L('Superset with', 'Supersæt med')} ${esc(partners)}</span>` : ''}</div>
       <span class="wk-hr">${allDone ? `<button class="x wk-foldb" data-act="fold" data-e="${ei}" aria-label="${L('Fold', 'Fold sammen')} ${esc(exName(e.exId))}">${svg('<path d="M6 15l6-6 6 6"/>', 22, 1.8)}</button>` : ''}${rk && !rk.none && rk.t != null ? `<span class="exrank">${krank(rk)}</span>` : ''}<button class="x wk-more" data-act="exMenu" data-e="${ei}" aria-label="${L('Options for', 'Valg for')} ${esc(exName(e.exId))}">${ICON.more}</button></span></div>
       <div class="exhow">${exImgHtml(e.exId, 'in-card')}<button class="x" data-act="howTo" data-id="${esc(e.exId)}" aria-label="${L('How to do', 'Sådan laver du')} ${esc(exName(e.exId))}">${HOW_ICON(20)}</button></div>${e.note ? `<button class="exnote" data-act="editNote" data-e="${ei}" aria-label="${L('Edit note', 'Ret note')}">${ICON.note}<span>${esc(e.note)}</span></button>` : ''}`;
-    const chk = (st, si) => { const r = recs.has(ei + '-' + si); return `<button class="check${st.done ? ' on' : ''}${r ? ' pr' : ''}" id="chk-${ei}-${si}" data-act="toggleSet" data-e="${ei}" data-s="${si}" aria-pressed="${!!st.done}" aria-label="${L('Complete set', 'Færdig med sæt')} ${si + 1}${r ? ', ' + L('new record', 'ny rekord') : ''}">${r ? prCheck() : WK_CHECK}</button>`; };
+    const chk = (st, si) => { const r = recs.has(ei + '-' + si); return `<button class="check${st.done ? ' on' : ''}${r ? ' pr' : ''}" id="chk-${ei}-${si}" data-act="toggleSet" data-e="${ei}" data-s="${si}" aria-pressed="${!!st.done}" aria-label="${L('Complete set', 'Færdig med sæt')} ${st.side ? setWord(e, si) : si + 1}${r ? ', ' + L('new record', 'ny rekord') : ''}">${r ? prCheck() : WK_CHECK}</button>`; };
     const nextSi = ei === cur ? at[1] : -1;
     const optLine = (st, si) => (st.opt && !allOpt(e) && !(si && e.sets[si - 1].opt) ? `<div class="optline">${L('Optional', 'Valgfri')}</div>` : ''); // a whole optional exercise says so under its name
     if (cardio) {
@@ -5953,15 +6006,15 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
         if (sp) h += `<div class="muted small mono wk-speed">${fmtNum(Math.round(sp * 10) / 10)} ${L('km/h average', 'km/t i snit')}</div>`;
       });
     } else {
-      h += `<div class="set-grid set-head"><span>${L('Set', 'Sæt')}</span><span>${L('Previous', 'Sidst')}</span><span>${isAssist(e.exId) ? '−kg' : eqOf(e.exId) === 'Bodyweight' ? '+kg' : 'kg'}</span><span>Reps</span><span></span></div>`;
-      let work = 0;
+      const sd = sideMode(e.exId) > 0 || e.sets.some((x) => x.side); // 0.71: a left/right button by the number
+      h += `<div class="set-grid set-head${sd ? ' sd' : ''}"><span>${L('Set', 'Sæt')}</span><span>${L('Previous', 'Sidst')}</span><span>${isAssist(e.exId) ? '−kg' : eqOf(e.exId) === 'Bodyweight' ? '+kg' : 'kg'}</span><span>Reps</span><span></span></div>`;
       e.sets.forEach((st, si) => {
         const p = prevSet(e, si, prev);
-        const type = st.type || 'normal'; if (type !== 'warmup') work++;
+        const type = st.type || 'normal', no = setNo(e.sets, si);
         const kgVal = st.done && parseNum(st.kg) !== null ? fmtKg(parseNum(st.kg)) : st.kg;
         const pv = p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') + ' × ' + p.reps : '–';
         const rec = recs.get(ei + '-' + si);
-        h += optLine(st, si) + `<div class="set-grid${st.done ? ' isdone' : ''}${rec ? ' prset' : ''}${si === nextSi ? ' nextset' : ''}"><button class="stype ${type}" data-act="setType" data-e="${ei}" data-s="${si}" aria-label="${L(`Set ${si + 1}: ${TYPE_NAME[type]}. Tap to change type`, `Sæt ${si + 1}: ${typeName(type)}. Tryk for at skifte type`)}">${TYPE_TAG[type] || work}</button>
+        h += optLine(st, si) + `<div class="set-grid${sd ? ' sd' : ''}${st.done ? ' isdone' : ''}${rec ? ' prset' : ''}${si === nextSi ? ' nextset' : ''}">${sd ? '<span class="stw">' : ''}<button class="stype ${type}" data-act="setType" data-e="${ei}" data-s="${si}" aria-label="${L(`Set ${si + 1}: ${TYPE_NAME[type]}. Tap to change type`, `Sæt ${si + 1}: ${typeName(type)}. Tryk for at skifte type`)}">${TYPE_TAG[type] || no}</button>${sd ? sideBtn(e.sets, si, 'setSide', ei) + '</span>' : ''}
           <span class="wk-prev">${esc(pv)}${rec ? `<b class="prmk">${esc(rec.diff)}</b>` : ''}</span>
           ${setCell(st, 'kg', ei, si, kgVal, p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') : !prev && e.kg > 0 && type !== 'warmup' ? fmtNum(e.kg) : eqOf(e.exId) === 'Bodyweight' ? 'BW' : 'kg', 7, isAssist(e.exId) ? L('help in kg', 'hjælp i kg') : eqOf(e.exId) === 'Bodyweight' ? L('added weight in kg, empty for bodyweight', 'ekstra vægt i kg, tom for kropsvægt') : L('weight in kg', 'vægt i kg'))}
           ${setCell(st, 'reps', ei, si, st.reps, p && isWeightSet(p) ? p.reps : 'reps', 3, 'reps')}
@@ -5981,7 +6034,7 @@ function cleanSets(e) {
   if (isCardio(e.exId)) {
     return e.sets.filter((s) => s.done).map((s) => ({ min: parseNum(s.min), km: parseNum(s.km), inc: parseNum(s.inc), ...(s.at != null ? { at: s.at } : {}) })).filter((s) => s.min !== null && s.min > 0);
   }
-  return e.sets.filter((s) => s.done).map((s) => { const o = { kg: parseNum(s.kg), reps: parseNum(s.reps) }; if (s.type && s.type !== 'normal') o.type = s.type; if (s.at != null) o.at = s.at; return o; })
+  return e.sets.filter((s) => s.done).map((s) => { const o = { kg: parseNum(s.kg), reps: parseNum(s.reps) }; if (s.type && s.type !== 'normal') o.type = s.type; if (s.side) o.side = s.side; if (s.at != null) o.at = s.at; return o; })
     .filter((s) => s.kg !== null && s.reps !== null && s.reps >= 1);
 }
 function summarize(a) {
@@ -6187,9 +6240,9 @@ const optN = (e) => Math.max(0, Math.min(e.opt || 0, e.sets));
 const optTxt = (n, all, short) => (n >= all ? (short ? L('Optional', 'Valgfri') : L('optional exercise', 'valgfri øvelse')) : n === 1 ? L('1 optional', '1 valgfrit') : L(`${n} optional`, `${n} valgfri`));
 const optWords = (e, short) => optTxt(optN(e), e.sets, short);
 const optWork = (e) => e.sets.filter((x) => !isWarm(x)); // the working sets of an exercise in a workout
-const markOpt = (sets, n) => { const w = sets.filter((x) => !isWarm(x)); w.forEach((x, i) => { if (i >= w.length - n) x.opt = true; else delete x.opt; }); return sets; };
+const markOpt = (sets, n) => { const w = sets.filter((x) => !isWarm(x)), N = setsN(w); w.forEach((x, i) => { if (setNo(w, i) > N - n) x.opt = true; else delete x.opt; }); return sets; };
 const allOpt = (e) => { const w = optWork(e); return w.length > 0 && w.every((x) => x.opt); }; // the whole exercise is optional
-const optCount = (e) => optWork(e).filter((x) => x.opt).length;
+const optCount = (e) => setsN(optWork(e).filter((x) => x.opt));
 const setsNeeded = (e) => e.sets.filter((x) => !x.opt || x.done).length;
 function openAt(a) { // the set you are at: [exercise, set], or null. An optional set is passed over once you have moved on to a later exercise
   let last = -1; a.ex.forEach((e, i) => { if (e.sets.some((x) => x.done)) last = i; });
@@ -6198,7 +6251,7 @@ function openAt(a) { // the set you are at: [exercise, set], or null. An optiona
 }
 function optSheetHtml() {
   const o = ui.optFor, wk = o.w === 'workout', e = wk ? state.active && state.active.ex[o.i] : (dayById(ui.dayId) || { ex: [] }).ex[o.i]; if (!e) return '';
-  const all = wk ? optWork(e).length : e.sets, cur = wk ? optCount(e) : optN(e);
+  const all = wk ? setsN(optWork(e)) : e.sets, cur = wk ? optCount(e) : optN(e);
   const row = (n) => `<button class="row" data-act="optSet" data-n="${n}" aria-pressed="${n === cur}"><span class="row-main">${!n ? L('No, all sets count', 'Nej, alle sæt tæller med') : n === all ? L('The whole exercise', 'Hele øvelsen') : n === 1 ? L('The last set', 'Det sidste sæt') : L(`The last ${n} sets`, `De sidste ${n} sæt`)}</span><span class="right">${n === cur ? ICON.check : ''}</span></button>`;
   return `<h2 id="mt">${L('Optional', 'Valgfri')}</h2><p>${esc(exName(e.exId))}. ${L('Skipped optional sets do not count as missing.', 'Valgfri sæt, du springer over, tæller ikke som manglende.')}</p>
     <div class="list" id="optList">${Array.from({ length: all + 1 }, (_, n) => row(n)).join('')}</div>
@@ -6229,7 +6282,7 @@ function swapEx(i, id) {
   const a = state.active, old = a && a.ex[i]; if (!old || !exById(id)) return;
   const all = old.sets, done = all.filter((x) => x.done), open = all.filter((x) => !x.done), cd = isCardio(id), was = a.changed;
   const nw = { exId: id, min: cd ? 0 : old.min || 8, max: cd ? 0 : old.max || 12, ss: old.ss || null, note: (state.exNotes || {})[id] || '',
-    sets: (open.length ? open : all.slice(0, 1)).map((x) => ({ ...emptySet(id, x.type), ...(x.opt ? { opt: true } : {}) })) };
+    sets: ((q) => (sideMode(id) ? q : mergeSides(q)))(open.length ? open : all.slice(0, 1)).map((x) => ({ ...emptySet(id, x.type), ...(x.opt ? { opt: true } : {}), ...(x.side ? { side: x.side } : {}) })) }; // 0.71: a lift for both sides takes a left and a right set as one
   const move = (from, by) => { // the cards you opened and the running rest are kept by place in the list
     const o = {}; Object.keys(ui.openEx || {}).forEach((k) => { o[Number(k) >= from ? Number(k) + by : k] = true; }); ui.openEx = o; if (a.restEx >= from) a.restEx += by; };
   if (done.length) { old.sets = done; a.ex.splice(i + 1, 0, nw); move(i + 1, 1); } else a.ex[i] = nw;
@@ -6466,9 +6519,11 @@ function vLift() {
   const tab = ui.liftTab || 'graph';
   const rk = RANK_STD[id] && rankReady() ? rankOf(id) : null;
   const mm = exMuscles(id); const mus = mm ? [...mm.main, ...mm.help.filter((m) => !mm.main.includes(m))].map(mName).map((m, i) => (i ? m.toLowerCase() : m)).join(', ') : (x ? mName(x.muscle) : '');
-  const setsTxt = (sets) => sets.filter((y) => !isWarm(y)).map((y) => (y.kg > 0 ? (as ? '−' : '') + fmtNum(y.kg) : 'BW') + ' × ' + y.reps).join(', ') || '—';
+  const setsRow = (list) => list.map((y) => (y.kg > 0 ? (as ? '−' : '') + fmtNum(y.kg) : 'BW') + ' × ' + y.reps).join(', ');
+  const setsTxt = (sets) => { const o = sets.filter((y) => !isWarm(y)); if (!o.some((y) => y.side)) return esc(setsRow(o)) || '—'; // 0.71: each side on its own line
+    return [['L'], ['R'], [undefined]].map(([q]) => [q, o.filter((y) => y.side === q)]).filter(([, l]) => l.length).map(([q, l]) => `${q ? `<span class="muted">${sideTag(q)}</span> ` : ''}${esc(setsRow(l))}`).join('<br>'); };
   const dayTxt = (t) => new Date(t).toLocaleDateString(LOC(), { day: 'numeric', month: 'long', ...(new Date(t).getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
-  const rowsOf = (list) => list.map((q) => `<div class="lfrow"><span>${esc(dayTxt(q.t))}</span><span class="v">${esc(setsTxt(q.sets))}</span></div>`).join('');
+  const rowsOf = (list) => list.map((q) => `<div class="lfrow"><span>${esc(dayTxt(q.t))}</span><span class="v">${setsTxt(q.sets)}</span></div>`).join('');
   const tabs = [['graph', L('Graph', 'Graf')], ['history', L('History', 'Historik')], ['records', L('Records', 'Rekorder')]];
   let h = `<main class="screen lf2"><div class="lfbar">${backHtml(backLabel(L('Progress', 'Fremgang')))}<button class="x lfmore" data-act="liftMenu" aria-label="${L('More', 'Mere')}">${ICON.more}</button></div>
     <header class="lfhead"><div class="lftr"><h1 class="title">${esc(x ? x.name : L('Exercise', 'Øvelse'))}</h1>${rk && !rk.none && rk.t != null ? krank(rk) : ''}</div><div class="lfsub">${esc(mus)}</div></header>
@@ -6503,6 +6558,7 @@ function vLift() {
     const t = nextTarget(id);
     if (t) h += `<div class="lfnext" id="nextSession">${t.stall ? L('Stalled. Try', 'Står stille. Prøv') : L('Next time:', 'Næste gang:')} <b>${esc(fmtTarget(t))}</b>. ${esc(t.why)}</div>`;
     h += ss.length ? `<h2 class="lfh">${L('Latest', 'Seneste')}</h2>${rowsOf(ss.slice(-3).reverse())}` : `<div class="empty lfempty">${L('No sessions yet.', 'Ingen træninger endnu.')}</div>`;
+    h += sideCmpHtml(id, ss);
     if (HOW[id]) h += `<h2 class="lfh">${L('How to do it', 'Sådan gør du')}</h2>${howHtml(id)}`;
   } else if (tab === 'history') {
     h += ss.length ? `<h2 class="lfh">${L('All sessions', 'Alle træninger')}, ${ss.length}</h2>${rowsOf(ss.slice(-40).reverse())}` : `<div class="empty lfempty">${L('No sessions yet.', 'Ingen træninger endnu.')}</div>`;
@@ -6514,6 +6570,17 @@ function vLift() {
       ${liftRankHtml(id)}${liftInsightsHtml(id)}${exImgHtml(id, 'on-page')}`;
   }
   return h + '</main>';
+}
+function sideTarget(e, q, t) { // 0.71: the target follows your stronger side, so the weaker one gets its own: a rep more, or a step up when it has reached the top of the range
+  if (!q || t.start || t.back || t.stall || t.deload || t.help) return t; const work = (lastSets(e.exId) || []).filter((x) => isWeightSet(x) && !isWarm(x)), own = work.filter((x) => x.side === q); if (!own.length) return t;
+  const top = Math.max(...own.map((x) => x.kg)); if (top >= Math.max(...work.map((x) => x.kg))) return t;
+  const reps = Math.min(...own.filter((x) => x.kg === top).map((x) => x.reps)), max = e.max || 12; return reps >= max ? { kg: Math.round((top + (exStep(e.exId) || 2.5)) * 100) / 100, reps: e.min || 8 } : { kg: top, reps: reps + 1 };
+}
+function sideCmpHtml(id, ss) { // 0.71: your best set on each side in the last 12 weeks, and which side is ahead
+  const xs = ss.filter((q) => q.t >= Date.now() - 84 * DAY).flatMap((q) => q.sets), b = ['L', 'R'].map((q) => bestSet(xs.filter((x) => x.side === q), id)); if (!b[0] || !b[1]) return '';
+  const e = b.map((x) => (isAssist(id) || !(x.kg > 0) ? 0 : e1(x, id))), d = e[0] > 0 && e[1] > 0 ? Math.round((Math.max(...e) / Math.min(...e) - 1) * 100) : null, up = e[0] > e[1] ? 'L' : 'R', cap = (t) => t[0].toUpperCase() + t.slice(1);
+  return `<section id="sideCmp"><h2 class="lfh">${L('Left and right', 'Venstre og højre')}</h2>${['L', 'R'].map((q, i) => `<div class="lfrow"><span>${cap(sideWord(q))}</span><span class="v">${esc(fmtSet(b[i], id))}</span></div>`).join('')}
+    ${d === null ? '' : `<p class="lfnote">${d < 3 ? L('Best set in the last 12 weeks. Your sides are even.', 'Bedste sæt i de sidste 12 uger. Dine sider er lige stærke.') : L(`Best set in the last 12 weeks. ${cap(sideWord(up))} is about ${d}% stronger.`, `Bedste sæt i de sidste 12 uger. ${cap(sideWord(up))} er cirka ${d}% stærkere.`)}</p>`}</section>`;
 }
 function liftInsightsHtml(id) { // the four facts that sat under Next session before 0.42: now under Records
   const t = nextTarget(id); if (!t) return '';
@@ -6594,7 +6661,7 @@ function vBody() {
       ${d.fatMode === 'manual' ? numField('fatManual', L('Body fat', 'Fedtprocent'), '%', d.fatManual, L('From a scan or caliper test', 'Fra en scanning eller fedttang'))
         : numField('waist', L('Waist', 'Talje'), 'cm', d.waist, L('At the belly button', 'Ved navlen')) + numField('neck', L('Neck', 'Hals'), 'cm', d.neck, L('Just below the Adam’s apple', 'Lige under adamsæblet')) + (d.sex === 'female' ? numField('hip', L('Hips', 'Hofter'), 'cm', d.hip, L('At the widest point', 'På det bredeste sted')) : '')}</section>
     <section class="list"><div class="label">${L('Results', 'Resultater')}</div><div id="bodyResults">${bodyResultsHtml()}</div>
-      <div class="muted small" style="padding-top:8px">${L(`BMI can’t tell muscle from fat, so it can read high if you lift.`, 'BMI kan ikke se forskel på muskler og fedt, så tallet kan blive højt, når du styrketræner.')}</div></section>
+      <div class="muted small" style="padding-top:8px">${L(`BMI can’t tell muscle from fat, so it can read high if you lift.`, 'BMI kan ikke se forskel på muskler og fedt, så tallet kan blive højt, når du styrketræner.')}</div>${medNote('muted small')}</section>
     <section><button class="btn" data-act="saveBody">${L('Save', 'Gem')}</button></section>
     <section class="list"><div class="headrow"><span class="label">${L('Progress photos', 'Fremskridtsbilleder')}</span><button class="link" style="min-height:32px" data-act="addPhoto">${L('+ Add photo', '+ Tilføj billede')}</button></div>
       ${photos.length ? `<div class="pgrid">${photos.slice().reverse().map((ph) => { const dt = new Date(ph.t).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: 'numeric' }); return `<button class="pthumb" data-act="openPhoto" data-id="${esc(ph.id)}" aria-label="${L(`Progress photo from ${dt}`, `Fremskridtsbillede fra ${dt}`)}"><img src="${esc(ph.data)}" alt=""><span>${dt}</span></button>`; }).join('')}</div>`
@@ -6922,10 +6989,12 @@ function profileFoldsHtml(favs) {
   return out;
 }
 
-/* Leaderboard. Until the server is live it shows example players (clearly marked) around your real rank;
-   leaderboard() is the one place the server's data will plug in. */
+/* Leaderboard. Until the server is live it shows example players (clearly marked) and your own real rank, but never a place:
+   nobody knows your place yet. leaderboard() and streakBoard() are where the server's data will plug in: preview false, with you
+   among the entries, me.pos (your place) and total. Then the places show by themselves. */
 const LB_NAMES = ['mikkel.lifts', 'sara_squats', 'jonas.pr', 'ida.strong', 'emil_benches', 'freja.deads', 'oliver.iron', 'clara.reps', 'noah_pulls', 'alma.gains', 'lucas.plates', 'ella.chalk', 'victor.barbell', 'sofie_lifts', 'william.racks', 'karla.press', 'magnus.heavy', 'anna.sets', 'oscar.grind', 'laura.pump', 'august.lift', 'maja.pr', 'carl.squat', 'nora.bench'];
-const LB_TOTAL = 48210;
+const lbNoPlace = () => L('Your place comes with the server', 'Din placering kommer med serveren');
+const lbPos = (lb, e) => (e.you && (lb.preview || !e.pos) ? '' : `<span class="arpos">#${fmtNum(e.pos)}</span> `); // no place for you among examples
 function lbRand(seed) { let x = (seed >>> 0) || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; }
 const scoreRank = (sc) => { const v = Math.max(0, Math.min(20.999, sc)); return { t: Math.floor(v / 3), div: Math.floor(v % 3) + 1 }; };
 function myLbScore(lift) {
@@ -6941,26 +7010,12 @@ function leaderboard(scope, lift) {
   if (scope === 'friends') { // a handful of example friends spread around you
     const base = me.score ?? 8;
     list = names.slice(0, 6).map((n, i) => ({ name: '@' + n, score: Math.max(0.2, Math.min(20.9, base + (rnd() * 8 - 4) + (i % 2 ? 0.8 : -0.8))) }));
-    if (me.score != null) list.push(me);
     list.sort((a, b) => b.score - a.score); list.forEach((e, i) => (e.pos = i + 1));
     return { entries: list, me: me.score != null ? me : null, total: list.length, preview: true };
   }
-  // global: an example top 10, then you at a position estimated from how rare your rank is
-  list = names.slice(0, 10).map((n, i) => ({ name: '@' + n, score: 20.95 - i * 0.28 - rnd() * 0.12 }));
-  let pos = null;
-  if (me.score != null) {
-    const above = 1 / (1 + Math.exp((me.score - 8) / 1.7)); // share of lifters ranked above you
-    pos = Math.max(11, Math.round(LB_TOTAL * above));
-    const at = list.findIndex((e) => me.score > e.score);
-    if (at >= 0) { list.splice(at, 0, me); list.length = 10; pos = at + 1; }
-  }
-  list.forEach((e, i) => (e.pos = i + 1));
-  let around = [];
-  if (me.score != null && pos > 10) {
-    around = [{ name: '@' + names[10], score: me.score + 0.03, pos: pos - 1 }, { ...me, pos }, { name: '@' + names[11], score: me.score - 0.03, pos: pos + 1 }];
-    me.pos = pos;
-  }
-  return { entries: list, around, me: me.score != null ? me : null, total: LB_TOTAL, preview: true };
+  // global: an example top 10
+  list = names.slice(0, 10).map((n, i) => ({ name: '@' + n, score: 20.95 - i * 0.28 - rnd() * 0.12, pos: i + 1 }));
+  return { entries: list, me: me.score != null ? me : null, total: null, preview: true };
 }
 /* 0.69: the board by weekly streak, Global and Friends. Example people get a streak from their own data until the server is live
    (friends: the weeks on their profile or the card they traded; players: worked out from their name, so it is the same every time). Yours is real */
@@ -6973,25 +7028,14 @@ function streakBoard(scope) {
   if (scope === 'friends') {
     const real = friendCards().filter((f) => f.st != null);
     const list = real.length ? real.map((f) => ({ name: fcName(f), n: f.st, w: f.w, id: f.id })) : friendCards().length ? [] : AR_FRIENDS.map((f, i) => ({ name: f.name, n: f.streak, w: f.w, i }));
-    if (me) list.push(me);
+    if (me && friendCards().length) list.push(me); // a real place, among real cards
     list.sort((a, b) => b.n - a.n || (a.you ? 1 : 0) - (b.you ? 1 : 0)); list.forEach((e, i) => (e.pos = i + 1));
     return { entries: list, me, total: list.length, preview: !friendCards().length };
   }
   const names = [...LB_NAMES].sort((a, b) => exStreak(b) - exStreak(a) || (a < b ? -1 : 1));
   const list = names.slice(0, 10).map((x) => ({ name: '@' + x, n: exStreak(x), w: exStreakW(x, exStreak(x)) }));
-  let pos = null;
-  if (me) {
-    pos = Math.max(11, Math.round(LB_TOTAL * 0.55 * Math.exp(-n / 14))); // share of lifters with a longer streak than yours
-    const at = list.findIndex((e) => n > e.n);
-    if (at >= 0) { list.splice(at, 0, me); list.length = 10; pos = at + 1; }
-  }
   list.forEach((e, i) => (e.pos = i + 1));
-  let around = [];
-  if (me && pos > 10) {
-    me.pos = pos;
-    around = [{ name: '@' + names[10], n: n + 1, w: exStreakW(names[10], n + 1), pos: pos - 1 }, me, { name: '@' + names[11], n: Math.max(1, n - 1), w: exStreakW(names[11], Math.max(1, n - 1)), pos: pos + 1 }];
-  }
-  return { entries: list, around, me, total: LB_TOTAL, preview: true };
+  return { entries: list, me, total: null, preview: true };
 }
 const weeksL = (n) => L(`${n} ${n === 1 ? 'week' : 'weeks'} in a row`, `${n} ${n === 1 ? 'uge' : 'uger'} i træk`);
 const stkNum = (n, h = 18) => `<span class="stkn">${smallFlame(n > 0, h)}<b>${fmtNum(n)}</b></span>`;
@@ -7013,14 +7057,19 @@ function podiumHtml(top, mini = false, stk = false) {
       <div class="who">${e.empty ? rankEmblem(null, mini ? 32 : 44) : rankEmblem(r, mini ? (e.pos === 1 ? 40 : 32) : e.pos === 1 ? 56 : 44)}<span class="nm">${esc(e.name)}</span><span class="rk2">${e.empty ? '—' : esc(rankName(r))}</span></div>
       <div class="step"><span class="n" aria-hidden="true">${e.pos}</span></div></div>`; }).join('')}</div>`;
 }
+function meTopHtml(lb, scope, what, ink, icon) { // the top of your own card: your place, once it is real; until then what you have and why there is no number
+  const me = lb.me, st = ink ? `;color:${ink}` : '';
+  if (lb.preview) return `<div class="top">${icon}<div><div class="rank-name" style="${st.slice(1)}">${esc(what)}</div><div class="muted small" id="lbNoPlace">${lbNoPlace()}</div></div></div>`;
+  return `<div class="top"><span class="pos">#${fmtNum(me.pos)}</span>
+      <span style="flex:1;min-width:0"><span class="muted small" style="display:block">${scope === 'global' ? L(`of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`, `af ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`) : L(`of ${lb.total} friends`, `af ${lb.total} venner`)}</span>
+      <span style="font-weight:500${st}">${esc(what)}</span></span>${icon}</div>`;
+}
 function myStreakStatsHtml(lb, scope) { // your own card at the end of the streak board
   const me = lb.me, st = streakInfo(), best = Math.max(st.n, bestStreak()), wk = trainedWeeks().has(weekKey(Date.now()));
   const cells = [[L('Now', 'Nu'), weeksL(st.n).replace(/ in a row| i træk/, '')], [L('Your best', 'Din bedste'), weeksL(best).replace(/ in a row| i træk/, '')], [L('This week', 'Denne uge'), wk ? L('Trained', 'Trænet') : L('Not yet', 'Ikke endnu')]];
   const stats = `<div class="stats">${cells.map(([k, v]) => `<div><div class="muted small">${k}</div><div class="stat-v">${esc(v)}</div></div>`).join('')}</div>`;
   if (!me) return `<section class="mecard" id="lbMe"><div class="top">${smallFlame(false, 40)}<div><div class="rank-name">${L('No streak yet', 'Ingen streak endnu')}</div><div class="muted small">${L('Train this week to start one', 'Træn i denne uge for at starte en')}</div></div></div>${stats}</section>`;
-  return `<section class="mecard" id="lbMe" aria-label="${L('Your position', 'Din placering')}"><div class="top"><span class="pos">#${fmtNum(me.pos)}</span>
-      <span style="flex:1;min-width:0"><span class="muted small" style="display:block">${scope === 'global' ? L(`of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`, `af ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`) : L(`of ${lb.total} friends`, `af ${lb.total} venner`)}</span>
-      <span style="font-weight:500">${esc(weeksL(me.n))}</span></span>${smallFlame(true, 40)}</div>${stats}</section>`;
+  return `<section class="mecard" id="lbMe" aria-label="${L('You', 'Dig')}">${meTopHtml(lb, scope, weeksL(me.n), '', smallFlame(true, 40))}${stats}</section>`;
 }
 function myStatsHtml(lb, scope, lift) { // your own card at the end of the list
   const me = lb.me;
@@ -7034,9 +7083,7 @@ function myStatsHtml(lb, scope, lift) { // your own card at the end of the list
     const x = rankOf(lift);
     cells = [[L('Best set', 'Bedste sæt'), fmtSet(x.best.set)], [L('Est. 1RM', 'Anslået 1RM'), fmtNum(Math.round(x.best.e1 * 2) / 2) + ' kg'], [L('To next', 'Til næste'), x.gap ? (x.gap.reps ? `+${x.gap.reps} reps` : `+${fmtNum(x.gap.kg)} kg`) : 'Top']];
   }
-  return `<section class="mecard" id="lbMe" aria-label="${L('Your position', 'Din placering')}"><div class="top"><span class="pos">#${fmtNum(me.pos)}</span>
-      <span style="flex:1;min-width:0"><span class="muted small" style="display:block">${scope === 'global' ? L(`of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`, `af ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`) : L(`of ${lb.total} friends`, `af ${lb.total} venner`)}</span>
-      <span style="font-weight:500;color:${tierInk(r.t)}">${esc(rankName(r))}</span></span>${rankEmblem(r, 44)}</div>
+  return `<section class="mecard" id="lbMe" aria-label="${L('You', 'Dig')}">${meTopHtml(lb, scope, rankName(r), tierInk(r.t), rankEmblem(r, 44))}
     <div class="stats">${cells.map(([k, v]) => `<div><div class="muted small">${k}</div><div class="stat-v">${esc(v)}</div></div>`).join('')}</div></section>`;
 }
 // the list fades and blurs a little more with every row, until your own card
@@ -7049,9 +7096,10 @@ function vLeaderboard() {
   const scope = ui.lbScope || 'global', lift = ui.lbLift || 'overall', stk = ui.lbBy === 'streak';
   const lb = stk ? streakBoard(scope) : leaderboard(scope, lift); const E = lb.entries; const me = lb.me;
   const youLine = stk ? (!me ? L('Train this week to start a streak and get on the board', 'Træn i denne uge for at starte en streak og komme på listen')
-      : scope === 'global' ? L(`You are #${fmtNum(me.pos)} of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`, `Du er nr. ${fmtNum(me.pos)} af ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`) : L(`You are #${me.pos} of ${lb.total} friends`, `Du er nr. ${me.pos} af ${lb.total} venner`))
+      : lb.preview ? weeksL(me.n) : scope === 'global' ? L(`You are #${fmtNum(me.pos)} of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`, `Du er nr. ${fmtNum(me.pos)} af ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`) : L(`You are #${me.pos} of ${lb.total} friends`, `Du er nr. ${me.pos} af ${lb.total} venner`))
     : !rankReady() ? L('Add your weight and sex to get on the board', 'Tilføj din vægt og dit køn for at komme på listen')
     : !me ? (lift === 'overall' ? L('Train three ranked lifts to get an overall rank', 'Træn tre rankede løft for at få en samlet rank') : L(`Log a working set of ${exName(lift)} to get on the board`, `Log et arbejdssæt i ${exName(lift)} for at komme på listen`))
+    : lb.preview ? ((n) => (lift === 'overall' ? L(`Your overall rank is ${n}`, `Din samlede rank er ${n}`) : L(`Your rank in ${exName(lift)} is ${n}`, `Din rank i ${exName(lift)} er ${n}`)))(rankName(scoreRank(me.score)))
     : scope === 'global' ? L(`You are #${fmtNum(me.pos)} of ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`, `Du er nr. ${fmtNum(me.pos)} af ${fmtNum(lb.total)} · top ${Math.max(1, Math.ceil(me.pos / lb.total * 100))}%`) : L(`You are #${me.pos} of ${lb.total} friends`, `Du er nr. ${me.pos} af ${lb.total} venner`);
   const rest = (scope === 'friends' ? E.slice(3) : E.slice(3, 10)).filter((e) => !e.you || scope === 'global');
   return `<main class="screen tabbed ar arlb">${arBar(backLabel('Arena'), '', undefined, 'arena')}
@@ -7105,21 +7153,21 @@ function arGlobalRowsHtml() {
   if (lb.me && !rows.includes(lb.me)) rows.push(lb.me);
   return rows.map((e) => { const r = scoreRank(e.score), c = e.you ? cardOf(punchCount()) : cardOf(60 + Math.round(e.score * 22));
     const sub = e.you ? L(`Card ${c.n}, ${cardName(c.n)}, you`, `Kort ${c.n}, ${cardName(c.n)}, dig`) : L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`);
-    return `<button class="arfrow${e.you ? ' me' : ''}" data-act="arBoard" data-v="global"${e.you ? ' aria-current="true"' : ''}>${miniCard(c.n, 'arl')}<span class="arfm"><b><span class="arpos">#${fmtNum(e.pos)}</span> ${esc(e.you ? (state.settings.name || L('You', 'Dig')) : e.name)}</b><span>${esc(sub)}</span></span><span class="arfr" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span></button>`; }).join('');
+    return `<button class="arfrow${e.you ? ' me' : ''}" data-act="arBoard" data-v="global"${e.you ? ' aria-current="true"' : ''}>${miniCard(c.n, 'arl')}<span class="arfm"><b>${lbPos(lb, e)}${esc(e.you ? (state.settings.name || L('You', 'Dig')) : e.name)}</b><span>${esc(sub)}</span></span><span class="arfr" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span></button>`; }).join('');
 }
-// 0.69: the top three by weekly streak instead of rank, Global or Friends, with your own place. A tap opens the person, as by rank
+// 0.69: the top three by weekly streak instead of rank, Global or Friends, and you. A tap opens the person, as by rank
 function arStreakRowsHtml(sc) {
   const B = streakBoard(sc), rows = B.entries.slice(0, 3);
-  if (B.me && !rows.includes(B.me)) rows.push(B.me); // your own place too, among friends as well: a streak is something to measure yourself against
+  if (B.me && !rows.includes(B.me)) rows.push(B.me); // you too, among friends as well: a streak is something to measure yourself against
   if (!rows.length) return `<div class="arnote2 arfex" id="arStkNone">${L('Friends who show their streak on their card show up here', 'Venner, der viser deres streak på kortet, kommer her')}</div>`;
   return rows.map((e) => { const c = cardOf(e.w), sub = weeksL(e.n) + (e.you ? L(', you', ', dig') : '');
     const act = sc === 'global' || e.you ? `data-act="arBoard" data-v="${sc}" data-by="streak"` : e.id ? `data-act="openFriendCard" data-id="${esc(e.id)}"` : `data-act="openFriend" data-i="${e.i}"`;
-    return `<button class="arfrow arstk${e.you ? ' me' : ''}" ${act}${e.you ? ' aria-current="true"' : ''}>${miniCard(c.n, 'arl')}<span class="arfm"><b><span class="arpos">#${fmtNum(e.pos)}</span> ${esc(e.you ? (state.settings.name || L('You', 'Dig')) : e.name)}</b><span>${esc(sub)}</span></span><span class="arfr" aria-hidden="true">${stkNum(e.n)}</span></button>`; }).join('');
+    return `<button class="arfrow arstk${e.you ? ' me' : ''}" ${act}${e.you ? ' aria-current="true"' : ''}>${miniCard(c.n, 'arl')}<span class="arfm"><b>${lbPos(B, e)}${esc(e.you ? (state.settings.name || L('You', 'Dig')) : e.name)}</b><span>${esc(sub)}</span></span><span class="arfr" aria-hidden="true">${stkNum(e.n)}</span></button>`; }).join('');
 }
 function arPeopleHtml() {
   const sc = ui.arScope === 'global' ? 'global' : 'friends', by = ui.arBy === 'streak' ? 'streak' : 'rank';
   const see = by === 'streak' ? `data-act="arBoard" data-v="${sc}" data-by="streak"` : sc === 'global' ? 'data-act="arBoard" data-v="global"' : 'data-act="tab" data-s="friends"';
-  const note = sc === 'global' ? L('Example players for now. Your own place is real', 'Eksempelspillere indtil videre. Din egen plads er rigtig')
+  const note = sc === 'global' ? `${L('Example players for now', 'Eksempelspillere indtil videre')}. ${lbNoPlace()}`
     : friendCards().length ? '' : L('Example friends until you trade cards with a real one', 'Eksempler, indtil du bytter kort med en rigtig ven');
   return `<section id="arFriends" class="arfsec"><div class="arh2row"><div class="seg arpseg" role="group" aria-label="${L('Global or friends', 'Global eller venner')}">${[['global', 'Global'], ['friends', L('Friends', 'Venner')]].map(([v, l]) => `<button data-act="arScope" data-v="${v}" aria-pressed="${sc === v}">${l}</button>`).join('')}</div><button class="link arsee" id="arSeeAll" ${see}>${L('See all', 'Se alle')}${ICON.next}</button></div>
       <div class="archips arby" role="group" aria-label="${L('Rank by', 'Rangér efter')}">${[['rank', 'Rank'], ['streak', 'Streak']].map(([v, l]) => `<button class="chip${by === v ? ' on' : ''}" data-act="arBy" data-v="${v}" aria-pressed="${by === v}">${v === 'streak' ? smallFlame(true, 14) : ''}${l}</button>`).join('')}</div>
@@ -7232,7 +7280,7 @@ function calendarHtml() {
       <span class="calnav"><button class="iconbtn" data-act="calMove" data-d="-1" aria-label="${L('Previous month', 'Forrige måned')}">‹</button>
       <span class="small" style="min-width:72px;text-align:center">${first.toLocaleDateString(LOC(), { month: 'short', year: 'numeric' })}</span>
       <button class="iconbtn" data-act="calMove" data-d="1" aria-label="${L('Next month', 'Næste måned')}"${off >= 0 ? ' disabled' : ''}>›</button></span></div>
-    <div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => `<span class="muted small">${x}</span>`).join('')}${cells}</div></section>`;
+    <div class="cal">${AN_DAYS().map((x) => `<span class="muted small">${x}</span>`).join('')}${cells}</div></section>`;
 }
 
 /* ============================================================
@@ -7464,7 +7512,7 @@ function hardByMuscle(w) { // the same sets weighed for rest: see setLoad
   const by = {};
   w.ex.forEach((e) => { if (isCardio(e.exId)) return; const kg = (x) => Number(loadOf({ ...x, kg: Number(x.kg) || 0 }, e.exId)) || 0;
     const top = Math.max(0, ...e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).map(kg));
-    const n = e.sets.reduce((t, x) => t + setLoad(x, top, kg(x)), 0); if (n) Object.entries(muscleShare(e.exId)).forEach(([m, q]) => { if (BODY_MUSCLES.includes(m)) by[m] = (by[m] || 0) + n * q; }); });
+    const ws = e.sets.filter((x) => isWeightSet(x) && !isWarm(x)), n = e.sets.reduce((t, x) => t + setLoad(x, top, kg(x)), 0) * (ws.length ? setsN(ws) / ws.length : 1); if (n) Object.entries(muscleShare(e.exId)).forEach(([m, q]) => { if (BODY_MUSCLES.includes(m)) by[m] = (by[m] || 0) + n * q; }); });
   Object.keys(by).forEach((m) => { if (by[m] < 1) delete by[m]; }); // less than one whole set in all needs no rest of its own
   return by;
 }
@@ -7624,7 +7672,7 @@ function targetOf(exId, range) {
   return { kg: top, reps: hi + 1, why: L('One more rep than your best set last time.', 'Én rep mere end dit bedste sæt sidst.') };
 }
 function targetLineHtml(e, ei) {
-  const t = nextTarget(e.exId, e); if (!t) return '';
+  const t = liveTarget(e); if (!t) return '';
   return `<div class="target${t.stall ? ' stall' : ''}" id="tg-${ei}"><span>${t.stall ? L('Stalled · try', 'Står stille · prøv') : t.back ? L('Start lighter', 'Start lettere') : t.start ? L('Start at', 'Start med') : L('Target', 'Mål')} <span class="mono">${esc(fmtTarget(t))}</span>${t.up ? ` <span class="pos">${t.help ? L('less help', 'mindre hjælp') : L('↑ heavier', '↑ tungere')}</span>` : ''}</span>
     <button class="link-muted" data-act="useTarget" data-e="${ei}" aria-label="${L('Fill the open sets with', 'Udfyld de åbne sæt med')} ${esc(fmtTarget(t))}">${L('Use', 'Brug')}</button></div>`;
 }
@@ -7737,7 +7785,7 @@ const fmtHM = (min) => { const t = Math.round(min), h = Math.floor(t / 60), m = 
 const fmtTotal = (m, v) => (m === 'volume' ? fmtNum(Math.round(v)) + ' kg' : m === 'reps' ? fmtNum(Math.round(v)) + ' reps' : fmtHM(v));
 const f1 = (n) => Math.round(n * 10) / 10;
 const niceStep = (v) => { const e = Math.pow(10, Math.floor(Math.log10(Math.max(v, 1e-9)))); const f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; };
-const pageHead = (title, right = '') => `<header class="phd"><button class="rback" data-act="back" aria-label="${L('Back', 'Tilbage')}">${svg('<path d="M14.5 5.5 8 12l6.5 6.5"/>', 22, 2.2)}</button><h1>${esc(title)}</h1>${right}</header>`;
+const pageHead = (title, right = '') => `<div class="phd">${kBack(L('Analysis', 'Analyse'))}<header><h1 class="title">${esc(title)}</h1>${right}</header></div>`;
 const ICO_SEARCH = svg('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', 20, 2);
 const ICO_SORT = svg('<path d="M4 7h16M7 12h10M10 17h4"/>', 20, 2);
 const ICO_CAM = svg('<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.4-2h5.8l1.4 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.4"/>', 22, 1.8);
@@ -7774,7 +7822,7 @@ function keep(name, work) { const now = numNow(); if (!NUM.box.has(name)) NUM.bo
 
 // --- one set, one exercise. A hard set is a set that is not a warm-up; cardio has none. Only the rest calculation weighs sets (setLoad), and that number is never shown
 const volOf = (sets, id) => (isAssist(id) ? 0 : 1) * sets.reduce((t, s) => t + (isWeightSet(s) && !isWarm(s) ? s.kg * s.reps : 0), 0);
-const hardOf = (e) => (isCardio(e.exId) ? 0 : e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).length);
+const hardOf = (e) => (isCardio(e.exId) ? 0 : setsN(e.sets.filter((x) => isWeightSet(x) && !isWarm(x)))); // a left and a right set are one
 const durOf = (w) => Math.max(0, (w.end || w.start) - w.start);
 const byLift = (ex) => { const m = new Map(); ex.forEach((e) => { if (!isCardio(e.exId)) m.set(e.exId, (m.get(e.exId) || []).concat(e.sets)); }); return m; }; // the same lift twice in a workout is one lift
 // --- one workout
@@ -7782,7 +7830,7 @@ function wNum(w) {
   const M = keep('w', () => new WeakMap()); let o = M.get(w); if (o) return o;
   o = { sets: 0, any: 0, reps: 0, vol: 0, ms: durOf(w), km: 0, by: {}, mus: {}, byAny: {}, ex: {}, heavy: null }; // by: each hard set once, under its exercise's muscle; mus: with half sets for the helping muscles
   w.ex.forEach((e) => {
-    const m = (exById(e.exId) || {}).muscle || 'Other', any = e.sets.filter((x) => !isWarm(x)).length, n = hardOf(e);
+    const m = (exById(e.exId) || {}).muscle || 'Other', any = setsN(e.sets.filter((x) => !isWarm(x))), n = hardOf(e);
     if (any) { o.any += any; o.byAny[m] = (o.byAny[m] || 0) + any; o.ex[e.exId] = (o.ex[e.exId] || 0) + any; }
     if (isCardio(e.exId)) { e.sets.forEach((x) => { o.km += x.km || 0; }); return; }
     if (n) { o.sets += n; o.by[m] = (o.by[m] || 0) + n; Object.entries(muscleShare(e.exId)).forEach(([k, q]) => { o.mus[k] = (o.mus[k] || 0) + n * q; }); }
@@ -8463,6 +8511,7 @@ function vReadiness() {
     ${recoveryHtml()}
     <section class="krvbox krcready" id="readyCard"><span class="kak">${L('Muscle readiness', 'Muskelparathed')}</span><span class="krcpct"><span class="cu" id="readyPct">${rd.pct}</span>%</span></section>
     <p class="krvnote" style="margin:8px 0 0">${L(`The average recovery of your ${BODY_MUSCLES.length} muscle groups.`, `Gennemsnittet af restitutionen i dine ${BODY_MUSCLES.length} muskelgrupper.`)}</p>
+    ${medNote('krvnote')}
   </main>`;
 }
 
@@ -8619,7 +8668,7 @@ const HC_MINE = {
 };
 // key, title, what it is, how it is worked out
 const HC_ROWS = () => [
-  ['sets', L('Hard sets', 'Hårde sæt'), L('Every set you finish that is not a warm-up. Cardio is not counted.', 'Alle de sæt, du gennemfører, og som ikke er opvarmning. Cardio tæller ikke med.'),
+  ['sets', L('Hard sets', 'Hårde sæt'), L('Every set you finish that is not a warm-up. Left and right count as one together. Cardio is not counted.', 'Alle de sæt, du gennemfører, og som ikke er opvarmning. Venstre og højre tæller som ét tilsammen. Cardio tæller ikke med.'),
     L('All your sets, without the warm-ups', 'Alle dine sæt uden opvarmning')],
   ['volume', L('Volume', 'Volumen'), L('How much weight you have lifted in all. Warm-ups do not count, and a set without weight gives 0 kg.', 'Hvor meget vægt du har løftet i alt. Opvarmning tæller ikke med, og et sæt uden vægt giver 0 kg.'),
     L('Weight × reps for each set, added together', 'Vægt × reps for hvert sæt, lagt sammen')],
@@ -8642,6 +8691,9 @@ const HC_ROWS = () => [
   ['body', L('Body fat and BMI', 'Fedtprocent og BMI'), L('BMI compares your weight with your height and cannot tell muscle from fat. Body fat is estimated from a tape measure.', 'BMI sammenligner din vægt med din højde og kan ikke se forskel på muskler og fedt. Fedtprocenten er et skøn ud fra et målebånd.'),
     L('BMI: weight ÷ (height × height). Body fat: height, waist and neck, and hips for women', 'BMI: vægt ÷ (højde × højde). Fedtprocent: højde, talje og hals, og hofter for kvinder')]
 ];
+const AGE_MIN = 16; // the age limit (0.71, decided 29 December 2026): on the first screen, in About and in the privacy policy
+// not medical advice: one text, wherever numbers could be taken for it (About, How it is calculated, Body, Muscle recovery)
+const medNote = (cls) => `<p class="mednote ${cls}">${L('KAJZEN is a training tool, not medical advice. Ask a doctor if you are injured, ill, pregnant or unsure.', 'KAJZEN er et træningsværktøj og ikke lægelig rådgivning. Spørg en læge, hvis du er skadet, syg, gravid eller i tvivl.')}</p>`;
 function vHowCalc() {
   const open = ui.howOpen || {};
   return `<main class="screen k42 khc" id="howCalc">${kBack(L('Settings', 'Indstillinger'))}
@@ -8649,6 +8701,7 @@ function vHowCalc() {
     <div class="hcl">${HC_ROWS().map(([k, t, what, how]) => { const on = !!open[k], q = HC_MINE[k]();
       return `<div class="hci${on ? ' open' : ''}" id="hc-${k}" data-glide><button class="hch foldhead" data-act="howRow" data-id="${k}" aria-expanded="${on}"${on ? ` aria-controls="hcb-${k}"` : ''}><span class="hcht"><b>${esc(t)}</b><span>${esc(q.none ? L('No numbers yet', 'Ingen tal endnu') : q.s)}</span></span><span class="chev" aria-hidden="true">${svg('<path d="m6 9 6 6 6-6"/>', 18, 1.5)}</span></button>
         ${on ? `<div class="hcb foldbody ap" id="hcb-${k}"><p class="hcp">${esc(what)}</p><h2 class="kah">${L('How', 'Sådan')}</h2><p class="hcf">${esc(how)}</p><h2 class="kah">${L('Your numbers', 'Dine tal')}</h2>${q.none ? `<p class="hcnone">${esc(q.none)}</p>` : `<div class="hcn">${q.h}</div>`}</div>` : ''}</div>`; }).join('')}</div>
+    ${medNote('krvnote')}
   </main>`;
 }
 
@@ -8672,7 +8725,7 @@ function weighSheetHtml() {
 }
 function weighTodayHtml() { // for you who weigh yourself: one line on Today until today's weight is in
   const ws = state.body.weights, l = latestWeight(), now = Date.now(); if (state.settings.weighToday === false || state.active || ws.length < 2 || now - l.t > 60 * DAY || startOfDay(l.t) === startOfDay(now)) return '';
-  return `<button class="weighline" id="weighToday" data-act="weighOpen"><span><b>${L('Log your weight', 'Log din vægt')}</b><span>${fmtNum(l.kg)} kg ${esc(whenDay(l.t))}</span></span>${ICON.next}</button>`;
+  return `<div class="weighline" id="weighToday"><button class="wlgo" data-act="weighOpen"><span><b>${L('Log your weight', 'Log din vægt')}</b><span>${fmtNum(l.kg)} kg ${esc(whenDay(l.t))}</span></span>${ICON.next}</button><button class="wlx" data-act="weighHide" id="weighHide" aria-label="${L('Hide Log your weight on Today', 'Skjul Log din vægt på I dag')}">${svg('<path d="M6 6l12 12M18 6L6 18"/>', 16, 2)}</button></div>`;
 }
 const BP_RANGES = [30, 90, 365, 0];
 function weightLineSvg(inW, W, cls) { // dots: what you weighed · line: evened out, worked out from all your weigh-ins
@@ -8722,11 +8775,12 @@ function vBodyProgress() { // 0.42: as the draft AppF4Body
     <section id="bpWeight"><div class="kbtop"><button class="kbw" data-act="weighOpen" id="bpW"><span class="kak">${L('Body weight', 'Kropsvægt')}</span><span class="kabig cu">${lw ? fmtNum(lw.kg) + ' kg' : '—'}</span><span class="lsub vh">${lw ? esc(fmtDate(lw.t)) : none}</span></button>
       <div class="ddwrap"><button class="kbw" id="bpRange" data-act="popMenu" data-id="bpRange" aria-haspopup="menu" aria-expanded="${ui.popMenu === 'bpRange'}"><span class="kak">${esc(vs)}<span class="chev" aria-hidden="true">${ICON.chev}</span></span><span class="kabig cu">${dW === null ? '—' : dW ? (dW > 0 ? '+' : '−') + fmtNum(Math.abs(dW)) + ' kg' : '±0 kg'}</span></button>
       ${popHtml('bpRange', BP_RANGES.map((x) => ['bpRange', `data-r="${x}"`, bpName(x), r === x, fmtDate(bpFrom(x)) + ' – ' + fmtDate(now)]), 'down')}</div></div>
-      ${chart || `<div class="kbnochart">${L('Weigh yourself twice to see the line', 'Vej dig to gange for at se kurven')}</div>`}${trendTxt() ? `<div class="krvnote" id="trendLine">${esc(trendTxt())}</div>` : ''}
+      ${chart || `<div class="kbnochart">${ws.length > 1 ? L('Fewer than two weigh-ins in this period', 'Færre end to vejninger i perioden') : L('Weigh yourself twice to see the line', 'Vej dig to gange for at se kurven')}</div>`}${trendTxt() ? `<div class="krvnote" id="trendLine">${esc(trendTxt())}</div>` : ''}
       <div class="wlinks"><button class="btn" data-act="weighOpen" id="weighNew">${L('Log your weight', 'Log din vægt')}</button>${b.weights.length ? `<button class="btn ghost" data-act="openWeights" id="weighAll">${L('All weigh-ins', 'Alle vejninger')}</button>` : ''}</div></section>
     <div class="kagrid kbtiles"><button class="katile" data-act="openBody" id="bpFat"><span class="kak">${bf && bf.est ? L('Body fat, estimated', 'Fedtprocent, skønnet') : L('Body fat', 'Fedtprocent')}</span><span class="kav cu">${bf ? fmtNum(Math.round(bf.v * 10) / 10) + '%' : '—'}</span></button>
       <button class="katile" data-act="openBody" id="bpBmi"><span class="kak">BMI${bmi ? ', ' + esc(bmiC) : ''}</span><span class="kav cu">${bmi ? fmtNum(Math.round(bmi * 10) / 10) : '—'}</span></button></div>
     <div class="krvnote">${bf && bf.est ? L('Body fat is estimated with the U.S. Navy method', 'Fedtprocenten er skønnet med U.S. Navy-metoden') : bf ? L('Body fat entered by you', 'Fedtprocent indtastet af dig') : !bmi ? L('BMI needs your height and weight', 'BMI kræver din højde og vægt') : L('Add waist and neck to estimate body fat', 'Tilføj talje og hals for at skønne fedtprocenten')}</div>
+    ${medNote('krvnote')}
     <h2 class="kah">${L('Measurements', 'Målinger')}</h2>
     <section class="kbmeas" id="bpMeasure">
       ${meas('bpWaist', L('Waist', 'Talje'), b.waist ? mt || L('At the belly button', 'Ved navlen') : none, b.waist ? fmtNum(b.waist) + ' cm' : '—')}
@@ -9051,18 +9105,18 @@ const localStamp = (t) => { const d = new Date(t), z = (n) => String(n).padStart
 function vEditWorkout() {
   const W = ui.editW; if (!W) { ui.screen = 'profile'; return vProfile(); }
   const body = W.ex.map((e, ei) => {
-    const cardio = isCardio(e.exId);
+    const cardio = isCardio(e.exId), sd = !cardio && (sideMode(e.exId) > 0 || e.sets.some((x) => x.side));
     const head = `<div class="ex-head"><span><span class="ex-name">${esc(exName(e.exId))}</span><span class="small muted" style="display:block">${esc(eqName(eqOf(e.exId)))}</span></span>
       <button class="x" data-act="ewRemoveEx" data-e="${ei}" aria-label="${L(`Remove ${esc(exName(e.exId))} from this workout`, `Fjern ${esc(exName(e.exId))} fra denne træning`)}">${ICON.xs}</button></div>`;
     const rows = e.sets.map((st, si) => cardio
       ? `<div class="set-grid c"><span class="muted mono" style="text-align:center">${si + 1}</span>
           ${['min', 'km', 'inc'].map((f) => `<input class="num" inputmode="decimal" maxlength="6" data-input="ewField" data-f="${f}" data-e="${ei}" data-s="${si}" value="${esc(st[f] ?? '')}" aria-label="${L(`Set ${si + 1} ${f === 'min' ? 'minutes' : f === 'km' ? 'km' : 'incline'}`, `Sæt ${si + 1}, ${f === 'min' ? 'minutter' : f === 'km' ? 'km' : 'stigning'}`)}">`).join('')}
           <button class="x" data-act="ewRemoveSet" data-e="${ei}" data-s="${si}" aria-label="${L(`Delete set ${si + 1}`, `Slet sæt ${si + 1}`)}">${ICON.xs}</button></div>`
-      : `<div class="set-grid"><button class="stype ${st.type || 'normal'}" data-act="ewType" data-e="${ei}" data-s="${si}" aria-label="${L(`Set ${si + 1}: ${TYPE_NAME[st.type || 'normal']}. Tap to change type`, `Sæt ${si + 1}: ${typeName(st.type || 'normal')}. Tryk for at skifte type`)}">${TYPE_TAG[st.type] || si + 1}</button>
+      : `<div class="set-grid${sd ? ' sd' : ''}">${sd ? '<span class="stw">' : ''}<button class="stype ${st.type || 'normal'}" data-act="ewType" data-e="${ei}" data-s="${si}" aria-label="${L(`Set ${si + 1}: ${TYPE_NAME[st.type || 'normal']}. Tap to change type`, `Sæt ${si + 1}: ${typeName(st.type || 'normal')}. Tryk for at skifte type`)}">${TYPE_TAG[st.type] || (sd ? setNo(e.sets, si) : si + 1)}</button>${sd ? sideBtn(e.sets, si, 'ewSide', ei) + '</span>' : ''}
           <input class="num" inputmode="decimal" maxlength="7" data-input="ewField" data-f="kg" data-e="${ei}" data-s="${si}" value="${esc(st.kg)}" aria-label="${L(`Set ${si + 1} weight in kg`, `Sæt ${si + 1}, vægt i kg`)}">
           <input class="num" inputmode="numeric" maxlength="3" data-input="ewField" data-f="reps" data-e="${ei}" data-s="${si}" value="${esc(st.reps)}" aria-label="${L(`Set ${si + 1} reps`, `Sæt ${si + 1}, reps`)}">
           <button class="x" data-act="ewRemoveSet" data-e="${ei}" data-s="${si}" aria-label="${L(`Delete set ${si + 1}`, `Slet sæt ${si + 1}`)}">${ICON.xs}</button></div>`).join('');
-    const colHead = cardio ? '<div class="set-grid c set-head"><span>' + L('Set', 'Sæt') + '</span><span>min</span><span>km</span><span>' + L('incline %', 'stigning %') + '</span><span></span></div>' : '<div class="set-grid set-head"><span>' + L('Set', 'Sæt') + '</span><span>kg</span><span>Reps</span><span></span></div>'; // the same column heads as in the workout
+    const colHead = cardio ? '<div class="set-grid c set-head"><span>' + L('Set', 'Sæt') + '</span><span>min</span><span>km</span><span>' + L('incline %', 'stigning %') + '</span><span></span></div>' : `<div class="set-grid set-head${sd ? ' sd' : ''}"><span>` + L('Set', 'Sæt') + '</span><span>kg</span><span>Reps</span><span></span></div>'; // the same column heads as in the workout
     return `<section class="ex card" aria-label="${esc(exName(e.exId))}">${head}${colHead}${rows}<div class="ex-actions"><button class="link" data-act="ewAddSet" data-e="${ei}">${L('+ Add set', '+ Tilføj sæt')}</button></div></section>`;
   }).join('');
   return `<main class="screen" style="gap:16px">${backHtml(L('Workout', 'Træning'))}
@@ -9083,7 +9137,7 @@ function vWorkoutDetail() {
       <div><div class="muted small">${L('Time', 'Tid')}</div><div class="stat-v">${fmtDur(w.end - w.start)}</div></div>
       <div><div class="muted small">${L('Sets', 'Sæt')}</div><div class="stat-v">${setsOf(w)}</div></div>
       <div><div class="muted small">${L('Volume', 'Volumen')}</div><div class="stat-v">${fmtNum(Math.round(vol))} kg</div></div></div></section>
-    <section class="list"><div class="label">${L('Exercises', 'Øvelser')}</div>${w.ex.map((e) => `<div class="row" style="align-items:flex-start;padding:12px 0"><span>${esc(exName(e.exId))}</span><span class="right" style="flex:1;max-width:60%">${e.sets.map((x) => esc(fmtSet(x, e.exId))).join('<br>')}</span></div>`).join('')}</section>
+    <section class="list"><div class="label">${L('Exercises', 'Øvelser')}</div>${w.ex.map((e) => `<div class="row" style="align-items:flex-start;padding:12px 0"><span>${esc(exName(e.exId))}</span><span class="right" style="flex:1;max-width:60%">${e.sets.map((x) => esc(fmtSet(x, e.exId) + setSideTxt(x))).join('<br>')}</span></div>`).join('')}</section>
     <section><button class="btn" data-act="repeat" data-id="${esc(w.id)}">${L('Repeat this workout', 'Gentag denne træning')}</button>
       <button class="btn ghost" data-act="shareImg" data-k="workout" data-id="${esc(w.id)}" id="shareWorkout">${L('Share as a picture', 'Del som billede')}</button>
       <button class="btn-quiet" data-act="editWorkout">${L('Edit workout', 'Rediger træning')}</button>
@@ -9202,8 +9256,8 @@ function vSetTraining() {
 // 0.62: the phone's own switch for KAJZEN's notifications. A web app cannot open the Settings app itself, so the row asks the phone first and then shows the way there
 const phonePerm = () => (typeof Notification === 'undefined' ? 'none' : Notification.permission);
 function phoneNotifyRow() {
-  const p = phonePerm(), v = { granted: L('Allowed', 'Tilladt'), denied: L('Off on this phone', 'Slået fra på telefonen'), default: L('Not asked yet', 'Ikke spurgt endnu'), none: L('Add to Home Screen first', 'Føj til hjemmeskærm først') }[p];
-  return `${sxH('On your phone', 'På din telefon')}${sxG(sxRow({ act: 'phoneNotify', id: 'phoneNotify', t: L('Phone notification settings', 'Telefonens notifikationsindstillinger'), s: L('Whether KAJZEN may notify you', 'Om KAJZEN må sende dig notifikationer'), v }))}`;
+  const p = phonePerm(), v = { granted: L('Allowed', 'Tilladt'), denied: L('Off on this phone', 'Slået fra på telefonen'), default: L('Not asked yet', 'Ikke spurgt endnu'), none: L('Add to Home Screen first', 'Føj til hjemme&shy;skærm først') }[p];
+  return `${sxH('On your phone', 'På din telefon')}${sxG(sxRow({ act: 'phoneNotify', id: 'phoneNotify', t: L('Phone notification settings', 'Telefonens notifikations&shy;indstillinger'), s: L('Whether KAJZEN may notify you', 'Om KAJZEN må sende dig notifikationer'), v }))}`;
 }
 function vSetNotify() { return setPage('setNotify', `${phoneNotifyRow()}${sxH('In the app', 'I appen')}${sxG(Object.entries(NOTE_KINDS).map(([k, v]) => sxRow({ t: DA() && v.da ? v.da[0] : v.name, s: DA() && v.da ? v.da[1] : v.desc, v: v.soon ? L('Soon', 'Snart') : null, sw: v.soon ? '' : switchHtml(notifyOn(k), 'toggleNotify" data-k="' + k, DA() && v.da ? v.da[0] : v.name) })).join(''), 'notifySettings')}
     ${sxH('Before you train', 'Før du træner')}${sxG(sxRow({ act: 'openAn', attrs: ' data-s="patterns"', id: 'remindRow', t: L('Reminder in your calendar', 'Påmindelse i din kalender'), s: remindDays().length ? L('30 minutes before your usual time', '30 minutter før dit sædvanlige tidspunkt') : L('After 6 workouts over 2 weeks', 'Efter 6 træninger over 2 uger') }))}`); }
@@ -9244,6 +9298,7 @@ function vWhoSees() {
   </main>`;
 }
 // Contact us: writes an email in your own mail app. The app itself sends nothing; you send it, or not.
+const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email. While it is in brackets the app says that an address is on its way
 const contactEmail = () => (PRIVACY_CONTACT.startsWith('[') ? '' : PRIVACY_CONTACT); // the same address as in the privacy policy
 const CONTACT_KINDS = { bug: ['A bug', 'En fejl'], idea: ['An idea', 'En idé'], privacy: ['Privacy', 'Privatliv'], feedback: ['Something else', 'Noget andet'] };
 const phoneName = () => { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : L('this browser', 'denne browser'); };
@@ -9261,13 +9316,14 @@ function vContact() {
     <h2 class="sxh"><label for="contactText">${L('Your message', 'Din besked')}</label></h2>
     <textarea id="contactText" class="sxtext" maxlength="2000" data-input="contactText" placeholder="${c.kind === 'bug' ? L('What happened, and what did you expect?', 'Hvad skete der, og hvad forventede du?') : c.kind === 'idea' ? L('What would make KAJZEN better for you?', 'Hvad ville gøre KAJZEN bedre for dig?') : c.kind === 'privacy' ? L('What would you like to know or change?', 'Hvad vil du gerne vide eller ændre?') : L('What do you think of KAJZEN?', 'Hvad synes du om KAJZEN?')}">${esc(c.text)}</textarea>
     <div class="sxg sxinfo">${sxRow({ t: L('Add app version and phone', 'Tilføj appversion og telefon'), s: `KAJZEN ${VERSION}, ${phoneName()}`, sw: switchHtml(c.info, 'contactInfo', L('Add app version and phone', 'Tilføj appversion og telefon')) })}</div>
-    <div class="sxbot"><button class="btn" data-act="sendContact">${L('Write the email', 'Skriv mailen')}</button>
-      <p class="sxsmall" id="contactAddr">${contactEmail() ? `${L('Or write to us at', 'Eller skriv til os på')} <a class="lnk" href="mailto:${esc(contactEmail())}">${esc(contactEmail())}</a>` : L('Or write to us at the address in Privacy', 'Eller skriv til os på adressen under Privatliv')}</p></div>
+    <div class="sxbot">${contactEmail() ? '' : `<p class="sxsmall" id="contactAddr">${L('We have no contact address yet. The email opens without a recipient, and you choose who to send it to.', 'Vi har ingen kontaktadresse endnu. Mailen åbner uden modtager, og du vælger selv, hvem du sender den til.')}</p>`}<button class="btn" data-act="sendContact">${L('Write the email', 'Skriv mailen')}</button>
+      ${contactEmail() ? `<p class="sxsmall" id="contactAddr">${L('Or write to us at', 'Eller skriv til os på')} <a class="lnk" href="mailto:${esc(contactEmail())}">${esc(contactEmail())}</a></p>` : ''}</div>
   </main>`;
 }
 function vSetAbout() { return setPage('setAbout', `${sxG(`${sxRow({ id: 'madeBy', t: L('Made by', 'Lavet af'), v: 'Tobias Sejer Lind &amp; Victor Aaby Aaes', vcls: 'wrap' })}
       ${sxRow({ t: L('Version', 'Version'), v: VERSION, vid: 'appVersionAbout' })}
-      ${sxRow({ act: 'openChangelog', t: L('Changelog', 'Ændringslog'), v: L('What’s new', 'Nyheder') })}`)}`); }
+      ${sxRow({ t: L('Age limit', 'Aldersgrænse'), v: L(`${AGE_MIN} years`, `${AGE_MIN} år`), vid: 'ageLimit' })}
+      ${sxRow({ act: 'openChangelog', t: L('Changelog', 'Ændringslog'), v: L('What’s new', 'Nyheder') })}`)}${medNote('sxnote lh')}`); }
 function vPrivacy() {
   return `<main class="screen sx" id="privacyChoices">${sxTop(backLabel(L('Settings', 'Indstillinger')))}
     <h1 class="title sxt">${L('Privacy choices', 'Privatlivsvalg')}</h1>
@@ -9286,8 +9342,8 @@ const BADGES = (() => {
     add({ id, k: 'workouts', s: 'workouts', g: 'workout', n, w, lbl: String(n), m: String(n), en: n === 1 ? 'First workout' : 'Workouts', da: n === 1 ? 'Første træning' : 'Træninger', sh: ['Workouts', 'Træninger'] }));
   [[1, 'pr1', 6, 'First record', 'Første rekord'], [10, 'pr10', 24, '10 records', '10 rekorder'], [50, 'pr50', 52, '50 records', '50 rekorder'], [100, 'pr100', 70, '100 records', '100 rekorder']].forEach(([n, id, w, en, da]) =>
     add({ id, k: 'prs', s: 'prs', g: 'workout', n, w, lbl: 'PR', m: n === 1 ? 'PR' : n === 10 ? 'PR' : String(n), en, da, sh: [L('Records', 'Rekorder'), 'Rekorder'] }));
-  [[1000, 'v1', 8, 'Volume, a tonne', 'Volumen, et ton', '1 t'], [10000, 'v10', 18, 'Volume, 10 tonnes', 'Volumen, 10 tons', '10 t'], [100000, 'v100', 42, 'Volume, 100 tonnes', 'Volumen, 100 tons', '100 t'], [1000000, 'v1000', 88, 'Volume, 1000 tonnes', 'Volumen, 1000 tons', '1000 t']].forEach(([n, id, w, en, da, m]) =>
-    add({ id, k: 'volume', s: 'volume', g: 'workout', n, w, lbl: m, m, en, da, sh: [L('Volume', 'Volumen'), 'Volumen'] }));
+  [[1000, 'v1', 8, '1K'], [10000, 'v10', 18, '10K'], [100000, 'v100', 42, '100K'], [1000000, 'v1000', 88, '1M']].forEach(([n, id, w, m]) => // in kg, never tonnes; u: the unit under the mark
+    add({ id, k: 'volume', s: 'volume', g: 'workout', n, w, lbl: m, m, u: 'kg', en: `Volume, ${fmtNum(n)} kg`, da: `Volumen, ${fmtNum(n)} kg`, sh: [L('Volume', 'Volumen'), 'Volumen'] }));
   [[10, 'km10', 16], [100, 'km100', 46]].forEach(([n, id, w]) => add({ id, k: 'km', s: 'km', g: 'workout', n, w, lbl: n + 'k', m: n + ' km', en: `Cardio, ${n} km`, da: `Cardio, ${n} km`, sh: ['Cardio', 'Cardio'] }));
   [[2, 'rk2', 22, 'S'], [3, 'rk3', 36, 'G'], [4, 'rk4', 58, 'P'], [5, 'rk5', 80, 'D'], [6, 'rk6', 99, 'M']].forEach(([n, id, w, l]) =>
     add({ id, k: 'rank', s: 'rank', g: 'workout', n, w, lbl: l, m: l, en: ['', '', 'Silver lift', 'Gold lift', 'Platinum lift', 'Diamond lift', 'Master lift'][n], da: ['', '', 'Sølv-løft', 'Guld-løft', 'Platin-løft', 'Diamant-løft', 'Master-løft'][n] }));
@@ -9297,9 +9353,9 @@ const BADGES = (() => {
   // 0.45: a stamp for every card, 2 to 19 (Galaxy); the worth goes from 20 to 100, so Galaxy is worth the most and none passes 100
   for (let n = 2; n <= TOP_CARD; n++) add({ id: 'c' + n, k: 'card', s: 'card', g: 'cards', n, w: Math.round(20 + (n - 2) * 80 / (TOP_CARD - 2)), lbl: String(n), m: String(n), en: `Card ${n}`, da: `Kort ${n}` });
   [['early', 'early', 1, 13, '6:00', 'Early bird', 'Morgenfrisk'], ['night', 'night', 1, 13, '21:00', 'Night owl', 'Natugle'], ['long', 'long', 1, 15, '2 h', 'Long session', 'Lang træning'],
-    ['bigday', 'bigday', 1, 21, '10 t', 'Big day', 'Stor dag'], ['prday', 'prday', 1, 25, '3 PR', L('Record day', 'Rekorddag'), 'Rekorddag'], ['weekend', 'weekend', 1, 17, '2/2', 'Whole weekend', 'Hele weekenden'],
-    ['newyear', 'newyear', 1, 23, '1/1', 'New Year', 'Nytår'], ['xmas', 'xmas', 1, 23, '24/12', 'Christmas Eve', 'Juleaften']].forEach(([id, k, n, w, m, en, da]) =>
-    add({ id, k, s: k, g: 'today', n, w, lbl: m, m, en, da }));
+    ['bigday', 'bigday', 1, 21, '10K', 'Big day', 'Stor dag', 'kg'], ['prday', 'prday', 1, 25, '3 PR', L('Record day', 'Rekorddag'), 'Rekorddag'], ['weekend', 'weekend', 1, 17, '2/2', 'Whole weekend', 'Hele weekenden'],
+    ['newyear', 'newyear', 1, 23, '1/1', 'New Year', 'Nytår'], ['xmas', 'xmas', 1, 23, '24/12', 'Christmas Eve', 'Juleaften']].forEach(([id, k, n, w, m, en, da, u]) =>
+    add({ id, k, s: k, g: 'today', n, w, lbl: m, m, u, en, da }));
   [[1, 'f1', 7, 'First friend', 'Første ven'], [3, 'f3', 15, 'Friends', 'Venner'], [5, 'f5', 25, 'Friends', 'Venner'], [10, 'f10', 41, 'Friends', 'Venner'], [25, 'f25', 64, 'Friends', 'Venner']].forEach(([n, id, w, en, da]) =>
     add({ id, k: 'friends', s: 'friends', g: 'friends', n, w, lbl: String(n), m: String(n), en, da, sh: ['Friends', 'Venner'] }));
   [[1, 'fs1', 14, 'Full split', 'Hele splittet', 'Ø'], [4, 'fs4', 34, 'Full split, 4 weeks', 'Hele splittet, 4 uger', '4 Ø'], [12, 'fs12', 54, 'Full split, 12 weeks', 'Hele splittet, 12 uger', '12 Ø']].forEach(([n, id, w, en, da, m]) =>
@@ -9327,7 +9383,7 @@ function badgeDesc(b) {
     case 'og': return b.n === 1 ? L('Reach one of your own goals', 'Nå et af dine egne mål') : L(`Reach ${b.n} of your own goals`, `Nå ${b.n} af dine egne mål`);
     case 'card': return L(`Fill ${b.n - 1} ${b.n === 2 ? 'card' : 'cards'} and get card ${b.n}, ${cardName(b.n)}`, `Fyld ${b.n - 1} kort og få kort ${b.n}, ${cardName(b.n)}`);
     case 'long': return L('Train for 2 hours in one workout', 'Træn i 2 timer i én træning');
-    case 'bigday': return L('Lift 10 tonnes in one workout', 'Løft 10 tons i én træning');
+    case 'bigday': return L(`Lift ${fmtNum(10000)} kg in one workout`, `Løft ${fmtNum(10000)} kg i én træning`);
     case 'prday': return L('Set 3 records in one workout', 'Sæt 3 rekorder i én træning');
     case 'weekend': return L('Train on both Saturday and Sunday of one weekend', 'Træn både lørdag og søndag i samme weekend');
     case 'newyear': return L('Train on New Year’s Day', 'Træn nytårsdag');
@@ -9475,8 +9531,8 @@ function stampMark(b) {
 // the stamp itself, the only way an achievement is drawn: 72 on the achievements page, bigger when you open one, small in the stack on your profile
 function stampFace(b, on = !!state.badges[b.id], size = 72) {
   const c = b.k === 'rank' ? [TIERS[b.n].fill, TIERS[b.n].ring] : b.k === 'card' ? CARD_STAMP[b.n] : STAMP_COL[b.k] || ['#1E2126', '#C9CFD8'], small = size < 48;
-  const m = small ? stampMark(b).split(' ')[0] : stampMark(b), fs = small ? [0, 13, 13, 11, 8.5, 8][Math.min(5, m.length)] * size / 34 : 18 * size / 72;
-  return `<span class="kstc${on ? '' : ' off'}" style="${size === 72 ? '' : `width:${size}px;height:${size}px;font-size:${fs.toFixed(1)}px;border-width:${(small ? 2 : 3 * size / 72).toFixed(1)}px;`}${on ? `background:${c[0]};border-color:${c[1]};color:${c[1]}` : ''}"><span>${esc(m)}</span></span>`;
+  const m = small ? stampMark(b).split(' ')[0] : stampMark(b), fs = small ? [0, 13, 13, 11, 10, 8][Math.min(5, m.length)] * size / 34 : 18 * size / 72;
+  return `<span class="kstc${on ? '' : ' off'}" style="${size === 72 ? '' : `width:${size}px;height:${size}px;font-size:${fs.toFixed(1)}px;border-width:${(small ? 2 : 3 * size / 72).toFixed(1)}px;`}${on ? `background:${c[0]};border-color:${c[1]};color:${c[1]}` : ''}"><span>${esc(m)}${b.u && !small ? `<small>${b.u}</small>` : ''}</span></span>`;
 }
 const stampName = (b) => (state.badges[b.id] || !b.sh ? badgeName(b) : L(b.sh[0], b.sh[1]));
 function stampHtml(b, i) {
@@ -9541,7 +9597,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.70.2';
+const FAQ_VERSION = '0.71';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -9576,8 +9632,8 @@ const FAQ = {
       'Set a pause under Settings › Training › Holiday, ill or injured, or tap the streak on your card and then Pause. Choose the first and the last day, or leave the last day empty. A week with a pause and no workout is skipped, so the streak neither grows nor breaks, and it is not a missed week for your training goal. Reminders keep quiet. You can also add a pause you have already had.',
       'Sæt en pause under Indstillinger › Træning › Ferie, syg eller skadet, eller tryk på streaken på dit kort og så på Hold pause. Vælg den første og den sidste dag, eller lad den sidste dag stå tom. En uge med pause og uden træning bliver sprunget over, så din streak hverken vokser eller brydes, og ugen tæller ikke som misset for dit træningsmål. Påmindelserne er stille. Du kan også sætte en pause, du allerede har haft.'],
     ['How do I log my weight?', 'Hvordan logger jeg min vægt?',
-      'Tap Log your weight on Today, or under Settings › Body or Analysis › Body. Your last weight is filled in, so change it with − and + and tap Save. Choose another day if you forgot. Under All weigh-ins you can change or delete each one, and turn off the line on Today.',
-      'Tryk på Log din vægt på I dag, eller under Indstillinger › Krop eller Analyse › Krop. Din sidste vægt er udfyldt, så ret den med − og +, og tryk på Gem. Vælg en anden dag, hvis du glemte det. Under Alle vejninger kan du rette eller slette hver enkelt og slå linjen på I dag fra.'],
+      'Tap Log your weight on Today, or under Settings › Body or Analysis › Body. Your last weight is filled in, so change it with − and + and tap Save. Choose another day if you forgot. Under All weigh-ins you can change or delete each one. Tap the x on the line on Today to hide it, and turn it on again at the bottom of All weigh-ins.',
+      'Tryk på Log din vægt på I dag, eller under Indstillinger › Krop eller Analyse › Krop. Din sidste vægt er udfyldt, så ret den med − og +, og tryk på Gem. Vælg en anden dag, hvis du glemte det. Under Alle vejninger kan du rette eller slette hver enkelt. Tryk på krydset på linjen på I dag for at skjule den, og slå den til igen nederst under Alle vejninger.'],
     ['Why does the weight curve not follow my weigh-ins exactly?', 'Hvorfor følger vægtkurven ikke mine vejninger helt?',
       'Water, salt and food can move you a kilo from one day to the next. The dots are what you weighed. The line is evened out, so it shows where your weight is going.',
       'Vand, salt og mad kan flytte dig et kilo fra den ene dag til den anden. Prikkerne er det, du vejede. Kurven er udjævnet, så den viser, hvor din vægt er på vej hen.'],
@@ -9622,15 +9678,21 @@ const FAQ = {
     ['What does Use next to the target do?', 'Hvad gør Brug ved siden af målet?',
       'It fills the sets you haven’t ticked with today’s target. You can still change each number.',
       'Den udfylder de sæt, du ikke har afkrydset, med dagens mål. Du kan stadig rette hvert tal.'],
+    ['The same exercise is on two days. Does the weight follow?', 'Den samme øvelse er på to dage. Følger vægten med?',
+      'Yes. A record and your last weights belong to the exercise, not the day. When you save the workout, every day and split with that exercise shows the new numbers. If it is in the same workout twice, the other one gets the new weight the moment you set the record, unless you typed your own.',
+      'Ja. En rekord og dine sidste vægte hører til øvelsen, ikke dagen. Når du gemmer træningen, viser alle dage og splits med øvelsen de nye tal. Er den to gange i samme træning, får den anden den nye vægt i det øjeblik, du sætter rekorden, medmindre du selv har skrevet noget.'],
     ['How do warm-up, drop and failure sets work?', 'Hvordan virker opvarmnings-, drop- og failure-sæt?',
       'Tap the set number to switch between a normal set, W (warm-up), D (drop set) and F (to failure). Warm-ups don’t count as hard sets. The sets in your split are working sets: next time your warm-ups come before them.',
       'Tryk på sætnummeret for at skifte mellem almindeligt sæt, W (opvarmning), D (drop-sæt) og F (til failure). Opvarmning tæller ikke som hårde sæt. Sættene i dit split er arbejdssæt: næste gang ligger din opvarmning før dem.'],
+    ['How do I log left and right on their own?', 'Hvordan logger jeg venstre og højre hver for sig?',
+      'Tap L/R by the set number to choose left, right or both. The button is there on lifts with one arm or one leg at a time. For any other lift, open ⋯ › Left and right and turn it on, or split all its sets into left and right at once. Your choice is remembered for the lift. Left and right count as one hard set together, each side is compared with the same side last time, and you rest after the second side. The lift’s page shows which side is stronger.',
+      'Tryk på V/H ved sætnummeret for at vælge venstre, højre eller begge. Knappen er der på øvelser med én arm eller ét ben ad gangen. På alle andre øvelser åbner du ⋯ › Venstre og højre og slår den til, eller deler alle sæt i venstre og højre på én gang. Dit valg bliver husket for øvelsen. Venstre og højre tæller som ét hårdt sæt tilsammen, hver side bliver sammenlignet med samme side sidst, og pausen kommer efter den anden side. Øvelsens side viser, hvilken side der er stærkest.'],
     ['Where are superset, notes and the plate calculator?', 'Hvor er superset, noter og pladeberegneren?',
-      'In the ⋯ menu on each exercise, together with history, swapping the exercise, how to do it, the weight step, optional sets, moving it, warm-up sets and removing it. Swipe the menu down to close it.',
-      'I ⋯-menuen på hver øvelse sammen med historik, byt øvelse, sådan gør du, vægtspring, valgfri sæt, flyt øvelse, opvarmningssæt og fjern øvelse. Swipe menuen ned for at lukke den.'],
+      'In the ⋯ menu on each exercise, together with history, swapping the exercise, how to do it, the weight step, optional sets, left and right, moving it, warm-up sets and removing it. Swipe the menu down to close it.',
+      'I ⋯-menuen på hver øvelse sammen med historik, byt øvelse, sådan gør du, vægtspring, valgfri sæt, venstre og højre, flyt øvelse, opvarmningssæt og fjern øvelse. Swipe menuen ned for at lukke den.'],
     ['How do I change the rest timer?', 'Hvordan ændrer jeg pausetimeren?',
-      'It starts after each ticked set, 3 minutes by default and 1 minute after a warm-up. Change the times, the sound or turn it off under Settings › Training › Default, or tap the line with sets and rest under the exercise. Hide the big rest screen and the next rest comes as the small bar; tap the bar to get the big one back. After a new record the big screen comes up half a second later and says so; the rest still counts from the tick. When the rest is over, the phone beeps three times and the big screen says Rest is over. On iPhone the beeps sound with the silent switch on too, so music from another app may pause for a moment; iPhone web apps can’t vibrate, Android phones also vibrate. Try it with Test the sound next to Sound and vibration. With the screen locked or the app in the background the phone stops the timer, so it can only beep when you come back within a few seconds.',
-      'Den starter efter hvert afkrydset sæt, 3 minutter som standard og 1 minut efter opvarmning. Ret tiderne, lyden eller slå den fra under Indstillinger › Træning › Standard, eller tryk på linjen med sæt og pause under øvelsen. Skjuler du den store pauseskærm, kommer næste pause som den lille bar; tryk på baren for at få den store igen. Efter en ny rekord kommer den store skærm et halvt sekund senere og siger det; pausen tæller stadig fra fluebenet. Når pausen er slut, bipper telefonen tre gange, og den store skærm siger Pausen er slut. På iPhone lyder bippene også med lydløs-knappen slået til, så musik fra en anden app kan holde pause et øjeblik; webapps på iPhone kan ikke vibrere, Android-telefoner vibrerer også. Prøv det med Test lyden ved siden af Lyd og vibration. Med skærmen låst eller appen i baggrunden stopper telefonen timeren, så den kan kun bippe, når du kommer tilbage inden for få sekunder.'],
+      'It starts after each ticked set, 3 minutes by default and 1 minute after a warm-up. Change the times, the sound or turn it off under Settings › Training › Default, or tap the line with sets and rest under the exercise. The speaker on the rest timer turns the sound off and on. Hide the big rest screen and the next rest comes as the small bar; tap the bar to get the big one back. After a new record the big screen comes up half a second later and says so; the rest still counts from the tick. When the rest is over, the phone beeps three times and the big screen says Rest is over. On iPhone the beeps sound with the silent switch on too, so music from another app may pause for a moment; iPhone web apps can’t vibrate, Android phones also vibrate. Try it with Test the sound next to Sound and vibration. With the screen locked or the app in the background the phone stops the timer, so it can only beep when you come back within a few seconds.',
+      'Den starter efter hvert afkrydset sæt, 3 minutter som standard og 1 minut efter opvarmning. Ret tiderne, lyden eller slå den fra under Indstillinger › Træning › Standard, eller tryk på linjen med sæt og pause under øvelsen. Højttaleren på pausetimeren slår lyden fra og til. Skjuler du den store pauseskærm, kommer næste pause som den lille bar; tryk på baren for at få den store igen. Efter en ny rekord kommer den store skærm et halvt sekund senere og siger det; pausen tæller stadig fra fluebenet. Når pausen er slut, bipper telefonen tre gange, og den store skærm siger Pausen er slut. På iPhone lyder bippene også med lydløs-knappen slået til, så musik fra en anden app kan holde pause et øjeblik; webapps på iPhone kan ikke vibrere, Android-telefoner vibrerer også. Prøv det med Test lyden ved siden af Lyd og vibration. Med skærmen låst eller appen i baggrunden stopper telefonen timeren, så den kan kun bippe, når du kommer tilbage inden for få sekunder.'],
     ['The machine is taken. What do I do?', 'Maskinen er optaget. Hvad gør jeg?',
       'Tap ⋯ on the exercise and Swap exercise. You see up to six others for the same muscles, the ones you have done before first, with your last numbers. The new one takes the place and the sets that are left. Sets you have ticked stay under the old one. When you finish, you choose if your split should change too.',
       'Tryk på ⋯ på øvelsen og Byt øvelse. Du ser op til seks andre til de samme muskler, dem, du har lavet før, først, med dine sidste tal. Den nye tager pladsen og de sæt, der er tilbage. Sæt med flueben bliver stående under den gamle. Når du afslutter, vælger du, om dit split også skal ændres.'],
@@ -9708,8 +9770,8 @@ const FAQ = {
       'The average of all your ranked lifts. It needs at least 3 ranked lifts and shows in the menu on Today (the menu button at the top left) and on your profile.',
       'Gennemsnittet af alle dine rankede løft. Den kræver mindst 3 rankede løft og står i menuen på I dag (menuknappen øverst til venstre) og på din profil.'],
     ['Are the other players on the leaderboard real?', 'Er de andre spillere på ranglisten rigtige?',
-      'Not yet. They are example players until the server is live. The leaderboard ranks by strength, overall or per lift, or by weekly streak, Global or among Friends. Your own position is worked out from your real lifts and your real weeks in a row.',
-      'Ikke endnu. Det er eksempelspillere, indtil serveren er klar. Ranglisten rangerer efter styrke, samlet eller pr. løft, eller efter ugentlig streak, Global eller blandt venner. Din egen placering er regnet ud fra dine rigtige løft og dine rigtige uger i træk.']
+      'Not yet. They are example players until the server is live. The leaderboard ranks by strength, overall or per lift, or by weekly streak, Global or among Friends. Your own rank, lifts and weeks in a row are real, but there is no place next to you yet: it comes with the server. The exception is Streak among friends you have traded cards with. That place is real.',
+      'Ikke endnu. Det er eksempelspillere, indtil serveren er klar. Ranglisten rangerer efter styrke, samlet eller pr. løft, eller efter ugentlig streak, Global eller blandt venner. Din egen rank, dine løft og dine uger i træk er rigtige, men der står ingen placering ved dig endnu: den kommer med serveren. Undtagelsen er Streak blandt venner, du har byttet kort med. Den placering er rigtig.']
   ],
   friends: [
     ['How do I trade cards?', 'Hvordan bytter jeg kort?',
@@ -9772,8 +9834,8 @@ const FAQ = {
       'A lift gets a record when its best set in a workout gives a higher estimated 1RM than every workout before it. For lifts without weight it is more reps, and in Assisted Pull-up less help or more reps. The first time you do a lift is a record too, because there is nothing before it. Warm-up sets never count, and a lift gives at most one per workout. You see it the moment you tick the set: the tick turns into a blue flame, and how much you beat your record by stays next to Last, in kilos, or in reps when the weight is the same. If a later set beats it again, that one gets a flame too, and the best of them is the record in the summary. Untick a set and its flame goes.',
       'Et løft får en rekord, når dets bedste sæt i en træning giver en højere anslået 1RM end alle træninger før. For løft uden vægt er det flere reps, og i Assisted Pull-up mindre hjælp eller flere reps. Første gang, du laver et løft, er også en rekord, for der er ikke noget før det. Opvarmningssæt tæller aldrig, og et løft giver højst én pr. træning. Du ser den, i det øjeblik du sætter flueben: fluebenet bliver til en blå flamme, og hvor meget du slog din rekord med, står ved Sidst, i kilo eller i reps, når vægten er den samme. Slår et senere sæt den igen, får det også en flamme, og det bedste af dem er rekorden i opsummeringen. Fjerner du fluebenet, forsvinder flammen.'],
     ['How are hard sets counted?', 'Hvordan tælles hårde sæt?',
-      'Every set you finish that is not a warm-up is one hard set. Cardio is not counted. The number is the total for the period, and Month is this calendar month, so it is the same under Analysis, Training and Review. Sets per muscle count a little differently: the muscles an exercise works most each get the whole set, and one that helps, like your triceps in a bench press, gets half.',
-      'Hvert sæt, du gennemfører, og som ikke er opvarmning, er ét hårdt sæt. Cardio tæller ikke med. Tallet er det samlede antal i perioden, og Måned er denne kalendermåned, så det er det samme under Analyse, Træning og Gennemgang. Sæt pr. muskel tæller lidt anderledes: De muskler, en øvelse rammer mest, får hver hele sættet, og en, der hjælper til, som din triceps i bænkpres, får et halvt.'],
+      'Every set you finish that is not a warm-up is one hard set. If you log left and right on their own, the two count as one together. Cardio is not counted. The number is the total for the period, and Month is this calendar month, so it is the same under Analysis, Training and Review. Sets per muscle count a little differently: the muscles an exercise works most each get the whole set, and one that helps, like your triceps in a bench press, gets half.',
+      'Hvert sæt, du gennemfører, og som ikke er opvarmning, er ét hårdt sæt. Logger du venstre og højre hver for sig, tæller de to som ét tilsammen. Cardio tæller ikke med. Tallet er det samlede antal i perioden, og Måned er denne kalendermåned, så det er det samme under Analyse, Træning og Gennemgang. Sæt pr. muskel tæller lidt anderledes: De muskler, en øvelse rammer mest, får hver hele sættet, og en, der hjælper til, som din triceps i bænkpres, får et halvt.'],
     ['Where can I see how a number is calculated?', 'Hvor kan jeg se, hvordan et tal regnes ud?',
       'Tap How it is calculated in Settings, or in Review. Each number opens with what it is, how it is worked out, and the sum done with your own training, so it ends in the number you see in the app.',
       'Tryk på Sådan regnes det ud i Indstillinger eller i Gennemgang. Hvert tal åbner med, hvad det er, hvordan det regnes ud, og regnestykket lavet med din egen træning, så det ender på det tal, du ser i appen.'],
@@ -9784,8 +9846,8 @@ const FAQ = {
       'Tap Workouts on your card, find it under Recent workouts and tap Edit workout. You can change the start, the minutes, weights, reps and set types, and add or remove sets and exercises.',
       'Tryk på Træninger på dit kort, find den under Seneste træninger, og tryk på Rediger træning. Du kan rette starten, minutterne, vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
     ['How do I unlock achievements?', 'Hvordan låser jeg præstationer op?',
-      'By training: workouts, streaks, records, tonnes lifted, cardio, early and late sessions, ranks, and a stamp for every new card up to Galaxy. Tap a badge to see what it takes and how close you are. New ones are stamped in after the workout, except one a milestone there already celebrates, such as 100 workouts. The best ones show at the top of your profile. Tap them there to see all. Under the stamps, Cards shows all 19 cards by family.',
-      'Ved at træne: træninger, streaks, rekorder, tons løftet, cardio, tidlige og sene træninger, ranks og et stempel for hvert nyt kort op til Galakse. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. Nye stemples ind efter træningen, undtagen en, som en milepæl der allerede fejrer, som 100 træninger. De bedste vises øverst på din profil. Tryk på dem der for at se alle. Under stemplerne viser Kort alle 19 kort efter familie.'],
+      'By training: workouts, streaks, records, kg lifted, cardio, early and late sessions, ranks, and a stamp for every new card up to Galaxy. Tap a badge to see what it takes and how close you are. New ones are stamped in after the workout, except one a milestone there already celebrates, such as 100 workouts. The best ones show at the top of your profile. Tap them there to see all. Under the stamps, Cards shows all 19 cards by family.',
+      'Ved at træne: træninger, streaks, rekorder, kg løftet, cardio, tidlige og sene træninger, ranks og et stempel for hvert nyt kort op til Galakse. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. Nye stemples ind efter træningen, undtagen en, som en milepæl der allerede fejrer, som 100 træninger. De bedste vises øverst på din profil. Tryk på dem der for at se alle. Under stemplerne viser Kort alle 19 kort efter familie.'],
     ['What are the badges under my bio?', 'Hvad er badgene under min bio?',
       'Your overall rank and your best achievements, best on the left. Tap them to see all. Turn them off for others under Settings › Privacy.',
       'Din samlede rank og dine bedste præstationer med den bedste til venstre. Tryk på dem for at se alle. Skjul dem for andre under Indstillinger › Privatliv.'],
@@ -9798,8 +9860,8 @@ const FAQ = {
       'The app is now called KAJZEN Training Club, but an iPhone keeps the name and icon from the day you added it. The app inside is the new one. Do not delete it to get the new icon without exporting first: on iPhone that deletes your data too.',
       'Appen hedder nu KAJZEN Training Club, men en iPhone beholder navnet og ikonet fra den dag, du tilføjede den. Selve appen er den nye. Slet den ikke for at få det nye ikon uden at eksportere først: på iPhone sletter det også dine data.'],
     ['How do I give feedback?', 'Hvordan giver jeg feedback?',
-      'Settings › Privacy › Contact us. Write your message and tap Write the email: your mail app opens with it ready, and you send it.',
-      'Indstillinger › Privatliv › Kontakt os. Skriv din besked og tryk Skriv mailen: din mail-app åbner med beskeden klar, og du sender den.'],
+      'Settings › Privacy › Contact us. Write your message and tap Write the email: your mail app opens with it ready, and you send it.' + (contactEmail() ? '' : ' There is no contact address yet, so for now you choose the recipient yourself.'),
+      'Indstillinger › Privatliv › Kontakt os. Skriv din besked og tryk Skriv mailen: din mail-app åbner med beskeden klar, og du sender den.' + (contactEmail() ? '' : ' Der er ingen kontaktadresse endnu, så indtil videre vælger du selv modtageren.')],
     ['How do I change the language?', 'Hvordan skifter jeg sprog?',
       'Settings › Language: Danish or English. Exercises and ranks keep their English names, and what you have named yourself is not changed.',
       'Indstillinger › Sprog: dansk eller engelsk. Øvelser og ranks beholder deres engelske navne, og det, du selv har givet navn, ændres ikke.'],
@@ -10115,7 +10177,7 @@ function vLogin(edit) {
       <div class="obf pwfield${pwErr ? ' err' : ''}">${lock}<label class="vh" for="authPw">${L('Password', 'Adgangskode')}</label><input id="authPw" class="text${pwErr ? ' err' : ''}" type="${d.show ? 'text' : 'password'}" maxlength="128" autocomplete="${isNew ? 'new-password' : 'current-password'}" autocapitalize="none" spellcheck="false" enterkeyhint="go" data-input="authPw" value="${esc(d.pw)}" placeholder="${L('Password', 'Adgangskode')}">
         <button class="pwshow" data-act="authShow" aria-label="${d.show ? L('Hide password', 'Skjul adgangskode') : L('Show password', 'Vis adgangskode')}" aria-pressed="${d.show}">${d.show ? L('Hide', 'Skjul') : L('Show', 'Vis')}</button></div>
       ${isNew ? `<div id="pwRules">${pwRulesHtml(d.pw, d.email)}</div>` : `<button class="link" style="align-self:flex-start;min-height:36px" data-act="authForgot" id="authForgot">${L('Forgot password?', 'Glemt adgangskode?')}</button>`}</section>
-    <section class="loginfoot obfoot"><button class="btn" data-act="authGo" id="authGo">${isNew ? L('Create account', 'Opret konto') : L('Log in', 'Log ind')}</button><button class="btn-quiet" data-act="authSkip" id="authSkip">${edit ? L('Not now', 'Ikke nu') : L('Start without an account', 'Start uden konto')}</button></section></div>
+    <section class="loginfoot obfoot"><button class="btn" data-act="authGo" id="authGo">${isNew ? L('Create account', 'Opret konto') : L('Log in', 'Log ind')}</button><button class="btn-quiet" data-act="authSkip" id="authSkip">${edit ? L('Not now', 'Ikke nu') : L('Start without an account', 'Start uden konto')}</button>${edit ? '' : `<p class="obnote" id="ageNote">${L(`KAJZEN is for people aged ${AGE_MIN} or over. By continuing, you confirm that you are.`, `KAJZEN er for dig, der er fyldt ${AGE_MIN} år. Når du fortsætter, bekræfter du det.`)}</p>`}</section></div>
     <section class="obafter"><p class="obnote" id="authNote">${L('Accounts open with our server. Until then your training stays on this phone, and your password is never saved.', 'Konti åbner sammen med vores server. Indtil da bliver din træning på denne telefon, og din adgangskode gemmes aldrig.')}</p>${edit ? '' : `<button class="link" data-act="pickProfileFile" id="authRestore" style="align-self:center;min-height:44px">${L('Restore your profile from a file', 'Gendan din profil fra en fil')}</button>`}</section>
   </main>`;
 }
@@ -11076,7 +11138,7 @@ async function siPaint(o) { // o: { k: card | workout | record | year, id, ex, y
     const N = wNum(w), P = siPrs(w), st = [[L('Time', 'Tid'), fmtDur(durOf(w))], [L('Sets', 'Sæt'), String(setsOf(w))], o.hide || !(N.vol > 0) ? [L('Exercises', 'Øvelser'), String(w.ex.length)] : [L('Volume', 'Volumen'), fmtNum(Math.round(N.vol)) + ' kg']];
     y += 76; const cw = [0, IW * .36, IW * .6]; st.forEach(([k, v], i) => { siText(x, k, M + cw[i], y, 400, 32, G); siText(x, v, M + cw[i], y + 66, 700, 60, F, { max: (cw[i + 1] || IW) - cw[i] - 24, min: 34 }); });
     y += 116; const room = Math.floor((1150 - y) / 78), many = w.ex.length > room, list = w.ex.slice(0, many ? room - 1 : room), rh = Math.min(104, Math.floor((1150 - y) / Math.max(1, list.length + (many ? 1 : 0)))), rz = rh > 92 ? 44 : 38, by = rh / 2 + 13;
-    const line = (yy) => { x.fillStyle = '#2C2C2E'; x.fillRect(M, yy, IW, 2); }; list.forEach((e) => { line(y); const b = isCardio(e.exId) ? null : bestSet(e.sets, e.exId), pr = P.some((q) => q.exId === e.exId), n = e.sets.filter((q) => !isWarm(q)).length, r = isCardio(e.exId) ? fmtCardio(cardioTotal(e.sets)) : o.hide || !b ? `${n} ${L(n === 1 ? 'set' : 'sets', 'sæt')}` : fmtSet(b, e.exId);
+    const line = (yy) => { x.fillStyle = '#2C2C2E'; x.fillRect(M, yy, IW, 2); }; list.forEach((e) => { line(y); const b = isCardio(e.exId) ? null : bestSet(e.sets, e.exId), pr = P.some((q) => q.exId === e.exId), n = setsN(e.sets.filter((q) => !isWarm(q))), r = isCardio(e.exId) ? fmtCardio(cardioTotal(e.sets)) : o.hide || !b ? `${n} ${L(n === 1 ? 'set' : 'sets', 'sæt')}` : fmtSet(b, e.exId);
       const rw = siText(x, r, SI.W - M, y + by, 700, rz, F, { right: true }); let lw = IW - rw - 30; if (pr) lw -= 80; const nw = siText(x, exName(e.exId), M, y + by, 400, rz, F, { max: lw, min: 30 }); if (pr) { x.fillStyle = F; siRound(x, M + nw + 18, y + by - 28, 58, 34, 10); x.fill(); siText(x, 'PR', M + nw + 31, y + by - 2, 800, 24, '#000'); } y += rh; });
     if (many) { line(y); const m = w.ex.length - list.length; siText(x, L(`+ ${m} more`, `+ ${m} mere`), M, y + by, 400, rz, G); }
     foot(true);
@@ -11487,13 +11549,12 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '29 December 2026', da: '29. december 2026', v: '0.70.2' };
-const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
+const PRIVACY_UPDATED = { en: '29 December 2026', da: '29. december 2026', v: '0.71' };
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
     ['KAJZEN Training Club has no server and no account. Everything you enter stays on this phone. The app sends nothing to the developers or to anyone else. The one exception is a backup to your own server, which you can turn on yourself.', 'KAJZEN Training Club har ingen server og ingen konto. Alt, hvad du skriver, bliver på denne telefon. Appen sender intet til udviklerne eller til andre. Den eneste undtagelse er en backup til din egen server, som du selv kan slå til.']]],
   ['Who is responsible', 'Hvem er ansvarlig', [
-    [`KAJZEN Training Club is made by Tobias Sejer Lind and Victor Aaby Aaes. Contact: ${PRIVACY_CONTACT}`, `KAJZEN Training Club er lavet af Tobias Sejer Lind og Victor Aaby Aaes. Kontakt: ${PRIVACY_CONTACT}`]]],
+    [`KAJZEN Training Club is made by Tobias Sejer Lind and Victor Aaby Aaes. ${contactEmail() ? `Contact: ${contactEmail()}` : 'A contact address is on its way and will be written here.'}`, `KAJZEN Training Club er lavet af Tobias Sejer Lind og Victor Aaby Aaes. ${contactEmail() ? `Kontakt: ${contactEmail()}` : 'En kontaktadresse er på vej og kommer til at stå her.'}`]]],
   ['What the app keeps, and where', 'Hvad appen gemmer, og hvor', [
     ['Your name, username, country and bio; your sex, height, weight and body measurements; your goal, splits, workouts, notes and settings. They are kept in this browser’s storage on this phone. If you set a pause, its days and whether it is a holiday, illness or an injury are kept there too.', 'Dit navn, brugernavn, land og bio; dit køn, din højde, vægt og dine kropsmål; dit mål, dine splits, træninger, noter og indstillinger. De gemmes i browserens lager på denne telefon. Sætter du en pause, gemmes dagene, og om det er ferie, sygdom eller en skade, også der.'],
     ['For each workout, when it started and ended and when you ticked each set. When you change a body measurement, the earlier ones are kept with their dates.', 'For hver træning, hvornår den startede og sluttede, og hvornår du krydsede hvert sæt af. Når du ændrer et kropsmål, gemmes de tidligere med deres datoer.'],
@@ -11524,6 +11585,8 @@ const PRIVACY = [
     ['Contact us writes an email in your own mail app. Nothing is sent unless you send it. If you tick it, the email also holds the app version and your phone and browser model, never your workouts. Your address and message are used only to answer you.', 'Kontakt os skriver en mail i din egen mail-app. Intet bliver sendt, medmindre du sender den. Hvis du slår det til, indeholder mailen også appversionen og din telefon- og browsermodel, aldrig dine træninger. Din adresse og besked bruges kun til at svare dig.']]],
   ['Hosting', 'Hosting', [
     ['The app is hosted on GitHub Pages. GitHub logs the IP address of everyone who visits a GitHub Pages site and keeps it for security purposes. The developers do not see these logs.', 'Appen ligger på GitHub Pages. GitHub logger IP-adressen på alle, der besøger en GitHub Pages-side, og gemmer den af sikkerhedshensyn. Udviklerne kan ikke se de logs.', 'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages', ['About GitHub Pages', 'Om GitHub Pages (på engelsk)']]]],
+  ['Age', 'Alder', [
+    [`KAJZEN is for people aged ${AGE_MIN} or over. You confirm it on the first screen. The app does not ask for your age and does not save it.`, `KAJZEN er for dig, der er fyldt ${AGE_MIN} år. Det bekræfter du på den første skærm. Appen spørger ikke om din alder og gemmer den ikke.`]]],
   ['Your control', 'Din kontrol', [
     ['Settings → Delete all data removes your data and photos from this phone. Deleting the app or clearing the website data in your browser does the same.', 'Indstillinger → Slet alle data fjerner dine data og billeder fra denne telefon. Det samme sker, hvis du sletter appen eller rydder hjemmesidens data i browseren.'],
     ['The developers have none of your data, so they cannot see, send or delete it for you. You can still ask them anything about your privacy, and you can complain to the Danish Data Protection Agency (Datatilsynet).', 'Udviklerne har ingen af dine data, så de kan ikke se, sende eller slette dem for dig. Du kan stadig spørge dem om alt om dit privatliv, og du kan klage til Datatilsynet.', 'https://www.datatilsynet.dk', ['datatilsynet.dk', 'datatilsynet.dk']]]],
@@ -11539,8 +11602,27 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.70.2';
+const VERSION = '0.71';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.71', '2026-12-29', 'Tobias', [
+    ['Log left and right on their own: tap L/R by the set number. It is there on lifts with one arm or one leg at a time, and in ⋯ › Left and right you can turn it on for any lift or split its sets in two. Left and right count as one set, each is compared with the same side last time, and you rest after the second side', 'Log venstre og højre hver for sig: tryk på V/H ved sætnummeret. Den er der på øvelser med én arm eller ét ben ad gangen, og under ⋯ › Venstre og højre kan du slå den til på alle øvelser eller dele sættene i to. Venstre og højre tæller som ét sæt, hver side bliver sammenlignet med samme side sidst, og pausen kommer efter den anden side'],
+    ['The page of a lift shows your best set on each side and which side is stronger', 'En øvelses side viser dit bedste sæt på hver side, og hvilken side der er stærkest'],
+    ['A speaker on the rest timer, big and small, turns the sound off and on', 'En højttaler på pausetimeren, både den store og den lille, slår lyden fra og til'],
+    ['A record belongs to the exercise: is it in the same workout twice, the other one gets the new weight at once, and when you save, every day and split with the exercise shows it', 'En rekord hører til øvelsen: er den to gange i samme træning, får den anden den nye vægt med det samme, og når du gemmer, viser alle dage og splits med øvelsen den'],
+    ['Hide Log your weight on Today with the x on the line. Turn it back on under Body › All weigh-ins', 'Skjul Log din vægt på I dag med krydset på linjen. Slå den til igen under Krop › Alle vejninger'],
+    ['Resume workout is as wide as Start workout', 'Fortsæt træning er lige så bred som Start træning', 'o'],
+    ['Training, Muscle activity and Training pattern have the same top as the other pages: a back button with a name, help and a big title', 'Træning, Muskelaktivitet og Træningsmønster har samme top som de andre sider: en tilbageknap med navn, hjælp og en stor titel', 'o'],
+    ['The leaderboard and the Arena no longer show an invented place for you. You see your real rank and your real weeks in a row, and your place comes with the server', 'Ranglisten og Arena viser ikke længere en opdigtet placering for dig. Du ser din rigtige rank og dine rigtige uger i træk, og din placering kommer med serveren', 'o'],
+    ['The achievements for volume are in kg, like 1.000.000 kg, not in tonnes', 'Præstationerne for volumen er i kg, fx 1.000.000 kg, ikke i tons', 'o'],
+    ['KAJZEN has an age limit of 16 years. It is on the first screen, in About and in the privacy policy', 'KAJZEN har en aldersgrænse på 16 år. Den står på den første skærm, i Om appen og i privatlivspolitikken', 'o'],
+    ['A short note says that KAJZEN is a training tool and not medical advice: in About, How it is calculated, Body and Muscle recovery', 'En kort note siger, at KAJZEN er et træningsværktøj og ikke lægelig rådgivning: i Om appen, Sådan regnes det ud, Krop og Muskelrestitution', 'o'],
+    ['The privacy policy and Contact us say plainly that there is no contact address yet, and that you choose who gets the email', 'Privatlivspolitikken og Kontakt os siger ligeud, at der ikke er en kontaktadresse endnu, og at du selv vælger, hvem der får mailen', 'o'],
+    ['Switches that are off can be seen on the menus from the bottom, not only a white dot', 'Kontakter, der er slået fra, kan ses på menuerne fra bunden, ikke kun en hvid prik', 'f'],
+    ['Settings: the text no longer lies on top of the arrow, rows with two lines have air, and your name can be read on the Supernova card', 'Indstillinger: teksten ligger ikke længere oven i pilen, rækker med to linjer har luft, og dit navn kan læses på Supernova-kortet', 'f'],
+    ['The calendar under Training › History has Danish weekdays in Danish', 'Kalenderen under Træning › Historik har danske ugedage på dansk', 'f'],
+    ['Body says when the weigh-ins are outside the period, instead of asking you to weigh yourself twice', 'Krop siger, når vejningerne ligger uden for perioden, i stedet for at bede dig veje dig to gange', 'f'],
+    ['The rest screen fits on the smallest iPhones', 'Pauseskærmen passer på de mindste iPhones', 'f']
+  ]],
   ['0.70.2', '2026-12-29', 'Tobias', [
     ['When you start or resume a workout, the card now goes down into the middle of the reader instead of off to the right', 'Når du starter eller fortsætter en træning, går kortet nu ned midt i læseren i stedet for ude til højre', 'f']
   ]],
@@ -12574,13 +12656,13 @@ function startWorkout(dayId, el) {
   // The sets in a split are working sets: warm-ups from last time come before them, never instead of them.
   beginWorkout({ dayId: d.id, name: d.name,
     ex: d.ex.map((e) => { const prev = lastSets(e.exId) || [], cd = isCardio(e.exId), warm = cd ? 0 : Math.min(6, prev.filter(isWarm).length), work = prev.filter((x) => !isWarm(x)); return { exId: e.exId, min: e.min, max: e.max, ss: e.ss || null, ...(e.kg > 0 ? { kg: e.kg } : {}), note: (state.exNotes || {})[e.exId] || '',
-      sets: markOpt([...Array.from({ length: warm }, () => emptySet(e.exId, 'warmup')), ...Array.from({ length: Math.max(1, e.sets) }, (_, i) => emptySet(e.exId, work[i] && work[i].type))], optN(e)) }; }) }, el);
+      sets: markOpt([...Array.from({ length: warm }, () => emptySet(e.exId, 'warmup')), ...(cd ? Array.from({ length: Math.max(1, e.sets) }, () => emptySet(e.exId)) : sideRows(e.exId, Math.max(1, e.sets), work))], optN(e)) }; }) }, el);
 }
 function repeatWorkout(histId) {
   const w = state.history.find((x) => x.id === histId); if (!w) return;
   const d = dayById(w.dayId);
   beginWorkout({ dayId: d ? d.id : null, name: w.name,
-    ex: w.ex.map((e) => { const p = d && d.ex.find((x) => x.exId === e.exId); return { exId: e.exId, min: p ? p.min : 8, max: p ? p.max : 12, ss: p ? p.ss || null : null, ...(p && p.kg > 0 ? { kg: p.kg } : {}), note: (state.exNotes || {})[e.exId] || '', sets: markOpt(e.sets.map((x) => emptySet(e.exId, x.type)), p ? (optN(p) >= p.sets ? e.sets.length : optN(p)) : 0) }; }) });
+    ex: w.ex.map((e) => { const p = d && d.ex.find((x) => x.exId === e.exId); return { exId: e.exId, min: p ? p.min : 8, max: p ? p.max : 12, ss: p ? p.ss || null : null, ...(p && p.kg > 0 ? { kg: p.kg } : {}), note: (state.exNotes || {})[e.exId] || '', sets: markOpt(e.sets.map((x) => ({ ...emptySet(e.exId, x.type), ...(x.side ? { side: x.side } : {}) })), p ? (optN(p) >= p.sets ? e.sets.length : optN(p)) : 0) }; }) });
 }
 function markErr(ei, si, fields) {
   document.querySelectorAll(`[data-e="${ei}"][data-s="${si}"].num`).forEach((el) => { if (fields.includes(el.dataset.input)) el.classList.add('err'); });
@@ -12680,6 +12762,7 @@ function followOn(e, si, plan, prev) {
   for (let j = si + 1; j < e.sets.length; j++) {
     const x = e.sets[j]; if (x.done || isWarm(x)) continue;
     const free = (k) => x[k] === '' || x[k] == null || isSugg(x, k), p = prevSet(e, j, prev), pw = p && isWeightSet(p);
+    if (pw && x.side && s.side && x.side !== s.side) continue; // 0.71: the other side keeps its own numbers from last time
     const put = (k, v) => { if (!free(k)) return; x[k] = v; x.sugg = [...new Set([...(x.sugg || []).filter((y) => y !== k), ...(v === '' ? [] : [k])])]; if (!x.sugg.length) delete x.sugg; };
     if (by === 0 && pw) { if (x.fol) { put('kg', ''); put('reps', ''); delete x.fol; } continue; }
     if (x.type === 'drop' && !pw) continue; // a drop set is lighter: no guess without a last time
@@ -12688,6 +12771,16 @@ function followOn(e, si, plan, prev) {
     if (x.type !== 'drop') put('reps', s.reps);
     x.fol = true;
   }
+}
+/* 0.71: a record belongs to the lift, not to the place in the split. Every day with the lift reads the same last time (lastSets, liftSessions), so they all move
+   when the workout is saved. Is the lift in this workout twice, the open sets of the other one get the record's numbers now, as faded suggestions. What you typed is kept */
+function sameLift(a, ei, s) {
+  a.ex.forEach((e, i) => { if (i === ei || e.exId !== a.ex[ei].exId) return; e.sets.forEach((x) => { if (x.done || isWarm(x) || x.type === 'drop' || (x.side && s.side && x.side !== s.side)) return;
+    ['kg', 'reps'].forEach((k) => { if (x[k] !== '' && x[k] != null && !isSugg(x, k)) return; x[k] = k === 'kg' ? (Number(s.kg) > 0 ? fmtKg(Number(s.kg)) : '') : String(s.reps); x.sugg = [...new Set([...(x.sugg || []).filter((y) => y !== k), ...(x[k] === '' ? [] : [k])])]; }); if (!x.sugg.length) delete x.sugg; }); });
+}
+function liveTarget(e) { // the target of a lift that is in this workout twice: from the record you just set on the other one, else from last time
+  const a = state.active, t = nextTarget(e.exId, e); if (!a || a.ex.filter((x) => x.exId === e.exId).length < 2) return t; const i = a.ex.indexOf(e); let b = null;
+  liveRecs(a).forEach((q, k) => { const j = Number(k.split('-')[0]); if (j !== i && a.ex[j].exId === e.exId) b = q.set; }); return b ? { kg: b.kg, reps: b.reps, ...(isAssist(e.exId) ? { help: true } : {}) } : t;
 }
 function toggleSet(ei, si) {
   const a = state.active; const e = a && a.ex[ei]; const s = e && e.sets[si];
@@ -12719,13 +12812,15 @@ function toggleSet(ei, si) {
   // 1) save the set first, 2) start rest as an END TIME (survives sleep/reload)
   s.kg = String(kg); s.reps = String(reps); s.done = true; delete s.sugg; delete s.fol; s.at = setAt(a); followOn(e, si, p && isWeightSet(p) ? p.kg : !prev && e.kg > 0 ? e.kg : null, prev); markDone();
   const nextInSuperset = e.ss && a.ex[ei + 1] && a.ex[ei + 1].ss === e.ss; // in a superset you rest after the last exercise
+  const pair = s.side && e.sets.some((x, k) => !x.done && x.side && x.side !== s.side && isWarm(x) === isWarm(s) && setNo(e.sets, k) === setNo(e.sets, si)); // 0.71: the other side is next, so the rest waits
   a.readyAt = null;
   const rec = liveRecs(a).get(ei + '-' + si); // a new record: the tick becomes the blue flame (drawn by vWorkout), and the big rest screen waits for it
+  if (rec) sameLift(a, ei, s); // 0.71: the same lift later in the workout takes the record at once
   if (rec && e.sets.every((x) => x.done)) ui.prFold = ei; // the card folds at once: the flame lights on its line
   if (rec) buzz('record'); // 0.70: a short pulse as the flame lights (Settings › Celebrations: All only)
-  if (state.settings.rest.on && !nextInSuperset) { const r = restAfter(e, s); a.restEnd = Date.now() + r * 1000; a.restDur = r; a.restEx = ei; a.restMin = !!state.settings.rest.mini;
+  if (state.settings.rest.on && !nextInSuperset && !pair) { const r = restAfter(e, s); a.restEnd = Date.now() + r * 1000; a.restDur = r; a.restEx = ei; a.restMin = !!state.settings.rest.mini;
     ui.restPr = rec ? { ei, si, txt: fmtSet(rec.set, e.exId) } : null; ui.restWait = rec && !a.restMin && !calm() ? Date.now() + PR_WAIT : 0; } // the rest itself still counts from the tick
-  else if (nextInSuperset) a.restEnd = null;
+  else if (nextInSuperset || pair) a.restEnd = null;
   initAudio(); save(); render(); ui.justDone = null; advanceIfDone(ei); // 0.68: drawn first, written 250 ms later (leaving the app writes at once)
 }
 // when every set of an exercise is ticked, its card folds to one line in place and the exercises under it glide up. Only transform
@@ -12744,7 +12839,7 @@ function advanceIfDone(ei) {
 }
 function curExText() { // where you are in the workout, for the mini bar
   const a = state.active; if (!a) return '';
-  { const at = openAt(a), e = at && a.ex[at[0]], si = at && at[1]; if (at) return L(`${exName(e.exId)} · set ${si + 1} of ${e.sets.length}`, `${exName(e.exId)} · sæt ${si + 1} af ${e.sets.length}`); }
+  { const at = openAt(a), e = at && a.ex[at[0]], si = at && at[1], sd = at && e.sets.some((x) => x.side), q = sd && e.sets[si].side; if (at) return L(`${exName(e.exId)} · set ${sd ? `${setNo(e.sets, si)} of ${setsN(e.sets)}${q ? ', ' + sideWord(q) : ''}` : `${si + 1} of ${e.sets.length}`}`, `${exName(e.exId)} · sæt ${sd ? `${setNo(e.sets, si)} af ${setsN(e.sets)}${q ? ', ' + sideWord(q) : ''}` : `${si + 1} af ${e.sets.length}`}`); }
   return a.ex.length ? L('All sets done · finish when ready', 'Alle sæt er lavet · afslut, når du er klar') : L('No exercises yet', 'Ingen øvelser endnu');
 }
 function updateMiniBar() {
@@ -12836,7 +12931,7 @@ function upNext() { // the rest screen's Up next box, as the draft: "Set 4, Barb
   const a = state.active; if (!a) return ['', ''];
   { const at = openAt(a); if (!at) return [L('All sets done', 'Alle sæt er færdige'), L('Finish when ready', 'Afslut, når du er klar')];
     const [ei, si] = at, e = a.ex[ei];
-    const t = `${L('Set', 'Sæt')} ${si + 1}, ${exName(e.exId)}`; if (isCardio(e.exId)) return [t, ''];
+    const t = `${L('Set', 'Sæt')} ${setWord(e, si)}, ${exName(e.exId)}`; if (isCardio(e.exId)) return [t, ''];
     const s = e.sets[si]; const prev = lastSets(e.exId); const p = prevSet(e, si, prev);
     const kg = s.kg !== '' && s.kg != null ? parseNum(s.kg) : p && isWeightSet(p) ? p.kg : !prev && e.kg > 0 ? e.kg : null;
     const reps = s.reps !== '' && s.reps != null ? s.reps : p && isWeightSet(p) ? p.reps : null;
@@ -12844,7 +12939,13 @@ function upNext() { // the rest screen's Up next box, as the draft: "Set 4, Barb
     const last = p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') + ' × ' + p.reps : '';
     return [t, [v, last ? L('last time ', 'sidst ') + last : ''].filter(Boolean).join(', ')]; }
 }
+const SND_ON = '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/>', SND_OFF = '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>';
+function restMuteSync() { // 0.71: the speaker on both rest timers is the same switch as Sound and vibration in Settings
+  const on = !!state.settings.rest.sound, lbl = L('Sound when the rest is over', 'Lyd, når pausen er slut');
+  ['rfMute', 'rbMute'].forEach((id) => { const b = document.getElementById(id), k = (on ? 'on' : 'off') + state.settings.lang; if (!b || b.dataset.k === k) return; b.dataset.k = k; b.innerHTML = svg(on ? SND_ON : SND_OFF, 20, 1.8); b.setAttribute('aria-label', lbl); b.setAttribute('aria-pressed', String(on)); b.classList.toggle('off', !on); });
+}
 function updateRestBar() {
+  restMuteSync();
   const bar = document.getElementById('restbar'); if (!bar) return;
   const a = state.active;
   if (a && !a.restEnd && restOverAt && ui.screen === 'workout' && Date.now() - restOverAt < REST_OVER && restFullOver(a)) { if (bar.classList.contains('show')) { bar.classList.remove('show'); bar.hidden = true; } return; }
@@ -12890,7 +12991,7 @@ function saveWorkout() {
   const rankUps = ranksBefore ? rankUpsBetween(ranksBefore, rankAll(end)).filter((u) => ex.some((e) => e.exId === u.exId)) : [];
   const f = findDay(a.dayId);
   if (f) {
-    if (a.changed && ui.finish.updateRoutine) f.d.ex = a.ex.filter((e) => e.sets.length).map((e) => ({ exId: e.exId, sets: Math.max(1, e.sets.filter((x) => !isWarm(x)).length), min: e.min || 8, max: e.max || 12, ...(e.ss ? { ss: e.ss } : {}), ...(e.kg > 0 ? { kg: e.kg } : {}), ...(optCount(e) ? { opt: optCount(e) } : {}) }));
+    if (a.changed && ui.finish.updateRoutine) f.d.ex = a.ex.filter((e) => e.sets.length).map((e) => ({ exId: e.exId, sets: Math.max(1, setsN(e.sets.filter((x) => !isWarm(x)))), min: e.min || 8, max: e.max || 12, ...(e.ss ? { ss: e.ss } : {}), ...(e.kg > 0 ? { kg: e.kg } : {}), ...(optCount(e) ? { opt: optCount(e) } : {}) }));
     if (f.r.mode === 'cycle') { f.r.next = (f.i + 1) % f.r.days.length; f.r.rest = dayPlus(a.start, 1); } // move that split's pointer
   }
   state.active = null;
@@ -13642,7 +13743,7 @@ function addExercise(exId, more) { // more: the others you picked before it
   const ids = [...(more || []), exId]; ui.pickSel = [];
   if (ui.pickFor === 'swap') { ui.q = ''; ui.pickFor = null; back(); swapEx(ui.swapAt, exId); return; }
   if (ui.pickFor === 'workout' && state.active) {
-    state.active.ex.push({ exId, note: (state.exNotes || {})[exId] || '', min: isCardio(exId) ? 0 : 8, max: isCardio(exId) ? 0 : 12, sets: Array.from({ length: isCardio(exId) ? 1 : 3 }, () => emptySet(exId)) });
+    state.active.ex.push({ exId, note: (state.exNotes || {})[exId] || '', min: isCardio(exId) ? 0 : 8, max: isCardio(exId) ? 0 : 12, sets: isCardio(exId) ? [emptySet(exId)] : sideRows(exId, 3) });
     state.active.changed = true;
   } else {
     const d = dayById(ui.dayId); if (!d) return;
@@ -13678,10 +13779,10 @@ function downloadFile(text, name, type) {
   link.href = url; link.download = name; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function exportCsv() {
-  const rows = [['Date', 'Workout Name', 'Exercise Name', 'Set Order', 'Weight', 'Reps', 'Distance', 'Seconds', 'Incline', 'Set Type', 'End Time']];
+  const rows = [['Date', 'Workout Name', 'Exercise Name', 'Set Order', 'Weight', 'Reps', 'Distance', 'Seconds', 'Incline', 'Set Type', 'End Time', 'Side']]; // Side: left, right or empty (0.71)
   state.history.forEach((w) => w.ex.forEach((e) => e.sets.forEach((s, i) => rows.push(isWeightSet(s)
-    ? [new Date(w.start).toISOString(), w.name, exName(e.exId), i + 1, s.kg, s.reps, '', '', '', s.type || 'normal', new Date(w.end).toISOString()]
-    : [new Date(w.start).toISOString(), w.name, exName(e.exId), i + 1, '', '', s.km ?? '', Math.round((s.min || 0) * 60), s.inc ?? '', 'cardio', new Date(w.end).toISOString()]))));
+    ? [new Date(w.start).toISOString(), w.name, exName(e.exId), i + 1, s.kg, s.reps, '', '', '', s.type || 'normal', new Date(w.end).toISOString(), s.side === 'L' ? 'left' : s.side === 'R' ? 'right' : '']
+    : [new Date(w.start).toISOString(), w.name, exName(e.exId), i + 1, '', '', s.km ?? '', Math.round((s.min || 0) * 60), s.inc ?? '', 'cardio', new Date(w.end).toISOString(), '']))));
   if (rows.length === 1) { toast(L('Nothing to export yet', 'Der er intet at eksportere endnu')); return; }
   downloadFile(rows.map((r) => r.map(csvCell).join(',')).join('\n'), 'kajzen-' + new Date(Date.now()).toISOString().slice(0, 10) + '.csv', 'text/csv');
   toast(L(`Exported ${rows.length - 1} sets`, `Eksporterede ${rows.length - 1} sæt`));
@@ -13824,7 +13925,7 @@ function splitFromHistory(ws) {
       const work = e.sets.filter((x) => isWeightSet(x) && x.type !== 'warmup'), reps = work.map((x) => x.reps);
       if (!work.length) return null;
       const lo = Math.max(1, Math.min(50, Math.min(...reps))), hi = Math.max(lo, Math.min(50, Math.max(...reps)));
-      return { exId: e.exId, sets: Math.min(10, work.length), min: lo, max: hi };
+      return { exId: e.exId, sets: Math.min(10, setsN(work)), min: lo, max: hi };
     }).filter(Boolean);
     const wd = [0, 0, 0, 0, 0, 0, 0]; occ.forEach((o) => wd[(new Date(o.start).getDay() + 6) % 7]++);
     const best = wd.indexOf(Math.max(...wd));
@@ -13894,7 +13995,7 @@ function readHistoryCsv(text) {
   const cDate = col('date', 'start_time'), cName = col('workout name', 'title'), cEx = col('exercise name', 'exercise_title'), cReps = col('reps');
   const cLb = col('weight_lbs', 'weight_lb', 'weight (lbs)', 'weight (lb)'), cKg0 = col('weight_kg', 'weight (kg)'), cKg = cKg0 >= 0 ? cKg0 : cLb >= 0 ? cLb : col('weight'), cWU = col('weight unit', 'weight_unit');
   const cKm = col('distance_km', 'distance (km)'), cMi = col('distance_miles', 'distance_mi', 'distance (miles)', 'distance (mi)'), cM = col('distance_meters', 'distance (meters)', 'distance (m)'), cD = cKm >= 0 ? cKm : cMi >= 0 ? cMi : cM >= 0 ? cM : col('distance'), cDU = col('distance unit', 'distance_unit');
-  const cSec = col('seconds', 'duration_seconds'), cInc = col('incline'), cType = col('set type', 'set_type'), cOrd = col('set order');
+  const cSec = col('seconds', 'duration_seconds'), cInc = col('incline'), cType = col('set type', 'set_type'), cOrd = col('set order'), cSide = col('side');
   const cEnd = col('end_time', 'end time'), cDur = col('duration', 'duration (sec)', 'duration (seconds)', 'workout duration');
   if (cDate < 0 && head.includes('day') && head.includes('exercise')) return { error: L('This file is a split. Import it from Share on Splits', 'Filen er et split. Importér den fra Del under Splits') };
   if (cDate < 0 || cEx < 0 || (cReps < 0 && cSec < 0)) return { error: L('Unrecognised file. Use a CSV export from Hevy or Strong', 'Filen kan ikke genkendes. Brug en CSV-eksport fra Hevy eller Strong') };
@@ -13908,7 +14009,7 @@ function readHistoryCsv(text) {
     const reps = cReps >= 0 ? impNum(x[cReps]) : null, wt = cKg >= 0 ? impNum(x[cKg]) || 0 : 0, sec = cSec >= 0 ? impNum(x[cSec]) : null, dist = cD >= 0 ? impNum(x[cD]) : null, inc = cInc >= 0 ? impNum(x[cInc]) : null;
     if (cWU >= 0 && wt && (x[cWU] || '').trim()) unit = unit || (lbTxt(x[cWU]) ? 'lb' : 'kg');
     let set;
-    if (reps && reps <= 200) { set = { wt, reps: Math.round(reps), lb: cWU >= 0 && (x[cWU] || '').trim() ? lbTxt(x[cWU]) : null }; const ty = IMP_TYPE[(cType >= 0 ? x[cType] || '' : '').trim().toLowerCase().replace(/_/g, ' ')] || IMP_TYPE[ord]; if (ty) set.type = ty; }
+    if (reps && reps <= 200) { set = { wt, reps: Math.round(reps), lb: cWU >= 0 && (x[cWU] || '').trim() ? lbTxt(x[cWU]) : null }; const ty = IMP_TYPE[(cType >= 0 ? x[cType] || '' : '').trim().toLowerCase().replace(/_/g, ' ')] || IMP_TYPE[ord]; if (ty) set.type = ty; const sd = (cSide >= 0 ? x[cSide] || '' : '').trim().toLowerCase(); if (sd === 'left' || sd === 'right') set.side = sd === 'left' ? 'L' : 'R'; }
     else if ((sec && sec > 0 && sec <= 36000) || (dist && dist > 0)) set = { min: sec ? Math.round(sec / 6) / 10 : 0, dist: dist || null, du: cMi >= 0 || /^mi/i.test((cDU >= 0 && x[cDU]) || '') ? 'mi' : cM === cD || /^m(eter|$)/i.test((cDU >= 0 && x[cDU]) || '') ? 'm' : cKm >= 0 || (cDU >= 0 && x[cDU]) || src === 'KAJZEN' ? 'km' : null, inc: inc || null };
     else { skipped++; return; }
     const name = ((cName >= 0 ? x[cName] : '') || L('Imported workout', 'Importeret træning')).trim().slice(0, 40), key = t + '|' + name;
@@ -13963,7 +14064,7 @@ function importGo() {
   let sets = 0;
   const made = take.map((w) => { const was = old.get(impMin(w.start)), out = { id: was ? was.id : uid(), dayId: was ? was.dayId : null, name: was ? was.name : w.name, start: w.start, end: w.end, ex: [] };
     w.ex.forEach((e) => { const cardio = !e.sets[0].reps, x = lib(e.name, cardio);
-      const list = e.sets.map((q) => (cardio ? { min: q.min, km: q.dist ? Math.round(q.dist * (q.du === 'mi' || (!q.du && lb) ? 1.609344 : q.du === 'm' ? 0.001 : 1) * 100) / 100 || null : null, inc: q.inc } : { kg: impKg(q, lb), reps: q.reps, ...(q.type ? { type: q.type } : {}) }))
+      const list = e.sets.map((q) => (cardio ? { min: q.min, km: q.dist ? Math.round(q.dist * (q.du === 'mi' || (!q.du && lb) ? 1.609344 : q.du === 'm' ? 0.001 : 1) * 100) / 100 || null : null, inc: q.inc } : { kg: impKg(q, lb), reps: q.reps, ...(q.type ? { type: q.type } : {}), ...(q.side ? { side: q.side } : {}) }))
         .filter((q) => (cardio ? (q.min || q.km) && (q.km || 0) <= 200 : q.kg <= 1000));
       if (!list.length) return; let y = out.ex.find((z) => z.exId === x.id); if (!y) { y = { exId: x.id, sets: [] }; out.ex.push(y); } y.sets.push(...list); sets += list.length; });
     return out; }).filter((w) => w.ex.length);
@@ -14802,11 +14903,11 @@ const A = {
   editWorkout() {
     const w = state.history.find((x) => x.id === ui.workoutId); if (!w) return;
     const str = (v) => (v == null ? '' : String(v).replace('.', ',')); // decimals with a comma, as everywhere else in the app
-    ui.editW = { id: w.id, name: w.name, start: w.start, at: localStamp(w.start), at0: localStamp(w.start), mins: String(Math.max(1, Math.round((w.end - w.start) / 60000))), mins0: String(Math.max(1, Math.round((w.end - w.start) / 60000))), ex: w.ex.map((e) => ({ exId: e.exId, note: e.note, sets: e.sets.map((x) => (isWeightSet(x) ? { kg: str(x.kg), reps: str(x.reps), type: x.type || 'normal', at: x.at } : { min: str(x.min), km: str(x.km), inc: str(x.inc), at: x.at })) })) };
+    ui.editW = { id: w.id, name: w.name, start: w.start, at: localStamp(w.start), at0: localStamp(w.start), mins: String(Math.max(1, Math.round((w.end - w.start) / 60000))), mins0: String(Math.max(1, Math.round((w.end - w.start) / 60000))), ex: w.ex.map((e) => ({ exId: e.exId, note: e.note, sets: e.sets.map((x) => (isWeightSet(x) ? { kg: str(x.kg), reps: str(x.reps), type: x.type || 'normal', ...(x.side ? { side: x.side } : {}), at: x.at } : { min: str(x.min), km: str(x.km), inc: str(x.inc), at: x.at })) })) };
     go('editWorkout');
   },
   ewType(d) { const st = ui.editW.ex[Number(d.e)].sets[Number(d.s)]; st.type = SET_TYPES[(SET_TYPES.indexOf(st.type || 'normal') + 1) % SET_TYPES.length]; render(); },
-  ewAddSet(d) { const e = ui.editW.ex[Number(d.e)]; const last = e.sets[e.sets.length - 1]; e.sets.push(isCardio(e.exId) ? { min: '', km: '', inc: '' } : { kg: last ? last.kg : '', reps: '', type: 'normal' }); render(); },
+  ewAddSet(d) { const e = ui.editW.ex[Number(d.e)]; const last = e.sets[e.sets.length - 1]; e.sets.push(isCardio(e.exId) ? { min: '', km: '', inc: '' } : { kg: last ? last.kg : '', reps: '', type: 'normal', ...(last && last.side ? { side: last.side === 'L' ? 'R' : 'L' } : {}) }); render(); },
   ewRemoveSet(d) { const e = ui.editW.ex[Number(d.e)]; e.sets.splice(Number(d.s), 1); if (!e.sets.length) ui.editW.ex.splice(Number(d.e), 1); render(); },
   ewRemoveEx(d) { ui.editW.ex.splice(Number(d.e), 1); render(); },
   ewSave() {
@@ -14821,7 +14922,7 @@ const A = {
         } else {
           const kg = parseNum(st.kg), reps = parseNum(st.reps);
           if (kg === null || kg > 1000 || reps === null || !Number.isInteger(reps) || reps < 1 || reps > 200) bad.push([ei, si]);
-          else { const o = { kg, reps }; if (st.type && st.type !== 'normal') o.type = st.type; if (st.at != null) o.at = st.at; sets.push(o); }
+          else { const o = { kg, reps }; if (st.type && st.type !== 'normal') o.type = st.type; if (st.side) o.side = st.side; if (st.at != null) o.at = st.at; sets.push(o); }
         }
       });
       if (sets.length) ex.push({ exId: e.exId, sets, ...(e.note ? { note: e.note } : {}) });
@@ -15091,8 +15192,25 @@ const A = {
     const e = state.active.ex[Number(d.e)]; const last = e.sets[e.sets.length - 1];
     const n = emptySet(e.exId); if (!isCardio(e.exId) && last) { n.kg = last.kg; if (n.kg) n.sugg = ['kg']; } // a new set starts at the last weight
     if (last && last.opt) n.opt = true;
-    e.sets.push(n); save(true); render();
+    if (last && last.side && !isWarm(last)) { // 0.71: after a left set comes the right one. Split in two: both at once
+      const two = sideMode(e.exId) === 2 && last.side === 'R', q = last.side === 'L' ? 'R' : 'L'; n.side = q; const same = e.sets.filter((x) => x.side === q).pop(); if (same && same.kg) { n.kg = same.kg; n.sugg = ['kg']; }
+      if (two) e.sets.push(n, { ...n, kg: last.kg, side: 'R', ...(last.kg ? { sugg: ['kg'] } : {}) }); else e.sets.push(n);
+    } else e.sets.push(n);
+    save(true); render();
   },
+  setSide(d) { const e = state.active && state.active.ex[Number(d.e)], si = Number(d.s); if (!e || !e.sets[si]) return; putSide(e.sets[si], nextSide(e.sets, si)); save(true); render(); const b = document.querySelector(`.sideb[data-e="${d.e}"][data-s="${d.s}"]`); if (b) b.focus({ preventScroll: true }); },
+  sideOpen(d) { closeModal(); openSheet(sideSheetHtml(Number(d.e)), '#sideShow'); },
+  sideShow(d) { // off: the open left and right sets become one again. Sets you have done keep their side
+    const e = state.active && state.active.ex[Number(d.e)]; if (!e) return; const off = sideMode(e.exId) > 0; state.exSides[e.exId] = off ? 0 : 1;
+    if (off) { const done = e.sets.filter((x) => x.done), open = mergeSides(e.sets.filter((x) => !x.done && !(x.side && done.some((y) => y.side && y.side !== x.side && setNo(e.sets, e.sets.indexOf(y)) === setNo(e.sets, e.sets.indexOf(x)))))); e.sets = [...e.sets.filter((x) => x.done), ...open]; }
+    save(true); render(); A.sideOpen(d);
+  },
+  sideSplit(d) {
+    const e = state.active && state.active.ex[Number(d.e)]; if (!e) return; state.exSides[e.exId] = 2;
+    e.sets = e.sets.flatMap((x) => (x.done || x.side || isWarm(x) ? [x] : [{ ...x, side: 'L' }, { ...x, side: 'R', ...(x.sugg ? { sugg: [...x.sugg] } : {}) }]));
+    closeModal(); save(true); render(); toast(L('The sets are split into left and right, also next time', 'Sættene er delt i venstre og højre, også næste gang'));
+  },
+  ewSide(d) { const e = ui.editW.ex[Number(d.e)], si = Number(d.s); putSide(e.sets[si], nextSide(e.sets, si)); render(); },
   exMenu(d) {
     const a = state.active; const i = Number(d.e); const e = a.ex[i]; if (!e) return; const w = !isCardio(e.exId);
     const n = a.ex[i + 1]; const canLink = w && n && !isCardio(n.exId); const linkedDown = n && e.ss && n.ss === e.ss;
@@ -15100,7 +15218,8 @@ const A = {
       <button class="row" data-act="exHistory" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${L(`${ICON.hist}History`, `${ICON.hist}Historik`)}</span></button>
       <button class="row" data-act="swapOpen" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${svg('<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>', 18, 1.5)}${L('Swap exercise', 'Byt øvelse')}</span></button>
       <button class="row" data-act="howTo" data-id="${esc(e.exId)}"><span style="display:flex;gap:8px;align-items:center">${HOW_ICON(18)}${L('How to do it', 'Sådan gør du')}</span></button>
-      <button class="row" data-act="optWk" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${svg('<circle cx="12" cy="12" r="9" stroke-dasharray="4 3.4"/>', 18, 1.5)}${L('Optional sets', 'Valgfri sæt')}</span><span class="right muted">${optCount(e) ? optTxt(optCount(e), optWork(e).length, true) : ''}</span></button>
+      <button class="row" data-act="optWk" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${svg('<circle cx="12" cy="12" r="9" stroke-dasharray="4 3.4"/>', 18, 1.5)}${L('Optional sets', 'Valgfri sæt')}</span><span class="right muted">${optCount(e) ? optTxt(optCount(e), setsN(optWork(e)), true) : ''}</span></button>
+      ${w ? `<button class="row" data-act="sideOpen" data-e="${i}" id="sideRow"><span style="display:flex;gap:8px;align-items:center">${svg('<path d="M12 4v16M8 8l-4 4 4 4M16 8l4 4-4 4"/>', 18, 1.5)}${L('Left and right', 'Venstre og højre')}</span><span class="right muted">${sideMode(e.exId) ? L('On', 'Til') : ''}</span></button>` : ''}
       ${canLink ? `<button class="row" data-act="superset" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${ICON.link}${linkedDown ? L('Unlink superset', 'Fjern superset') : L('Superset with ', 'Superset med ') + esc(exName(n.exId))}</span></button>` : ''}
       ${e.sets.length > 1 ? `<button class="row" data-act="removeSet" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${L(`${ICON.minus}Remove last set`, `${ICON.minus}Fjern sidste sæt`)}</span></button>` : ''}
       <button class="row" data-act="moveEx" data-e="${i}" data-d="-1" ${i === 0 ? 'disabled style="opacity:.35"' : ''}><span style="display:flex;gap:8px;align-items:center">${L(`${ICON.up}Move up`, `${ICON.up}Flyt op`)}</span></button>
@@ -15184,7 +15303,8 @@ const A = {
   removeSet(d) {
     closeModal();
     const a = state.active; const i = Number(d.e); const e = a.ex[i];
-    if (e.sets.length > 1) { e.sets.pop(); save(true); render(); return; }
+    const y = e.sets[e.sets.length - 1], z = e.sets[e.sets.length - 2], both = sideMode(e.exId) === 2 && y && z && y.side === 'R' && z.side === 'L' && !y.done && !z.done; // split in two: the last set is both
+    if (e.sets.length > (both ? 2 : 1)) { e.sets.splice(both ? -2 : -1); save(true); render(); return; }
     confirmSheet({ title: L('Remove ', 'Fjern ') + exName(e.exId) + '?', text: L('Only from this workout, unless you save the changes to your split.', 'Kun fra denne træning, medmindre du gemmer ændringerne i splittet.'), ok: L('Remove exercise', 'Fjern øvelse'), danger: true, onOk() { a.ex.splice(i, 1); a.changed = true; save(true); render(); toast(exName(e.exId) + L(' removed', ' fjernet'), () => { if (state.active !== a) return; a.ex.splice(i, 0, e); normalizeSS(a.ex); }); } });
   },
   restMinus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd -= 15000; if (a.restEnd <= Date.now()) { a.restEnd = null; a.readyAt = Date.now(); } save(true); updateRestBar(); updateExBars(); },
@@ -15254,9 +15374,12 @@ const A = {
   weighDelete() { const was = state.body.weights, q = ui.weigh; state.body.weights = was.filter((x) => x.t !== q.t); ui.weigh = null; closeModal(); save(true); render(); toast(L('Weigh-in deleted', 'Vejning slettet'), () => { state.body.weights = was; }); },
   openWeights: () => go('weights'),
   allWeights() { ui.allWeights = true; render(); },
+  weighHide() { state.settings.weighToday = false; save(true); render();
+    toast(L('Hidden. Turn it on again under Analysis\u00a0› Body\u00a0› All weigh-ins', 'Skjult. Slå den til igen under Analyse\u00a0› Krop\u00a0› Alle vejninger'), () => { state.settings.weighToday = true; }); },
   toggleWeighToday() { state.settings.weighToday = state.settings.weighToday === false; save(true); render(); },
   restOn() { state.settings.rest.on = !state.settings.rest.on; if (!state.settings.rest.on && state.active) state.active.restEnd = null; save(true); render(); },
   restSound() { state.settings.rest.sound = !state.settings.rest.sound; save(true); render(); },
+  restMute() { const on = state.settings.rest.sound = !state.settings.rest.sound; save(true); restMuteSync(); if (on) audioUnlock(); toast(on ? L('Sound on', 'Lyd slået til') : L('Sound off, also for the next rests', 'Lyd slået fra, også for de næste pauser')); }, // on again: this tap unlocks the sound
   restSoundTest() { audioUnlock(); restDoneAlert(true); }, // 0.70: hear the end-of-rest beeps here, also with the silent switch on
   restDefault(d) { const R = state.settings.rest; R.secs = Math.min(600, Math.max(15, R.secs + Number(d.d))); save(true); render(); },
   restWarm() { const R = state.settings.rest; R.warm = REST_WARM[(REST_WARM.indexOf(restWarm()) + 1) % REST_WARM.length]; save(true); render(); },
@@ -15276,6 +15399,7 @@ const A = {
     const lt = lastTick(a), late = !!lt && Date.now() - lt >= LATE; if (late && ui.finish.seen !== lt) { ui.finish.seen = lt; ui.finish.atLast = lt; } // long after the last set: that is when it ended, unless you say now
     const atLast = late && ui.finish.atLast === lt;
     let total = 0, skipped = 0; a.ex.forEach((e) => { const n = setsNeeded(e); total += n; skipped += e.sets.length - n; });
+    if (a.ex.some((e) => e.sets.some((x) => x.side))) { total = skipped = 0; let miss = 0; a.ex.forEach((e) => { const need = e.sets.filter((x) => !x.opt || x.done); total += setsN(need); miss += setsN(need.filter((x) => !x.done)); skipped += Math.max(0, setsN(e.sets) - setsN(need)); }); sm.ticked = Math.max(0, total - miss); } // 0.71: left and right are one set, done when both are
     ui.modal = { onOk: null };
     mountModal(`<div class="backdrop" data-act="modalCancel"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt" data-act="noop">
       <h2 id="mt">${L('Finish workout?', 'Afslut træning?')}</h2>
@@ -15349,11 +15473,11 @@ const A = {
   openReview: () => { ui.rvPeriod = ui.anAll ? 365 : ui.period; go('review'); }, // the same period as the page you came from
   useTarget(d) {
     const e = state.active && state.active.ex[Number(d.e)]; if (!e) return;
-    const t = nextTarget(e.exId, e); if (!t) return;
-    let n = 0;
-    e.sets.forEach((x) => { if (x.done || x.type === 'warmup' || isCardio(e.exId)) return; x.kg = t.kg > 0 || t.help ? fmtKg(t.kg) : ''; x.reps = String(t.reps); delete x.sugg; n++; });
+    const t = liveTarget(e); if (!t) return;
+    let n = 0, own = false;
+    e.sets.forEach((x) => { if (x.done || x.type === 'warmup' || isCardio(e.exId)) return; const y = sideTarget(e, x.side, t); own = own || y !== t; x.kg = y.kg > 0 || y.help ? fmtKg(y.kg) : ''; x.reps = String(y.reps); delete x.sugg; n++; });
     save(); render();
-    toast(n ? L(`Filled ${n} set${n === 1 ? '' : 's'} with ${fmtTarget(t)}`, `Udfyldte ${n} sæt med ${fmtTarget(t)}`) : L('No open sets to fill', 'Ingen åbne sæt at udfylde'));
+    toast(own ? L('Filled in, each side from its own last time', 'Udfyldt, hver side ud fra sig selv sidst') : n ? L(`Filled ${n} set${n === 1 ? '' : 's'} with ${fmtTarget(t)}`, `Udfyldte ${n} sæt med ${fmtTarget(t)}`) : L('No open sets to fill', 'Ingen åbne sæt at udfylde'));
   },
   addPhoto() { const f = document.getElementById('photoFile'); f.value = ''; f.click(); },
   openPhoto: (d) => go('photo', { photoId: d.id }),

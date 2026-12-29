@@ -410,7 +410,8 @@ with sync_playwright() as p:
     page.locator('#arFriends [data-act="arScope"][data-v="global"]').click(); page.wait_for_timeout(200)
     grows = page.locator('#arFriendList[data-scope="global"] .arfrow')
     check(grows.count() >= 3 and all(grows.nth(i).locator(".arl").count() == 1 and grows.nth(i).locator(".arfr").count() == 1 for i in range(grows.count())) and grows.first.locator(".arpos").inner_text() == "#1", f"Global shows the top three players, each with a card and a rank ({grows.count()} rows)")
-    check(st(page, "!!leaderboard('global', 'overall').me") is False or page.locator('#arFriendList .arfrow.me').count() == 1, "and your own place, with your own card")
+    check(st(page, "!!leaderboard('global', 'overall').me") is False or (page.locator('#arFriendList .arfrow.me').count() == 1 and page.locator('#arFriendList .arfrow.me .arpos').count() == 0 and "#" not in page.locator('#arFriendList .arfrow.me').inner_text()), "and you, with your own card and rank, but no invented place")
+    check("Your place comes with the server" in page.locator("#arFriends .arfex").inner_text() and "real" not in page.locator("#arFriends .arfex").inner_text(), "the Arena says that your place comes with the server")
     page.locator("#arSeeAll").click(); page.wait_for_timeout(300)
     check(st(page, "ui.screen") == "leaderboard" and st(page, "ui.lbScope") == "global", "See all on Global opens the global leaderboard")
     page.evaluate("() => { ui.stack = []; tab('arena'); }"); page.locator('#arFriends [data-act="arScope"][data-v="friends"]').click(); page.wait_for_timeout(200)
@@ -425,18 +426,19 @@ with sync_playwright() as p:
     srows = page.locator('#arFriendList[data-by="streak"] .arfrow.arstk')
     sv = [int(srows.nth(i).locator(".stkn b").inner_text().replace(".", "")) for i in range(srows.count())]
     fb = st(page, "streakBoard('friends')")
-    exp_f = [e["n"] for e in fb["entries"][:3]] + ([fb["me"]["n"]] if fb["me"] and fb["me"]["pos"] > 3 else [])
+    exp_f = [e["n"] for e in fb["entries"][:3]] + ([fb["me"]["n"]] if fb["me"] and (fb["preview"] or fb["me"]["pos"] > 3) else [])
     check(srows.count() == len(exp_f) >= min(3, fb["total"]) and all(srows.nth(i).locator(".stkn svg.sflame").count() == 1 for i in range(srows.count())) and sv == exp_f and sv[:3] == sorted(sv[:3], reverse=True), f"Streak among Friends: rows with the flame and weeks in a row, highest first ({sv})")
     check(st(page, "AR_FRIENDS.every((f) => streakBoard('friends').entries.some((e) => e.name === f.name && e.n === f.streak))") is True or st(page, "friendCards().length") > 0, "example friends keep the weekly streak from their own data")
     check(page.evaluate("() => getComputedStyle(document.querySelector('#arFriendList .stkn b')).color") == page.evaluate("() => { const d = document.createElement('i'); d.style.color = 'var(--streak)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }"), "the weeks are in the streak's orange")
-    check((fb["me"] is None) or page.locator('#arFriendList .arfrow.arstk.me').count() == 1, "with your own place among friends")
+    check((fb["me"] is None) or page.locator('#arFriendList .arfrow.arstk.me').count() == 1, "with you among friends")
+    check(fb["me"] is None or not fb["preview"] or (page.locator('#arFriendList .arfrow.me .arpos').count() == 0 and not any(e.get("you") for e in fb["entries"]) and "pos" not in fb["me"]), "no place for you among example friends")
     page.locator('#arFriends [data-act="arScope"][data-v="global"]').click(); page.wait_for_timeout(200)
     grs = page.locator('#arFriendList[data-scope="global"][data-by="streak"] .arfrow.arstk')
     gv = [int(grs.nth(i).locator(".stkn b").inner_text().replace(".", "")) for i in range(grs.count())]
     gb = st(page, "streakBoard('global')")
     check(grs.count() >= 3 and gv[:3] == [e["n"] for e in gb["entries"][:3]] and gv[:3] == sorted(gv[:3], reverse=True) and grs.first.locator(".arpos").inner_text() == "#1", f"Streak on Global: the top three players by weekly streak, highest first ({gv})")
     me_s = st(page, "streakInfo().n")
-    check(me_s == 0 or (page.locator('#arFriendList .arfrow.arstk.me').count() == 1 and int(page.locator('#arFriendList .arfrow.me .stkn b').inner_text().replace(".", "")) == me_s and page.locator('#arFriendList .arfrow.me .arpos').inner_text() == "#" + page.evaluate(f"() => fmtNum(streakBoard('global').me.pos)")), f"and your own place on Global with your real streak ({me_s} weeks)")
+    check(me_s == 0 or (page.locator('#arFriendList .arfrow.arstk.me').count() == 1 and int(page.locator('#arFriendList .arfrow.me .stkn b').inner_text().replace(".", "")) == me_s and page.locator('#arFriendList .arfrow.me .arpos').count() == 0), f"and you on Global with your real streak, without an invented place ({me_s} weeks)")
     check(st(page, "JSON.stringify(streakBoard('global').entries.map(e => [e.name, e.n])) === JSON.stringify(streakBoard('global').entries.map(e => [e.name, e.n]))") is True and st(page, "streakBoard('global').entries.filter(e => !e.you).every(e => e.n === exStreak(e.name.slice(1)) && e.n >= 52 && e.n < 300)") is True, "example players' streaks are worked out from their own data, the same every time")
     check(page.evaluate("() => { const r = document.querySelector('#arFriends .arby').getBoundingClientRect(), s = document.querySelector('#arFriends .arh2row').getBoundingClientRect(); return r.top >= s.bottom - 1 && r.height < 44; }"), "the choice is one small row under Global and Friends")
     page.set_viewport_size({"width": 320, "height": 700}); page.wait_for_timeout(200)
@@ -448,12 +450,18 @@ with sync_playwright() as p:
     pod = page.locator("#podium.stk .pod")
     lbv = [int(x.replace(".", "")) for x in page.evaluate("() => [...document.querySelectorAll('#lbList .lbrow.lbstk .stkn b')].map(b => b.textContent)")]
     check(pod.count() == 3 and page.locator("#podium .pod .sflame").count() == 3 and len(lbv) == 7 and lbv == sorted(lbv, reverse=True) and lbv[0] <= gb["entries"][2]["n"], f"the streak board: a podium with flames, the next places by weeks ({lbv})")
-    check(("Now" in page.locator("#lbMe").inner_text() and "Your best" in page.locator("#lbMe").inner_text()) and (me_s == 0 or re.search(r"You are #[\d.]+ of 48\.210", page.locator("#lbYou").inner_text())), f"your card and your place on the streak board ({page.locator('#lbYou').inner_text()})")
+    check(("Now" in page.locator("#lbMe").inner_text() and "Your best" in page.locator("#lbMe").inner_text()) and (me_s == 0 or ("in a row" in page.locator("#lbYou").inner_text() and "Your place comes with the server" in page.locator("#lbMe").inner_text() and "#" not in page.locator("#lbMe").inner_text())), f"your card on the streak board: your real weeks, and no invented place ({page.locator('#lbYou').inner_text()})")
     page.locator('[data-act="lbScope"][data-v="friends"]').click(); page.wait_for_timeout(200)
     fbl = st(page, "streakBoard('friends')")
-    check(page.locator("#podium.stk").count() == 1 and page.locator("#lbList .lbrow.lbstk").count() + page.locator("#podium .pod").count() == max(3, fbl["total"]) - (1 if fbl["me"] and fbl["me"]["pos"] > 3 else 0) and [e["n"] for e in fbl["entries"]] == sorted([e["n"] for e in fbl["entries"]], reverse=True), f"Friends by streak on the leaderboard too, highest first ({[e['n'] for e in fbl['entries']]})")
+    check(page.locator("#podium.stk").count() == 1 and page.locator("#lbList .lbrow.lbstk").count() + page.locator("#podium .pod").count() == max(3, fbl["total"]) - (1 if fbl["me"] and not fbl["preview"] and fbl["me"]["pos"] > 3 else 0) and [e["n"] for e in fbl["entries"]] == sorted([e["n"] for e in fbl["entries"]], reverse=True), f"Friends by streak on the leaderboard too, highest first ({[e['n'] for e in fbl['entries']]})")
     page.locator('[data-act="lbLift"][data-v="overall"]').click(); page.wait_for_timeout(200)
     check(st(page, "ui.lbBy") == "rank" and page.locator("#lbStrength h2").inner_text() == "Strength rank" and page.locator("#podium.stk").count() == 0, "a lift chip goes back to ranking by strength")
+    # among friends you have really traded cards with, your place is real and shown
+    rl = page.evaluate("""() => { const C0 = state.cards, n = streakInfo().n; if (!n) return null; const mk = (id, n) => ({ id, name: 'Ven' + n, user: 'ven' + n, w: 40, st: n, t: Date.now(), rt: null });
+      state.cards = [mk('a', n + 1), mk('b', n - 1)]; ui.lbBy = 'streak'; ui.lbScope = 'friends'; render(); const B = streakBoard('friends');
+      const o = { prev: B.preview, pos: B.me.pos, you: document.querySelector('#lbYou').textContent, me: document.querySelector('#lbMe .top').innerText, lab: !!document.querySelector('#lbPreview') };
+      state.cards = C0; render(); return o; }""")
+    check(rl is None and me_s == 0 or rl["prev"] is False and rl["pos"] == 2 and rl["you"] == "You are #2 of 3 friends" and "#2" in rl["me"] and not rl["lab"], f"real cards: your real place among them ({rl})")
     page.evaluate("() => { ui.lbScope = 'global'; ui.lbLift = 'overall'; ui.lbBy = 'rank'; ui.arBy = 'rank'; ui.arScope = 'friends'; ui.stack = []; tab('today'); }"); page.wait_for_timeout(200)
     page.evaluate("() => { ui.stack = []; tab('today'); }"); page.wait_for_timeout(200)
     # 0.62: Member since on the card opens when you made your account
@@ -1117,7 +1125,12 @@ with sync_playwright() as p:
     # ---- Training page: total, weekly bars, review, strength graph, history, insights
     page.locator("#ovTraining").click()
     expect(page.get_by_role("heading", name="Training", exact=True)).to_be_visible(); ok("the Training card opens the Training page")
-    check(page.locator(".phd .rback").count() == 1 and page.locator(".phd h1").inner_text() == "Training", "round back button next to a big title")
+    hd = page.evaluate("""() => { const k0 = [ui.screen, ui.stack.slice(), scrollY], out = {}; for (const v of ['training', 'muscles', 'patterns', 'review', 'readiness', 'bodyProgress']) { ui.stack = []; ui.profTab = 'analysis'; tab('profile'); go(v);
+      const g = (q) => { const r = document.querySelector('main ' + q).getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.height)]; }, h = getComputedStyle(document.querySelector('main h1')), b = document.querySelector('main .back');
+      out[v] = JSON.stringify([b.textContent.trim(), g('.back'), g('.helpbtn'), g('h1'), h.fontSize, h.fontWeight, document.querySelector('main .helpbtn').dataset.s]); }
+      ui.stack = k0[1]; ui.screen = k0[0]; render(); scrollTo(0, k0[2]); return out; }""")
+    check(len(set(hd.values())) == 1 and '"Analysis"' in hd["training"] and '"32px"' in hd["training"] and page.locator("button.rback").count() == 0, f"Training, Muscle activity and Training pattern have the same back button, help and title as Review, Recovery and Body ({set(hd.values())})")
+    page.locator("#trainingPage .helpbtn").click(); check(page.locator(".helpsheet .helpsecs .on").inner_text().strip() == "Profile", "the ? on Training opens the matching questions"); page.evaluate("() => closeModal()"); page.wait_for_timeout(300)
     check(page.locator("#trBars .abar").count() == 13, f"3 months: 13 weekly bars ({page.locator('#trBars .abar').count()})")
     ax = page.locator("#trBars text").evaluate_all("els => els.map(e => e.textContent)")[:4]
     check(ax[0] == "0" and all(re.match(r"^\d{1,3}(\.\d{3})+$", t) for t in ax[1:]), f"axis labels on the right in Danish thousands ({ax})")
@@ -1672,7 +1685,7 @@ with sync_playwright() as p:
         act(page, "exportCsv")
     path = f"{SHOTS}/export.csv"; dl.value.save_as(path)
     lines = open(path, encoding="utf-8").read().splitlines()
-    check(lines[0] == "Date,Workout Name,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Incline,Set Type,End Time" and len(lines) > 100, f"Export CSV ({len(lines)-1} sets)")
+    check(lines[0] == "Date,Workout Name,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Incline,Set Type,End Time,Side" and len(lines) > 100, f"Export CSV ({len(lines)-1} sets)")
     # 0.52: the whole profile as one file, and back again on an empty phone
     page.evaluate("""async () => { state.body.weights = [{ t: Date.now() - 9 * DAY, kg: 84.5 }, { t: Date.now() - DAY, kg: 83.2 }]; state.goals = state.goals || []; state.lib.push({ id: 'c_prof', name: 'My "own" <lift>', muscle: 'Back', type: 'weight', eq: 'Machine', custom: true });
         state.exNotes.bench = 'Elbows in'; window.__pk = photos.slice(); window.__av = avatar;
@@ -1720,6 +1733,12 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading", name="Settings")).to_be_visible(); ok("gear opens Settings")
     check(page.locator("#setMain .setrow").count() == 5 and page.locator(".setrow").count() == 12 and page.locator("#setBody").count() == 1 and page.locator("#howCalcRow").count() == 1 and page.locator("#setAccRow #setCard").count() == 1 and page.locator('[data-act="toggleHealth"]').count() == 0, "Settings is a short list of 12 rows in three groups (0.62: Body added), under your card (account on it), each opening its own screen (0.42)")
     shot(page, "14c_settings")
+    mr = page.evaluate("""() => { const r = document.getElementById('setCard'), was = r.className, out = []; const lum = (c) => { const [a, b, d] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * a + 0.7152 * b + 0.0722 * d; };
+      const n = (c) => c.match(/[\\d.]+/g).slice(0, 3).map(Number), hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      const top = { 7: '#f2b98f', 12: '#ffb35c', 15: '#ff6b85', 16: '#3fd0a2', 17: '#ff5fa2', 18: '#ffffff', 19: '#ffffff' }; // the brightest spot of each pattern
+      Object.entries(top).forEach(([k, c]) => { r.className = 'kset kc' + k; const s = getComputedStyle(r), sh = s.getPropertyValue('--ksh').trim(), f = n(getComputedStyle(r.querySelector('.ksett>span')).color); if (!sh || !s.backgroundBlendMode.startsWith('multiply')) { out.push([k, 'no shade']); return; }
+        const b = hex(c).map((v, i) => v * hex(sh)[i] / 255), q = (lum(f) + 0.05) / (lum(b) + 0.05); if (q < 4.5) out.push([k, q.toFixed(2)]); }); r.className = was; return out; }""")
+    check(mr == [], f"0.71: your name row on top of Settings can be read on the brightest cards too, 4.5:1 at the brightest spot ({mr})")
     setgo(page, "setTraining"); expect(page.get_by_role("heading", name="Training")).to_be_visible()
     check(page.locator(".back").inner_text().strip() == "Settings", "a settings screen goes back to Settings")
     act(page, "toggleHealth"); check(st(page, "state.settings.health") is False, "Apple Health toggle")
@@ -1979,10 +1998,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.70.2", "Settings shows version 0.70.2")
+    check(page.locator("#appVersion").inner_text() == "0.71", "Settings shows version 0.71")
     setgo(page, "setAbout"); check(page.locator("#howCalcRow").count() == 0, "How it is calculated is on the main Settings page, not in About too"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_70_2").get_by_text("Current").is_visible() and page.locator("#v0_70_1").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_71").get_by_text("Current").is_visible() and page.locator("#v0_70_2").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.text_content() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.text_content() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_66 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     grp = page.evaluate("() => [CHANGELOG.every(([, day, who, xs]) => /^\\d{4}-\\d\\d-\\d\\d$/.test(day) && who && xs.length && xs.every((x) => x.length === 2 || (x.length === 3 && ['f', 'o'].includes(x[2])))), [...document.querySelectorAll('#v0_66 h3')].map((e) => e.textContent), document.querySelectorAll('.sxcl details[open]').length, document.querySelectorAll('.sxcl li.cl').length === CHANGELOG.reduce((t, [, , , xs]) => t + xs.length, 0)]")
     check(grp == [True, ["New", "Fixes", "Other"], 1, True], f"0.66: every version is sorted into New, Fixes and Other, and only the newest is open ({grp})")
@@ -2729,10 +2748,21 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.70.2%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.70.2%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.71%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.71%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:?") and "no contact address yet" in page.locator("#contactAddr").inner_text() and "choose who to send it to" in page.locator("#contactAddr").inner_text(), "no address yet: Contact us says so, and that you choose the recipient")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
     act(page, "back"); page.evaluate("() => { ui.contact = null; ui.stack = []; tab('today'); }")
+    # with a real address filled in, it shows in the policy, on Contact us and in the mail at once
+    ac = b.new_context(viewport={"width": 390, "height": 844}); ac.add_init_script("window.__LOEFT_NOSPLASH = true; window.__noRecWarn = true"); ap = ac.new_page()
+    ap.route("**/index.html*", lambda route: route.fulfill(status=200, content_type="text/html; charset=utf-8", body=src.replace("PRIVACY_CONTACT = '[kontakt-email]'", "PRIVACY_CONTACT = 'test@example.test'")))
+    ap.goto(URL); ad = ap.evaluate("""() => { state = demoState(); state.settings.onboarded = true; state.settings.lang = 'en'; ui.stack = []; go('privacyPolicy'); const pp = document.querySelector('#pp1').innerText;
+      go('contact'); return { pp, a: document.querySelector('#contactAddr').innerText, href: document.querySelector('#contactAddr a').getAttribute('href'), mail: contactMailto().split('?')[0], faq: JSON.stringify(FAQ.settings).includes('no contact address') }; }""")
+    check("Contact: test@example.test" in ad["pp"] and "on its way" not in ad["pp"] and ad["a"] == "Or write to us at test@example.test" and ad["href"] == ad["mail"] == "mailto:test@example.test" and not ad["faq"], f"a real address works everywhere as soon as it is filled in ({ad})"); ac.close()
+    # not medical advice: the same sentence on About, How it is calculated, Body and Muscle recovery, in both languages
+    md = page.evaluate("""() => { const s0 = ui.screen, k0 = ui.stack.slice(), l0 = state.settings.lang, out = {}; for (const lang of ['en', 'da']) { state.settings.lang = lang; out[lang] = ['setAbout', 'howCalc', 'body', 'bodyProgress', 'readiness'].map((v) => { ui.stack = []; tab('profile'); go(v); const m = document.querySelectorAll('main .mednote'); return m.length === 1 && m[0].getBoundingClientRect().height > 0 ? m[0].textContent : v + ' ' + m.length; }); }
+      state.settings.lang = l0; ui.stack = k0; ui.screen = s0; render(); return out; }""")
+    check(set(md["en"]) == {"KAJZEN is a training tool, not medical advice. Ask a doctor if you are injured, ill, pregnant or unsure."} and set(md["da"]) == {"KAJZEN er et træningsværktøj og ikke lægelig rådgivning. Spørg en læge, hvis du er skadet, syg, gravid eller i tvivl."}, f"the note that this is not medical advice ({md})")
 
     # ---- privacy policy. It promises that nothing is sent: the code must keep that promise.
     bk0 = src.find("/* Optional backup to the user's own PocketBase server."); bk1 = src.find("})();", bk0)
@@ -2745,6 +2775,7 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading", name="Privacy policy")).to_be_visible(); ok("Settings opens the privacy policy")
     pp = page.locator("main").inner_text()
     check("sends nothing" in pp and "Delete all data" in pp and "GitHub Pages" in pp and "Tobias Sejer Lind and Victor Aaby Aaes" in pp, "the policy says what is kept, that nothing is sent, who is responsible and how to delete it")
+    check("contact address is on its way" in pp and "[" not in page.locator("#pp1").inner_text() and "kontakt-email" not in pp, "without an address the policy says one is on its way, and shows no placeholder")
     check(page.locator('a.lnk[href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages"]').count() == 1 and page.locator('a.lnk[href="https://www.datatilsynet.dk"]').count() == 1, "the policy links to GitHub Pages and Datatilsynet")
     check(st(page, "PRIVACY_UPDATED.v") == st(page, "VERSION"), "the policy is dated with the current version")
     shot(page, "85_privacy_policy")
@@ -2839,6 +2870,9 @@ with sync_playwright() as p:
     # achievement icons: a drawn symbol for each kind, the colours kept
     sf = page.evaluate("""() => { const d = document.createElement('div'), bad = []; document.body.appendChild(d); BADGES.forEach((b) => [34, 64, 72, 104].forEach((z) => { d.innerHTML = stampFace(b, true, z); const c = d.firstElementChild, i = c.firstElementChild.getBoundingClientRect(), o = c.getBoundingClientRect(), s = getComputedStyle(c);
         if (Math.abs(o.width - z) > 1 || i.width > o.width - 4 || !i.width || s.borderTopStyle !== 'solid' || s.color !== s.borderTopColor) bad.push([b.id, z, Math.round(i.width)]); })); d.remove(); return [bad, typeof badgeIcon]; }""")
+    kg = page.evaluate("""() => { const was = state.settings.lang, v = BADGES.filter((b) => b.k === 'volume' || b.k === 'bigday'), o = ['en', 'da'].map((l) => { state.settings.lang = l; return v.map((b) => badgeName(b) + ' ' + badgeDesc(b)).join(' '); }); state.settings.lang = was;
+      const d = document.createElement('div'); d.innerHTML = stampFace(badgeById('v1000'), true, 72) + stampFace(badgeById('v100'), true, 34); return [...o, [...d.children].map((e) => e.textContent), v.map((b) => b.id)]; }""")
+    check(not re.search(r"\btons?\b|tonne", kg[0] + kg[1]) and "Volume, 1.000.000 kg" in kg[0] and "Løft 10.000 kg i én træning" in kg[1] and kg[2] == ["1Mkg", "100K"] and kg[3] == ["v1", "v10", "v100", "v1000", "bigday"], f"0.71: achievements for volume are in kg, never tonnes, with the same ids ({kg})")
     check(sf == [[], "undefined"], f"0.55: every achievement is drawn in one way, the stamp, in every size, with its mark inside the ring ({sf})")
     page.evaluate("() => { ui.stack = []; tab('profile'); A.openBadges(); }"); time.sleep(0.8)
     same = page.evaluate("""() => { const out = []; [...document.querySelectorAll('#allBadges .bcell')].forEach((c) => { const k = c.querySelector('.kstc'), a = getComputedStyle(k), m = k.textContent; A.badgeInfo({ id: c.dataset.id }); const z = document.querySelector('.sheet #badgeBig .kstc'), y = getComputedStyle(z);
@@ -3126,11 +3160,18 @@ with sync_playwright() as p:
     check(mc["y"] > lm["y"] + lm["height"] - 2, "your stats come after the faded list")
     check(all(x in page.locator("#lbMe").inner_text() for x in ("Lifts ranked", "Best lift", "Next")), "your card shows your stats")
     me_row = page.locator("#lbMe")
-    check(me_row.count() == 1 and "#" in me_row.inner_text() and "mecard" in me_row.get_attribute("class"), "your own position is highlighted")
+    check(me_row.count() == 1 and "#" not in me_row.inner_text() and "mecard" in me_row.get_attribute("class") and "Your place comes with the server" in me_row.inner_text() and st(page, "rankName(scoreRank(myLbScore('overall')))") in me_row.inner_text(), "your own card: your real rank, and that your place comes with the server")
     bg = page.evaluate("() => getComputedStyle(document.getElementById('lbMe')).backgroundColor")
     check(bg not in ("rgba(0, 0, 0, 0)", "transparent"), f"your card has its own fill ({bg})")
     check(page.locator("#lbPreview").is_visible() and "example" in page.locator("#lbPreview").inner_text(), "example players are clearly marked as a preview")
-    check(re.search(r"You are #[\d.]+ of 48\.210 · top \d+%", page.locator("#lbYou").inner_text()) is not None, f"your position and top % ({page.locator('#lbYou').inner_text()})")
+    check(page.locator("#lbYou").inner_text() == "Your overall rank is " + st(page, "rankName(scoreRank(myLbScore('overall')))"), f"your real rank, no invented position ({page.locator('#lbYou').inner_text()})")
+    inv = page.evaluate("""() => { const l0 = state.settings.lang, bad = []; for (const lang of ['en', 'da']) for (const by of ['rank', 'streak']) for (const sc of ['global', 'friends']) { state.settings.lang = lang; ui.lbBy = by; ui.lbScope = sc; render();
+      const t = document.querySelector('#lbStrength').innerText, me = document.querySelector('#lbMe').innerText; if (/48\\.210|top \\d+%|You are #|Du er nr\\./.test(t) || /#\\d/.test(me) || document.querySelector('#lbStrength .lbrow.me, #podium .pod.me')) bad.push([lang, by, sc]); }
+      state.settings.lang = l0; ui.lbBy = 'rank'; ui.lbScope = 'global'; render(); return bad; }""")
+    check(inv == [] and "LB_TOTAL" not in src, f"no invented place, total or percent for you on any board, in either language ({inv})")
+    lv = page.evaluate("""() => { const L0 = leaderboard; leaderboard = (sc, l) => { const o = L0(sc, l); o.me.pos = 1204; return { ...o, total: 5000, preview: false }; }; render();
+      const o = [document.querySelector('#lbYou').textContent, document.querySelector('#lbMe .top').innerText.replace(/\\s+/g, ' '), !!document.querySelector('#lbPreview')]; leaderboard = L0; render(); return o; }""")
+    check(lv[0] == "You are #1.204 of 5.000 · top 25%" and "#1.204 of 5.000 · top 25%" in lv[1] and lv[2] is False, f"with real data from the server the place shows by itself ({lv})")
     scores = st(page, "leaderboard('global','overall').entries.map(e => e.score)")
     check(scores == sorted(scores, reverse=True), "leaderboard sorted by rank")
     shot(page, "83b_leaderboard")
@@ -3144,9 +3185,9 @@ with sync_playwright() as p:
     page.locator('[data-act="lbLift"][data-v="bench"]').click()
     page.locator('[data-act="lbScope"][data-v="friends"]').click()
     fr = st(page, "leaderboard('friends','bench')")
-    check(fr["total"] == 7 and page.locator("#lbList .lbrow").count() + page.locator("#podium .pod").count() == 6 and page.locator("#lbMe").count() == 1, "friends board: everyone listed, your stats at the end")
+    check(fr["total"] == 6 and not any(e.get("you") for e in fr["entries"]) and page.locator("#lbList .lbrow").count() + page.locator("#podium .pod").count() == 6 and page.locator("#lbMe").count() == 1, "friends board: every example listed, you only in your own card at the end")
     check(all(x in page.locator("#lbMe").inner_text() for x in ("Best set", "Est. 1RM", "To next")), "per-lift stats on your card")
-    check("example friends" in page.locator("#lbPreview").inner_text() and "friends" in page.locator("#lbYou").inner_text(), "friends board marked as preview")
+    check("example friends" in page.locator("#lbPreview").inner_text() and "Your rank in Bench Press is" in page.locator("#lbYou").inner_text(), "friends board marked as preview")
     shot(page, "83c_leaderboard_friends")
     page.evaluate("() => { const w = state.body.weights; state.body.weights = []; render(); window.__w = w; }")
     check("Add your weight and sex" in page.locator("#lbYou").inner_text() and "Unranked" in page.locator("#lbMe").inner_text(), "without a rank you show as Unranked")
@@ -3305,6 +3346,8 @@ with sync_playwright() as p:
     shot(page, "90_weight_chart")
     page.evaluate("() => { state.body.weights = [{ t: Date.now() - 10 * DAY, kg: 83.5 }]; render(); }")
     check(page.locator("#bpChart").count() == 0 and page.locator("#bpWeight .kbnochart").count() == 1, "no chart with a single weigh-in")
+    one = page.locator("#bpWeight .kbnochart").inner_text(); page.evaluate("() => { state.body.weights = [{ t: Date.now() - 200 * DAY, kg: 82 }, { t: Date.now() - 10 * DAY, kg: 83.5 }]; ui.bpRange = 30; render(); }")
+    check([one, page.locator("#bpWeight .kbnochart").inner_text()] == ["Weigh yourself twice to see the line", "Fewer than two weigh-ins in this period"], "0.71: Body says when the period is too short, and asks for a second weigh-in only when there is just one")
     page.evaluate("() => { ui.bpRange = null; ui.stack = []; tab('profile'); }")
 
     # ---- 0.14: last workout on Today, callouts, widgets, rank corner, banner styles, bio filter, celebration
@@ -3321,6 +3364,10 @@ with sync_playwright() as p:
     page.evaluate("() => { ui.stack = []; ui.profTab = 'analysis'; tab('profile'); }")
     check(page.locator('#widgets [data-act="openWidget"]').count() == 2 and page.locator("#widgets h2").inner_text().lower() == "at a glance" and page.locator("#editTiles").inner_text().strip() == "Edit tiles", "two tiles under At a glance by default, with Edit tiles")
     page.locator("#editTiles").click()
+    tr = page.evaluate("""() => ['dark', 'light'].map((t) => { document.documentElement.dataset.theme = t; const q = document.querySelector('.sheet .switch[aria-checked="false"]'); q.style.transition = 'none';
+      const n = (c) => c.match(/[\\d.]+/g).map(Number), a = n(getComputedStyle(q).backgroundColor), b = n(getComputedStyle(document.querySelector('.sheet')).backgroundColor); q.style.transition = ''; return Math.abs(a[0] - b[0]); })""")
+    page.evaluate("() => applyTheme()")
+    check(min(tr) >= 30, f"0.71: a switch that is off has a track you can see on a sheet, dark and light ({tr})")
     for w in ("weight", "prs"): page.locator(f'.sheet [data-w="{w}"]').click()
     page.locator('.sheet [data-act="modalCancel"]').last.click()
     check(page.locator('#widgets [data-act="openWidget"]').count() == 4 and page.locator("#widgets .bBento > button").count() == 5, "add two more widgets to get four, in the same grid")
@@ -3421,6 +3468,13 @@ with sync_playwright() as p:
     page.locator('[data-act="toggleNotify"][data-k="records"]').click()
     check(st(page, "notifyOn('records')") is False and "Soon" in page.locator("#notifySettings").inner_text(), "turn record notifications off; friends marked Soon")
     check(page.locator("#phoneNotify").count() == 1 and page.locator("#phoneNotify").inner_text().startswith("Phone notification settings"), "0.62: Settings › Notifications has a row for the phone's own notification settings")
+    air = page.evaluate("""() => { const was = state.settings.lang, W = document.getElementById('app').style, out = []; state.settings.lang = 'da';
+      ['default', 'denied'].forEach((q) => [440, 390, 320].forEach((w) => { Object.defineProperty(Notification, 'permission', { get: () => q, configurable: true }); render(); W.width = w + 'px';
+        document.querySelectorAll('.sxr').forEach((e) => { const a = e.getBoundingClientRect(), b = e.querySelector('.sxl').getBoundingClientRect(); if (b.top - a.top < 9.5 || a.bottom - b.bottom < 9.5) out.push([w, e.innerText.slice(0, 20)]); });
+        const v = document.querySelector('#phoneNotify .sxv'), g = document.createRange(); g.selectNodeContents(v); const m = g.getBoundingClientRect();
+        if (m.right > v.nextElementSibling.getBoundingClientRect().left - 8 || m.left < document.querySelector('#phoneNotify .sxl').getBoundingClientRect().right) out.push([w, q, 'overlap']); }));
+      W.width = ''; state.settings.lang = was; render(); return out; }""")
+    check(air == [], f"0.71: in Settings › Notifications the text keeps its air in every row, and the phone's answer never lies on the chevron ({air})")
     page.evaluate("() => { window.__perm = Object.getOwnPropertyDescriptor(Notification, 'permission'); Object.defineProperty(Notification, 'permission', { get: () => 'denied', configurable: true }); render(); }")
     page.locator("#phoneNotify").click(); page.wait_for_timeout(300)
     check("off for KAJZEN" in page.locator("#phoneLead").inner_text() and page.locator("#phoneSteps li").count() == 4, "turned off on the phone: it says so and shows the way in the phone's Settings")
@@ -4334,6 +4388,11 @@ with sync_playwright() as p:
     r5.evaluate("() => { state.routines[0].mode = 'cycle'; save(true); render(); }"); check("Forlår\n4" in r5.inner_text("#planSets") and "cyklus" in r5.inner_text("#planSets"), "a cycle shows one round")
     # weight in two taps
     r5.evaluate("() => SET([], { body: { ...emptyBody(), weights: [{ t: Date.now() - 9 * DAY, kg: 80.4 }, { t: Date.now() - 2 * DAY, kg: 80 }] } })")
+    x5 = r5.locator("#weighHide"); bx = x5.bounding_box(); check(bx["width"] >= 44 and bx["height"] >= 44 and x5.get_attribute("aria-label") == "Skjul Log din vægt på I dag" and r5.locator("button button").count() == 0, "0.71: the weight line has an x of its own, 44 px")
+    x5.click(); check(r5.locator("#weighToday").count() == 0 and r5.locator(".sheet").count() == 0 and r5.evaluate("() => state.settings.weighToday") is False and "Alle vejninger" in r5.inner_text("#toast"), "0.71: the x hides the line and says where to turn it on again")
+    r5.click('#toast [data-act="undo"]'); check(r5.locator("#weighToday").count() == 1 and r5.evaluate("() => state.settings.weighToday") is True, "0.71: undo brings the line back")
+    r5.evaluate("() => { ui.trTab = 'history'; go('training'); }"); check("".join(r5.locator("#trCal .cal > .muted").all_inner_texts()) == "MTOTFLS", "0.71: the training calendar has Danish weekday letters")
+    r5.evaluate("() => { ui.trTab = 'graph'; ui.stack = []; tab('today'); }")
     r5.click("#weighToday"); r5.click("#weighSave"); check(r5.evaluate("() => [state.body.weights.length, latestWeight().kg, startOfDay(latestWeight().t) === startOfDay(Date.now())]") == [3, 80, True] and r5.locator("#weighToday").count() == 0, "two taps on Today log your weight, and then the line is gone")
     r5.click('#toast [data-act="undo"]'); check(r5.evaluate("() => state.body.weights.length") == 2, "undo takes it back")
     r5.evaluate("() => A.weighOpen()"); r5.click('.weighrow [data-d="0.1"]'); r5.click('.weighrow [data-d="0.1"]'); check(r5.input_value("#weighKg") == "80,2", "+ is 0.1 kg"); r5.fill("#weighKg", "7"); r5.click("#weighSave"); check(r5.evaluate("() => state.body.weights.length") == 2, "7 kg is not a weight"); r5.fill("#weighKg", "80,6"); r5.click("#weighSave")
@@ -4778,6 +4837,77 @@ with sync_playwright() as p:
     sh.evaluate("() => { delete state.settings.fx; }"); mig.append(sh.evaluate("() => fxLevel()"))
     check(mig == [["all", "all"], ["off", "off"], "all"], f"the old Celebrations switch becomes its choice: on is All, off is Off; a new user gets All ({mig})")
     check(she == [], f"no errors with Share and Celebrations ({she[:2]})"); shc.close()
+    # ---- 0.71: left and right on their own: the button on a set, splitting, counting, last time per side, the rest, the split, the CSV and the lift's page
+    lrc = b.new_context(viewport={"width": 440, "height": 956}, device_scale_factor=1, has_touch=True, is_mobile=True, service_workers="block", timezone_id="Europe/Copenhagen", accept_downloads=True)
+    lrc.add_init_script("window.__KAJZEN_NOSPLASH = 1; window.__LOEFT_NOSPLASH = 1; window.__noRecWarn = 1;")
+    lr = lrc.new_page(); lre = []; lr.on("pageerror", lambda e: lre.append(str(e))); lr.goto(URL); lr.wait_for_timeout(500)
+    lr.evaluate("""() => { state = demoState(); Object.assign(state.settings, { onboarded: true, name: 'Tobias', username: 'tobias', lang: 'en', motion: 'off' }); state.settings.rest.mini = true; window.__d = nextDay().day;
+      __d.ex = [{ exId: 'salatpd', sets: 2, min: 8, max: 12 }, { exId: 'curl', sets: 3, min: 8, max: 12, opt: 1 }]; ui.stack = []; ui.screen = 'today'; save(true); render(); startWorkout(__d.id); }"""); lr.wait_for_timeout(900)
+    tags = lambda: lr.evaluate("() => [...document.querySelectorAll('.wkx .stw')].map((x) => x.innerText.replace(/\\s+/g, ' ').trim())")
+    check(tags() == ["1 L/R", "2 L/R"] and lr.evaluate("() => document.querySelectorAll('#ex-1 .sideb').length") == 0, f"0.71: a single-arm lift has a left/right button on each set, a curl with a bar has none ({tags()})")
+    sb = lr.locator('#ex-0 .sideb'); sb.nth(0).click(); one = tags(); sb.nth(1).click(); two = tags()
+    check(one == ["1 L", "2 L/R"] and two == ["1 L", "1 R"] and "right" in sb.nth(1).get_attribute("aria-label") and lr.locator("#ex-0 .wk-sub").first.inner_text().startswith("1 set"), f"a tap is left; after a left set the first tap is right, and the two are one set ({one}, {two})")
+    cyc = []
+    for _ in range(3): lr.locator('#ex-0 .sideb').nth(0).click(); cyc.append(lr.evaluate("() => state.active.ex[0].sets[0].side || null"))
+    check(cyc == ["R", None, "L"], f"the button goes left, right, both ({cyc})")
+    lr.locator('#ex-1 [data-act="exMenu"]').click(); lr.locator("#sideRow").click(); lr.wait_for_timeout(200)
+    check(lr.locator("#sideShow").get_attribute("aria-checked") == "false" and lr.locator("#sideSplit").inner_text() == "Split into left and right", "⋯ › Left and right: a switch and Split into left and right"); shot(lr, "97_sides_sheet")
+    lr.locator("#sideSplit").click(); lr.wait_for_timeout(200)
+    sp = lr.evaluate("() => { const e = state.active.ex[1]; return [e.sets.map((x) => x.side + setNo(e.sets, e.sets.indexOf(x)) + (x.opt ? 'o' : '')).join(' '), setsN(e.sets), optCount(e), document.querySelector('#ex-1 .wk-sub').innerText.split(',')[0]]; }")
+    check(sp == ["L1 R1 L2 R2 L3o R3o", 3, 1, "3 sets"], f"split: 3 sets become 3 left and 3 right, still 3 sets, and the optional one is still one ({sp})")
+    lr.evaluate("() => { window.__t = (e, i, kg, r) => { const s = state.active.ex[e].sets[i]; s.kg = String(kg); s.reps = String(r); delete s.sugg; render(); toggleSet(e, i); return [!!state.active.restEnd, upNext()[0]]; }; }")
+    rs = [lr.evaluate("() => __t(0, 0, 20, 10)"), lr.evaluate("() => __t(0, 1, 22.5, 12)")]
+    check(rs == [[False, "Set 1 right, Single-Arm Cable Lat Pulldown"], [True, "Set 1 left, Barbell Curl"]], f"no rest between left and right, the rest starts after the second side ({rs})"); shot(lr, "98_sides_workout")
+    lr.evaluate("() => { for (let i = 0; i < 4; i++) __t(1, i, i % 2 ? 30 : 25, i % 2 ? 9 : 12); A.askFinish(); }"); lr.wait_for_timeout(200)
+    check("3 of 3 sets done" in lr.locator(".sheet p").first.inner_text() and "1 optional set skipped" in lr.locator(".sheet p").first.inner_text(), f"Finish counts left and right as one set ({lr.locator('.sheet p').first.inner_text()!r})")
+    lr.evaluate("() => { closeModal(); state.active.changed = true; ui.finish = { updateRoutine: true }; saveWorkout(); }"); lr.wait_for_timeout(300)
+    sv = lr.evaluate("""() => { const w = state.history[state.history.length - 1], c = w.ex[1]; const m = hardByMuscle(w); return { s: c.sets.map((x) => x.side + x.kg), hard: hardOf(c), n: setsOf(w), vol: volOf(c.sets, 'curl'), bi: m.Biceps, plan: dayById(w.dayId).ex.map((e) => e.sets), rl: JSON.parse(localStorage.getItem(KEY)).exSides }; }""")
+    check(sv["s"] == ["L25", "R30", "L25", "R30"] and sv["hard"] == 2 and sv["n"] == 3 and sv["vol"] == 25 * 12 * 2 + 30 * 9 * 2 and sv["bi"] == 2.5 and sv["plan"] == [1, 3] and sv["rl"] == {"curl": 2}, f"saved with the side: two hard sets, every kilo in the volume, the split keeps 1 and 3 sets ({sv})")
+    nx = lr.evaluate("""() => { ui.stack = []; ui.screen = 'today'; startWorkout(__d.id); const [a, c] = state.active.ex; return [a.sets.map((x) => x.side), c.sets.map((x) => x.side), [0, 1].map((i) => prevSet(c, i).kg), [0, 1].map((i) => prevSet(a, i).kg)]; }"""); lr.wait_for_timeout(600)
+    check(nx == [["L", "R"], ["L", "R"] * 3, [25, 30], [20, 22.5]], f"next time the sides are laid out again, each with its own last numbers ({nx})")
+    us = lr.evaluate("() => { A.useTarget({ e: 1 }); const e = state.active.ex[1]; return e.sets.slice(0, 2).map((x) => x.side + x.kg + 'x' + x.reps); }")
+    check(us == ["L27,5x8", "R30x10"], f"Use fills each side from its own last time: the weaker side is not given the stronger side's weight ({us})")
+    ad = lr.evaluate("() => { const e = state.active.ex[1]; A.addSet({ e: 1 }); const a = e.sets.length; A.removeSet({ e: 1 }); return [a, e.sets.length, e.sets.slice(-2).map((x) => x.side).join('')]; }")
+    check(ad == [8, 6, "LR"], f"Add set and Remove last set take both sides when the lift is split ({ad})")
+    mg = lr.evaluate("() => { A.sideShow({ e: 1 }); closeModal(); const e = state.active.ex[1]; return [e.sets.length, e.sets.some((x) => x.side), state.exSides.curl, document.querySelectorAll('#ex-1 .sideb').length, [0, 1].map((i) => prevSet({ exId: 'curl', sets: e.sets }, i).kg).join()]; }")
+    check(mg == [3, False, 0, 0, "25,25"], f"off again: left and right become one set, and the button goes ({mg})")
+    sw = lr.evaluate("() => { swapEx(0, 'latpd'); const o = state.active.ex[0].sets; return [state.active.ex[0].exId, o.length, o.some((x) => x.side)]; }")
+    check(sw == ["latpd", 1, False], f"swapped for a lift with both arms, a left and a right set become one ({sw})")
+    with lr.expect_download() as dl: lr.evaluate("() => exportCsv()")
+    csvt = open(dl.value.path(), encoding="utf-8").read(); back = lr.evaluate("(t) => { const w = readHistoryCsv(t).list.slice(-1)[0]; return w.ex.map((e) => e.sets.map((x) => x.side || '')); }", csvt) if lr.evaluate("() => typeof readHistoryCsv === 'function'") else None
+    check(csvt.count(",left") == 3 and csvt.count(",right") == 3 and back in (None, [["L", "R"], ["L", "R", "L", "R"]]), f"the CSV has the side of each set, and reads it back ({back})")
+    lr.evaluate("() => { state.active = null; ui.stack = ['today']; A.openLift({ id: 'curl' }); }"); lr.wait_for_timeout(500)
+    lt = lr.locator("#sideCmp").inner_text() if lr.locator("#sideCmp").count() else ""
+    check("25 kg × 12" in lt and "30 kg × 9" in lt and "Right is about" in lt, f"the lift's page shows left and right with their best set and which side is ahead ({lt!r})"); shot(lr, "99_sides_lift")
+    lr.evaluate("() => { ui.stack = ['today']; ui.workoutId = state.history[state.history.length - 1].id; A.editWorkout(); }"); lr.wait_for_timeout(300)
+    lr.locator('.sideb').nth(0).click(); ed = lr.evaluate("() => { A.ewSave(); return state.history[state.history.length - 1].ex.map((e) => e.sets.map((x) => x.side || '-').join('')); }")
+    check(ed == ["RR", "LRLR"], f"Edit workout can change the side, and keeps the others ({ed})")
+    lr.evaluate("() => { state.settings.lang = 'da'; ui.stack = []; ui.screen = 'today'; startWorkout(__d.id); }"); lr.wait_for_timeout(600); lr.set_viewport_size({"width": 320, "height": 568}); lr.evaluate("() => render()"); lr.wait_for_timeout(200)
+    nar = lr.evaluate("() => [document.documentElement.scrollWidth, [...document.querySelectorAll('.set-grid.sd .wk-prev')].filter((e) => e.scrollWidth > e.clientWidth + 1).length, document.querySelector('.sideb.on').innerText]")
+    check(nar[0] <= 320 and nar[1] == 0 and nar[2] in ("V", "H"), f"at 320 wide the row fits with last time in full, and Danish says V and H ({nar})"); shot(lr, "99_sides_320da")
+    # the speaker on both rest timers, and Resume workout as wide as Start workout
+    lr.evaluate("""() => { state.settings.lang = 'en'; state.settings.rest.sound = true; state.settings.rest.mini = false; state.active.restMin = false; state.active.restEnd = Date.now() + 90000; state.active.restDur = 90; ui.restWait = 0; updateRestBar(); }"""); lr.wait_for_timeout(700)
+    rm = lr.evaluate("""() => { const g = (id) => document.getElementById(id), o = [g('rfMute').getAttribute('aria-pressed'), g('rfSkip').getBoundingClientRect().bottom <= innerHeight + 1]; g('rfMute').click(); o.push(state.settings.rest.sound, g('rfMute').getAttribute('aria-pressed'), JSON.parse(localStorage.getItem(KEY)).settings.rest.sound); let v = 0; const b0 = window.beepWA; restDoneAlert(); return o; }""")
+    check(rm == ["true", True, False, "false", False], f"0.71: the speaker on the big rest screen turns the sound off, the same setting as in Settings ({rm})"); shot(lr, "99_rest_mute")
+    rb = lr.evaluate("""() => { A.restHide(); const r = document.getElementById('restbar'), ks = [...r.querySelectorAll('.restbtns > *')].map((e) => e.getBoundingClientRect()), l = document.getElementById('restlabel').getBoundingClientRect(), was = state.active.restMin; document.getElementById('rbMute').click(); return [state.settings.rest.sound, state.active.restMin === was, ks[0].left >= l.right, ks[3].right <= innerWidth - 8]; }""")
+    check(rb == [True, True, True, True], f"on the small bar it turns it on again without opening the big screen, and all fits at 320 wide ({rb})")
+    rw = lr.evaluate("() => { state.active.restEnd = null; ui.stack = []; ui.screen = 'today'; render(); const b = document.querySelector('#hero [data-act=resume]').getBoundingClientRect(), h = document.querySelector('#hero .heroacts').getBoundingClientRect(); return [b.width > innerWidth * 0.7, !!document.getElementById('personalLine'), Math.round(b.width - h.width)]; }")
+    check(rw == [True, False, 0], f"Resume workout fills the card like Start workout ({rw})")
+    # a record belongs to the lift: every day with it, and the same lift later in the workout
+    pw = lr.evaluate("""() => { state = demoState(); Object.assign(state.settings, { onboarded: true, name: 'Tobias', username: 'tobias', lang: 'en', motion: 'off' }); const r = activeRoutine(), D = r.days.filter((d) => !d.rest).slice(0, 2); window.__D = D;
+      D[0].ex = [{ exId: 'bench', sets: 2, min: 6, max: 10 }, { exId: 'curl', sets: 2, min: 8, max: 12 }, { exId: 'bench', sets: 2, min: 6, max: 10 }]; D[1].ex = [{ exId: 'bench', sets: 3, min: 6, max: 10 }];
+      const other = { id: 'zz', name: 'Other', mode: 'cycle', next: 0, days: [{ id: 'zd', name: 'X', ex: [{ exId: 'bench', sets: 3, min: 6, max: 10 }] }] }; state.routines.push(other); ui.stack = []; ui.screen = 'today'; save(true); render(); startWorkout(D[0].id);
+      const a = state.active; a.ex[2].sets[1].kg = '70'; const s = a.ex[0].sets[0]; s.kg = '130'; s.reps = '6'; render(); toggleSet(0, 0);
+      return [a.ex[2].sets.map((x) => x.kg + 'x' + x.reps + (x.sugg ? 's' : '')), a.ex[1].sets.map((x) => x.kg), document.querySelector('#tg-2 .mono').textContent]; }""")
+    check(pw == [["130x6s", "70x6s"], ["", ""], "130 kg × 6"], f"0.71: a record on a lift that is twice in the workout goes to the other one at once, as a faded suggestion, and what was typed stays ({pw})")
+    pd = lr.evaluate("""() => { ui.finish = { updateRoutine: null }; saveWorkout(); const at = (id) => { ui.stack = []; ui.dayId = id; ui.dayEdit = false; ui.screen = 'day'; render(); return [...document.querySelectorAll('.spex')].filter((x) => /Bench Press/.test(x.textContent)).map((x) => x.querySelector('.spexkg').textContent); };
+      const o = [at(__D[0].id), at(__D[1].id), at('zd')]; ui.screen = 'today'; startWorkout(__D[1].id); o.push(document.querySelector('#ex-0 .num[data-input=kg]').placeholder); return o; }""")
+    check(pd == [["130 kg", "130 kg"], ["130 kg"], ["130 kg"], "130"], f"and once saved, every day and every split with the lift shows the new weight, and the next workout starts from it ({pd})")
+    # the age limit: on the first screen by the buttons, in About and in the privacy policy, and nothing about age is saved
+    ag = lr.evaluate("""() => { state = JSON.parse(JSON.stringify(state)); state.active = null; const o = []; for (const l of ['en', 'da']) { state.settings.lang = l; const d = document.createElement('div'); d.innerHTML = vLogin(); o.push(d.querySelector('.loginfoot #ageNote').textContent);
+      d.innerHTML = vSetAbout(); o.push(d.querySelector('#ageLimit').textContent); d.innerHTML = vPrivacyPolicy(); o.push(/fyldt 16 år|aged 16 or over/.test(d.textContent)); } return o; }""")
+    check("aged 16 or over" in ag[0] and ag[1] == "16 years" and ag[2] and "fyldt 16 år" in ag[3] and ag[4] == "16 år" and ag[5], f"0.71: the age limit is 16, on the first screen, in About and in the policy ({ag})")
+    check(lre == [], f"no errors with left and right ({lre[:2]})"); lrc.close()
     b.close()
 
 srv.shutdown()
