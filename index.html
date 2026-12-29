@@ -9541,7 +9541,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.69';
+const FAQ_VERSION = '0.70';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -11483,7 +11483,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '28 December 2026', da: '28. december 2026', v: '0.69' };
+const PRIVACY_UPDATED = { en: '29 December 2026', da: '29. december 2026', v: '0.70' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -11535,9 +11535,9 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.69';
+const VERSION = '0.70';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
-  ['0.70', '2026-12-28', 'Tobias', [
+  ['0.70', '2026-12-29', 'Tobias', [
     ['A streak of 10, 25, 52 or 100 weeks gets its own moment after the workout: a mark for each week flies in, this week last, and they gather into a big streak stamp that locks with a ring. 52 is a year in a row. Other weeks look as before', 'En streak på 10, 25, 52 eller 100 uger får sit eget øjeblik efter træningen: et mærke for hver uge flyver ind, denne uge sidst, og de samles til et stort streak-stempel, der låser med en ring. 52 er et år i træk. Andre uger ser ud som før'],
     ['Workout 1, 5, 10, 25, 50, 100 and the counter’s other milestones are stamped in under Your numbers, in the colours of the workouts achievement, with the month, the total and the next milestone', 'Træning 1, 5, 10, 25, 50, 100 og tællerens andre milepæle bliver stemplet ind under Dine tal, i farverne fra præstationen for træninger, med måneden, det samlede antal og næste milepæl'],
     ['The workout that reaches your weekly or monthly goal closes a ring: the last dot fills, the dots bend into a ring, and a tick is drawn in it', 'Den træning, der når dit ugemål eller månedsmål, lukker en ring: den sidste prik fyldes, prikkerne bøjer sig til en ring, og et flueben tegnes i den'],
