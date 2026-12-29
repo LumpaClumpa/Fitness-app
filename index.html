@@ -13310,7 +13310,7 @@ function finShareArm(sec) { // the moment on this screen has landed: draw its pi
   const b = sec && sec.querySelector('.ffshare'); if (!b || b.dataset.arm) return; b.dataset.arm = '1';
   const key = finShareKey(b.dataset.m), show = () => { if (b.isConnected && FSH.pics[key]) b.classList.add('on'); };
   if (FSH.pics[key]) { show(); return; }
-  setTimeout(async () => { if (!b.isConnected) return; let pic = null; try { pic = await finSharePic(b.dataset.m); } catch (e) { pic = null; } if (pic) { FSH.pics[key] = pic; show(); } }, calm() || fxOff() ? 60 : 400); // after Continue has faded in
+  setTimeout(async () => { if (!b.isConnected) return; let pic = null; try { pic = await finSharePic(b.dataset.m); } catch (e) { pic = null; } if (pic) { const id = key.split('|')[0]; Object.keys(FSH.pics).forEach((q) => { if (q.split('|')[0] !== id) delete FSH.pics[q]; }); FSH.pics[key] = pic; show(); } }, calm() || fxOff() ? 60 : 400); // after Continue has faded in
 }
 function finShareWhat(S, m) { // what the picture shows, its title in the share sheet and its file name
   const w = state.history.find((x) => x.id === S.id), n = S.count || state.history.length;
