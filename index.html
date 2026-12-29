@@ -9541,7 +9541,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.70.1';
+const FAQ_VERSION = '0.70.2';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -11487,7 +11487,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '29 December 2026', da: '29. december 2026', v: '0.70.1' };
+const PRIVACY_UPDATED = { en: '29 December 2026', da: '29. december 2026', v: '0.70.2' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -11539,8 +11539,11 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.70.1';
+const VERSION = '0.70.2';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.70.2', '2026-12-29', 'Tobias', [
+    ['When you start or resume a workout, the card now goes down into the middle of the reader instead of off to the right', 'Når du starter eller fortsætter en træning, går kortet nu ned midt i læseren i stedet for ude til højre', 'f']
+  ]],
   ['0.70.1', '2026-12-29', 'Tobias', [
     ['The figures in a workout no longer turn into broken pictures on iPhone: if the phone loses them, they are drawn again', 'Figurerne i en træning bliver ikke længere til ødelagte billeder på iPhone: mister telefonen dem, tegnes de igen', 'f'],
     ['A new version now opens as soon as you come back to the app, not only after it has been closed twice', 'En ny version åbner nu, så snart du kommer tilbage til appen, ikke først når den har været lukket to gange', 'f']
@@ -12281,7 +12284,7 @@ function readerPlay(g, ms) { // after the render: the workout is the screen, now
   mid.style.clipPath = `inset(0 0 ${vh - g.sy}px 0)`;
   g.card.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
   const wrap = mk(midRoot, 'div', 'kpflipw', `position:absolute;left:${g.c.x}px;top:${g.c.y}px;width:${g.c.w}px;transform-origin:50% 0;will-change:transform`);
-  wrap.appendChild(g.card);
+  wrap.appendChild(g.card); fx.wrap = wrap; // the tests measure where the card is
   const inner = g.card.querySelector('.kflipin'), turned = inner.classList.contains('turned');
   // today's spot: the next hole, or today's punch on a second workout the same day. It gets a ring, never a punch
   fx.spot = liveHole(cardInfo()); const hole = [...g.card.querySelectorAll('.kbk .kholes i')][fx.spot]; let ring = null;
@@ -12301,8 +12304,8 @@ function readerPlay(g, ms) { // after the render: the workout is the screen, now
     lbl.style.opacity = 1 - seg(t, 50, 170); slit.style.opacity = seg(t, 220, 380); led.style.opacity = seg(t, 760, 800) * (1 - seg(t, 920, 1040));
     // the card: lifts, turns over, waits for the ring, then goes in
     const pm = RD.std(seg(t, 80, 470)), pi = RD.in(seg(t, 590, 830)), dip = 3 * Math.sin(Math.PI * seg(t, 480, 560));
-    const y = mix(mix(g.c.y, top1, pm), top3, pi) + dip, sc = mix(1, k, pm), x = g.c.x + g.c.w * (1 - sc) / 2;
-    wrap.style.transform = `translate(${x - g.c.x}px,${y - g.c.y}px) scale(${sc})`;
+    const y = mix(mix(g.c.y, top1, pm), top3, pi) + dip, sc = mix(1, k, pm);
+    wrap.style.transform = `translateY(${y - g.c.y}px) scale(${sc})`; // 0.70.2: the card scales about its own middle (transform-origin 50% 0), so it stays centred over the slot
     inner.style.transform = `rotateY(${turned ? 180 : 180 * RD.inout(seg(t, 100, 470))}deg)`;
     const lift = Math.sin(Math.PI * cl(pm * 0.5 + pi * 0.5)) * (1 - pi * 0.6);
     wrap.style.filter = lite ? 'none' : `drop-shadow(0 ${10 * lift}px ${18 * lift}px rgba(0,0,0,${ck * lift}))`; // slow phone: no soft shadow (fxWatch)
