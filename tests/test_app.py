@@ -3738,7 +3738,7 @@ with sync_playwright() as p:
     check(tr == [True, 0, "today"], f"0.70: a discarded workout leaves no punch and no ring ({tr})")
     page.wait_for_timeout(400)
     # a second workout the same day: the ring goes around today's punch
-    tr = page.evaluate("""() => { const d = activeRoutine().days.find((x) => !x.rest && x.ex.length); state.history.push({ id: 'rdtoday', name: d.name, dayId: d.id, start: Date.now() - 3 * 3600000, end: Date.now() - 2 * 3600000, ex: d.ex.map((e) => ({ exId: e.exId, sets: [{ kg: 20, reps: 10, done: true }] })) });
+    tr = page.evaluate("""() => { const d = activeRoutine().days.find((x) => !x.rest && x.ex.length), t0 = Math.max(Date.now() - 3 * 3600000, startOfDay(Date.now()) + 1000), t1 = Math.max(t0 + 1000, Math.min(t0 + 3600000, Date.now() - 1000)); state.history.push({ id: 'rdtoday', name: d.name, dayId: d.id, start: t0, end: t1, ex: d.ex.map((e) => ({ exId: e.exId, sets: [{ kg: 20, reps: 10, done: true }] })) });
       numReset(); const r = activeRoutine(); r.next = r.days.indexOf(d); r.rest = startOfDay(Date.now()); save(true); ui.stack = []; tab('today'); window.__n1 = punchCount();
       document.querySelector('#hero [data-act="start"]').click(); return [punchedToday(), readerFx.spot === cardInfo().done - 1, readerFx.drawn, readerFx.punched]; }""")
     check(tr == [True, True, True, True], f"0.70: a second workout the same day rings today's punch, which is already on the card ({tr})")
@@ -4623,7 +4623,7 @@ with sync_playwright() as p:
     SHM = """(o) => { closeModal(); const f0 = document.getElementById('finFx'); if (f0) f0.remove(); finMoStop(); RKU.stop(); window.__noFinFx = false;
       state = demoState(); Object.assign(state.settings, { onboarded: true, lang: o.lang || 'en', theme: o.theme || 'dark', motion: o.motion || 'on', shareHide: false }); state.settings.fx = o.fx === undefined ? 'all' : o.fx; applyTheme(); applyMotion();
       state.body.sex = 'male'; state.body.weights = [{ t: Date.now() - 400 * 864e5, kg: 80 }]; state.goal = { per: 'week', count: 3 }; state.goals = []; ui.stack = []; ui.finish = null; ui.summary = null;
-      beginWorkout({ name: 'Push', dayId: null, ex: [{ exId: 'bench', sets: [{ kg: '100', reps: '5', done: true, type: 'normal' }, { kg: '90', reps: '5', done: true, type: 'normal' }] }] }); state.active.start = Date.now() - 30 * 60000; saveWorkout();
+      beginWorkout({ name: 'Push', dayId: null, ex: [{ exId: 'bench', sets: [{ kg: '100', reps: '5', done: true, type: 'normal' }, { kg: '90', reps: '5', done: true, type: 'normal' }] }] }); state.active.start = Math.max(Date.now() - 30 * 60000, startOfDay(Date.now()) + 1000); saveWorkout();
       const f1 = document.getElementById('finFx'); if (f1) f1.remove(); finMoStop(); RKU.stop();
       Object.assign(ui.summary, { streak: { ...ui.summary.streak, n: 52, per: 'week' }, streakBefore: 51, count: 100, goalNow: 3, punches: cardStart(6), punch: true, intro: true,
         rankUps: [{ exId: 'bench', from: o.div ? { t: 4, div: 1 } : { t: 3, div: 3 }, to: o.div ? { t: 4, div: 2 } : { t: 4, div: 1 } }] });
