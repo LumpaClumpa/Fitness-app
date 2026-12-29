@@ -4151,6 +4151,10 @@ html:not([data-theme="light"]) .kgal .kgin .kc.kface{box-shadow:0 30px 70px rgba
 .ffheadp{padding-right:calc(var(--skw,57px) - 12px);gap:4px}
 .ffheadp span{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .ffreplay{height:44px;padding:0 8px;font-size:15px;font-weight:600;color:var(--fg);flex:none;white-space:nowrap}
+/* 0.70: Share on the big moments: an icon in the row on top, just left of Play again (or of Skip). It comes up once the moment has landed and its picture is made */
+.ffshare{width:40px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--fg);visibility:hidden;opacity:0;transition:opacity .3s var(--ease),visibility 0s .3s}
+.ffshare.on{visibility:visible;opacity:1;transition:opacity .3s var(--ease)}
+.ffshare svg{width:21px;height:21px}
 /* ==== END an-finish ==== */
 /* ==== SECTION rankup (0.70, draft A Orbit-lås) ==== */
 /* a rank up after a workout: the big emblem in the middle with its glow and ring, the name under it, other rank ups as rows below */
@@ -4281,6 +4285,19 @@ const $modal = document.getElementById('modal');
 const $toast = document.getElementById('toast');
 const motionMode = () => { const m = typeof state !== 'undefined' && state && state.settings ? state.settings.motion : 'system'; return m === 'system' || m === 'less' ? m : 'on'; }; // Settings › Appearance › Animations: on, less (0.65) or as the phone
 const calm = () => { const m = motionMode(); return m === 'less' || (m === 'system' && !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)); }; // reduced motion: short fades, nothing moves
+/* Settings › Training › Celebrations (0.70): all, big or off. Before 0.70 a switch: true is all, false is off (migrate turns the old switch into its choice).
+   all: every moment after a workout plays, and the phone gives a short vibration when one locks and when a record flame lights in a workout.
+   big: every moment still plays, but only the big ones vibrate: a new tier, a new card and a milestone (not a new division or a record mid-workout).
+   off: no moment plays. The rank up, new card and milestone screens are still there and show their end at once, and nothing vibrates.
+   Reduced animations still wins for motion; vibration is not motion, so it stays with Reduced animations. iPhone web apps cannot vibrate (no navigator.vibrate): nothing happens there */
+const fxLevel = () => { const v = typeof state !== 'undefined' && state && state.settings ? state.settings.fx : 'all'; return v === false || v === 'off' ? 'off' : v === 'big' ? 'big' : 'all'; };
+const fxOff = () => fxLevel() === 'off';
+const BUZZ = { record: [18], rank: [24], tier: [22, 60, 30], card: [24, 70, 34], milestone: [20, 30, 40] }; // ms on, off, on: one short pulse, or a double one for a new tier and a new card
+const BUZZ_BIG = ['tier', 'card', 'milestone'];
+function buzz(kind) { // a short haptic for a big moment; true when the phone was asked to vibrate
+  const lv = fxLevel(), p = BUZZ[kind]; if (!p || lv === 'off' || (lv === 'big' && !BUZZ_BIG.includes(kind))) return false;
+  try { if (navigator.vibrate) { navigator.vibrate(p); return true; } } catch (e) { /* not supported */ } return false;
+}
 /* ---------- full screen on iPhone ----------
    An app added to the Home Screen sometimes opens with its page one status bar too short (iOS lays the page out
    as if the status bar took space, though it draws the page under it): the tab bar then floats that far above
@@ -5077,6 +5094,7 @@ function migrate(s) {
     s.breaks = (Array.isArray(s.breaks) ? s.breaks : []).filter((p) => p && PAUSE_WHY[p.why] && Number.isFinite(p.from) && (p.to == null || (Number.isFinite(p.to) && p.to >= p.from))); // 0.60
     if (!s.badges) s.badges = {};
     if (!s.settings.lang) s.settings.lang = 'en';
+    if (typeof s.settings.fx === 'boolean') s.settings.fx = s.settings.fx ? 'all' : 'off'; // 0.70: Celebrations was a switch, now all, big or off
     delete s.settings.bannerStyle; if (Array.isArray(s.settings.widgets)) s.settings.widgets = s.settings.widgets.filter((w) => w !== 'quests'); // 0.62: no weekly quests // 0.62: banners are gone, your card is your profile's picture
     if (!s.settings.bar && s.settings.bar !== 0) s.settings.bar = 20;
     // keep built-in exercises in sync with the current muscle groups, add new built-ins
@@ -9211,6 +9229,14 @@ const setPage = (p, inner, id) => `<main class="screen setpage sx"${id ? ` id="$
     <h1 class="title sxt">${L(...SET_NAME[p])}</h1>
     ${inner}
   </main>`;
+// Settings › Training › Celebrations (0.70): the moments after a workout and their vibration (fxLevel)
+const FX_OPTS = () => [['all', L('All', 'Alle'), L('Rank ups, a new card and milestones play, with a short vibration', 'Ny rank, nyt kort og milepæle spiller, med en kort vibration')],
+  ['big', L('Only the big ones', 'Kun de store'), L('They all play. Only a new tier, a new card and a milestone vibrate', 'De spiller alle. Kun ny tier, nyt kort og milepæle vibrerer')],
+  ['off', L('Off', 'Fra'), L('The screens show the result at once, with no vibration', 'Skærmene viser resultatet med det samme, uden vibration')]];
+function fxSheetHtml() {
+  return `<h2 id="mt">${L('Celebrations', 'Fejringer')}</h2><p class="muted small" id="fxNote">${L('The moments after a workout and the short vibration when one locks or a record flame lights. An iPhone cannot vibrate from a web app.', 'Øjeblikkene efter en træning og den korte vibration, når et af dem låser, eller en rekordflamme tændes. En iPhone kan ikke vibrere fra en webapp.')}</p>
+    <div class="list" id="fxList" role="radiogroup" aria-label="${L('Celebrations', 'Fejringer')}">${FX_OPTS().map(([v, l, sub]) => `<button class="row" role="radio" aria-checked="${fxLevel() === v}" data-act="setFx" data-v="${v}"><span class="row-main"><span style="display:block">${l}</span><span class="sub">${sub}</span></span>${fxLevel() === v ? `<span class="ddcheck">${ICON.check}</span>` : ''}</button>`).join('')}</div>`;
+}
 const MOTIONS = () => [['on', L('On', 'Til')], ['less', L('Reduced', 'Reduceret')], ['system', L('Follow phone', 'Følg telefonen')]];
 function vSetLook() { const s = state.settings; return setPage('setLook', `${sxH('Light or dark', 'Lys eller mørk')}<div id="appearance"><div class="seg" role="group" aria-label="${L('Appearance', 'Udseende')}">${[['dark', L('Dark', 'Mørk')], ['light', L('Light', 'Lys')], ['auto', L('Automatic', 'Automatisk')]].map(([v, l]) => `<button data-act="setTheme" data-v="${v}" aria-pressed="${(s.theme || 'dark') === v}">${l}</button>`).join('')}</div>
       <p class="sxnote">${L('Automatic follows your phone’s light or dark mode', 'Automatisk følger telefonens lyse eller mørke tilstand')}</p></div>
@@ -9230,7 +9256,7 @@ function vSetTraining() {
       ${sxRow({ t: 'Apple Health', s: L('Works in the iPhone app', 'Virker i iPhone-appen'), sw: switchHtml(s.health, 'toggleHealth', 'Apple Health') })}`)}
     ${sxH('Rest', 'Hvile')}${sxG(sxRow({ id: 'recWarnRow', t: L('Warn when muscles need rest', 'Advar, når muskler skal hvile'), s: L('Before a workout whose muscles are not fully recovered', 'Før en træning, hvis muskler ikke er helt restituerede'), sw: switchHtml(s.recWarn !== false, 'toggleRecWarn', L('Warn when muscles need rest', 'Advar, når muskler skal hvile')) }))}
     ${sxH('Pause', 'Pause')}${sxG(sxRow({ act: 'openPause', id: 'pauseRow', t: L('Holiday, ill or injured', 'Ferie, syg eller skadet'), v: pauseNow() ? L('On', 'Til') : '' }))}
-    ${sxH('Fun', 'Sjov')}${sxG(`${sxRow({ t: L('Celebrations', 'Fejringer'), s: L('A short vibration when a goal or a milestone locks', 'En kort vibration, når et mål eller en milepæl låser'), sw: switchHtml(s.fx !== false, 'toggleFx', L('Celebrations', 'Fejringer')) })}
+    ${sxH('Fun', 'Sjov')}${sxG(`${(() => { const o = FX_OPTS().find((q) => q[0] === fxLevel()); return sxRow({ act: 'openFx', id: 'fxRow', t: L('Celebrations', 'Fejringer'), s: o[2], v: o[1], vid: 'fxVal' }); })()}
       ${sxRow({ id: 'punchRow', t: L('Punch on the card', 'Klip i kortet'), s: L('The card animation after each workout', 'Kortets animation efter hver træning'), sw: switchHtml(s.punch !== false, 'togglePunch', L('Punch on the card', 'Klip i kortet')) })}
       ${sxRow({ act: 'openSet', attrs: ' data-p="setLook"', t: L('Animations', 'Animationer'), v: MOTIONS().find(([v]) => v === motionMode())[1] })}`)}`);
 }
@@ -9637,8 +9663,8 @@ const FAQ = {
       'Start workout on Today turns the button into a card reader. Your card turns to its punches, today’s spot gets a ring around it, and the card slides into the reader; the workout opens from its slot, and the clock runs from your tap. The ring shows that a workout is going. Nothing is punched yet: today’s punch comes when you finish and save the workout, so a discarded workout leaves no punch. Trained already today? Then the ring goes around today’s punch. With Reduced animations the workout just fades in.',
       'Start træning på I dag gør knappen til en kortlæser. Dit kort vender om til klippene, dagens plads får en ring om sig, og kortet glider ned i læseren; træningen åbner fra sprækken, og uret går fra dit tryk. Ringen viser, at en træning er i gang. Der bliver ikke klippet endnu: dagens klip kommer, når du afslutter og gemmer træningen, så en kasseret træning giver intet klip. Har du allerede trænet i dag, kommer ringen om dagens klip. Med Reducerede animationer toner træningen bare frem.'],
     ['What happens when I finish a workout?', 'Hvad sker der, når jeg afslutter en træning?',
-'A few screens you tap through: Training finished, the punch on your card (when it fills the card, your cards fan out into a deck and the new one is dealt from it), your week with its stamps and your streak, any new records, any new ranks with the emblem locking in, any new achievements, the workout in numbers, and how much closer you got to your goals, with your streak under it. On a milestone, such as 10 weeks in a row, workout 100 or the workout that reaches your weekly goal, that screen gets its own moment, and a tap shows its end at once. An achievement the moment already celebrates is not shown again after it. Nothing goes on by itself: tap anywhere or Continue for the next one, or Skip to go straight to the summary. While a rank locks in or a new card is dealt, a tap shows the end first.',
-      'Et par skærme, du trykker dig igennem: Træning færdig, klippet i dit kort (fylder det kortet, folder dine kort sig ud til en bunke, og det nye gives fra den), din uge med stempler og din streak, eventuelle nye rekorder, eventuelle nye ranks, hvor emblemet låser på plads, eventuelle nye præstationer, træningen i tal, og hvor meget tættere du kom på dine mål, med din streak nedenunder. Ved en milepæl, som 10 uger i træk, træning 100 eller den træning, der når dit ugemål, får den skærm sit eget øjeblik, og et tryk viser slutningen med det samme. En præstation, som øjeblikket allerede fejrer, vises ikke igen bagefter. Intet går videre af sig selv: Tryk hvor som helst eller på Fortsæt for den næste, eller Spring over for at gå direkte til opsummeringen. Mens en rank låser på plads eller et nyt kort gives, viser et tryk først slutningen.'],
+'A few screens you tap through: Training finished, the punch on your card (when it fills the card, your cards fan out into a deck and the new one is dealt from it), your week with its stamps and your streak, any new records, any new ranks with the emblem locking in, any new achievements, the workout in numbers, and how much closer you got to your goals, with your streak under it. On a milestone, such as 10 weeks in a row, workout 100 or the workout that reaches your weekly goal, that screen gets its own moment, and a tap shows its end at once. An achievement the moment already celebrates is not shown again after it. Nothing goes on by itself: tap anywhere or Continue for the next one, or Skip to go straight to the summary. While a rank locks in or a new card is dealt, a tap shows the end first. Share at the top of a rank up, a new card or a milestone sends a picture of it. Settings › Training › Celebrations decides how much the moments do.',
+      'Et par skærme, du trykker dig igennem: Træning færdig, klippet i dit kort (fylder det kortet, folder dine kort sig ud til en bunke, og det nye gives fra den), din uge med stempler og din streak, eventuelle nye rekorder, eventuelle nye ranks, hvor emblemet låser på plads, eventuelle nye præstationer, træningen i tal, og hvor meget tættere du kom på dine mål, med din streak nedenunder. Ved en milepæl, som 10 uger i træk, træning 100 eller den træning, der når dit ugemål, får den skærm sit eget øjeblik, og et tryk viser slutningen med det samme. En præstation, som øjeblikket allerede fejrer, vises ikke igen bagefter. Intet går videre af sig selv: Tryk hvor som helst eller på Fortsæt for den næste, eller Spring over for at gå direkte til opsummeringen. Mens en rank låser på plads eller et nyt kort gives, viser et tryk først slutningen. Del øverst på en ny rank, et nyt kort eller en milepæl sender et billede af det. Indstillinger › Træning › Fejringer bestemmer, hvor meget øjeblikkene gør.'],
     ['How long should I rest after a workout?', 'Hvor længe skal jeg hvile efter en træning?',
       'When you finish, Rest before next time shows in hours how long each muscle you trained needs and when it is ready. It comes from your hard sets, what you are used to and rest left from earlier workouts. Muscles that only helped are there too, with half sets. Muscles you did not train are free to train.',
       'Når du er færdig, viser Hvile før næste gang i timer, hvor længe hver muskel du trænede skal hvile, og hvornår den er klar. Det kommer fra dine hårde sæt, hvad du er vant til, og hvile der mangler fra tidligere træninger. Muskler, der kun hjalp, er også med, med halve sæt. Muskler du ikke trænede, kan du træne frit.'],
@@ -9771,8 +9797,8 @@ const FAQ = {
       'Yes. Turn your card and tap the punches. Each one shows its date, and a tap opens the workout. Use the arrows for your full cards, or open one from your collection under Achievements and tap See the punches.',
       'Ja. Vend dit kort, og tryk på klippene. Hvert klip viser sin dato, og et tryk åbner træningen. Brug pilene til dine fulde kort, eller åbn et fra din samling under Præstationer, og tryk Se klippene.'],
     ['How do I share as a picture?', 'Hvordan deler jeg som billede?',
-      'Tap ⋯ at the top of your profile and then Share card, or Share as a picture on a finished workout or in your year. Choose card, workout or record. Hide the weights leaves out the kilos. The picture is made on your phone, and you choose where it goes. Your body weight is never on it.',
-      'Tryk ⋯ øverst på din profil og derefter Del kort, eller Del som billede på en færdig træning eller i dit år. Vælg kort, træning eller rekord. Skjul vægtene fjerner kiloene. Billedet bliver lavet på din telefon, og du vælger, hvor det skal hen. Din kropsvægt står aldrig på det.'],
+      'Tap ⋯ at the top of your profile and then Share card, or Share as a picture on a finished workout or in your year. Choose card, workout or record. Hide the weights leaves out the kilos. The picture is made on your phone, and you choose where it goes. Your body weight is never on it. After a workout, a rank up, a new card and a milestone have their own Share in the row on top: it opens your phone’s share menu with a picture of that moment, or saves the picture where the phone has no share menu. Hide the weights counts there too.',
+      'Tryk ⋯ øverst på din profil og derefter Del kort, eller Del som billede på en færdig træning eller i dit år. Vælg kort, træning eller rekord. Skjul vægtene fjerner kiloene. Billedet bliver lavet på din telefon, og du vælger, hvor det skal hen. Din kropsvægt står aldrig på det. Efter en træning har ny rank, nyt kort og milepæle deres egen Del i rækken øverst: den åbner telefonens delemenu med et billede af øjeblikket, eller gemmer billedet, hvor telefonen ikke har en delemenu. Skjul vægtene gælder også der.'],
     ['Where is my year in KAJZEN?', 'Hvor er mit år i KAJZEN?',
       'In the menu on Today, under Recaps. In December it shows the year so far, and from 1 January the whole year. It stays there until next December.',
       'I menuen på I dag, under Opsummeringer. I december viser det året indtil nu, og fra 1. januar hele året. Det bliver der til næste december.'],
@@ -9847,6 +9873,9 @@ const FAQ = {
     ['Can I turn the animations down?', 'Kan jeg skrue ned for animationerne?',
       'Yes. Go to Settings › Appearance › Animations. Reduced makes screens fade instead of sliding, leaves out counting numbers, and milestones just appear, without moving. Follow phone does the same when Reduce Motion is on in your phone’s settings.',
       'Ja. Gå til Indstillinger › Udseende › Animationer. Reduceret får skærme til at tone i stedet for at glide, fjerner tal, der tæller op, og milepæle kommer bare frem uden at bevæge sig. Følg telefonen gør det samme, når Reducer bevægelse er slået til i telefonens indstillinger.'],
+    ['What does Celebrations do?', 'Hvad gør Fejringer?',
+      'Settings › Training › Celebrations decides how much the big moments after a workout do. All: rank ups, a new card and milestones play, and the phone gives a short vibration when one locks and when a record flame lights in a workout. Only the big ones: they all play, but only a new tier, a new card and a milestone vibrate. Off: the screens are still there and show the result at once, without moving or vibrating. Reduced animations still makes the moments fade instead of move, and keeps the vibration. An iPhone cannot vibrate from a web app, so there you feel nothing; Android phones can.',
+      'Indstillinger › Træning › Fejringer bestemmer, hvor meget de store øjeblikke efter en træning gør. Alle: ny rank, nyt kort og milepæle spiller, og telefonen giver en kort vibration, når et af dem låser, og når en rekordflamme tændes under træningen. Kun de store: de spiller alle, men kun ny tier, nyt kort og milepæle vibrerer. Fra: skærmene er der stadig og viser resultatet med det samme, uden bevægelse og vibration. Reducerede animationer får stadig øjeblikkene til at tone frem i stedet for at bevæge sig, og beholder vibrationen. En iPhone kan ikke vibrere fra en webapp, så der mærker du intet; Android-telefoner kan.'],
     ['Is there a light mode?', 'Er der en lys tilstand?',
       'Yes. Settings › Appearance: Dark, Light, or Automatic, which follows your phone’s light or dark mode.',
       'Ja. Indstillinger › Udseende: Mørk, Lys eller Automatisk, som følger telefonens lyse eller mørke tilstand.'],
@@ -11126,8 +11155,67 @@ async function siPaint(o) { // o: { k: card | workout | record | year, id, ex, y
     const tw = (IW - 24) / 2; T.forEach(([v, k], i) => { const a = M + (i % 2) * (tw + 24), b = 440 + Math.floor(i / 2) * 196; x.fillStyle = '#1C1C1E'; siRound(x, a, b, tw, 172, 32); x.fill(); siText(x, v, a + 32, b + 88, 800, 70, F, { max: tw - 64, min: 40 }); siText(x, k, a + 32, b + 138, 400, 34, G); });
     const ks = [...d.full, ...Array(d.stars).fill(TOP_CARD)].slice(-7), mw = 112; ks.forEach((n, i) => { const P = cardPattern(n, 1), a = M + i * (mw + 14); x.save(); siRound(x, a, 1050, mw, 68, 9); x.clip(); x.drawImage(P.c, a, 1050, mw, 68); x.restore(); x.strokeStyle = 'rgba(255,255,255,.16)'; x.lineWidth = 2; siRound(x, a, 1050, mw, 68, 9); x.stroke(); });
     foot(true);
+  } else if (o.k === 'rank' && o.up) { // 0.70: a rank up: the emblem as it locked, the rank in its tier's colour, the lift and the set that earned it
+    const u = o.up, T = TIERS[u.to.t], tier = !!u.from && u.from.t !== u.to.t, cx = SI.W / 2, cy = 470;
+    siMid(x, tier ? L('New tier', 'Ny tier') : L('New rank', 'Ny rank'), 150, 400, 44, G);
+    siGlow(x, cx, cy, 340, T.ring, 0.3); x.strokeStyle = T.ring; x.globalAlpha = 0.3; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, 285, 0, 7); x.stroke(); x.globalAlpha = 1;
+    rankEmblemCanvas(x, u.to, cx - 230, cy - 230, 460);
+    siMid(x, rankName(u.to), 850, 800, 112, T.ring, { min: 60 });
+    siMid(x, exName(u.exId), 930, 700, 56, F, { min: 34 });
+    let y = 930; if (o.set && !o.hide) { y += 70; siMid(x, `${fmtSet(o.set, u.exId)} reps`, y, 400, 46, F, { min: 30 }); }
+    y += 62; siMid(x, u.from ? `${rankName(u.from)} → ${rankName(u.to)}` : L('My first rank in this lift', 'Min første rank i øvelsen'), y, 400, 36, G, { min: 26 });
+    if (w) siMid(x, fmtDate(w.start), 1130, 400, 34, G);
+    foot(true);
+  } else if (o.k === 'newcard') { // 0.70: a new card: its front, as the card picture, and the cards that came before it
+    const nc = { ...cardInfo(o.p || punchCount()) }; nc.name = card.name; siCard(x, nc, M, 90, IW, { works: o.works }); const top = 90 + 214 * IW / 350;
+    siText(x, L('New card', 'Nyt kort'), M, top + 96, 400, 40, G);
+    siText(x, L(`Card ${nc.n}, ${cardName(nc.n)}`, `Kort ${nc.n}, ${cardName(nc.n)}`), M, top + 176, 800, 72, F, { max: IW, min: 44 });
+    siText(x, nc.n === TOP_CARD ? L('The club’s top card', 'Klubbens øverste kort') : cardFamilyLabel(nc.n), M, top + 236, 400, 40, G, { max: IW, min: 28 });
+    const ks = Array.from({ length: nc.n }, (_, i) => i + 1).slice(-7), mw = 112; ks.forEach((n, i) => { const P = cardPattern(n, 1), a = M + i * (mw + 14); x.save(); siRound(x, a, 1010, mw, 68, 9); x.clip(); x.drawImage(P.c, a, 1010, mw, 68); x.restore(); x.strokeStyle = 'rgba(255,255,255,.16)'; x.lineWidth = 2; siRound(x, a, 1010, mw, 68, 9); x.stroke(); });
+    siText(x, `${fmtNum(o.p || punchCount())} ${L('punches in all', 'klip i alt')}`, M, 1136, 400, 34, G);
+    foot(false);
+  } else if (o.k === 'streak') { // 0.70: a streak milestone: the streak's own stamp, as it locks on the screen
+    const n = o.n, cl = STAMP_COL.streak, cx = SI.W / 2, cy = 500, R = 230, next = STREAK_STEPS.find((q) => q > n);
+    siMid(x, L('Weekly streak', 'Ugerække'), 150, 400, 44, G);
+    siGlow(x, cx, cy, 400, '#FF8A3D', 0.3); x.strokeStyle = '#FF8A3D'; x.globalAlpha = 0.3; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, R + 60, 0, 7); x.stroke(); x.globalAlpha = 1;
+    x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fillStyle = cl[0]; x.fill(); x.lineWidth = 17; x.strokeStyle = cl[1]; x.beginPath(); x.arc(cx, cy, R - 8.5, 0, 7); x.stroke();
+    x.save(); x.translate(cx - 37, cy - 160); x.scale(74 / 64, 95 / 80); x.fillStyle = cl[1]; x.fill(new Path2D(FLAME_OUT)); x.restore();
+    siMid(x, String(n), cy + 80, 800, 160, cl[1]); siMid(x, L('weeks', 'uger'), cy + 140, 700, 48, cl[1]);
+    siMid(x, n === 52 ? L('A year in a row', 'Et år i træk') : L(`${n} weeks in a row`, `${n} uger i træk`), 880, 800, 76, F, { min: 44 });
+    siMid(x, next ? L(`Next milestone: ${next} weeks`, `Næste milepæl: ${next} uger`) : L('Almost two years', 'Næsten to år'), 950, 400, 40, G, { min: 28 });
+    foot(true);
+  } else if (o.k === 'count') { // 0.70: a workout milestone: the stamp in the workouts achievement's colours, a little turned as it landed
+    const n = o.n, cl = STAMP_COL.workouts, cx = SI.W / 2, cy = 500, R = 230, big = fmtNum(n);
+    siMid(x, L('Workouts', 'Træninger'), 150, 400, 44, G);
+    siGlow(x, cx, cy, 380, '#7FD1C4', 0.26); x.strokeStyle = '#7FD1C4'; x.globalAlpha = 0.28; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, R + 60, 0, 7); x.stroke(); x.globalAlpha = 1;
+    x.save(); x.translate(cx, cy); x.rotate(-8 * Math.PI / 180); x.translate(-cx, -cy);
+    x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fillStyle = cl[0]; x.fill(); x.lineWidth = 16; x.strokeStyle = cl[1]; x.beginPath(); x.arc(cx, cy, R - 8, 0, 7); x.stroke();
+    x.globalAlpha = 0.45; x.lineWidth = 5; x.beginPath(); x.arc(cx, cy, R - 36, 0, 7); x.stroke(); x.globalAlpha = 1;
+    siMid(x, big, cy + (big.length > 3 ? 40 : 52), 800, big.length > 3 ? 112 : 150, cl[1], { max: 2 * R - 90, min: 70 }); siMid(x, n === 1 ? L('workout', 'træning') : L('workouts', 'træninger'), cy + 116, 700, 46, cl[1]);
+    x.restore();
+    const mk = w ? monthKey(w.start) : monthKey(Date.now()), mn = state.history.filter((q) => monthKey(q.start) === mk).length, month = new Date(mk).toLocaleDateString(LOC(), { month: 'long' }), nx = countNext(n);
+    siMid(x, n === 1 ? L('My first workout', 'Min første træning') : L('Milestone reached', 'Milepæl nået'), 880, 800, 76, F, { min: 44 });
+    siMid(x, n === 1 ? L(`Next milestone at ${nx}`, `Næste milepæl ved ${nx}`) : L(`${mn} in ${month}, ${big} in all`, `${mn} i ${month}, ${big} i alt`), 950, 400, 40, G, { min: 28 });
+    foot(true);
+  } else if (o.k === 'goal') { // 0.70: the goal reached: the closed ring with its tick, black and white as on the screen
+    const N = o.count, wk = o.per === 'week', cx = SI.W / 2, cy = 500, R = 200;
+    siMid(x, L('Training goal', 'Træningsmål'), 150, 400, 44, G);
+    x.strokeStyle = F; x.globalAlpha = 0.22; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, R + 90, 0, 7); x.stroke(); x.globalAlpha = 1;
+    x.lineWidth = 26; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke();
+    x.lineWidth = 28; x.beginPath(); x.moveTo(cx - 74, cy + 6); x.lineTo(cx - 24, cy + 56); x.lineTo(cx + 78, cy - 52); x.stroke(); x.lineCap = 'butt'; x.lineJoin = 'miter';
+    siMid(x, wk ? L('Weekly goal reached', 'Ugens mål nået') : L('Monthly goal reached', 'Månedens mål nået'), 880, 800, 76, F, { min: 44 });
+    siMid(x, `${N} ${L('of', 'af')} ${N} ${N === 1 ? L('workout', 'træning') : L('workouts', 'træninger')} ${wk ? L('this week', 'denne uge') : L('this month', 'denne måned')}`, 950, 400, 40, G, { min: 28 });
+    foot(true);
   } else return null;
   return c;
+}
+function siMid(x, t, py, w, z, col, o = {}) { // text in the middle of the picture; o.max (920 by default): smaller type down to o.min
+  t = String(t); const max = o.max || SI.W - 160; siFont(x, w, z); while (o.min && z > o.min && x.measureText(t).width > max) siFont(x, w, --z);
+  return siText(x, t, (SI.W - Math.min(max, x.measureText(t).width)) / 2, py, w, z, col, { max });
+}
+function siGlow(x, cx, cy, r, hex, a) { // a soft light behind a moment's emblem or stamp, as on the screen
+  const n = parseInt(hex.slice(1), 16), rgb = `${n >> 16},${(n >> 8) & 255},${n & 255}`, g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+  g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(0.36, `rgba(${rgb},${a / 3})`); g.addColorStop(0.68, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(cx - r, cy - r, 2 * r, 2 * r);
 }
 const siExShow = () => { const c = document.querySelector('.siex [aria-pressed="true"]'); if (c) c.parentElement.scrollLeft = c.offsetLeft - c.parentElement.offsetLeft - 16; }; // many records: the chosen lift is in view
 const siHide = () => state.settings.shareHide === true;
@@ -11512,12 +11600,15 @@ const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from t
     ['Workout 1, 5, 10, 25, 50, 100 and the counter’s other milestones are stamped in under Your numbers, in the colours of the workouts achievement, with the month, the total and the next milestone', 'Træning 1, 5, 10, 25, 50, 100 og tællerens andre milepæle bliver stemplet ind under Dine tal, i farverne fra præstationen for træninger, med måneden, det samlede antal og næste milepæl'],
     ['The workout that reaches your weekly or monthly goal closes a ring: the last dot fills, the dots bend into a ring, and a tick is drawn in it', 'Den træning, der når dit ugemål eller månedsmål, lukker en ring: den sidste prik fyldes, prikkerne bøjer sig til en ring, og et flueben tegnes i den'],
     ['An achievement a milestone already celebrates, such as 100 workouts or 52 weeks, is not stamped in a second time after the workout. It is still unlocked', 'En præstation, som en milepæl allerede fejrer, som 100 træninger eller 52 uger, bliver ikke stemplet ind en gang til efter træningen. Den er stadig låst op', 'o'],
-    ['No more confetti and fanfare when you reach your goal: the ring takes their place. Celebrations in Settings is now a short vibration when a goal or a milestone locks', 'Ikke mere konfetti og fanfare, når du når dit mål: ringen tager deres plads. Fejringer i Indstillinger er nu en kort vibration, når et mål eller en milepæl låser', 'o'],
+    ['No more confetti and fanfare when you reach your goal: the ring takes their place', 'Ikke mere konfetti og fanfare, når du når dit mål: ringen tager deres plads', 'o'],
     ['Starting a workout checks you in: Start workout turns into a card reader, your card turns to its punches and slides into it, today’s spot gets a ring, and the workout opens from the reader’s slot, lit in your card’s colour. The ring stays on your card while you train; the punch itself comes when the workout is saved. Resume workout does the same, a bit faster, and the torn ticket is gone', 'Når du starter en træning, tjekker du ind: Start træning bliver til en kortlæser, dit kort vender om til klippene og glider ned i den, dagens plads får en ring, og træningen åbner fra læserens sprække, der lyser i dit korts farve. Ringen bliver på dit kort, mens du træner; selve klippet kommer, når træningen gemmes. Fortsæt træning gør det samme, bare lidt hurtigere, og den revne billet er væk'],
     ['A new record shows the moment you tick the set: the tick turns into the blue PR flame, a thin blue line runs along the row, and how much you beat it by, like +2.5 kg, stays next to Last for the rest of the workout. A second record in the same exercise gets its own flame. The big rest screen waits half a second for it and says New record under Rest', 'En ny rekord vises, i det øjeblik du sætter flueben: fluebenet bliver til den blå PR-flamme, en tynd blå streg løber langs rækken, og hvor meget du slog den med, fx +2,5 kg, bliver stående ved Sidst resten af træningen. En rekord mere i samme øvelse får sin egen flamme. Den store pauseskærm venter et halvt sekund på den og skriver Ny rekord under Pause'],
     ['A rank up gets its own screen after a workout, after your records: the missing arc of the emblem sweeps round, and the emblem locks with a ring and a glow in the tier’s colour. A new tier spins the ring, and the shape and metal turn into the new tier’s. Several rank ups show the highest big and the others as rows under it. Tap to see the end at once, or Play again', 'En ny rank får sin egen skærm efter træningen, efter dine rekorder: Den bue, der mangler i emblemet, fejer rundt, og emblemet låser med en ring og et lys i tierens farve. En ny tier får ringen til at spinne, og formen og metallet skifter til den nye tiers. Flere nye ranks viser den højeste stort og de andre som rækker under den. Tryk for at se slutningen med det samme, eller Afspil igen'],
     ['A new card is dealt from your deck: when a workout fills your card, it turns face up, all your cards from Black fan out like a hand and close into a deck, and the new card is dealt from it, turns over and tips toward you as the light moves over it. Also for a new family and for Galaxy. Tap to see the end at once, or Play again to watch it again', 'Et nyt kort gives fra din bunke: når en træning fylder dit kort, vender det, alle dine kort fra Sort folder sig ud som en hånd og samles til en bunke, og det nye kort gives fra den, vender og vipper mod dig, mens lyset bevæger sig over det. Også for en ny familie og for Galakse. Tryk for at se slutningen med det samme, eller Afspil igen for at se det igen'],
-    ['The beeps when a rest is over are heard now: on iPhone also with the silent switch on and when you come back to the app just after, a little louder and without clicks, and the big rest screen says Rest is over. Test the sound next to Sound and vibration in Settings › Training', 'Bippene, når en pause er slut, kan nu høres: på iPhone også med lydløs-knappen slået til, og når du kommer tilbage til appen lige efter, lidt højere og uden klik, og den store pauseskærm siger Pausen er slut. Test lyden ved siden af Lyd og vibration under Indstillinger › Træning', 'f']
+    ['The beeps when a rest is over are heard now: on iPhone also with the silent switch on and when you come back to the app just after, a little louder and without clicks, and the big rest screen says Rest is over. Test the sound next to Sound and vibration in Settings › Training', 'Bippene, når en pause er slut, kan nu høres: på iPhone også med lydløs-knappen slået til, og når du kommer tilbage til appen lige efter, lidt højere og uden klik, og den store pauseskærm siger Pausen er slut. Test lyden ved siden af Lyd og vibration under Indstillinger › Træning', 'f'],
+    ['Share a big moment as a picture: a rank up, a new card, a streak of 10, 25, 52 or 100 weeks, a workout milestone and a reached goal each have Share in the row on top. The picture is made on your phone, like your card’s, and your phone’s share menu sends it where you choose', 'Del et stort øjeblik som billede: ny rank, nyt kort, en streak på 10, 25, 52 eller 100 uger, en milepæl i træninger og et nået mål har hver Del i rækken øverst. Billedet bliver lavet på din telefon, som dit korts, og telefonens delemenu sender det, hvorhen du vælger'],
+    ['A short vibration on the big moments, where the phone can: when the rank emblem locks, when the new card lands, when a milestone locks and when a record flame lights in a workout. An iPhone cannot vibrate from a web app', 'En kort vibration ved de store øjeblikke, hvor telefonen kan: når rank-emblemet låser, når det nye kort lander, når en milepæl låser, og når en rekordflamme tændes under træningen. En iPhone kan ikke vibrere fra en webapp'],
+    ['Celebrations in Settings › Training is a choice now: All, Only the big ones (the moments play, and only a new tier, a new card and a milestone vibrate) or Off (the screens show the result at once, and nothing vibrates). Your old setting is kept', 'Fejringer under Indstillinger › Træning er nu et valg: Alle, Kun de store (øjeblikkene spiller, og kun ny tier, nyt kort og milepæle vibrerer) eller Fra (skærmene viser resultatet med det samme, og intet vibrerer). Din gamle indstilling bliver ved']
   ]],
   ['0.69', '2026-12-28', 'Tobias', [
     ['See who has the longest weekly streak: on the Arena, choose Streak to see the top three, Global or among Friends, each with their weeks in a row and your own place. The leaderboard can rank by streak too', 'Se, hvem der har den længste ugentlige streak: på Arena vælger du Streak for at se de tre øverste, Global eller blandt venner, hver med deres uger i træk og din egen plads. Ranglisten kan også rangere efter streak'],
@@ -12551,6 +12642,7 @@ function toggleSet(ei, si) {
   a.readyAt = null;
   const rec = liveRecs(a).get(ei + '-' + si); // a new record: the tick becomes the blue flame (drawn by vWorkout), and the big rest screen waits for it
   if (rec && e.sets.every((x) => x.done)) ui.prFold = ei; // the card folds at once: the flame lights on its line
+  if (rec) buzz('record'); // 0.70: a short pulse as the flame lights (Settings › Celebrations: All only)
   if (state.settings.rest.on && !nextInSuperset) { const r = restAfter(e, s); a.restEnd = Date.now() + r * 1000; a.restDur = r; a.restEx = ei; a.restMin = !!state.settings.rest.mini;
     ui.restPr = rec ? { ei, si, txt: fmtSet(rec.set, e.exId) } : null; ui.restWait = rec && !a.restMin && !calm() ? Date.now() + PR_WAIT : 0; } // the rest itself still counts from the tick
   else if (nextInSuperset) a.restEnd = null;
@@ -12768,7 +12860,10 @@ function finFxHtml(S) {
   const roll = (a, b) => `<span class="ffnum${a !== b ? ' roll' : ''}" aria-label="${b}"><span class="o">${a}</span><span class="n">${b}</span></span>`;
   // the row under the dots, as in the drafts: what you trained on the left, Skip on the right
   const head = (t) => `<div class="ffhead"><span>${esc(t)}</span></div>`;
-  const headP = (t, rank) => `<div class="ffhead ffheadp"><span>${esc(t)}</span><button class="ffreplay" ${rank ? 'id="finRankAgain" data-act="finRankAgain"' : 'id="finCardAgain" data-act="finCardAgain"'}>${L('Play again', 'Afspil igen')}</button></div>`; // the card screens: Play again top right, as C3Finish, C7Upgrade, F3Promote and F4Galaxy
+  const headP = (t, rank, share = '', again = true) => `<div class="ffhead ffheadp"><span>${esc(t)}</span>${share}${again ? `<button class="ffreplay" ${rank ? 'id="finRankAgain" data-act="finRankAgain"' : 'id="finCardAgain" data-act="finCardAgain"'}>${L('Play again', 'Afspil igen')}</button>` : ''}</div>`; // the card screens: Play again top right, as C3Finish, C7Upgrade, F3Promote and F4Galaxy
+  // 0.70: Share on the big moments, an icon just left of Play again (or of Skip). It comes up with Continue, once the picture is ready. Celebrations off: no Play again there, nothing plays
+  const shareB = (m) => `<button class="ffshare" id="finShare-${m}" data-act="finShare" data-m="${m}" aria-label="${L('Share', 'Del')}">${ICON.share}</button>`, still = fxOff();
+  const headS = (t, m) => headP(t, false, shareB(m), false);
   const NW = L(['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'], ['', 'Ét', 'To', 'Tre', 'Fire', 'Fem', 'Seks', 'Syv', 'Otte', 'Ni', 'Ti']);
   const tierOf = (exId) => { const r = exId && RANK_STD[exId] && rankReady() ? rankOf(exId) : null; return TIERS[r && !r.none && r.t != null ? r.t : 4]; };
   const H = {}, GO = {}; // GO: the Continue button's words on a screen, when they are not Continue
@@ -12784,7 +12879,7 @@ function finFxHtml(S) {
     const prs = S.prs.length, vol = S.volume > 0 ? fmtNum(Math.round(S.volume)) + ' kg' : null;
     const tiles = [[String(S.sets), L('sets', 'sæt')], vol ? [vol, L('volume', 'volumen')] : [fmtDur(S.dur), L('time', 'tid')],
       prs ? [`${prs} ${prs === 1 ? 'PR' : 'PRs'}`, (() => { const two = S.prs.slice(0, 2).map((q) => q.name).join(', '); if (prs <= 2 && two.length <= 18) return two; const sh = S.prs.map((q) => q.name).sort((a, b) => a.length - b.length)[0]; return sh + (prs > 1 ? ` +${prs - 1}` : ''); })(), 'pr'] : vol ? [fmtDur(S.dur), L('time', 'tid')] : [fmtNum(n), L('workouts', 'træninger')]];
-    H.streak = `${head(`${S.name}, ${fmtDur(S.dur)}`)}<h1 class="ffbig">${L('Week stamped.', 'Ugen er stemplet.')}</h1>
+    H.streak = `${stMs ? headS(`${S.name}, ${fmtDur(S.dur)}`, 'streak') : head(`${S.name}, ${fmtDur(S.dur)}`)}<h1 class="ffbig">${L('Week stamped.', 'Ugen er stemplet.')}</h1>
       <div class="ffticket kc${c.n}"${stMs ? ` style="--rd:${finStreakT(st.n).L - 280}ms"` : ''} role="img" aria-label="${esc(L(`Your card: ${n} workouts, streak ${fmtStreak(st)}. Workouts this week: ${inPer}`, `Dit kort: ${n} træninger, streak ${fmtStreakL(st)}. Træninger denne uge: ${inPer}`))}">
         <span class="kc kc${c.n} fftbg" aria-hidden="true">${KRING}</span>
         <div class="kc kc${c.n} ffttop"><div class="kin">${cardFrontInner(c, { workouts: n, workoutsHtml: `${n} <span class="ffplus">+1</span>`, streakHtml: `${roll(up ? before : st.n, st.n)}<span>${L('wk', 'u')}</span>` })}</div></div>
@@ -12806,7 +12901,7 @@ function finFxHtml(S) {
       // close into a deck, and the new card is dealt from it, turns over, lands and tips toward you. deckDraw moves it frame by frame
       const N = was.n, top = c.n === TOP_CARD, of = L('of', 'af'), fr = (k, w) => cardFront({ ...c, n: k, stars: 0, total: w });
       const cnt = `<b class="kcnt2"><span class="o">${was.size - 1} ${of} ${was.size}</span><span class="n">${was.size} ${of} ${was.size}</span></b> <span class="kctail"><span class="o">${L('on this card', 'på dette kort')}</span><span class="n">${L('the card is full', 'kortet er fuldt')}</span></span>`;
-      H.card = `${headP(`${L('Workout', 'Træning')} ${n}`)}<div class="kdeck" data-n="${N}" style="--kg:${cardGlow(c.n)}">
+      H.card = `${headP(`${L('Workout', 'Træning')} ${n}`, false, shareB('card'), !still)}<div class="kdeck" data-n="${N}" style="--kg:${cardGlow(c.n)}">
         <div class="kdscene" role="img" aria-label="${esc(L(`Card ${c.n}, ${cardName(c.n)}, dealt from your ${N} ${N === 1 ? 'card' : 'cards'}`, `Kort ${c.n}, ${cardName(c.n)}, givet fra dine ${N} kort`))}"><div class="kdshd"></div>
           ${Array.from({ length: N - 1 }, (_, i) => `<div class="kdslot kdfan" data-i="${i}" style="z-index:${10 + i}">${fr(i + 1, n - 1)}</div>`).join('')}
           <div class="kdslot kdfan kdold" style="z-index:${10 + N}"><div class="kdflip"><div class="kdface">${cardBack({ ...c, n: N, done: was.size, size: was.size, stars: 0 }, { punch: true, countHtml: cnt })}</div><div class="kdface kdff">${fr(N, n - 1)}</div></div></div>
@@ -12849,13 +12944,13 @@ function finFxHtml(S) {
       <p class="ffsub2">${sub}</p>${prRun().n > 1 ? `<p class="ffsub2" id="ffPrRun">${L(`PR streak: ${prRunTxt(prRun().n)} in a row`, `PR-streak: ${prRunTxt(prRun().n)} i træk`)}</p>` : ''}</div>
       <div class="ffprs">${S.prs.slice(0, 4).map((q, i) => { return `<div class="ffpr" style="--k:${i}"><span class="ffprb ffprbf" aria-hidden="true">${prFlame(true, 34)}</span><span class="ffprt"><b class="ffprn">${esc(q.name)}</b>${q.prior ? `<span>${L('was', 'var')} ${esc(v(q.prior, q.exId))}</span>` : q.diff ? `<span>${esc(q.diff)}</span>` : ''}</span><b class="ffprv">${esc(v(q.set, q.exId))}</b></div>`; }).join('')}</div>${k > 4 ? `<p class="ffsub2" id="ffPrMore">${L(`and ${k - 4} more in the summary`, `og ${k - 4} mere i opsummeringen`)}</p>` : ''}`;
   }
-  if (slides.includes('ranks')) H.ranks = RKU.html(S, headP(S.name, true)); // 0.70 (draft A, Orbit-lås): the emblem locks in, Play again as on the card screens
+  if (slides.includes('ranks')) H.ranks = RKU.html(S, headP(S.name, true, shareB('rank'), !still)); // 0.70 (draft A, Orbit-lås): the emblem locks in, Play again as on the card screens
   { // the workout in numbers (AppD2Numbers): they count up, a tap counts again
     const reps = w ? w.ex.reduce((t, e) => t + (isCardio(e.exId) ? 0 : e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).reduce((u, x) => u + (Number(x.reps) || 0), 0)), 0) : 0;
     const tiles = [[String(S.sets), '', L('Sets', 'Sæt')], S.volume > 0 ? [fmtNum(Math.round(S.volume)), ' kg', L('Volume', 'Volumen')] : null, [fmtNum(reps), '', 'Reps'],
       [...durParts(S.dur), L('Time', 'Tid')], S.cMin ? [fmtCardio({ min: S.cMin }), '', 'Cardio'] : null].filter(Boolean);
     const vp = S.volPct != null && isFinite(S.volPct) ? Math.round(S.volPct * 100) : null;
-    H.nums = `${head(S.name)}<h1 class="ffbig">${L('Your numbers', 'Dine tal')}</h1><p class="ffsub2">${L('Tap to count again', 'Tryk for at tælle igen')}</p>
+    H.nums = `${ctMs ? headS(S.name, 'count') : head(S.name)}<h1 class="ffbig">${L('Your numbers', 'Dine tal')}</h1><p class="ffsub2">${L('Tap to count again', 'Tryk for at tælle igen')}</p>
       <button class="ffnums" data-act="finCount" aria-label="${L('Count the numbers again', 'Tæl tallene igen')}">${tiles.map(([v, u, k], i) => `<span class="ffn" style="--k:${i}"><b><span class="cu">${esc(v)}</span>${u ? `<small>${u}</small>` : ''}</b><span class="ffl">${k}</span></span>`).join('')}</button>
       <div class="ffstrip kc${c.n}">${miniCard(c.n)}<b>${L('Workout', 'Træning')} ${n}</b><span>${c.done} ${L('of', 'af')} ${c.size}</span></div>
       ${vp != null ? `<p class="ffline" id="ffVolPct">${vp >= 0 ? `<b class="pos">+${fmtNum(vp)}%</b> ` : `${fmtNum(vp)}% `}${L('volume compared with last time', 'volumen i forhold til sidst')}</p>` : ''}${ctMs ? finCountMsHtml(n, w) : slides.includes('goals') ? '' : streakLine}`; // 0.70: a workout milestone takes the streak's place here (it was on the streak screen just before)
@@ -12899,7 +12994,7 @@ function finFxHtml(S) {
       top = `<div id="ffWeek">${hero(g.per === 'week' ? L(`${g.count} ${g.count === 1 ? 'workout' : 'workouts'} a week`, `${g.count} ${g.count === 1 ? 'træning' : 'træninger'} om ugen`) : L(`${g.count} workouts a month`, `${g.count} træninger om måneden`), `${now} ${L('of', 'af')} ${g.count}`, now > wz ? '+1' : '', wz / g.count * 100, now / g.count * 100,
         [g.per === 'week' ? L('This week', 'Denne uge') : L('This month', 'Denne måned'), `${L('Goal', 'Mål')} ${g.count}`], reached ? '' : L(`One workout closer\n${g.count - S.goalNow} more to go`, `Én træning tættere på\n${g.count - S.goalNow} mere tilbage`), reached)}</div>`; // reached: the title says it, and the streak comes right under
     }
-    H.goals = `${head(S.name)}${top}${streakLine}${rows.length ? `<div class="ffgoals">${rows.join('')}</div>` : ''}`;
+    H.goals = `${glMs ? headS(S.name, 'goal') : head(S.name)}${top}${streakLine}${rows.length ? `<div class="ffgoals">${rows.join('')}</div>` : ''}`;
   }
   // the dots: one for each screen after Training finished, and one for the summary (all filled there, AppD4Summary)
   return `<div class="finfx" id="finFx" role="dialog" aria-label="${L('Training finished', 'Træning færdig')}" data-act="finNext" data-k="done">
@@ -12922,7 +13017,7 @@ const deckDur = (d) => (d.mode === 'calm' ? DK.calmDur : DK.dur), deckGo = (d) =
 function deckStart(sec) { // the card screen comes up, or Play again: from the start
   const el = sec && sec.querySelector('.kdeck'); deck = null; if (!el) return;
   const q = (x) => el.querySelector(x), sl = q('.kdold'), N = +el.dataset.n, k = (sl.offsetWidth || 350) / 350, y = sl.offsetTop, x = sl.offsetLeft;
-  const mode = calm() ? 'calm' : document.documentElement.classList.contains('nopunch') ? 'end' : 'full';
+  const mode = fxOff() ? 'end' : calm() ? 'calm' : document.documentElement.classList.contains('nopunch') ? 'end' : 'full'; // Celebrations off: the end at once
   dkCss(q('.kdshd'), { top: `${y + 196 * k}px`, left: `${x + 25 * k}px`, width: `${300 * k}px`, height: `${44 * k}px` }); // the light under the new card
   dkCss(q('.kdcapt'), { top: `${y + 290 * k}px` }); dkCss(q('.kdlate'), { top: `${y + 250 * k}px` });
   const d = deck = { el, mode, k, N, spread: Math.min(60, 7 * (N - 1)), t: 0, done: false, t0: performance.now() };
@@ -12939,6 +13034,8 @@ function deckDraw(d, t) {
   if (d.mode === 'calm') deckCalm(d, tt); else deckFull(d, tt);
   const go = document.querySelector('#finFx .ffgo'), g = deckGo(d), kk = dkE.o3(dkSeg(tt, g, g + 0.35)); // Continue comes in at the end; before it a tap goes to the end
   if (go) { dkFade(go, kk, 10); go.style.pointerEvents = kk < 1 ? 'none' : ''; }
+  if (!d.buzzed && tt >= (d.mode === 'calm' ? 0.95 : d.mode === 'full' ? 3.03 : 0)) { d.buzzed = true; buzz('card'); } // 0.70: a double pulse as the new card lands (Celebrations off: none)
+  if (kk >= 1) finShareArm(d.el.closest('.ffs'));
 }
 function deckPunch(root, t, tp) { // the last punch at time tp, as the card screen's own: the tool comes down, the hole, a ring, the chad falls, and the count rolls to full
   const kp = root.querySelector('.kp'); if (!kp) return;
@@ -13174,19 +13271,24 @@ const FIN_MS = {
 };
 let finMo = null;
 function finMoStop() { if (finMo) { cancelAnimationFrame(finMo.raf); finMo = null; } }
-function finBuzz() { if (state.settings.fx === false) return; try { if (navigator.vibrate) navigator.vibrate([20, 30, 40]); } catch (e) { /* not supported */ } } // Settings › Celebrations: a short vibration when a moment locks (0.70: the confetti and the fanfare are gone)
+function finBuzz() { buzz('milestone'); } // Settings › Celebrations: a short vibration when a milestone locks (0.70: the confetti and the fanfare are gone)
 function finMoPlay(sec) {
   finMoStop();
   const go = document.querySelector('#finFx .ffgo'); if (go) go.style.transition = ''; // finShow has put Continue back already (other screens, as the new card's deck, drive it themselves)
   const box = sec.querySelector('[data-ms]'); if (!box || !FIN_MS[box.dataset.ms]) return;
-  if (go) go.style.transition = 'none'; // the moment fades Continue in itself
   const { k, E } = FMK, quiet = calm(), tl = FIN_MS[box.dataset.ms](sec, box), dur = quiet ? 520 : tl.dur;
+  if (fxOff()) { // Settings › Celebrations off: the moment's end at once, as a tap would show it; no vibration, Continue is there
+    tl.render(tl.dur); sec.style.opacity = ''; sec.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch (e) { /* an endless one */ } });
+    finMo = { sec, tl, dur: 0, raf: 0, done: true, buzzed: true, draw() {} }; finShareArm(sec); return;
+  }
+  if (go) go.style.transition = 'none'; // the moment fades Continue in itself
   const M = finMo = { sec, tl, dur, raf: 0, done: false, buzzed: false, t0: performance.now() };
   M.draw = (t) => {
     let g;
     if (quiet) { tl.render(tl.dur); sec.style.opacity = k(t, 0, 320, E.out2); g = k(t, 220, 520, E.out2); }
     else { tl.render(t); g = k(t, tl.go, tl.go + 380, E.out3); }
     if (!M.buzzed && (quiet || t >= tl.lock)) { M.buzzed = true; finBuzz(); }
+    if (g >= 1) finShareArm(sec); // landed: Share comes up
     if (go) { go.style.opacity = g; go.style.transform = quiet || g >= 1 ? '' : `translateY(${((1 - g) * 10).toFixed(2)}px)`; go.style.pointerEvents = g > 0.5 ? '' : 'none'; }
   };
   const loop = (now) => { if (finMo !== M) return; const t = Math.min(now - M.t0, dur); M.draw(t); if (t < dur) M.raf = requestAnimationFrame(loop); else M.done = true; };
@@ -13197,6 +13299,35 @@ function finMoEnd() { // a tap while a moment plays: it jumps to its end (the ca
   cancelAnimationFrame(M.raf); M.done = true;
   M.sec.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch (e) { /* an endless one */ } });
   M.draw(M.dur); return true;
+}
+/* ---- 0.70: share a big moment as a picture (the rank up, the new card, the three milestones). It is drawn on the phone by siPaint, the same 1080 × 1350
+   picture, type and KAJZEN foot as the card's share picture, and it keeps that picture's rules: Hide the weights (shareHide) leaves out the kilos, and with
+   no name the card shows your @username. The phone's share sheet sends it where you choose; without one it is downloaded. Nothing is sent to us.
+   It is drawn when the moment has landed, so it is ready for the tap: a phone only opens its share sheet right after a tap */
+const FSH = { pics: {} };
+const finShareKey = (m) => `${ui.summary ? ui.summary.id : ''}|${m}|${L('en', 'da')}`;
+function finShareArm(sec) { // the moment on this screen has landed: draw its picture, then show Share
+  const b = sec && sec.querySelector('.ffshare'); if (!b || b.dataset.arm) return; b.dataset.arm = '1';
+  const key = finShareKey(b.dataset.m), show = () => { if (b.isConnected && FSH.pics[key]) b.classList.add('on'); };
+  if (FSH.pics[key]) { show(); return; }
+  setTimeout(async () => { if (!b.isConnected) return; let pic = null; try { pic = await finSharePic(b.dataset.m); } catch (e) { pic = null; } if (pic) { FSH.pics[key] = pic; show(); } }, calm() || fxOff() ? 60 : 400); // after Continue has faded in
+}
+function finShareWhat(S, m) { // what the picture shows, its title in the share sheet and its file name
+  const w = state.history.find((x) => x.id === S.id), n = S.count || state.history.length;
+  if (m === 'rank' && S.rankUps && S.rankUps.length) { const u = RKU.order(S.rankUps)[0], r = rankOf(u.exId, w ? w.start : numNow()), tier = !!u.from && u.from.t !== u.to.t;
+    const bw = w && weightAt(w.start), top = w && bw ? w.ex.filter((e) => e.exId === u.exId).flatMap((e) => e.sets).map((q) => [q, rankLoad(u.exId, q, bw)]).filter((q) => q[1]).sort((a, b) => b[1] - a[1])[0] : null; // the set in this workout that earned it
+    return { paint: { k: 'rank', id: S.id, up: u, set: top ? top[0] : r && r.best ? r.best.set : null }, name: 'kajzen-rank.png',
+      title: tier ? L(`New tier: ${rankName(u.to)} in ${exName(u.exId)}`, `Ny tier: ${rankName(u.to)} i ${exName(u.exId)}`) : L(`New rank: ${rankName(u.to)} in ${exName(u.exId)}`, `Ny rank: ${rankName(u.to)} i ${exName(u.exId)}`) }; }
+  if (m === 'card') { const c = cardInfo(S.punches || punchCount()); return { paint: { k: 'newcard', n: c.n, p: S.punches || punchCount(), works: n }, name: L('kajzen-new-card.png', 'kajzen-nyt-kort.png'), title: L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`) }; }
+  if (m === 'streak') { const k = S.streak.n; return { paint: { k: 'streak', n: k }, name: `kajzen-streak-${k}.png`, title: k === 52 ? L('A year in a row', 'Et år i træk') : L(`${k} weeks in a row`, `${k} uger i træk`) }; }
+  if (m === 'count') return { paint: { k: 'count', n, id: S.id }, name: `kajzen-${L('workouts', 'traeninger')}-${n}.png`, title: n === 1 ? L('My first workout', 'Min første træning') : L(`${fmtNum(n)} workouts`, `${fmtNum(n)} træninger`) };
+  if (m === 'goal' && state.goal) { const g = state.goal, wk = g.per === 'week'; return { paint: { k: 'goal', per: g.per, count: g.count }, name: L('kajzen-goal.png', 'kajzen-maal.png'), title: wk ? L('Weekly goal reached', 'Ugens mål nået') : L('Monthly goal reached', 'Månedens mål nået') }; }
+  return null;
+}
+async function finSharePic(m) {
+  const S = ui.summary, o = S && finShareWhat(S, m); if (!o) return null;
+  const c = await siPaint({ ...o.paint, hide: siHide() }); if (!c) return null;
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png')); return blob ? { blob, name: o.name, title: o.title } : null;
 }
 /* ---- Rank up (0.70, draft A Orbit-lås): its own screen after the records. The ring does the work.
    A new division: the next arc sweeps round with a spark at its tip, the emblem presses in and locks with one ring and a glow in the tier's colour.
@@ -13323,8 +13454,9 @@ const RKU = (() => {
   let P = null; // what plays: { sec, saved, raf, dur, go, render, cur }
   const goBtn = () => document.querySelector('#finFx .ffgo');
   function clearGo() { const g = goBtn(); if (g) { g.style.transition = 'none'; g.style.opacity = ''; g.style.transform = ''; g.style.pointerEvents = ''; void g.offsetWidth; g.style.transition = ''; } } // the end shows at once, without the button's own fade
-  function stop() { // the end state, as the html has it
+  function stop(tap) { // the end state, as the html has it. tap: a tap jumped to the end, so the emblem locks now (its vibration, if it had not come yet)
     if (!P) return; cancelAnimationFrame(P.raf); const f = P.sec.querySelector('.rkufx'); if (f && P.saved != null) f.outerHTML = P.saved;
+    if (tap && !P.buzzed) buzz(P.kind); if (tap || P.cur >= P.go) finShareArm(P.sec);
     P.sec.classList.remove('rkuplay'); P = null; clearGo();
   }
   function build(sec) {
@@ -13360,21 +13492,26 @@ const RKU = (() => {
       rise(t, more, go - 200, go + 200, 8);
       const g = goBtn(), gp = k(t, go, go + 380, E.out3); if (g) { g.style.transition = 'none'; g.style.opacity = gp; g.style.transform = `translateY(${(1 - gp) * 10}px)`; g.style.pointerEvents = gp > 0.5 ? '' : 'none'; }
     }
-    return { dur: go + 520, go, render };
+    return { dur: go + 520, go, render, lock: L0, kind: isTier(main) ? 'tier' : 'rank' };
   }
+  const kindOf = (sec) => { const h = sec.querySelector('.rkuhero'), u = { from: unrk(h.dataset.from), to: unrk(h.dataset.to) }; return isTier(u) ? 'tier' : 'rank'; };
   function play(sec) {
     stop(); if (!sec || !sec.querySelector('.rkufx')) return;
+    if (fxOff()) { finShareArm(sec); return; } // Settings › Celebrations off: the end state as it is, no fade, no vibration
     if (calm()) { // the end state fades in, nothing moves (as the draft's calm version)
+      buzz(kindOf(sec)); finShareArm(sec);
       sec.querySelector('.rkufx').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
       const g = goBtn(); if (g) g.animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' });
       return;
     }
     const saved = sec.querySelector('.rkufx').outerHTML, tl = build(sec);
     P = { sec, saved, raf: 0, ...tl, t0: performance.now(), cur: 0 }; sec.classList.add('rkuplay');
-    const loop = (now) => { if (!P) return; if (!P.sec.isConnected) { P = null; return; } const t = now - P.t0; P.cur = Math.min(t, P.dur); P.render(P.cur); if (t >= P.dur) stop(); else P.raf = requestAnimationFrame(loop); };
-    P.render(0); P.raf = requestAnimationFrame(loop);
+    const step = (t) => { P.cur = Math.min(t, P.dur); P.render(P.cur); if (!P.buzzed && P.cur >= P.lock) { P.buzzed = true; buzz(P.kind); } if (P.cur >= P.go + 380) finShareArm(P.sec); }; // 0.70: a pulse as the emblem locks, a double one for a new tier
+    P.step = step;
+    const loop = (now) => { if (!P) return; if (!P.sec.isConnected) { P = null; return; } const t = now - P.t0; step(t); if (t >= P.dur) stop(); else P.raf = requestAnimationFrame(loop); };
+    step(0); P.raf = requestAnimationFrame(loop);
   }
-  const seek = (t) => { if (!P) return; cancelAnimationFrame(P.raf); P.cur = Math.min(t, P.dur); P.render(P.cur); }; // for the tests and the review video: the clock stepped by hand
+  const seek = (t) => { if (!P) return; cancelAnimationFrame(P.raf); P.step(t); }; // for the tests and the review video: the clock stepped by hand
   return { html, play, stop, seek, busy: () => !!P, dur: () => (P ? P.dur : 0), order };
 })();
 window.__rkSeek = (t) => RKU.seek(t);
@@ -14277,7 +14414,8 @@ const A = {
   setMotion(d) { state.settings.motion = d.v; save(true); applyMotion(); render(); },
   toggleAwake() { state.settings.awake = !awakeOn(); WAKE.touch = Date.now(); save(true); render(); },
   toggleNumpad() { state.settings.numpad = !padOn(); save(true); render(); },
-  toggleFx() { state.settings.fx = state.settings.fx === false; save(true); render(); },
+  openFx() { openSheet(fxSheetHtml(), '#mt'); },
+  setFx(d) { if (!FX_OPTS().some((q) => q[0] === d.v)) return; state.settings.fx = d.v; save(true); closeModal(); render(); }, // 0.70: Celebrations is all, big or off
   togglePunch() { state.settings.punch = state.settings.punch === false; save(true); applyMotion(); render(); }, // the punch animation on the card after a workout
   async invite() {
     const u = state.settings.username; const data = { title: L('Train with me', 'Træn med mig'), text: u ? L(`Find me as @${u} in the app.`, `Find mig som @${u} i appen.`) : L('Train with me in this app.', 'Træn med mig i denne app.'), url: location.origin + location.pathname };
@@ -15063,12 +15201,16 @@ const A = {
   finUpdate(d) { ui.finish.updateRoutine = d.v === '1'; A.askFinish(); },
   saveWorkout() { closeModal(); saveWorkout(); },
   sumEx() { ui.sumEx = !ui.sumEx; render(); },
-  finNext() { if (Date.now() - (window.__finT0 || 0) < 1200 || Date.now() - (window.__finAt || 0) < 250) return; if (RKU.busy()) { RKU.stop(); window.__finAt = Date.now(); return; } if (deckPlaying()) { deckEnd(); window.__finAt = Date.now(); return; } if (finMoEnd()) { window.__finAt = Date.now(); return; } finShow(finI + 1); }, // 0.70: a tap while a rank locks in shows its end; a tap while a milestone moment plays jumps it to its end; the next tap goes on; while a new card is dealt, a tap goes to its end // the first 1.2 s keep a double tap on Finish from pressing anything
+  finNext() { if (Date.now() - (window.__finT0 || 0) < 1200 || Date.now() - (window.__finAt || 0) < 250) return; if (RKU.busy()) { RKU.stop(true); window.__finAt = Date.now(); return; } if (deckPlaying()) { deckEnd(); window.__finAt = Date.now(); return; } if (finMoEnd()) { window.__finAt = Date.now(); return; } finShow(finI + 1); }, // 0.70: a tap while a rank locks in shows its end; a tap while a milestone moment plays jumps it to its end; the next tap goes on; while a new card is dealt, a tap goes to its end // the first 1.2 s keep a double tap on Finish from pressing anything
   finReplay() { if (!ui.summary) return; ui.summary.intro = true; window.scrollTo(0, 0); render(); },
   finRankAgain() { window.__finAt = Date.now(); RKU.play(document.querySelector('#finFx .ffs-ranks')); }, // the rank screen's Play again: the emblem locks in again from the start
   finCardAgain() { window.__finAt = Date.now(); const sec = document.querySelector('#finFx .ffs-card'); if (sec && sec.querySelector('.kdeck')) { deckStart(sec); return; } const f = sec && sec.querySelector('.ffcard'); if (f) f.replaceWith(f.cloneNode(true)); }, // the card screens: Play again plays the card's animation from the start, the row on top stays (as the drafts)
   finCount(d, el) { window.__finAt = Date.now(); const sl = el && el.closest('.ffs'); if (sl && !calm()) countUps(sl, 0, 1200); }, // Your numbers: a tap counts again (AppD2Numbers)
   finSkip() { if (Date.now() - (window.__finT0 || 0) < 1200) return; finEnd(); },
+  async finShare(d, el) { window.__finAt = Date.now(); const pic = el && FSH.pics[finShareKey(el.dataset.m)]; if (!pic) return; // 0.70: Share on a big moment: the phone's share sheet, or a download
+    let file = null, can = false; try { file = new File([pic.blob], pic.name, { type: 'image/png' }); can = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { can = false; }
+    if (can) { try { await navigator.share({ files: [file], title: pic.title }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    downloadFile(pic.blob, pic.name, 'image/png'); toast(L('The picture is in your downloads', 'Billedet ligger i dine overførsler')); },
   summaryDone() { ui.sumEx = false; ui.summary = null; ui.stack = []; ui.screen = 'today'; navDir = 'tab'; render(); window.scrollTo(0, 0); },
   // progress
   period(d) { ui.period = Number(d.p); ui.anAll = false; ui.popMenu = null; render(); },
