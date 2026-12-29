@@ -2487,6 +2487,42 @@ html:not([data-theme="light"]) .wkx .check{border-color:#636366}
 .wkx .wk-speed{padding-left:44px;font-size:12px}
 .wkx .ex-actions{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;margin-top:6px}
 .wkx .wk-addset{display:flex;justify-content:center;width:100%;height:40px;border-radius:12px;background:var(--fill);color:var(--fg);font-size:14px;font-weight:600;text-align:center;min-height:0}
+/* 0.70: a new record the moment you tick it, as the draft pr_B. The tick's circle becomes the blue PR flame with the tick inside (still the same button:
+   a tap unticks), a thin blue line runs along the row, and how much you beat it by stays next to Last. About half a second; reduced animations: it is just there */
+.wkx .set-grid.prset{position:relative}
+.wkx .set-grid.prset.justdone{animation:none}
+.wkx .set-grid.prset.justdone::after{content:"";position:absolute;left:10px;right:38px;bottom:1px;height:1.5px;border-radius:1px;background:var(--prfl);transform-origin:100% 50%;opacity:0;pointer-events:none;animation:prline .9s linear both}
+.wkx .check.pr,html:not([data-theme="light"]) .wkx .check.pr{background:none;border:0;color:transparent;overflow:visible}
+.wkx .check.pr .prc{position:absolute;inset:0;border-radius:50%;background:var(--fg);opacity:0;pointer-events:none}
+.wkx .check.pr svg.prck{position:absolute;left:50%;bottom:-2px;width:26px;height:33px;margin-left:-13px;overflow:visible;transform-origin:50% 100%;pointer-events:none}
+.prck .prf{fill:var(--prfl)}.prck .pri{fill:#FFF;fill-opacity:.28}
+.prck .pro,.prck .prt{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prck .pro{stroke:none;stroke-width:9.5}.prck .prt{stroke:#FFF;stroke-width:6.5}
+html[data-theme="light"] .prck .pri{fill-opacity:.16}html[data-theme="light"] .prck .pro{stroke:#0B4590} /* light: a deep blue edge keeps the white tick clear on the lighter blue */
+.wkx .check.pr.pop{animation:none}
+.wkx .check.pr.pop::after{border-color:var(--prfl)}
+.wkx .check.pr.pop svg path{stroke-dasharray:none;animation:none}
+.wkx .check.pr.pop .prc{animation:prcirc .22s linear both}
+.wkx .check.pr.pop svg.prck{animation:prfire .62s linear both,prglow .62s linear both}
+.wkx .check.pr.pop .prck .pro,.wkx .check.pr.pop .prck .prt{stroke-dasharray:40;animation:prtick .18s .2s cubic-bezier(.2,.8,.2,1) both}
+.wkx .prmk{display:inline-block;margin-left:7px;font-size:13px;font-weight:700;color:var(--prfl);font-variant-numeric:tabular-nums}
+.wkx .set-grid.prset.justdone .prmk{animation:prmk .16s .3s cubic-bezier(.2,.8,.2,1) both}
+.exfold .fpr{display:inline-flex;vertical-align:-2px;margin-right:5px}.exfold .fpr svg{transform-origin:50% 100%}
+.exfold .fpr.pop svg{animation:prfire .62s linear both,prglow .62s linear both}
+@keyframes prfire{0%,9.68%{transform:scale(0);animation-timing-function:cubic-bezier(.2,.8,.2,1)}41.94%{transform:scale(1.28)}45.16%{transform:scale(1.131,1.233)}48.39%{transform:scale(1.039,1.169)}51.61%{transform:scale(1.001,1.094)}54.84%{transform:scale(.998,1.022)}58.06%{transform:scale(1.008,.969)}61.29%{transform:scale(1.014,.945)}64.52%{transform:scale(1.007,.948)}67.74%{transform:scale(.993,.969)}70.97%{transform:scale(.981,.991)}74.19%{transform:scale(.978,1.004)}77.42%{transform:scale(.985,1.007)}80.65%{transform:scale(.995,1.002)}83.87%,100%{transform:none}}
+@keyframes prglow{0%,9.68%{filter:drop-shadow(0 0 0 transparent);animation-timing-function:cubic-bezier(.37,0,.63,1)}54.84%{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--prfl) 70%,transparent));animation-timing-function:cubic-bezier(.37,0,.63,1)}100%{filter:drop-shadow(0 0 0 transparent)}}
+@keyframes prline{0%,13.32%{opacity:0;transform:scaleX(0)}13.33%{opacity:1;transform:scaleX(0);animation-timing-function:cubic-bezier(.65,0,.35,1)}48.89%,62.22%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes prcirc{0%{opacity:1;transform:scale(.72)}9.09%{opacity:1;transform:scale(.865)}18.18%{opacity:1;transform:scale(.977)}27.27%{opacity:.991;transform:scale(1.039)}36.36%{opacity:.963;transform:scale(1.072)}45.45%{opacity:.914;transform:scale(1.092)}54.55%{opacity:.839;transform:scale(1.104)}63.64%{opacity:.733;transform:scale(1.111)}72.73%{opacity:.587;transform:scale(1.116)}81.82%{opacity:.375;transform:scale(1.118)}90.91%,100%{opacity:0;transform:scale(1.12)}}
+@keyframes prtick{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+@keyframes prmk{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+/* the rest screen waits for it (620 ms) and says it under Pause */
+#restfull .rfpr{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 128px);display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:18px;pointer-events:none}
+#restfull .rfpr[hidden]{display:none}
+#restfull .rfpr b{font-weight:700;color:var(--prfl)}
+#restfull .rfpr span{color:var(--muted)}
+#restfull .rfpr span::before{content:"·";margin:0 6px 0 0}
+#restfull .rfpr svg{flex:none}
+@media (max-height:700px){#restfull .rfpr{top:calc(env(safe-area-inset-top) + 106px)}#restfull.haspr .rfring{margin-top:28px}}
 
 
 .wk-end{margin-top:28px;display:flex;flex-direction:column;gap:10px}
@@ -4149,6 +4185,7 @@ window.__splT = performance.now();
   <div class="rfgrab" aria-hidden="true"></div>
   <div class="rftop"><span id="rfName"></span><button data-act="restHide" id="rfHide">Hide</button></div>
   <h2 class="rft" aria-live="polite">Rest</h2>
+  <div class="rfpr" id="rfPr" hidden aria-live="polite"></div>
   <div class="rfring"><svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="118" class="rfbg"/><circle cx="140" cy="140" r="118" class="rfarc" id="rfArc"/><circle cx="140" cy="140" r="78" class="rfin"/></svg>
     <div class="rfc"><b id="rfTime" role="timer">0:00</b><span id="rfOf"></span></div></div>
   <div class="rfbtns"><button class="chip" data-act="restMinus" aria-label="15 seconds less">−15 s</button><button class="chip" data-act="restPlus" aria-label="15 seconds more">+15 s</button></div>
@@ -5788,6 +5825,37 @@ function historySheetHtml(exId) { // the last sessions of one exercise, opened f
     <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
 }
 const WK_CHECK = svg('<path d="M5 12.5 10 17l9-10"/>', 15, 3);
+/* 0.70: a record the moment you tick it, by the summary's own rule. With the sets of a lift ticked so far (warm-ups never count, the same lift twice is one
+   lift), a set is a record when it is their best set (bestSet) and it beats your best before today (isRecord), so the summary ends with the same set as its
+   record. Read in the order you ticked them, so a later set that beats it again is a record too, and an unticked set is simply not counted any more */
+function liveRecs(a) {
+  const out = new Map(), by = new Map(); if (!a) return out;
+  a.ex.forEach((e, ei) => { if (isCardio(e.exId)) return; e.sets.forEach((s, si) => { if (!s.done) return;
+    const o = { kg: parseNum(s.kg), reps: parseNum(s.reps) }; if (o.kg === null || o.reps === null || o.reps < 1) return; if (s.type && s.type !== 'normal') o.type = s.type; // as cleanSets
+    const xs = by.get(e.exId) || []; xs.push({ o, ei, si, at: s.at || 0, k: xs.length }); by.set(e.exId, xs); }); });
+  by.forEach((xs, id) => {
+    const prior = bestOf(id) || null; let was = prior;
+    if (!isRecord(bestSet(xs.map((y) => y.o), id), prior, id)) return; // the summary has no record for this lift (a set over 12 reps can give way to a lower one), so no flame either
+    [...xs].sort((p, q) => p.at - q.at || p.k - q.k).forEach((x) => {
+      const cur = bestSet(xs.filter((y) => y.at < x.at || (y.at === x.at && y.k <= x.k)).map((y) => y.o), id); // in the order the summary reads them, so a tie goes the same way
+      if (cur !== x.o || !isRecord(cur, prior, id)) return;
+      out.set(x.ei + '-' + x.si, { set: cur, was, diff: prDiff(cur, was, id) }); was = cur;
+    });
+  });
+  return out;
+}
+function prDiff(cur, was, id) { // what stays next to Last: the kilos you beat it by, or the reps when the weight is the same (or lighter, with more reps)
+  if (!was) return L('First time', 'Første gang');
+  const as = isAssist(id), dk = Math.round((cur.kg - was.kg) * 100) / 100, dr = cur.reps - was.reps;
+  if (as && dk < 0) return L(`−${fmtNum(-dk)} kg help`, `−${fmtNum(-dk)} kg hjælp`);
+  if (!as && cur.kg > 0 && !(was.kg > 0)) return '+' + fmtNum(cur.kg) + ' kg';
+  if (!as && dk > 0) return '+' + fmtNum(dk) + ' kg';
+  if (dr > 0) return L(`+${dr} ${dr === 1 ? 'rep' : 'reps'}`, `+${dr} reps`);
+  return L('New record', 'Ny rekord');
+}
+const PR_WAIT = 620; // ms the big rest screen waits for the flame
+const PR_TICK = 'M21 50l8 8 15-16';
+const prCheck = () => `<i class="prc"></i><svg class="prck" width="26" height="33" viewBox="0 0 64 80" aria-hidden="true"><path class="prf" d="${FLAME_OUT}"/><path class="pri" d="${FLAME_IN}"/><path class="pro" d="${PR_TICK}"/><path class="prt" d="${PR_TICK}"/></svg>`;
 const restWords = (sec) => { const m = Math.floor(sec / 60), r = sec % 60; return m && r ? `${m} min ${r} s` : m ? `${m} min` : `${r} s`; };
 /* One cell of a set. A number you have not entered is a suggestion and shows faded: last time's or the starting weight as the
    placeholder, or a value the app filled in itself (a new set's copied weight, warm-up sets), whose fields are named in
@@ -5813,7 +5881,7 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
   a.ex.forEach((e) => { total += setsNeeded(e); done += e.sets.filter((s) => s.done).length; }); // an optional set counts once it is done
   const restOn = state.settings.rest.on;
   const pct = total ? done / total * 100 : 0;
-  const at = openAt(a), cur = at ? at[0] : -1;
+  const at = openAt(a), cur = at ? at[0] : -1, recs = liveRecs(a);
   let h = `<div class="wk-top"><header class="wk-head">
       <span class="wk-l"><button class="x" data-act="minimize" aria-label="${L('Minimise workout. It keeps running', 'Minimér træningen. Den kører videre')}">${svg('<path d="M6 9l6 6 6-6"/>', 24, 1.8)}</button></span>
       <div class="wk-title"><div class="t">${esc(a.name)}</div><div class="muted small tnum"><span id="elapsed">${fmtClock(Math.floor((Date.now() - a.start) / 1000))}</span><span class="vh">, <span id="setcount">${done}/${total}</span> ${L('sets', 'sæt')}</span></div></div>
@@ -5831,10 +5899,10 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
     const partners = linked ? a.ex.filter((x, i) => i !== ei && x.ss === e.ss).map((x) => exName(x.exId)).join(', ') : '';
     const allDone = e.sets.length > 0 && e.sets.every((x) => x.done);
     if (allDone && !ui.openEx[ei]) { // a finished exercise folds to one line; tap to open it again
-      const best = cardio ? null : bestSet(cleanSets(e));
-      h += `<button class="exfold ex card done" id="ex-${ei}" data-act="unfold" data-e="${ei}" aria-label="${esc(exName(e.exId))}, ${L('done. Tap to show sets', 'færdig. Tryk for at se sættene')}">${exProgHtml(a, ei)}
+      const best = cardio ? null : bestSet(cleanSets(e)), pr = e.sets.some((x, si) => recs.has(ei + '-' + si));
+      h += `<button class="exfold ex card done" id="ex-${ei}" data-act="unfold" data-e="${ei}" aria-label="${esc(exName(e.exId))}, ${L('done', 'færdig')}${pr ? ', ' + L('new record', 'ny rekord') : ''}. ${L('Tap to show sets', 'Tryk for at se sættene')}">${exProgHtml(a, ei)}
         <span class="nm"><span class="okmark">${svg('<path d="M20 6 9 17l-5-5"/>', 14, 2)}</span><span>${esc(exName(e.exId))}</span></span>
-        <span class="mono">${e.sets.length} ${e.sets.length === 1 ? L('set', 'sæt') : L('sets', 'sæt')}${best ? ', ' + esc((best.kg > 0 ? fmtNum(best.kg) : 'BW') + ' × ' + best.reps) : cardio ? ', ' + esc(fmtCardio(cardioTotal(cleanSets(e)))) : ''}</span></button>`;
+        <span class="mono">${pr ? `<span class="fpr">${prFlame(true, 15)}</span>` : ''}${e.sets.length} ${e.sets.length === 1 ? L('set', 'sæt') : L('sets', 'sæt')}${best ? ', ' + esc((best.kg > 0 ? fmtNum(best.kg) : 'BW') + ' × ' + best.reps) : cardio ? ', ' + esc(fmtCardio(cardioTotal(cleanSets(e)))) : ''}</span></button>`;
       return;
     }
     const n = e.sets.length; const setsTxt = `${n} ${n === 1 ? L('set', 'sæt') : L('sets', 'sæt')}`;
@@ -5847,7 +5915,7 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
       ${allOpt(e) ? `<span class="wk-opt">${L('Optional exercise', 'Valgfri øvelse')}</span>` : ''}${meta}${linked ? `<span class="wk-sub pos">${L('Superset with', 'Supersæt med')} ${esc(partners)}</span>` : ''}</div>
       <span class="wk-hr">${allDone ? `<button class="x wk-foldb" data-act="fold" data-e="${ei}" aria-label="${L('Fold', 'Fold sammen')} ${esc(exName(e.exId))}">${svg('<path d="M6 15l6-6 6 6"/>', 22, 1.8)}</button>` : ''}${rk && !rk.none && rk.t != null ? `<span class="exrank">${krank(rk)}</span>` : ''}<button class="x wk-more" data-act="exMenu" data-e="${ei}" aria-label="${L('Options for', 'Valg for')} ${esc(exName(e.exId))}">${ICON.more}</button></span></div>
       <div class="exhow">${exImgHtml(e.exId, 'in-card')}<button class="x" data-act="howTo" data-id="${esc(e.exId)}" aria-label="${L('How to do', 'Sådan laver du')} ${esc(exName(e.exId))}">${HOW_ICON(20)}</button></div>${e.note ? `<button class="exnote" data-act="editNote" data-e="${ei}" aria-label="${L('Edit note', 'Ret note')}">${ICON.note}<span>${esc(e.note)}</span></button>` : ''}`;
-    const chk = (st, si) => `<button class="check${st.done ? ' on' : ''}" id="chk-${ei}-${si}" data-act="toggleSet" data-e="${ei}" data-s="${si}" aria-pressed="${!!st.done}" aria-label="${L('Complete set', 'Færdig med sæt')} ${si + 1}">${WK_CHECK}</button>`;
+    const chk = (st, si) => { const r = recs.has(ei + '-' + si); return `<button class="check${st.done ? ' on' : ''}${r ? ' pr' : ''}" id="chk-${ei}-${si}" data-act="toggleSet" data-e="${ei}" data-s="${si}" aria-pressed="${!!st.done}" aria-label="${L('Complete set', 'Færdig med sæt')} ${si + 1}${r ? ', ' + L('new record', 'ny rekord') : ''}">${r ? prCheck() : WK_CHECK}</button>`; };
     const nextSi = ei === cur ? at[1] : -1;
     const optLine = (st, si) => (st.opt && !allOpt(e) && !(si && e.sets[si - 1].opt) ? `<div class="optline">${L('Optional', 'Valgfri')}</div>` : ''); // a whole optional exercise says so under its name
     if (cardio) {
@@ -5871,8 +5939,9 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
         const type = st.type || 'normal'; if (type !== 'warmup') work++;
         const kgVal = st.done && parseNum(st.kg) !== null ? fmtKg(parseNum(st.kg)) : st.kg;
         const pv = p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') + ' × ' + p.reps : '–';
-        h += optLine(st, si) + `<div class="set-grid${st.done ? ' isdone' : ''}${si === nextSi ? ' nextset' : ''}"><button class="stype ${type}" data-act="setType" data-e="${ei}" data-s="${si}" aria-label="${L(`Set ${si + 1}: ${TYPE_NAME[type]}. Tap to change type`, `Sæt ${si + 1}: ${typeName(type)}. Tryk for at skifte type`)}">${TYPE_TAG[type] || work}</button>
-          <span class="wk-prev">${esc(pv)}</span>
+        const rec = recs.get(ei + '-' + si);
+        h += optLine(st, si) + `<div class="set-grid${st.done ? ' isdone' : ''}${rec ? ' prset' : ''}${si === nextSi ? ' nextset' : ''}"><button class="stype ${type}" data-act="setType" data-e="${ei}" data-s="${si}" aria-label="${L(`Set ${si + 1}: ${TYPE_NAME[type]}. Tap to change type`, `Sæt ${si + 1}: ${typeName(type)}. Tryk for at skifte type`)}">${TYPE_TAG[type] || work}</button>
+          <span class="wk-prev">${esc(pv)}${rec ? `<b class="prmk">${esc(rec.diff)}</b>` : ''}</span>
           ${setCell(st, 'kg', ei, si, kgVal, p && isWeightSet(p) ? (p.kg > 0 ? fmtNum(p.kg) : 'BW') : !prev && e.kg > 0 && type !== 'warmup' ? fmtNum(e.kg) : eqOf(e.exId) === 'Bodyweight' ? 'BW' : 'kg', 7, isAssist(e.exId) ? L('help in kg', 'hjælp i kg') : eqOf(e.exId) === 'Bodyweight' ? L('added weight in kg, empty for bodyweight', 'ekstra vægt i kg, tom for kropsvægt') : L('weight in kg', 'vægt i kg'))}
           ${setCell(st, 'reps', ei, si, st.reps, p && isWeightSet(p) ? p.reps : 'reps', 3, 'reps')}
           ${chk(st, si)}</div>`;
@@ -9531,8 +9600,8 @@ const FAQ = {
       'In the ⋯ menu on each exercise, together with history, swapping the exercise, how to do it, the weight step, optional sets, moving it, warm-up sets and removing it. Swipe the menu down to close it.',
       'I ⋯-menuen på hver øvelse sammen med historik, byt øvelse, sådan gør du, vægtspring, valgfri sæt, flyt øvelse, opvarmningssæt og fjern øvelse. Swipe menuen ned for at lukke den.'],
     ['How do I change the rest timer?', 'Hvordan ændrer jeg pausetimeren?',
-      'It starts after each ticked set, 3 minutes by default and 1 minute after a warm-up. Change the times, the sound or turn it off under Settings › Training › Default, or tap the line with sets and rest under the exercise. Hide the big rest screen and the next rest comes as the small bar; tap the bar to get the big one back. When the rest is over, the phone beeps three times and the big screen says Rest is over. On iPhone the beeps sound with the silent switch on too, so music from another app may pause for a moment; iPhone web apps can’t vibrate, Android phones also vibrate. Try it with Test the sound next to Sound and vibration. With the screen locked or the app in the background the phone stops the timer, so it can only beep when you come back within a few seconds.',
-      'Den starter efter hvert afkrydset sæt, 3 minutter som standard og 1 minut efter opvarmning. Ret tiderne, lyden eller slå den fra under Indstillinger › Træning › Standard, eller tryk på linjen med sæt og pause under øvelsen. Skjuler du den store pauseskærm, kommer næste pause som den lille bar; tryk på baren for at få den store igen. Når pausen er slut, bipper telefonen tre gange, og den store skærm siger Pausen er slut. På iPhone lyder bippene også med lydløs-knappen slået til, så musik fra en anden app kan holde pause et øjeblik; webapps på iPhone kan ikke vibrere, Android-telefoner vibrerer også. Prøv det med Test lyden ved siden af Lyd og vibration. Med skærmen låst eller appen i baggrunden stopper telefonen timeren, så den kan kun bippe, når du kommer tilbage inden for få sekunder.'],
+      'It starts after each ticked set, 3 minutes by default and 1 minute after a warm-up. Change the times, the sound or turn it off under Settings › Training › Default, or tap the line with sets and rest under the exercise. Hide the big rest screen and the next rest comes as the small bar; tap the bar to get the big one back. After a new record the big screen comes up half a second later and says so; the rest still counts from the tick. When the rest is over, the phone beeps three times and the big screen says Rest is over. On iPhone the beeps sound with the silent switch on too, so music from another app may pause for a moment; iPhone web apps can’t vibrate, Android phones also vibrate. Try it with Test the sound next to Sound and vibration. With the screen locked or the app in the background the phone stops the timer, so it can only beep when you come back within a few seconds.',
+      'Den starter efter hvert afkrydset sæt, 3 minutter som standard og 1 minut efter opvarmning. Ret tiderne, lyden eller slå den fra under Indstillinger › Træning › Standard, eller tryk på linjen med sæt og pause under øvelsen. Skjuler du den store pauseskærm, kommer næste pause som den lille bar; tryk på baren for at få den store igen. Efter en ny rekord kommer den store skærm et halvt sekund senere og siger det; pausen tæller stadig fra fluebenet. Når pausen er slut, bipper telefonen tre gange, og den store skærm siger Pausen er slut. På iPhone lyder bippene også med lydløs-knappen slået til, så musik fra en anden app kan holde pause et øjeblik; webapps på iPhone kan ikke vibrere, Android-telefoner vibrerer også. Prøv det med Test lyden ved siden af Lyd og vibration. Med skærmen låst eller appen i baggrunden stopper telefonen timeren, så den kan kun bippe, når du kommer tilbage inden for få sekunder.'],
     ['The machine is taken. What do I do?', 'Maskinen er optaget. Hvad gør jeg?',
       'Tap ⋯ on the exercise and Swap exercise. You see up to six others for the same muscles, the ones you have done before first, with your last numbers. The new one takes the place and the sets that are left. Sets you have ticked stay under the old one. When you finish, you choose if your split should change too.',
       'Tryk på ⋯ på øvelsen og Byt øvelse. Du ser op til seks andre til de samme muskler, dem, du har lavet før, først, med dine sidste tal. Den nye tager pladsen og de sæt, der er tilbage. Sæt med flueben bliver stående under den gamle. Når du afslutter, vælger du, om dit split også skal ændres.'],
@@ -9671,8 +9740,8 @@ const FAQ = {
       'From your best set in each workout we estimate what you could lift once (weight × (1 + reps ÷ 30)). Each lift counts with its best estimate from the last 3 times you did it, and is compared with where it stood when the period began, or with your first time if you started it later. The percentage is the average of your lifts. A lift counts from its second workout. In pull-ups, dips and other bodyweight exercises your body weight is part of the weight: all of it in a pull-up, about two thirds in a push-up. In Assisted Pull-up the help is taken off. The app uses your latest weigh-in, or 75 kg if you have none.',
       'Ud fra dit bedste sæt i hver træning anslår vi, hvad du kan løfte én gang (vægt × (1 + reps ÷ 30)). Hvert løft tæller med sit bedste skøn fra de seneste 3 gange, du lavede det, og sammenlignes med, hvor det stod, da perioden begyndte, eller med din første gang, hvis du begyndte på det senere. Procenten er gennemsnittet af dine løft. Et løft tæller med fra anden træning. I pull-ups, dips og andre øvelser med kropsvægt er din kropsvægt en del af vægten: det hele i en pull-up og cirka to tredjedele i en armbøjning. I Assisted Pull-up trækkes hjælpen fra. Appen bruger din seneste vejning, eller 75 kg, hvis du ikke har nogen.'],
     ['What counts as a record?', 'Hvad tæller som en rekord?',
-      'A lift gets a record when its best set in a workout gives a higher estimated 1RM than every workout before it. For lifts without weight it is more reps, and in Assisted Pull-up less help or more reps. The first time you do a lift is a record too, because there is nothing before it. Warm-up sets never count, and a lift gives at most one per workout.',
-      'Et løft får en rekord, når dets bedste sæt i en træning giver en højere anslået 1RM end alle træninger før. For løft uden vægt er det flere reps, og i Assisted Pull-up mindre hjælp eller flere reps. Første gang, du laver et løft, er også en rekord, for der er ikke noget før det. Opvarmningssæt tæller aldrig, og et løft giver højst én pr. træning.'],
+      'A lift gets a record when its best set in a workout gives a higher estimated 1RM than every workout before it. For lifts without weight it is more reps, and in Assisted Pull-up less help or more reps. The first time you do a lift is a record too, because there is nothing before it. Warm-up sets never count, and a lift gives at most one per workout. You see it the moment you tick the set: the tick turns into a blue flame, and how much you beat your record by stays next to Last, in kilos, or in reps when the weight is the same. If a later set beats it again, that one gets a flame too, and the best of them is the record in the summary. Untick a set and its flame goes.',
+      'Et løft får en rekord, når dets bedste sæt i en træning giver en højere anslået 1RM end alle træninger før. For løft uden vægt er det flere reps, og i Assisted Pull-up mindre hjælp eller flere reps. Første gang, du laver et løft, er også en rekord, for der er ikke noget før det. Opvarmningssæt tæller aldrig, og et løft giver højst én pr. træning. Du ser den, i det øjeblik du sætter flueben: fluebenet bliver til en blå flamme, og hvor meget du slog din rekord med, står ved Sidst, i kilo eller i reps, når vægten er den samme. Slår et senere sæt den igen, får det også en flamme, og det bedste af dem er rekorden i opsummeringen. Fjerner du fluebenet, forsvinder flammen.'],
     ['How are hard sets counted?', 'Hvordan tælles hårde sæt?',
       'Every set you finish that is not a warm-up is one hard set. Cardio is not counted. The number is the total for the period, and Month is this calendar month, so it is the same under Analysis, Training and Review. Sets per muscle count a little differently: the muscles an exercise works most each get the whole set, and one that helps, like your triceps in a bench press, gets half.',
       'Hvert sæt, du gennemfører, og som ikke er opvarmning, er ét hårdt sæt. Cardio tæller ikke med. Tallet er det samlede antal i perioden, og Måned er denne kalendermåned, så det er det samme under Analyse, Træning og Gennemgang. Sæt pr. muskel tæller lidt anderledes: De muskler, en øvelse rammer mest, får hver hele sættet, og en, der hjælper til, som din triceps i bænkpres, får et halvt.'],
@@ -11381,6 +11450,7 @@ const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from t
     ['An achievement a milestone already celebrates, such as 100 workouts or 52 weeks, is not stamped in a second time after the workout. It is still unlocked', 'En præstation, som en milepæl allerede fejrer, som 100 træninger eller 52 uger, bliver ikke stemplet ind en gang til efter træningen. Den er stadig låst op', 'o'],
     ['No more confetti and fanfare when you reach your goal: the ring takes their place. Celebrations in Settings is now a short vibration when a goal or a milestone locks', 'Ikke mere konfetti og fanfare, når du når dit mål: ringen tager deres plads. Fejringer i Indstillinger er nu en kort vibration, når et mål eller en milepæl låser', 'o'],
     ['Starting a workout checks you in: Start workout turns into a card reader, your card turns to its punches and slides into it, today’s spot gets a ring, and the workout opens from the reader’s slot, lit in your card’s colour. The ring stays on your card while you train; the punch itself comes when the workout is saved. Resume workout does the same, a bit faster, and the torn ticket is gone', 'Når du starter en træning, tjekker du ind: Start træning bliver til en kortlæser, dit kort vender om til klippene og glider ned i den, dagens plads får en ring, og træningen åbner fra læserens sprække, der lyser i dit korts farve. Ringen bliver på dit kort, mens du træner; selve klippet kommer, når træningen gemmes. Fortsæt træning gør det samme, bare lidt hurtigere, og den revne billet er væk'],
+    ['A new record shows the moment you tick the set: the tick turns into the blue PR flame, a thin blue line runs along the row, and how much you beat it by, like +2.5 kg, stays next to Last for the rest of the workout. A second record in the same exercise gets its own flame. The big rest screen waits half a second for it and says New record under Rest', 'En ny rekord vises, i det øjeblik du sætter flueben: fluebenet bliver til den blå PR-flamme, en tynd blå streg løber langs rækken, og hvor meget du slog den med, fx +2,5 kg, bliver stående ved Sidst resten af træningen. En rekord mere i samme øvelse får sin egen flamme. Den store pauseskærm venter et halvt sekund på den og skriver Ny rekord under Pause'],
     ['A rank up gets its own screen after a workout, after your records: the missing arc of the emblem sweeps round, and the emblem locks with a ring and a glow in the tier’s colour. A new tier spins the ring, and the shape and metal turn into the new tier’s. Several rank ups show the highest big and the others as rows under it. Tap to see the end at once, or Play again', 'En ny rank får sin egen skærm efter træningen, efter dine rekorder: Den bue, der mangler i emblemet, fejer rundt, og emblemet låser med en ring og et lys i tierens farve. En ny tier får ringen til at spinne, og formen og metallet skifter til den nye tiers. Flere nye ranks viser den højeste stort og de andre som rækker under den. Tryk for at se slutningen med det samme, eller Afspil igen'],
     ['A new card is dealt from your deck: when a workout fills your card, it turns face up, all your cards from Black fan out like a hand and close into a deck, and the new card is dealt from it, turns over and tips toward you as the light moves over it. Also for a new family and for Galaxy. Tap to see the end at once, or Play again to watch it again', 'Et nyt kort gives fra din bunke: når en træning fylder dit kort, vender det, alle dine kort fra Sort folder sig ud som en hånd og samles til en bunke, og det nye kort gives fra den, vender og vipper mod dig, mens lyset bevæger sig over det. Også for en ny familie og for Galakse. Tryk for at se slutningen med det samme, eller Afspil igen for at se det igen'],
     ['Finishing a workout checks you out: Finish workout turns into the card reader, the workout closes into its slot, and your card comes back up with the punch side to you. The ring from the start closes into today’s punch, the hole fills and the count goes up by one; a punch that fills the card strikes the last hole. Your card stays as a small stub over Training finished, and Continue turns it into the card screen, which now starts punched and has its own heading, Your card. A second workout the same day adds no punch: the ring just fades', 'Når du afslutter en træning, tjekker du ud: Afslut træning bliver til kortlæseren, træningen lukker sig ned i sprækken, og dit kort kommer op igen med klipsiden mod dig. Ringen fra starten lukker sig til dagens klip, hullet fyldes, og tallet går én op; et klip, der fylder kortet, slår det sidste hul. Dit kort bliver liggende som en lille stub over Træning færdig, og Fortsæt gør det til kortskærmen, som nu starter klippet og har sin egen overskrift, Dit kort. En træning mere samme dag giver intet nyt klip: ringen toner bare ud'],
@@ -12332,6 +12402,7 @@ function render() {
   pillSegs($app, !fresh && snap ? snap.seg : null);
   navDir = null;
   if (ui.pop) { const el = document.getElementById(ui.pop); if (el) { el.classList.add('pop'); const row = el.closest('.set-grid'); if (row && el.classList.contains('on')) row.classList.add('justdone'); } ui.pop = null; }
+  if (ui.prFold != null) { const f = !calm() && document.querySelector(`#ex-${ui.prFold}.exfold .fpr`); if (f) { f.classList.add('pop'); f.addEventListener('animationend', () => f.classList.remove('pop'), { once: true }); } ui.prFold = null; }
   updateRestBar(); updateMiniBar(); saveNav(); tickSync();
   if (ui.tour && tourEl && !tourEl.classList.contains('settling')) tourPlace();
   document.documentElement.classList.toggle('sideopen', !!ui.side);
@@ -12504,7 +12575,7 @@ function followOn(e, si, plan, prev) {
 function toggleSet(ei, si) {
   const a = state.active; const e = a && a.ex[ei]; const s = e && e.sets[si];
   if (!s) return;
-  if (s.done) { s.done = false; delete s.at; if (ui.openEx) delete ui.openEx[ei]; save(); render(); return; }
+  if (s.done) { s.done = false; delete s.at; if (ui.openEx) delete ui.openEx[ei]; if (ui.restPr && ui.restPr.ei === ei && ui.restPr.si === si) { ui.restPr = null; ui.restWait = 0; } save(); render(); return; }
   const prev = lastSets(e.exId); const p = prevSet(e, si, prev);
   const bwEx = eqOf(e.exId) === 'Bodyweight';
   const pick = (k) => (s[k] !== '' && s[k] != null ? s[k] : (p && p[k] != null ? p[k] : k === 'kg' && !prev && e.kg > 0 && s.type !== 'warmup' ? String(e.kg) : k === 'kg' && bwEx ? '0' : '')); // never logged: the imported starting weight
@@ -12532,7 +12603,10 @@ function toggleSet(ei, si) {
   s.kg = String(kg); s.reps = String(reps); s.done = true; delete s.sugg; delete s.fol; s.at = setAt(a); followOn(e, si, p && isWeightSet(p) ? p.kg : !prev && e.kg > 0 ? e.kg : null, prev); markDone();
   const nextInSuperset = e.ss && a.ex[ei + 1] && a.ex[ei + 1].ss === e.ss; // in a superset you rest after the last exercise
   a.readyAt = null;
-  if (state.settings.rest.on && !nextInSuperset) { const r = restAfter(e, s); a.restEnd = Date.now() + r * 1000; a.restDur = r; a.restEx = ei; a.restMin = !!state.settings.rest.mini; }
+  const rec = liveRecs(a).get(ei + '-' + si); // a new record: the tick becomes the blue flame (drawn by vWorkout), and the big rest screen waits for it
+  if (rec && e.sets.every((x) => x.done)) ui.prFold = ei; // the card folds at once: the flame lights on its line
+  if (state.settings.rest.on && !nextInSuperset) { const r = restAfter(e, s); a.restEnd = Date.now() + r * 1000; a.restDur = r; a.restEx = ei; a.restMin = !!state.settings.rest.mini;
+    ui.restPr = rec ? { ei, si, txt: fmtSet(rec.set, e.exId) } : null; ui.restWait = rec && !a.restMin && !calm() ? Date.now() + PR_WAIT : 0; } // the rest itself still counts from the tick
   else if (nextInSuperset) a.restEnd = null;
   initAudio(); save(); render(); ui.justDone = null; advanceIfDone(ei); // 0.68: drawn first, written 250 ms later (leaving the app writes at once)
 }
@@ -12603,7 +12677,7 @@ function updateExBars() {
     const w = (g.p * 100).toFixed(2) + '%'; const sp = el.firstElementChild; if (sp && sp.style.width !== w) sp.style.width = w;
   });
 }
-let restHideTimer = null;
+let restHideTimer = null, prWaitTimer = null;
 /* 0.70: when a rest runs out on the big rest screen, it stays a moment and says Rest is over, with the ring full and green,
    until you tap Continue, swipe it away or start the next set; after REST_OVER it goes by itself */
 let restOverAt = 0; const REST_OVER = 10000;
@@ -12615,6 +12689,7 @@ function restFullOver(a) {
   set('rfTime', fmtTime(0)); set('rfOf', L('Time for the next set', 'Tid til næste sæt')); set('rfHide', L('Close', 'Luk')); set('rfSkip', L('Continue', 'Fortsæt'));
   document.querySelector('#restfull .rft').textContent = L('Rest is over', 'Pausen er slut');
   document.getElementById('rfArc').style.strokeDashoffset = '0';
+  const pe = document.getElementById('rfPr'); if (pe) pe.hidden = true; f.classList.remove('haspr'); // the record line was for the rest that is over
   return true;
 }
 // the big rest screen: the card's ring counts down. Shown when a rest starts; swiped down (or Hide) it becomes the bar
@@ -12634,6 +12709,9 @@ function restFull(a, rem) {
   const el2 = document.getElementById('rfNext2'); if (el2.textContent !== nx[1]) el2.textContent = nx[1];
   document.getElementById('rfHide').textContent = L('Hide', 'Skjul'); document.getElementById('rfSkip').textContent = L('Skip rest', 'Spring pausen over');
   document.querySelector('#restfull .rft').textContent = L('Rest', 'Pause');
+  const rp = ui.restPr, pe = document.getElementById('rfPr'), prOn = !!rp && !!a.ex[rp.ei] && !!(a.ex[rp.ei].sets[rp.si] || {}).done; // 0.70: the record you just set, under Pause
+  const ph = prOn ? `${prFlame(true, 15)}<b>${L('New record', 'Ny rekord')}</b><span>${esc(rp.txt)}</span>` : '';
+  if (pe.dataset.v !== ph) { pe.dataset.v = ph; pe.innerHTML = ph; } pe.hidden = !prOn; f.classList.toggle('haspr', prOn);
   return true;
 }
 function upNext() { // the rest screen's Up next box, as the draft: "Set 4, Barbell row" / "75 kg × 10, last time 75 × 10"
@@ -12659,6 +12737,8 @@ function updateRestBar() {
     return;
   }
   const rem = Math.max(0, Math.ceil((a.restEnd - Date.now()) / 1000));
+  const wait = (ui.restWait || 0) - Date.now(); // 0.70: after a record the big rest screen comes up when the flame has lit, the small bar does not wait
+  if (wait > 0 && !a.restMin && !window.__noRestFull && !document.getElementById('restfull').classList.contains('show')) { if (bar.classList.contains('show')) { bar.classList.remove('show'); bar.hidden = true; } clearTimeout(prWaitTimer); prWaitTimer = setTimeout(updateRestBar, wait + 5); return; }
   if (restFull(a, rem)) { if (bar.classList.contains('show')) { bar.classList.remove('show'); bar.hidden = true; } return; }
   if (bar.hidden) { clearTimeout(restHideTimer); bar.hidden = false; void bar.offsetWidth; }
   bar.classList.add('show');
