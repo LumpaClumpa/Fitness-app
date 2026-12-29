@@ -9541,7 +9541,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.70';
+const FAQ_VERSION = '0.70.1';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -9846,8 +9846,8 @@ const FAQ = {
       'The sign-in screen is ready: email and a strong password, or Apple, Google or Proton. Accounts open with our server, so for now your training stays on this phone. Your password is never saved. See it under Settings › Account.',
       'Login-skærmen er klar: e-mail og en stærk adgangskode, eller Apple, Google eller Proton. Konti åbner sammen med vores server, så indtil da bliver din træning på denne telefon. Din adgangskode gemmes aldrig. Se den under Indstillinger › Konto.'],
     ['How do I get the newest version?', 'Hvordan får jeg den nyeste version?',
-      'Close the app completely and open it again. Your workouts, splits and pictures stay. Settings › About › Changelog shows what is new.',
-      'Luk appen helt, og åbn den igen. Dine træninger, splits og billeder bliver liggende. Indstillinger › Om appen › Ændringslog viser, hvad der er nyt.'],
+      'It comes by itself: open the app, and the next time you leave it and come back, the new version opens. Your version number is under Settings › About; if it is still the old one after a while, close the app completely (swipe it away) and open it again. Your workouts, splits and pictures stay. Settings › About › Changelog shows what is new.',
+      'Den kommer af sig selv: Åbn appen, og næste gang du forlader den og kommer tilbage, åbner den nye version. Dit versionsnummer står under Indstillinger › Om appen; er det stadig det gamle efter et stykke tid, så luk appen helt (stryg den væk), og åbn den igen. Dine træninger, splits og billeder bliver liggende. Indstillinger › Om appen › Ændringslog viser, hvad der er nyt.'],
     ['Does it work on Android?', 'Virker den på Android?',
       'Yes. Open the app’s page in Chrome and choose Install app or Add to home screen.',
       'Ja. Åbn appens side i Chrome, og vælg Installér app eller Føj til startskærm.']
@@ -11241,6 +11241,9 @@ function exMuscleFig(id, two) {
    line and shade it had, and the next redraw on the same screen uses it, so nothing changes on the screen. The words under the figure stay
    text. Light and dark mode and each language get their own pictures. */
 const FIG_PIC = new Map(), FIG_JOBS = new Map();
+// 0.70.1: a phone can lose the pictures (an iPhone app that was in the background can drop them); then the figures stay drawings for the rest of the visit
+let FIG_OFF = false;
+function figPicBad() { if (FIG_OFF) return; FIG_OFF = true; FIG_PIC.forEach((p) => { try { URL.revokeObjectURL(p.url); } catch (e) {} }); FIG_PIC.clear(); FIG_JOBS.clear(); try { wkParts = null; render(); } catch (e) {} } // wkParts: the workout is drawn whole, so every card gets its drawing back
 const FIG_MUS = [...new Set([...BODY.front, ...BODY.back].map((x) => x[0]).filter((m) => m.length > 1))];
 const figPicKey = (fill, svgId, side) => [themeNow(), DA() ? 'da' : 'en', side, svgId, FIG_MUS.map(fill).join(',')].join('|');
 function figPicHtml(fill, label, svgId, side) {
@@ -11249,10 +11252,10 @@ function figPicHtml(fill, label, svgId, side) {
   let same = false; try { same = lastView === ui.screen || $app.classList.contains('rdlite'); } catch (e) { /* before the first screen is drawn */ } // 0.70: opened through the reader, the fade is behind it anyway: the pictures, which are quicker
   // marked with the figure it shows, so a card that only swapped its drawing for the same picture counts as unchanged (patchWorkout)
   const id = figKeyId(key), wrap = (h) => `<!--f${id}-->${h}<!--/f-->`;
-  if (!pic || !same) { if (!pic && !FIG_JOBS.has(key)) { FIG_JOBS.set(key, svgId); figPicSoon(); } return wrap(bodyMapHtml(fill, label, svgId, null, false, side)); }
+  if (FIG_OFF || !pic || !same) { if (!FIG_OFF && !pic && !FIG_JOBS.has(key)) { FIG_JOBS.set(key, svgId); figPicSoon(); } return wrap(bodyMapHtml(fill, label, svgId, null, false, side)); }
   return wrap(figPicMarkup(pic, label, svgId, side));
 }
-const figPicMarkup = (pic, label, svgId, side) => `<span class="bmpic" role="img" aria-label="${esc(label)}"><img src="${pic.url}" alt="" draggable="false">`
+const figPicMarkup = (pic, label, svgId, side) => `<span class="bmpic" role="img" aria-label="${esc(label)}"><img src="${pic.url}" alt="" draggable="false" onerror="figPicBad()">`
   + `<svg class="bodymap bmptxt" data-k="${svgId}" viewBox="${side === 'b' ? '106 0 88 200' : '6 0 88 200'}" width="100%" aria-hidden="true">${pic.txt}</svg></span>`;
 const FIG_IDS = new Map(); const figKeyId = (key) => { if (!FIG_IDS.has(key)) FIG_IDS.set(key, FIG_IDS.size + 1); return FIG_IDS.get(key); };
 const figNorm = (h) => h.replace(/<!--f(\d+)-->[\s\S]*?<!--\/f-->/g, '<!--f$1-->'); // the same figure, drawn or as a picture
@@ -11280,7 +11283,7 @@ function figSwap() {
   if (fxBusy()) { figSwapT = setTimeout(figSwap, 300); return; }
   let later = false;
   document.querySelectorAll('#app .exfig svg.bodymap[id]:not(.bmptxt)').forEach((live) => {
-    const side = live.closest('.exfig.bk') ? 'b' : 'f', svgId = live.id, pic = FIG_PIC.get(figPicKey(liveFill(live), svgId, side)); if (!pic) return;
+    const side = live.closest('.exfig.bk') ? 'b' : 'f', svgId = live.id, pic = FIG_PIC.get(figPicKey(liveFill(live), svgId, side)); if (!pic || FIG_OFF) return;
     let busy = false; try { busy = live.getAnimations({ subtree: true }).some((a) => a.playState === 'running' || a.pending); } catch (e) { return; } // an old browser: it stays a drawing
     if (busy) { later = true; return; }
     live.outerHTML = figPicMarkup(pic, live.getAttribute('aria-label') || '', svgId, side);
@@ -11311,7 +11314,8 @@ async function figPicMake(live) {
     out.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); out.setAttribute('width', '88'); out.setAttribute('height', '200');
     out.setAttribute('style', styles[0].replace(/(^|;)display:[^;]*/, '$1display:inline'));
     const pic = { url: URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(out)], { type: 'image/svg+xml' })), txt };
-    const im = new Image(); im.src = pic.url; if (im.decode) await im.decode().catch(() => {});
+    const im = new Image(); im.src = pic.url; let ok = true; if (im.decode) await im.decode().catch(() => { ok = false; });
+    if (!ok || !im.naturalWidth) { URL.revokeObjectURL(pic.url); return null; } // 0.70.1: a picture the phone cannot show stays a drawing
     return pic;
   } finally { copy.remove(); }
 }
@@ -11483,7 +11487,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '29 December 2026', da: '29. december 2026', v: '0.70' };
+const PRIVACY_UPDATED = { en: '29 December 2026', da: '29. december 2026', v: '0.70.1' };
 const PRIVACY_CONTACT = '[kontakt-email]'; // TODO Tobias: your contact email
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
@@ -11535,8 +11539,12 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.70';
+const VERSION = '0.70.1';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.70.1', '2026-12-29', 'Tobias', [
+    ['The figures in a workout no longer turn into broken pictures on iPhone: if the phone loses them, they are drawn again', 'Figurerne i en træning bliver ikke længere til ødelagte billeder på iPhone: mister telefonen dem, tegnes de igen', 'f'],
+    ['A new version now opens as soon as you come back to the app, not only after it has been closed twice', 'En ny version åbner nu, så snart du kommer tilbage til appen, ikke først når den har været lukket to gange', 'f']
+  ]],
   ['0.70', '2026-12-29', 'Tobias', [
     ['A streak of 10, 25, 52 or 100 weeks gets its own moment after the workout: a mark for each week flies in, this week last, and they gather into a big streak stamp that locks with a ring. 52 is a year in a row. Other weeks look as before', 'En streak på 10, 25, 52 eller 100 uger får sit eget øjeblik efter træningen: et mærke for hver uge flyver ind, denne uge sidst, og de samles til et stort streak-stempel, der låser med en ring. 52 er et år i træk. Andre uger ser ud som før'],
     ['Workout 1, 5, 10, 25, 50, 100 and the counter’s other milestones are stamped in under Your numbers, in the colours of the workouts achievement, with the month, the total and the next milestone', 'Træning 1, 5, 10, 25, 50, 100 og tællerens andre milepæle bliver stemplet ind under Dine tal, i farverne fra præstationen for træninger, med måneden, det samlede antal og næste milepæl'],
@@ -15765,7 +15773,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   navigator.serviceWorker.register('sw.js').then((x) => { reg = x; }).catch((e) => console.warn('Offline mode unavailable', e));
   navigator.serviceWorker.addEventListener('controllerchange', () => { fresh = had; });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') { if (reg) reg.update().catch(() => {}); return; }
+    // 0.70.1: on an iPhone a reload while the app is hidden often does not happen, so a new version that took over is also opened when you come back (on a calm screen only)
+    if (document.visibilityState === 'visible') { if (fresh && updateNowOk()) { fresh = false; save(true); location.reload(); return; } if (reg) reg.update().catch(() => {}); return; }
     if (fresh && updateNowOk()) { fresh = false; save(true); location.reload(); }
   });
 }
