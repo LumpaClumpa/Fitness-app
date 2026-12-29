@@ -2276,14 +2276,35 @@ with sync_playwright() as p:
       return { cls: f.className, h1: c.querySelector('h1').textContent, sub: (c.querySelector('.kpsub') || {}).textContent || '', pill: (c.querySelector('.kppill') || {}).textContent || '',
         stars: (c.querySelector('.kgstars') || {}).textContent || '', again: (c.querySelector('.ffhead #finCardAgain') || {}).textContent || '', on: c.querySelectorAll('.kgsrow i.on').length, go: c.dataset.go || '', steps: (c.querySelector('.kpsteps') || {}).textContent || '',
         glow: (f.style.getPropertyValue('--kg') || (c.querySelector('.kup') ? c.querySelector('.kup').style.getPropertyValue('--kg') : '')).trim(), cards: [...c.querySelectorAll('.kc')].map((k) => [...k.classList].find((x) => /^kc\\d+$/.test(x))) }; }"""
-    pr = page.evaluate(fcard, 165)
-    check("kpro" in pr["cls"] and pr["h1"] == "Promoted to Gem" and pr["sub"] == "Card 13, Sapphire, in a new family with a new finish." and pr["pill"] == "Gem IEmerald at 175" and pr["steps"] == "Night, all three steps" and pr["cards"] == ["kc12", "kc13"] and pr["glow"] == "60,120,255", f"workout 165 fills Night: Promoted to Gem, Eclipse lifts away, Sapphire flies in, Gem I and Emerald at 175 ({pr})")
-    check(all("kpro" in page.evaluate(fcard, k)["cls"] for k in (30, 75, 120, 210)) and "up" in page.evaluate(fcard, 175)["cls"].split() and page.evaluate(fcard, 175)["glow"] == "35,200,130", "every new family (30, 75, 120, 165, 210) is a promotion; a card inside a family is the upgrade, with a glow in the new card's light")
-    gx = page.evaluate(fcard, 330)
-    check("kgal" in gx["cls"] and gx["h1"] == "Galaxy" and gx["sub"] == "330 punches. You reached the top card of the club." and gx["stars"] == "Every 30 more punches adds a star" and gx["on"] == 1 and gx["go"] == "Show my card" and gx["cards"] == ["kc19"], f"punch 330 reveals Galaxy, with Show my card ({gx})")
+    # 0.70: every new card, also a new family and Galaxy, is dealt from your deck (draft C, Bunken); F3Promote and F4Galaxy gave way to it
+    dkm = """(n) => { const S = { id: 'zz', count: n, name: 'Legs B', dur: 3000000, sets: 12, prs: [], volume: 1000, streak: streakInfo(), streakBefore: streakInfo().n };
+      const d = document.createElement('div'); d.innerHTML = finFxHtml(S); const c = d.querySelector('.ffs-card'), k = c.querySelector('.kdeck'), t = (q) => { const e = c.querySelector(q); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : ''; };
+      const kc = (e) => e ? [...e.classList].find((x) => /^kc\\d+$/.test(x)) : null;
+      return { deck: !!k, n: k ? +k.dataset.n : 0, fan: [...c.querySelectorAll('.kdfan[data-i] .kc')].map(kc), old: [...c.querySelectorAll('.kdold .kdface > .kc')].map(kc), oldBack: !!c.querySelector('.kdold .kdface:not(.kdff) > .kc.kback .kp'),
+        deal: kc(c.querySelector('.kddeal .kdnf > .kc')), dealBack: kc(c.querySelector('.kddeal .kdff > .kc.kback')), h1: t('h1'), t1: t('.kdt1 h2'), t1s: t('.kdt1 p'), sub: t('.kdt2 p'), capt: t('.kdcapt'), late: [...c.querySelectorAll('.kdlate > *')].map((e) => e.textContent),
+        cnt: [...c.querySelectorAll('.kdold .kcnt2 > span, .kdold .kctail > span')].map((e) => e.textContent), go: c.dataset.go || '', punch: c.querySelectorAll('.kpunchin').length, star: !!c.querySelector('.kstar'), again: t('#finCardAgain'),
+        sizes: CARD_SIZES.slice(), starts: Array.from({ length: TOP_CARD }, (_, i) => cardStart(i + 1)) }; }"""
+    d11 = page.evaluate(dkm, 130)
+    sz = d11["sizes"]
+    check(d11["deck"] and d11["n"] == 10 and d11["fan"] == [f"kc{i}" for i in range(1, 10)] and d11["old"] == ["kc10", "kc10"] and d11["oldBack"] and d11["deal"] == "kc11" and d11["dealBack"] == "kc11",
+          f"0.70: punch 130 fills Carbon: your cards from Black to Carbon fan out (Black to Eclipse under the full card, which turns face up) and Obsidian is dealt ({d11})")
+    check(d11["t1"] == f"{sz[9]} punches.The card is full" and d11["t1s"] == "The last punch on card 10, Carbon" and d11["h1"] == "Card 11 is yours" and d11["sub"] == "Obsidian · Night II" and d11["capt"] == "10 cards, from Black to Carbon"
+          and d11["late"] == ["130 punches in all", f"{sz[10]} punches to Eclipse"] and d11["cnt"] == [f"{sz[9] - 1} of {sz[9]}", f"{sz[9]} of {sz[9]}", "on this card", "the card is full"] and d11["again"] == "Play again" and d11["go"] == "",
+          f"0.70: the words use the real card sizes: 10 punches, the card is full; Card 11 is yours; 130 punches in all, 15 to Eclipse ({d11})")
+    d2 = page.evaluate(dkm, d11["starts"][1])
+    check(d2["deck"] and d2["n"] == 1 and d2["fan"] == [] and d2["old"] == ["kc1", "kc1"] and d2["deal"] == "kc2" and d2["capt"] == "Your first card, Black" and d2["sub"] == "Graphite · Start II" and d2["t1"] == f"{sz[0]} punches.The card is full"
+          and d2["late"] == [f"{sz[0]} punches in all", f"{sz[1]} punches to Steel"], f"0.70: Black to Graphite: only your first card in the hand ({d2})")
+    gx = page.evaluate(dkm, d11["starts"][18])
+    check(gx["deck"] and gx["n"] == 18 and gx["fan"] == [f"kc{i}" for i in range(1, 18)] and gx["deal"] == "kc19" and gx["h1"] == "Card 19 is yours" and gx["sub"] == "Galaxy · the club’s top card" and gx["capt"] == "18 cards, from Black to Supernova"
+          and gx["late"] == [f"{d11['starts'][18]} punches in all", "Every 30 more punches adds a star"] and gx["t1"] == f"{sz[17]} punches.The card is full" and gx["go"] == "", f"0.70: punch 330 deals Galaxy from all 18 cards, the club's top card, with Continue ({gx})")
+    check(all(page.evaluate(dkm, k)["deck"] for k in (5, 15, 30, 75, 120, 165, 175, 210)) and not any(page.evaluate(dkm, k)["deck"] for k in (4, 77, 129, 131, 329, 360, 390)) and page.evaluate(dkm, 129)["punch"] == 1,
+          "0.70: the deck plays only when this workout's punch fills a card; an ordinary punch keeps its own screen, and so does a new star after Galaxy")
+    page.evaluate("() => { state.settings.lang = 'da'; }"); dda = page.evaluate(dkm, 130); page.evaluate("() => { state.settings.lang = 'en'; }")
+    check(dda["h1"] == "Kort 11 er dit" and dda["t1"] == f"{sz[9]} klip.Kortet er fuldt" and dda["sub"] == "Obsidian · Nat II" and dda["capt"] == "10 kort, fra Sort til Karbon" and dda["late"] == ["130 klip i alt", f"{sz[10]} klip til Formørkelse"] and dda["again"] == "Afspil igen",
+          f"0.70: and in Danish, as the draft ({dda})")
     s2 = page.evaluate(fcard, 390)
     check("kstar" in s2["cls"] and s2["h1"] == "A new star on Galaxy" and s2["sub"] == "390 punches. 2 stars on your Galaxy card." and s2["on"] == 2 and "star" not in page.evaluate(fcard, 391)["h1"] and "kgal" not in page.evaluate(fcard, 391)["cls"], f"after Galaxy every 30 workouts shows a new star ({s2})")
-    check(all(page.evaluate(fcard, k)["again"] == "Play again" for k in (77, 85, 120, 330, 360)), "0.46: every card screen (punch, upgrade, promotion, Galaxy, star) has Play again top right, as C3Finish, C7Upgrade, F3Promote and F4Galaxy")
+    check(all(page.evaluate(dkm, k)["again"] == "Play again" for k in (77, 85, 120, 330, 360)), "0.46: every card screen (punch, new card, star) has Play again top right, as C3Finish (0.70: the new card, also a new family and Galaxy, is dealt from the deck)")
     kf = page.evaluate("""(() => { const n = []; const walk = (rs) => { for (const r of rs) { if (r.type === 7) n.push(r.name); else if (r.cssRules) walk(r.cssRules); } }; for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (e) {} } return { dup: n.filter((x, i) => n.indexOf(x) !== i), peek: n.includes('kpIn'), pro: n.includes('kpNewIn') }; })()""")
     check(not kf["dup"] and kf["peek"] and kf["pro"], f"0.46: no @keyframes name is defined twice: the card peek sheet keeps kpIn, the promotion flies in with kpNewIn ({kf['dup']})")
     shot(page, "91_finish_numbers")
@@ -2298,7 +2319,7 @@ with sync_playwright() as p:
     shot(page, "90_finish_goals")
     hit = page.evaluate("""(() => { const g = state.goal, gs = state.goals; state.goal = { per: 'week', count: 1 }; state.goals = []; const d = document.createElement('div'); d.innerHTML = finFxHtml({ ...ui.summary, goalNow: 1 });
       const x = d.querySelector('.ffs-goals'), o = [x.querySelector('h1').textContent, !!x.querySelector('#ffStreak'), d.querySelectorAll('#ffStreak').length]; state.settings.lang = 'da'; d.innerHTML = finFxHtml({ ...ui.summary, goalNow: 1 }); o.push(d.querySelector('#ffStreak').textContent.replace(/\\s+/g, ' ')); state.settings.lang = 'en'; state.goal = g; state.goals = gs; return o; })()""") if st(page, "!!ui.summary") else None
-    check(hit and hit[:3] == ["Goal reached", True, 1] and ("uger i træk" in hit[3] or "uge i træk" in hit[3]) and "denne uge" in hit[3], f"it is there under Goal reached too, and in Danish ({hit})")
+    check(hit and hit[:3] == ["Weekly goal reached", True, 1] and ("uger i træk" in hit[3] or "uge i træk" in hit[3]) and "denne uge" in hit[3], f"it is there under the reached goal too (0.70: the goal moment), and in Danish ({hit})")
     check(page.locator("#finFx .ffdots i").count() == len(fin["slides"]) and page.locator("#finFx .ffdots i.on").count() == len(fin["slides"]) - 1, "the dots at the top show how far you are: on the last screen all but the summary's")
     page.locator("#finFx .ffgo").click(); page.wait_for_timeout(700)
     check(page.locator("#finFx").count() == 0 and page.locator("main.sumin #sumTop .sumdone").is_visible() and page.locator("main.sumhold").count() == 0, "the last Continue opens the summary, with Workout complete at the top")
@@ -2311,8 +2332,157 @@ with sync_playwright() as p:
       saveWorkout(); return [...document.querySelectorAll('#finFx .ffs')].map((x) => x.dataset.k); }""")
     check([k for k in nofin if k != "badges"] == ["done", "card", "streak", "nums"] and page.locator(".ffs-nums #ffStreak").count() == 1 and page.locator("#ffStreak").count() == 1, f"no records and no goals: those screens are left out (0.62: the streak screen stays), and the streak is under the numbers too ({nofin})")
     page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(300); page.locator("#finFx .ffskip").click(); page.wait_for_timeout(400); act(page, "summaryDone")
+    # ---- 0.70: a new card is dealt from your deck (draft C, Bunken), live
+    page.evaluate("""() => { window.__deckRun = (P, motion) => { state.settings.motion = motion; applyMotion(); state.goal = null; state.goals = []; const H = state.history.filter((w) => startOfDay(w.start) < startOfDay(Date.now()));
+        const days = new Set(H.map(punchDay)); let t = startOfDay(H.length ? H[0].start : Date.now()) - DAY; while (days.size < P) { const w = JSON.parse(JSON.stringify(H[0] || state.history[0])); w.id = 'dk' + days.size; w.start = t + 17 * 3600000; w.end = w.start + 3600000; H.unshift(w); days.add(punchDay(w)); t -= DAY; }
+        const keepDays = [...days].sort((a, b) => a - b).slice(-P); state.history = H.filter((w) => keepDays.includes(punchDay(w))).filter((w, i, a) => a.findIndex((x) => punchDay(x) === punchDay(w)) === i); numReset();
+        ui.finish = null; const d = state.routines[0].days.find((x) => !x.rest); startWorkout(d.id); const s = state.active.ex[0].sets[0]; Object.assign(s, { kg: '20', reps: '5', done: true }); saveWorkout(); return punchCount(); }; }""")
+    dkst = """() => { const fx = document.getElementById('finFx'), q = (x) => fx && fx.querySelector(x), go = q('.ffgo'), op = (x) => { const e = q(x); return e ? +getComputedStyle(e).opacity : -1; };
+      const ry = (x) => { const e = q(x); const m = e && /rotateY\\((-?[\\d.]+)deg\\)/.exec(e.style.transform); return m ? +m[1] : null; };
+      return { k: fx ? fx.dataset.k : null, deck: !!q('.ffs-card.cur .kdeck'), mode: deck ? deck.mode : null, t: deck ? deck.t : -1, playing: deckPlaying(), go: go ? +getComputedStyle(go).opacity : -1, goPe: go ? getComputedStyle(go).pointerEvents : '',
+        deal: op('.kddeal'), old: op('.kdold'), fan: [...(fx ? fx.querySelectorAll('.kdfan[data-i]') : [])].map((e) => +getComputedStyle(e).opacity), t2: op('.kdt2'), late: op('.kdlate'), face: ry('.kddeal .kdflip'), tilt: q('.kdtilt') ? q('.kdtilt').style.transform : '' }; }"""
+    page.emulate_media(reduced_motion="no-preference")
+    pc = page.evaluate("() => window.__deckRun(cardStart(11) - 1, 'on')")
+    page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(500)
+    a0 = page.evaluate(dkst)
+    check(pc == st(page, "cardStart(11)") and a0["k"] == "card" and a0["deck"] and a0["mode"] == "full" and a0["playing"] and 0 < a0["t"] < 1.5 and a0["go"] < 0.05 and a0["goPe"] == "none", f"0.70: the punch that fills Carbon plays the deck, with Continue held back while it plays ({a0})")
+    page.wait_for_timeout(5200); a1 = page.evaluate(dkst)
+    check(a1["k"] == "card" and not a1["playing"] and a1["t"] >= 4.4 and a1["go"] == 1 and a1["goPe"] != "none" and a1["deal"] == 1 and a1["old"] == 0 and max(a1["fan"]) == 0 and a1["t2"] == 1 and a1["late"] == 1 and abs(a1["face"]) < 0.5,
+          f"0.70: it ends with Obsidian face up and settled, Card 11 is yours and Continue, and nothing goes on by itself ({a1})")
+    shot(page, "91b_finish_newcard")
+    page.locator("#finCardAgain").click(); page.wait_for_timeout(200); a2 = page.evaluate(dkst)
+    check(a2["k"] == "card" and a2["playing"] and a2["t"] < 0.8 and a2["go"] < 0.05 and a2["deal"] == 0 and a2["old"] > 0, f"0.70: Play again deals it again from the start ({a2})")
+    page.wait_for_timeout(300); page.mouse.click(195, 420); page.wait_for_timeout(450); a3 = page.evaluate(dkst)
+    check(a3["k"] == "card" and not a3["playing"] and a3["t"] >= 4.4 and a3["go"] == 1 and a3["deal"] == 1 and abs(a3["face"]) < 0.5, f"0.70: a tap while it plays jumps to the end and stays on the card ({a3})")
+    page.wait_for_timeout(300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(400)
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "streak" and page.evaluate("deck") is None, "0.70: then Continue goes on to the streak")
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500); act(page, "summaryDone")
+    page.evaluate("() => window.__deckRun(cardStart(11) - 1, 'less')")
+    page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(1700); r1 = page.evaluate(dkst)
+    check(r1["k"] == "card" and r1["mode"] == "calm" and not r1["playing"] and r1["deal"] == 1 and r1["old"] == 0 and max(r1["fan"]) == 0 and r1["t2"] == 1 and r1["late"] == 1 and r1["go"] == 1 and r1["face"] is None and r1["tilt"] == "none",
+          f"0.70: with Reduced animations the full card fades into the new one in about a second and nothing moves; the end is the same ({r1})")
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500)
+    check(page.locator("#finFx").count() == 0 and page.evaluate("deck === null || !deck.el.isConnected"), "0.70: Skip leaves the deck for the summary")
+    act(page, "summaryDone")
+    page.emulate_media(reduced_motion="reduce")
+    page.evaluate("() => window.__deckRun(cardStart(11) - 1, 'system')"); page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(1700); r2 = page.evaluate(dkst)
+    check(r2["mode"] == "calm" and r2["deal"] == 1 and r2["go"] == 1, f"0.70: Reduce Motion on the phone does the same ({r2})")
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500); act(page, "summaryDone")
+    page.emulate_media(reduced_motion="no-preference")
+    page.evaluate("() => window.__deckRun(cardStart(19) - 1, 'on')"); page.wait_for_timeout(1300); page.locator("#finFx .ffgo").click(); page.wait_for_timeout(2350)
+    g1 = page.evaluate("() => { const f = document.querySelector('#finFx .kdeck'); return { n: f ? +f.dataset.n : 0, fan: f ? f.querySelectorAll('.kdfan').length : 0, seen: f ? [...f.querySelectorAll('.kdfan[data-i]')].filter((e) => +getComputedStyle(e).opacity > 0.5).length : 0, deal: f ? f.querySelector('.kddeal .kdnf .kc').className : '' }; }")
+    page.wait_for_timeout(2700); g2 = page.evaluate(dkst)
+    check(g1["n"] == 18 and g1["fan"] == 18 and g1["seen"] == 17 and "kc19" in g1["deal"] and g2["k"] == "card" and g2["deal"] == 1 and abs(g2["face"]) < 0.5 and g2["go"] == 1 and page.locator("#finFx .ffgo").inner_text() == "Continue",
+          f"0.70: the last step deals Galaxy from all 18 cards fanned out, and waits on Continue ({g1}, {g2})")
+    page.locator("#finFx .ffgo").click(); page.wait_for_timeout(400)
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "streak", "0.70: Continue after Galaxy goes on")
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500); act(page, "summaryDone")
+    page.evaluate("() => { state.settings.motion = 'on'; applyMotion(); }")
     page.evaluate("() => { window.__noFinFx = true; }")
     page.evaluate("() => { state = JSON.parse(window.__keepPt); [ui.profTab, ui.trTab] = window.__keepUi; ui.summary = null; ui.finish = null; ui.stack = []; save(true); tab('today'); }")
+
+    # ---- 0.70: milestone moments after a workout: the streak (streak_B), the workout count (count_B), the training goal (goal_A)
+    MS = """(o) => { window.__noFinFx = false; const f0 = document.getElementById('finFx'); if (f0) f0.remove(); finMoStop(); state.active = null; ui.summary = null; ui.finish = null;
+      const now = Date.now(), wk = weekKey(now), mo = monthKey(now), H = [], add = (t) => H.push({ id: 'ms' + H.length, dayId: null, name: 'Ms', start: t, end: t + 1800000, ex: [{ exId: 'bench', sets: [{ kg: 60, reps: 5 }] }] });
+      const s = o.s || 1, n = o.n || s, here = o.here || 0, mon = o.mon || 0; // s: weeks in a row with this one, n: workouts with this one, here: workouts before it this week, mon: earlier this month (not this week)
+      for (let i = 0; i < here; i++) add(wk + 1000 + i * 1000);
+      for (let i = 0; i < mon; i++) add(mo + 1000 + i * 1000);
+      for (let j = 1; j < s; j++) add(wk - j * 7 * DAY + 3 * DAY + 17 * 3600000);
+      const fi0 = H.length, fill = n - 1 - H.length; for (let i = 0; i < fill; i++) add(wk - (s + 1 + Math.floor(i / 3)) * 7 * DAY + (i % 3) * DAY + 17 * 3600000);
+      const y2 = new Date(now).getFullYear() - 2, old = [new Date(y2, 11, 24, 22), new Date(y2, 0, 1, 6)]; // the clock's achievements (night, early, Christmas Eve, New Year) are earned long before, so this workout's own time adds none
+      H.slice(fi0, fi0 + 2).forEach((w, i) => { w.start = old[i].getTime(); w.end = w.start + 1800000; });
+      state.history = H.sort((a, b) => a.start - b.start); state.breaks = []; state.goal = o.goal || null; state.goals = []; state.badges = {}; numReset(); syncBadges();
+      beginWorkout({ name: 'Ms', dayId: null, ex: [{ exId: 'bench', sets: [{ kg: '60', reps: '5', done: true, type: 'normal' }] }] }); state.active.start = Math.max(Date.now() - 30 * 60000, wk + 60000); saveWorkout();
+      const fx = document.getElementById('finFx'), ks = [...fx.querySelectorAll('.ffs')].map((e) => e.dataset.k), q = (s2) => fx.querySelector(s2), tx = (s2) => (q(s2) ? q(s2).textContent.replace(/\\s+/g, ' ').trim() : null), sp = (s2) => (q(s2) ? [...q(s2).children].map((e) => e.textContent).filter(Boolean).join(' ') : null);
+      return { ks, count: ui.summary.count, streak: ui.summary.streak.n, goalNow: ui.summary.goalNow, badges: ui.summary.badges, shown: [...fx.querySelectorAll('.ffs-badges .ffbadge')].map((e) => e.dataset.id), saved: Object.keys(state.badges),
+        st: !!q('.ffs-streak .ffms'), tiles: !!q('.ffs-streak .fftiles'), stLab: tx('.ffsblab'), stLine: tx('.ffsbline'), stMed: sp('.ffsbmed'),
+        ct: !!q('.ffs-nums .ffms'), ctLab: tx('.ffcblab'), ctLine: tx('.ffcbline'), ctSt: sp('.ffcbst'), numsStreak: !!q('.ffs-nums #ffStreak'),
+        gl: !!q('.ffs-goals .ffms'), glTtl: tx('.ffgattl'), glSub: tx('.ffgasub'), glRows: !!q('.ffs-goals .ffms ~ #ffStreak'), any: fx.querySelectorAll('.ffms').length,
+        month: new Date(monthKey(now)).toLocaleDateString(LOC(), { month: 'long' }), mn: state.history.filter((x) => monthKey(x.start) === monthKey(now)).length }; }"""
+    def ms(**o): return page.evaluate(MS, o)
+    def ms_show(k):  # go to a screen as a tap would, and wait for the moment there to land
+        page.evaluate(f"() => {{ window.__finT0 = 0; finShow([...document.querySelectorAll('#finFx .ffs')].findIndex((e) => e.dataset.k === '{k}')); }}")
+    def ms_done(): return page.evaluate("() => !!finMo && finMo.done")
+    def ms_off(): page.evaluate("() => { finMoStop(); const f = document.getElementById('finFx'); if (f) f.remove(); window.__noFinFx = true; ui.summary = null; ui.stack = []; tab('today'); }")
+    page.emulate_media(reduced_motion="no-preference"); page.evaluate("() => { window.__keepMs = JSON.stringify(state); state.settings.motion = 'on'; applyMotion(); state.settings.lang = 'en'; }")
+    for s_, want in ((9, False), (10, True), (11, False), (52, True), (53, False)):
+        r = ms(s=s_, n=s_ + 30)
+        check(r["streak"] == s_ and r["st"] == want and r["tiles"] == (not want), f"0.70: the streak moment plays only on 10, 25, 52 and 100 weeks in a row: {s_} weeks {'has' if want else 'has not'} it, and keeps the tiles when not ({r['streak']}, {r['st']}, {r['tiles']})")
+    r = ms(s=10, n=40)
+    check(r["stLab"] == "10 weeks in a row" and r["stLine"] == "Next milestone: 25 weeks" and r["stMed"] == "10 weeks", f"0.70: 10 weeks: the stamp says 10 weeks, with 10 weeks in a row and the next milestone, 25 ({r['stLab']!r}, {r['stLine']!r}, {r['stMed']!r})")
+    ms_show("streak"); page.wait_for_timeout(300)
+    early = page.evaluate("() => ({ go: +getComputedStyle(document.querySelector('#finFx .ffgo')).opacity, pe: getComputedStyle(document.querySelector('#finFx .ffgo')).pointerEvents, marks: document.querySelectorAll('.ffs-streak .ffsbmk').length, now: document.querySelectorAll('.ffs-streak .ffsbmk.now').length, k: document.querySelector('#finFx').dataset.k })")
+    check(early["marks"] == 10 and early["now"] == 1 and early["go"] < 0.05 and early["pe"] == "none", f"0.70: a mark for each week, this week the stamped one, and Continue waits until the moment has landed ({early})")
+    page.mouse.click(195, 300); page.wait_for_timeout(120)
+    jump = page.evaluate("() => ({ k: document.querySelector('#finFx').dataset.k, done: finMo && finMo.done, med: +document.querySelector('.ffsbmed').style.opacity, lab: +document.querySelector('.ffsblab').style.opacity, go: +document.querySelector('#finFx .ffgo').style.opacity, roll: document.querySelector('.ffs-streak .kstr .ffnum .n').getAnimations().every((a) => a.playState === 'finished') })")
+    check(jump["k"] == "streak" and jump["done"] and jump["med"] == 1 and jump["lab"] == 1 and jump["go"] == 1 and jump["roll"], f"0.70: a tap while it plays jumps the moment to its end, and stays on the screen ({jump})")
+    page.wait_for_timeout(300); page.mouse.click(195, 300); page.wait_for_timeout(300)
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") != "streak", "and the next tap goes on")
+    r = ms(s=10, n=40); ms_show("streak"); page.wait_for_timeout(3600)
+    still = page.evaluate("() => ({ k: document.querySelector('#finFx').dataset.k, done: finMo && finMo.done, go: +document.querySelector('#finFx .ffgo').style.opacity })")
+    check(still == {"k": "streak", "done": True, "go": 1}, f"0.70: nothing moves on by itself: when the moment is done, Continue waits for a tap ({still})")
+    shot(page, "95_streak_milestone")
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500)
+    check(page.locator("#finFx").count() == 0 and page.evaluate("finMo") is None, "0.70: Skip works during and after a moment")
+    act(page, "summaryDone")
+    r = ms(s=52, n=70)
+    check(r["stLab"] == "A year in a row" and r["stLine"] == "52 weeks. Next milestone: 100 weeks" and r["stMed"] == "52 weeks", f"0.70: 52 weeks is a year in a row, next milestone 100 ({r['stLab']!r}, {r['stLine']!r})")
+    check("s52" in r["badges"] and "s52" in r["saved"] and "badges" not in r["ks"] and not r["shown"], f"0.70: the streak achievement at 52 is unlocked and saved, but not stamped in again after the moment, and with nothing else new there is no achievements screen ({r['badges']}, {r['ks']})")
+    ms_show("streak"); page.wait_for_timeout(150)
+    grid = page.evaluate("() => { const m = [...document.querySelectorAll('.ffs-streak .ffsbmk')]; finMo.draw(1400); const ys = new Set(m.map((e) => Math.round(e.getBoundingClientRect().top))), xs = new Set(m.map((e) => Math.round(e.getBoundingClientRect().left))); return [m.length, ys.size, xs.size]; }")
+    check(grid == [52, 4, 13], f"0.70: for 52 the marks stand in 13 × 4 ({grid})")
+    ms_off()
+    r = ms(s=10, n=40, here=1)
+    check(r["streak"] == 10 and not r["st"] and r["tiles"], "0.70: a second workout in a week that already reached 10 weeks is a normal week")
+    page.evaluate("() => { state.settings.lang = 'da'; }"); r = ms(s=25, n=40); page.evaluate("() => { state.settings.lang = 'en'; }")
+    check(r["stLab"] == "25 uger i træk" and r["stLine"] == "Næste milepæl: 52 uger" and r["stMed"] == "25 uger", f"0.70: in Danish ({r['stLab']!r}, {r['stLine']!r})")
+    ms_off()
+    # the workout count
+    for n_, want in ((99, False), (100, True), (101, False), (1, True), (150, True)):
+        r = ms(s=min(3, n_), n=n_)
+        check(r["count"] == n_ and r["ct"] == want, f"0.70: the workout count moment plays only when the workout lands on a milestone: workout {n_} {'has' if want else 'has not'} it")
+    r = ms(s=3, n=100)
+    check(r["ctLab"] == "Milestone reached" and r["ctLine"] == f"{r['mn']} in {r['month']}, 100 in all. Next at 150" and r["ctSt"] == "100 workouts", f"0.70: workout 100: the stamp, Milestone reached, the month, the total and the next milestone ({r['ctLine']!r})")
+    check("first" not in r["badges"] and "w100" in r["badges"] and "w100" in r["saved"] and "w100" not in r["shown"] and (("badges" in r["ks"]) == bool(r["shown"])), f"0.70: the 100 workouts achievement is unlocked but not shown again on the achievements screen; others still are ({r['badges']}, {r['shown']}, {r['ks']})")
+    check(not r["numsStreak"], "0.70: on a workout milestone the stamp takes the streak's place under the numbers")
+    ms_show("nums"); page.wait_for_timeout(3000)
+    cnt = page.evaluate("() => ({ st: +document.querySelector('.ffcbst').style.opacity, slot: +document.querySelector('.ffcbslot').style.opacity, lab: +document.querySelector('.ffcblab').style.opacity, k: document.querySelector('#finFx').dataset.k, go: +document.querySelector('#finFx .ffgo').style.opacity })")
+    check(cnt == {"st": 1, "slot": 0, "lab": 1, "k": "nums", "go": 1}, f"0.70: the stamp has fallen into its place, the dashed place is gone, and the screen waits ({cnt})")
+    shot(page, "96_count_milestone")
+    ms_off()
+    r = ms(s=1, n=1)
+    check(r["ctLab"] == "Your first workout" and r["ctLine"] == f"Your first in {r['month']}. Next milestone at 5" and r["ctSt"] == "1 workout" and "first" in r["saved"] and "first" not in r["shown"], f"0.70: the first workout: Your first workout, the next at 5, and First workout is not stamped in again ({r['ctLine']!r}, {r['shown']})")
+    ms_off()
+    # the training goal
+    g4 = {"per": "week", "count": 4}
+    r = ms(s=3, n=40, here=2, goal=g4)
+    check(r["goalNow"] == 3 and not r["gl"] and "goals" in r["ks"], f"0.70: 3 of 4 is no goal moment ({r['goalNow']})")
+    r = ms(s=3, n=40, here=3, goal=g4)
+    check(r["goalNow"] == 4 and r["gl"] and r["glTtl"] == "Weekly goal reached" and r["glSub"] == "4 of 4 workouts this week" and r["glRows"], f"0.70: 4 of 4: the ring closes, Weekly goal reached, 4 of 4 workouts this week, with the streak under it ({r['glTtl']!r}, {r['glSub']!r})")
+    page.evaluate("() => { window.__finT0 = 0; A.finSkip(); }"); page.wait_for_timeout(1600)
+    check(page.locator("#confetti").count() == 0 and page.evaluate("typeof confetti") == "undefined" and page.locator("#sumHead").inner_text() == "Weekly goal reached", "0.70: no confetti or fanfare when the goal is reached; the summary still says it")
+    act(page, "summaryDone")
+    r = ms(s=3, n=40, here=4, goal=g4)
+    check(r["goalNow"] == 5 and not r["gl"], "0.70: and not again on a 5th workout that week")
+    r = ms(s=1, n=12, mon=11, goal={"per": "month", "count": 12})
+    check(r["goalNow"] == 12 and r["gl"] and r["glTtl"] == "Monthly goal reached" and r["glSub"] == "12 of 12 workouts this month", f"0.70: a monthly goal: Monthly goal reached, 12 of 12 ({r['goalNow']}, {r['glTtl']!r}, {r['glSub']!r})")
+    ms_show("goals"); page.wait_for_timeout(3200)
+    ring = page.evaluate("() => { const b = document.querySelector('.ffs-goals .ffms'); return { arcs: b.querySelectorAll('path').length, dots: [...b.querySelectorAll('circle')].every((c) => +c.style.opacity === 0), ttl: +b.querySelector('.ffgattl').style.opacity, k: document.querySelector('#finFx').dataset.k }; }")
+    check(ring == {"arcs": 13, "dots": True, "ttl": 1, "k": "goals"}, f"0.70: the dots have become one closed ring with a tick in it (12 arcs and the tick) ({ring})")
+    shot(page, "97_goal_reached")
+    ms_off()
+    # Reduced: the finished moment just fades in
+    page.evaluate("() => { state.settings.motion = 'less'; applyMotion(); }")
+    r = ms(s=10, n=100, goal={"per": "week", "count": 1})  # the first workout of the week: the streak goes up and a goal of one is reached
+    check(r["st"] and r["ct"] and r["gl"], "0.70: all three moments on one workout (10 weeks, workout 100, the goal)")
+    calmr = []
+    for k in ("streak", "nums", "goals"):
+        ms_show(k); page.wait_for_timeout(700)
+        calmr.append(page.evaluate("() => { const b = document.querySelector('#finFx .ffs.cur .ffms'), t = [...b.children].filter((e) => !e.matches('.ffcbslot, .ffgacnt, svg, .ffsbmk')); return { done: finMo.done, dur: finMo.dur, all: t.length >= 2 && t.every((e) => +e.style.opacity === 1), go: +document.querySelector('#finFx .ffgo').style.opacity }; }"))
+    check(all(c["done"] and c["dur"] <= 600 and c["all"] and c["go"] == 1 for c in calmr), f"0.70: with Reduced animations each moment shows its end at once, after a short fade ({calmr})")
+    page.evaluate("() => { state.settings.motion = 'on'; applyMotion(); }")
+    ms_off()
+    page.evaluate("() => { state = JSON.parse(window.__keepMs); state.settings.lang = 'en'; ui.summary = null; ui.finish = null; ui.stack = []; save(true); tab('today'); }")
 
     # ---- the number pad in a workout (0.37): big keys instead of the phone's keyboard
     page.evaluate("""() => { window.__noPad = false; closeModal(); window.__padKeep = JSON.stringify(state.active); ui.stack = [];
@@ -3003,6 +3173,58 @@ with sync_playwright() as p:
     check(page.locator('#newBadges').count() == 1 and "Master lift" in page.locator("#newBadges").inner_text(), "summary shows the new rank achievement")
     check(st(page, "BADGES.filter(b => b.k === 'rank').length") == 5, "five rank achievements (Silver to Master)")
     page.evaluate("() => { state.history.pop(); ui.summary = null; ui.stack = []; tab('today'); }")
+    # ---- 0.70: a rank up gets its own screen after the workout (draft A, Orbit-lås): the arc sweeps in and the emblem locks
+    rk = page.evaluate("""() => { window.__noFinFx = false; state.settings.motion = 'on'; applyMotion(); ui.finish = null; ui.summary = null;
+      state.active = { id: uid(), dayId: null, name: 'Rank bench', start: Date.now() - 40 * 60000, changed: false, ex: [{ exId: 'bench', sets: [{ kg: '190', reps: '3', done: true, type: 'normal' }] }] }; saveWorkout();
+      const ks = [...document.querySelectorAll('#finFx .ffs')].map((x) => x.dataset.k), sec = document.querySelector('#finFx .ffs-ranks');
+      return { ks, ups: ui.summary.rankUps.length, lab: sec && sec.querySelector('.rkulab').textContent, ttl: sec && sec.querySelector('.rkuttl').textContent, top: sec && sec.querySelector('.rkutop').textContent,
+        rows: sec ? sec.querySelectorAll('.rkurow').length : -1, again: sec && !!sec.querySelector('.ffhead #finRankAgain'), dots: document.querySelectorAll('#finFx .ffdots i').length, sum: !!document.querySelector('main #rankUps') }; }""")
+    ks = rk["ks"]
+    check(rk["ups"] == 1 and "ranks" in ks and ks.index("ranks") == ks.index("prs") + 1 and ks[ks.index("ranks") + 1] in ("badges", "nums") and rk["dots"] == len(ks), f"0.70: a rank up gets its own screen after the records and before the achievements ({ks})")
+    check(rk["lab"] == "New tier" and rk["ttl"].startswith("Master") and rk["top"] == "Bench Press" and rk["rows"] == 0 and rk["again"] and rk["sum"], f"0.70: a new tier says New tier with the new rank in its colour, the lift above, Play again in the row on top, and the summary keeps its rank up rows ({rk})")
+    page.evaluate("() => { window.__finT0 = Date.now() - 5000; finShow([...document.querySelectorAll('#finFx .ffs')].findIndex((x) => x.dataset.k === 'ranks')); }"); page.wait_for_timeout(60)  # as if you had tapped through the screens before it
+    p0 = page.evaluate("() => ({ busy: RKU.busy(), play: !!document.querySelector('.ffs-ranks.rkuplay'), go: +getComputedStyle(document.querySelector('#finFx .ffgo')).opacity, layers: document.querySelectorAll('.ffs-ranks .rkuhero svg.orbit > g:first-child > g').length })")
+    check(p0["busy"] and p0["play"] and p0["go"] < 0.5 and p0["layers"] == 2, f"0.70: the screen plays: Continue waits until the emblem has locked, and a new tier fades from the old tier's metal to the new one ({p0})")
+    page.wait_for_timeout(300); page.mouse.click(195, 400); page.wait_for_timeout(100)
+    p1 = page.evaluate("() => { const h = document.querySelector('.ffs-ranks .rkuhero svg.orbit'); return { k: document.querySelector('#finFx').dataset.k, busy: RKU.busy(), lit: h.querySelectorAll('.orbon').length, div: +h.dataset.div, t: h.dataset.t, go: +getComputedStyle(document.querySelector('#finFx .ffgo')).opacity, ttl: +getComputedStyle(document.querySelector('.ffs-ranks .rkuttl')).opacity, glow: +getComputedStyle(document.querySelector('.ffs-ranks .rkuglow')).opacity }; }")
+    check(p1["k"] == "ranks" and not p1["busy"] and p1["lit"] == p1["div"] == st(page, "ui.summary.rankUps[0].to.div") and p1["t"] == "6" and p1["go"] == 1 and p1["ttl"] == 1 and 0.5 < p1["glow"] < 0.6, f"0.70: a tap while it plays shows the end: the Master emblem with its arcs lit for the division, the name, the glow and Continue ({p1})")
+    page.locator("#finRankAgain").click(); page.wait_for_timeout(100)
+    d = st(page, "RKU.dur()")
+    check(st(page, "RKU.busy()") is True and page.evaluate("document.querySelector('#finFx').dataset.k") == "ranks" and 2000 < d < 4000, f"0.70: Play again locks the emblem in again from the start ({d} ms)")
+    page.wait_for_timeout(int(d) + 1500)
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") == "ranks" and st(page, "RKU.busy()") is False and st(page, "document.querySelectorAll('.ffs-ranks .rkuhero .orbon').length") == st(page, "ui.summary.rankUps[0].to.div"), "0.70: nothing goes on by itself: at the end the rank screen stays until you tap")
+    page.locator("#finFx .ffgo").click(); page.wait_for_timeout(400)
+    check(page.evaluate("document.querySelector('#finFx').dataset.k") == ks[ks.index("ranks") + 1], "0.70: Continue goes on from the rank screen")
+    page.evaluate("() => finShow([...document.querySelectorAll('#finFx .ffs')].findIndex((x) => x.dataset.k === 'ranks'))"); page.wait_for_timeout(300)
+    page.locator("#finFx .ffskip").click(); page.wait_for_timeout(500)
+    check(page.locator("#finFx").count() == 0 and st(page, "RKU.busy()") is False and page.locator("main #rankUps").is_visible(), "0.70: Skip on the rank screen goes to the summary, where the rank up rows still are")
+    # division, tier and several, straight from the html (the end state)
+    lab = page.evaluate("""() => { const S0 = ui.summary, one = (ups) => { const d = document.createElement('div'); d.innerHTML = finFxHtml({ ...S0, rankUps: ups }); return d.querySelector('.ffs-ranks'); };
+      const div = { exId: 'bench', from: { t: 4, div: 2 }, to: { t: 4, div: 3 } }, tier = { exId: 'bench', from: { t: 4, div: 3 }, to: { t: 5, div: 1 } }, dl = { exId: 'deadlift', from: { t: 4, div: 1 }, to: { t: 4, div: 2 } }, sq = { exId: 'squat', from: { t: 3, div: 2 }, to: { t: 3, div: 3 } }, fst = { exId: 'row', from: null, to: { t: 2, div: 2 } };
+      const o = {}, rd = (s) => [s.querySelector('.rkulab').textContent, s.querySelectorAll('.rkuhero .orbon').length, s.querySelector('.rkuhero svg').dataset.t, s.querySelector('.rkuline').textContent];
+      o.div = rd(one([div])); o.tier = rd(one([tier])); o.first = rd(one([fst]));
+      const m = one([dl, tier, sq]); o.many = [m.querySelector('.rkutop').textContent, m.querySelectorAll('.rkuhero').length, m.querySelectorAll('.rkurow').length, m.querySelector('.rkuttl').textContent, [...m.querySelectorAll('.rkurow .rkurn')].map((e) => e.textContent).join(','), m.querySelectorAll('.rkurow .orbon').length, m.querySelector('.rkuline').textContent, !!m.querySelector('.rkufx.many')];
+      const five = one([dl, tier, sq, fst, { exId: 'ohp', from: { t: 1, div: 1 }, to: { t: 1, div: 2 } }]); o.five = [five.querySelectorAll('.rkurow').length, five.querySelector('.rkumore') ? five.querySelector('.rkumore').textContent : ''];
+      state.settings.lang = 'da'; o.da = [one([div]).querySelector('.rkulab').textContent, one([tier]).querySelector('.rkulab').textContent, one([dl, tier, sq]).querySelector('.rkutop').textContent, one([fst]).querySelector('.rkuline').textContent, one([div]).querySelector('#finRankAgain').textContent]; state.settings.lang = 'en';
+      o.none = (() => { const d = document.createElement('div'); d.innerHTML = finFxHtml({ ...S0, rankUps: [] }); return !d.querySelector('.ffs-ranks'); })();
+      return o; }""")
+    check(lab["div"] == ["New rank", 3, "4", "Platinum 2 → Platinum 3"] and lab["tier"] == ["New tier", 1, "5", "Platinum 3 → Diamond 1"] and lab["first"][0] == "New rank" and lab["first"][3] == "First rank", f"0.70: a new division says New rank and ends with its arcs lit, a new tier says New tier with the new shape and one arc ({lab['div']}, {lab['tier']}, {lab['first']})")
+    check(lab["many"][:3] == ["3 rank ups", 1, 2] and lab["many"][3] == "Diamond 1" and lab["many"][4] == "Platinum 2,Gold 3" and lab["many"][5] == 5 and lab["many"][6].startswith("Bench Press · ") and lab["many"][7], f"0.70: 3 rank ups: the highest is the big emblem, the other two are rows under it ({lab['many']})")
+    check(lab["five"] == [2, "and 2 more in the summary"] and lab["none"], f"0.70: more than three: two rows and the rest in the summary; no rank up, no screen ({lab['five']})")
+    check(lab["da"] == ["Ny rank", "Ny tier", "3 nye ranks", "Første rank", "Afspil igen"], f"0.70: the rank screen in Danish ({lab['da']})")
+    # the sweep: half way through a new division the next arc is part drawn, with the spark at its tip
+    page.evaluate("""() => { ui.summary.rankUps = [{ exId: 'bench', from: { t: 4, div: 2 }, to: { t: 4, div: 3 } }]; ui.summary.intro = true; render(); finShow([...document.querySelectorAll('#finFx .ffs')].findIndex((x) => x.dataset.k === 'ranks')); }""")
+    sw = page.evaluate("""() => { const h = () => document.querySelector('.ffs-ranks .rkuhero svg.orbit'), part = () => [...h().querySelectorAll('.orbon')].filter((p) => p.style.display !== 'none' && p.getAttribute('stroke-dasharray') !== 'none').length, spark = () => [...h().querySelectorAll('circle[filter]')].filter((c) => c.parentNode.style.display !== 'none').length;
+      window.__rkSeek(350 + 400); const mid = [part(), spark()]; window.__rkSeek(350 + 800 + 300); const lock = [part(), spark(), +document.querySelector('.ffs-ranks .rkuwave circle').getAttribute('opacity') > 0]; return { mid, lock }; }""")
+    check(sw["mid"] == [1, 1] and sw["lock"][:2] == [0, 0] and sw["lock"][2], f"0.70: the missing arc sweeps round with a spark at its tip, then the emblem locks with one ring ({sw})")
+    # Reduced animations: the end state, nothing moves
+    for mo in ("less", "system"):
+        if mo == "system": page.emulate_media(reduced_motion="reduce")
+        rc = page.evaluate(f"""() => {{ state.settings.motion = '{mo}'; applyMotion(); ui.summary.intro = true; render(); finShow([...document.querySelectorAll('#finFx .ffs')].findIndex((x) => x.dataset.k === 'ranks'));
+          const s = document.querySelector('.ffs-ranks'), h = s.querySelector('.rkuhero'); return {{ busy: RKU.busy(), play: s.classList.contains('rkuplay'), lit: h.querySelectorAll('.orbon').length, tr: h.style.transform, an: s.getAnimations({{ subtree: true }}).filter((a) => !(a.effect && a.effect.getKeyframes().every((f) => Object.keys(f).every((x) => ['opacity', 'offset', 'easing', 'composite', 'computedOffset'].includes(x))))).length, ttl: s.querySelector('.rkuttl').style.opacity }}; }}""")
+        check(not rc["busy"] and not rc["play"] and rc["lit"] == 3 and rc["tr"] == "" and rc["an"] == 0 and rc["ttl"] == "", f"0.70: with reduced animations ({mo}) the rank screen shows its end at once and only fades in ({rc})")
+    page.emulate_media(reduced_motion="no-preference")
+    page.evaluate("() => { state.settings.motion = 'on'; applyMotion(); finEnd(); window.__noFinFx = true; state.history.pop(); ui.summary = null; ui.stack = []; tab('today'); }"); page.wait_for_timeout(400)
 
     # ---- 0.62: no weekly quests
     page.evaluate("() => { ui.summary = null; ui.stack = []; tab('arena'); }")
@@ -3083,17 +3305,16 @@ with sync_playwright() as p:
     check(page.locator("#bioErr").inner_text() == "", "warning clears for a friendly bio")
     act(page, "saveProfile")
     check(st(page, "userError('fuck_you')").startswith("That username isn’t allowed") and st(page, "userError('tobias.lifts')") == "", "usernames are checked too")
-    # weekly goal: confetti and fanfare when this workout reaches it
+    # weekly goal: the summary says it when this workout reaches it (0.70: no confetti or fanfare, the goal moment on the finish screens celebrates it)
     page.evaluate("""() => { const wk = weekKey(Date.now()); state.history = state.history.filter(w => w.start < wk); state.goal = { per: 'week', count: 1 }; state.settings.fx = true;
       beginWorkout({ name: 'Goal test', dayId: null, ex: [{ exId: 'bench', sets: [{ kg: '60', reps: '8', done: true, type: 'normal' }] }] }); state.active.start = Math.max(Date.now() - 30 * 60000, wk + 1000); saveWorkout(); }""")  # just after midnight on the first day, the start stays in this week
     expect(page.locator("#sumHead")).to_have_text("Weekly goal reached")
-    page.wait_for_selector("#confetti", state="attached", timeout=3000); ok("confetti when the weekly goal is reached")
+    page.wait_for_timeout(600); check(page.locator("#confetti").count() == 0, "0.70: no confetti when the weekly goal is reached")
     check(page.locator("#goalHit").count() == 0, "no doubled goal line when the headline already says it")
-    shot(page, "94_goal_confetti")
-    page.wait_for_timeout(2800); check(page.locator("#confetti").count() == 0, "confetti cleans itself up")
+    shot(page, "94_goal_reached")
     act(page, "summaryDone")
-    page.evaluate("() => { state.settings.fx = false; render(); }")
-    check(st(page, "(() => { confetti(); return !document.getElementById('confetti'); })()") is True, "Celebrations off in Settings: no confetti")
+    buzz = page.evaluate("() => { const o = navigator.vibrate, got = []; navigator.vibrate = (p) => { got.push(p); return true; }; state.settings.fx = true; finBuzz(); state.settings.fx = false; finBuzz(); navigator.vibrate = o; return got.length; }")
+    check(buzz == 1, "0.70: Celebrations in Settings is a short vibration when a moment locks; off, none")
     # friends: invite
     page.evaluate("() => { navigator.share = undefined; ui.stack = []; tab('friends'); }")
     page.context.grant_permissions(["clipboard-read", "clipboard-write"])
@@ -3485,7 +3706,7 @@ with sync_playwright() as p:
       const r = [calm(), cs.animationName, document.querySelectorAll('.stg, .counting').length, getComputedStyle(document.querySelector('button')).transitionDuration];
       confirmSheet({ title: 'Calm', text: 'x', ok: 'OK', onOk() {} }); r.push(getComputedStyle(document.querySelector('.sheet')).animationName); closeModal(); r.push(document.querySelectorAll('.mghost').length); return r; }""")
     check(rm3 == [True, "fade", 0, "0s", "none", 0], f"0.65: Reduced calms the app on a phone without Reduce Motion ({rm3})")
-    page.evaluate("() => { tab('profile'); A.openSettings(); go('setLook'); }"); check(page.locator('#motionRow [aria-pressed="true"]').get_attribute("data-v") == "less" and "confetti" in page.locator("#motionRow + *, #motionRow").first.inner_text(), "and the choice shows, with what it does")
+    page.evaluate("() => { tab('profile'); A.openSettings(); go('setLook'); }"); check(page.locator('#motionRow [aria-pressed="true"]').get_attribute("data-v") == "less" and "milestones just appear" in page.locator("#motionRow + *, #motionRow").first.inner_text(), "and the choice shows, with what it does")
     page.evaluate("() => A.setMotion({ v: 'on' })"); check(page.evaluate("() => { tab('profile'); go('training'); return [calm(), getComputedStyle(document.querySelector('main')).animationName !== 'fade']; }") == [False, True], "On brings it all back")
     page.evaluate("() => A.setMotion({ v: 'system' })")
     page.evaluate("() => A.setMotion({ v: 'on' })")
@@ -4222,6 +4443,72 @@ with sync_playwright() as p:
     dk = pr.evaluate(TK); check(dk[0] == "rgb(255, 255, 255)" and dk[1] == "none" and dk[2] == "rgb(74, 163, 255)", f"dark mode keeps the draft's flame and tick ({dk})")
     check(pe == [], f"no errors with the records in the workout ({pe[:2]})"); pc.close()
 
+    # ---- 0.70: the beeps when a rest is over (AudioContext, <audio>, the Audio Session API and vibration are stand-ins that count their calls) ----
+    SND_STUB = """window.__LOEFT_NOSPLASH = true; window.__noRecWarn = true; window.__noPad = true;
+      window.__snd = { ctx: 0, osc: [], peak: 0, resume: 0, suspend: 0, el: [], vib: [], type: [] }; window.__ctxStuck = false;
+      class FakeCtx { constructor() { __snd.ctx++; this.state = 'suspended'; this.currentTime = 10; this.destination = {}; }
+        resume() { __snd.resume++; if (!window.__ctxStuck) this.state = 'running'; return Promise.resolve(); }
+        suspend() { __snd.suspend++; this.state = 'suspended'; return Promise.resolve(); }
+        createOscillator() { const o = { frequency: { value: 0 }, connect() {}, start: (t) => __snd.osc.push([o.frequency.value, Math.round((t - this.currentTime) * 1000)]), stop() {} }; return o; }
+        createGain() { return { gain: { value: 0, setValueAtTime() {}, linearRampToValueAtTime: (v) => { __snd.peak = Math.max(__snd.peak, v); } }, connect() {} }; } }
+      window.AudioContext = FakeCtx; window.webkitAudioContext = FakeCtx;
+      window.Audio = function (src) { const el = { src, muted: false, currentTime: 0, play() { __snd.el.push(el.muted ? 'muted' : 'play'); return Promise.resolve(); }, pause() {} }; return el; };
+      Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (p) => { __snd.vib.push(p.join()); return true; } });
+      if (window.__session !== false) Object.defineProperty(navigator, 'audioSession', { configurable: true, value: { _t: 'auto', get type() { return this._t; }, set type(v) { this._t = v; __snd.type.push(v); } } });"""
+    sdc = b.new_context(viewport={"width": 390, "height": 844}); sdc.add_init_script(SND_STUB); sde = []
+    sd = sdc.new_page(); sd.on("pageerror", lambda e: sde.append(str(e))); sd.goto(URL)
+    SWK = """(snd) => { closeModal(); state = demoState(); state.settings.onboarded = true; state.settings.lang = 'en'; state.settings.rest.on = true; state.settings.rest.sound = snd; state.settings.rest.mini = false;
+      ui.stack = []; ui.modal = null; state.active = { id: 's1', dayId: null, name: 'Push', start: Date.now() - 6e5, restEnd: null, restDur: 0, changed: false, ex: [{ exId: 'bench', min: 6, max: 10, ss: null, note: '', sets: [emptySet('bench'), emptySet('bench')] }] };
+      ui.screen = 'workout'; save(true); render(); __snd.osc = []; __snd.el = []; __snd.vib = []; __snd.type = []; __snd.resume = 0; window.__ctxStuck = false; }"""
+    SND = "() => ({ ...__snd, ctxState: actx && actx.state })"
+    END = "(ms) => { const a = state.active; a.restDur = 60; a.restEx = 0; a.restEnd = Date.now() + ms; a.restMin = false; updateRestBar(); }"
+    sd.evaluate(SWK, True); sd.locator('[data-act="toggleSet"]').first.click()  # a real tap on the tick makes the sound ready
+    s0 = sd.evaluate(SND); check(s0["ctx"] == 1 and s0["ctxState"] == "running" and s0["el"] == ["muted"], f"a tap in a workout makes the audio ready: the context runs, the <audio> element is unlocked without a sound ({s0['ctx']}, {s0['ctxState']}, {s0['el']})")
+    sd.evaluate(SWK, True); sd.evaluate("() => initAudio()"); sd.evaluate(END, 300); sd.wait_for_timeout(900)
+    s1 = sd.evaluate(SND)
+    check(s1["osc"] == [[880, 30], [880, 280], [880, 530]] and 0.08 <= s1["peak"] <= 0.18, f"when a rest is over: three 880 Hz beeps a quarter second apart, a little louder than before ({s1['osc']}, {s1['peak']})")
+    check(s1["vib"] == ["200,100,200"], f"and the phone vibrates where it can ({s1['vib']})")
+    check(s1["type"][:1] == ["playback"], f"the audio session is playback for the beeps, so the iPhone silent switch does not mute them ({s1['type']})")
+    check(sd.locator("#restfull.over").is_visible() and sd.locator("#restfull .rft").inner_text() == "Rest is over" and sd.locator("#rfSkip").inner_text() == "Continue" and not sd.locator("#restfull .rfbtns").is_visible(), "the big rest screen stays and says Rest is over")
+    sd.wait_for_timeout(1700); check(sd.evaluate(SND)["type"][-1] == "auto" and sd.evaluate(SND)["ctxState"] == "suspended", "a moment after, the session is auto again and the context rests, so music from other apps can go on")
+    sd.locator("#rfSkip").click(); sd.wait_for_timeout(450); check(sd.locator("#restfull").is_hidden() and sd.evaluate("() => restOverAt") == 0, "Continue closes it")
+    sd.evaluate(END, 200); sd.wait_for_timeout(600); sd.evaluate("() => { restOverAt = Date.now() - 11000; updateRestBar(); }"); sd.wait_for_timeout(450); check(sd.locator("#restfull").is_hidden(), "and it goes by itself after ten seconds")
+    sd.evaluate(SWK, False); sd.evaluate("() => initAudio()"); sd.evaluate(END, 200); sd.wait_for_timeout(700)
+    s2 = sd.evaluate(SND); check(s2["osc"] == [] and s2["el"] == [] and s2["vib"] == [] and sd.locator("#restfull .rft").inner_text() == "Rest is over", "with Sound and vibration off: no beeps and no vibration, the screen still says it")
+    # the context is suspended and will not wake (iPhone after the background): the <audio> element plays the beeps instead
+    sd.evaluate(SWK, True); sd.evaluate("() => { initAudio(); window.__ctxStuck = true; actx.state = 'interrupted'; }"); sd.evaluate(END, 200); sd.wait_for_timeout(900)
+    s3 = sd.evaluate(SND); check(s3["osc"] == [] and s3["el"] == ["play"] and s3["resume"] >= 1, f"a context that is suspended: it is asked to resume, and the <audio> element plays the same beeps ({s3['el']}, {s3['resume']})")
+    sd.evaluate(SWK, True); sd.evaluate("() => { actx = null; window.AudioContext = window.webkitAudioContext = undefined; }"); sd.evaluate(END, 200); sd.wait_for_timeout(700)
+    check(sd.evaluate(SND)["el"] == ["play"], "no Web Audio at all: the <audio> element plays them")
+    sd.evaluate("() => { const w = beepWav(), d = atob(w.split(',')[1]); window.__wav = [w.slice(0, 22), d.slice(0, 4), d.slice(8, 12), d.length]; }")
+    check(sd.evaluate("() => __wav") == ["data:audio/wav;base64,", "RIFF", "WAVE", 44 + 2 * 10240], f"the beeps for <audio> are a short WAV made in the app ({sd.evaluate('() => __wav')})")
+    sd.close(); sdc.close()
+    # coming back to the app: the context is woken, and a rest that ended a moment ago still beeps; long ago it does not
+    sdc = b.new_context(viewport={"width": 390, "height": 844}); sdc.add_init_script(SND_STUB + " window.__hid = false; Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__hid }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (window.__hid ? 'hidden' : 'visible') });")
+    sd = sdc.new_page(); sd.on("pageerror", lambda e: sde.append(str(e))); sd.goto(URL)
+    sd.evaluate(SWK, True); sd.evaluate("() => { initAudio(); actx.state = 'interrupted'; __snd.resume = 0; window.__hid = true; document.dispatchEvent(new Event('visibilitychange')); window.__hid = false; document.dispatchEvent(new Event('visibilitychange')); }"); sd.wait_for_timeout(100)
+    check(sd.evaluate(SND)["resume"] >= 1 and sd.evaluate(SND)["ctxState"] == "running", "back from the background the audio is woken again")
+    BACK = """(ago) => { clearInterval(tickT); tickT = null; const a = state.active; a.restDur = 60; a.restEx = 0; a.restEnd = Date.now() - ago; __snd.osc = []; __snd.el = []; __snd.vib = []; restOverAt = 0;
+      window.__hid = false; document.dispatchEvent(new Event('visibilitychange')); tickSync(); }"""
+    sd.evaluate(BACK, 3000); sd.wait_for_timeout(500); s4 = sd.evaluate(SND)
+    check(len(s4["osc"]) == 3 and s4["vib"] == ["200,100,200"] and sd.locator("#restfull .rft").inner_text() == "Rest is over", f"back three seconds after the rest ended: it beeps and says Rest is over ({s4['osc']})")
+    sd.evaluate(SWK, True); sd.evaluate(BACK, 60000); sd.wait_for_timeout(500); s5 = sd.evaluate(SND)
+    check(s5["osc"] == [] and s5["el"] == [] and s5["vib"] == [] and sd.locator("#restfull").is_hidden(), "back a minute after: quiet, the workout as it was")
+    sd.close(); sdc.close()
+    # the Test button in Settings › Training, also with Sound and vibration off; an old iPhone (no Audio Session API) uses the <audio> element
+    sdc = b.new_context(viewport={"width": 390, "height": 844}, user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1")
+    sdc.add_init_script("window.__session = false; " + SND_STUB); sd = sdc.new_page(); sd.on("pageerror", lambda e: sde.append(str(e))); sd.goto(URL)
+    sd.evaluate(SWK, True); sd.evaluate("() => { state.active = null; save(true); ui.stack = []; go('settings'); }"); setgo(sd, "setTraining")
+    tb = sd.locator("#restSoundRow #restSoundTest"); check(tb.inner_text() == "Test the sound" and sd.locator('#restSoundRow [data-act="restSound"]').count() == 1, "Settings › Training: Test the sound sits by the Sound and vibration switch")
+    tb.click(); sd.wait_for_timeout(500); s6 = sd.evaluate(SND)
+    check(s6["el"][-1:] == ["play"] and s6["osc"] == [] and s6["vib"] == ["200,100,200"] and s6["type"] == [], f"an iPhone without the Audio Session API: the test plays the beeps through <audio>, which the silent switch does not mute ({s6['el']})")
+    sd.evaluate("() => { state.settings.rest.sound = false; render(); __snd.el = []; }"); sd.locator("#restSoundTest").click(); sd.wait_for_timeout(400)
+    check(sd.evaluate(SND)["el"][-1:] == ["play"], "the test plays also with Sound and vibration off")
+    sd.close(); sdc.close()
+    sdc = b.new_context(viewport={"width": 390, "height": 844}); sdc.add_init_script(SND_STUB); sd = sdc.new_page(); sd.on("pageerror", lambda e: sde.append(str(e))); sd.goto(URL)
+    sd.evaluate(SWK, True); sd.evaluate("() => { state.active = null; save(true); ui.stack = []; go('settings'); }"); setgo(sd, "setTraining"); sd.locator("#restSoundTest").click(); sd.wait_for_timeout(400); s7 = sd.evaluate(SND)
+    check(len(s7["osc"]) == 3 and s7["type"][:1] == ["playback"] and s7["vib"] == ["200,100,200"], f"and on a phone with Web Audio and the Audio Session API, the test plays the three beeps there ({s7['osc']}, {s7['type']})")
+    check(sde == [], f"no errors in the rest sound {sde[:2]}"); sdc.close()
     b.close()
 
 srv.shutdown()

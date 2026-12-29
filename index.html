@@ -2600,6 +2600,12 @@ html:not([data-theme="light"]) .numpad .pk:active,html:not([data-theme="light"])
 #restfull .rfnext .rfn2{font-size:14px;color:var(--ink2)}
 #restfull .rfnext .rfn2:empty{display:none}
 #restfull .btn{margin:auto 0 max(24px,calc(env(safe-area-inset-bottom) + 8px));height:56px;border-radius:28px;font-size:17px;font-weight:700;flex:none}
+#restfull.over .rfarc{stroke:var(--up);transition:stroke-dashoffset .5s ease-out,stroke .3s}
+#restfull.over .rft{color:var(--up)}
+#restfull.over .rfbtns{visibility:hidden}
+@media (prefers-reduced-motion:reduce){#restfull.over .rfarc{transition:none}}
+.sx .sxtest{flex:none;height:32px;padding:0 12px;border:0;border-radius:16px;background:var(--fill2);color:var(--fg);font-size:14px;font-weight:600;white-space:nowrap}
+.sx .sxtest:active{opacity:.6}
 @media (max-height:700px){#restfull .rft{margin-top:8px}#restfull .rfring{margin-top:16px;width:min(240px,calc(100vw - 80px))}#restfull .rfbtns,#restfull .rfnext{margin-top:16px}#restfull .rfc b{font-size:56px}}
 #restbar{cursor:pointer}
 #restbar .restopen{display:block;text-align:left;padding:0;min-width:0}
@@ -3864,6 +3870,46 @@ html[data-theme="light"]{--faint:#6E6E73}
 @media (max-width:359px){.fftiles b{font-size:18px}}
 .fftiles .pr b{color:#1f8a4c}html:not([data-theme="light"]) .fftiles .pr b{color:var(--up)}
 /* ==== END streak screen ==== */
+/* ==== 0.70: milestone moments (streak_B Ugerækken, count_B Klippet, goal_A Ringen lukker); drawn from one clock in JS (FIN_MS) ==== */
+.ffs.ffmsh{isolation:isolate}
+.ffmsl{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.ffmsglow{position:absolute;border-radius:50%;pointer-events:none;opacity:0}
+.ffmswave{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.ffms{position:relative;flex:none;width:100%;text-align:center}
+.ffms>*{position:absolute;will-change:transform,opacity}
+.ffs-streak .kstr .ffnum.roll>span{animation-delay:var(--rd,.6s)} /* the card's own streak lands with the stamp */
+.ffms-st{height:220px;margin-top:24px}
+.ffsbmk{left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#FF9F2E;color:#000;display:flex;align-items:center;justify-content:center;opacity:0}
+.ffsbmk svg{width:14px;height:14px}
+.ffsbmk.sm{width:16px;height:16px;margin:-8px 0 0 -8px}
+.ffsbmk.xs{width:12px;height:12px;margin:-6px 0 0 -6px}
+.ffsbmk.now{box-shadow:0 0 0 4px rgba(255,159,46,.25)}
+.ffsbmed{left:50%;top:6px;width:136px;height:136px;margin-left:-68px;border-radius:50%;border:5px solid var(--c1);background:var(--c0);color:var(--c1);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+.ffsbmed svg{width:22px;height:28px;margin-bottom:-2px}
+.ffsbmed b{font-size:48px;line-height:50px;font-weight:800;letter-spacing:-.02em}
+.ffsbmed span{font-size:14px;line-height:16px;font-weight:700}
+.ffsblab,.ffcblab,.ffgattl{left:0;right:0;margin:0;text-align:center;color:var(--fg);opacity:0}
+.ffsbline,.ffcbline,.ffgasub,.ffgacnt{left:0;right:0;text-align:center;opacity:0}
+.ffsblab{top:158px;font-size:22px;line-height:28px;font-weight:800}
+.ffsbline{top:190px;font-size:15px;line-height:20px;color:var(--muted)}
+.ffms-ct{height:216px;margin-top:26px}
+#ffVolPct+.ffms-ct{margin-top:14px}
+.ffcbslot{left:50%;top:8px;width:140px;height:140px;margin-left:-70px;border-radius:50%;border:3px dashed var(--raised2);box-sizing:border-box;opacity:0} /* the place, as a stamp not earned yet */
+.ffcbst{left:50%;top:8px;width:140px;height:140px;margin-left:-70px;border-radius:50%;border:5px solid var(--c1);background:var(--c0);color:var(--c1);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform-origin:50% 50%}
+.ffcbst::before{content:'';position:absolute;inset:6px;border-radius:50%;border:1.5px solid currentColor;opacity:.45}
+.ffcbst b{font-size:46px;line-height:48px;font-weight:800;letter-spacing:-.02em}
+.ffcbst.long b{font-size:34px;line-height:40px}
+.ffcbst span{font-size:14px;line-height:16px;font-weight:700}
+.ffcblab{top:166px;font-size:17px;line-height:22px;font-weight:700}
+.ffcbline{top:192px;font-size:14px;line-height:18px;color:var(--muted)}
+.ffms-gl{height:318px;margin-top:36px;opacity:0}
+.ffgasvg{left:0;top:0;overflow:visible}
+.ffgacnt{font-size:15px;line-height:20px;color:var(--muted);opacity:1}
+.ffgattl{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-.01em}
+.ffgasub{font-size:15px;line-height:20px;color:var(--ink2)}
+.ffs-streak.ffmstight .ffbig{margin-top:8px}.ffs-streak.ffmstight .ffticket{max-width:270px}.ffs-streak.ffmstight .ffms-st{margin-top:12px} /* a short phone */
+.ffs-nums.ffmstight .ffbig{margin-top:8px}.ffs-nums.ffmstight .ffsub2,.ffs-nums.ffmstight #ffVolPct{display:none}.ffs-nums.ffmstight .ffnums{margin-top:16px}.ffs-nums.ffmstight .ffn{padding:10px 8px}.ffs-nums.ffmstight .ffms-ct{margin-top:12px}
+/* ==== END milestone moments ==== */
 .ffbadges{text-align:center;margin-top:40px}.ffbadges .ffline{margin-top:14px}.ffbadges .ffsub2{margin-top:6px}
 .ffbgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 10px;margin-top:28px}.ffbgrid>.ffbadge{width:calc((100% - 20px) / 3)}.ffbgrid.one{margin-top:36px}.ffbgrid.one>.ffbadge{width:100%}.ffbgrid.many{gap:12px 10px}
 @media (max-height:700px){.ffbadges{margin-top:12px}.ffbgrid.many{zoom:.82;margin-top:16px}.ffbadges .ffbig{font-size:30px;line-height:34px}}
@@ -3935,6 +3981,7 @@ body:has(#finFx) .backdrop{z-index:65} /* a sheet on top of the finish screens: 
 .whorow{display:flex;align-items:center;gap:12px;min-height:56px}.whorow .whol{flex:1 1 auto;min-width:0;font-size:15px;line-height:1.3}
 .whorow .wseg{flex:0 0 auto;width:auto;margin:0}.whorow .wseg button{padding:0 10px;min-height:36px;font-size:13px;white-space:nowrap}.whorow .wseg button[disabled]{opacity:.35}
 @media (max-width:359px){.whorow{flex-wrap:wrap;gap:6px;padding-top:8px;padding-bottom:8px}.whorow .wseg{width:100%}.whorow .wseg button{flex:1}}
+:where(.recaprow.rccard){--cbg:#000;--cfg:#fff;--csub:#AEAEB2} /* 0.70: the card defaults, so light mode keeps white text on cards like Supernova */
 .home .recaprow.rccard{border:0;background:var(--cbg);color:var(--cfg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);overflow:hidden;aspect-ratio:auto;max-width:none;width:auto;display:flex;border-radius:16px}
 .home .recaprow.rccard .rct{color:var(--cfg);text-shadow:0 1px 2px rgba(0,0,0,.25)}.home .recaprow.rccard :is(.rcn,.rcx,.rcmain>svg){color:var(--cfg);opacity:.85}
 .home .recaprow.rccard .rcn{font-weight:600}
@@ -4105,6 +4152,67 @@ html:not([data-theme="light"]) .kgal .kgin .kc.kface{box-shadow:0 30px 70px rgba
 .ffheadp span{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .ffreplay{height:44px;padding:0 8px;font-size:15px;font-weight:600;color:var(--fg);flex:none;white-space:nowrap}
 /* ==== END an-finish ==== */
+/* ==== SECTION rankup (0.70, draft A Orbit-lås) ==== */
+/* a rank up after a workout: the big emblem in the middle with its glow and ring, the name under it, other rank ups as rows below */
+.rkufx{display:flex;flex-direction:column;align-items:center;text-align:center}
+.rkufx>*{position:relative}
+.rkutop{margin:80px 0 0;font-size:20px;line-height:26px;font-weight:700;color:var(--fg)}
+.rkufx.many .rkutop{margin-top:42px;font-size:15px;line-height:20px;font-weight:600;color:var(--muted)}
+.rkuorb{--S:200px;width:var(--S);height:var(--S);flex:none;margin-top:96px}
+.rkufx.many .rkuorb{margin-top:75px}
+.rkuglow{position:absolute;left:calc(var(--S) * -.75);top:calc(var(--S) * -.75);width:calc(var(--S) * 2.5);height:calc(var(--S) * 2.5);border-radius:50%;pointer-events:none;opacity:.55}
+.rkuwave{position:absolute;left:calc(var(--S) * -.7);top:calc(var(--S) * -.7);pointer-events:none;overflow:visible}
+.rkuhero{position:relative;width:100%;height:100%;transform-origin:50% 50%}
+.rkuhero svg{display:block;overflow:visible}
+.rkutxt{margin-top:44px;display:flex;flex-direction:column;align-items:center}
+.rkufx.many .rkutxt{margin-top:20px}
+.rkulab{font-size:15px;line-height:20px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.rkuttl{font-size:36px;line-height:42px;font-weight:800;letter-spacing:-.01em}
+.rkufx.many .rkuttl{font-size:32px}
+.rkuline{margin-top:6px;font-size:15px;line-height:20px;color:var(--muted)}
+.rkurows{margin-top:24px;width:100%;display:flex;flex-direction:column;gap:10px}
+.rkurow{height:72px;display:flex;align-items:center;gap:14px;padding:0 16px 0 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-align:left}
+.rkuro{position:relative;width:44px;height:44px;flex:none}
+.rkuro>svg.orbit{display:block;overflow:visible;position:relative;z-index:1}
+.rkurwave{position:absolute;left:-38px;top:-38px;pointer-events:none;overflow:visible}
+.rkum{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rkum b{font-size:16px;line-height:20px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkum span{font-size:13px;line-height:17px;color:var(--muted)}
+.rkurn{font-size:15px;font-weight:700;white-space:nowrap;transform-origin:100% 50%}
+.rkumore{margin:12px 0 0;font-size:15px;color:var(--muted)}
+@media (max-height:700px){.rkutop{margin-top:24px}.rkufx.many .rkutop{margin-top:12px}.rkuorb{margin-top:48px}.rkufx.many .rkuorb{margin-top:32px}.rkutxt{margin-top:28px}.rkurows{margin-top:16px;gap:8px}}
+/* ==== END rankup ==== */
+/* ==== SECTION deck (0.70) ==== */
+/* a new card (draft C, Bunken): the hand, the deck, the deal. deckDraw moves it; the tops are the draft's, from the safe area (47 there) */
+.kdeck{position:absolute;inset:0;pointer-events:none;--kdt:96px;--kdc:271px}
+.kdscene{position:absolute;inset:0;perspective:1200px}
+.kdslot{position:absolute;left:20px;right:20px;top:calc(env(safe-area-inset-top) + var(--kdc));max-width:350px;margin:0 auto;aspect-ratio:350/214;transform-style:preserve-3d;will-change:transform,opacity}
+.kdslot .kc{max-width:none;margin:0;box-shadow:0 1px 2px rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.35)}
+html[data-theme="light"] .kdslot .kc{box-shadow:0 1px 2px rgba(0,0,0,.14),0 6px 16px rgba(0,0,0,.16)}
+html:not([data-theme="light"]) .kdfan .kc:is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.kc17,.kc18,.kc19){box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 6px 16px rgba(0,0,0,.5)}
+.kdfan{transform-origin:50% 150%;opacity:0}
+.kddeal{z-index:5;opacity:0}
+.kdflip,.kdtilt{position:absolute;inset:0;transform-style:preserve-3d}
+.kdface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.kdface.kdff{transform:rotateY(180deg)}
+.kdshd{position:absolute;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(var(--kg,160,165,175),.34),rgba(var(--kg,160,165,175),0));filter:blur(10px);will-change:transform,opacity}
+html[data-theme="light"] .kdshd{background:radial-gradient(closest-side,rgba(0,0,0,.42),rgba(0,0,0,0))}
+.kdspec,.kdtint{position:absolute;inset:0;border-radius:6.286% / 10.28%;pointer-events:none;opacity:0}
+.kdspec{background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 62%);background-size:300% 100%;background-repeat:no-repeat}
+.kdtint{background:#000}
+.kdcapt{position:absolute;left:24px;right:24px;margin:0;text-align:center;font-size:15px;line-height:20px;color:var(--muted);opacity:0;z-index:2}
+.kdcapt b{color:var(--fg);font-weight:700}
+.kdt{position:absolute;left:24px;right:24px;top:calc(env(safe-area-inset-top) + var(--kdt));text-align:center;z-index:2;opacity:0}
+.kdh{margin:0;font-size:min(34px,8.8vw);line-height:38px;font-weight:800;letter-spacing:-.01em}
+.kdt p{margin:6px 0 0;font-size:16px;line-height:22px;color:var(--ink2)}
+.kdlate{position:absolute;left:24px;right:24px;text-align:center;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:20px;color:var(--ink2);z-index:2;opacity:0}
+.kdlate b{font-size:17px;line-height:22px;color:var(--fg);font-weight:700}
+/* the punch and the count are drawn by deckDraw, not by the card screen's keyframes */
+.kdeck :is(.ktool,.khole,.kburst,.kchad,.kcnt2>span,.kctail>span){animation:none!important}
+.kctail{display:inline-grid;overflow:hidden;vertical-align:bottom}.kctail>span{grid-area:1/1}
+@media (max-height:700px){.kdeck{--kdt:80px;--kdc:236px}}
+@media (max-height:620px){.kdeck{--kdt:66px;--kdc:184px}}
+/* ==== END deck ==== */
 </style>
 </head>
 <body>
@@ -4140,7 +4248,7 @@ window.__splT = performance.now();
 <section id="restfull" hidden role="dialog" aria-modal="false" aria-label="Rest">
   <div class="rfgrab" aria-hidden="true"></div>
   <div class="rftop"><span id="rfName"></span><button data-act="restHide" id="rfHide">Hide</button></div>
-  <h2 class="rft">Rest</h2>
+  <h2 class="rft" aria-live="polite">Rest</h2>
   <div class="rfpr" id="rfPr" hidden aria-live="polite"></div>
   <div class="rfring"><svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="118" class="rfbg"/><circle cx="140" cy="140" r="118" class="rfarc" id="rfArc"/><circle cx="140" cy="140" r="78" class="rfin"/></svg>
     <div class="rfc"><b id="rfTime" role="timer">0:00</b><span id="rfOf"></span></div></div>
@@ -5280,19 +5388,91 @@ function plateOutHtml(total, bar) {
     <div class="small ${p.short ? 'danger' : 'muted'}" id="plateNote">${p.short ? L(`Closest: ${fmtNum(p.loaded)} kg (${fmtNum(p.short)} kg short)`, `Tættest på: ${fmtNum(p.loaded)} kg (mangler ${fmtNum(p.short)} kg)`) : L(`Per side · ${fmtNum(p.loaded)} kg in total`, `Pr. side · ${fmtNum(p.loaded)} kg i alt`)}</div>`;
 }
 
-/* ---------- sound when rest ends ---------- */
+/* ---------- sound when rest ends ----------
+   0.70: three short beeps, 880 Hz, 0.12 s each, at 0, 0.25 and 0.5 s, now with a 5 ms fade in and out (no clicks) and a little louder.
+   Why it was rarely heard on iPhone, and what is done about each:
+   - iOS plays Web Audio as "ambient" sound, which the ring/silent switch mutes. The Audio Session API (Safari 16.4+) can say "playback",
+     the only type that sounds with the switch on ("transient" and "ambient" are mixable, and on iOS mixable means muted by the switch).
+     "playback" does not mix, so music from another app pauses: it is set just for the beeps and back to "auto" a second later,
+     with the context suspended, so iOS can let the music go on.
+   - An AudioContext only starts in a tap, and iOS suspends it (or marks it "interrupted") when the app goes to the background.
+     It is made and woken on taps in a workout, and woken again when the app comes back (visibilitychange, pageshow).
+   - If the context is missing or does not run, the same beeps play from a short WAV in an <audio> element, which plays through
+     the silent switch too; it is unlocked once in a tap, so it may play later without one. Old iPhones without the Audio Session API use it always.
+   - In the background or with the screen locked the phone stops the timer: nothing can sound then. Coming back within REST_LATE still beeps. */
 let actx = null;
-function initAudio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { actx = null; } }
-function restDoneAlert() {
-  if (!state.settings.rest.sound) return;
-  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* not supported */ }
-  if (!actx) return;
-  [0, 0.25, 0.5].forEach((t) => {
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(actx.destination);
-    o.start(actx.currentTime + t); o.stop(actx.currentTime + t + 0.12);
+const REST_LATE = 5000; // back later than this after the rest ended: no beeps, it would only startle
+const BEEP = { f: 880, len: 0.12, at: [0, 0.25, 0.5], gain: 0.15, fade: 0.005 };
+const AUD = { el: null, elOk: false, idle: 0, loud: 0 };
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function initAudio() {
+  try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running' && actx.state !== 'closed') { const p = actx.resume(); if (p && p.catch) p.catch(() => {}); } }
+  catch (e) { actx = null; }
+  audioIdle();
+}
+// with the Audio Session API (iPhone, Safari) the context is suspended when quiet, so it never holds on to the phone's audio
+function audioIdle(ms = 2000) {
+  clearTimeout(AUD.idle); if (!navigator.audioSession) return;
+  AUD.idle = setTimeout(() => { try { if (actx && actx.state === 'running') { const p = actx.suspend(); if (p && p.catch) p.catch(() => {}); } } catch (e) { /* gone */ } }, ms);
+}
+function beepWav() { // the same three beeps as a 16 kHz WAV, for the <audio> element
+  const sr = 16000, n = Math.round((BEEP.at[BEEP.at.length - 1] + BEEP.len + 0.02) * sr), b = new DataView(new ArrayBuffer(44 + n * 2));
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); str(36, 'data'); b.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr; let v = 0;
+    BEEP.at.forEach((s) => { const u = t - s; if (u >= 0 && u < BEEP.len) v = Math.sin(2 * Math.PI * BEEP.f * u) * BEEP.gain * Math.min(1, u / BEEP.fade, (BEEP.len - u) / BEEP.fade); });
+    b.setInt16(44 + i * 2, Math.round(v * 32767), true);
+  }
+  let s = ''; const u8 = new Uint8Array(b.buffer); for (let i = 0; i < u8.length; i += 4096) s += String.fromCharCode.apply(null, u8.subarray(i, i + 4096));
+  return 'data:audio/wav;base64,' + btoa(s);
+}
+function beepEl() { if (!AUD.el) { try { AUD.el = new Audio(beepWav()); AUD.el.preload = 'auto'; } catch (e) { AUD.el = null; } } return AUD.el; }
+function audioUnlock() { // in a tap: wake the context, and play the <audio> element once without sound, so it may play later without a tap
+  initAudio();
+  if (AUD.elOk) return; const el = beepEl(); if (!el) return;
+  try { el.muted = true; const p = el.play(); const done = () => { if (!el.muted) return; try { el.pause(); el.currentTime = 0; } catch (e) { /* not loaded */ } el.muted = false; }; // unmuted meanwhile: real beeps, let them play
+    if (p && p.then) p.then(() => { AUD.elOk = true; done(); }, done); else { AUD.elOk = true; done(); } } catch (e) { el.muted = false; }
+}
+function beepWA(c) {
+  const t0 = c.currentTime + 0.03;
+  BEEP.at.forEach((t) => {
+    const o = c.createOscillator(), g = c.createGain(), a = t0 + t, z = a + BEEP.len;
+    o.frequency.value = BEEP.f; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(BEEP.gain, a + BEEP.fade);
+    g.gain.setValueAtTime(BEEP.gain, z - BEEP.fade); g.gain.linearRampToValueAtTime(0, z);
+    o.connect(g); g.connect(c.destination); o.start(a); o.stop(z + 0.01);
   });
 }
+function beepHtml() {
+  const el = beepEl(); if (!el) return;
+  try { el.muted = false; el.currentTime = 0; const p = el.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* not allowed without a tap */ }
+}
+function restBeep() {
+  const S = navigator.audioSession;
+  if (S) { try { S.type = 'playback'; } catch (e) { /* not allowed here */ } clearTimeout(AUD.loud); AUD.loud = setTimeout(() => { try { S.type = 'auto'; } catch (e) { /* gone */ } }, 1500); }
+  audioIdle(1500);
+  const c = actx;
+  if (!c || c.state === 'closed' || (!S && isIOS())) { beepHtml(); return; } // no context, or an iPhone that cannot get past the silent switch with Web Audio
+  if (c.state === 'running') { beepWA(c); return; }
+  let done = false; const go = () => { if (done) return; done = true; if (c.state === 'running') beepWA(c); else beepHtml(); audioIdle(1500); };
+  try { const p = c.resume(); if (p && p.then) p.then(go, go); } catch (e) { go(); }
+  setTimeout(go, 300); // still suspended or interrupted: the <audio> element plays the same beeps
+}
+function restDoneAlert(test) {
+  if (!state.settings.rest.sound && !test) return;
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* not supported */ }
+  restBeep();
+}
+// a tap in a workout (or on Start) unlocks the sound; coming back to the app wakes it again
+document.addEventListener('click', (ev) => {
+  if (!state || !state.settings || !state.settings.rest.sound) return;
+  const b = ev.target && ev.target.closest && ev.target.closest('[data-act]'), k = b ? b.dataset.act : '';
+  if (state.active || ui.screen === 'workout' || /^(start|resume|begin|quick|empty)/i.test(k)) audioUnlock();
+}, true);
+const audioWake = () => { if (!document.hidden && actx && actx.state !== 'running' && actx.state !== 'closed' && state && state.active) initAudio(); };
+document.addEventListener('visibilitychange', audioWake);
+window.addEventListener('pageshow', audioWake);
 
 /* ============================================================
    VIEWS
@@ -8828,7 +9008,7 @@ function vSummary() {
   const g = state.goal;
   const w = state.history.find((x) => x.id === S.id);
   const goalHitNow = g && S.goalNow >= g.count;
-  if (goalHitNow && S.goalNow === g.count && !S.celebrated) { S.celebrated = true; S.celebrate = true; setTimeout(() => { confetti(); fanfare(); }, 250); }
+  if (goalHitNow && S.goalNow === g.count && !S.celebrated) { S.celebrated = true; S.celebrate = true; } // 0.70: no confetti or fanfare any more; the goal moment on the finish screens celebrates it
   let head;
   if (S.prs.length >= 2) head = L('Record day', 'Rekorddag');
   else if (S.prs.length === 1) head = L('New PR', 'Ny PR');
@@ -9035,7 +9215,7 @@ const MOTIONS = () => [['on', L('On', 'Til')], ['less', L('Reduced', 'Reduceret'
 function vSetLook() { const s = state.settings; return setPage('setLook', `${sxH('Light or dark', 'Lys eller mørk')}<div id="appearance"><div class="seg" role="group" aria-label="${L('Appearance', 'Udseende')}">${[['dark', L('Dark', 'Mørk')], ['light', L('Light', 'Lys')], ['auto', L('Automatic', 'Automatisk')]].map(([v, l]) => `<button data-act="setTheme" data-v="${v}" aria-pressed="${(s.theme || 'dark') === v}">${l}</button>`).join('')}</div>
       <p class="sxnote">${L('Automatic follows your phone’s light or dark mode', 'Automatisk følger telefonens lyse eller mørke tilstand')}</p></div>
     ${sxH('Animations', 'Animationer')}<div id="motionRow"><div class="seg" role="group" aria-label="${L('Animations', 'Animationer')}">${MOTIONS().map(([v, l]) => `<button data-act="setMotion" data-v="${v}" aria-pressed="${motionMode() === v}">${l}</button>`).join('')}</div>
-      <p class="sxnote">${{ on: L('Everything moves, also with Reduce Motion on', 'Alt bevæger sig, også med Reducer bevægelse slået til'), less: L('Screens fade, numbers do not count up, no confetti', 'Skærme toner, tal tæller ikke op, ingen konfetti'), system: L('Reduced when Reduce Motion is on', 'Reduceret, når Reducer bevægelse er slået til') }[motionMode()]}</p></div>`); }
+      <p class="sxnote">${{ on: L('Everything moves, also with Reduce Motion on', 'Alt bevæger sig, også med Reducer bevægelse slået til'), less: L('Screens fade, numbers do not count up, milestones just appear', 'Skærme toner, tal tæller ikke op, milepæle kommer bare frem'), system: L('Reduced when Reduce Motion is on', 'Reduceret, når Reducer bevægelse er slået til') }[motionMode()]}</p></div>`); }
 // each language is written in its own, and Settings shows it with a globe, so you can find back from the wrong one
 function vSetLang() { return setPage('setLang', `${sxH('App language', 'Appens sprog')}<div class="seg" id="langSeg" role="group" aria-label="Sprog / Language">${[['da', 'Dansk'], ['en', 'English']].map(([v, l]) => `<button data-act="setLang" data-v="${v}" lang="${v}" aria-pressed="${(DA() ? 'da' : 'en') === v}">${l}</button>`).join('')}</div>
       <p class="sxnote">${L('Exercises and ranks keep their English names', 'Øvelser og ranks beholder deres engelske navne')}</p>`); }
@@ -9044,13 +9224,13 @@ function vSetTraining() {
   const s = state.settings, R = s.rest;
   return setPage('setTraining', `${sxH('Rest timer', 'Pausetimer')}${sxG(`${sxRow({ t: L('Start after each set', 'Start efter hvert sæt'), sw: switchHtml(R.on, 'restOn', L('Start after each set', 'Start efter hvert sæt')) })}
       ${sxRow({ act: 'openRest', id: 'restDefaultRow', t: L('Default', 'Standard'), v: restTxt(R.secs) })}
-      ${sxRow({ t: L('Sound and vibration', 'Lyd og vibration'), sw: switchHtml(R.sound, 'restSound', L('Sound and vibration', 'Lyd og vibration')) })}`)}
+      ${sxRow({ id: 'restSoundRow', t: L('Sound and vibration', 'Lyd og vibration'), sw: `<button class="sxtest" data-act="restSoundTest" id="restSoundTest">${L('Test the sound', 'Test lyden')}</button>` + switchHtml(R.sound, 'restSound', L('Sound and vibration', 'Lyd og vibration')) })}`)}
     ${sxH('Logging', 'Logning')}${sxG(`${sxRow({ id: 'numpadRow', t: L('Number pad', 'Taltastatur'), s: L('In place of the keyboard in a workout', 'I stedet for tastaturet under træningen'), sw: switchHtml(padOn(), 'toggleNumpad', L('Number pad', 'Taltastatur')) })}
       ${sxRow({ id: 'awakeRow', t: L('Keep the screen on', 'Hold skærmen tændt'), s: awakeCan() ? L('In a workout, so you see the rest timer', 'Under træningen, så du kan se pausetimeren') : L('Not on this phone. iPhone needs iOS 18.4', 'Ikke på denne telefon. iPhone kræver iOS 18.4'), sw: switchHtml(awakeOn(), 'toggleAwake', L('Keep the screen on', 'Hold skærmen tændt')) })}
       ${sxRow({ t: 'Apple Health', s: L('Works in the iPhone app', 'Virker i iPhone-appen'), sw: switchHtml(s.health, 'toggleHealth', 'Apple Health') })}`)}
     ${sxH('Rest', 'Hvile')}${sxG(sxRow({ id: 'recWarnRow', t: L('Warn when muscles need rest', 'Advar, når muskler skal hvile'), s: L('Before a workout whose muscles are not fully recovered', 'Før en træning, hvis muskler ikke er helt restituerede'), sw: switchHtml(s.recWarn !== false, 'toggleRecWarn', L('Warn when muscles need rest', 'Advar, når muskler skal hvile')) }))}
     ${sxH('Pause', 'Pause')}${sxG(sxRow({ act: 'openPause', id: 'pauseRow', t: L('Holiday, ill or injured', 'Ferie, syg eller skadet'), v: pauseNow() ? L('On', 'Til') : '' }))}
-    ${sxH('Fun', 'Sjov')}${sxG(`${sxRow({ t: L('Celebrations', 'Fejringer'), s: L('Confetti and a short fanfare at a goal', 'Konfetti og en kort fanfare ved et mål'), sw: switchHtml(s.fx !== false, 'toggleFx', L('Celebrations', 'Fejringer')) })}
+    ${sxH('Fun', 'Sjov')}${sxG(`${sxRow({ t: L('Celebrations', 'Fejringer'), s: L('A short vibration when a goal or a milestone locks', 'En kort vibration, når et mål eller en milepæl låser'), sw: switchHtml(s.fx !== false, 'toggleFx', L('Celebrations', 'Fejringer')) })}
       ${sxRow({ id: 'punchRow', t: L('Punch on the card', 'Klip i kortet'), s: L('The card animation after each workout', 'Kortets animation efter hver træning'), sw: switchHtml(s.punch !== false, 'togglePunch', L('Punch on the card', 'Klip i kortet')) })}
       ${sxRow({ act: 'openSet', attrs: ' data-p="setLook"', t: L('Animations', 'Animationer'), v: MOTIONS().find(([v]) => v === motionMode())[1] })}`)}`);
 }
@@ -9407,8 +9587,8 @@ const FAQ = {
       'Your KAJZEN card with this card’s punches, your next workout as a ticket with the body parts it trains and a Start workout button, and your own goals. The exercises are in the split.',
       'Dit KAJZEN-kort med kortets klip, din næste træning som en billet med de kropsdele, den træner, og en Start træning-knap, og dine egne mål. Øvelserne står i splittet.'],
     ['What is the KAJZEN card?', 'Hvad er KAJZEN-kortet?',
-      'Your member card. The front shows your card’s family and step, your rank, name, workouts, member since and streak. The back is a punch card: a day you train is one punch, also if you train twice that day, and a full card is followed by the next one, each with its own pattern: 19 cards from Black to Galaxy. The first three cards take 5, 10 and 15 punches, and after that every family takes 10, 15 and 20. Cosmos is the hard one: 30, 40 and 50. At four workouts a week a new card comes every two to five weeks, Cosmos starts after about a year, and Galaxy comes after about a year and a half. After Galaxy every 30 more adds a star.',
-      'Dit medlemskort. Forsiden viser dit korts familie og trin, din rank, dit navn, træninger, medlem siden og streak. Bagsiden er et klippekort: en dag, du træner, er ét klip, også hvis du træner to gange den dag, og efter et fuldt kort kommer det næste, hvert med sit eget mønster: 19 kort fra Sort til Galakse. De første tre kort tager 5, 10 og 15 klip, og derefter tager hver familie 10, 15 og 20. Kosmos er den svære: 30, 40 og 50. Med fire træninger om ugen kommer der et nyt kort hver anden til femte uge, Kosmos begynder efter cirka et år, og Galakse kommer efter cirka halvandet år. Efter Galakse giver hvert 30. klip en stjerne.'],
+      'Your member card. The front shows your card’s family and step, your rank, name, workouts, member since and streak. The back is a punch card: a day you train is one punch, also if you train twice that day, and a full card is followed by the next one, each with its own pattern: 19 cards from Black to Galaxy. When a workout fills your card, your cards from Black fan out like a hand, close into a deck, and the next card is dealt from it. The first three cards take 5, 10 and 15 punches, and after that every family takes 10, 15 and 20. Cosmos is the hard one: 30, 40 and 50. At four workouts a week a new card comes every two to five weeks, Cosmos starts after about a year, and Galaxy comes after about a year and a half. After Galaxy every 30 more adds a star.',
+      'Dit medlemskort. Forsiden viser dit korts familie og trin, din rank, dit navn, træninger, medlem siden og streak. Bagsiden er et klippekort: en dag, du træner, er ét klip, også hvis du træner to gange den dag, og efter et fuldt kort kommer det næste, hvert med sit eget mønster: 19 kort fra Sort til Galakse. Når en træning fylder dit kort, folder dine kort fra Sort sig ud som en hånd, samles til en bunke, og det næste kort gives fra den. De første tre kort tager 5, 10 og 15 klip, og derefter tager hver familie 10, 15 og 20. Kosmos er den svære: 30, 40 og 50. Med fire træninger om ugen kommer der et nyt kort hver anden til femte uge, Kosmos begynder efter cirka et år, og Galakse kommer efter cirka halvandet år. Efter Galakse giver hvert 30. klip en stjerne.'],
     ['What are the card families?', 'Hvad er kortfamilierne?',
       'The 19 cards sit in six families of three, like Iron I to III in a ranked game: Start (Black, Graphite, Steel), Club (Navy, Forest, Bordeaux), Metal (Copper, Chrome, Pearl), Night (Carbon, Obsidian, Eclipse), Gem (Sapphire, Emerald, Ruby) and Cosmos (Aurora, Nebula, Supernova). On the front, the family and its step stand under KAJZEN, for example GEM I, with three small marks filled up to your step. The third card of a family promotes you to the next one. Galaxy is the top, one card with no steps, from 330 punches. Achievements shows the whole ladder: tap a card to see it with your name.',
       'De 19 kort er delt i seks familier af tre, som Iron I til III i et ranked spil: Start (Sort, Grafit, Stål), Klub (Marine, Skov, Bordeaux), Metal (Kobber, Krom, Perle), Nat (Karbon, Obsidian, Formørkelse), Ædelsten (Safir, Smaragd, Rubin) og Kosmos (Nordlys, Tåge, Supernova). På forsiden står familien og trinnet under KAJZEN, fx GEM I, med tre små streger fyldt op til dit trin. Det tredje kort i en familie rykker dig op i den næste. Galakse er toppen, ét kort uden trin, fra 330 klip. Præstationer viser hele stigen: tryk på et kort for at se det med dit navn.'],
@@ -9443,22 +9623,22 @@ const FAQ = {
       'Yes, through your calendar. When the app knows your usual days, you can add a weekly event for each of them with an alert 30 minutes before. Find it under Training pattern or Settings › Notifications. If your habits change, delete the old events in your calendar and add them again.',
       'Ja, gennem din kalender. Når appen kender dine faste dage, kan du lægge en ugentlig begivenhed ind for hver af dem med en besked 30 minutter før. Find det under Træningsmønster eller Indstillinger › Notifikationer. Ændrer dine vaner sig, så slet de gamle begivenheder i kalenderen, og læg dem ind igen.'],
     ['How does the streak work?', 'Hvordan virker streaken?',
-      'It counts how many weeks in a row you have done at least one workout. Weeks run from Monday to Sunday. Your training goal has nothing to do with it. A week with a pause and no workout is skipped. The streak is on your card, and your best one is in the menu on Today.',
-      'Den tæller, hvor mange uger i træk du har trænet mindst én gang. Ugen går fra mandag til søndag. Dit træningsmål har intet med den at gøre. En uge med pause og uden træning bliver sprunget over. Streaken står på dit kort, og din bedste står i menuen på I dag.'],
+      'It counts how many weeks in a row you have done at least one workout. Weeks run from Monday to Sunday. Your training goal has nothing to do with it. A week with a pause and no workout is skipped. The streak is on your card, and your best one is in the menu on Today. At 10, 25, 52 and 100 weeks in a row, the streak screen after the workout celebrates it with a stamp.',
+      'Den tæller, hvor mange uger i træk du har trænet mindst én gang. Ugen går fra mandag til søndag. Dit træningsmål har intet med den at gøre. En uge med pause og uden træning bliver sprunget over. Streaken står på dit kort, og din bedste står i menuen på I dag. Ved 10, 25, 52 og 100 uger i træk fejrer streak-skærmen efter træningen det med et stempel.'],
     ['Can I train another day than the one shown?', 'Kan jeg træne en anden dag end den viste?',
       'Yes. Tap Choose another day. To switch split, tap the split’s name on the card.',
       'Ja. Tryk Vælg en anden dag. For at skifte split, tryk på splittets navn på kortet.']
   ],
   workout: [
     ['What does the number after a workout count?', 'Hvad tæller tallet efter en træning?',
-      'Every workout in your history, also the ones you imported. The bar shows how far you are to the next milestone. Delete a workout and it no longer counts.',
-      'Alle træninger i din historik, også dem du har importeret. Bjælken viser, hvor langt du er mod næste milepæl. Sletter du en træning, tæller den ikke med længere.'],
+      'Every workout in your history, also the ones you imported. The bar shows how far you are to the next milestone. When a workout lands on one (1, 5, 10, 25, 50, 75, 100 and so on), it is stamped in under Your numbers. Delete a workout and it no longer counts.',
+      'Alle træninger i din historik, også dem du har importeret. Bjælken viser, hvor langt du er mod næste milepæl. Når en træning lander på en (1, 5, 10, 25, 50, 75, 100 og så videre), bliver den stemplet ind under Dine tal. Sletter du en træning, tæller den ikke med længere.'],
     ['What happens when I start a workout?', 'Hvad sker der, når jeg starter en træning?',
       'Start workout on Today turns the button into a card reader. Your card turns to its punches, today’s spot gets a ring around it, and the card slides into the reader; the workout opens from its slot, and the clock runs from your tap. The ring shows that a workout is going. Nothing is punched yet: today’s punch comes when you finish and save the workout, so a discarded workout leaves no punch. Trained already today? Then the ring goes around today’s punch. With Reduced animations the workout just fades in.',
       'Start træning på I dag gør knappen til en kortlæser. Dit kort vender om til klippene, dagens plads får en ring om sig, og kortet glider ned i læseren; træningen åbner fra sprækken, og uret går fra dit tryk. Ringen viser, at en træning er i gang. Der bliver ikke klippet endnu: dagens klip kommer, når du afslutter og gemmer træningen, så en kasseret træning giver intet klip. Har du allerede trænet i dag, kommer ringen om dagens klip. Med Reducerede animationer toner træningen bare frem.'],
     ['What happens when I finish a workout?', 'Hvad sker der, når jeg afslutter en træning?',
-      'A few screens you tap through: Training finished, the punch on your card, your week with its stamps and your streak, any new records, the workout in numbers, and how much closer you got to your goals, with your streak under it. Tap anywhere or Continue for the next one, or Skip to go straight to the summary.',
-      'Et par skærme, du trykker dig igennem: Træning færdig, klippet i dit kort, din uge med stempler og din streak, eventuelle nye rekorder, træningen i tal, og hvor meget tættere du kom på dine mål, med din streak nedenunder. Tryk hvor som helst eller på Fortsæt for den næste, eller Spring over for at gå direkte til opsummeringen.'],
+'A few screens you tap through: Training finished, the punch on your card (when it fills the card, your cards fan out into a deck and the new one is dealt from it), your week with its stamps and your streak, any new records, any new ranks with the emblem locking in, any new achievements, the workout in numbers, and how much closer you got to your goals, with your streak under it. On a milestone, such as 10 weeks in a row, workout 100 or the workout that reaches your weekly goal, that screen gets its own moment, and a tap shows its end at once. An achievement the moment already celebrates is not shown again after it. Nothing goes on by itself: tap anywhere or Continue for the next one, or Skip to go straight to the summary. While a rank locks in or a new card is dealt, a tap shows the end first.',
+      'Et par skærme, du trykker dig igennem: Træning færdig, klippet i dit kort (fylder det kortet, folder dine kort sig ud til en bunke, og det nye gives fra den), din uge med stempler og din streak, eventuelle nye rekorder, eventuelle nye ranks, hvor emblemet låser på plads, eventuelle nye præstationer, træningen i tal, og hvor meget tættere du kom på dine mål, med din streak nedenunder. Ved en milepæl, som 10 uger i træk, træning 100 eller den træning, der når dit ugemål, får den skærm sit eget øjeblik, og et tryk viser slutningen med det samme. En præstation, som øjeblikket allerede fejrer, vises ikke igen bagefter. Intet går videre af sig selv: Tryk hvor som helst eller på Fortsæt for den næste, eller Spring over for at gå direkte til opsummeringen. Mens en rank låser på plads eller et nyt kort gives, viser et tryk først slutningen.'],
     ['How long should I rest after a workout?', 'Hvor længe skal jeg hvile efter en træning?',
       'When you finish, Rest before next time shows in hours how long each muscle you trained needs and when it is ready. It comes from your hard sets, what you are used to and rest left from earlier workouts. Muscles that only helped are there too, with half sets. Muscles you did not train are free to train.',
       'Når du er færdig, viser Hvile før næste gang i timer, hvor længe hver muskel du trænede skal hvile, og hvornår den er klar. Det kommer fra dine hårde sæt, hvad du er vant til, og hvile der mangler fra tidligere træninger. Muskler, der kun hjalp, er også med, med halve sæt. Muskler du ikke trænede, kan du træne frit.'],
@@ -9484,8 +9664,8 @@ const FAQ = {
       'In the ⋯ menu on each exercise, together with history, swapping the exercise, how to do it, the weight step, optional sets, moving it, warm-up sets and removing it. Swipe the menu down to close it.',
       'I ⋯-menuen på hver øvelse sammen med historik, byt øvelse, sådan gør du, vægtspring, valgfri sæt, flyt øvelse, opvarmningssæt og fjern øvelse. Swipe menuen ned for at lukke den.'],
     ['How do I change the rest timer?', 'Hvordan ændrer jeg pausetimeren?',
-      'It starts after each ticked set, 3 minutes by default and 1 minute after a warm-up. Change the times, the sound or turn it off under Settings › Training › Default, or tap the line with sets and rest under the exercise. Hide the big rest screen and the next rest comes as the small bar; tap the bar to get the big one back. After a new record the big screen comes up half a second later and says so; the rest still counts from the tick.',
-      'Den starter efter hvert afkrydset sæt, 3 minutter som standard og 1 minut efter opvarmning. Ret tiderne, lyden eller slå den fra under Indstillinger › Træning › Standard, eller tryk på linjen med sæt og pause under øvelsen. Skjuler du den store pauseskærm, kommer næste pause som den lille bar; tryk på baren for at få den store igen. Efter en ny rekord kommer den store skærm et halvt sekund senere og siger det; pausen tæller stadig fra fluebenet.'],
+      'It starts after each ticked set, 3 minutes by default and 1 minute after a warm-up. Change the times, the sound or turn it off under Settings › Training › Default, or tap the line with sets and rest under the exercise. Hide the big rest screen and the next rest comes as the small bar; tap the bar to get the big one back. After a new record the big screen comes up half a second later and says so; the rest still counts from the tick. When the rest is over, the phone beeps three times and the big screen says Rest is over. On iPhone the beeps sound with the silent switch on too, so music from another app may pause for a moment; iPhone web apps can’t vibrate, Android phones also vibrate. Try it with Test the sound next to Sound and vibration. With the screen locked or the app in the background the phone stops the timer, so it can only beep when you come back within a few seconds.',
+      'Den starter efter hvert afkrydset sæt, 3 minutter som standard og 1 minut efter opvarmning. Ret tiderne, lyden eller slå den fra under Indstillinger › Træning › Standard, eller tryk på linjen med sæt og pause under øvelsen. Skjuler du den store pauseskærm, kommer næste pause som den lille bar; tryk på baren for at få den store igen. Efter en ny rekord kommer den store skærm et halvt sekund senere og siger det; pausen tæller stadig fra fluebenet. Når pausen er slut, bipper telefonen tre gange, og den store skærm siger Pausen er slut. På iPhone lyder bippene også med lydløs-knappen slået til, så musik fra en anden app kan holde pause et øjeblik; webapps på iPhone kan ikke vibrere, Android-telefoner vibrerer også. Prøv det med Test lyden ved siden af Lyd og vibration. Med skærmen låst eller appen i baggrunden stopper telefonen timeren, så den kan kun bippe, når du kommer tilbage inden for få sekunder.'],
     ['The machine is taken. What do I do?', 'Maskinen er optaget. Hvad gør jeg?',
       'Tap ⋯ on the exercise and Swap exercise. You see up to six others for the same muscles, the ones you have done before first, with your last numbers. The new one takes the place and the sets that are left. Sets you have ticked stay under the old one. When you finish, you choose if your split should change too.',
       'Tryk på ⋯ på øvelsen og Byt øvelse. Du ser op til seks andre til de samme muskler, dem, du har lavet før, først, med dine sidste tal. Den nye tager pladsen og de sæt, der er tilbage. Sæt med flueben bliver stående under den gamle. Når du afslutter, vælger du, om dit split også skal ændres.'],
@@ -9557,8 +9737,8 @@ const FAQ = {
       'Your own numbers side by side: this week, month or year so far, the one before at the same point, all of it, and your best. It is there until the leaderboard has real people on it. Open it from Arena › Friends › See the friends leaderboard, and choose workouts, volume or streak.',
       'Dine egne tal ved siden af hinanden: denne uge, måned eller år til nu, den før på samme tid, hele den, og din bedste. Det er der, indtil ranglisten har rigtige mennesker på. Åbn det fra Arena › Venner › Se venneranglisten, og vælg træninger, volumen eller streak.'],
     ['How do ranks work?', 'Hvordan virker ranks?',
-      'Each lift gets a rank from your best set compared with your bodyweight: Iron, Bronze, Silver, Gold, Platinum, Diamond and Master, each with divisions 1 to 3, where 3 is best. Ranks need your sex and weight.',
-      'Hvert løft får en rank ud fra dit bedste sæt sammenlignet med din kropsvægt: Iron, Bronze, Silver, Gold, Platinum, Diamond og Master, hver med division 1 til 3, hvor 3 er bedst. Ranks kræver dit køn og din vægt.'],
+      'Each lift gets a rank from your best set compared with your bodyweight: Iron, Bronze, Silver, Gold, Platinum, Diamond and Master, each with divisions 1 to 3, where 3 is best. Ranks need your sex and weight. When a workout takes a lift to a new rank, it gets its own screen after the workout, and the summary lists it too.',
+      'Hvert løft får en rank ud fra dit bedste sæt sammenlignet med din kropsvægt: Iron, Bronze, Silver, Gold, Platinum, Diamond og Master, hver med division 1 til 3, hvor 3 er bedst. Ranks kræver dit køn og din vægt. Når en træning giver et løft en ny rank, får den sin egen skærm efter træningen, og opsummeringen viser den også.'],
     ['What is my overall rank?', 'Hvad er min samlede rank?',
       'The average of all your ranked lifts. It needs at least 3 ranked lifts and shows in the menu on Today (the menu button at the top left) and on your profile.',
       'Gennemsnittet af alle dine rankede løft. Den kræver mindst 3 rankede løft og står i menuen på I dag (menuknappen øverst til venstre) og på din profil.'],
@@ -9639,8 +9819,8 @@ const FAQ = {
       'Tap Workouts on your card, find it under Recent workouts and tap Edit workout. You can change the start, the minutes, weights, reps and set types, and add or remove sets and exercises.',
       'Tryk på Træninger på dit kort, find den under Seneste træninger, og tryk på Rediger træning. Du kan rette starten, minutterne, vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
     ['How do I unlock achievements?', 'Hvordan låser jeg præstationer op?',
-      'By training: workouts, streaks, records, tonnes lifted, cardio, early and late sessions, ranks, and a stamp for every new card up to Galaxy. Tap a badge to see what it takes and how close you are. The best ones show at the top of your profile. Tap them there to see all. Under the stamps, Cards shows all 19 cards by family.',
-      'Ved at træne: træninger, streaks, rekorder, tons løftet, cardio, tidlige og sene træninger, ranks og et stempel for hvert nyt kort op til Galakse. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. De bedste vises øverst på din profil. Tryk på dem der for at se alle. Under stemplerne viser Kort alle 19 kort efter familie.'],
+      'By training: workouts, streaks, records, tonnes lifted, cardio, early and late sessions, ranks, and a stamp for every new card up to Galaxy. Tap a badge to see what it takes and how close you are. New ones are stamped in after the workout, except one a milestone there already celebrates, such as 100 workouts. The best ones show at the top of your profile. Tap them there to see all. Under the stamps, Cards shows all 19 cards by family.',
+      'Ved at træne: træninger, streaks, rekorder, tons løftet, cardio, tidlige og sene træninger, ranks og et stempel for hvert nyt kort op til Galakse. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. Nye stemples ind efter træningen, undtagen en, som en milepæl der allerede fejrer, som 100 træninger. De bedste vises øverst på din profil. Tryk på dem der for at se alle. Under stemplerne viser Kort alle 19 kort efter familie.'],
     ['What are the badges under my bio?', 'Hvad er badgene under min bio?',
       'Your overall rank and your best achievements, best on the left. Tap them to see all. Turn them off for others under Settings › Privacy.',
       'Din samlede rank og dine bedste præstationer med den bedste til venstre. Tryk på dem for at se alle. Skjul dem for andre under Indstillinger › Privatliv.'],
@@ -9665,8 +9845,8 @@ const FAQ = {
       'Yes. Swipe left or right on Today, Splits, Arena or Profile to go to the tab next to it. On Profile a swipe to the left opens Analysis, and a swipe to the right goes back to Profile. On Today a swipe to the right opens the menu instead.',
       'Ja. Swipe til venstre eller højre på I dag, Splits, Arena eller Profil for at gå til fanen ved siden af. På Profil åbner et swipe til venstre Analyse, og et swipe til højre fører tilbage til Profil. På I dag åbner et swipe til højre menuen i stedet.'],
     ['Can I turn the animations down?', 'Kan jeg skrue ned for animationerne?',
-      'Yes. Go to Settings › Appearance › Animations. Reduced makes screens fade instead of sliding and leaves out confetti and counting numbers. Follow phone does the same when Reduce Motion is on in your phone’s settings.',
-      'Ja. Gå til Indstillinger › Udseende › Animationer. Reduceret får skærme til at tone i stedet for at glide og fjerner konfetti og tal, der tæller op. Følg telefonen gør det samme, når Reducer bevægelse er slået til i telefonens indstillinger.'],
+      'Yes. Go to Settings › Appearance › Animations. Reduced makes screens fade instead of sliding, leaves out counting numbers, and milestones just appear, without moving. Follow phone does the same when Reduce Motion is on in your phone’s settings.',
+      'Ja. Gå til Indstillinger › Udseende › Animationer. Reduceret får skærme til at tone i stedet for at glide, fjerner tal, der tæller op, og milepæle kommer bare frem uden at bevæge sig. Følg telefonen gør det samme, når Reducer bevægelse er slået til i telefonens indstillinger.'],
     ['Is there a light mode?', 'Er der en lys tilstand?',
       'Yes. Settings › Appearance: Dark, Light, or Automatic, which follows your phone’s light or dark mode.',
       'Ja. Indstillinger › Udseende: Mørk, Lys eller Automatisk, som følger telefonens lyse eller mørke tilstand.'],
@@ -10108,33 +10288,6 @@ function widgetSheetHtml() {
   const cur = state.settings.widgets || DEFAULT_WIDGETS;
   return `<h2 id="mt">Widgets</h2><p>${L('Pick up to four for your profile.', 'Vælg op til fire til din profil.')}</p><div class="list">${Object.entries(WIDGETS).map(([id, w]) => `<div class="row"><span>${esc(L(w.name[0], w.name[1]))}</span>${switchHtml(cur.includes(id), 'toggleWidget" data-w="' + id, L(w.name[0], w.name[1]))}</div>`).join('')}</div>
     <button class="btn" data-act="modalCancel">${L('Done', 'Færdig')}</button>`;
-}
-
-/* ---------- celebrating a reached weekly goal: confetti and a short fanfare ---------- */
-function fanfare() {
-  if (state.settings.fx === false) return;
-  try { if (navigator.vibrate) navigator.vibrate([30, 40, 30, 40, 80]); } catch (e) { /* not supported */ }
-  initAudio(); if (!actx) return;
-  [[523.25, 0], [659.25, 0.11], [783.99, 0.22], [1046.5, 0.33], [783.99, 0.5], [1046.5, 0.6]].forEach(([f, t], i) => {
-    const o = actx.createOscillator(), g = actx.createGain(); o.type = i > 3 ? 'square' : 'triangle'; o.frequency.value = f;
-    const at = actx.currentTime + t; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(i > 3 ? 0.05 : 0.12, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + (i === 5 ? 0.45 : 0.16));
-    o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + 0.5);
-  });
-}
-function confetti() {
-  if (state.settings.fx === false || calm()) return;
-  const c = document.createElement('canvas'); c.id = 'confetti'; c.setAttribute('aria-hidden', 'true');
-  c.style.cssText = 'position:fixed;inset:0;bottom:calc(0px - var(--vfix,0px));width:100%;height:calc(100% + var(--vfix,0px));pointer-events:none;z-index:40';
-  document.body.appendChild(c); const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const W = c.width = innerWidth * dpr, H = c.height = (innerHeight + vfix) * dpr; const ctx = c.getContext('2d');
-  const cols = ['#FFFFFF', '#EDEDEB', '#D8433A', '#2F6FD6', '#3E9B5F', '#C9A2F5'];
-  const P = Array.from({ length: 140 }, (_, i) => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35, vx: (Math.random() - 0.5) * 18 * dpr, vy: (-Math.random() * 16 - 6) * dpr, s: (4 + Math.random() * 6) * dpr, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length] }));
-  const t0 = performance.now();
-  (function frame(t) {
-    const k = (t - t0) / 2400; ctx.clearRect(0, 0, W, H);
-    P.forEach((p) => { p.vy += 0.45 * dpr; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); });
-    if (k < 1) requestAnimationFrame(frame); else c.remove();
-  })(t0);
 }
 
 /* ---------- notifications ----------
@@ -11355,8 +11508,16 @@ function vPrivacyPolicy() {
 const VERSION = '0.69';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
   ['0.70', '2026-12-28', 'Tobias', [
+    ['A streak of 10, 25, 52 or 100 weeks gets its own moment after the workout: a mark for each week flies in, this week last, and they gather into a big streak stamp that locks with a ring. 52 is a year in a row. Other weeks look as before', 'En streak på 10, 25, 52 eller 100 uger får sit eget øjeblik efter træningen: et mærke for hver uge flyver ind, denne uge sidst, og de samles til et stort streak-stempel, der låser med en ring. 52 er et år i træk. Andre uger ser ud som før'],
+    ['Workout 1, 5, 10, 25, 50, 100 and the counter’s other milestones are stamped in under Your numbers, in the colours of the workouts achievement, with the month, the total and the next milestone', 'Træning 1, 5, 10, 25, 50, 100 og tællerens andre milepæle bliver stemplet ind under Dine tal, i farverne fra præstationen for træninger, med måneden, det samlede antal og næste milepæl'],
+    ['The workout that reaches your weekly or monthly goal closes a ring: the last dot fills, the dots bend into a ring, and a tick is drawn in it', 'Den træning, der når dit ugemål eller månedsmål, lukker en ring: den sidste prik fyldes, prikkerne bøjer sig til en ring, og et flueben tegnes i den'],
+    ['An achievement a milestone already celebrates, such as 100 workouts or 52 weeks, is not stamped in a second time after the workout. It is still unlocked', 'En præstation, som en milepæl allerede fejrer, som 100 træninger eller 52 uger, bliver ikke stemplet ind en gang til efter træningen. Den er stadig låst op', 'o'],
+    ['No more confetti and fanfare when you reach your goal: the ring takes their place. Celebrations in Settings is now a short vibration when a goal or a milestone locks', 'Ikke mere konfetti og fanfare, når du når dit mål: ringen tager deres plads. Fejringer i Indstillinger er nu en kort vibration, når et mål eller en milepæl låser', 'o'],
     ['Starting a workout checks you in: Start workout turns into a card reader, your card turns to its punches and slides into it, today’s spot gets a ring, and the workout opens from the reader’s slot, lit in your card’s colour. The ring stays on your card while you train; the punch itself comes when the workout is saved. Resume workout does the same, a bit faster, and the torn ticket is gone', 'Når du starter en træning, tjekker du ind: Start træning bliver til en kortlæser, dit kort vender om til klippene og glider ned i den, dagens plads får en ring, og træningen åbner fra læserens sprække, der lyser i dit korts farve. Ringen bliver på dit kort, mens du træner; selve klippet kommer, når træningen gemmes. Fortsæt træning gør det samme, bare lidt hurtigere, og den revne billet er væk'],
     ['A new record shows the moment you tick the set: the tick turns into the blue PR flame, a thin blue line runs along the row, and how much you beat it by, like +2.5 kg, stays next to Last for the rest of the workout. A second record in the same exercise gets its own flame. The big rest screen waits half a second for it and says New record under Rest', 'En ny rekord vises, i det øjeblik du sætter flueben: fluebenet bliver til den blå PR-flamme, en tynd blå streg løber langs rækken, og hvor meget du slog den med, fx +2,5 kg, bliver stående ved Sidst resten af træningen. En rekord mere i samme øvelse får sin egen flamme. Den store pauseskærm venter et halvt sekund på den og skriver Ny rekord under Pause'],
+    ['A rank up gets its own screen after a workout, after your records: the missing arc of the emblem sweeps round, and the emblem locks with a ring and a glow in the tier’s colour. A new tier spins the ring, and the shape and metal turn into the new tier’s. Several rank ups show the highest big and the others as rows under it. Tap to see the end at once, or Play again', 'En ny rank får sin egen skærm efter træningen, efter dine rekorder: Den bue, der mangler i emblemet, fejer rundt, og emblemet låser med en ring og et lys i tierens farve. En ny tier får ringen til at spinne, og formen og metallet skifter til den nye tiers. Flere nye ranks viser den højeste stort og de andre som rækker under den. Tryk for at se slutningen med det samme, eller Afspil igen'],
+    ['A new card is dealt from your deck: when a workout fills your card, it turns face up, all your cards from Black fan out like a hand and close into a deck, and the new card is dealt from it, turns over and tips toward you as the light moves over it. Also for a new family and for Galaxy. Tap to see the end at once, or Play again to watch it again', 'Et nyt kort gives fra din bunke: når en træning fylder dit kort, vender det, alle dine kort fra Sort folder sig ud som en hånd og samles til en bunke, og det nye kort gives fra den, vender og vipper mod dig, mens lyset bevæger sig over det. Også for en ny familie og for Galakse. Tryk for at se slutningen med det samme, eller Afspil igen for at se det igen'],
+    ['The beeps when a rest is over are heard now: on iPhone also with the silent switch on and when you come back to the app just after, a little louder and without clicks, and the big rest screen says Rest is over. Test the sound next to Sound and vibration in Settings › Training', 'Bippene, når en pause er slut, kan nu høres: på iPhone også med lydløs-knappen slået til, og når du kommer tilbage til appen lige efter, lidt højere og uden klik, og den store pauseskærm siger Pausen er slut. Test lyden ved siden af Lyd og vibration under Indstillinger › Træning', 'f']
   ]],
   ['0.69', '2026-12-28', 'Tobias', [
     ['See who has the longest weekly streak: on the Arena, choose Streak to see the top three, Global or among Friends, each with their weeks in a row and your own place. The leaderboard can rank by streak too', 'Se, hvem der har den længste ugentlige streak: på Arena vælger du Streak for at se de tre øverste, Global eller blandt venner, hver med deres uger i træk og din egen plads. Ranglisten kan også rangere efter streak'],
@@ -12463,12 +12624,27 @@ function updateExBars() {
   });
 }
 let restHideTimer = null, prWaitTimer = null;
+/* 0.70: when a rest runs out on the big rest screen, it stays a moment and says Rest is over, with the ring full and green,
+   until you tap Continue, swipe it away or start the next set; after REST_OVER it goes by itself */
+let restOverAt = 0; const REST_OVER = 10000;
+function restOverEnd() { restOverAt = 0; updateRestBar(); }
+function restFullOver(a) {
+  const f = document.getElementById('restfull'); if (!f || !a || a.restMin || window.__noRestFull) return false;
+  if (f.hidden) { f.hidden = false; void f.offsetWidth; } f.classList.add('show', 'over'); f.setAttribute('aria-label', L('Rest is over', 'Pausen er slut'));
+  const set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; };
+  set('rfTime', fmtTime(0)); set('rfOf', L('Time for the next set', 'Tid til næste sæt')); set('rfHide', L('Close', 'Luk')); set('rfSkip', L('Continue', 'Fortsæt'));
+  document.querySelector('#restfull .rft').textContent = L('Rest is over', 'Pausen er slut');
+  document.getElementById('rfArc').style.strokeDashoffset = '0';
+  const pe = document.getElementById('rfPr'); if (pe) pe.hidden = true; f.classList.remove('haspr'); // the record line was for the rest that is over
+  return true;
+}
 // the big rest screen: the card's ring counts down. Shown when a rest starts; swiped down (or Hide) it becomes the bar
 function restFull(a, rem) {
   const f = document.getElementById('restfull'); if (!f) return false;
   const on = !!(a && !a.restMin && !window.__noRestFull);
-  if (!on) { if (!f.hidden && f.classList.contains('show')) { f.classList.remove('show'); f.style.transform = ''; setTimeout(() => { if (!f.classList.contains('show')) f.hidden = true; }, 380); } return false; }
+  if (!on) { if (!f.hidden && f.classList.contains('show')) { f.classList.remove('show'); f.style.transform = ''; setTimeout(() => { if (!f.classList.contains('show')) { f.hidden = true; f.classList.remove('over'); } }, 380); } return false; }
   if (f.hidden) { f.hidden = false; void f.offsetWidth; } f.classList.add('show');
+  if (f.classList.contains('over')) { f.classList.remove('over'); f.setAttribute('aria-label', L('Rest', 'Pause')); } restOverAt = 0; // a new rest
   const L2 = 2 * Math.PI * 118, dur = Math.max(1, a.restDur);
   document.getElementById('rfTime').textContent = fmtTime(rem);
   document.getElementById('rfOf').textContent = L('of ', 'af ') + fmtTime(a.restDur);
@@ -12499,6 +12675,7 @@ function upNext() { // the rest screen's Up next box, as the draft: "Set 4, Barb
 function updateRestBar() {
   const bar = document.getElementById('restbar'); if (!bar) return;
   const a = state.active;
+  if (a && !a.restEnd && restOverAt && ui.screen === 'workout' && Date.now() - restOverAt < REST_OVER && restFullOver(a)) { if (bar.classList.contains('show')) { bar.classList.remove('show'); bar.hidden = true; } return; }
   if (!a || !a.restEnd || ui.screen !== 'workout') {
     restFull(null);
     if (!bar.hidden && bar.classList.contains('show')) { bar.classList.remove('show'); clearTimeout(restHideTimer); restHideTimer = setTimeout(() => { if (!bar.classList.contains('show')) bar.hidden = true; }, 320); }
@@ -12507,7 +12684,7 @@ function updateRestBar() {
   }
   const rem = Math.max(0, Math.ceil((a.restEnd - Date.now()) / 1000));
   const wait = (ui.restWait || 0) - Date.now(); // 0.70: after a record the big rest screen comes up when the flame has lit, the small bar does not wait
-  if (wait > 0 && !a.restMin && !window.__noRestFull) { if (bar.classList.contains('show')) { bar.classList.remove('show'); bar.hidden = true; } clearTimeout(prWaitTimer); prWaitTimer = setTimeout(updateRestBar, wait + 5); return; }
+  if (wait > 0 && !a.restMin && !window.__noRestFull && !document.getElementById('restfull').classList.contains('show')) { if (bar.classList.contains('show')) { bar.classList.remove('show'); bar.hidden = true; } clearTimeout(prWaitTimer); prWaitTimer = setTimeout(updateRestBar, wait + 5); return; }
   if (restFull(a, rem)) { if (bar.classList.contains('show')) { bar.classList.remove('show'); bar.hidden = true; } return; }
   if (bar.hidden) { clearTimeout(restHideTimer); bar.hidden = false; void bar.offsetWidth; }
   bar.classList.add('show');
@@ -12563,11 +12740,22 @@ let finT = [], finI = 0;
 const CARD_GLOW = ['160,165,175', '170,170,180', '150,175,195', '70,110,210', '45,170,115', '205,55,85', '230,130,70', '215,220,230', '225,210,255', '160,160,165', '155,140,255', '255,179,92',
   '60,120,255', '35,200,130', '255,60,100', '63,208,162', '190,90,255', '255,140,60', '150,120,255'];
 const cardGlow = (n) => CARD_GLOW[Math.max(1, Math.min(TOP_CARD, n)) - 1];
+// 0.70: the milestone moments. Each plays only on its exact milestone: the streak reaching 10, 25, 52 or 100 weeks this week, the workout landing on one of
+// the counter's milestones (countHit), and the workout that reaches the training goal (S.goalNow === g.count, once a week or month, as the goal note)
+const STREAK_STEPS = [10, 25, 52, 100];
+const finStreakMs = (S) => { const st = S.streak, before = S.streakBefore == null ? st.n : S.streakBefore; return !!st && st.per === 'week' && st.n > before && STREAK_STEPS.includes(st.n); };
+const finCountMs = (S) => countHit(S.count || state.history.length);
+const finGoalMs = (S) => !!state.goal && S.goalNow === state.goal.count;
+function finBadges(S) { // an achievement a moment already celebrates (100 workouts, 52 weeks) is not stamped in again after the workout; it is still unlocked and shows everywhere else
+  const n = S.count || state.history.length, cm = finCountMs(S), sm = finStreakMs(S);
+  return (S.badges || []).map(badgeById).filter((b) => b && !(cm && b.k === 'workouts' && b.n === n) && !(sm && b.k === 'streak' && b.n === S.streak.n));
+}
 const finOwnGoals = (w) => goalsList().filter((x) => w && x.kind === 'lift' && w.ex.some((e) => e.exId === x.exId) && (!x.hit || x.hit >= w.start));
 function finSlides(S) {
   const w = state.history.find((x) => x.id === S.id), out = ['done', 'card', 'streak']; // 0.62: the streak screen is back (Tobias)
   if (S.prs.length) out.push('prs');
-  if (S.badges && S.badges.length) out.push('badges'); // 0.62: new achievements get their own screen
+  if (S.rankUps && S.rankUps.length) out.push('ranks'); // 0.70: a rank up gets its own screen, between the records and the achievements
+  if (finBadges(S).length) out.push('badges'); // 0.62: new achievements get their own screen (0.70: not those a milestone moment already celebrates)
   out.push('nums');
   if (state.goal || finOwnGoals(w).length) out.push('goals');
   return out;
@@ -12580,10 +12768,11 @@ function finFxHtml(S) {
   const roll = (a, b) => `<span class="ffnum${a !== b ? ' roll' : ''}" aria-label="${b}"><span class="o">${a}</span><span class="n">${b}</span></span>`;
   // the row under the dots, as in the drafts: what you trained on the left, Skip on the right
   const head = (t) => `<div class="ffhead"><span>${esc(t)}</span></div>`;
-  const headP = (t) => `<div class="ffhead ffheadp"><span>${esc(t)}</span><button class="ffreplay" id="finCardAgain" data-act="finCardAgain">${L('Play again', 'Afspil igen')}</button></div>`; // the card screens: Play again top right, as C3Finish, C7Upgrade, F3Promote and F4Galaxy
+  const headP = (t, rank) => `<div class="ffhead ffheadp"><span>${esc(t)}</span><button class="ffreplay" ${rank ? 'id="finRankAgain" data-act="finRankAgain"' : 'id="finCardAgain" data-act="finCardAgain"'}>${L('Play again', 'Afspil igen')}</button></div>`; // the card screens: Play again top right, as C3Finish, C7Upgrade, F3Promote and F4Galaxy
   const NW = L(['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'], ['', 'Ét', 'To', 'Tre', 'Fire', 'Fem', 'Seks', 'Syv', 'Otte', 'Ni', 'Ti']);
   const tierOf = (exId) => { const r = exId && RANK_STD[exId] && rankReady() ? rankOf(exId) : null; return TIERS[r && !r.none && r.t != null ? r.t : 4]; };
   const H = {}, GO = {}; // GO: the Continue button's words on a screen, when they are not Continue
+  const stMs = finStreakMs(S), ctMs = finCountMs(S), glMs = finGoalMs(S); // 0.70: the milestone moments
   H.done = `<div class="ffcheck"><svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--fg)" stroke-width="3"/><path d="M20 33l8 8 16-17" fill="none" stroke="var(--fg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <h1 class="ffbig">${L('Training finished', 'Træning færdig')}</h1><p class="ffline">${esc(S.name)}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}</p>`;
   { // the streak (K2Finish): the week is stamped on the card's stub, and the streak on the card goes up
@@ -12596,39 +12785,36 @@ function finFxHtml(S) {
     const tiles = [[String(S.sets), L('sets', 'sæt')], vol ? [vol, L('volume', 'volumen')] : [fmtDur(S.dur), L('time', 'tid')],
       prs ? [`${prs} ${prs === 1 ? 'PR' : 'PRs'}`, (() => { const two = S.prs.slice(0, 2).map((q) => q.name).join(', '); if (prs <= 2 && two.length <= 18) return two; const sh = S.prs.map((q) => q.name).sort((a, b) => a.length - b.length)[0]; return sh + (prs > 1 ? ` +${prs - 1}` : ''); })(), 'pr'] : vol ? [fmtDur(S.dur), L('time', 'tid')] : [fmtNum(n), L('workouts', 'træninger')]];
     H.streak = `${head(`${S.name}, ${fmtDur(S.dur)}`)}<h1 class="ffbig">${L('Week stamped.', 'Ugen er stemplet.')}</h1>
-      <div class="ffticket kc${c.n}" role="img" aria-label="${esc(L(`Your card: ${n} workouts, streak ${fmtStreak(st)}. Workouts this week: ${inPer}`, `Dit kort: ${n} træninger, streak ${fmtStreakL(st)}. Træninger denne uge: ${inPer}`))}">
+      <div class="ffticket kc${c.n}"${stMs ? ` style="--rd:${finStreakT(st.n).L - 280}ms"` : ''} role="img" aria-label="${esc(L(`Your card: ${n} workouts, streak ${fmtStreak(st)}. Workouts this week: ${inPer}`, `Dit kort: ${n} træninger, streak ${fmtStreakL(st)}. Træninger denne uge: ${inPer}`))}">
         <span class="kc kc${c.n} fftbg" aria-hidden="true">${KRING}</span>
         <div class="kc kc${c.n} ffttop"><div class="kin">${cardFrontInner(c, { workouts: n, workoutsHtml: `${n} <span class="ffplus">+1</span>`, streakHtml: `${roll(up ? before : st.n, st.n)}<span>${L('wk', 'u')}</span>` })}</div></div>
         <div class="ffstub"><i class="ffnotch" aria-hidden="true"></i><i class="ffnotch r" aria-hidden="true"></i><div class="ffstubt"><b>${L('This week', 'Denne uge')}</b><span>${inPer} ${L(inPer === 1 ? 'stamp' : 'stamps', inPer === 1 ? 'stempel' : 'stempler')}</span></div><div class="ffweek">${stamps}</div></div></div>
-      <div class="fftiles">${tiles.map(([v, k, cl]) => `<div${cl ? ` class="${cl}"` : ''}><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>`;
+      ${stMs ? finStreakMsHtml(st.n) : `<div class="fftiles">${tiles.map(([v, k, cl]) => `<div${cl ? ` class="${cl}"` : ''}><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>`}`; // 0.70: on a streak milestone the moment takes the tiles' place
   }
   { // 0.62: new achievements are stamped in, one after the other (a tap goes on, as on every screen)
-    const bs = (S.badges || []).map(badgeById).filter(Boolean), k = bs.length;
+    const bs = finBadges(S), k = bs.length;
     H.badges = `${head(S.name)}<div class="ffbadges"><h1 class="ffbig">${k === 1 ? L('New achievement', 'Ny præstation') : L(`${NW[k] || k} new achievements`, `${NW[k] || k} nye præstationer`)}</h1>
       <p class="ffsub2">${esc(k === 1 ? badgeDesc(bs[0]) : L('Tap one to see what it means', 'Tryk på en for at se, hvad den betyder'))}</p>
       <div class="ffbgrid${k === 1 ? ' one' : k > 3 ? ' many' : ''}">${bs.slice(0, 6).map((b, i) => `<button class="ffbadge" data-act="badgeInfo" data-id="${esc(b.id)}" style="--i:${i}" aria-label="${esc(L(`${badgeName(b)}: what it means`, `${badgeName(b)}: hvad den betyder`))}">${stampFace(b, true, k === 1 ? 132 : k <= 3 ? 72 : 60)}<b>${esc(badgeName(b))}</b></button>`).join('')}</div>
       ${k > 6 ? `<p class="ffline">${L(`and ${k - 6} more`, `og ${k - 6} mere`)}</p>` : ''}</div>`;
   }
-  { // the card (C3Finish, C7Upgrade): one punch for this workout; the last one fills the card and the next colour comes in
+  { // the card (C3Finish): one punch for this workout; the last one fills the card and the next card is dealt from your deck (0.70)
     const full = c.n > was.n || (c.n === TOP_CARD && c.done === 0 && c.stars > was.stars);
-    const promo = full && c.n > was.n && cardFamily(was.n).key !== cardFamily(c.n).key; // the last card of a family filled: a new family (F3Promote, F4Galaxy)
     const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.8z"/></svg>';
     const front = (k, w, cls) => `<span class="kc kc${k} kface${cls ? ' ' + cls : ''}"><span class="kin">${cardFrontInner({ ...c, n: k, stars: k === TOP_CARD ? cardOf(w).stars : 0 }, { workouts: n })}</span></span>`;
-    if (promo && c.n === TOP_CARD) { // Galaxy (F4Galaxy): rays, the card turns in, the stars to come
-      GO.card = L('Show my card', 'Vis mit kort');
-      H.card = `${headP(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kgal" style="--kg:${cardGlow(c.n)}">
-        <div class="kpstage" role="img" aria-label="${esc(L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`))}"><span class="kgrays" aria-hidden="true"></span><div class="kgin">${front(c.n, p)}</div></div>
-        <h1 class="ffbig kpt1">${esc(cardName(c.n))}</h1>
-        <p class="kpsub kpt2">${esc(L(`${p} punches. You reached the top card of the club.`, `${p} klip. Du har nået klubbens øverste kort.`))}</p>
-        <div class="kgstars kpt3"><span class="kgsrow" aria-hidden="true">${[0, 1, 2].map((i) => `<i${i === 0 ? ' class="on"' : ''}>${STAR}</i>`).join('')}</span><span>${L(`Every ${STAR_EVERY} more punches adds a star`, `For hver ${STAR_EVERY} klip mere får du en stjerne`)}</span></div></div>`;
-    } else if (promo) { // a new family (F3Promote): the three steps fill, the old card lifts away, the new one flies in
-      const fw = cardFamily(was.n), fn = cardFamily(c.n);
-      H.card = `${headP(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kpro" style="--kg:${cardGlow(c.n)}">
-        <div class="kpsteps"><span>${esc(L(`${fw.en}, all three steps`, `${fw.da}, alle tre trin`))}</span><span class="kpbars" aria-hidden="true"><i></i><i></i><i></i></span></div>
-        <div class="kpstage" role="img" aria-label="${esc(L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`))}"><div class="kpold" aria-hidden="true">${front(was.n, p - 1)}</div><span class="kpburst" aria-hidden="true"></span><div class="kpnew">${front(c.n, p)}</div></div>
-        <h1 class="ffbig kpt1">${esc(L(`Promoted to ${fn.en}`, `Forfremmet til ${fn.da}`))}</h1>
-        <p class="kpsub kpt2">${esc(L(`Card ${c.n}, ${cardName(c.n)}, in a new family with a new finish.`, `Kort ${c.n}, ${cardName(c.n)}, i en ny familie med en ny finish.`))}</p>
-        <div class="kppill kpt3"><b>${esc(cardFamilyLabel(c.n))}</b><span>${esc(L(`${cardName(c.n + 1)} at ${cardStart(c.n + 1)}`, `${cardName(c.n + 1)} ved ${cardStart(c.n + 1)}`))}</span></div></div>`;
+    if (full && c.n > was.n) { // 0.70: a new card, also a new family and Galaxy (draft C, Bunken): the full card turns face up, your cards from Black fan out like a hand,
+      // close into a deck, and the new card is dealt from it, turns over, lands and tips toward you. deckDraw moves it frame by frame
+      const N = was.n, top = c.n === TOP_CARD, of = L('of', 'af'), fr = (k, w) => cardFront({ ...c, n: k, stars: 0, total: w });
+      const cnt = `<b class="kcnt2"><span class="o">${was.size - 1} ${of} ${was.size}</span><span class="n">${was.size} ${of} ${was.size}</span></b> <span class="kctail"><span class="o">${L('on this card', 'på dette kort')}</span><span class="n">${L('the card is full', 'kortet er fuldt')}</span></span>`;
+      H.card = `${headP(`${L('Workout', 'Træning')} ${n}`)}<div class="kdeck" data-n="${N}" style="--kg:${cardGlow(c.n)}">
+        <div class="kdscene" role="img" aria-label="${esc(L(`Card ${c.n}, ${cardName(c.n)}, dealt from your ${N} ${N === 1 ? 'card' : 'cards'}`, `Kort ${c.n}, ${cardName(c.n)}, givet fra dine ${N} kort`))}"><div class="kdshd"></div>
+          ${Array.from({ length: N - 1 }, (_, i) => `<div class="kdslot kdfan" data-i="${i}" style="z-index:${10 + i}">${fr(i + 1, n - 1)}</div>`).join('')}
+          <div class="kdslot kdfan kdold" style="z-index:${10 + N}"><div class="kdflip"><div class="kdface">${cardBack({ ...c, n: N, done: was.size, size: was.size, stars: 0 }, { punch: true, countHtml: cnt })}</div><div class="kdface kdff">${fr(N, n - 1)}</div></div></div>
+          <div class="kdslot kddeal"><div class="kdtilt"><div class="kdflip"><div class="kdface kdff">${cardBack({ ...c, done: 0 })}</div><div class="kdface kdnf">${fr(c.n, n)}<i class="kdtint"></i><i class="kdspec"></i></div></div></div></div>
+          <p class="kdcapt">${N > 1 ? L(`<b>${N} cards</b>, from ${cardName(1)} to ${cardName(N)}`, `<b>${N} kort</b>, fra ${cardName(1)} til ${cardName(N)}`) : L(`<b>Your first card</b>, ${cardName(1)}`, `<b>Dit første kort</b>, ${cardName(1)}`)}</p></div>
+        <div class="kdt kdt1" aria-hidden="true"><h2 class="kdh">${L(`${was.size} punches.<br>The card is full`, `${was.size} klip.<br>Kortet er fuldt`)}</h2><p>${esc(L(`The last punch on card ${N}, ${cardName(N)}`, `Det sidste klip på kort ${N}, ${cardName(N)}`))}</p></div>
+        <div class="kdt kdt2"><h1 class="kdh">${L(`Card ${c.n} is yours`, `Kort ${c.n} er dit`)}</h1><p>${esc(`${cardName(c.n)} · ${top ? L('the club’s top card', 'klubbens øverste kort') : cardFamilyLabel(c.n)}`)}</p></div>
+        <div class="kdlate"><b>${L(`${p} punches in all`, `${p} klip i alt`)}</b><span>${esc(top ? L(`Every ${STAR_EVERY} more punches adds a star`, `For hver ${STAR_EVERY} klip mere får du en stjerne`) : L(`${c.size} punches to ${cardName(c.n + 1)}`, `${c.size} klip til ${cardName(c.n + 1)}`))}</span></div></div>`;
     } else if (full && c.n === TOP_CARD) { // after Galaxy: a small moment for each new star
       const k = c.stars, shown = Math.min(9, k + (k < 9 ? 1 : 0));
       H.card = `${headP(`${L('Workout', 'Træning')} ${n}`)}<div class="ffcard kgal kstar" style="--kg:${cardGlow(c.n)}">
@@ -12636,15 +12822,6 @@ function finFxHtml(S) {
         <h1 class="ffbig kpt1">${esc(L(`A new star on ${cardName(TOP_CARD)}`, `En ny stjerne på ${cardName(TOP_CARD)}`))}</h1>
         <p class="kpsub kpt2">${esc(L(`${p} punches. ${k} ${k === 1 ? 'star' : 'stars'} on your ${cardName(TOP_CARD)} card.`, `${p} klip. ${k} ${k === 1 ? 'stjerne' : 'stjerner'} på dit ${cardName(TOP_CARD)}-kort.`))}</p>
         <div class="kgstars kpt3"><span class="kgsrow" aria-hidden="true">${Array.from({ length: shown }, (_, i) => `<i class="${i < k ? 'on' : ''}${i === Math.min(k, 9) - 1 ? ' new' : ''}">${STAR}</i>`).join('')}</span><span>${L(`The next star comes at ${p + STAR_EVERY}`, `Næste stjerne kommer ved ${p + STAR_EVERY}`)}</span></div></div>`;
-    } else if (full) {
-      const old = { ...c, ...was, done: was.size };
-      H.card = `${headP(`${L('Workout', 'Træning')} ${n}, ${S.name}`)}<div class="ffcard up"><p class="ffline ffgone">${L(`The last punch on card ${was.n}`, `Det sidste klip på kort ${was.n}`)}</p>
-        <h1 class="ffbig ffpopin">${c.n > was.n ? L(`Upgraded to ${cardName(c.n)}`, `Opgraderet til ${cardName(c.n)}`) : L(`A new star on ${cardName(TOP_CARD)}`, `En ny stjerne på ${cardName(TOP_CARD)}`)}</h1>
-        <div class="kup" style="--kg:${cardGlow(c.n)}"><span class="kglow" aria-hidden="true"></span><div class="kupin">
-          <span class="kc kc${was.n} kface kbk kback"><span class="kin">${cardBackInner(old, { punch: true, noQr: false, countHtml: `<b>${was.size} ${L('of', 'af')} ${was.size}</b>, ${L('the card is full', 'kortet er fuldt')}` })}</span></span>
-          <span class="kc kc${was.n} kface"><span class="kin">${cardFrontInner({ ...c, n: was.n, stars: was.stars }, { workouts: n - 1 })}</span></span>
-          <span class="kc kc${c.n} kface knew"><span class="kin">${cardFrontInner(c)}</span><span class="kshine"></span></span></div></div>
-        <div class="fflate"><b>${L(`Card ${c.n} of the club`, `Kort ${c.n} i klubben`)}</b><span>${esc(L(`${p} punches in all. `, `${p} klip i alt. `) + (c.n < TOP_CARD ? L(`${cardName(c.n + 1)} comes at ${cardStart(c.n + 1)}`, `${cardName(c.n + 1)} kommer ved ${cardStart(c.n + 1)}`) : L(`The next star comes at ${p + STAR_EVERY}`, `Næste stjerne kommer ved ${p + STAR_EVERY}`)))}</span></div></div>`;
     } else {
       const left = c.n < TOP_CARD ? L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to your next card`, `${c.left} klip til dit næste kort`) : L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to the next star`, `${c.left} klip til næste stjerne`);
       if (!fresh) H.card = `${head(`${S.name}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}`)}<div class="ffcard"><h1 class="ffbig">${L('Workout complete', 'Træning færdig')}</h1><p class="ffline">${L('One punch a day, and today’s is already on your card', 'Ét klip om dagen, og dagens er allerede på dit kort')}</p>
@@ -12672,6 +12849,7 @@ function finFxHtml(S) {
       <p class="ffsub2">${sub}</p>${prRun().n > 1 ? `<p class="ffsub2" id="ffPrRun">${L(`PR streak: ${prRunTxt(prRun().n)} in a row`, `PR-streak: ${prRunTxt(prRun().n)} i træk`)}</p>` : ''}</div>
       <div class="ffprs">${S.prs.slice(0, 4).map((q, i) => { return `<div class="ffpr" style="--k:${i}"><span class="ffprb ffprbf" aria-hidden="true">${prFlame(true, 34)}</span><span class="ffprt"><b class="ffprn">${esc(q.name)}</b>${q.prior ? `<span>${L('was', 'var')} ${esc(v(q.prior, q.exId))}</span>` : q.diff ? `<span>${esc(q.diff)}</span>` : ''}</span><b class="ffprv">${esc(v(q.set, q.exId))}</b></div>`; }).join('')}</div>${k > 4 ? `<p class="ffsub2" id="ffPrMore">${L(`and ${k - 4} more in the summary`, `og ${k - 4} mere i opsummeringen`)}</p>` : ''}`;
   }
+  if (slides.includes('ranks')) H.ranks = RKU.html(S, headP(S.name, true)); // 0.70 (draft A, Orbit-lås): the emblem locks in, Play again as on the card screens
   { // the workout in numbers (AppD2Numbers): they count up, a tap counts again
     const reps = w ? w.ex.reduce((t, e) => t + (isCardio(e.exId) ? 0 : e.sets.filter((x) => isWeightSet(x) && !isWarm(x)).reduce((u, x) => u + (Number(x.reps) || 0), 0)), 0) : 0;
     const tiles = [[String(S.sets), '', L('Sets', 'Sæt')], S.volume > 0 ? [fmtNum(Math.round(S.volume)), ' kg', L('Volume', 'Volumen')] : null, [fmtNum(reps), '', 'Reps'],
@@ -12680,7 +12858,7 @@ function finFxHtml(S) {
     H.nums = `${head(S.name)}<h1 class="ffbig">${L('Your numbers', 'Dine tal')}</h1><p class="ffsub2">${L('Tap to count again', 'Tryk for at tælle igen')}</p>
       <button class="ffnums" data-act="finCount" aria-label="${L('Count the numbers again', 'Tæl tallene igen')}">${tiles.map(([v, u, k], i) => `<span class="ffn" style="--k:${i}"><b><span class="cu">${esc(v)}</span>${u ? `<small>${u}</small>` : ''}</b><span class="ffl">${k}</span></span>`).join('')}</button>
       <div class="ffstrip kc${c.n}">${miniCard(c.n)}<b>${L('Workout', 'Træning')} ${n}</b><span>${c.done} ${L('of', 'af')} ${c.size}</span></div>
-      ${vp != null ? `<p class="ffline" id="ffVolPct">${vp >= 0 ? `<b class="pos">+${fmtNum(vp)}%</b> ` : `${fmtNum(vp)}% `}${L('volume compared with last time', 'volumen i forhold til sidst')}</p>` : ''}${slides.includes('goals') ? '' : streakLine}`;
+      ${vp != null ? `<p class="ffline" id="ffVolPct">${vp >= 0 ? `<b class="pos">+${fmtNum(vp)}%</b> ` : `${fmtNum(vp)}% `}${L('volume compared with last time', 'volumen i forhold til sidst')}</p>` : ''}${ctMs ? finCountMsHtml(n, w) : slides.includes('goals') ? '' : streakLine}`; // 0.70: a workout milestone takes the streak's place here (it was on the streak screen just before)
   }
   if (slides.includes('goals')) { // closer to your goal (AppD3Goal): the first goal big, the rest as small rows under it
     const g = state.goal, own = finOwnGoals(w).sort((x, y) => !!y.hit - !!x.hit).slice(0, 2), rows = [];
@@ -12694,8 +12872,12 @@ function finFxHtml(S) {
       <div class="ffbar2" aria-hidden="true"><i class="a" style="width:${a.toFixed(1)}%"></i><i class="b" style="--a:${a.toFixed(1)}%;width:${b.toFixed(1)}%"></i></div>
       <div class="ffends"><span>${esc(ends[0])}</span><span>${esc(ends[1])}</span></div>
       ${note ? `<div class="ffnote">${esc(note)}</div>` : ''}`;
+    const ownRow = (y) => { const b2 = goalVal(y, w.start), v2 = goalVal(y), pb2 = goalPct(y, b2, w.start), pn2 = goalPct(y, v2);
+      return `<div class="ffg ffown"><div class="ffgt"><span class="uw">${esc(goalTitle(y))}</span><b>${Math.round(pn2 * 100)}%</b></div>
+          <div class="ffbar"><i style="--a:${(pb2 * 100).toFixed(1)}%;--b:${(pn2 * 100).toFixed(1)}%"></i></div>
+          <span class="ffgl">${goalDone(y, v2) ? L('Goal reached', 'Mål nået') : goalLine(y, v2)}</span></div>`; };
     let top;
-    if (own.length) {
+    if (own.length && !glMs) {
       const x = own[0], b = goalVal(x, w.start), v = goalVal(x), pb = goalPct(x, b, w.start), pn = goalPct(x, v), made = x.mode === 'pct' && x.due && GOAL_SPANS[x.span] ? x.due - GOAL_SPANS[x.span][0] * DAY : x.t || 0; // a changed percent goal starts over from the day it was changed
       const start = x.from != null && x.mode === 'pct' ? x.from : x.kind === 'body' ? x.from : made ? goalVal(x, made) : 0;
       const reached = goalDone(x, v), near = reached ? null : goalNear(x), left = Math.round(Math.abs(x.kg - (v || 0)) * 10) / 10;
@@ -12708,10 +12890,10 @@ function finFxHtml(S) {
       top = hero(goalTitle(x), `${Math.round(pn * 100)}%`, gain > 0 ? `+${gain}%` : '', pb * 100, pn * 100,
         [near ? nearTxt(near) : start > 0 && start < v ? `Start ${kgs(start)}` : `${L('Now', 'Nu')} ${kgs(v || 0)}`, `${L('Goal', 'Mål')} ${kgs(x.kg)}${near ? ' × ' + x.reps : ''}`], note, reached);
       if (g) rows.push(weekRow());
-      own.slice(1).forEach((y) => { const b2 = goalVal(y, w.start), v2 = goalVal(y), pb2 = goalPct(y, b2, w.start), pn2 = goalPct(y, v2);
-        rows.push(`<div class="ffg ffown"><div class="ffgt"><span class="uw">${esc(goalTitle(y))}</span><b>${Math.round(pn2 * 100)}%</b></div>
-          <div class="ffbar"><i style="--a:${(pb2 * 100).toFixed(1)}%;--b:${(pn2 * 100).toFixed(1)}%"></i></div>
-          <span class="ffgl">${goalDone(y, v2) ? L('Goal reached', 'Mål nået') : goalLine(y, v2)}</span></div>`); });
+      own.slice(1).forEach((y) => rows.push(ownRow(y)));
+    } else if (glMs) { // 0.70: the goal reached, as a moment at the top (goal_A); your own goals as rows under the streak
+      top = finGoalMsHtml(g);
+      own.forEach((y) => rows.push(ownRow(y)));
     } else {
       const now = Math.min(S.goalNow, g.count), wz = Math.max(0, Math.min(g.count, S.goalNow - 1)), reached = S.goalNow >= g.count;
       top = `<div id="ffWeek">${hero(g.per === 'week' ? L(`${g.count} ${g.count === 1 ? 'workout' : 'workouts'} a week`, `${g.count} ${g.count === 1 ? 'træning' : 'træninger'} om ugen`) : L(`${g.count} workouts a month`, `${g.count} træninger om måneden`), `${now} ${L('of', 'af')} ${g.count}`, now > wz ? '+1' : '', wz / g.count * 100, now / g.count * 100,
@@ -12726,6 +12908,99 @@ function finFxHtml(S) {
     ${slides.map((k) => `<section class="ffs ffs-${k}${k === 'done' ? ' cur' : ''}" data-k="${k}"${GO[k] ? ` data-go="${esc(GO[k])}"` : ''}>${H[k]}</section>`).join('')}
     <button class="btn ffgo" data-act="finNext">${L('Continue', 'Fortsæt')}</button></div>`;
 }
+/* ---- a new card (0.70, draft C Bunken): drawn frame by frame from one clock, so Play again, a tap to the end and Reduced animations are the same timeline.
+   Full: 4.4 s, Continue from 3.95 s. Reduced animations: a 1.4 s crossfade, Continue from 1 s. Punch on the card off: the end at once. Nothing goes on by itself */
+const DK = { dur: 4.4, go: 3.95, calmDur: 1.4, calmGo: 1, fan: 0.62, deck: 0.42 };
+const dkC = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), dkSeg = (t, a, b) => dkC((t - a) / (b - a)), dkMix = (a, b, k) => a + (b - a) * k;
+const dkE = { o3: (k) => 1 - Math.pow(1 - k, 3), i2: (k) => k * k, io3: (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2), io2: (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2) };
+const dkSpring = (dt, z = 0.6, w = 10) => { if (dt <= 0) return 0; const r = Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * dt) * (Math.cos(w * r * dt) + (z / r) * Math.sin(w * r * dt)); }; // a damped spring from 0 to 1, dt seconds after it lets go
+const dkCss = (el, o) => { if (el) for (const k in o) el.style[k] = o[k]; };
+const dkFade = (el, k, dy = 12) => dkCss(el, { opacity: k.toFixed(3), transform: `translateY(${((1 - k) * dy).toFixed(2)}px)` });
+const dkInOut = (t, a, b, c, d) => Math.min(dkE.o3(dkSeg(t, a, b)), 1 - dkE.i2(dkSeg(t, c, d))); // in a→b, out c→d
+let deck = null; // the deck on the card screen: { el, mode: full | calm | end, k: its size against the draft's 350, N: cards in the hand, t, done }
+const deckDur = (d) => (d.mode === 'calm' ? DK.calmDur : DK.dur), deckGo = (d) => (d.mode === 'calm' ? DK.calmGo : DK.go);
+function deckStart(sec) { // the card screen comes up, or Play again: from the start
+  const el = sec && sec.querySelector('.kdeck'); deck = null; if (!el) return;
+  const q = (x) => el.querySelector(x), sl = q('.kdold'), N = +el.dataset.n, k = (sl.offsetWidth || 350) / 350, y = sl.offsetTop, x = sl.offsetLeft;
+  const mode = calm() ? 'calm' : document.documentElement.classList.contains('nopunch') ? 'end' : 'full';
+  dkCss(q('.kdshd'), { top: `${y + 196 * k}px`, left: `${x + 25 * k}px`, width: `${300 * k}px`, height: `${44 * k}px` }); // the light under the new card
+  dkCss(q('.kdcapt'), { top: `${y + 290 * k}px` }); dkCss(q('.kdlate'), { top: `${y + 250 * k}px` });
+  const d = deck = { el, mode, k, N, spread: Math.min(60, 7 * (N - 1)), t: 0, done: false, t0: performance.now() };
+  if (mode === 'end') { deckDraw(d, 99); return; }
+  deckDraw(d, 0);
+  const tick = (now) => { if (deck !== d || d.done || !el.isConnected) return; deckDraw(d, (now - d.t0) / 1000); if (d.t < deckDur(d) + 0.02) requestAnimationFrame(tick); else d.done = true; };
+  requestAnimationFrame(tick);
+}
+function deckSeek(t) { if (deck) { deck.done = true; deckDraw(deck, t); } } // stops the clock and draws the time t (Play again starts it again)
+function deckEnd() { if (deck) { deck.done = true; deckDraw(deck, 99); } } // a tap: straight to the end, Continue ready
+const deckPlaying = () => !!(deck && deck.el.isConnected && deck.t < deckGo(deck));
+function deckDraw(d, t) {
+  const tt = Math.min(t, deckDur(d) + 0.02); d.t = tt;
+  if (d.mode === 'calm') deckCalm(d, tt); else deckFull(d, tt);
+  const go = document.querySelector('#finFx .ffgo'), g = deckGo(d), kk = dkE.o3(dkSeg(tt, g, g + 0.35)); // Continue comes in at the end; before it a tap goes to the end
+  if (go) { dkFade(go, kk, 10); go.style.pointerEvents = kk < 1 ? 'none' : ''; }
+}
+function deckPunch(root, t, tp) { // the last punch at time tp, as the card screen's own: the tool comes down, the hole, a ring, the chad falls, and the count rolls to full
+  const kp = root.querySelector('.kp'); if (!kp) return;
+  const q = (x) => kp.querySelector(x), down = dkE.io3(dkSeg(t, tp - 0.32, tp)), up = dkE.io3(dkSeg(t, tp + 0.08, tp + 0.4));
+  dkCss(q('.ktool'), { opacity: Math.min(dkSeg(t, tp - 0.32, tp - 0.2), 1 - dkSeg(t, tp + 0.25, tp + 0.4)).toFixed(3), transform: `translateY(${(-70 * (1 - down) - 70 * up).toFixed(1)}px)` });
+  dkCss(q('.khole'), { transform: `scale(${(t < tp ? 0 : dkSpring(t - tp, 0.45, 26)).toFixed(3)})` });
+  const b = dkSeg(t, tp, tp + 0.7), c = dkSeg(t, tp, tp + 0.8);
+  dkCss(q('.kburst'), { opacity: t < tp ? '0' : (1 - b).toFixed(3), transform: `scale(${(1 + 2.2 * dkE.o3(b)).toFixed(3)})` });
+  dkCss(q('.kchad'), { opacity: t < tp ? '0' : (1 - dkE.i2(c)).toFixed(3), transform: `translate(${(14 * c).toFixed(1)}px,${(150 * dkE.i2(c)).toFixed(1)}px) rotate(${(120 * c).toFixed(0)}deg)` });
+  const r = dkE.o3(dkSeg(t, tp + 0.12, tp + 0.5));
+  root.querySelectorAll('.kcnt2,.kctail').forEach((g) => {
+    dkCss(g.querySelector('.o'), { opacity: (1 - r).toFixed(3), transform: `translateY(${(-100 * r).toFixed(1)}%)` });
+    dkCss(g.querySelector('.n'), { opacity: r.toFixed(3), transform: `translateY(${(100 * (1 - r)).toFixed(1)}%)` }); });
+  kp.style.borderColor = t < tp ? '' : 'transparent'; // dashed until it is punched
+}
+function deckFull(d, t) {
+  const { el, N, k, spread } = d, q = (x) => el.querySelector(x), E = dkE, seg = dkSeg, mix = dkMix, H = 214 * k, FY = -112 * k, DY = 108 * k;
+  const ang = (i) => (N < 2 ? 0 : -spread / 2 + (i * spread) / (N - 1)), tf = (y, a, sc) => `translate3d(0,${y.toFixed(2)}px,0) rotate(${a.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+  // 1 the full card comes up and gets its last punch
+  const inP = dkSpring(t, 0.62, 9), oldF = q('.kdold .kdflip');
+  deckPunch(oldF, t, 0.75);
+  const knock = t > 0.75 ? Math.exp(-(t - 0.75) * 10) * Math.sin((t - 0.75) * 34) * 2.4 * k : 0;
+  // 2 it turns to its face and becomes the top card of a hand: Black on the left, it on the right
+  const f = E.io3(seg(t, 1.15, 1.75)), toFan = E.io3(seg(t, 1.15, 1.8));
+  // 3 the hand closes into a deck that drops below
+  const close = E.io3(seg(t, 2.1, 2.55)), drop = E.io3(seg(t, 2.25, 2.75)), gone = E.i2(seg(t, 2.85, 3.25));
+  const old = q('.kdold');
+  if (t < 1.15) dkCss(old, { opacity: seg(t, 0, 0.12).toFixed(3), transform: `translateY(${((1 - inP) * 240 * k + knock).toFixed(2)}px) rotateZ(${((1 - inP) * -8).toFixed(2)}deg)` });
+  else { const a = ang(N - 1) * (1 - close), y = t < 2.1 ? mix(0, FY, toFan) : mix(FY, DY, drop) - (N - 1) * 0.9 * k * close + gone * 40 * k, sc = t < 2.1 ? mix(1, DK.fan, toFan) : mix(DK.fan, DK.deck, drop);
+    dkCss(old, { opacity: (1 - gone).toFixed(3), transform: tf(y, a * toFan, sc) }); }
+  dkCss(oldF, { transform: `rotateY(${(180 * f).toFixed(2)}deg)` });
+  el.querySelectorAll('.kdfan[data-i]').forEach((e) => { const i = +e.dataset.i, a0 = 1.45 + (N - 2 - i) * Math.min(0.045, 0.6 / N), o = E.o3(seg(t, a0, a0 + 0.5)); // each card starts under the top card and swings out to its place
+    dkCss(e, { opacity: (Math.min(1, o * 3) * (1 - gone)).toFixed(3), transform: tf(mix(FY, DY, drop) - i * 0.9 * k * close + gone * 40 * k, mix(ang(N - 1), ang(i), o) * (1 - close), mix(DK.fan, DK.deck, drop)) }); });
+  dkFade(q('.kdcapt'), dkInOut(t, 1.6, 1.9, 2.15, 2.35), 8);
+  // 4 the deal: face down it slides off the deck, flies up, turns over and lands with a little weight
+  const ua = E.o3(seg(t, 2.42, 2.72)), b = seg(t, 2.62, 3.05), bk = E.io3(b), arc = Math.sin(Math.PI * b);
+  const land = dkSpring(t - 3.03, 0.42, 22), ldy = t > 3.03 ? (1 - land) * -6 * k : 0;
+  const dsc = mix(DK.fan, DK.deck, drop), dy = H * (1 - dsc) + mix(FY, DY, drop) - (N - 1) * 0.9 * k * close; // the deck's top card, wherever it is now
+  const ny = mix(dy - 118 * k * ua, 0, bk) - 46 * k * arc + ldy, nsc = mix(dsc, 1, bk) + (t > 3.03 ? (1 - land) * 0.025 : 0);
+  dkCss(q('.kddeal'), { opacity: t < 2.42 ? '0' : '1', zIndex: t < 2.7 ? 5 : 60, transform: `translate3d(0,${ny.toFixed(2)}px,${(80 * arc).toFixed(1)}px) scale(${nsc.toFixed(4)})` });
+  dkCss(q('.kddeal .kdflip'), { transform: `rotateY(${(-180 * (1 - E.io3(seg(t, 2.66, 3.05)))).toFixed(2)}deg) rotateX(${(14 * arc).toFixed(2)}deg)` });
+  // 5 like the phone in your hand: it tips toward you and settles, the light moving over it as it tilts
+  const tau = Math.max(0, t - 3.03), damp = Math.exp(-2.1 * tau);
+  const rx = 7 * damp * Math.sin(2 * Math.PI * 1.05 * tau), ry = -12 * damp * Math.sin(2 * Math.PI * 0.75 * tau + 0.25) * dkC(tau * 6);
+  dkCss(q('.kdtilt'), { transform: `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)` });
+  const light = document.documentElement.dataset.theme === 'light';
+  dkCss(q('.kdspec'), { opacity: (dkC((Math.abs(ry) + Math.abs(rx)) / 10) * (light ? 0.55 : 0.5)).toFixed(3), backgroundPosition: `${(50 - ry * 5.5 - rx * 2).toFixed(1)}% 0` });
+  dkCss(q('.kdtint'), { opacity: (dkC(rx / 8) * 0.25).toFixed(3) });
+  dkCss(q('.kdshd'), { opacity: (E.o3(seg(t, 2.75, 3.05)) * 0.95).toFixed(3), transform: `translateX(${(ry * 1.4 * k).toFixed(1)}px) scaleX(${(1 - Math.abs(ry) * 0.004).toFixed(3)})` });
+  dkFade(q('.kdt1'), dkInOut(t, 0.1, 0.45, 1.25, 1.5));
+  dkFade(q('.kdt2'), E.o3(seg(t, 3.1, 3.5)));
+  dkFade(q('.kdlate'), E.o3(seg(t, 3.35, 3.75)));
+}
+function deckCalm(d, t) { // Reduced animations: nothing moves, the full card fades into the new one and the words cross
+  const { el } = d, q = (x) => el.querySelector(x), kk = dkE.io2(dkSeg(t, 0.45, 0.95)), none = { transform: 'none' };
+  deckPunch(q('.kdold .kdflip'), 99, 0);
+  dkCss(q('.kdold'), { opacity: (1 - kk).toFixed(3), transform: 'none' }); dkCss(q('.kdold .kdflip'), none);
+  el.querySelectorAll('.kdfan[data-i]').forEach((e) => dkCss(e, { opacity: '0' })); dkCss(q('.kdcapt'), { opacity: '0' });
+  dkCss(q('.kddeal'), { opacity: kk.toFixed(3), zIndex: 60, transform: 'none' }); dkCss(q('.kddeal .kdflip'), none); dkCss(q('.kdtilt'), none);
+  dkCss(q('.kdspec'), { opacity: '0' }); dkCss(q('.kdtint'), { opacity: '0' }); dkCss(q('.kdshd'), { opacity: (kk * 0.95).toFixed(3), transform: 'none' });
+  dkFade(q('.kdt1'), 1 - dkE.io2(dkSeg(t, 0.4, 0.66)), 0); dkFade(q('.kdt2'), dkE.io2(dkSeg(t, 0.72, 0.98)), 0); dkFade(q('.kdlate'), dkE.o3(dkSeg(t, 0.8, 1.1)), 0);
+}
 function finShow(i) {
   const fx = document.getElementById('finFx'); if (!fx) return;
   const sl = [...fx.querySelectorAll('.ffs')]; if (i >= sl.length) { finEnd(); return; }
@@ -12733,21 +13008,376 @@ function finShow(i) {
   fx.dataset.k = sl[i].dataset.k;
   { const go = fx.querySelector('.ffgo'); if (go) go.textContent = sl[i].dataset.go || L('Continue', 'Fortsæt'); } // the Galaxy reveal says Show my card (F4Galaxy)
   fx.querySelectorAll('.ffdots i').forEach((d, k) => d.classList.toggle('on', k < i));
+  { const go = fx.querySelector('.ffgo'); if (go) dkCss(go, { opacity: '', transform: '', pointerEvents: '' }); deck = null; if (sl[i].dataset.k === 'card') deckStart(sl[i]); } // 0.70: a new card is dealt from your deck
   { const sk = fx.querySelector('.ffskip'); if (sk) fx.style.setProperty('--skw', sk.offsetWidth + 'px'); } // the card screens' Play again sits just left of Skip
   if (sl[i].dataset.k === 'nums' && !calm()) countUps(sl[i], 250, 1200); // 1.2 s, as AppD2Numbers
+  finMoPlay(sl[i]); // 0.70: a milestone moment on this screen plays from its own clock
+  if (sl[i].dataset.k === 'ranks') RKU.play(sl[i]); else RKU.stop();
   window.__finAt = Date.now();
 }
 function finStart() {
-  finT.forEach(clearTimeout); finT = []; finI = 0; window.__finT0 = Date.now(); window.__finAt = Date.now();
+  finMoStop(); finT.forEach(clearTimeout); finT = []; finI = 0; window.__finT0 = Date.now(); window.__finAt = Date.now();
   // 0.69: nothing moves on by itself: you tap Continue (or the screen) to see the next one
 }
 function finEnd() {
-  finT.forEach(clearTimeout); finT = [];
+  finMoStop(); finT.forEach(clearTimeout); finT = [];
+  RKU.stop();
   const fx = document.getElementById('finFx'), m = document.querySelector('main.sumhold');
   if (m) { m.classList.remove('sumhold'); m.classList.add('sumin', 'sumquick'); if (!calm()) countUps(m, 250); const t = m.querySelector('.sumturn'); if (t) t.classList.remove('wait'); }
   if (!fx) return;
   fx.classList.add('out'); setTimeout(() => fx.remove(), calm() ? 0 : 320);
 }
+/* ---- 0.70: milestone moments on the finish screens, as the approved drafts ----
+   Streak (streak_B, Ugerækken): a mark for each week flies in, this week last and stamped; they gather into the streak's own stamp, which locks with one ring.
+   Workouts (count_B, Klippet): an empty stamp place waits under the numbers; the milestone falls into it in the workouts achievement's colours.
+   Goal (goal_A, Ringen lukker): the last dot fills, the dots bend into a ring, the gaps close and a tick is drawn in it. Black and white only.
+   Each draws itself from one clock. Nothing moves on by itself: Continue fades in when the moment has landed, a tap before that jumps to its end,
+   Skip works as always. Reduced (or Reduce Motion): the finished screen fades in, nothing moves. */
+const FMK = (() => {
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, p) => a + (b - a) * p;
+  const bez = (x1, y1, x2, y2) => { const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const X = (t) => ((ax * t + bx) * t + cx) * t, Y = (t) => ((ay * t + by) * t + cy) * t, dX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x) => { if (x <= 0) return 0; if (x >= 1) return 1; let t = x; for (let i = 0; i < 8; i++) { const d = dX(t); if (Math.abs(d) < 1e-6) break; t -= (X(t) - x) / d; } return Y(clamp(t)); }; };
+  const E = { lin: (x) => x, out2: (x) => 1 - (1 - x) * (1 - x), out3: (x) => 1 - Math.pow(1 - x, 3), in2: (x) => x * x, in3: (x) => x * x * x,
+    io2: (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2), io3: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), stamp: bez(0.3, 1.6, 0.5, 1) };
+  const k = (t, a, b, e = E.lin) => e(clamp((t - a) / (b - a)));
+  const NS = 'http://www.w3.org/2000/svg', sv = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const a in at) e.setAttribute(a, at[a]); if (parent) parent.appendChild(e); return e; };
+  const el = (cls, html, parent, before) => { const e = document.createElement('div'); e.className = cls; if (html) e.innerHTML = html; if (parent) parent.insertBefore(e, before || null); return e; };
+  const light = () => document.documentElement.dataset.theme === 'light';
+  const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+  const rise = (e, t, a, b, d = 10) => { const p = k(t, a, b, E.out3); e.style.opacity = k(t, a, b, E.out2); e.style.transform = `translateY(${(1 - p) * d}px)`; };
+  const at = (e, sec) => { let x = 0, y = 0; while (e && e !== sec) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }; // where a block sits in its screen
+  // the layer behind the screen's content, for the light and the ring
+  const layer = (sec) => { const o = sec.querySelector(':scope > .ffmsl'); if (o) o.remove(); sec.classList.add('ffmsh'); const l = el('ffmsl', '', sec, sec.firstChild); return l; };
+  function wave(lay, cx, cy, col) { // one ring runs out from where the moment locks, in its own colour
+    const s = sv('svg', { class: 'ffmswave', width: lay.clientWidth, height: lay.clientHeight, 'aria-hidden': 'true' }, lay), c = sv('circle', { cx, cy, r: 0, fill: 'none', stroke: col }, s);
+    return (t, a, r0, r1, dur = 820, w0 = 3, op = 0.85) => { const p = k(t, a, a + dur, E.out3);
+      c.setAttribute('r', lerp(r0, r1, p).toFixed(2)); c.setAttribute('stroke-width', lerp(w0, 0.6, p).toFixed(2)); c.setAttribute('opacity', (t < a ? 0 : op * (1 - k(t, a, a + dur, E.out2))).toFixed(3)); };
+  }
+  function glow(lay, cx, cy, r, hex) { // a soft light behind it (weaker on white)
+    const g = el('ffmsglow', '', lay), a = light() ? 0.6 : 1;
+    g.style.cssText = `left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px;background:radial-gradient(circle, ${hexA(hex, 0.3 * a)} 0, ${hexA(hex, 0.1 * a)} 36%, transparent 68%)`;
+    return (t, a2, hold = 0.5) => { g.style.opacity = k(t, a2 - 120, a2 + 240, E.out2) * (1 - (1 - hold) * k(t, a2 + 260, a2 + 1300, E.io2)); g.style.transform = `scale(${lerp(0.7, 1, k(t, a2 - 120, a2 + 480, E.out3))})`; };
+  }
+  const fit = (sec, box) => { // a short phone: the moment is drawn a little smaller, so it stays above Continue
+    box.style.transform = ''; sec.classList.remove('ffmstight');
+    const need = () => (sec.clientHeight - parseFloat(getComputedStyle(sec).paddingBottom) - box.offsetTop) / box.offsetHeight;
+    if (need() < 0.85) sec.classList.add('ffmstight'); // the screen's other parts get tighter first
+    const sc = clamp(need(), 0.6, 1); if (sc < 1) { box.style.transformOrigin = '50% 0'; box.style.transform = `scale(${sc.toFixed(3)})`; } return sc; };
+  return { clamp, lerp, E, k, sv, el, light, rise, at, layer, wave, glow, fit };
+})();
+// the streak's marks: one row up to 20 weeks, rows of 13 (52 is 13 × 4), rows of 20 for 100; this week lands last, then they gather and the stamp locks at L
+const finStreakT = (n) => { const g = n > 60 ? { cols: 20, size: 12, gap: 4, cls: 'xs', st: 8 } : n > 20 ? { cols: 13, size: 16, gap: 5, cls: 'sm', st: 13 } : { cols: n, size: 24, gap: 7, cls: '', st: 70 };
+  return { g, L: 300 + (n - 1) * g.st + 330 + 120 + 420 }; };
+function finStreakMsHtml(n) {
+  const next = STREAK_STEPS.find((x) => x > n), c = STAMP_COL.streak;
+  return `<div class="ffms ffms-st" data-ms="streak" data-n="${n}"><div class="ffsbmed" style="--c0:${c[0]};--c1:${c[1]}" aria-hidden="true"><svg viewBox="0 0 64 80"><path d="${FLAME_OUT}" fill="currentColor"/></svg><b>${n}</b><span>${L('weeks', 'uger')}</span></div>
+    <div class="ffsblab">${n === 52 ? L('A year in a row', 'Et år i træk') : L(`${n} weeks in a row`, `${n} uger i træk`)}</div>
+    <div class="ffsbline">${next ? (n === 52 ? L(`52 weeks. Next milestone: ${next} weeks`, `52 uger. Næste milepæl: ${next} uger`) : L(`Next milestone: ${next} weeks`, `Næste milepæl: ${next} uger`)) : L('100 weeks. Almost two years', '100 uger. Næsten to år')}</div></div>`;
+}
+function finCountMsHtml(n, w) {
+  const next = countNext(n), c = STAMP_COL.workouts, mk = w ? monthKey(w.start) : monthKey(Date.now()), mn = state.history.filter((x) => monthKey(x.start) === mk).length;
+  const month = new Date(mk).toLocaleDateString(LOC(), { month: 'long' }), big = fmtNum(n);
+  return `<div class="ffms ffms-ct" data-ms="count"><div class="ffcbslot" aria-hidden="true"></div>
+    <div class="ffcbst${big.length > 3 ? ' long' : ''}" style="--c0:${c[0]};--c1:${c[1]}" aria-hidden="true"><b>${big}</b><span>${n === 1 ? L('workout', 'træning') : L('workouts', 'træninger')}</span></div>
+    <div class="ffcblab">${n === 1 ? L('Your first workout', 'Din første træning') : L('Milestone reached', 'Milepæl nået')}</div>
+    <div class="ffcbline">${esc(n === 1 ? L(`Your first in ${month}. Next milestone at ${next}`, `Den første i ${month}. Næste milepæl ved ${next}`) : L(`${mn} in ${month}, ${big} in all. Next at ${fmtNum(next)}`, `${mn} i ${month}, ${big} i alt. Næste ved ${fmtNum(next)}`))}</div></div>`;
+}
+function finGoalMsHtml(g) {
+  const N = g.count, wk = g.per === 'week';
+  return `<div id="ffWeek" class="ffms ffms-gl" data-ms="goal" data-n="${N}" data-per="${g.per}"><div class="ffgacnt" aria-hidden="true"></div>
+    <h1 class="ffgattl">${wk ? L('Weekly goal reached', 'Ugens mål nået') : L('Monthly goal reached', 'Månedens mål nået')}</h1>
+    <div class="ffgasub">${N} ${L('of', 'af')} ${N} ${N === 1 ? L('workout', 'træning') : L('workouts', 'træninger')} ${wk ? L('this week', 'denne uge') : L('this month', 'denne måned')}</div></div>`;
+}
+const FIN_MS = {
+  streak(sec, box) { // streak_B
+    const { lerp, E, k, el, rise } = FMK, n = +box.dataset.n, T = finStreakT(n), g = T.g, cx = box.offsetWidth / 2, cy = 74;
+    const med = box.querySelector('.ffsbmed'), lab = box.querySelector('.ffsblab'), line = box.querySelector('.ffsbline');
+    box.querySelectorAll('.ffsbmk').forEach((e) => e.remove());
+    const rows = Math.ceil(n / g.cols), w = g.cols * g.size + (g.cols - 1) * g.gap, h = rows * g.size + (rows - 1) * g.gap;
+    const CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    const marks = Array.from({ length: n }, (_, i) => { const c = i % g.cols, r = Math.floor(i / g.cols), m = el('ffsbmk' + (g.cls ? ' ' + g.cls : '') + (i === n - 1 ? ' now' : ''), g.cls ? '' : CK, box, med);
+      const x = cx - w / 2 + g.size / 2 + c * (g.size + g.gap), y = cy - h / 2 + g.size / 2 + r * (g.size + g.gap); return { m, x, y, d: Math.hypot(x - cx, y - cy), i }; });
+    const maxD = Math.max(1, ...marks.map((q) => q.d)), LK = T.L, C0 = LK - 420, go = LK + 620;
+    const sc = FMK.fit(sec, box), lay = FMK.layer(sec), [bx, by] = FMK.at(box, sec), px = bx + cx, py = by + (6 + 68) * sc;
+    const W = FMK.wave(lay, px, py, '#FF8A3D'), G = FMK.glow(lay, px, py, 190 * sc, '#FF8A3D');
+    return { dur: go + 520, go, lock: LK, render(t) {
+      marks.forEach((q) => {
+        const a = 300 + q.i * g.st, now = q.i === n - 1, p = now ? k(t, a, a + 330, E.stamp) : k(t, a, a + 320, E.out3);
+        const ga = k(t, C0 + (1 - q.d / maxD) * 110, LK - 10, E.in2); // gather: the outer ones first, all into the middle
+        const x = lerp(q.x + (now ? 0 : 36), q.x, now ? 1 : p), gx = lerp(x, cx, ga), gy = lerp(q.y, cy, ga);
+        const s = (now ? lerp(1.9, 1, p) : lerp(0.6, 1, p)) * lerp(1, 0.35, ga);
+        q.m.style.opacity = (now ? (t >= a ? Math.min(1, k(t, a, a + 120)) : 0) : k(t, a, a + 200, E.out2)) * (1 - k(t, LK - 90, LK));
+        q.m.style.transform = `translate(${gx.toFixed(2)}px,${gy.toFixed(2)}px) scale(${s.toFixed(3)}) rotate(${now ? lerp(-24, 0, p).toFixed(2) : 0}deg)`;
+      });
+      const mp = k(t, LK - 80, LK + 330, E.stamp);
+      med.style.opacity = k(t, LK - 80, LK + 20, E.out2); med.style.transform = `scale(${lerp(0.35, 1, mp).toFixed(3)}) rotate(${lerp(-10, 0, mp).toFixed(2)}deg)`;
+      W(t, LK, 66 * sc, 170 * sc); G(t, LK, 0.5);
+      rise(lab, t, LK + 100, LK + 460, 10); rise(line, t, LK + 280, LK + 660, 8);
+    } };
+  },
+  count(sec, box) { // count_B
+    const { lerp, E, k, light, rise } = FMK, slot = box.querySelector('.ffcbslot'), st = box.querySelector('.ffcbst'), lab = box.querySelector('.ffcblab'), line = box.querySelector('.ffcbline');
+    const above = [...sec.children].filter((e) => e !== box && !e.classList.contains('ffhead') && !e.classList.contains('ffmsl'));
+    const sc = FMK.fit(sec, box), lay = FMK.layer(sec), [bx, by] = FMK.at(box, sec), px = bx + box.offsetWidth / 2, py = by + 78 * sc;
+    const W = FMK.wave(lay, px, py, '#7FD1C4'), G = FMK.glow(lay, px, py, 170 * sc, '#7FD1C4'), I = 1480, go = I + 720;
+    return { dur: go + 520, go, lock: I, render(t) {
+      slot.style.opacity = k(t, 300, 600, E.out2) * (1 - k(t, I, I + 60)); slot.style.transform = `scale(${lerp(0.92, 1, k(t, 300, 640, E.out3)).toFixed(3)})`;
+      const f = k(t, I - 250, I, E.in3), sq = k(t, I, I + 70, E.out2) - k(t, I + 70, I + 320, E.out3); // the fall, big and turned, then the press
+      st.style.opacity = t < I - 250 ? 0 : k(t, I - 250, I - 175);
+      st.style.transform = `rotate(${lerp(-30, -8, f).toFixed(2)}deg) scale(${(lerp(2.3, 1, f) * (1 - 0.05 * sq)).toFixed(3)})`;
+      st.style.boxShadow = t < I ? `0 ${lerp(26, 0, f).toFixed(1)}px ${lerp(44, 0, f).toFixed(1)}px rgba(0,0,0,${light() ? 0.22 : 0.5})` : 'none';
+      above.forEach((e) => { e.style.transform = sq ? `translateY(${(1.5 * sq).toFixed(2)}px)` : ''; });
+      W(t, I, 70 * sc, 175 * sc, 800, 3, 0.8); G(t, I, 0.35);
+      rise(lab, t, I + 150, I + 500, 8); rise(line, t, I + 300, I + 680, 8);
+    } };
+  },
+  goal(sec, box) { // goal_A
+    const { clamp, lerp, E, k, sv, light, rise } = FMK, N = +box.dataset.n, wk = box.dataset.per === 'week', cx = box.offsetWidth / 2, cy = 132, R = 68;
+    const big = N <= 6, dS = big ? 30 : Math.min(18, 330 / (N + 0.45 * (N - 1))), gap = big ? 18 : dS * 8 / 18, rowW = N * dS + (N - 1) * gap, rowY = cy;
+    box.querySelectorAll('.ffgasvg').forEach((e) => e.remove());
+    const svg = sv('svg', { class: 'ffgasvg', width: box.offsetWidth, height: 318, 'aria-hidden': 'true' }); box.insertBefore(svg, box.firstChild);
+    const arcs = Array.from({ length: N }, () => sv('path', { fill: 'none', stroke: 'var(--fg)', 'stroke-width': 9, 'stroke-linecap': 'round' }, svg));
+    const dots = Array.from({ length: N }, (_, i) => ({ i, c: sv('circle', { r: dS / 2 }, svg), x0: cx - rowW / 2 + dS / 2 + i * (dS + gap), a: 90 + 360 * (i + 0.5) / N }));
+    const tick = sv('path', { d: `M${cx - 24} ${cy + 2}l16 16 32-34`, fill: 'none', stroke: 'var(--fg)', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1 }, svg);
+    const cnt = box.querySelector('.ffgacnt'), ttl = box.querySelector('.ffgattl'), sub = box.querySelector('.ffgasub');
+    cnt.style.top = (rowY + dS / 2 + 16) + 'px'; ttl.style.top = (cy + R + 30) + 'px'; sub.style.top = (cy + R + 72) + 'px';
+    const rows = [...sec.querySelectorAll('.ffstk, .ffgoals')];
+    const lay = FMK.layer(sec), [bx, by] = FMK.at(box, sec), W = FMK.wave(lay, bx + cx, by + cy, light() ? '#000000' : '#FFFFFF');
+    const P = (a, r = R) => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
+    const F = 600, G0 = 980, G1 = 1420, A1 = 1760, LK = A1, go = LK + 640, per = wk ? L('this week', 'denne uge') : L('this month', 'denne måned');
+    return { dur: go + 520, go, lock: LK, render(t) {
+      box.style.opacity = k(t, 150, 450, E.out2);
+      const fillP = k(t, F, F + 320, E.stamp);
+      cnt.textContent = `${fillP > 0.3 ? N : N - 1} ${L('of', 'af')} ${N} ${per}`; cnt.style.opacity = 1 - k(t, G0, G0 + 200);
+      dots.forEach((d) => {
+        const gg = k(t, G0 + Math.abs(d.x0 - cx) / rowW * (big ? 120 : 140), G1, E.io3), [rx, ry] = P(d.a), x = lerp(d.x0, rx, gg), y = lerp(rowY, ry, gg);
+        const last = d.i === N - 1, on = !last || fillP > 0, r = lerp(dS / 2, 4.5, k(t, G1 - 260, G1, E.io2)) * (last ? 1 + 0.25 * Math.sin(Math.PI * clamp(fillP)) : 1);
+        d.c.setAttribute('cx', x.toFixed(2)); d.c.setAttribute('cy', y.toFixed(2)); d.c.setAttribute('r', r.toFixed(2));
+        d.c.setAttribute('fill', on ? 'var(--fg)' : 'none'); d.c.setAttribute('stroke', on ? 'none' : 'var(--raised2)'); d.c.setAttribute('stroke-width', on ? 0 : 3);
+        if (last && fillP > 0 && fillP < 1) d.c.setAttribute('fill-opacity', clamp(fillP * 2).toFixed(2)); else d.c.removeAttribute('fill-opacity');
+        d.c.style.opacity = 1 - k(t, A1 - 40, A1 + 40);
+      });
+      const ap = k(t, G1 - 20, A1, E.io2); // the gaps close: each arc grows from its dot to the next, all at once
+      arcs.forEach((p, i) => {
+        if (ap <= 0) { p.style.display = 'none'; return; } p.style.display = '';
+        const a0 = 90 + 360 * (i + 0.5) / N, a1 = a0 + (360 / N) * ap, [x0, y0] = P(a0), [x1, y1] = P(Math.min(a1, a0 + 359.9 / N * (ap >= 1 ? 1.0005 : 1)));
+        p.setAttribute('d', `M${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`);
+        p.setAttribute('stroke-width', (9 + 3 * k(t, LK - 40, LK + 80, E.out2) - 3 * k(t, LK + 80, LK + 400, E.out3)).toFixed(2));
+      });
+      tick.setAttribute('stroke-dasharray', `${k(t, LK + 40, LK + 300, E.out3).toFixed(3)} 2`); tick.style.opacity = t > LK + 40 ? 1 : 0;
+      W(t, LK, R, R + 110, 820, 3, light() ? 0.5 : 0.7);
+      rise(ttl, t, LK + 120, LK + 480, 12); rise(sub, t, LK + 260, LK + 620, 8);
+      rows.forEach((r, i) => rise(r, t, LK + 380 + i * 90, LK + 760 + i * 90, 14));
+    } };
+  },
+};
+let finMo = null;
+function finMoStop() { if (finMo) { cancelAnimationFrame(finMo.raf); finMo = null; } }
+function finBuzz() { if (state.settings.fx === false) return; try { if (navigator.vibrate) navigator.vibrate([20, 30, 40]); } catch (e) { /* not supported */ } } // Settings › Celebrations: a short vibration when a moment locks (0.70: the confetti and the fanfare are gone)
+function finMoPlay(sec) {
+  finMoStop();
+  const go = document.querySelector('#finFx .ffgo'); if (go) go.style.transition = ''; // finShow has put Continue back already (other screens, as the new card's deck, drive it themselves)
+  const box = sec.querySelector('[data-ms]'); if (!box || !FIN_MS[box.dataset.ms]) return;
+  if (go) go.style.transition = 'none'; // the moment fades Continue in itself
+  const { k, E } = FMK, quiet = calm(), tl = FIN_MS[box.dataset.ms](sec, box), dur = quiet ? 520 : tl.dur;
+  const M = finMo = { sec, tl, dur, raf: 0, done: false, buzzed: false, t0: performance.now() };
+  M.draw = (t) => {
+    let g;
+    if (quiet) { tl.render(tl.dur); sec.style.opacity = k(t, 0, 320, E.out2); g = k(t, 220, 520, E.out2); }
+    else { tl.render(t); g = k(t, tl.go, tl.go + 380, E.out3); }
+    if (!M.buzzed && (quiet || t >= tl.lock)) { M.buzzed = true; finBuzz(); }
+    if (go) { go.style.opacity = g; go.style.transform = quiet || g >= 1 ? '' : `translateY(${((1 - g) * 10).toFixed(2)}px)`; go.style.pointerEvents = g > 0.5 ? '' : 'none'; }
+  };
+  const loop = (now) => { if (finMo !== M) return; const t = Math.min(now - M.t0, dur); M.draw(t); if (t < dur) M.raf = requestAnimationFrame(loop); else M.done = true; };
+  M.draw(0); M.raf = requestAnimationFrame(loop);
+}
+function finMoEnd() { // a tap while a moment plays: it jumps to its end (the card's own CSS animations on that screen too)
+  const M = finMo; if (!M || M.done) return false;
+  cancelAnimationFrame(M.raf); M.done = true;
+  M.sec.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch (e) { /* an endless one */ } });
+  M.draw(M.dur); return true;
+}
+/* ---- Rank up (0.70, draft A Orbit-lås): its own screen after the records. The ring does the work.
+   A new division: the next arc sweeps round with a spark at its tip, the emblem presses in and locks with one ring and a glow in the tier's colour.
+   A new tier: the full ring spins and drains to one arc, the shape turns into the new tier's shape and metal (Diamond and Master draw their outer line), then it locks.
+   More than one: the highest is the big emblem, the others come in as rows under it and lock in turn.
+   The screen's html is the end state, drawn with rankEmblem; while it plays, emblems built from the same orbitSpec, orbOff and #rankDefs take their place.
+   Nothing goes on by itself: Continue comes up at the end and waits; a tap while it plays shows the end. Reduced animations: the end state fades in. */
+const RKU = (() => {
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, p) => a + (b - a) * p;
+  const E = { out2: (x) => 1 - (1 - x) * (1 - x), out3: (x) => 1 - Math.pow(1 - x, 3), in2: (x) => x * x,
+    io2: (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2), io3: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+    back: (s) => (x) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2) };
+  const k = (t, a, b, e) => { const p = clamp((t - a) / (b - a)); return e ? e(p) : p; }; // progress of t (ms) between a and b, eased
+  const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+  const glowOf = (t, a) => hexA(TIERS[t].ring, themeNow() === 'light' ? a * 0.7 : a);
+  const NS = 'http://www.w3.org/2000/svg', sv = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const x in at) e.setAttribute(x, at[x]); if (parent) parent.appendChild(e); return e; };
+  const isTier = (u) => !!u.from && u.from.t !== u.to.t;
+  const litOf = (div) => [0, 1, 2].map((i) => (i < div ? 1 : 0));
+  const order = (ups) => [...ups].sort((a, b) => rankLevel(b.to) - rankLevel(a.to)); // the highest first, as the summary's notification
+  // the tier's shape as a radius for each angle around the middle (every shape is star-shaped around 32,32), so one can turn into the next
+  const GN = 240;
+  function radii(t) {
+    const g = orbitSpec({ t, div: 1 }, 48).glyph;
+    if (g.c) return Array(GN).fill(g.c);
+    return Array.from({ length: GN }, (_, i) => { const th = -Math.PI / 2 + 2 * Math.PI * i / GN, dx = Math.cos(th), dy = Math.sin(th); let best = 1e9;
+      g.forEach(([x1, y1], j) => { const [x2, y2] = g[(j + 1) % g.length], ex = x2 - x1, ey = y2 - y1, ox = x1 - 32, oy = y1 - 32, den = dx * ey - dy * ex;
+        if (Math.abs(den) < 1e-9) return; const s = (ox * ey - oy * ex) / den, u = (ox * dy - oy * dx) / den; if (s > 0 && u >= -1e-6 && u <= 1 + 1e-6) best = Math.min(best, s); });
+      return best; });
+  }
+  // an emblem that can move: the same parts as rankEmblem, but each arc can be part lit, two tiers can cross-fade, the shape can morph and the ring can turn
+  class Orb {
+    constructor(size, a, b) {
+      rankDefs(); this.size = size; this.a = a; this.b = b;
+      this.el = sv('svg', { class: 'orbit', width: size, height: size, viewBox: '0 0 64 64', overflow: 'visible', 'aria-hidden': 'true' });
+      this.root = sv('g', {}, this.el);
+      this.layers = (a === b ? [a] : [a, b]).map((t) => this.layer(t));
+      this.fx = sv('g', {}, this.el);
+      this.ra = radii(a); this.rb = radii(b);
+      this.set({});
+    }
+    at(q, deg) { const r = deg * Math.PI / 180; return [orbN(32 + q * Math.sin(r)), orbN(32 - q * Math.cos(r))]; }
+    layer(t) {
+      const s = orbitSpec({ t, div: 3 }, this.size), c = s.c, id = 'ro' + s.k, [offC, offO] = orbOff(s), g = sv('g', {}, this.root), L = { t, s, g };
+      if (s.halo) L.halo = sv('circle', { cx: 32, cy: 32, r: 31.2, fill: 'none', stroke: c.ring, 'stroke-opacity': '.5', 'stroke-width': '.6', pathLength: 1, transform: 'rotate(-90 32 32)' }, g);
+      L.ring = sv('g', {}, g);
+      L.segs = s.segs.map((sg) => { const d = `M${this.at(s.R, sg.a).join(' ')}A${s.R} ${s.R} 0 0 1 ${this.at(s.R, sg.b).join(' ')}`;
+        return { off: sv('path', { class: 'orboff', d, fill: 'none', stroke: offC, 'stroke-opacity': offO, 'stroke-width': s.W }, L.ring),
+          on: [sv('path', { class: 'orbon', d, fill: 'none', stroke: c.deep, 'stroke-width': orbN(s.W + s.edge), pathLength: 1 }, L.ring), sv('path', { d, fill: 'none', stroke: `url(#${id}a)`, 'stroke-width': s.W, pathLength: 1 }, L.ring)] }; });
+      sv('circle', { cx: 32, cy: 32, r: s.D, fill: `url(#${id}d)`, stroke: `url(#${id}a)`, 'stroke-width': s.rimW }, g);
+      if (s.inner) sv('circle', { cx: 32, cy: 32, r: orbN(s.D - 2.6), fill: 'none', stroke: c.ring, 'stroke-opacity': '.16', 'stroke-width': '.6' }, g);
+      L.gw = sv('g', {}, g);
+      const gst = { fill: `url(#${id}g)`, stroke: c.deep, 'stroke-width': s.sw, 'stroke-linejoin': 'round' };
+      L.poly = sv('polygon', { class: 'orbg', ...gst }, L.gw); L.dot = sv('circle', { class: 'orbg', cx: 32, cy: 32, r: 1, ...gst }, L.gw);
+      return L;
+    }
+    arcPoint(i, f) { const s = this.layers[0].s, sg = s.segs[i]; return this.at(s.R, lerp(sg.a, sg.b, f)); }
+    // st: lit [3] (0..1 each), mix (0 tier a, 1 tier b), morph (shape a to b), gs (shape scale), rot (deg), halo (0..1 drawn), scale
+    set(st) {
+      const lit = st.lit || [1, 0, 0], mix = st.mix ?? 0, morph = st.morph ?? mix, gs = st.gs ?? 1, rot = st.rot || 0, halo = st.halo ?? 1;
+      this.root.setAttribute('transform', st.scale != null && st.scale !== 1 ? `translate(32 32) scale(${st.scale}) translate(-32 -32)` : '');
+      const exact = morph <= 0 ? this.a : morph >= 1 ? this.b : null;
+      const pts = exact != null ? null : Array.from({ length: GN }, (_, i) => { const th = -Math.PI / 2 + 2 * Math.PI * i / GN, r = lerp(this.ra[i], this.rb[i], morph); return orbN(32 + r * Math.cos(th)) + ',' + orbN(32 + r * Math.sin(th)); }).join(' ');
+      this.layers.forEach((L, li) => {
+        const op = this.layers.length === 1 ? 1 : li === 0 ? (mix >= 1 ? 0 : 1) : mix;
+        L.g.style.opacity = op; L.g.style.display = op <= 0 ? 'none' : '';
+        L.ring.setAttribute('transform', rot ? `rotate(${rot} 32 32)` : '');
+        L.segs.forEach((q, i) => { const f = clamp(lit[i]); q.off.style.display = f >= 1 ? 'none' : '';
+          q.on.forEach((p) => { p.style.display = f <= 0 ? 'none' : ''; p.setAttribute('stroke-dasharray', f >= 1 ? 'none' : `${f} 2`); }); });
+        if (L.halo) { const hf = li === 0 && this.layers.length > 1 ? 1 : halo; L.halo.setAttribute('stroke-dasharray', hf >= 1 ? 'none' : `${clamp(hf)} 2`); L.halo.style.display = hf <= 0 ? 'none' : ''; }
+        L.gw.setAttribute('transform', gs !== 1 ? `translate(32 32) scale(${gs}) translate(-32 -32)` : '');
+        if (exact != null) { const g = orbitSpec({ t: exact, div: 1 }, this.size).glyph;
+          if (g.c) { L.dot.style.display = ''; L.dot.setAttribute('r', g.c); L.poly.style.display = 'none'; } else { L.dot.style.display = 'none'; L.poly.style.display = ''; L.poly.setAttribute('points', g.map((p) => p.join(',')).join(' ')); }
+        } else { L.dot.style.display = 'none'; L.poly.style.display = ''; L.poly.setAttribute('points', pts); }
+      });
+    }
+  }
+  // the spark that rides the tip of the arc being drawn, in the tier's own colour
+  function spark(orb, t) {
+    if (!document.getElementById('rkuDefs')) document.body.insertAdjacentHTML('afterbegin', '<svg id="rkuDefs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><filter id="rkuBlur" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="2.2"/></filter></defs></svg>');
+    const c = TIERS[t], g = sv('g', {}, orb.fx), blur = sv('circle', { r: 5, fill: c.ring, opacity: 0.5, filter: 'url(#rkuBlur)' }, g), dot = sv('circle', { r: 2.1, fill: c.hi }, g);
+    return (tip, rot) => {
+      if (!tip || tip.a <= 0) { g.style.display = 'none'; return; }
+      g.style.display = ''; g.style.opacity = tip.a; g.setAttribute('transform', `rotate(${rot} 32 32)`);
+      const [x, y] = orb.arcPoint(tip.k, tip.f); [blur, dot].forEach((e) => { e.setAttribute('cx', x); e.setAttribute('cy', y); });
+    };
+  }
+  // the emblem over time for one rank up. t0: when its move starts; sc: time scale (the rows play quicker). lock: when it locks
+  function lockState(u, t, t0, sc = 1) {
+    const rel = (t - t0) / sc;
+    if (isTier(u)) {
+      const from = litOf(u.from.div), to = litOf(u.to.div), p = k(rel, 150, 650, E.io2);
+      return { lock: t0 + 1000 * sc, tip: null, st: {
+        lit: [0, 1, 2].map((i) => lerp(from[i], to[i], p)), mix: k(rel, 480, 900, E.io2), morph: k(rel, 450, 900, E.io2),
+        gs: rel < 900 ? lerp(1, 0.42, k(rel, 200, 560, E.io3)) : lerp(0.42, 1, k(rel, 950, 1350, E.back(2.2))),
+        rot: 380 * k(rel, 0, 960, E.io3) - 20 * k(rel, 960, 1300, E.out3), halo: k(rel, 950, 1550, E.out3),
+        scale: 1 - 0.05 * k(rel, 850, 1000, E.in2) + 0.05 * k(rel, 1000, 1380, E.back(2)) } };
+    }
+    const a = u.from ? u.from.div : 0, b = u.to.div, n = Math.max(1, b - a), F = k(rel, 0, 800, E.io3) * n, i = Math.min(b - 1, a + Math.floor(F)), f = clamp(F - (i - a));
+    return { lock: t0 + 800 * sc,
+      st: { lit: [0, 1, 2].map((j) => (j < a ? 1 : j >= b ? 0 : clamp(F - (j - a)))), rot: -10 * k(rel, 0, 800, E.io2) + 10 * k(rel, 800, 1150, E.back(2.5)),
+        gs: 1 + 0.14 * k(rel, 800, 950, E.out2) - 0.14 * k(rel, 950, 1300, E.out3), scale: 1 - 0.04 * k(rel, 650, 800, E.in2) + 0.04 * k(rel, 800, 1150, E.back(2.2)) },
+      tip: { k: i, f, a: F > 0 && F < n ? 1 : F >= n ? 1 - k(rel, 800, 1000) : 0 } };
+  }
+  const ROWS = 2; // under the big one; more than that are in the summary
+  const rk = (r) => (r ? r.t + '.' + r.div : '');
+  const unrk = (s) => { if (!s) return null; const [t, div] = s.split('.').map(Number); return { t, div }; };
+  // the screen at its end: what Reduced animations shows, and what a tap jumps to
+  function html(S, head) {
+    const ups = order(S.rankUps), main = ups[0], many = ups.length > 1, sz = many ? 150 : 200;
+    const step = (u) => (u.from ? `${esc(rankName(u.from))} → ${esc(rankName(u.to))}` : L('First rank', 'Første rank'));
+    const lab = isTier(main) ? L('New tier', 'Ny tier') : L('New rank', 'Ny rank');
+    const rows = ups.slice(1, 1 + ROWS).map((u) => `<div class="rkurow" data-from="${rk(u.from)}" data-to="${rk(u.to)}"><span class="rkuro">${rankEmblem(u.to, 44)}</span>
+      <span class="rkum"><b>${esc(exName(u.exId))}</b><span>${step(u)}</span></span><b class="rkurn" style="color:${tierInk(u.to.t)}">${esc(rankName(u.to))}</b></div>`).join('');
+    const more = ups.length - 1 - Math.min(ROWS, ups.length - 1);
+    return `${head}<div class="rkufx${many ? ' many' : ''}" data-n="${ups.length}">
+      <p class="rkutop">${many ? L(`${ups.length} rank ups`, `${ups.length} nye ranks`) : esc(exName(main.exId))}</p>
+      <div class="rkuorb" style="--S:${sz}px"><span class="rkuglow" aria-hidden="true" style="background:radial-gradient(circle, ${glowOf(main.to.t, 0.34)} 0, ${glowOf(main.to.t, 0.12)} 34%, transparent 68%)"></span>
+        <svg class="rkuwave" width="${sz * 2.4}" height="${sz * 2.4}" aria-hidden="true"><circle cx="${sz * 1.2}" cy="${sz * 1.2}" r="${sz / 2}" fill="none" stroke="${tierInk(main.to.t)}" opacity="0"/></svg>
+        <div class="rkuhero" data-from="${rk(main.from)}" data-to="${rk(main.to)}" role="img" aria-label="${esc(main.from ? `${exName(main.exId)}: ${rankName(main.from)} → ${rankName(main.to)}` : `${exName(main.exId)}: ${rankName(main.to)}`)}">${rankEmblem(main.to, sz)}</div></div>
+      <div class="rkutxt"><span class="rkulab">${lab}</span><b class="rkuttl" style="color:${tierInk(main.to.t)}">${esc(rankName(main.to))}</b>
+        <span class="rkuline">${many ? `${esc(exName(main.exId))} · ` : ''}${step(main)}</span></div>
+      ${rows ? `<div class="rkurows">${rows}</div>` : ''}${more > 0 ? `<p class="rkumore">${L(`and ${more} more in the summary`, `og ${more} mere i opsummeringen`)}</p>` : ''}</div>`;
+  }
+  let P = null; // what plays: { sec, saved, raf, dur, go, render, cur }
+  const goBtn = () => document.querySelector('#finFx .ffgo');
+  function clearGo() { const g = goBtn(); if (g) { g.style.transition = 'none'; g.style.opacity = ''; g.style.transform = ''; g.style.pointerEvents = ''; void g.offsetWidth; g.style.transition = ''; } } // the end shows at once, without the button's own fade
+  function stop() { // the end state, as the html has it
+    if (!P) return; cancelAnimationFrame(P.raf); const f = P.sec.querySelector('.rkufx'); if (f && P.saved != null) f.outerHTML = P.saved;
+    P.sec.classList.remove('rkuplay'); P = null; clearGo();
+  }
+  function build(sec) {
+    const fx = sec.querySelector('.rkufx'), many = fx.classList.contains('many'), sz = many ? 150 : 200;
+    const heroW = fx.querySelector('.rkuhero'), main = { from: unrk(heroW.dataset.from), to: unrk(heroW.dataset.to) };
+    const orb = new Orb(sz, (main.from && isTier(main) ? main.from : main.to).t, main.to.t); heroW.replaceChildren(orb.el);
+    const tip = spark(orb, main.to.t), glow = fx.querySelector('.rkuglow'), ring = fx.querySelector('.rkuwave circle');
+    const top = fx.querySelector('.rkutop'), lab = fx.querySelector('.rkulab'), ttl = fx.querySelector('.rkuttl'), line = fx.querySelector('.rkuline'), more = fx.querySelector('.rkumore');
+    const t0 = many ? 300 : 350, L0 = lockState(main, 0, t0).lock;
+    const rows = [...fx.querySelectorAll('.rkurow')].map((el, i) => { const u = { from: unrk(el.dataset.from), to: unrk(el.dataset.to) }, w = el.querySelector('.rkuro');
+      const o = new Orb(44, (u.from && isTier(u) ? u.from : u.to).t, u.to.t); w.replaceChildren(o.el);
+      const rw = sv('svg', { class: 'rkurwave', width: 120, height: 120, viewBox: '0 0 120 120', 'aria-hidden': 'true' }, w), rr = sv('circle', { cx: 60, cy: 60, fill: 'none', stroke: tierInk(u.to.t), opacity: 0 }, rw);
+      return { u, el, o, tp: spark(o, u.to.t), rr, rn: el.querySelector('.rkurn'), in: L0 + 250 + i * 130, t0: L0 + 450 + i * 160 }; });
+    const last = rows.length ? lockState(rows[rows.length - 1].u, 0, rows[rows.length - 1].t0, 0.7).lock : L0, go = last + (many ? 450 : 1000);
+    const rise = (t, el, a, b, d) => { if (!el) return; el.style.opacity = k(t, a, b, E.out2); el.style.transform = `translateY(${(1 - k(t, a, b, E.out3)) * d}px)`; };
+    function render(t) {
+      const ap = k(t, 0, 320, E.out3); heroW.style.opacity = ap; heroW.style.transform = `scale(${lerp(0.9, 1, ap)})`;
+      top.style.opacity = k(t, 60, 400, E.out2); top.style.transform = `translateY(${(1 - k(t, 60, 400, E.out3)) * 8}px)`;
+      const s = lockState(main, t, t0); orb.set(s.st); tip(s.tip, s.st.rot || 0);
+      const Lk = s.lock, wp = k(t, Lk, Lk + 820, E.out3);
+      ring.setAttribute('r', lerp(sz * 0.5, sz * 1.08, wp)); ring.setAttribute('stroke-width', lerp(3, 0.6, wp));
+      ring.setAttribute('opacity', t < Lk ? 0 : 0.85 * (1 - k(t, Lk, Lk + 820, E.out2)));
+      glow.style.opacity = k(t, Lk - 120, Lk + 260, E.out2) * (1 - 0.45 * k(t, Lk + 260, Lk + 1300, E.io2));
+      glow.style.transform = `scale(${lerp(0.7, 1, k(t, Lk - 120, Lk + 500, E.out3))})`;
+      rise(t, lab, Lk + 80, Lk + 440, 8); rise(t, ttl, Lk + 160, Lk + 600, 14); rise(t, line, Lk + 300, Lk + 700, 8);
+      rows.forEach((r) => {
+        rise(t, r.el, r.in, r.in + 420, 16);
+        const q = lockState(r.u, t, r.t0, 0.7); r.o.set(q.st); r.tp(q.tip, q.st.rot || 0);
+        const p = k(t, q.lock, q.lock + 600, E.out3);
+        r.rr.setAttribute('r', lerp(22, 36, p)); r.rr.setAttribute('stroke-width', lerp(2, 0.6, p)); r.rr.setAttribute('opacity', t < q.lock ? 0 : 0.8 * (1 - k(t, q.lock, q.lock + 600, E.out2)));
+        r.rn.style.opacity = k(t, q.lock, q.lock + 300, E.out2); r.rn.style.transform = `scale(${lerp(0.9, 1, k(t, q.lock, q.lock + 400, E.back(2)))})`;
+      });
+      rise(t, more, go - 200, go + 200, 8);
+      const g = goBtn(), gp = k(t, go, go + 380, E.out3); if (g) { g.style.transition = 'none'; g.style.opacity = gp; g.style.transform = `translateY(${(1 - gp) * 10}px)`; g.style.pointerEvents = gp > 0.5 ? '' : 'none'; }
+    }
+    return { dur: go + 520, go, render };
+  }
+  function play(sec) {
+    stop(); if (!sec || !sec.querySelector('.rkufx')) return;
+    if (calm()) { // the end state fades in, nothing moves (as the draft's calm version)
+      sec.querySelector('.rkufx').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
+      const g = goBtn(); if (g) g.animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' });
+      return;
+    }
+    const saved = sec.querySelector('.rkufx').outerHTML, tl = build(sec);
+    P = { sec, saved, raf: 0, ...tl, t0: performance.now(), cur: 0 }; sec.classList.add('rkuplay');
+    const loop = (now) => { if (!P) return; if (!P.sec.isConnected) { P = null; return; } const t = now - P.t0; P.cur = Math.min(t, P.dur); P.render(P.cur); if (t >= P.dur) stop(); else P.raf = requestAnimationFrame(loop); };
+    P.render(0); P.raf = requestAnimationFrame(loop);
+  }
+  const seek = (t) => { if (!P) return; cancelAnimationFrame(P.raf); P.cur = Math.min(t, P.dur); P.render(P.cur); }; // for the tests and the review video: the clock stepped by hand
+  return { html, play, stop, seek, busy: () => !!P, dur: () => (P ? P.dur : 0), order };
+})();
+window.__rkSeek = (t) => RKU.seek(t);
 
 /* ---- A workout you forgot to finish (0.59) ----
    lastTick is when you ticked the last set. Come back 2 hours or more after it (3 hours if nothing is ticked), and the app asks if it ended there. */
@@ -14321,10 +14951,10 @@ const A = {
   },
   restMinus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd -= 15000; if (a.restEnd <= Date.now()) { a.restEnd = null; a.readyAt = Date.now(); } save(true); updateRestBar(); updateExBars(); },
   restPlus() { const a = state.active; if (!a || !a.restEnd) return; a.restEnd += 15000; a.restDur += 15; save(true); updateRestBar(); },
-  restHide() { const a = state.active; if (!a) return; a.restMin = true; state.settings.rest.mini = true; save(true); updateRestBar(); }, // and the next rest starts as the bar too, until you open the big one again
+  restHide() { if (restOverAt) { restOverEnd(); return; } const a = state.active; if (!a) return; a.restMin = true; state.settings.rest.mini = true; save(true); updateRestBar(); }, // and the next rest starts as the bar too, until you open the big one again
   restShow() { const a = state.active; if (!a || !a.restEnd) return; a.restMin = false; state.settings.rest.mini = false; save(true); updateRestBar(); }, // tap the bar: the rest screen comes up again
 
-  restSkip() { const a = state.active; if (!a) return; a.restEnd = null; a.readyAt = Date.now(); save(true); updateRestBar(); updateExBars(); },
+  restSkip() { const a = state.active; if (!a) return; if (!a.restEnd && restOverAt) { restOverEnd(); return; } a.restEnd = null; a.readyAt = Date.now(); save(true); updateRestBar(); updateExBars(); },
   openRest: () => go('rest'),
   // a pause from training
   openPause() { ui.pause = null; go('pause'); },
@@ -14389,6 +15019,7 @@ const A = {
   toggleWeighToday() { state.settings.weighToday = state.settings.weighToday === false; save(true); render(); },
   restOn() { state.settings.rest.on = !state.settings.rest.on; if (!state.settings.rest.on && state.active) state.active.restEnd = null; save(true); render(); },
   restSound() { state.settings.rest.sound = !state.settings.rest.sound; save(true); render(); },
+  restSoundTest() { audioUnlock(); restDoneAlert(true); }, // 0.70: hear the end-of-rest beeps here, also with the silent switch on
   restDefault(d) { const R = state.settings.rest; R.secs = Math.min(600, Math.max(15, R.secs + Number(d.d))); save(true); render(); },
   restWarm() { const R = state.settings.rest; R.warm = REST_WARM[(REST_WARM.indexOf(restWarm()) + 1) % REST_WARM.length]; save(true); render(); },
   restBig() { const R = state.settings.rest; R.mini = !R.mini; if (state.active) state.active.restMin = R.mini; save(true); render(); },
@@ -14432,9 +15063,10 @@ const A = {
   finUpdate(d) { ui.finish.updateRoutine = d.v === '1'; A.askFinish(); },
   saveWorkout() { closeModal(); saveWorkout(); },
   sumEx() { ui.sumEx = !ui.sumEx; render(); },
-  finNext() { if (Date.now() - (window.__finT0 || 0) < 1200 || Date.now() - (window.__finAt || 0) < 250) return; finShow(finI + 1); }, // the first 1.2 s keep a double tap on Finish from pressing anything
+  finNext() { if (Date.now() - (window.__finT0 || 0) < 1200 || Date.now() - (window.__finAt || 0) < 250) return; if (RKU.busy()) { RKU.stop(); window.__finAt = Date.now(); return; } if (deckPlaying()) { deckEnd(); window.__finAt = Date.now(); return; } if (finMoEnd()) { window.__finAt = Date.now(); return; } finShow(finI + 1); }, // 0.70: a tap while a rank locks in shows its end; a tap while a milestone moment plays jumps it to its end; the next tap goes on; while a new card is dealt, a tap goes to its end // the first 1.2 s keep a double tap on Finish from pressing anything
   finReplay() { if (!ui.summary) return; ui.summary.intro = true; window.scrollTo(0, 0); render(); },
-  finCardAgain() { window.__finAt = Date.now(); const f = document.querySelector('#finFx .ffs-card .ffcard'); if (f) f.replaceWith(f.cloneNode(true)); }, // the card screens: Play again plays the card's animation from the start, the row on top stays (as the drafts)
+  finRankAgain() { window.__finAt = Date.now(); RKU.play(document.querySelector('#finFx .ffs-ranks')); }, // the rank screen's Play again: the emblem locks in again from the start
+  finCardAgain() { window.__finAt = Date.now(); const sec = document.querySelector('#finFx .ffs-card'); if (sec && sec.querySelector('.kdeck')) { deckStart(sec); return; } const f = sec && sec.querySelector('.ffcard'); if (f) f.replaceWith(f.cloneNode(true)); }, // the card screens: Play again plays the card's animation from the start, the row on top stays (as the drafts)
   finCount(d, el) { window.__finAt = Date.now(); const sl = el && el.closest('.ffs'); if (sl && !calm()) countUps(sl, 0, 1200); }, // Your numbers: a tap counts again (AppD2Numbers)
   finSkip() { if (Date.now() - (window.__finT0 || 0) < 1200) return; finEnd(); },
   summaryDone() { ui.sumEx = false; ui.summary = null; ui.stack = []; ui.screen = 'today'; navDir = 'tab'; render(); window.scrollTo(0, 0); },
@@ -14669,7 +15301,7 @@ function clockTick() {
   const el = document.getElementById('elapsed'); if (el) el.textContent = fmtClock(Math.floor((Date.now() - a.start) / 1000));
   if (a.restEnd && Date.now() >= a.restEnd) {
     const late = Date.now() - a.restEnd; a.readyAt = a.restEnd; a.restEnd = null; save(true);
-    if (late < 5000) restDoneAlert();
+    if (late < REST_LATE) { restDoneAlert(); restOverAt = Date.now(); } // also when you come back to the app just after; much later it stays quiet
   }
   updateRestBar(); updateMiniBar(); updateExBars();
 }
