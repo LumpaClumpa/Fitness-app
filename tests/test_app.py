@@ -515,8 +515,35 @@ with sync_playwright() as p:
     page.locator("#pubTurn").click(); page.evaluate("() => { ui.stack = []; tab('profile'); A.profMore(); }"); page.wait_for_selector("#profMoreList"); page.locator("#pmEdit").click(); page.wait_for_timeout(300)
     check(st(page, "ui.screen") == "editProfile" and page.locator("#profMoreList").count() == 0, "Edit profile closes the ⋯ sheet too")
     page.evaluate("() => { ui.stack = []; tab('profile'); window.scrollTo(0, 400); }"); page.wait_for_timeout(400)
-    check(st(page, "window.__navFixed || 0") == 0 and abs(page.evaluate("document.querySelector('nav.tabs').getBoundingClientRect().bottom") - page.evaluate("innerHeight")) <= 1, "0.69: the tab bar stays at the bottom while Profile scrolls, and the safety net has nothing to do")
+    check(st(page, "window.__navFixed || 0") == 0 and abs(page.evaluate("innerHeight - document.querySelector('nav.tabs').getBoundingClientRect().bottom") - 14) <= 1, "0.69: the tab bar stays at the bottom (0.72: floating 14 px over the edge) while Profile scrolls, and the safety net has nothing to do")
+    # 0.72: glass on what floats, never on content
+    gl = page.evaluate("""() => { const f = (e) => getComputedStyle(e).backdropFilter; openSheet('<h2 id="mt">Test</h2><button class="btn" data-act="modalCancel">OK</button>'); const sh = document.querySelector('.sheet');
+      const o = { on: [document.querySelector('nav.tabs'), document.getElementById('minibar'), document.getElementById('restbar'), sh, document.getElementById('side')].filter(Boolean).map(f), off: [...document.querySelectorAll('#app main, #app main .kc, #app main section')].map(f) }; closeModal(); return o; }""")
+    check(len(gl["on"]) >= 4 and all("blur" in x for x in gl["on"]) and gl["off"] and all(x == "none" for x in gl["off"]), f"0.72: the tab bar, the bars and sheets are glass, the card and the page are not ({gl['on']})")
+    tb = page.evaluate("() => { const c = getComputedStyle(document.querySelector('nav.tabs button')); return [c.transitionProperty, getComputedStyle(document.getElementById('toast')).backdropFilter]; }")
+    check("transform" in tb[0] and tb[1] == "none", f"0.72: a tab still presses in softly, and a message that is not there blurs nothing ({tb})")
+    page.wait_for_timeout(500)
     page.evaluate("() => { window.scrollTo(0, 0); ui.stack = []; tab('today'); }"); page.wait_for_timeout(200)
+    # 0.72: the lens in the tab bar glides to the tab you choose
+    ln = page.evaluate("""async () => { const W = (ms) => new Promise((r) => setTimeout(r, ms)), was = state.settings.motion, out = {};
+      const x = () => { const n = document.querySelector('nav.tabs').getBoundingClientRect(), r = document.querySelector('.tlens').getBoundingClientRect(); return [+((r.left + r.width / 2 - n.left - 5) / ((n.width - 10) / 4) - 0.5).toFixed(2), +(r.width / ((n.width - 10) / 4)).toFixed(2), Math.round(r.height)]; };
+      const at = (ms) => { const a = document.querySelector('.tlens').lensRun.a; a.pause(); a.currentTime = ms; return x(); };
+      state.settings.motion = 'on'; ui.stack = []; tab('today'); await W(700); out.rest = x();
+      document.querySelector('nav [data-s="arena"]').click(); out.start = at(0); out.mid = at(110); document.querySelector('.tlens').lensRun.a.play();
+      render(); const q = document.querySelector('.tlens'); out.again = !!q.lensRun && q.lensRun.a.currentTime >= 100; await W(700); out.end = x(); out.done = q.lensRun.a.playState;
+      document.querySelector('nav [data-s="profile"]').click(); at(120); document.querySelector('.tlens').lensRun.a.play(); document.querySelector('nav [data-s="today"]').click(); out.turn = at(0)[0]; document.querySelector('.tlens').lensRun.a.play(); await W(700); out.home = x();
+      render(); out.still = !document.querySelector('.tlens').lensRun;
+      tab('today'); startWorkout(state.routines[0].days[0].id); A.minimize(); out.back = !document.querySelector('.tlens').lensRun; state.active = null; ui.stack = []; tab('today'); await W(100);
+      state.settings.motion = 'less'; document.querySelector('nav [data-s="routines"]').click(); out.calm = [x()[0], !document.querySelector('.tlens').lensRun]; tab('today'); state.settings.motion = was; return out; }""")
+    check(ln["rest"][0] == 0 and ln["start"][0] == 0 and ln["end"][:2] == [2, 1] and ln["done"] == "finished", f"0.72: the glass starts on the tab you leave and ends on the one you choose ({ln})")
+    check(0.3 < ln["mid"][0] < 2 and ln["mid"][1] > 1.2 and ln["mid"][2] > 60, "on the way it lifts and stretches")
+    check(ln["again"] and 1.9 < ln["turn"] and ln["home"][0] == 0 and ln["still"] and ln["back"], "drawn again halfway it carries on, a new tap turns it from where it is, and it lies still when the tab is the same or you come from a workout")
+    check(ln["calm"] == [1, True], "with reduced animations it is simply on the new tab")
+    pl = page.evaluate("""async () => { const W = (ms) => new Promise((r) => setTimeout(r, ms)), was = state.settings.motion; state.settings.motion = 'on'; ui.stack = []; tab('routines'); await W(700);
+      const el = document.querySelector('#app main'), T = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 420 }), F = (k, x) => el.dispatchEvent(new TouchEvent(k, { bubbles: true, cancelable: true, touches: k === 'touchend' ? [] : [T(x)], changedTouches: [T(x)] }));
+      const w = () => document.querySelector('.tlens').getBoundingClientRect().width; const w0 = w(); F('touchstart', 300); F('touchmove', 280); await W(30); F('touchmove', 250); const w1 = w(); await W(400); F('touchmove', 251); F('touchend', 251); await W(800);
+      const r = [w1 > w0 * 1.03, ui.screen, Math.abs(w() - w0) < 1, document.querySelector('.tlens').style.transform]; state.settings.motion = was; tab('today'); return r; }""")
+    check(pl == [True, "routines", True, ""], f"a swipe between the tabs pulls the glass along, and it glides back when you let go too soon ({pl})")
     # 0.62: swipe left on Profile for Analysis, right to go back, and right again for Arena
     pswipe = """(dx) => { const el = document.querySelector('#app main'); const T = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 });
       el.dispatchEvent(new TouchEvent('touchstart', { touches: [T(200)], bubbles: true, cancelable: true }));
@@ -4084,11 +4111,11 @@ with sync_playwright() as p:
     check(st(vp, "vfix") == 0, "no fix without a status bar to account for (a desktop browser)")
     vp.evaluate("() => { window.safeTopPx = () => 48; fitScreen(); }")  # Chromium has no notch: stand in for the iPhone's 48 pt
     tb = vp.locator(".tabs").bounding_box()
-    check(st(vp, "vfix") == 48 and abs(tb["y"] + tb["height"] - 896) < 0.5, f"the tab bar sits on the real bottom of the screen (bottom at {tb['y'] + tb['height']}, screen 896)")
+    check(st(vp, "vfix") == 48 and abs(tb["y"] + tb["height"] - 882) < 0.5, f"the tab bar floats 14 px over the real bottom of the screen (bottom at {tb['y'] + tb['height']}, screen 896)")
     check(st(vp, "getComputedStyle(document.documentElement).getPropertyValue('--vfix').trim()") == "48px", "the missing strip is shared with every bottom layer")
     vp.evaluate("() => openSheet('<h2 id=\"mt\">Test</h2><button class=\"btn\" data-act=\"modalCancel\">OK</button>', '.sheet .btn')"); vp.wait_for_timeout(600)  # the sheet has slid in
     bd = vp.locator(".backdrop").bounding_box(); sh = vp.locator(".sheet").bounding_box()
-    check(abs(bd["y"] + bd["height"] - 896) < 0.5 and abs(sh["y"] + sh["height"] - 896) < 1, f"sheets and their shade reach the real bottom too ({bd['y'] + bd['height']}, {sh['y'] + sh['height']})")
+    check(abs(bd["y"] + bd["height"] - 896) < 0.5 and abs(sh["y"] + sh["height"] - 888) < 1, f"the shade reaches the real bottom too, and the sheet floats 8 px over it ({bd['y'] + bd['height']}, {sh['y'] + sh['height']})")
     act(vp, "modalCancel"); vp.wait_for_timeout(400)
     vp.evaluate("() => { Object.defineProperty(visualViewport, 'scale', { configurable: true, get: () => 1.5 }); window.safeTopPx = () => 0; fitScreen(); }")
     check(st(vp, "vfix") == 48, "zoomed in with two fingers: the fix holds still")
@@ -4100,7 +4127,7 @@ with sync_playwright() as p:
     vp.evaluate("() => { window.__standalone = true; fitScreen(); }"); check(st(vp, "vfix") == 48, "the fix comes back in the Home Screen app")
     vp.set_viewport_size({"width": 414, "height": 896}); vp.wait_for_timeout(500)
     tb = vp.locator(".tabs").bounding_box()
-    check(st(vp, "vfix") == 0 and abs(tb["y"] + tb["height"] - 896) < 0.5, "once iOS gets the height right the fix steps aside by itself")
+    check(st(vp, "vfix") == 0 and abs(tb["y"] + tb["height"] - 882) < 0.5, "once iOS gets the height right the fix steps aside by itself")
     vctx.close()
 
     # ---- 0.56: Danish and English, imports, ready splits, search, undo ----

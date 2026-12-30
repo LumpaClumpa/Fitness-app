@@ -1181,7 +1181,7 @@ input.num.padfocus{border-color:var(--fg)!important;box-shadow:0 0 0 1px var(--f
    only when something appears: re-renders from typing, ticking a set or a timer stay still (.still) */
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 @keyframes fade{from{opacity:0}}
-@keyframes sheet{from{transform:translate3d(0,100%,0)}}
+@keyframes sheet{from{transform:translate3d(0,calc(100% + 24px),0)}} /* 0.72: a sheet floats 8 px over the edge, so it starts a little further down */
 @keyframes pop{0%{transform:scale(.6);opacity:.4}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes growy{from{transform:scaleY(0)}}
@@ -4224,6 +4224,65 @@ html[data-theme="light"] .kdshd{background:radial-gradient(closest-side,rgba(0,0
 @media (max-height:700px){.kdeck{--kdt:80px;--kdc:236px}}
 @media (max-height:620px){.kdeck{--kdt:66px;--kdc:184px}}
 /* ==== END deck ==== */
+/* ==== SECTION glass (0.72) ==== */
+/* Glass is for what floats over the page and is used to get around: the tab bar, the bars of a workout, sheets, menus, the side menu, the number pad.
+   Never for content: the member card, exercises, lists and numbers stay solid. The page behind is blurred and dimmed first, then tinted, so the text
+   on the glass can be read when a white card or a white button lies under it. --gs1: bars, --gs2: big panels with much text.
+   A phone without blur, or set to less transparency or more contrast, gets solid panels. */
+:root{--gs1:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),rgba(58,58,62,.38);--gs2:rgba(30,30,32,.8);--gson:rgba(255,255,255,.12);--gsbd:rgba(255,255,255,.12);--gsedge:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.05);--gsdrop:0 10px 30px rgba(0,0,0,.45);
+  --gsf1:blur(14px) brightness(.47) saturate(1.5);--gsf2:blur(20px) saturate(1.5) brightness(.62);--gsm:#EDEDF0;--gsm2:#A1A1A6;--gsgap:max(14px,calc(env(safe-area-inset-bottom) - 8px))}
+html[data-theme="light"]{--gs1:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0)),rgba(255,255,255,.46);--gs2:rgba(255,255,255,.86);--gson:rgba(0,0,0,.07);--gsbd:rgba(0,0,0,.08);--gsedge:inset 0 1px 0 rgba(255,255,255,.9);--gsdrop:0 10px 30px rgba(0,0,0,.14);
+  --gsf1:blur(14px) saturate(1.8) contrast(.7) brightness(1.25);--gsf2:blur(20px) saturate(1.5);--gsm:#232325;--gsm2:#5E5E63}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){:root{--gs1:#2C2C2E;--gs2:#1C1C1E}html[data-theme="light"]{--gs1:#FFFFFF;--gs2:#FFFFFF}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--gs1:#2C2C2E;--gs2:#1C1C1E;--gsf1:none;--gsf2:none}html[data-theme="light"]{--gs1:#FFFFFF;--gs2:#FFFFFF}}
+/* the tab bar floats: a pill over the page, a lighter pill on the tab you are on */
+nav.tabs{bottom:calc(var(--gsgap) - var(--vfix,0px));width:calc(100% - 40px);max-width:390px;height:66px;padding:4px;box-sizing:border-box;border-radius:33px;background:var(--gs1);border:1px solid var(--gsbd);box-shadow:var(--gsedge),var(--gsdrop);-webkit-backdrop-filter:var(--gsf1);backdrop-filter:var(--gsf1)}
+nav.tabs{border-color:transparent;box-shadow:var(--gsdrop)}
+/* the rim: light catches the glass at the top left and leaves it at the bottom right */
+nav.tabs::before,.tlens::before,.tlens::after{content:"";position:absolute;inset:0;width:auto;height:auto;border-radius:inherit;padding:1px;pointer-events:none;background:var(--gsrim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+nav.tabs::before{inset:-1px}
+:root{--gsrim:linear-gradient(130deg,rgba(255,255,255,.6),rgba(255,255,255,.14) 28%,rgba(255,255,255,.07) 62%,rgba(255,255,255,.42));--gslens:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 70%);--gslit:radial-gradient(120% 120% at 50% 0,rgba(255,255,255,.34),rgba(255,255,255,.06) 60%,rgba(255,255,255,.2))}
+html[data-theme="light"]{--gsrim:linear-gradient(130deg,rgba(255,255,255,1),rgba(0,0,0,.1) 30%,rgba(0,0,0,.08) 65%,rgba(255,255,255,.95));--gslens:linear-gradient(180deg,rgba(0,0,0,.07),rgba(0,0,0,.1));--gslit:radial-gradient(120% 120% at 50% 0,rgba(255,255,255,.85),rgba(255,255,255,.25) 60%,rgba(255,255,255,.6))}
+/* the lens: a drop of glass under the tab you are on. It is calm at rest; on the way to another tab it lifts, stretches and lights up (lensPlay) */
+nav.tabs{--ti:0}
+nav.tabs:has(button:nth-of-type(2)[aria-current="page"]){--ti:1}nav.tabs:has(button:nth-of-type(3)[aria-current="page"]){--ti:2}nav.tabs:has(button:nth-of-type(4)[aria-current="page"]){--ti:3}
+.tlens{position:absolute;left:4px;top:4px;width:calc((100% - 8px) / 4);height:56px;border-radius:28px;background:var(--gslens);transform:translateX(calc(var(--ti) * 100%));transform-origin:0 50%;pointer-events:none}
+.tlens::before{opacity:.55}
+.tlens::after{opacity:0;padding:1.5px}
+.tlens>b{position:absolute;inset:0;border-radius:inherit;background:var(--gslit);box-shadow:0 6px 18px rgba(0,0,0,.28);opacity:0}
+.tlens.drag>b,.tlens.drag::after{opacity:1}
+nav.tabs button,html[data-theme="light"] nav.tabs button{position:relative;height:56px;border-radius:28px;gap:3px;color:var(--gsm)}
+nav.tabs button[aria-current="page"],html[data-theme="light"] nav.tabs button[aria-current="page"]{color:var(--fg)}
+/* the light under your finger */
+nav.tabs button::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.26),transparent 68%);opacity:0;transition:opacity .35s ease;pointer-events:none}
+nav.tabs button:active::before{opacity:1;transition-duration:.05s}
+html[data-theme="light"] nav.tabs button::before{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.95),transparent 68%)}
+/* the bars of a workout, and the short messages */
+#minibar,#restbar{--muted:var(--gsm);background:var(--gs1);border:1px solid var(--gsbd);box-shadow:var(--gsedge),var(--gsdrop);-webkit-backdrop-filter:var(--gsf1);backdrop-filter:var(--gsf1)}
+#minibar{border-radius:22px}
+#minibar.above-tabs{bottom:calc(var(--gsgap) + 76px - var(--vfix,0px))}
+html #restbar .restbtns .chip{background:var(--gson)}
+.toast,.menu,html[data-theme="light"] .menu{background:var(--gs2);border:1px solid var(--gsbd);box-shadow:var(--gsedge),var(--gsdrop);-webkit-backdrop-filter:var(--gsf2);backdrop-filter:var(--gsf2)}
+.menu{border-radius:20px}.toast{border-radius:20px}
+.toast:not(.show){-webkit-backdrop-filter:none;backdrop-filter:none} /* nothing is blurred behind a message that is not there */
+/* sheets float 8 px from the edges, round all the way */
+.sheet,.sheet.spsheet,html[data-theme="dark"] .sheet.spsheet{--muted:var(--gsm2);--faint:var(--gsm2);--m6:var(--gsm2);box-sizing:border-box;width:calc(100% - 16px);max-width:414px;margin-bottom:8px;border-radius:34px;padding-left:14px;padding-right:14px;padding-bottom:calc(max(env(safe-area-inset-bottom) - 8px,0px) + 20px);background:var(--gs2);border:1px solid var(--gsbd);box-shadow:var(--gsedge),var(--gsdrop);-webkit-backdrop-filter:var(--gsf2);backdrop-filter:var(--gsf2)}
+.sheet::before,html[data-theme="dark"] .sheet.spsheet::before{background:rgba(142,142,147,.7)}
+.backdrop::before,.mdim{background:rgba(0,0,0,.42)}
+html[data-theme="light"] .backdrop::before,html[data-theme="light"] .mdim{background:rgba(0,0,0,.24)}
+.sheet .btn.ghost,.sheet .chip:not(.on){background:var(--gson)}
+html[data-theme="light"] .sheet .nsdtb:not(.empty){background:var(--gson)} /* the day templates stand out from the glass */
+/* the side menu: the panel is glass, the streak and the rank on it stay solid */
+.sidewrap .side{background:var(--gs2);border-right:1px solid var(--gsbd);-webkit-backdrop-filter:var(--gsf2);backdrop-filter:var(--gsf2)}
+.sidewrap .side .sm-lab{color:var(--gsm2)}
+.sidewrap .sidescrim{background:rgba(0,0,0,.42)}
+html[data-theme="light"] .sidewrap .sidescrim{background:rgba(0,0,0,.18)}
+/* the number pad */
+.numpad{background:var(--gs2);border-radius:26px 26px 0 0;box-shadow:var(--gsedge),0 -10px 30px rgba(0,0,0,.18);-webkit-backdrop-filter:var(--gsf2);backdrop-filter:var(--gsf2)}
+html:not([data-theme="light"]) .numpad :is(.pk,.pstep){background:var(--gson)}
+.numpad,html[data-theme="light"] .numpad{--muted:var(--gsm2)}
+html[data-theme="light"] .numpad{background:rgba(226,226,232,.84)}
+/* ==== END glass ==== */
 </style>
 </head>
 <body>
@@ -4339,7 +4398,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', fitScreen);
 let navFixT = 0;
 function navFix() {
   const n = document.querySelector('nav.tabs'); if (!n || ui.modal || ui.side || ui.tour || !n.getClientRects().length) return; // a fixed bar has no offsetParent, so ask for its box
-  const want = innerHeight + vfix, b = n.getBoundingClientRect().bottom;
+  const want = innerHeight - (parseFloat(getComputedStyle(n).bottom) || 0), b = n.getBoundingClientRect().bottom; // 0.72: the bar floats a little above the edge, so its own distance counts
   if (Math.abs(b - want) > 3) { n.style.display = 'none'; void n.offsetHeight; n.style.display = ''; window.__navFixed = (window.__navFixed || 0) + 1; }
 }
 addEventListener('scroll', () => { clearTimeout(navFixT); navFixT = setTimeout(navFix, 120); }, { passive: true });
@@ -5402,7 +5461,7 @@ function ghostOut(bd, top, h) {
   const g = { dim, host, t: 0 };
   g.done = () => { clearTimeout(g.t); dim.remove(); host.remove(); if (mGhost === g) mGhost = null; };
   dim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease', fill: 'forwards' });
-  const a = host.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.6 }, { transform: `translate3d(0,${Math.ceil(h) + 2}px,0)`, opacity: 0.4 }], { duration: 280, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+  const a = host.animate([{ transform: 'none' }, { transform: `translate3d(0,${Math.ceil(h) + 24}px,0)` }], { duration: 280, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
   a.onfinish = a.oncancel = g.done; g.t = setTimeout(g.done, 600);
   mGhost = g;
 }
@@ -5560,7 +5619,7 @@ function tabsHtml() {
   const ic = (d) => svg(d, 22, 1.8); // the tab icons of the draft
   const t = [['today', L('Today', 'I dag'), ic('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>')], ['routines', L('Splits', 'Splits'), ic('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>')], ['arena', 'Arena', ic('<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/>')], ['profile', L('Profile', 'Profil'), ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>')]];
   const cur = { progress: 'profile', ranks: 'arena', badges: 'profile', leaderboard: 'arena', friends: 'arena' }[ui.screen] || ui.screen; // Friends sits in Arena
-  return `<nav class="tabs" aria-label="${L('Main', 'Hovedmenu')}">${t.map(([s, l, i]) => `<button data-act="tab" data-s="${s}" aria-label="${l}" ${cur === s ? 'aria-current="page"' : ''}>${i}<span class="tl" aria-hidden="true">${l}</span></button>`).join('')}</nav>`;
+  return `<nav class="tabs" aria-label="${L('Main', 'Hovedmenu')}"><i class="tlens" aria-hidden="true"><b></b></i>${t.map(([s, l, i]) => `<button data-act="tab" data-s="${s}" aria-label="${l}" ${cur === s ? 'aria-current="page"' : ''}>${i}<span class="tl" aria-hidden="true">${l}</span></button>`).join('')}</nav>`;
 }
 const switchHtml = (on, act, label) => `<button class="switch" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-act="${act}"></button>`;
 const backHtml = (label) => `<button class="back" data-act="back">${ICON.back}<span>${esc(label)}</span></button>`;
@@ -9946,6 +10005,9 @@ const FAQ = {
     ['What does Celebrations do?', 'Hvad gør Fejringer?',
       'Settings › Training › Celebrations decides how much the big moments after a workout do. All: rank ups, a new card and milestones play, and the phone gives a short vibration when one locks and when a record flame lights in a workout. Only the big ones: they all play, but only a new tier, a new card and a milestone vibrate. Off: the screens are still there and show the result at once, without moving or vibrating. Reduced animations still makes the moments fade instead of move, and keeps the vibration. An iPhone cannot vibrate from a web app, so there you feel nothing; Android phones can.',
       'Indstillinger › Træning › Fejringer bestemmer, hvor meget de store øjeblikke efter en træning gør. Alle: ny rank, nyt kort og milepæle spiller, og telefonen giver en kort vibration, når et af dem låser, og når en rekordflamme tændes under træningen. Kun de store: de spiller alle, men kun ny tier, nyt kort og milepæle vibrerer. Fra: skærmene er der stadig og viser resultatet med det samme, uden bevægelse og vibration. Reducerede animationer får stadig øjeblikkene til at tone frem i stedet for at bevæge sig, og beholder vibrationen. En iPhone kan ikke vibrere fra en webapp, så der mærker du intet; Android-telefoner kan.'],
+    ['Why can I see through the tab bar and the menus?', 'Hvorfor kan jeg se igennem fanelinjen og menuerne?',
+      'They are glass: what lies behind is blurred, so you can tell where you are on the page. Your card, your exercises and your numbers are never see-through.',
+      'De er glas: det, der ligger bagved, er sløret, så du kan se, hvor du er på siden. Dit kort, dine øvelser og dine tal er aldrig gennemsigtige.'],
     ['Is there a light mode?', 'Er der en lys tilstand?',
       'Yes. Settings › Appearance: Dark, Light, or Automatic, which follows your phone’s light or dark mode.',
       'Ja. Indstillinger › Udseende: Mørk, Lys eller Automatisk, som følger telefonens lyse eller mørke tilstand.'],
@@ -11848,6 +11910,9 @@ const VERSION = '0.72';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
   ['0.72', '2026-12-30', 'Tobias', [
     ['A new split starts with Help me: four questions (days, time, where you train, focus), and the app makes a split you can use at once or change', 'Et nyt split starter med Hjælp mig: fire spørgsmål (dage, tid, hvor du træner, fokus), og appen laver et split, du kan bruge med det samme eller rette', 'o'],
+    ['Glass: the tab bar floats over the page with a lighter field on the tab you are on, and the page glides blurred under it', 'Glas: fanelinjen svæver over siden med et lysere felt på den fane, du er på, og siden glider sløret under den'],
+    ['When you change tab, the glass glides over to the new one: it lifts, stretches and lights up on the way, and it follows when you swipe', 'Når du skifter fane, glider glasset over til den nye: det løfter sig, strækker sig og lyser op undervejs, og det følger med, når du swiper'],
+    ['Menus from the bottom, the side menu, the rest timer, the bar of a running workout and the number pad are glass too. Your card, your exercises and your lists are as before', 'Menuerne fra bunden, sidemenuen, pausetimeren, linjen for en træning i gang og taltastaturet er også glas. Dit kort, dine øvelser og dine lister er som før'],
     ['The ready splits with their level: beginner, intermediate or advanced, and as cards with their week under See all', 'De færdige splits med deres niveau: begynder, øvet eller avanceret, og som kort med deres uge under Se alle', 'o'],
     ['A split shows its next two weeks as a calendar, so Cycle and Weekdays are easy to tell apart', 'Et split viser sine næste to uger som en kalender, så Cyklus og Ugedage er lette at skelne', 'o'],
     ['Add day: Push, Pull, Legs, Upper, Lower and Full body come with their exercises, or an empty day or a rest day', 'Tilføj dag: Push, Pull, Legs, Upper, Lower og Full body kommer med deres øvelser, eller en tom dag eller en hviledag', 'o'],
@@ -12541,6 +12606,52 @@ function countUp(el, delay = 0, dur = 620) { // the real number stays in the pag
   requestAnimationFrame(step);
 }
 const countUps = (root, delay, dur) => [...root.querySelectorAll('.cu')].slice(0, 12).forEach((el) => countUp(el, delay, dur));
+/* The lens in the tab bar (0.72), after Apple's Liquid Glass: on the way to another tab the glass lifts out of the bar, its front edge runs ahead
+   and its back edge follows, so it stretches like gel, lights up, and settles. The tab bar is drawn again with every screen, so the lens is
+   picked up where it was (lensGrab, also halfway) and carried on in the new bar (lensMove). A swipe between tabs pulls it along (lensPull).
+   Positions are in tabs: 0 is Today, 3 is Profile. Reduced animations: the lens is simply on the new tab. */
+const LENS = { dur: 560 };
+const lensNav = () => { const n = $app.querySelector('nav.tabs'), el = n && n.querySelector('.tlens'); return el ? { n, el, i: [...n.querySelectorAll('button')].findIndex((b) => b.getAttribute('aria-current') === 'page') } : null; };
+function lensGrab() {
+  const q = lensNav(); if (!q || q.i < 0) return null;
+  const run = q.el.lensRun, on = run && run.a.playState === 'running'; let x = q.i;
+  if (on || q.el.style.transform) { const r = q.el.getBoundingClientRect(), n = q.n.getBoundingClientRect(), w = (n.width - 10) / 4; if (w > 0) x = (r.left + r.width / 2 - n.left - 5) / w - 0.5; }
+  return { x, run: on ? { from: run.from, to: run.to, t: run.a.currentTime } : null };
+}
+function lensMove(g) {
+  const q = lensNav(); if (!q || q.i < 0 || !g || calm() || ui.tour) return;
+  if (g.run && g.run.to === q.i) lensPlay(q, g.run.from, q.i, g.run.t); // the same screen drawn again on the way: carry on
+  else if (Math.abs(g.x - q.i) > 0.02) lensPlay(q, g.x, q.i, 0);
+}
+const lensAt = (l, r, y) => `translateX(${(l * 100).toFixed(2)}%) scale(${(r - l).toFixed(4)},${y.toFixed(4)})`;
+function lensPlay(q, from, to, at) {
+  const D = LENS.dur, d = to - from, dir = Math.sign(d), near = Math.min(1, Math.abs(d) * 1.6), N = 30, fr = [];
+  const spring = (t, z, w) => { const wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t)); };
+  const sm = (x) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
+  for (let k = 0; k <= N; k++) {
+    const t = D / 1000 * k / N, up = near * sm(t / 0.1) * (1 - sm((t - 0.28) / 0.26)); // up: how far it is lifted out of the bar
+    let a = from + d * spring(t, 0.78, 17), b = from + d * spring(t, 0.9, 11.5); // the front edge and the back edge
+    if (Math.abs(a - b) > 0.6) b = a - dir * 0.6;
+    if (k === N) a = b = to;
+    const l = Math.min(a, b) - 0.035 * up, r = Math.max(a, b) + 1 + 0.035 * up;
+    fr.push({ transform: lensAt(l, r, 1 + 0.24 * up - 0.08 * Math.min(1, Math.abs(a - b)) * up) });
+  }
+  q.el.style.transform = ''; q.el.classList.remove('drag');
+  const o = { duration: D, easing: 'linear' }, a = q.el.animate(fr, o), lit = [{ opacity: 0 }, { opacity: near, offset: 0.2 }, { opacity: near * 0.85, offset: 0.5 }, { opacity: 0 }];
+  const all = [a, q.el.firstElementChild.animate(lit, o), q.el.animate(lit, { ...o, pseudoElement: '::after' })];
+  q.n.querySelectorAll('button').forEach((b, j) => { // the tabs it passes over swell a little, as seen through a lens
+    if ((j - from) * dir <= 0.3 || (to - j) * dir <= 0.3) return;
+    const c = Math.min(0.6, 0.1 + 0.16 * Math.abs(j - from)); all.push(b.animate([{ scale: 1 }, { scale: 1.14, offset: c }, { scale: 1, offset: Math.min(1, c + 0.3) }, { scale: 1 }], o));
+  });
+  if (at) all.forEach((x) => { x.currentTime = at; });
+  q.el.lensRun = { a, from, to };
+}
+function lensPull(S, dx, edge) { // during a swipe between tabs the lens leans towards the next tab
+  if (calm()) return; const q = lensNav(); if (!q || q.i < 0) return;
+  const next = S.stops[S.i + (dx < 0 ? 1 : -1)], j = next ? TAB_ORDER.indexOf(next.split(':')[0]) : q.i, dir = j === q.i ? 0 : Math.sign(j - q.i);
+  const f = edge || !dir ? 0 : Math.min(0.5, Math.abs(dx) / 300), a = q.i + dir * f, b = q.i + dir * f * 0.55;
+  q.el.classList.toggle('drag', !!dir); q.el.style.transform = dir ? lensAt(Math.min(a, b), Math.max(a, b) + 1, 1 + 0.16 * Math.min(1, Math.abs(dx) / 60)) : '';
+}
 function enterScreen(prev) {
   const m = $app.querySelector('main'); if (!m) return;
   m.classList.add('enter');
@@ -12836,6 +12947,7 @@ function patchWorkout(html) { // true: only what changed was drawn. false: draw 
   return true;
 }
 function render() {
+  const lens = lensGrab(); // where the glass in the tab bar is now
   if (document.documentElement.lang !== (DA() ? 'da' : 'en')) applyLang();
   const snap = lastView === null ? null : uiSnap();
   const hs = new Map(); hsEls().forEach((el, i) => hs.set(hsKey(el, i), el.scrollLeft)); // sideways rows keep their place on the same screen
@@ -12850,6 +12962,7 @@ function render() {
   if (fresh && readerFx) readerFx.done(); // you left before the workout was all the way open
   if (fresh && finRd && !finRd.fx.isConnected) finRd.kill(); // 0.70: the finish screens were drawn again or left
   if (fresh) enterScreen(prev); else if (snap) sameScreen(snap);
+  lensMove(lens);
   pillSegs($app, !fresh && snap ? snap.seg : null);
   navDir = null;
   if (ui.pop) { const el = document.getElementById(ui.pop); if (el) { el.classList.add('pop'); if (el.classList.contains('pr') && !calm()) fxWatchRaf('flame'); const row = el.closest('.set-grid'); if (row && el.classList.contains('on')) row.classList.add('justdone'); } ui.pop = null; }
@@ -16023,6 +16136,7 @@ document.addEventListener('touchmove', (e) => {
   const edge = (dx < 0 && S.i === S.stops.length - 1) || (dx > 0 && S.i === 0); // nothing further that way: it only gives a little
   const x = edge ? dx * 0.2 : dx * 0.6;
   S.els.forEach((el) => { el.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`; el.style.opacity = edge ? '' : Math.max(0.4, 1 - Math.abs(dx) / 600).toFixed(2); });
+  lensPull(S, dx, edge);
 }, { passive: false });
 function tabSwipeEnd() {
   const S = tabSwipe; tabSwipe = null; if (!S || !S.lock) return;
@@ -16033,7 +16147,7 @@ function tabSwipeEnd() {
     A.profTab({ v: to.slice(8) });
     const m = document.querySelector('#app main'); if (m && !calm()) m.animate([{ transform: `translate3d(${dir * 48}px,0,0)`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' });
   } else if (go) A.tab({ s: to.startsWith('profile:') ? 'profile' : to });
-  else S.els.forEach((el) => { el.classList.add('tabback'); setTimeout(() => el.classList.remove('tabback'), 260); });
+  else { S.els.forEach((el) => { el.classList.add('tabback'); setTimeout(() => el.classList.remove('tabback'), 260); }); lensMove(lensGrab()); } // the lens glides back too
 }
 document.addEventListener('touchend', tabSwipeEnd, { passive: true });
 // no copying text out of the app (Ctrl/Cmd + C or the menu); fields you type in keep copy and paste
