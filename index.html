@@ -9980,7 +9980,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.76';
+const FAQ_VERSION = '0.76.1';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -12112,7 +12112,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '30 December 2026', da: '30. december 2026', v: '0.76' };
+const PRIVACY_UPDATED = { en: '30 December 2026', da: '30. december 2026', v: '0.76.1' };
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
     ['Without an account, everything you enter stays on this phone, and the app sends nothing to the developers or to anyone else. With an account, which you choose yourself, a copy of your training is kept on our server in the EU (Stockholm, Sweden), run by Supabase for us. You can also back up to your own server.', 'Uden en konto bliver alt, hvad du skriver, på denne telefon, og appen sender intet til udviklerne eller til andre. Med en konto, som du selv vælger, gemmes en kopi af din træning på vores server i EU (Stockholm, Sverige), som Supabase driver for os. Du kan også tage backup til din egen server.']]],
@@ -12177,8 +12177,11 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.76';
+const VERSION = '0.76.1';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.76.1', '2026-12-30', 'Tobias', [
+    ['A tap on another card in an achievement’s series changes the card in the open sheet; the sheet no longer slides up again', 'Et tryk på et andet kort i en præstations serie skifter kortet i det åbne ark; arket glider ikke op igen', 'f']
+  ]],
   ['0.76', '2026-12-30', 'Tobias', [
     ['Friends are live: search for a username and add them, or trade cards and you become friends on the server too. Requests to you are under Friends', 'Venner er live: søg på et brugernavn og tilføj dem, eller byt kort, så bliver I også venner på serveren. Anmodninger til dig står under Venner'],
     ['The global leaderboard: everyone logged in who shows their ranks on a public profile, by overall rank, streak or a lift. The friends board has you and your friends', 'Den globale rangliste: alle, der er logget ind og viser deres ranks på en offentlig profil, efter samlet rank, streak eller et løft. Venneranglisten har dig og dine venner'],
@@ -15645,14 +15648,18 @@ const A = {
     const t = state.badges[b.id]; const { S } = historyScan(), r = rarOf(b);
     const pct = Math.min(100, Math.round(S[b.k] / b.n * 100));
     const ser = BADGES.filter((x) => x.s === b.s).sort((x, y) => x.n - y.n), gotN = ser.filter((x) => state.badges[x.id]).length, pinned = chosenBadges().includes(b.id);
-    openSheet(`<div class="kbst${t ? '' : ' off'}" id="badgeBig">${stampFace(b, !!t, 0, true)}</div>
+    const html = `<div class="kbst${t ? '' : ' off'}" id="badgeBig">${stampFace(b, !!t, 0, true)}</div>
       <div class="achrow"><span class="achrar r${r}" id="badgeRarity"><i aria-hidden="true"></i>${esc(rarName(r))}</span>${ser.length > 1 ? `<span id="badgeOf">${L(`${gotN} of ${ser.length} in the series`, `${gotN} af ${ser.length} i serien`)}</span>` : ''}</div>
       <h2 id="badgeName"><span id="mt">${esc(badgeName(b))}</span></h2><p class="achdesc">${esc(badgeDesc(b))}</p>
       ${t ? `<p class="achwhen" id="badgeWhen">${L('Unlocked', 'Låst op')} ${new Date(t).toLocaleDateString(LOC(), { day: 'numeric', month: 'long', year: 'numeric' })}</p>`
         : `<div class="msbar" style="flex:none"><div class="msfill" style="width:${pct}%"></div></div><p class="small" style="text-align:center;margin-top:4px" id="badgeProg">${esc(badgeProgress(b, S))}</p>`}
       ${ser.length > 1 ? `<div class="achser" id="badgeSeries" role="group" aria-label="${L('The series', 'Serien')}">${ser.map((x) => `<button data-act="badgeInfo" data-id="${x.id}" aria-current="${x.id === b.id}" aria-label="${esc(badgeName(x))}${state.badges[x.id] ? '' : ', ' + L('locked', 'låst')}">${stampFace(x, !!state.badges[x.id], 36)}</button>`).join('')}</div>` : ''}
       ${t ? `<button class="btn" data-act="badgePin" data-id="${b.id}" id="badgePin">${pinned ? L('Remove from your profile', 'Fjern fra profilen') : L('Show on your profile', 'Fremhæv på profilen')}</button>` : ''}
-      <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`, null, 'achsheet');
+      <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
+    // 0.76.1: already open (a card in the series, or Show on your profile): the sheet stays and only its content changes, so it does not slide up again
+    const open = $modal.querySelector('.sheet.achsheet');
+    if (open && ui.modal) { open.innerHTML = html; const f = open.querySelector(`#badgeSeries [data-id="${b.id}"]`) || open.querySelector('#badgePin') || open.querySelector('button'); if (f) f.focus({ preventScroll: true }); return; }
+    openSheet(html, null, 'achsheet');
   },
   badgePin(d) { // up to three on your profile; a fourth takes the place of the oldest
     const on = chosenBadges(), had = on.includes(d.id);
