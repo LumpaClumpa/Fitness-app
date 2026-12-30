@@ -429,7 +429,7 @@ with sync_playwright() as p:
     grows = page.locator('#arFriendList[data-scope="global"] .arfrow')
     check(grows.count() >= 3 and all(grows.nth(i).locator(".arl").count() == 1 and grows.nth(i).locator(".arfr").count() == 1 for i in range(grows.count())) and grows.first.locator(".arpos").inner_text() == "#1", f"Global shows the top three players, each with a card and a rank ({grows.count()} rows)")
     check(st(page, "!!leaderboard('global', 'overall').me") is False or (page.locator('#arFriendList .arfrow.me').count() == 1 and page.locator('#arFriendList .arfrow.me .arpos').count() == 0 and "#" not in page.locator('#arFriendList .arfrow.me').inner_text()), "and you, with your own card and rank, but no invented place")
-    check("Your place comes with the server" in page.locator("#arFriends .arfex").inner_text() and "real" not in page.locator("#arFriends .arfex").inner_text(), "the Arena says that your place comes with the server")
+    check(any(t in page.locator("#arFriends .arfex").inner_text() for t in (st(page, "lbNoPlace()"), "Log in to see the global board")) and "real" not in page.locator("#arFriends .arfex").inner_text(), "the Arena says to log in for your place")
     page.locator("#arSeeAll").click(); page.wait_for_timeout(300)
     check(st(page, "ui.screen") == "leaderboard" and st(page, "ui.lbScope") == "global", "See all on Global opens the global leaderboard")
     page.evaluate("() => { ui.stack = []; tab('arena'); }"); page.locator('#arFriends [data-act="arScope"][data-v="friends"]').click(); page.wait_for_timeout(200)
@@ -468,7 +468,7 @@ with sync_playwright() as p:
     pod = page.locator("#podium.stk .pod")
     lbv = [int(x.replace(".", "")) for x in page.evaluate("() => [...document.querySelectorAll('#lbList .lbrow.lbstk .stkn b')].map(b => b.textContent)")]
     check(pod.count() == 3 and page.locator("#podium .pod .sflame").count() == 3 and len(lbv) == 7 and lbv == sorted(lbv, reverse=True) and lbv[0] <= gb["entries"][2]["n"], f"the streak board: a podium with flames, the next places by weeks ({lbv})")
-    check(("Now" in page.locator("#lbMe").inner_text() and "Your best" in page.locator("#lbMe").inner_text()) and (me_s == 0 or ("in a row" in page.locator("#lbYou").inner_text() and "Your place comes with the server" in page.locator("#lbMe").inner_text() and "#" not in page.locator("#lbMe").inner_text())), f"your card on the streak board: your real weeks, and no invented place ({page.locator('#lbYou').inner_text()})")
+    check(("Now" in page.locator("#lbMe").inner_text() and "Your best" in page.locator("#lbMe").inner_text()) and (me_s == 0 or ("in a row" in page.locator("#lbYou").inner_text() and "Log in to get your place" in page.locator("#lbMe").inner_text() and "#" not in page.locator("#lbMe").inner_text())), f"your card on the streak board: your real weeks, and no invented place ({page.locator('#lbYou').inner_text()})")
     page.locator('[data-act="lbScope"][data-v="friends"]').click(); page.wait_for_timeout(200)
     fbl = st(page, "streakBoard('friends')")
     check(page.locator("#podium.stk").count() == 1 and page.locator("#lbList .lbrow.lbstk").count() + page.locator("#podium .pod").count() == max(3, fbl["total"]) - (1 if fbl["me"] and not fbl["preview"] and fbl["me"]["pos"] > 3 else 0) and [e["n"] for e in fbl["entries"]] == sorted([e["n"] for e in fbl["entries"]], reverse=True), f"Friends by streak on the leaderboard too, highest first ({[e['n'] for e in fbl['entries']]})")
@@ -2033,10 +2033,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.75", "Settings shows version 0.75")
+    check(page.locator("#appVersion").inner_text() == "0.76", "Settings shows version 0.76")
     setgo(page, "setAbout"); check(page.locator("#howCalcRow").count() == 0, "How it is calculated is on the main Settings page, not in About too"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_75").get_by_text("Current").is_visible() and page.locator("#v0_74").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_76").get_by_text("Current").is_visible() and page.locator("#v0_75").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.text_content() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.text_content() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_66 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     grp = page.evaluate("() => [CHANGELOG.every(([, day, who, xs]) => /^\\d{4}-\\d\\d-\\d\\d$/.test(day) && who && xs.length && xs.every((x) => x.length === 2 || (x.length === 3 && ['f', 'o'].includes(x[2])))), [...document.querySelectorAll('#v0_66 h3')].map((e) => e.textContent), document.querySelectorAll('.sxcl details[open]').length, document.querySelectorAll('.sxcl li.cl').length === CHANGELOG.reduce((t, [, , , xs]) => t + xs.length, 0)]")
     check(grp == [True, ["New", "Fixes", "Other"], 1, True], f"0.66: every version is sorted into New, Fixes and Other, and only the newest is open ({grp})")
@@ -2784,7 +2784,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.75%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.75%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.76%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.76%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     check(mt.startswith("mailto:?") and "no contact address yet" in page.locator("#contactAddr").inner_text() and "choose who to send it to" in page.locator("#contactAddr").inner_text(), "no address yet: Contact us says so, and that you choose the recipient")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
@@ -3198,10 +3198,10 @@ with sync_playwright() as p:
     check(mc["y"] > lm["y"] + lm["height"] - 2, "your stats come after the faded list")
     check(all(x in page.locator("#lbMe").inner_text() for x in ("Lifts ranked", "Best lift", "Next")), "your card shows your stats")
     me_row = page.locator("#lbMe")
-    check(me_row.count() == 1 and "#" not in me_row.inner_text() and "mecard" in me_row.get_attribute("class") and "Your place comes with the server" in me_row.inner_text() and st(page, "rankName(scoreRank(myLbScore('overall')))") in me_row.inner_text(), "your own card: your real rank, and that your place comes with the server")
+    check(me_row.count() == 1 and "#" not in me_row.inner_text() and "mecard" in me_row.get_attribute("class") and "Log in to get your place" in me_row.inner_text() and st(page, "rankName(scoreRank(myLbScore('overall')))") in me_row.inner_text(), "your own card: your real rank, and that your place comes with the server")
     bg = page.evaluate("() => getComputedStyle(document.getElementById('lbMe')).backgroundColor")
     check(bg not in ("rgba(0, 0, 0, 0)", "transparent"), f"your card has its own fill ({bg})")
-    check(page.locator("#lbPreview").is_visible() and "Your place comes with the server" in page.locator("#lbPreview").inner_text(), "with no place for you yet, the board says so")
+    check(page.locator("#lbPreview").is_visible() and "Log in to get your place" in page.locator("#lbPreview").inner_text(), "with no place for you yet, the board says so")
     check(page.locator("#lbYou").inner_text() == "Your overall rank is " + st(page, "rankName(scoreRank(myLbScore('overall')))"), f"your real rank, no invented position ({page.locator('#lbYou').inner_text()})")
     inv = page.evaluate("""() => { const l0 = state.settings.lang, bad = []; for (const lang of ['en', 'da']) for (const by of ['rank', 'streak']) for (const sc of ['global', 'friends']) { state.settings.lang = lang; ui.lbBy = by; ui.lbScope = sc; render();
       const t = document.querySelector('#lbStrength').innerText, me = document.querySelector('#lbMe').innerText; if (/48\\.210|top \\d+%|You are #|Du er nr\\./.test(t) || /#\\d/.test(me) || document.querySelector('#lbStrength .lbrow.me, #podium .pod.me')) bad.push([lang, by, sc]); }
@@ -3505,7 +3505,7 @@ with sync_playwright() as p:
     page.evaluate("() => { ui.stack = []; tab('profile'); A.openSettings(); }"); setgo(page, "setNotify")
     check(page.locator('[data-act="toggleNotify"][data-k="goals"]').count() == 1, "Goals notifications can be turned off too")
     page.locator('[data-act="toggleNotify"][data-k="records"]').click()
-    check(st(page, "notifyOn('records')") is False and "Soon" in page.locator("#notifySettings").inner_text(), "turn record notifications off; friends marked Soon")
+    check(st(page, "notifyOn('records')") is False and "Soon" not in page.locator("#notifySettings").inner_text() and page.locator('[data-act="toggleNotify"][data-k="friends"]').count() == 1, "turn record notifications off; 0.76: friends' workouts can be turned on or off too")
     check(page.locator("#phoneNotify").count() == 1 and page.locator("#phoneNotify").inner_text().startswith("Phone notification settings"), "0.62: Settings › Notifications has a row for the phone's own notification settings")
     air = page.evaluate("""() => { const was = state.settings.lang, W = document.getElementById('app').style, out = []; state.settings.lang = 'da';
       ['default', 'denied'].forEach((q) => [440, 390, 320].forEach((w) => { Object.defineProperty(Notification, 'permission', { get: () => q, configurable: true }); render(); W.width = w + 'px';
@@ -3620,7 +3620,7 @@ with sync_playwright() as p:
     act(page, "back")
     page.evaluate("() => { ui.stack = []; tab('friends'); }")
     page.locator("#fsearch").fill("ida.lifts")
-    check("@ida.lifts" in page.locator("#searchNote").inner_text() and page.locator("#requests").is_visible(), "find friends by username, requests section ready")
+    check("Log in to find friends" in page.locator("#searchNote").inner_text() and page.locator("#requests").is_visible(), "find friends by username, requests section ready")
 
     # ---- 0.19: share a split as a CSV file, import one (both ways, weights only when chosen)
     import csv as _csv, io as _io
@@ -5012,7 +5012,7 @@ with sync_playwright() as p:
     fr.evaluate("() => { ui.stack = ['friends']; ui.screen = 'feed'; render(); }")
     check(fr.locator("#feedEmpty").count() == 1 and fr.locator(".fpost").count() == 0, "the feed is empty with no server")
     fr.evaluate("() => { ui.stack = []; ui.lbScope = 'global'; ui.lbBy = 'rank'; ui.lbLift = 'overall'; tab('arena'); A.openLeaderboard(); ui.lbScope = 'global'; render(); }")
-    check(fr.locator("#podium").count() == 0 and "The global board comes with the server" in fr.locator("#lbPreview").inner_text(), "the global leaderboard is empty and says it comes with the server")
+    check(fr.locator("#podium").count() == 0 and "Log in to see the global board" in fr.locator("#lbPreview").inner_text(), "the global leaderboard is empty and says it comes with the server")
     # with test data, as the server will send it
     fr.evaluate("""() => { const now = Date.now(), D = 864e5, sw = weekKey(now);
 const F = [{ id: 'jonas001', name: 'Jonas Vang', user: 'jonas.pr', w: 512, all: 512, since: 2023, st: 61, rt: 6, rd: 1, t: now - D },

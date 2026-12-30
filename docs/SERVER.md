@@ -1,6 +1,6 @@
 # KAJZEN og serveren
 
-Dette dokument viser, hvor venne-delen skal kobles på serveren (version 0.74). Appen er bygget, så den virker uden server. Alt, der kræver andre mennesker, går gennem få, faste steder i `index.html`. Der er ingen eksempelpersoner eller falske data i appen. Uden server er listerne tomme, og man ser kun sig selv og de venner, man har byttet kort med.
+Dette dokument viser, hvordan venne-delen er koblet på serveren. Fra 0.76 kører den på Supabase. Appen er bygget, så den virker uden server. Alt, der kræver andre mennesker, går gennem få, faste steder i `index.html`. Der er ingen eksempelpersoner eller falske data i appen. Uden server er listerne tomme, og man ser kun sig selv og de venner, man har byttet kort med.
 
 ## 1. Login og synkronisering (klar i 0.73)
 
@@ -10,9 +10,17 @@ Konti med e-mail og adgangskode kører på Supabase fra 0.73. Træningen synkron
 - Proton er væk.
 - Venner, dueller og feed kører endnu ikke på serveren. Det er resten af dette dokument.
 
-## 2. Brugernavn
+## 2. Brugernavn (live i 0.76)
 
-Brugernavne tjekkes ikke mod serveren endnu. Med server: spørg serveren, om navnet er ledigt. Hvis det er taget, stopper opsætningen og Rediger profil med "Det brugernavn er taget".
+Brugernavne er unikke på serveren (`supabase/002_usernames.sql`). Med en konto spørger opsætningen og Rediger profil, om navnet er ledigt, og tager det til kontoen. Har en anden taget det først, beder appen om et nyt.
+
+## 0.76: sådan kører det nu
+
+- SQL: `supabase/003_social.sql` (tabellerne er lukkede; alt går gennem funktioner, der tjekker login og venskab).
+- I appen: afsnittet "friends on the server (0.76)" i Supabase-delen sætter `NET.live`, `NET.send` og `NET.sync`.
+- Før hver `GET /social` sender appen `publish_me`: kortet, ranks og streak hvis venner må se dem, de seneste træninger til feedet, det aktive split hvis venner må se splits, og sin side af duellerne (antal dage eller procent, aldrig vægte).
+- Byttede kort og scannede vennekoder bliver til venneanmodninger én gang.
+- Ikke på serveren endnu: Træn sammen og notifikationer om venners træninger.
 
 ## 3. Venner, dueller og feed: `NET`
 

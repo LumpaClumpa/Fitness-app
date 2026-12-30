@@ -1,6 +1,6 @@
 /* KAJZEN Training Club service worker: keeps the app working offline.
    Bump CACHE on every release so phones pick up the new version. */
-const CACHE = 'traeningsapp-0.75';
+const CACHE = 'traeningsapp-0.76';
 // The icons never change with a release, so they are kept across versions and not downloaded again each time. Rename this if an icon changes.
 const STATIC = 'traeningsapp-icons-1';
 // './' is not listed: it is the same page as './index.html', and listing both downloaded the whole app twice on every new version
