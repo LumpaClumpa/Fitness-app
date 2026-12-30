@@ -2880,6 +2880,55 @@ html[data-theme="dark"] .spdrow .spnum{background:#3A3A3C}
 .spdrow.next .spdr{color:inherit}
 .spnone{font-size:15px;color:var(--m6);padding:8px 0}
 .spl .spfoot{margin-top:auto;padding:24px 0 calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:8px}
+/* a new split (0.72): help me, build it yourself, ready splits as cards, the calendar, day templates, suggestions, simple or advanced */
+.nslv{align-self:flex-start;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--sln);color:var(--fg);white-space:nowrap}
+.nslv.lv-b{background:var(--fg);color:var(--bg)}.nslv.lv-a{background:var(--cstr,#FF9F2E);color:#111113}
+.nsway{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;margin-top:14px;padding:18px 20px;border-radius:22px;background:var(--sbg);color:var(--fg);width:100%}
+.nsway b{font-size:22px;font-weight:800;letter-spacing:-.01em}.nsway>span{font-size:14px;line-height:1.4;color:var(--m6)}
+.nsway.help{background:var(--fg);color:var(--bg)}.nsway.help b{font-size:26px}.nsway.help>span{color:inherit;opacity:.72}.nsway.help .nswt{opacity:1;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--bg);color:var(--fg)}
+.nsminis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nsmini{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;border-radius:16px;background:var(--sbg);color:var(--fg);min-height:96px;min-width:0}
+.nsmini b{font-size:16px;font-weight:700;line-height:1.2}.nsmini>span:last-child{font-size:12px;line-height:1.3;color:var(--m6)}
+.nscalw{margin-top:12px;padding:14px;border-radius:18px;background:var(--sbg);display:flex;flex-direction:column;gap:8px}
+.nscr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.nswd span{font-size:11px;color:var(--m6);text-align:center}
+.nscal{display:flex;flex-direction:column;gap:4px}.nsclb{font-size:11px;color:var(--m6)}
+.nscd{height:40px;border-radius:10px;background:var(--sln);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--fg);box-sizing:border-box}
+.nscd.on{background:var(--fg);color:var(--bg)}.nscd.past{opacity:.35}.nscd.today{box-shadow:inset 0 0 0 2px var(--cstr,#FF9F2E)}
+.nsleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--m6)}.nsleg span{display:flex;align-items:center;gap:6px}.nsleg i{width:12px;height:12px;border-radius:3px;background:var(--fg)}.nsleg i.td{background:none;box-shadow:inset 0 0 0 2px var(--cstr,#FF9F2E)}
+.nsq{margin-top:4px}.nschips{display:flex;flex-wrap:wrap;gap:8px}.nschips.hscroll{flex-wrap:nowrap;overflow-x:auto;margin-top:12px;padding-bottom:2px}
+.nschip{height:44px;padding:0 16px;border-radius:22px;background:var(--sbg);color:var(--fg);font-size:15px;font-weight:600;border:1px solid var(--sln);white-space:nowrap;flex:none}
+.nschip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.nsc{text-align:center}.nsmeta{font-size:13px;color:var(--m6)}
+.nstag{align-self:flex-start;margin-top:8px;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--fg);color:var(--bg)}
+.nsbars{padding:14px;border-radius:18px;background:var(--sbg);display:flex;flex-direction:column;gap:8px}
+.nsbars div{display:grid;grid-template-columns:92px minmax(0,1fr) 30px;align-items:center;gap:10px;font-size:13px}
+.nsbars i{height:8px;border-radius:4px;background:var(--sln);overflow:hidden}.nsbars b{display:block;height:8px;border-radius:4px;background:var(--fg)}
+.nsbars em{font-style:normal;font-size:12px;color:var(--m6);text-align:right;font-variant-numeric:tabular-nums}
+.nsdays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.nsdays div{padding:12px 14px;border-radius:16px;background:var(--sbg);display:flex;flex-direction:column;gap:2px;min-width:0}
+.nsdays b{font-size:15px}.nsdays span{font-size:12px;color:var(--m6)}
+.nslink{font-size:13px;color:var(--fg);text-decoration:underline;min-height:32px}
+.nstpls{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.nstpl{box-sizing:border-box;padding:20px;border-radius:24px;background:var(--fg);color:var(--bg);display:flex;flex-direction:column;gap:12px}
+.nstpl .nslv{background:var(--bg);color:var(--fg)}.nstpl .nslv.lv-a{background:var(--cstr,#FF9F2E);color:#111113}
+.nstt{display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.7}.nstt .nslv{opacity:1}
+.nstpl h2{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em}.nstpl p{margin:0;font-size:14px;line-height:1.4;opacity:.72}
+.nstwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.nstwk span{height:32px;border-radius:8px;background:color-mix(in srgb,var(--bg) 12%,transparent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.nstwk span.on{background:var(--bg);color:var(--fg)}.nstwd{margin-bottom:-6px}.nstwd i{font-style:normal;font-size:11px;text-align:center;opacity:.6}
+.nstst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.nstst div{display:flex;flex-direction:column}.nstst b{font-size:22px;font-weight:800}.nstst span{font-size:12px;opacity:.72}
+.nstb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:auto}.nstb .spbtn{background:color-mix(in srgb,var(--bg) 10%,transparent);color:var(--bg)}.nstb .spbtn.dark{background:var(--bg);color:var(--fg)}
+.nsdl{display:flex;flex-direction:column;gap:10px;margin:4px 0 16px;max-height:52vh;overflow:auto}.nsdl div{display:flex;flex-direction:column;gap:2px}.nsdl b{font-size:15px}.nsdl span{font-size:13px;line-height:1.35;color:var(--m6)}
+.nsfull{width:100%}
+.nsdt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}.nsdt2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.nsdtb{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px;border-radius:16px;background:var(--sln);color:var(--fg);min-height:48px;min-width:0;justify-content:center}
+.nsdt .nsdtb{min-height:92px;justify-content:flex-start}.nsdtb b{font-size:17px}.nsdtb span{font-size:12px;color:var(--m6)}.nsdtb em{margin-top:auto;font-style:normal;font-size:12px;color:var(--m6)}
+.nsdtb.empty{background:none;border:1px dashed var(--m6);align-items:center;font-weight:600}.nsdt2 .nsdtb:not(.empty){align-items:center;font-weight:600}
+.nssug{margin-top:16px;padding:14px;border-radius:18px;border:1.5px solid var(--cstr,#FF9F2E);display:flex;flex-direction:column;gap:12px}
+.nssgt{display:flex;gap:10px;align-items:flex-start}.nssgt svg{flex:none;color:var(--cstr,#FF9F2E);margin-top:1px}.nssgt div{display:flex;flex-direction:column;gap:3px}.nssgt b{font-size:15px}.nssgt span{font-size:13px;line-height:1.35;color:var(--m6)}
+.nssgb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nssgb .spbtn{height:44px}
+.nsadv{margin:0 0 10px}.spsimple .dmeta{display:none}.spsimple .dctl{justify-content:flex-end}
+.nscopy{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}.nscpr{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--sbg,var(--fill));color:var(--fg)}
+.nscpr>span{display:flex;flex-direction:column;flex:1;min-width:0}.nscpr b{font-size:15px}.nscpr>span>span{font-size:12px;color:var(--m6,var(--muted))}
+.pkeq{margin-top:8px}.pkeq .chip{height:32px;font-size:13px;font-weight:500;background:none;border:1px solid var(--line2);color:var(--muted)}.pkeq .chip.on{background:none;border-color:var(--fg);color:var(--fg)}
 .spgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .spgrid .spbtn{white-space:nowrap}
 .spgrid .spbtn{overflow:hidden;text-overflow:ellipsis}
@@ -4973,19 +5022,39 @@ const STARTERS = [['all', 'PPL / Arnold', 0, 12], ['ppl', 'Push / Pull / Legs', 
 function addStarters(s) { // once for each person: a split you change or delete stays that way. Your own active split stays active
   const same = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9æøå]/g, '');
   const idOf = (id) => { if (s.lib.some((x) => x.id === id && !x.hidden)) return id; const b = LIB.find((x) => x.id === id), own = b && s.lib.find((x) => !x.hidden && same(x.name) === same(b.name)); return own ? own.id : id; }; // an exercise of your own with the same name is used instead
-  STARTERS.forEach(([key, name, a, b]) => {
+  if (!s.settings.starters) STARTERS.forEach(([key, name, a, b]) => {
     const r = newRoutine(s.routines.some((x) => same(x.name) === same(name)) ? name + ' (KAJZEN)' : name, 'cycle');
     r.days = makeDays(START_DAYS.slice(a, b)); r.days.forEach((d) => d.ex.forEach((e) => { e.exId = idOf(e.exId); }));
     r.starter = key; s.routines.push(r);
     if (key === 'all' && !s.routines.some((x) => x.id === s.activeRoutineId)) s.activeRoutineId = r.id;
   });
-  s.settings.starters = 1; return s;
+  // 0.72: Full body and Upper / Lower, the same as the ready splits, so a beginner has a start in the wallet. Splits and their days always have English names.
+  // You who have one of them already, made from a ready split, do not get it twice
+  if ((s.settings.starters || 0) < 2) STARTERS_2.forEach(([key, name, da, mode, spec]) => {
+    if (s.routines.some((x) => x.starter === key || same(x.name) === same(name) || same(x.name) === same(da))) return; // da: the name a ready split had in Danish before 0.72
+    const r = newRoutine(name, mode);
+    r.days = makeDays(spec()); r.days.forEach((d) => d.ex.forEach((e) => { e.exId = idOf(e.exId); }));
+    if (mode === 'week') r.week = ulWeek(r.days);
+    r.starter = key; s.routines.push(r);
+  });
+  s.settings.starters = 2; return s;
 }
+const STARTERS_2 = [
+  ['full', 'Full body', 'Hele kroppen', 'cycle', () => FULL_BODY],
+  ['ul', 'Upper / Lower', 'Overkrop / Underkrop', 'week', () => UPPER_LOWER]
+];
 // a built-in split that is active only because nothing else was: a split you import takes over from it
 const starterIdle = (r) => !!r && !!r.starter && !r.next && !state.active && !state.history.some((w) => r.days.some((d) => d.id === w.dayId));
 const UPPER_LOWER = [
   ['Upper', ['bench', 3, 6, 10], ['row', 3, 6, 10], ['ohp', 3, 6, 10], ['latpd', 3, 8, 12], ['lateral', 3, 12, 15], ['curl', 2, 8, 12], ['pushdown', 2, 10, 15]],
   ['Lower', ['squat', 3, 5, 8], ['rdl', 3, 6, 10], ['legext', 3, 10, 15], ['legcurl', 3, 10, 15], ['calf', 3, 10, 15]]
+];
+const ulWeek = (d) => [d[0].id, d[1].id, null, d[0].id, d[1].id, null, null]; // upper Monday and Thursday, lower Tuesday and Friday
+const FULL_BODY = [
+  ['Full body A', ['squat', 3, 5, 8], ['bench', 3, 6, 10], ['row', 3, 6, 10], ['ohp', 2, 8, 12], ['curl', 2, 8, 12]],
+  ['Rest'],
+  ['Full body B', ['rdl', 3, 6, 10], ['incdb', 3, 8, 12], ['latpd', 3, 8, 12], ['legpress', 2, 10, 15], ['lateral', 2, 12, 15]],
+  ['Rest']
 ];
 // Current working sets (from the screenshots where known). Older demo sessions scale down from these.
 const TOP = {
@@ -5090,7 +5159,7 @@ function migrate(s) {
     s.lib.forEach((x) => { const b = LIB.find((l) => l.id === x.id); if (b) { x.muscle = b.muscle; x.type = b.type; x.eq = b.eq; } else { if (!MUSCLES.includes(x.muscle)) x.muscle = 'Other'; if (!x.type) x.type = 'weight'; if (!x.eq) x.eq = 'Other'; if (x.help) { x.help = cleanHelp(x.muscle, x.help); if (!x.help.length) delete x.help; } } });
     const nq = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9æøå]/g, ''); // "Farmer's Walk" and "Farmer’s Walk" are the same exercise
     LIB.forEach((b) => { if (!have.has(b.id) && !s.lib.some((x) => !x.hidden && nq(x.name) === nq(b.name))) s.lib.push({ ...b }); });
-    if (!s.settings.starters) addStarters(s); // the built-in splits, also for you who had the app before 0.51
+    if ((s.settings.starters || 0) < 2) addStarters(s); // the built-in splits, also for you who had the app before 0.51 (and before 0.72: Full body, Upper / Lower)
   }
   return s;
 }
@@ -6121,15 +6190,6 @@ function spCardHtml(r, i, k, n, sel) {
     <span class="spname uw">${esc(r.name)}</span>
     <span class="spdays">${days ? esc(days) : L('No days yet', 'Ingen dage endnu')}</span></button>`;
 }
-function spBelowHtml(r) { // under the wallet: what you train next in the split you pulled out
-  if (!r) return '';
-  const isAct = r.id === state.activeRoutineId; const d = spDayOf(r); const open = !!(ui.dayMenu || {})[r.id];
-  const head = `<div class="sph2row"><h2 class="sph2">${isAct ? L('Next up', 'Næste') : L('Train once', 'Træn én gang')}</h2>${isAct ? '' : `<button class="sph2act" data-act="setActive" data-id="${r.id}">${L('Make this my active split', 'Gør dette til mit aktive split')}</button>`}</div>`;
-  if (!d) return `${head}<div class="spnext" id="nextUp"><div class="spnl"><b>${L('No days yet', 'Ingen dage endnu')}</b><span>${L('Add the days you train', 'Tilføj de dage, du træner')}</span></div><button class="spgo" data-act="openRoutine" data-id="${r.id}">${L('Add days', 'Tilføj dage')}</button></div>`;
-  const go = d.rest ? `<button class="spgo" disabled>${L('Rest', 'Hvile')}</button>` : !d.ex.length ? `<button class="spgo" data-act="openDay" data-id="${d.id}">${L('Add', 'Tilføj')}</button>` : `<button class="spgo" data-act="start" data-id="${d.id}" aria-label="${esc(L('Start ', 'Start ') + d.name)}">Start</button>`;
-  const list = open ? `<div class="spddl ddlist" role="listbox" aria-label="${esc(L('Days in ', 'Dage i ') + r.name)}">${r.days.map((x, k) => `<button class="ddopt${x.rest ? ' rest' : ''}" role="option" aria-selected="${x === d}" data-act="pickDay" data-r="${r.id}" data-id="${x.id}"><span class="ddn">${k + 1}</span><span class="ddname">${esc(x.rest ? L('Rest', 'Hvile') : x.name)}</span>${spIsNext(r, x) ? `<span class="ddtag">${L('Next', 'Næste')}</span>` : ''}${x === d ? `<span class="ddcheck" aria-hidden="true">${ICON.check}</span>` : ''}</button>`).join('')}</div>` : '';
-  return `${head}<div class="spnextw${open ? ' open' : ''}" id="nextUp"><div class="spnext"><button class="spnl" data-act="dayMenu" data-r="${r.id}" aria-haspopup="listbox" aria-expanded="${open}" aria-label="${esc(L(`Day in ${r.name}: ${d.name}. Change day`, `Dag i ${r.name}: ${d.name}. Skift dag`))}"><b>${esc(d.rest ? L('Rest', 'Hvile') : d.name)}</b><span>${esc(spWhere(r, d))}</span></button>${go}</div>${list}</div>`;
-}
 function vRoutines() {
   const { order, sel } = spWalletOrder(); const all = spWalletOrder().all, n = order.length;
   const h = n ? (n - 1 ? (n - 2) * 76 + 74 : 0) + 190 : 0;
@@ -6139,8 +6199,7 @@ function vRoutines() {
     <h1 class="title sph1">${L('Splits', 'Splits')}</h1>
     ${n ? `<div class="spsub">${L('Tap a split to pull it out', 'Tryk på et split for at trække det ud')}</div>
     <section class="spwallet wallet" id="splitWallet" aria-label="${L('Your splits', 'Dine splits')}" style="height:${h}px">${cards}</section>
-    <div class="spbtns"><button class="spbtn" data-act="newRoutine" aria-label="${L('New split', 'Nyt split')}">+ ${L('New split', 'Nyt split')}</button></div>
-    <section class="spbelow" id="spBelow">${spBelowHtml(sel)}</section>`
+    <div class="spbtns"><button class="spbtn" data-act="newRoutine" aria-label="${L('New split', 'Nyt split')}">+ ${L('New split', 'Nyt split')}</button></div>`
     : `<div class="spsub">${L('A split is the days you train, like Push, Pull and Legs.', 'Et split er de dage, du træner, fx Push, Pull og Legs.')}</div>
     <div class="spbtns spempty"><button class="spbtn dark" data-act="newRoutine" id="emptyNewSplit">${L('Create your first split', 'Lav dit første split')}</button><button class="spbtn" data-act="importSplitClick" id="emptyImportSplit">${L('Import a split from a friend', 'Importér et split fra en ven')}</button></div>`}
   </main>${tabsHtml()}`;
@@ -6152,7 +6211,6 @@ function spWalletPull(id) {
   const t = document.createElement('div'); t.innerHTML = vRoutines();
   t.querySelectorAll('.spcard').forEach((c) => { const o = live.querySelector(`.spcard[data-id="${c.dataset.id}"]`); if (!o) return;
     o.style.top = c.style.top; o.style.zIndex = c.style.zIndex; o.className = c.className; ['data-act', 'aria-expanded', 'aria-label'].forEach((a) => o.setAttribute(a, c.getAttribute(a))); });
-  const b = document.getElementById('spBelow'), nb = t.querySelector('#spBelow'); if (b && nb) b.innerHTML = nb.innerHTML;
 }
 
 /* One split (E2): its days in order, the schedule, share and start; Edit for the name, days, active and delete */
@@ -6176,6 +6234,7 @@ function vSplit() {
   const cycle = r.mode === 'cycle', isActive = r.id === state.activeRoutineId;
   clampNext(r);
   const creating = ui.creatingId === r.id, edit = creating || !!ui.splitEdit;
+  if (creating && ui.splitStart && !r.days.length) return splitStartHtml(r); // 0.72: help me, build it yourself or a ready one
   const wdShort = L(WD_SHORT, ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn']);
   const rows = r.days.length ? r.days.map((d, i) => {
     const next = isActive && !state.active && spIsNext(r, d);
@@ -6203,6 +6262,7 @@ function vSplit() {
     <h1 class="title sph1 t36 uw">${esc(r.name)}</h1>
     <div class="spsub">${esc(sub)}</div>
     <div class="spmt14">${seg}</div>
+    ${r.days.length ? calHtml(r, 'splitCal') : ''}
     <div class="spdlist">${rows}</div>
     ${week}
     ${planHtml(r)}
@@ -6214,10 +6274,10 @@ function vSplit() {
     <div class="spweek spact">${creating ? `<div class="spwrow"><span>${L('Make this my active split', 'Gør dette til mit aktive split')}</span>${switchHtml(ui.makeActive, 'toggleMakeActive', L('Make this my active split', 'Gør dette til mit aktive split'))}</div>`
       : isActive ? `<div class="spwrow"><span>${L('This is your active split', 'Dette er dit aktive split')}</span><span class="spbadge on">${L('Active', 'Aktiv')}</span></div>` : `<div class="spwrow"><span>${L('Not your active split', 'Ikke dit aktive split')}</span><button class="spgo sm" data-act="setActive" data-id="${r.id}">${L('Use this split', 'Brug dette split')}</button></div>`}</div>
     <h2 class="sph2">${L('Schedule', 'Skema')}</h2>${seg}
-    <div class="spnote">${cycle ? L('Days run in order. Miss one and the split waits for you.', 'Dagene kører i rækkefølge. Springer du en over, venter splittet på dig.') : L('Pick a day for each weekday.', 'Vælg en dag til hver ugedag.')}</div>
+    <div class="spnote">${calWhy(r)}${cycle ? '' : ' ' + L('Pick a day for each weekday.', 'Vælg en dag til hver ugedag.')}</div>${r.days.length ? calHtml(r, 'splitCal') : ''}
     ${week}
     <h2 class="sph2">${L('Days', 'Dage')}</h2><div class="spdlist${mvIn('days')}">${rows}</div>${r.days.length > 1 ? `<div class="spnote" id="mvNote">${L('Drag the three lines to move a day.', 'Træk i de tre streger for at flytte en dag.')}</div>` : ''}
-    <div class="spbtns"><button class="spbtn" data-act="newDay">+ ${L('Add day', 'Tilføj dag')}</button></div>${creating && !r.days.length ? readyHtml() : ''}${planHtml(r)}
+    <div class="spbtns"><button class="spbtn" data-act="newDay">+ ${L('Add day', 'Tilføj dag')}</button></div>${sugHtml(r)}${planHtml(r)}
     <div class="spfoot">${creating ? `<button class="spbtn b52 dark" data-act="saveSplit">${L('Save split', 'Gem split')}</button>`
       : `<div class="spgrid"><button class="spbtn b52" data-act="shareSplit" id="shareSplitBtn">${SP_SHARE(18)}${L('Share split', 'Del split')}</button><button class="spbtn b52" data-act="shareFile" id="shareFileBtn">${ICON.importf}${L('As a file', 'Som fil')}</button></div><button class="spdel" data-act="askDeleteRoutine">${L('Delete split', 'Slet split')}</button>`}</div>
   </main>`;
@@ -6413,7 +6473,7 @@ function vDay() {
   return `<main class="screen spl spfull" id="dayView">${top}
     <h2 class="sph2 first"><label for="dayname">${r.mode === 'cycle' ? L('Day ' + (i + 1) + ' name', 'Navn på dag ' + (i + 1)) : L('Day name', 'Dagens navn')}</label></h2><input id="dayname" class="text spin" maxlength="40" data-input="dayName" data-change="dayNameDone" value="${esc(d.name)}">
     <div class="spweek spact"><div class="spwrow"><span>${L('Rest day', 'Hviledag')}</span>${switchHtml(d.rest, 'toggleRestDay', L('Rest day', 'Hviledag'))}</div></div>
-    ${d.rest ? '' : `<h2 class="sph2">${L('Exercises', 'Øvelser')}</h2><div class="spdayed${mvIn('exs')}">${exRows}</div><div class="spbtns"><button class="spbtn" data-act="pickForDay">+ ${L('Add exercise', 'Tilføj øvelse')}</button></div>${planHtml(r, d)}${dayMusclesHtml(d)}`}
+    ${d.rest ? '' : `<div class="sph2row"><h2 class="sph2">${L('Exercises', 'Øvelser')}</h2></div>${advSegHtml()}<div class="spdayed${mvIn('exs')}${splitAdv() ? '' : ' spsimple'}" id="dayExs">${exRows}</div>${splitAdv() ? '' : `<div class="spnote" id="simpleNote">${L('Rep ranges and optional sets are under Advanced.', 'Rep-intervaller og valgfri sæt finder du under Avanceret.')}</div>`}<div class="spbtns"><button class="spbtn" data-act="pickForDay">+ ${L('Add exercise', 'Tilføj øvelse')}</button></div>${planHtml(r, d)}${dayMusclesHtml(d)}`}
     <div class="spfoot">
       <button class="spbtn b56 dark" data-act="start" data-id="${d.id}" ${canStart ? '' : 'disabled'}>${canStart ? L('Start this day', 'Start denne dag') : d.rest ? L('Rest day', 'Hviledag') : L('Add exercises to start', 'Tilføj øvelser for at starte')}</button>
       ${r.mode === 'cycle' ? `<button class="spbtn b52" data-act="setNext" data-i="${i}">${r.next === i ? L('This is the next day', 'Dette er næste dag') : L('Make this the next day', 'Gør dette til næste dag')}</button>` : ''}
@@ -6429,27 +6489,32 @@ function pickListHtml() { // 0.42: as the draft AppC3Picker
   const target = ui.pickFor === 'workout' || ui.pickFor === 'swap' ? (state.active ? state.active.ex : []) : ((dayById(ui.dayId) || { ex: [] }).ex);
   const added = new Set(target.map((e) => e.exId));
   const groupOf = (x) => (MUSCLES.includes(x.muscle) ? x.muscle : 'Other');
-  const inGroup = state.lib.filter((x) => !x.hidden && (ui.muscle === 'All' || groupOf(x) === ui.muscle));
+  const inGroup = state.lib.filter((x) => !x.hidden && (ui.muscle === 'All' || groupOf(x) === ui.muscle) && (!ui.eq || ui.eq === 'All' || x.eq === ui.eq)); // 0.72: and the equipment you picked
   let hits = inGroup.filter((x) => !q || exMatch(x, q)); const near = !hits.length && !!q; if (near) hits = inGroup.filter((x) => exNear(x, q));
   const exact = state.lib.some((x) => !x.hidden && normQ(x.name) === normQ(q));
   const newGroup = ui.muscle === 'All' ? 'Other' : ui.muscle;
   const sub = (x) => { const mm = exMuscles(x.id); const ms = mm ? mm.main.map(mName) : [mName(groupOf(x))];
     const t = ms.map((m, i) => (i ? m.toLowerCase() : m)).join(', '); return t + (x.custom ? ', ' + L('custom', 'egen') : ''); };
   const rk = (x) => { if (isCardio(x.id) || !RANK_STD[x.id] || !rankReady()) return ''; const r = rankOf(x.id); return r && !r.none && r.t != null ? `<span class="pkrank">${krank(r, false)}</span>` : ''; };
+  const rowOf = (x) => (added.has(x.id)
+      ? `<div class="pkrow added">${howBtn(x)}<span class="pkt"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></span><span class="pkadded">${L('Added', 'Tilføjet')}</span></div>`
+      : multi ? `<div class="pkrow sel${sel.includes(x.id) ? ' on' : ''}">${howBtn(x)}<button class="pkpick" data-act="pick" data-id="${esc(x.id)}" aria-pressed="${sel.includes(x.id)}"><span class="pkt"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></span>${rk(x)}<span class="pkplus" aria-hidden="true">${sel.includes(x.id) ? sel.indexOf(x.id) + 1 : svg('<path d="M12 5v14M5 12h14"/>', 16, 2.2)}</span></button></div>`
+      : `<div class="pkrow">${howBtn(x)}<button class="pkt" data-act="pick" data-id="${esc(x.id)}"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></button>${rk(x)}<button class="pkplus" data-act="pick" data-id="${esc(x.id)}" tabindex="-1" aria-label="${L('Add', 'Tilføj')} ${esc(x.name)}">${svg('<path d="M12 5v14M5 12h14"/>', 16, 2.2)}</button></div>`);
   let h = '';
+  if (!q) { // 0.72: what you did lately comes first
+    const rec = recentEx().map((id) => inGroup.find((x) => x.id === id)).filter((x) => x && !added.has(x.id)).slice(0, 5);
+    if (rec.length) h += `<section class="pkgrp" id="pickRecent" aria-label="${L('Recently used', 'Senest brugt')}"><h2 class="pkh"><span class="label">${L('Recently used', 'Senest brugt')}</span></h2>${rec.map(rowOf).join('')}</section>`;
+  }
   MUSCLES.forEach((m) => {
     const first = (x) => (!q ? 0 : x.name.toLowerCase().startsWith(q) ? 0 : normQ(x.name).includes(normQ(q)) ? 1 : 2); // a name that starts with what you type comes first, then a name with it inside
     const xs = hits.filter((x) => groupOf(x) === m).sort((a, b) => first(a) - first(b) || a.name.localeCompare(b.name));
     if (!xs.length) return;
-    h += `<section class="pkgrp" aria-label="${esc(mName(m))}"><h2 class="pkh mgh"><span class="label">${esc(mName(m))}</span><span>, ${xs.length} ${xs.length === 1 ? L('exercise', 'øvelse') : L('exercises', 'øvelser')}</span></h2>` + xs.map((x) => added.has(x.id)
-      ? `<div class="pkrow added">${howBtn(x)}<span class="pkt"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></span><span class="pkadded">${L('Added', 'Tilføjet')}</span></div>`
-      : multi ? `<div class="pkrow sel${sel.includes(x.id) ? ' on' : ''}">${howBtn(x)}<button class="pkpick" data-act="pick" data-id="${esc(x.id)}" aria-pressed="${sel.includes(x.id)}"><span class="pkt"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></span>${rk(x)}<span class="pkplus" aria-hidden="true">${sel.includes(x.id) ? sel.indexOf(x.id) + 1 : svg('<path d="M12 5v14M5 12h14"/>', 16, 2.2)}</span></button></div>`
-      : `<div class="pkrow">${howBtn(x)}<button class="pkt" data-act="pick" data-id="${esc(x.id)}"><span class="pkn">${esc(x.name)}</span><span class="pks">${esc(sub(x))}</span></button>${rk(x)}<button class="pkplus" data-act="pick" data-id="${esc(x.id)}" tabindex="-1" aria-label="${L('Add', 'Tilføj')} ${esc(x.name)}">${svg('<path d="M12 5v14M5 12h14"/>', 16, 2.2)}</button></div>`).join('') + '</section>';
+    h += `<section class="pkgrp" aria-label="${esc(mName(m))}"><h2 class="pkh mgh"><span class="label">${esc(mName(m))}</span><span>, ${xs.length} ${xs.length === 1 ? L('exercise', 'øvelse') : L('exercises', 'øvelser')}</span></h2>` + xs.map(rowOf).join('') + '</section>';
   });
   if (h && near) h = `<div class="pknear">${L('No exact match. Did you mean one of these?', 'Intet, der passer helt. Mente du en af disse?')}</div>` + h;
   if (!h) h = `<div class="empty pkempty">${L('No exercises found.', 'Ingen øvelser fundet.')}</div>`;
   h += `<button class="pkmake" data-act="newCustom">${q && !exact ? `${L('Make', 'Lav')} “${esc(ui.q.trim().slice(0, 40))}” ${L('in', 'i')} ${esc(mName(newGroup))}` : L('Make your own exercise', 'Lav din egen øvelse')}</button>`;
-  return h;
+  return copyDayHtml() + h; // 0.72: an empty day can start as a copy of another
 }
 function vPicker() {
   const chips = ['All', ...MUSCLES].map((m) => `<button class="chip${ui.muscle === m ? ' on' : ''}" data-act="muscle" data-m="${esc(m)}" aria-pressed="${ui.muscle === m}">${esc(m === 'All' ? L('All', 'Alle') : mName(m))}</button>`).join('');
@@ -6457,7 +6522,8 @@ function vPicker() {
   return `<main class="screen pk2">${backHtml(backTo)}
     <header><h1 class="title">${ui.pickFor === 'swap' ? L('Swap exercise', 'Byt øvelse') : L('Add exercise', 'Tilføj øvelse')}</h1></header>
     <section class="pktop"><label class="vh" for="search">${L('Search', 'Søg')}</label><div class="pksearch">${svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', 18, 1.8)}<input id="search" type="search" autocomplete="off" maxlength="40" placeholder="${L('Search', 'Søg')}" data-input="search" value="${esc(ui.q)}"></div>
-      <div class="hscroll pkchips" role="group" aria-label="${L('Muscle group', 'Muskelgruppe')}">${chips}</div></section>
+      <div class="hscroll pkchips" role="group" aria-label="${L('Muscle group', 'Muskelgruppe')}">${chips}</div>
+      <div class="hscroll pkchips pkeq" role="group" aria-label="${L('Equipment', 'Udstyr')}">${['All', 'Machine', 'Free weight', 'Cable', 'Bodyweight'].map((q) => `<button class="chip eqc${(ui.eq || 'All') === q ? ' on' : ''}" data-act="pickEq" data-q="${esc(q)}" aria-pressed="${(ui.eq || 'All') === q}">${esc(q === 'All' ? L('All equipment', 'Alt udstyr') : eqName(q))}</button>`).join('')}</div></section>
     <div id="picklist">${pickListHtml()}</div>${ui.pickFor === 'day' ? `<div class="pkgo" id="pickGo">${pickGoHtml()}</div>` : ''}</main>`;
 }
 const pickGoHtml = () => { const n = (ui.pickSel || []).length; return n ? `<button class="btn" data-act="addPicked">${n === 1 ? L('Add 1 exercise', 'Tilføj 1 øvelse') : L(`Add ${n} exercises`, `Tilføj ${n} øvelser`)}</button>` : ''; };
@@ -9597,7 +9663,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.71';
+const FAQ_VERSION = '0.72';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -9726,11 +9792,14 @@ const FAQ = {
       'Cycle runs the days in order, whatever the weekday, and starts over at the end. A rest day moves on by itself the next day. Weekdays ties each day to a weekday, so Monday is always the same workout.',
       'Cyklus kører dagene i rækkefølge uanset ugedag og starter forfra til sidst. En hviledag går videre af sig selv næste dag. Ugedage knytter hver dag til en ugedag, så mandag altid er den samme træning.'],
     ['Where are the ready splits?', 'Hvor er de færdige splits?',
-      'On Splits, make a new split. As long as it has no days you can choose Full body, Upper / Lower, Push / Pull / Legs or PPL / Arnold, and change it before you save.',
-      'Lav et nyt split under Splits. Så længe det ingen dage har, kan du vælge Hele kroppen, Overkrop / Underkrop, Skub / Træk / Ben eller PPL / Arnold og rette det, før du gemmer.'],
+      'On Splits. Full body, Upper / Lower, Push / Pull / Legs, Arnold A, Arnold B and PPL / Arnold are there from the start. A new split also offers the ready ones, each with its level (beginner, intermediate, advanced), and See all shows them as cards with their week. You can change all of it before you save.',
+      'Under Splits. Full body, Upper / Lower, Push / Pull / Legs, Arnold A, Arnold B og PPL / Arnold ligger der fra start. Et nyt split viser også de færdige, hver med sit niveau (begynder, øvet, avanceret), og Se alle viser dem som kort med deres uge. Du kan rette det hele, før du gemmer.'],
+    ['How does Help me make a split?', 'Hvordan laver Hjælp mig et split?',
+      'Tap New split, then Help me, and answer four questions: days a week, time, where you train and what you want most. Up to 3 days gives Full body, 4 Upper / Lower and 5 or 6 Push / Pull / Legs. Exercises you have no equipment for are swapped for ones for the same muscles (or left out if none fits), cardio is left to you, the focus adds a set to those muscles (Strength: the first exercise of each day at 3 to 6 reps), and the last exercises of a day go until it fits your time, at about 3 minutes a set. Use it, or change it first.',
+      'Tryk Nyt split og så Hjælp mig, og svar på fire spørgsmål: dage om ugen, tid, hvor du træner og hvad du vil mest. Op til 3 dage giver Full body, 4 Upper / Lower og 5 eller 6 Push / Pull / Legs. Øvelser, du ikke har udstyr til, byttes til nogle for de samme muskler (eller udelades, hvis ingen passer), kondition er op til dig, fokus giver et sæt mere til de muskler (Styrke: dagens første øvelse på 3 til 6 reps), og dagens sidste øvelser ryger, til den passer til din tid, med cirka 3 minutter pr. sæt. Brug det, eller tilpas det først.'],
     ['How do I add exercises to a day?', 'Hvordan tilføjer jeg øvelser til en dag?',
-      'Open the day, tap Edit and Add exercise. Tap all the exercises you want, in the order you want them, then the button at the bottom. You can search by name, muscle or equipment, in Danish or English.',
-      'Åbn dagen, og tryk Rediger og Tilføj øvelse. Tryk på alle de øvelser, du vil have, i den rækkefølge, du vil have dem, og så på knappen i bunden. Du kan søge på navn, muskel eller udstyr, på dansk eller engelsk.'],
+      'A new day can start from a template: Push, Pull, Legs, Upper, Lower or Full body come with their exercises. Otherwise open the day, tap Edit and Add exercise. Tap all the exercises you want, in the order you want them, then the button at the bottom. You can search by name, muscle or equipment, in Danish or English, pick an equipment chip, and the ones you did lately come first. An empty day can also copy another day of the split. Simple shows the exercises and their sets; Advanced also rep ranges and optional sets.',
+      'En ny dag kan starte fra en skabelon: Push, Pull, Legs, Upper, Lower eller Full body kommer med deres øvelser. Ellers åbn dagen, og tryk Rediger og Tilføj øvelse. Tryk på alle de øvelser, du vil have, i den rækkefølge, du vil have dem, og så på knappen i bunden. Du kan søge på navn, muskel eller udstyr, på dansk eller engelsk, vælge et udstyr, og dem, du har lavet for nylig, kommer først. En tom dag kan også kopiere en anden dag i splittet. Simpel viser øvelserne og deres sæt; Avanceret også rep-intervaller og valgfri sæt.'],
     ['I deleted something by mistake. Can I get it back?', 'Jeg kom til at slette noget. Kan jeg få det tilbage?',
       'Tap Undo in the message at the bottom within 8 seconds. It works for an exercise, a day, a split, a workout and a workout you discarded.',
       'Tryk Fortryd i beskeden i bunden inden for 8 sekunder. Det virker for en øvelse, en dag, et split, en træning og en træning, du har kasseret.'],
@@ -9958,28 +10027,20 @@ const TOUR = [ // seven short stops, as listed on "You're set": the essentials, 
 ];
 const tourTried = (st) => st.tried.some((a) => state.tried && state.tried[a]) || (st.tried.includes('start') && state.history.length > 0) || (st.tried.includes('toggleSet') && state.history.length > 0);
 const markTried = (act) => { if (!state.tried) state.tried = {}; if (!state.tried[act] && TOUR.some((st) => st.tried.includes(act))) { state.tried[act] = Date.now(); save(true); } };
-// a first split that fits your goal: up to 3 a week full body, 4 upper/lower, 5 or more push/pull/legs
-const FULL_BODY = [
-  ['Full body A', ['squat', 3, 5, 8], ['bench', 3, 6, 10], ['row', 3, 6, 10], ['ohp', 2, 8, 12], ['curl', 2, 8, 12]],
-  ['Rest'],
-  ['Full body B', ['rdl', 3, 6, 10], ['incdb', 3, 8, 12], ['latpd', 3, 8, 12], ['legpress', 2, 10, 15], ['lateral', 2, 12, 15]],
-  ['Rest']
-];
-// the ready splits by name, for the first-split card and for a new split (0.56). In Danish the days get Danish names
-const inDa = (spec, names) => (DA() ? spec.map(([n, ...e]) => [names[n] || n, ...e]) : spec);
+// a first split that fits your goal: up to 3 a week full body, 4 upper/lower, 5 or more push/pull/legs (FULL_BODY and UPPER_LOWER are by the built-in splits)
+// the ready splits by name, for the first-split card and for a new split (0.56). Splits and days have English names in both languages (0.72)
 const READY = {
-  full: () => ({ name: L('Full body', 'Hele kroppen'), mode: 'cycle', spec: inDa(FULL_BODY, { 'Full body A': 'Hele kroppen A', 'Full body B': 'Hele kroppen B' }), sub: L('2 to 3 a week, every muscle each time', '2 til 3 om ugen, hver muskel hver gang') }),
-  ul: () => ({ name: L('Upper / Lower', 'Overkrop / Underkrop'), mode: 'week', spec: inDa(UPPER_LOWER, { [UPPER_LOWER[0][0]]: 'Overkrop', [UPPER_LOWER[1][0]]: 'Underkrop' }), week: (d) => [d[0].id, d[1].id, null, d[0].id, d[1].id, null, null], sub: L('4 a week, on set weekdays', '4 om ugen, på faste ugedage') }),
-  ppl: () => ({ name: L('Push / Pull / Legs', 'Skub / Træk / Ben'), mode: 'cycle', spec: inDa([...PPL.slice(0, 3), ['Rest']], { 'Push A': 'Skub A', 'Pull A': 'Træk A', 'Legs A': 'Ben A' }), sub: L('5 to 6 a week, each muscle about twice', '5 til 6 om ugen, hver muskel cirka to gange') }),
+  full: () => ({ name: 'Full body', mode: 'cycle', spec: FULL_BODY, sub: L('2 to 3 a week, every muscle each time', '2 til 3 om ugen, hver muskel hver gang') }),
+  ul: () => ({ name: 'Upper / Lower', mode: 'week', spec: UPPER_LOWER, week: ulWeek, sub: L('4 a week, on set weekdays', '4 om ugen, på faste ugedage') }),
+  ppl: () => ({ name: 'Push / Pull / Legs', mode: 'cycle', spec: [...PPL.slice(0, 3), ['Rest']], sub: L('5 to 6 a week, each muscle about twice', '5 til 6 om ugen, hver muskel cirka to gange') }),
   all: () => ({ name: 'PPL / Arnold', mode: 'cycle', spec: START_DAYS, sub: L('12 days: push, pull, legs and two Arnold rounds', '12 dage: push, pull, legs og to runder Arnold') })
 };
 function recoSplit() {
   const g = state.goal, w = !g ? 3 : g.per === 'week' ? g.count : g.count / 4;
-  if (w <= 3.2) return { ...READY.full(), why: L('Full body with a rest day between: every muscle twice a week', 'Hele kroppen med en hviledag imellem: hver muskel to gange om ugen') };
+  if (w <= 3.2) return { ...READY.full(), why: L('Full body with a rest day between: every muscle twice a week', 'Full body med en hviledag imellem: hver muskel to gange om ugen') };
   if (w <= 4.4) return { ...READY.ul(), why: L('Upper body and legs on separate days, four times a week', 'Overkrop og ben på hver sin dag, fire gange om ugen') };
-  return { ...READY.ppl(), why: L('Push, pull and legs, then a rest day. Each muscle about twice a week', 'Skub, træk og ben, så en hviledag. Hver muskel cirka to gange om ugen') };
+  return { ...READY.ppl(), why: L('Push, pull and legs, then a rest day. Each muscle about twice a week', 'Push, pull og legs, så en hviledag. Hver muskel cirka to gange om ugen') };
 }
-const readyHtml = () => `<h2 class="sph2">${L('Or start with a ready split', 'Eller start med et færdigt split')}</h2><div class="spdlist" id="readySplits">${Object.keys(READY).map((k) => { const x = READY[k](); return `<button class="spdrow" data-act="useReady" data-k="${k}"><span class="spdm"><b class="row-main">${esc(x.name)}</b><span>${esc(x.sub)}</span></span><span class="spdr">${L('Use', 'Brug')}</span></button>`; }).join('')}</div>`;
 function recoCardHtml() {
   if (state.routines.length && !ui.recoAdded) return '';
   if (ui.recoAdded) return `<section class="pcard recocard" id="recoCard"><div class="recotop"><span class="recotag">${L('Added', 'Tilføjet')}</span></div><div class="reconame">${esc(ui.recoAdded)}</div><p class="muted small" style="margin:0">${L('It is your split now.', 'Det er dit split nu.')}</p></section>`;
@@ -9988,6 +10049,187 @@ function recoCardHtml() {
     <div class="reconame">${esc(r.name)}</div><p class="muted small" style="margin:0">${r.why}</p>
     <div class="recodays">${days.map((d) => `<span>${esc(d[0])} <i>${d.length - 1} ${L('exercises', 'øvelser')}</i></span>`).join('')}</div>
     <button class="btn ghost recobtn" data-act="useReco">${L('Use this split', 'Brug dette split')}</button></section>`;
+}
+/* ---- A new split (0.72): help me or build it yourself, the ready splits as cards, a calendar of the schedule, days from a template,
+   what the split misses, simple or advanced days, and a picker with equipment, recently used and copy a day ---- */
+const LEVELS = { b: () => L('Beginner', 'Begynder'), i: () => L('Intermediate', 'Øvet'), a: () => L('Advanced', 'Avanceret') };
+const READY_LV = { full: 'b', ul: 'i', ppl: 'i', all: 'a' };
+const lvTag = (k) => `<span class="nslv lv-${k}">${LEVELS[k]()}</span>`;
+// a split as it would be made from a spec, without saving anything: for the calendar, the sets per muscle and the cards
+const specSplit = (x) => { const days = makeDays(x.spec); return { mode: x.mode, days, next: 0, week: x.week ? x.week(days) : [null, null, null, null, null, null, null] }; };
+// the days of a split from today: in a cycle the days in order from the next one, on weekdays the day of each weekday. n days from Monday this week
+function calDays(r, n = 14) {
+  const ti = todayIndex(), out = [];
+  if (r.mode === 'cycle') { const len = r.days.length; let k = len ? (r.next || 0) % len : 0; for (let i = 0; i < n; i++) { if (i < ti || !len) { out.push(null); continue; } out.push(r.days[k]); k = (k + 1) % len; } }
+  else for (let i = 0; i < n; i++) { const id = r.week[i % 7]; out.push(id ? r.days.find((d) => d.id === id) || null : null); }
+  return out;
+}
+// the calendar of the next 2 weeks: the number of each day in the split, rest blank. Past days of this week are faint
+function calHtml(r, id) {
+  const ti = todayIndex(), wd = L(WD_SHORT, ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn']), cells = calDays(r);
+  const cell = (d, i) => { const train = d && !d.rest, n = d ? r.days.indexOf(d) + 1 : 0, past = i < ti;
+    return `<span class="nscd${train ? ' on' : ''}${i === ti ? ' today' : ''}${past ? ' past' : ''}"${train ? ` title="${esc(d.name)}"` : ''}>${train ? n : ''}</span>`; };
+  const row = (from, lbl) => `<div class="nscal"><span class="nsclb">${lbl}</span><div class="nscr">${cells.slice(from, from + 7).map((d, i) => cell(d, from + i)).join('')}</div></div>`;
+  return `<section class="nscalw"${id ? ` id="${id}"` : ''} aria-label="${L('The next two weeks', 'De næste to uger')}"><div class="nscr nswd">${wd.map((w) => `<span>${w}</span>`).join('')}</div>
+    ${row(0, L('This week', 'Denne uge'))}${row(7, L('Next week', 'Næste uge'))}
+    <div class="nsleg"><span><i class="on"></i>${L('A training day: its number in the split', 'En træningsdag: dens nummer i splittet')}</span><span><i class="td"></i>${L('Today', 'I dag')}</span></div></section>`;
+}
+const calWhy = (r) => (r.mode === 'cycle' ? L('Days run in order, whatever the weekday. Miss one and the split waits for you. Good when your week changes.', 'Dagene kører i rækkefølge, uanset ugedag. Springer du en over, venter splittet på dig. Godt, når din uge skifter.')
+  : L('Each training day has its own weekday. Good when you train on set days.', 'Hver træningsdag har sin faste ugedag. Godt, når du træner på faste dage.'));
+
+// the start of a new split: help me, build it yourself, or a ready one
+function splitStartHtml(r) {
+  const card = (k) => { const x = READY[k](); return `<button class="nsmini" data-act="useReady" data-k="${k}">${lvTag(READY_LV[k])}<b>${esc(x.name)}</b><span>${esc(x.sub)}</span></button>`; };
+  return `<main class="screen spl spfull" id="splitStart">
+    <header class="sphead"><button class="sptxt" data-act="cancelSplit">${L('Cancel', 'Annuller')}</button><span class="sptl">${L('New split', 'Nyt split')}</span><span></span></header>
+    <h1 class="title sph1 t36">${L('New split', 'Nyt split')}</h1><div class="spsub">${L('How do you want to start?', 'Hvordan vil du starte?')}</div>
+    ${(() => { // a beginner sees Help me first, you who know what you want Build it yourself (0.72)
+      const help = (big) => `<button class="nsway${big ? ' help' : ''}" data-act="splitHelp" id="splitHelpBtn">${big ? `<span class="nswt">${L('Good for beginners', 'Godt for nybegyndere')}</span>` : ''}<b>${L('Help me', 'Hjælp mig')}</b><span>${L('Answer 4 short questions. The app makes a split with exercises that you can use at once or change.', 'Svar på 4 korte spørgsmål. Så laver appen et split med øvelser, som du kan bruge med det samme eller rette.')}</span></button>`;
+      const self = (big) => `<button class="nsway${big ? ' help' : ''}" data-act="buildSelf" id="buildSelfBtn">${big ? `<span class="nswt">${L('You know what you want', 'Du ved, hvad du vil')}</span>` : ''}<b>${L('Build it yourself', 'Byg selv')}</b><span>${L('Start empty and add the days you want. A day can still start from a template.', 'Start tomt, og tilføj de dage, du vil. En dag kan stadig starte fra en skabelon.')}</span></button>`;
+      return splitAdv() ? self(true) + help(false) : help(true) + self(false); })()}
+    <div class="sph2row"><h2 class="sph2">${L('Or take a ready one', 'Eller tag et færdigt')}</h2><button class="sph2act" data-act="splitTemplates">${L('See all', 'Se alle')}</button></div>
+    <div class="nsminis" id="readySplits">${Object.keys(READY).map(card).join('')}</div>
+    <div class="spfoot"><button class="spbtn b52" data-act="scanSplit">${L('Get a split from a friend', 'Hent et split fra en ven')}</button></div>
+  </main>`;
+}
+
+// Help me: 4 questions
+const SG_Q = () => [
+  ['days', L('How many days a week?', 'Hvor mange dage om ugen?'), [2, 3, 4, 5, 6].map((n) => [n, String(n)])],
+  ['time', L('How long do you have?', 'Hvor lang tid har du?'), [30, 45, 60, 90].map((n) => [n, n + ' min'])],
+  ['eq', L('Where do you train?', 'Hvor træner du?'), [['gym', L('Gym', 'Fitnesscenter')], ['home', L('Home with weights', 'Hjemme med vægte')], ['bw', L('Bodyweight only', 'Kun kropsvægt')]]],
+  ['focus', L('What do you want most?', 'Hvad vil du mest?'), [['all', L('Whole body', 'Hele kroppen')], ['upper', L('Upper body', 'Overkrop')], ['legs', L('Legs and glutes', 'Ben og baller')], ['strength', L('Strength', 'Styrke')]]]
+];
+const sgNow = () => { if (!ui.sg) { const g = state.goal, w = !g ? 3 : g.per === 'week' ? g.count : Math.round(g.count / 4); ui.sg = { days: Math.max(2, Math.min(6, w || 3)), time: 60, eq: 'gym', focus: 'all' }; } return ui.sg; };
+function vSplitGuide() {
+  const s = sgNow();
+  return `<main class="screen spl spfull" id="splitGuide">
+    <header class="sphead">${spBack(L('New split', 'Nyt split'))}<span></span></header>
+    <h1 class="title sph1 t36">${L('Let’s find your split', 'Lad os finde dit split')}</h1>
+    ${SG_Q().map(([k, t, opts]) => `<section class="nsq"><h2 class="sph2" id="sgq-${k}">${t}</h2><div class="nschips" role="group" aria-labelledby="sgq-${k}">${opts.map(([v, l]) => `<button class="nschip${s[k] === v ? ' on' : ''}" data-act="sgSet" data-k="${k}" data-v="${v}" aria-pressed="${s[k] === v}">${esc(l)}</button>`).join('')}</div></section>`).join('')}
+    <div class="spfoot"><div class="spnote nsc">${L('You can change all of it afterwards.', 'Du kan rette alt bagefter.')}</div><button class="spbtn b56 dark" data-act="splitReco" id="sgGo">${L('Show my split', 'Vis mit forslag')}</button></div>
+  </main>`;
+}
+// the base for the days a week: up to 3 full body, 4 upper / lower, 5 or 6 push / pull / legs
+const sgBaseFor = (days) => (days <= 3 ? 'full' : days === 4 ? 'ul' : 'ppl');
+const SG_UPPER = ['Chest', 'Back', 'Traps', 'Shoulders', 'Biceps', 'Triceps', 'Forearms'], SG_LEGS = ['Quads', 'Hamstrings', 'Inner thighs', 'Glutes & hips', 'Calves'];
+const SG_EQ = { gym: null, home: ['Free weight', 'Bodyweight'], bw: ['Bodyweight'] };
+// another exercise for the same muscles, with the equipment you have (null: none fits)
+function altFor(exId, ok, used) {
+  const mm = exMuscles(exId), x = exById(exId), cd = isCardio(exId);
+  const share = (a, b) => { const u = new Set([...a, ...b]).size; return u ? a.filter((m) => b.includes(m)).length / u : 0; };
+  const c = state.lib.filter((y) => !y.hidden && !used.has(y.id) && isCardio(y.id) === cd && ok.includes(y.eq)).map((y) => {
+    const q = exMuscles(y.id), main = mm && q ? share(mm.main, q.main) : y.muscle === (x || {}).muscle ? 1 : 0;
+    return { y, main, n: main * 4 + (mm && q ? share(mm.help, q.help) * 2 : 0) };
+  }).filter((q) => q.main > 0).sort((a, b) => b.n - a.n || a.y.name.localeCompare(b.y.name));
+  return c.length ? c[0].y.id : null;
+}
+// the split the answers give: the base, the exercises swapped for the equipment, the focus, then trimmed to the time
+function sgSplit() {
+  const s = sgNow(), key = ui.sgBase || sgBaseFor(s.days), base = READY[key](), ok = SG_EQ[s.eq];
+  const spec = base.spec.map(([name, ...ex]) => {
+    if (name === 'Rest' || !ex.length) return [name];
+    const used = new Set(); let out = [];
+    ex.forEach(([id, sets, min, max]) => {
+      if (isCardio(id)) return; // a split from the questions leaves cardio to you
+      let nid = id; const x = exById(id);
+      if (!x || x.hidden || (ok && !ok.includes(x.eq))) nid = ok ? altFor(id, ok, used) : null;
+      if (!nid || used.has(nid)) return; used.add(nid); out.push([nid, sets, min, max]);
+    });
+    const main = (id) => { const x = exById(id); return x ? x.muscle : ''; };
+    if (s.focus === 'upper') out = out.map(([id, n, a, b]) => [id, SG_UPPER.includes(main(id)) ? Math.min(5, n + 1) : n, a, b]);
+    if (s.focus === 'legs') out = out.map(([id, n, a, b]) => [id, SG_LEGS.includes(main(id)) ? Math.min(5, n + 1) : n, a, b]);
+    if (s.focus === 'strength' && out[0]) out[0] = [out[0][0], out[0][1], 3, 6];
+    // the app's own estimate of a day: about 3 minutes a set. The last exercises go until it fits, at least 2 stay
+    while (out.length > 2 && out.reduce((t, e) => t + e[1] * 3, 0) > s.time) out.pop();
+    return [name, ...out];
+  });
+  return { key, name: base.name, mode: base.mode, week: base.week, spec, sub: base.sub };
+}
+const SG_WHY = { full: () => L('Every muscle each time, with a rest day between', 'Hver muskel hver gang, med en hviledag imellem'), ul: () => L('Upper body and legs on separate days, four times a week', 'Overkrop og ben på hver sin dag, fire gange om ugen'),
+  ppl: () => L('Push, pull and legs, then a rest day. Each muscle about twice a week', 'Push, pull og legs, så en hviledag. Hver muskel cirka to gange om ugen'), all: () => L('12 days: push, pull, legs and two Arnold rounds', '12 dage: push, pull, legs og to runder Arnold') };
+function vSplitReco() {
+  const s = sgNow(), x = sgSplit(), r = specSplit(x), by = planSets(planDays(r)), ms = BODY_MUSCLES.filter((m) => by[m]).sort((a, b) => by[b] - by[a]), max = Math.max(1, ...ms.map((m) => by[m]));
+  const eq = SG_Q()[2][2].find((o) => o[0] === s.eq)[1];
+  const days = r.days.filter((d) => !d.rest), others = ['full', 'ul', 'ppl'].filter((k) => k !== x.key);
+  return `<main class="screen spl spfull" id="splitReco">
+    <header class="sphead">${spBack(L('Questions', 'Spørgsmål'))}<span class="sptl nsmeta">${esc(`${s.days} ${L('days', 'dage')} · ${s.time} min · ${eq}`)}</span></header>
+    <span class="nstag">${ui.sgBase ? L('Your choice', 'Dit valg') : L('Recommended for you', 'Anbefalet til dig')}</span>
+    <h1 class="title sph1 t36">${esc(x.name)}</h1><div class="spsub">${esc(SG_WHY[x.key]())}</div>
+    <h2 class="sph2">${L('Your two weeks', 'Dine to uger')}</h2>${calHtml(r, 'recoCal')}
+    <h2 class="sph2">${r.mode === 'cycle' ? L('Sets per muscle in one cycle', 'Sæt pr. muskel i én cyklus') : L('Sets per muscle in a week', 'Sæt pr. muskel på en uge')}</h2>
+    <section class="nsbars" id="recoSets">${ms.map((m) => `<div><span>${esc(mName(m))}</span><i><b style="width:${Math.round(by[m] / max * 100)}%"></b></i><em>${fmtNum(by[m])}</em></div>`).join('')}</section>
+    <div class="nsdays">${days.map((d) => `<div><b>${esc(d.name)}</b><span>${spPl(d.ex.length, 'exercise', 'exercises', 'øvelse', 'øvelser')}, ${spPl(d.ex.reduce((t, e) => t + e.sets, 0), 'set', 'sets', 'sæt', 'sæt')}</span></div>`).join('')}</div>
+    <div class="spfoot"><button class="spbtn b56 dark" data-act="recoUse" id="recoUse">${L('Use it', 'Brug det')}</button><button class="spbtn b52" data-act="recoEdit">${L('Change it first', 'Tilpas først')}</button>
+      <div class="spnote nsc">${L('Try instead: ', 'Prøv i stedet: ')}${others.map((k) => `<button class="nslink" data-act="recoBase" data-k="${k}">${esc(READY[k]().name)}</button>`).join(' · ')}</div></div>
+  </main>`;
+}
+// the ready splits as cards to swipe through, with their level
+function vSplitTemplates() {
+  const f = ui.tplLv || 'all', keys = Object.keys(READY).filter((k) => f === 'all' || READY_LV[k] === f);
+  const chip = (k, l) => `<button class="nschip${f === k ? ' on' : ''}" data-act="tplLv" data-k="${k}" aria-pressed="${f === k}">${l}</button>`;
+  const card = (k, i) => { const x = READY[k](), r = specSplit(x), tr = r.days.filter((d) => !d.rest), exN = Math.round(tr.reduce((t, d) => t + d.ex.length, 0) / Math.max(1, tr.length)), setN = Math.round(tr.reduce((t, d) => t + d.ex.reduce((u, e) => u + e.sets, 0), 0) / Math.max(1, tr.length));
+    const wk = [0, 1, 2, 3, 4, 5, 6].map((i) => (r.mode === 'cycle' ? r.days[i % r.days.length] : r.days.find((d) => d.id === r.week[i]) || null)); // a week from Monday, the cycle from its first day
+    return `<article class="nstpl" id="tpl-${k}" aria-label="${esc(x.name)}"><div class="nstt">${lvTag(READY_LV[k])}</div>
+      <h2>${esc(x.name)}</h2><p>${esc(x.sub)}</p>
+      <div class="nstwk nstwd" aria-hidden="true">${L(WD_SHORT, ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn']).map((w) => `<i>${w}</i>`).join('')}</div>
+      <div class="nstwk" aria-label="${L('A week from Monday', 'En uge fra mandag')}">${wk.map((d) => `<span class="${d && !d.rest ? 'on' : ''}">${d && !d.rest ? r.days.indexOf(d) + 1 : ''}</span>`).join('')}</div>
+      <div class="nstst"><div><b>${tr.length}</b><span>${L('training days', 'træningsdage')}</span></div><div><b>${exN}</b><span>${L('exercises a day', 'øvelser pr. dag')}</span></div><div><b>${setN}</b><span>${L('sets a day', 'sæt pr. dag')}</span></div></div>
+      <p class="nstdl">${tr.slice(0, 4).map((d) => esc(d.name)).join(', ')}${tr.length > 4 ? L(` and ${tr.length - 4} more`, ` og ${tr.length - 4} mere`) : ''}</p>
+      <div class="nstb"><button class="spbtn" data-act="tplDays" data-k="${k}">${L('See the days', 'Se dagene')}</button><button class="spbtn dark" data-act="tplUse" data-k="${k}">${L('Use', 'Brug')}</button></div></article>`; };
+  return `<main class="screen spl spfull" id="splitTemplates">
+    <header class="sphead">${spBack(L('New split', 'Nyt split'))}<span></span></header>
+    <h1 class="title sph1 t36">${L('Ready splits', 'Færdige splits')}</h1>
+    <div class="nschips hscroll" role="group" aria-label="${L('Level', 'Niveau')}">${chip('all', L('All', 'Alle'))}${['b', 'i', 'a'].map((k) => chip(k, LEVELS[k]())).join('')}</div>
+    <section class="nstpls" id="tplCards">${keys.map(card).join('') || `<div class="spnone">${L('No ready split at this level yet.', 'Intet færdigt split på det niveau endnu.')}</div>`}</section>
+  </main>`;
+}
+const tplDaysHtml = (k) => { const x = READY[k](), r = specSplit(x);
+  return `<div class="spshh"><h2 id="mt">${esc(x.name)}</h2><button class="spx" data-act="modalCancel" aria-label="${L('Close', 'Luk')}">${SP_X}</button></div><div class="nsdl">${r.days.map((d, i) => `<div><b>${i + 1}. ${esc(d.rest ? L('Rest', 'Hvile') : d.name)}</b>${d.rest ? '' : `<span>${esc(d.ex.map((e) => exName(e.exId)).join(', '))}</span>`}</div>`).join('')}</div>
+    <button class="spbtn b52 dark nsfull" data-act="tplUse" data-k="${k}">${L('Use', 'Brug')}</button>`; };
+// fill the split you are making from a ready spec
+function fillSplit(r, x) { r.mode = x.mode; r.days = makeDays(x.spec); r.next = 0; r.week = x.week ? x.week(r.days) : [null, null, null, null, null, null, null]; const nm = r.name; if (!nm.trim() || nm === L('New split', 'Nyt split')) r.name = uniqueSplitName(x.name); }
+// back to the split you are making, past the screens of Help me and the ready splits
+function backToSplit() { while (ui.stack.length && ui.screen !== 'split') { const p = ui.stack.pop(); ui.screen = p.screen; ui.routineId = p.routineId; ui.dayId = p.dayId; } navDir = 'pop'; render(); window.scrollTo(0, 0); }
+
+// a day from a template: the day of a ready split, the exercises come along
+const DAY_TPL = () => [
+  ['push', 'Push', () => PPL[0].slice(1)], ['pull', 'Pull', () => PPL[1].slice(1)], ['legs', 'Legs', () => PPL[2].slice(1)], // the names of days are English, as splits are
+  ['upper', 'Upper', () => UPPER_LOWER[0].slice(1)], ['lower', 'Lower', () => UPPER_LOWER[1].slice(1)], ['full', 'Full body', () => FULL_BODY[0].slice(1)]
+];
+// a name not used in the split yet: Push, then Push B, Push C
+const uniqueDayName = (r, n) => { const used = new Set(r.days.map((d) => d.name)); if (!used.has(n)) return n; for (const c of 'BCDEFGH') if (!used.has(n + ' ' + c)) return n + ' ' + c; return n + ' ' + (r.days.length + 1); };
+const dayTplSheetHtml = (r) => `<div class="spshh"><h2 id="mt">${L('Day ', 'Dag ') + (r.days.length + 1)}</h2><button class="spx" data-act="modalCancel" aria-label="${L('Close', 'Luk')}">${SP_X}</button></div><p class="spshp">${L('What should the day be? Its exercises come along, and you can swap them afterwards.', 'Hvad skal dagen være? Øvelserne kommer med, og du kan bytte dem bagefter.')}</p>
+  <div class="nsdt" id="dayTpls">${DAY_TPL().map(([k, n, ex]) => { const xs = ex().filter(([id]) => exById(id)), ms = []; xs.forEach(([id]) => { const m = (exById(id) || {}).muscle; if (m && !ms.includes(m) && m !== 'Cardio') ms.push(m); });
+    return `<button class="nsdtb" data-act="dayTpl" data-k="${k}"><b>${esc(n)}</b><span>${esc(ms.slice(0, 3).map((m, i) => (i ? mName(m).toLowerCase() : mName(m))).join(', '))}</span><em>${spPl(xs.length, 'exercise', 'exercises', 'øvelse', 'øvelser')}</em></button>`; }).join('')}</div>
+  <div class="nsdt2"><button class="nsdtb empty" data-act="dayTpl" data-k="empty">${L('Empty day', 'Tom dag')}</button><button class="nsdtb" data-act="dayTpl" data-k="rest">${L('Rest day', 'Hviledag')}</button></div>`;
+
+// what the split misses: a big muscle with no sets, and an exercise for it on the day that fits best
+const SUG_EX = { Chest: 'bench', Back: 'row', Shoulders: 'ohp', Quads: 'squat', Hamstrings: 'legcurl', 'Glutes & hips': 'hipthrust' };
+const SUG_REPS = { bench: [6, 10], row: [6, 10], ohp: [6, 10], squat: [5, 8], legcurl: [10, 15], hipthrust: [6, 10] };
+function splitSug(r) {
+  const tr = r.days.filter((d) => !d.rest && d.ex.length); if (!tr.length) return null;
+  const by = {}, off = r.sugOff || []; // only what an exercise works most counts here: a squat helps the back, but it doesn't train it
+  planDays(r).forEach((d) => { if (d && !d.rest) d.ex.forEach((e) => { if (isCardio(e.exId)) return; const mm = exMuscles(e.exId), x = exById(e.exId); (mm ? mm.main : x ? [x.muscle] : []).forEach((m) => { by[m] = (by[m] || 0) + (e.sets || 0); }); }); });
+  const m = Object.keys(SUG_EX).find((k) => !by[k] && !off.includes(k) && exById(SUG_EX[k]) && !exById(SUG_EX[k]).hidden); if (!m) return null;
+  const legs = SG_LEGS.includes(m), side = (d) => { const s = planSets([d]); return (legs ? SG_LEGS : SG_UPPER).reduce((t, k) => t + (s[k] || 0), 0); };
+  const day = tr.slice().sort((a, b) => side(b) - side(a) || a.ex.length - b.ex.length)[0];
+  return { m, ex: SUG_EX[m], day };
+}
+function sugHtml(r) {
+  const s = splitSug(r); if (!s) return '';
+  return `<section class="nssug" id="splitSug"><div class="nssgt">${svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>', 20, 2)}<div><b>${esc(L(`${mName(s.m)} get no sets`, `${mName(s.m)} får ingen sæt`))}</b><span>${esc(L(`Put ${exName(s.ex)} on ${s.day.name}?`, `Læg ${exName(s.ex)} på ${s.day.name}?`))}</span></div></div>
+    <div class="nssgb"><button class="spbtn dark" data-act="sugAdd" data-m="${esc(s.m)}">${L('Add', 'Tilføj')}</button><button class="spbtn" data-act="sugSkip" data-m="${esc(s.m)}">${L('Not now', 'Ikke nu')}</button></div></section>`;
+}
+// simple or advanced days: the simple one shows the exercises and their sets, the advanced one also rep ranges and optional sets
+const splitAdv = () => (state.settings.splitAdv != null ? !!state.settings.splitAdv : state.history.length >= 10);
+const advSegHtml = () => `<div class="spseg seg nsadv" role="group" aria-label="${L('View', 'Visning')}"><button data-act="splitAdv" data-v="0" aria-pressed="${!splitAdv()}">${L('Simple', 'Simpel')}</button><button data-act="splitAdv" data-v="1" aria-pressed="${splitAdv()}">${L('Advanced', 'Avanceret')}</button></div>`;
+// the picker: exercises from your last workouts, and the other days of the split to copy
+function recentEx() { const out = []; for (let i = state.history.length - 1; i >= 0 && out.length < 40; i--) state.history[i].ex.forEach((e) => { if (!out.includes(e.exId)) out.push(e.exId); }); return out; }
+function copyDayHtml() {
+  if (ui.pickFor !== 'day' || ui.q) return ''; const f = findDay(ui.dayId); if (!f || f.d.ex.length) return '';
+  const ds = f.r.days.filter((d) => d !== f.d && !d.rest && d.ex.length).slice(0, 3); if (!ds.length) return '';
+  return `<section class="nscopy" id="copyDay">${ds.map((d) => `<div class="nscpr">${svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', 20, 2)}<span><b>${esc(L('Copy ', 'Kopier ') + d.name)}</b><span>${esc(L(`${spPl(d.ex.length, 'exercise', 'exercises', 'øvelse', 'øvelser')}. Swap them afterwards for a new day.`, `${spPl(d.ex.length, 'exercise', 'exercises', 'øvelse', 'øvelser')}. Byt dem bagefter til en ny dag.`))}</span></span><button class="spgo sm" data-act="copyDay" data-id="${d.id}">${L('Copy', 'Kopier')}</button></div>`).join('')}</section>`;
 }
 function vTourIntro() {
   const n = firstName(state.settings.name), go = onbGo('intro');
@@ -11549,7 +11791,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '29 December 2026', da: '29. december 2026', v: '0.71' };
+const PRIVACY_UPDATED = { en: '30 December 2026', da: '30. december 2026', v: '0.72' };
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
     ['KAJZEN Training Club has no server and no account. Everything you enter stays on this phone. The app sends nothing to the developers or to anyone else. The one exception is a backup to your own server, which you can turn on yourself.', 'KAJZEN Training Club har ingen server og ingen konto. Alt, hvad du skriver, bliver på denne telefon. Appen sender intet til udviklerne eller til andre. Den eneste undtagelse er en backup til din egen server, som du selv kan slå til.']]],
@@ -11602,8 +11844,19 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.71';
+const VERSION = '0.72';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.72', '2026-12-30', 'Tobias', [
+    ['A new split starts with Help me: four questions (days, time, where you train, focus), and the app makes a split you can use at once or change', 'Et nyt split starter med Hjælp mig: fire spørgsmål (dage, tid, hvor du træner, fokus), og appen laver et split, du kan bruge med det samme eller rette', 'o'],
+    ['The ready splits with their level: beginner, intermediate or advanced, and as cards with their week under See all', 'De færdige splits med deres niveau: begynder, øvet eller avanceret, og som kort med deres uge under Se alle', 'o'],
+    ['A split shows its next two weeks as a calendar, so Cycle and Weekdays are easy to tell apart', 'Et split viser sine næste to uger som en kalender, så Cyklus og Ugedage er lette at skelne', 'o'],
+    ['Add day: Push, Pull, Legs, Upper, Lower and Full body come with their exercises, or an empty day or a rest day', 'Tilføj dag: Push, Pull, Legs, Upper, Lower og Full body kommer med deres øvelser, eller en tom dag eller en hviledag', 'o'],
+    ['When a big muscle gets no sets, the split suggests an exercise for it on the day that fits', 'Når en stor muskel ingen sæt får, foreslår splittet en øvelse til den på den dag, der passer', 'o'],
+    ['Simple or advanced days: Simple shows the exercises and their sets, Advanced also rep ranges and optional sets', 'Simple eller avancerede dage: Simpel viser øvelserne og deres sæt, Avanceret også rep-intervaller og valgfri sæt', 'o'],
+    ['Add exercise: pick the equipment, the ones you did lately come first, and an empty day can copy another day', 'Tilføj øvelse: vælg udstyr, dem du har lavet for nylig kommer først, og en tom dag kan kopiere en anden dag', 'o'],
+    ['Next up is gone from under the splits on Splits', 'Næste er væk fra under dine splits på Splits', 'o'],
+    ['Full body and Upper / Lower are now among the built-in splits on Splits, so a beginner has a start from the first day. Had you made one of them already, you do not get it twice', 'Full body og Upper / Lower er nu blandt de indbyggede splits under Splits, så en nybegynder har en start fra første dag. Har du allerede lavet et af dem, får du det ikke to gange', 'o']
+  ]],
   ['0.71', '2026-12-29', 'Tobias', [
     ['Log left and right on their own: tap L/R by the set number. It is there on lifts with one arm or one leg at a time, and in ⋯ › Left and right you can turn it on for any lift or split its sets in two. Left and right count as one set, each is compared with the same side last time, and you rest after the second side', 'Log venstre og højre hver for sig: tryk på V/H ved sætnummeret. Den er der på øvelser med én arm eller ét ben ad gangen, og under ⋯ › Venstre og højre kan du slå den til på alle øvelser eller dele sættene i to. Venstre og højre tæller som ét sæt, hver side bliver sammenlignet med samme side sidst, og pausen kommer efter den anden side'],
     ['The page of a lift shows your best set on each side and which side is stronger', 'En øvelses side viser dit bedste sæt på hver side, og hvilken side der er stærkest'],
@@ -12244,7 +12497,7 @@ function vChangelog() {
       ${g.map(([t, xs]) => `<h3>${t}</h3><ul class="cllist">${xs.map(([en, da]) => `<li class="cl">${clText(L(en, da))}</li>`).join('')}</ul>`).join('')}</details>`; }).join('')}</div></main>`;
 }
 
-const VIEWS = { workouts: vWorkouts, cardIntro: () => vCardIntro(), cardGuide: vCardGuide, setAccount: vSetAccount, login: () => vLogin(true), contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setLang: vSetLang, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, patterns: vPatterns, lift: vLift, tourIntro: vTourIntro, review: vReview, howCalc: vHowCalc, settings: vSettings, privacy: vPrivacy };
+const VIEWS = { splitGuide: vSplitGuide, splitReco: vSplitReco, splitTemplates: vSplitTemplates, workouts: vWorkouts, cardIntro: () => vCardIntro(), cardGuide: vCardGuide, setAccount: vSetAccount, login: () => vLogin(true), contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setLang: vSetLang, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, patterns: vPatterns, lift: vLift, tourIntro: vTourIntro, review: vReview, howCalc: vHowCalc, settings: vSettings, privacy: vPrivacy };
 Object.assign(VIEWS, { punches: vPunches, friendCard: vFriendCard }); FAQ_OF.punches = 'profile'; FAQ_OF.friendCard = 'friends';
 Object.assign(VIEWS, { pause: vPause, weights: vWeights }); FAQ_OF.pause = 'today'; FAQ_OF.weights = 'profile';
 Object.assign(VIEWS, { whoSees: vWhoSees, rescue: vRescue }); FAQ_OF.whoSees = 'settings'; FAQ_OF.setAccount = FAQ_OF.setAccount || 'settings';
@@ -14774,10 +15027,42 @@ const A = {
   tourStart() { state.settings.tourSeen = true; ui.recoAdded = null; save(true); tourGo(0); },
   useReady(d) { // fills the split you are making; you can still change all of it before you save
     const r = routineById(ui.creatingId), x = READY[d.k] && READY[d.k](); if (!r || !x || r.days.length) return;
-    const nm = r.name; if (!nm.trim() || nm === L('New split', 'Nyt split')) r.name = uniqueSplitName(x.name);
-    r.mode = x.mode; r.days = makeDays(x.spec); r.next = 0; r.week = x.week ? x.week(r.days) : [null, null, null, null, null, null, null];
-    save(true); render(); window.scrollTo(0, 0);
-    toast(L(`${x.name} added`, `${x.name} lagt ind`), () => { if (ui.creatingId !== r.id) return; r.name = nm; r.days = []; r.week = [null, null, null, null, null, null, null]; r.mode = 'cycle'; r.next = 0; });
+    const nm = r.name; fillSplit(r, x); ui.splitStart = false; closeModal(); save(true);
+    if (ui.screen !== 'split') backToSplit(); else { render(); window.scrollTo(0, 0); }
+    toast(L(`${x.name} added`, `${x.name} lagt ind`), () => { if (ui.creatingId !== r.id) return; r.name = nm; r.days = []; r.week = [null, null, null, null, null, null, null]; r.mode = 'cycle'; r.next = 0; ui.splitStart = true; });
+  },
+  // 0.72: the start of a new split
+  buildSelf() { ui.splitStart = false; render(); window.scrollTo(0, 0); focusInput('rname'); },
+  splitHelp() { ui.sgBase = null; go('splitGuide'); },
+  sgSet(d) { const s = sgNow(); s[d.k] = d.k === 'eq' || d.k === 'focus' ? d.v : Number(d.v); ui.sgBase = null; render(); },
+  splitReco() { go('splitReco'); },
+  recoBase(d) { ui.sgBase = d.k; render(); window.scrollTo(0, 0); },
+  recoUse() { // the proposal becomes your split, and you go home as after Save split
+    const r = routineById(ui.creatingId); if (!r) return; const x = sgSplit(); fillSplit(r, x); ui.splitStart = false; save(true); A.saveSplit();
+  },
+  recoEdit() { const r = routineById(ui.creatingId); if (!r) return; fillSplit(r, sgSplit()); ui.splitStart = false; save(true); backToSplit(); toast(L('Change what you like, then Save', 'Ret det, du vil, og tryk Gem')); },
+  splitTemplates() { go('splitTemplates'); },
+  tplLv(d) { ui.tplLv = d.k; render(); },
+  tplDays(d) { openSheet(tplDaysHtml(d.k), '.spx', 'spsheet'); },
+  tplUse(d) { A.useReady({ k: d.k }); },
+  // a day from a template
+  dayTpl(d) {
+    const r = routineById(ui.routineId); closeModal(); if (!r) return;
+    const t = DAY_TPL().find((x) => x[0] === d.k), name = d.k === 'rest' ? 'Rest' : t ? uniqueDayName(r, t[1]) : L('Day ', 'Dag ') + (r.days.length + 1);
+    const day = d.k === 'rest' ? { id: uid(), name, rest: true, ex: [] } : { id: uid(), name, rest: false, ex: t ? makeDays([[name, ...t[2]().filter(([id]) => exById(id))]])[0].ex : [] };
+    r.days.push(day); save(true);
+    if (d.k === 'rest') { render(); toast(L('Rest day added', 'Hviledag tilføjet')); return; }
+    ui.dayEdit = true; go('day', { dayId: day.id }); if (!t) focusInput('dayname');
+  },
+  sugAdd(d) {
+    const r = routineById(ui.routineId), s = r && splitSug(r); if (!s || s.m !== d.m) return; const [min, max] = SUG_REPS[s.ex] || [8, 12];
+    s.day.ex.push({ exId: s.ex, sets: 3, min, max }); save(true); render(); toast(L(`${exName(s.ex)} added to ${s.day.name}`, `${exName(s.ex)} lagt på ${s.day.name}`), () => { const k = s.day.ex.findIndex((e) => e.exId === s.ex); if (k >= 0) s.day.ex.splice(k, 1); });
+  },
+  sugSkip(d) { const r = routineById(ui.routineId); if (!r) return; r.sugOff = [...(r.sugOff || []), d.m]; save(true); render(); }, // kept on the split: a split without legs on purpose is not asked again
+  splitAdv(d) { state.settings.splitAdv = d.v === '1'; save(true); render(); },
+  copyDay(d) {
+    const f = findDay(ui.dayId), src = dayById(d.id); if (!f || !src) return;
+    f.d.ex = src.ex.map((e) => ({ ...e })); save(true); back(); toast(L(`${src.name} copied`, `${src.name} kopieret`), () => { f.d.ex = []; });
   },
   useReco() {
     if (state.routines.length) return;
@@ -15045,8 +15330,8 @@ const A = {
   newRoutine() {
     ui.splitMenu = false;
     const r = newRoutine(L('New split', 'Nyt split'), 'cycle'); state.routines.push(r);
-    ui.creatingId = r.id; ui.makeActive = true;
-    save(true); go('split', { routineId: r.id }); focusInput('rname');
+    ui.creatingId = r.id; ui.makeActive = true; ui.splitStart = true; // 0.72: it starts with Help me, Build it yourself and the ready ones
+    save(true); go('split', { routineId: r.id });
   },
   toggleMakeActive() { ui.makeActive = !ui.makeActive; render(); },
   saveSplit() {
@@ -15095,7 +15380,6 @@ const A = {
   pickSplit(d) { ui.splitMenu = false; const changed = state.activeRoutineId !== d.id; state.activeRoutineId = d.id; save(true); render(); if (changed) toast((routineById(d.id) || {}).name + L(' is now active', ' er nu aktivt')); },
   editSplits() { ui.splitMenu = false; tab('routines'); },
   setActive(d) { ui.walletOpen = null; state.activeRoutineId = d.id; if (ui.pickDay) delete ui.pickDay[d.id]; save(true); render(); toast(L('Active split changed', 'Aktivt split skiftet')); },
-  pickDay(d) { ui.pickDay = ui.pickDay || {}; ui.pickDay[d.r] = d.id; ui.dayMenu = {}; if (ui.screen === 'routines' && document.getElementById('spBelow')) { spWalletPull(ui.walletOpen || d.r); return; } render(); },
   repRange(d) { ui.rrK = Number(d.k); openSheet(rrSheetHtml(), '[data-act="modalCancel"].btn'); },
   rrStep(d) { const f = findDay(ui.dayId); const e = f && f.d.ex[ui.rrK]; if (!e) return; let mn = e.min || 8, mx = e.max || 12;
     if (d.w === 'min') mn = Math.min(Math.max(1, mn + Number(d.d)), 50); else mx = Math.min(Math.max(1, mx + Number(d.d)), 50);
@@ -15124,7 +15408,6 @@ const A = {
   openHowCalc() { ui.howOpen = {}; go('howCalc'); },
   howRow(d) { ui.howOpen = { ...ui.howOpen, [d.id]: !(ui.howOpen || {})[d.id] }; render(); },
   exGroup(d) { ui.exGroups = ui.exGroups || {}; if (ui.exGroups[d.m]) delete ui.exGroups[d.m]; else ui.exGroups[d.m] = true; render(); },
-  dayMenu(d) { const o = !(ui.dayMenu || {})[d.r]; ui.dayMenu = {}; if (o) ui.dayMenu[d.r] = true; const b = document.getElementById('spBelow'); if (ui.screen === 'routines' && b) { const t = document.createElement('div'); t.innerHTML = vRoutines(); const nb = t.querySelector('#spBelow'); if (nb) { b.innerHTML = nb.innerHTML; return; } } render(); },
   mode(d) { const r = routineById(ui.routineId); if (!r) return; r.mode = d.m; save(true); render(); },
   askDeleteRoutine() {
     const r = routineById(ui.routineId); if (!r) return;
@@ -15138,8 +15421,7 @@ const A = {
   // days
   newDay() {
     const r = routineById(ui.routineId); if (!r) return;
-    const d = { id: uid(), name: L('Day ', 'Dag ') + (r.days.length + 1), rest: false, ex: [] };
-    r.days.push(d); save(true); ui.dayEdit = true; go('day', { dayId: d.id }); focusInput('dayname');
+    openSheet(dayTplSheetHtml(r), '#dayTpls button', 'spsheet'); // 0.72: a day from a template, an empty day or a rest day
   },
   openDay: (d) => { ui.dayEdit = false; go('day', { dayId: d.id }); },
   setNext(d) { const f = findDay(ui.dayId); if (!f) return; f.r.next = Number(d.i); f.r.rest = startOfDay(Date.now()); save(true); render(); toast(L('Day ', 'Dag ') + (Number(d.i) + 1) + L(' is next', ' er næste')); },
@@ -15168,11 +15450,12 @@ const A = {
       if (r.next > i) r.next--; clampNext(r); save(true); back(); toast(L('Day deleted', 'Dag slettet'), () => { r.days.splice(i, 0, f.d); r.week = r.week.map((id, k) => (week[k] === f.d.id && id === null ? f.d.id : id)); r.next = next; clampNext(r); });
     } });
   },
-  pickForDay() { ui.pickFor = 'day'; ui.pickSel = []; ui.q = ''; ui.muscle = 'All'; go('picker'); },
+  pickForDay() { ui.pickFor = 'day'; ui.pickSel = []; ui.q = ''; ui.muscle = 'All'; ui.eq = 'All'; go('picker'); },
+  pickEq(d) { ui.eq = d.q; render(); },
   swapOpen(d) { const i = Number(d.e); if (!state.active || !state.active.ex[i]) return; closeModal(); ui.swapAt = i; openSheet(swapSheetHtml(i), '#swapList .row'); },
   swapTo(d) { closeModal(); swapEx(ui.swapAt, d.id); },
-  swapPick() { const e = state.active && state.active.ex[ui.swapAt]; closeModal(); if (!e) return; ui.pickFor = 'swap'; ui.q = ''; const m = (exById(e.exId) || {}).muscle; ui.muscle = MUSCLES.includes(m) ? m : 'All'; go('picker'); },
-  pickForWorkout() { ui.pickFor = 'workout'; ui.q = ''; ui.muscle = 'All'; go('picker'); },
+  swapPick() { const e = state.active && state.active.ex[ui.swapAt]; closeModal(); if (!e) return; ui.pickFor = 'swap'; ui.q = ''; ui.eq = 'All'; const m = (exById(e.exId) || {}).muscle; ui.muscle = MUSCLES.includes(m) ? m : 'All'; go('picker'); },
+  pickForWorkout() { ui.pickFor = 'workout'; ui.q = ''; ui.muscle = 'All'; ui.eq = 'All'; go('picker'); },
   muscle(d) { ui.muscle = d.m; render(); },
   pick(d) {
     if (ui.pickFor !== 'day') { addExercise(d.id); return; }
