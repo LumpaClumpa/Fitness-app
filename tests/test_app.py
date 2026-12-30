@@ -411,10 +411,15 @@ with sync_playwright() as p:
       ui.stack = []; ui.profTab = 'profile'; tab(src); go(v); document.querySelectorAll('#app button.back').forEach((b) => { const s = b.querySelector('span'); if (b.offsetParent && s && s.scrollWidth > s.clientWidth + 1) out.push(src + '>' + v + ': ' + s.textContent); }); }
       ui.stack = []; tab('today'); return out; }""")
     check(cuts == [], f"back buttons are never cut short ({cuts})")
+    # 0.74: no example people in the app. These checks use test data: three traded cards and a global board as the server will send it
+    page.evaluate("""() => { window.__C0 = state.cards; const t = Date.now() - 864e5;
+      state.cards = [['idaholm1', 'Ida Holm', 430, 40, 5, 2], ['karlsen1', 'Emil Karlsen', 210, 22, 4, 1], ['nannakk1', 'Nanna K', 95, 9, 2, 3]].map(([id, name, w, st, rt, rd]) => ({ id, name, user: '', w, all: w, since: 2024, st, rt, rd, t, got: t }));
+      const ppl = Array.from({ length: 10 }, (_, i) => ({ name: '@player' + (i + 1), score: 20.9 - i * 0.3, w: 900 - i * 40, n: 240 - i * 9, pos: i + 1 }));
+      NET.data.board = { global: { overall: { entries: ppl, total: 52000 }, streak: { entries: ppl.map((e) => ({ ...e })), total: 52000 } } }; numReset(); render(); }""")
     # 0.62: your friends on the Arena itself, the top three, then All friends
     page.evaluate("() => { ui.stack = []; tab('arena'); }"); page.wait_for_timeout(300)
     rows = page.locator("#arFriends #arFriendList .arfrow")
-    nfr = st(page, "(friendCards().length || AR_FRIENDS.length)")
+    nfr = st(page, "people().length")
     check(rows.count() == min(3, nfr) and page.locator("#arFriends .arpseg").inner_text().replace("\n", " ") == "Global Friends" and page.locator("#arSeeAll").inner_text().strip() == "See all" and page.locator("#arenaFriends, #lbCard").count() == 0, f"Arena shows your top three friends with See all, and no You against you or buttons ({rows.count()} of {nfr})")
     check(rows.first.locator(".arfr").count() == 1 and rows.first.locator(".arl").count() == 1, "each friend with their card and rank")
     check(page.locator('#arFriends [data-act="arScope"][data-v="friends"]').get_attribute("aria-pressed") == "true", "Friends is chosen first")
@@ -439,7 +444,7 @@ with sync_playwright() as p:
     fb = st(page, "streakBoard('friends')")
     exp_f = [e["n"] for e in fb["entries"][:3]] + ([fb["me"]["n"]] if fb["me"] and (fb["preview"] or fb["me"]["pos"] > 3) else [])
     check(srows.count() == len(exp_f) >= min(3, fb["total"]) and all(srows.nth(i).locator(".stkn svg.sflame").count() == 1 for i in range(srows.count())) and sv == exp_f and sv[:3] == sorted(sv[:3], reverse=True), f"Streak among Friends: rows with the flame and weeks in a row, highest first ({sv})")
-    check(st(page, "AR_FRIENDS.every((f) => streakBoard('friends').entries.some((e) => e.name === f.name && e.n === f.streak))") is True or st(page, "friendCards().length") > 0, "example friends keep the weekly streak from their own data")
+    check(st(page, "typeof AR_FRIENDS === 'undefined' && typeof LB_NAMES === 'undefined' && typeof exStreak === 'undefined'") is True, "0.73: no example friends or example players are left in the app")
     check(page.evaluate("() => getComputedStyle(document.querySelector('#arFriendList .stkn b')).color") == page.evaluate("() => { const d = document.createElement('i'); d.style.color = 'var(--streak)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }"), "the weeks are in the streak's orange")
     check((fb["me"] is None) or page.locator('#arFriendList .arfrow.arstk.me').count() == 1, "with you among friends")
     check(fb["me"] is None or not fb["preview"] or (page.locator('#arFriendList .arfrow.me .arpos').count() == 0 and not any(e.get("you") for e in fb["entries"]) and "pos" not in fb["me"]), "no place for you among example friends")
@@ -450,7 +455,7 @@ with sync_playwright() as p:
     check(grs.count() >= 3 and gv[:3] == [e["n"] for e in gb["entries"][:3]] and gv[:3] == sorted(gv[:3], reverse=True) and grs.first.locator(".arpos").inner_text() == "#1", f"Streak on Global: the top three players by weekly streak, highest first ({gv})")
     me_s = st(page, "streakInfo().n")
     check(me_s == 0 or (page.locator('#arFriendList .arfrow.arstk.me').count() == 1 and int(page.locator('#arFriendList .arfrow.me .stkn b').inner_text().replace(".", "")) == me_s and page.locator('#arFriendList .arfrow.me .arpos').count() == 0), f"and you on Global with your real streak, without an invented place ({me_s} weeks)")
-    check(st(page, "JSON.stringify(streakBoard('global').entries.map(e => [e.name, e.n])) === JSON.stringify(streakBoard('global').entries.map(e => [e.name, e.n]))") is True and st(page, "streakBoard('global').entries.filter(e => !e.you).every(e => e.n === exStreak(e.name.slice(1)) && e.n >= 52 && e.n < 300)") is True, "example players' streaks are worked out from their own data, the same every time")
+    check(st(page, "JSON.stringify(streakBoard('global').entries.map(e => [e.name, e.n])) === JSON.stringify(NET.data.board.global.streak.entries.map(e => [e.name, e.n]))") is True, "the global streak board is the server's, as it sends it")
     check(page.evaluate("() => { const r = document.querySelector('#arFriends .arby').getBoundingClientRect(), s = document.querySelector('#arFriends .arh2row').getBoundingClientRect(); return r.top >= s.bottom - 1 && r.height < 44; }"), "the choice is one small row under Global and Friends")
     page.set_viewport_size({"width": 320, "height": 700}); page.wait_for_timeout(200)
     over = page.evaluate("() => [...document.querySelectorAll('#arFriends .arfrow, #arFriends .arby')].filter((e) => e.scrollWidth > e.clientWidth + 1).length + [...document.querySelectorAll('#arFriends .arfrow > *, #arFriends .arby > *, #arFriends .arh2row > *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).length")  # See all reaches 6 px into the margin on purpose, for its tap area
@@ -467,6 +472,7 @@ with sync_playwright() as p:
     check(page.locator("#podium.stk").count() == 1 and page.locator("#lbList .lbrow.lbstk").count() + page.locator("#podium .pod").count() == max(3, fbl["total"]) - (1 if fbl["me"] and not fbl["preview"] and fbl["me"]["pos"] > 3 else 0) and [e["n"] for e in fbl["entries"]] == sorted([e["n"] for e in fbl["entries"]], reverse=True), f"Friends by streak on the leaderboard too, highest first ({[e['n'] for e in fbl['entries']]})")
     page.locator('[data-act="lbLift"][data-v="overall"]').click(); page.wait_for_timeout(200)
     check(st(page, "ui.lbBy") == "rank" and page.locator("#lbStrength h2").inner_text() == "Strength rank" and page.locator("#podium.stk").count() == 0, "a lift chip goes back to ranking by strength")
+    page.evaluate("() => { state.cards = window.__C0; NET.data.board = null; numReset(); render(); }")
     # among friends you have really traded cards with, your place is real and shown
     rl = page.evaluate("""() => { const C0 = state.cards, n = streakInfo().n; if (!n) return null; const mk = (id, n) => ({ id, name: 'Ven' + n, user: 'ven' + n, w: 40, st: n, t: Date.now(), rt: null });
       state.cards = [mk('a', n + 1), mk('b', n - 1)]; ui.lbBy = 'streak'; ui.lbScope = 'friends'; render(); const B = streakBoard('friends');
@@ -1786,7 +1792,7 @@ with sync_playwright() as p:
     act(page, "back"); setgo(page, "setPrivacy")
     act(page, "openPrivacy"); act(page, "toggleAnalytics"); check(st(page, "state.settings.analytics") is True, "analytics toggle")
     shot(page, "15_privacy")
-    act(page, "askDemo"); act(page, "modalOk")
+    page.evaluate("() => A.askDemo()"); act(page, "modalOk")
     check(st(page, "state.settings.name") == "Tobi" and st(page, "state.body.height") == 183 and st(page, "state.goal.count") == 5, "Load demo data keeps name, body and goal")
     page.locator('nav [data-s="today"]').click()
     check(page.locator("#sideName").text_content() == "Tobi" and page.locator("#side .sm-head .sidebtn").text_content().strip() == "T", "your name updates in the menu")
@@ -2025,10 +2031,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.73", "Settings shows version 0.73")
+    check(page.locator("#appVersion").inner_text() == "0.74", "Settings shows version 0.74")
     setgo(page, "setAbout"); check(page.locator("#howCalcRow").count() == 0, "How it is calculated is on the main Settings page, not in About too"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_73").get_by_text("Current").is_visible() and page.locator("#v0_72").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_74").get_by_text("Current").is_visible() and page.locator("#v0_73").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.text_content() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.text_content() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_66 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     grp = page.evaluate("() => [CHANGELOG.every(([, day, who, xs]) => /^\\d{4}-\\d\\d-\\d\\d$/.test(day) && who && xs.length && xs.every((x) => x.length === 2 || (x.length === 3 && ['f', 'o'].includes(x[2])))), [...document.querySelectorAll('#v0_66 h3')].map((e) => e.textContent), document.querySelectorAll('.sxcl details[open]').length, document.querySelectorAll('.sxcl li.cl').length === CHANGELOG.reduce((t, [, , , xs]) => t + xs.length, 0)]")
     check(grp == [True, ["New", "Fixes", "Other"], 1, True], f"0.66: every version is sorted into New, Fixes and Other, and only the newest is open ({grp})")
@@ -2776,7 +2782,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.73%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.73%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.74%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.74%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     check(mt.startswith("mailto:?") and "no contact address yet" in page.locator("#contactAddr").inner_text() and "choose who to send it to" in page.locator("#contactAddr").inner_text(), "no address yet: Contact us says so, and that you choose the recipient")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
@@ -3160,7 +3166,9 @@ with sync_playwright() as p:
     check(page.locator("main svg.flame, main .bcell, main [data-act=openBadges]").count() == 0 and "in a row" not in ar and "chievement" not in ar, "no streak and no achievements in the Arena: they are in the menu and on the profile (0.39)")
     check(page.locator('[data-act="openRecap"], [data-to="openRecap"]').count() == 0 and "Recaps" not in ar, "the recaps are no longer in the Arena: they are in the side menu (0.55)")
     shot(page, "83_arena")
-    # ---- leaderboard (example players until the server is live; your own position is real)
+    # ---- leaderboard. 0.74: no example players in the app; here a global board as the server will send it (test data). Your own position is real
+    page.evaluate("""() => { const ppl = Array.from({ length: 10 }, (_, i) => ({ name: '@player' + (i + 1), score: 20.9 - i * 0.3, w: 900 - i * 40, n: 240 - i * 9, pos: i + 1 }));
+      NET.data.board = { global: { overall: { entries: ppl, total: 52000 }, streak: { entries: ppl.map((e) => ({ ...e })), total: 52000 } } }; }""")
     check(page.locator("#lbCard").count() == 0, "0.62: You against you is not on the Arena itself any more")
     page.evaluate("() => { ui.stack = []; tab('friends'); }"); act(page, "openFriendsBoard"); page.evaluate("() => { ui.lbScope = 'global'; render(); }")
     expect(page.get_by_role("heading", name="Leaderboard")).to_be_visible()
@@ -3191,7 +3199,7 @@ with sync_playwright() as p:
     check(me_row.count() == 1 and "#" not in me_row.inner_text() and "mecard" in me_row.get_attribute("class") and "Your place comes with the server" in me_row.inner_text() and st(page, "rankName(scoreRank(myLbScore('overall')))") in me_row.inner_text(), "your own card: your real rank, and that your place comes with the server")
     bg = page.evaluate("() => getComputedStyle(document.getElementById('lbMe')).backgroundColor")
     check(bg not in ("rgba(0, 0, 0, 0)", "transparent"), f"your card has its own fill ({bg})")
-    check(page.locator("#lbPreview").is_visible() and "example" in page.locator("#lbPreview").inner_text(), "example players are clearly marked as a preview")
+    check(page.locator("#lbPreview").is_visible() and "Your place comes with the server" in page.locator("#lbPreview").inner_text(), "with no place for you yet, the board says so")
     check(page.locator("#lbYou").inner_text() == "Your overall rank is " + st(page, "rankName(scoreRank(myLbScore('overall')))"), f"your real rank, no invented position ({page.locator('#lbYou').inner_text()})")
     inv = page.evaluate("""() => { const l0 = state.settings.lang, bad = []; for (const lang of ['en', 'da']) for (const by of ['rank', 'streak']) for (const sc of ['global', 'friends']) { state.settings.lang = lang; ui.lbBy = by; ui.lbScope = sc; render();
       const t = document.querySelector('#lbStrength').innerText, me = document.querySelector('#lbMe').innerText; if (/48\\.210|top \\d+%|You are #|Du er nr\\./.test(t) || /#\\d/.test(me) || document.querySelector('#lbStrength .lbrow.me, #podium .pod.me')) bad.push([lang, by, sc]); }
@@ -3203,6 +3211,7 @@ with sync_playwright() as p:
     scores = st(page, "leaderboard('global','overall').entries.map(e => e.score)")
     check(scores == sorted(scores, reverse=True), "leaderboard sorted by rank")
     shot(page, "83b_leaderboard")
+    page.evaluate("() => { NET.data.board = null; }")
     page.locator('[data-act="lbLift"][data-v="bench"]').click()
     check(page.locator('[data-act="lbLift"][data-v="bench"]').get_attribute("aria-pressed") == "true" and st(page, "Math.abs(leaderboard('global','bench').me.score - rankOf('bench').score) < 1e-9") is True, "per-lift board uses your bench rank")
     page.evaluate("() => { const r = document.querySelector('.lbchips'); r.scrollLeft = r.scrollWidth; }")
@@ -3213,9 +3222,9 @@ with sync_playwright() as p:
     page.locator('[data-act="lbLift"][data-v="bench"]').click()
     page.locator('[data-act="lbScope"][data-v="friends"]').click()
     fr = st(page, "leaderboard('friends','bench')")
-    check(fr["total"] == 6 and not any(e.get("you") for e in fr["entries"]) and page.locator("#lbList .lbrow").count() + page.locator("#podium .pod").count() == 6 and page.locator("#lbMe").count() == 1, "friends board: every example listed, you only in your own card at the end")
+    check(fr["entries"] == [] and page.locator("#podium").count() == 0 and page.locator("#lbMe").count() == 1, "0.73: a lift's board among friends is empty without the server (a traded card has no lift ranks), with your own card")
     check(all(x in page.locator("#lbMe").inner_text() for x in ("Best set", "Est. 1RM", "To next")), "per-lift stats on your card")
-    check("example friends" in page.locator("#lbPreview").inner_text() and "Your rank in Bench Press is" in page.locator("#lbYou").inner_text(), "friends board marked as preview")
+    check("Trade cards with a friend" in page.locator("#lbPreview").inner_text() and "Your rank in Bench Press is" in page.locator("#lbYou").inner_text(), "and it says how friends get on it, with your real rank")
     shot(page, "83c_leaderboard_friends")
     page.evaluate("() => { const w = state.body.weights; state.body.weights = []; render(); window.__w = w; }")
     check("Add your weight and sex" in page.locator("#lbYou").inner_text() and "Unranked" in page.locator("#lbMe").inner_text(), "without a rank you show as Unranked")
@@ -3365,7 +3374,7 @@ with sync_playwright() as p:
     act(page, "restSkip")
     page.evaluate("() => { state.active = null; ui.stack = []; tab('friends'); }")
     expect(page.get_by_role("heading", name="Friends", exact=True)).to_be_visible()
-    check(page.locator("#friendsEmpty").is_visible() and page.get_by_text("Attendance duel").is_visible() and "Soon" in page.locator("main").inner_text(), "Friends tab explains what comes with the server")
+    check(page.locator("#friendsEmpty").is_visible() and page.locator("#goDuel").is_visible() and page.locator("#goFeed").is_visible() and "Soon" not in page.locator("main").inner_text(), "0.73: the Friends tab has Challenge a friend and Feed, and nothing marked Soon")
     shot(page, "91_friends")
     # ---- bodyweight chart (0.62: the Body fold left the profile; the chart is in Analysis › Body)
     page.evaluate("() => { state.body.weights = [{ t: Date.now() - 400 * DAY, kg: 80 }, { t: Date.now() - 200 * DAY, kg: 82 }, { t: Date.now() - 10 * DAY, kg: 83.5 }]; ui.bpRange = 0; ui.stack = []; ui.profTab = 'analysis'; tab('profile'); go('bodyProgress'); }")
@@ -4506,7 +4515,7 @@ with sync_playwright() as p:
     r6.evaluate("() => { ui.stack = []; tab('friends'); A.openFriendsBoard(); }"); check(r6.locator("#lbSelf .arlbrow.me").count() == 1 and r6.locator("#lbSelf").inner_text().count("Jonas") == 0, "the leaderboard starts with you against you")
     r6.evaluate("() => SET([[2026,3,9,60]])"); check(r6.evaluate("() => selfBoard('workouts', 'week').same") is None and "Næste gang" in r6.evaluate("() => selfNote(selfBoard('workouts', 'week'), 'workouts', 'week')"), "the very first week has nothing to compare with")
     # trade cards
-    r6.evaluate(f"() => {{ AT(2026, 12, 26); SET({DAYS}); tab('friends'); }}"); check(r6.locator("#friendsEx").count() == 1, "example friends until there is a real card")
+    r6.evaluate(f"() => {{ AT(2026, 12, 26); SET({DAYS}); tab('friends'); }}"); check(r6.locator("#friendsNone").count() == 1 and r6.locator("#friendList .arfrow").count() == 0, "0.73: no friends and no example friends until there is a real card")
     code = r6.evaluate("() => cardCode()"); me = r6.evaluate("(c) => readCardCode(c)", code)
     check(me["name"] == "Kim" and me["user"] == "kim" and me["w"] == 13 and me["all"] == 14 and me["t"] == r6.evaluate("() => new Date(2026, 11, 26).getTime()"), "a card code holds the card and its day")
     check(r6.evaluate("() => { const f = privacy().friends, w = f.workouts, r = f.ranks; state.settings.privacy = null; const P = privacy(); P.friends.workouts = false; P.friends.ranks = false; state.settings.privacy = P; const s = cardSnap(); return [s[5], s[7], s[8]]; }") == [None, None, None], "what friends may not see is not in the code")
@@ -4515,7 +4524,7 @@ with sync_playwright() as p:
     day = r6.evaluate("() => dayNo(Date.now())"); c1 = r6.evaluate(f"(d) => ({OTHER})('abc12345', 'Victor <b>H</b>', 40, d - 5)", day); c2 = r6.evaluate(f"(d) => ({OTHER})('abc12345', 'Victor', 60, d)", day)
     r6.click("#swapCards"); check(r6.locator("#swapQr svg").count() == 1, "your card as a QR code"); r6.fill("#cardIn", "hej"); r6.click('[data-act="cardPaste"]'); check("ikke en kort-kode" in r6.locator("#toast").inner_text() and r6.locator("#cardIn").count() == 1, "nonsense is turned away and the field stays")
     r6.fill("#cardIn", "Se mit kort https://x.dk/#card=" + c1); r6.click('[data-act="cardPaste"]'); check("Victor bH/b" in r6.locator(".sheet").inner_text() and r6.locator(".sheet b b").count() == 0, "a pasted link shows the card, and a name can't hold markup")
-    r6.click("#cardKeep"); check(r6.evaluate("() => [ui.screen, state.cards.length, state.cards[0].w]") == ["friends", 1, 40] and r6.locator("#friendsEx").count() == 0 and "Jonas" not in r6.locator("#friendList").inner_text(), "kept: it takes the place of the examples")
+    r6.click("#cardKeep"); check(r6.evaluate("() => [ui.screen, state.cards.length, state.cards[0].w]") == ["friends", 1, 40] and r6.locator("#friendsNone").count() == 0 and "Jonas" not in r6.locator("#friendList").inner_text(), "kept: it takes the place of the examples")
     r6.evaluate("(c) => openCardCode(c)", c2); check("Opdatér" in r6.locator("#cardKeep").inner_text(), "a newer card from the same friend"); r6.click("#cardKeep"); check(r6.evaluate("() => state.cards.map((c) => c.w)") == [60], "takes the old one's place")
     r6.evaluate("(c) => openCardCode(c)", c1); r6.click("#cardKeep"); check(r6.evaluate("() => state.cards.map((c) => c.w)") == [60], "an older one does not")
     r6.locator("#friendList .arfrow").first.click(); check("Victor" in r6.locator("#pubCard").inner_text() and r6.evaluate("() => ui.screen") == "friendCard", "a friend's card has its own page")
@@ -4984,6 +4993,85 @@ with sync_playwright() as p:
       d.innerHTML = vSetAbout(); o.push(d.querySelector('#ageLimit').textContent); d.innerHTML = vPrivacyPolicy(); o.push(/fyldt 16 år|aged 16 or over/.test(d.textContent)); } return o; }""")
     check("aged 16 or over" in ag[0] and ag[1] == "16 years" and ag[2] and "fyldt 16 år" in ag[3] and ag[4] == "16 år" and ag[5], f"0.71: the age limit is 16, on the first screen, in About and in the policy ({ag})")
     check(lre == [], f"no errors with left and right ({lre[:2]})"); lrc.close()
+    # ---- 0.74: friends together (duels, feed, a friend's page, copy a split, training together), no example people, no Proton
+    frc = b.new_context(viewport={"width": 440, "height": 956}, device_scale_factor=1, has_touch=True, is_mobile=True, service_workers="block", timezone_id="Europe/Copenhagen")
+    frc.add_init_script("window.__KAJZEN_NOSPLASH = 1; window.__LOEFT_NOSPLASH = 1; window.__noRecWarn = 1;")
+    fr = frc.new_page(); fre = []; fr.on("pageerror", lambda e: fre.append(str(e))); fr.goto(URL); fr.wait_for_timeout(500)
+    fr.evaluate("""() => { state = demoState(); Object.assign(state.settings, { onboarded: true, name: 'Tobias', username: 'tobias', lang: 'en', motion: 'off', tourSeen: true }); state.account = { method: 'proton', at: 1 }; state.cards = []; save(true); }""")
+    fr.reload(); fr.wait_for_timeout(800)
+    px = fr.evaluate("""() => { const o = [state.account.method, typeof PROTON_SVG, Object.keys(AUTH_NAME).join()]; const d = document.createElement('div'); d.innerHTML = vLogin(true); o.push(!!d.querySelector('#authProton'), d.querySelectorAll('.authbtn').length);
+      d.innerHTML = vPrivacy(); o.push(!!d.querySelector('[data-act=askDemo]')); return o; }""")
+    check(px[1:2] == ["undefined"] and px[3:] == [False, 2, False], f"no Proton on the sign-in screen, and 0.74: no Load demo data in Settings ({px})")
+    fr.evaluate("() => { ui.stack = []; tab('friends'); }"); fr.wait_for_timeout(300)
+    fx = fr.evaluate("""() => [document.querySelectorAll('#together .arfrow').length, document.querySelectorAll('#friendList .arfrow').length, !!document.getElementById('friendsNone'), /Soon|Snart/.test(document.querySelector('main').innerText), !!document.getElementById('duelList')]""")
+    check(fx == [2, 0, True, False, False] and st(fr, "typeof vLegend") == "undefined" and not re.search(r'Gym legend|Centerlegende', fr.locator('main').inner_text()), f"Friends without friends: no example people, Together with Challenge and Feed, no gym legend, and nothing marked Soon ({fx})")
+    fr.click("#goDuel"); fr.wait_for_timeout(300)
+    check(fr.locator("#duelNoFriends").count() == 1 and fr.locator("#duelSend").is_disabled(), "Challenge a friend with no friends says to trade cards first, and Send is off")
+    fr.evaluate("() => { ui.stack = ['friends']; ui.screen = 'feed'; render(); }")
+    check(fr.locator("#feedEmpty").count() == 1 and fr.locator(".fpost").count() == 0, "the feed is empty with no server")
+    fr.evaluate("() => { ui.stack = []; ui.lbScope = 'global'; ui.lbBy = 'rank'; ui.lbLift = 'overall'; tab('arena'); A.openLeaderboard(); ui.lbScope = 'global'; render(); }")
+    check(fr.locator("#podium").count() == 0 and "The global board comes with the server" in fr.locator("#lbPreview").inner_text(), "the global leaderboard is empty and says it comes with the server")
+    # with test data, as the server will send it
+    fr.evaluate("""() => { const now = Date.now(), D = 864e5, sw = weekKey(now);
+const F = [{ id: 'jonas001', name: 'Jonas Vang', user: 'jonas.pr', w: 512, all: 512, since: 2023, st: 61, rt: 6, rd: 1, t: now - D },
+  { id: 'freja001', name: 'Freja Lund', user: 'freja.lund', w: 381, all: 381, since: 2024, st: 34, rt: 5, rd: 2, t: now - 2 * D },
+  { id: 'mads0001', name: 'Mads Holm', user: 'madsh', w: 152, all: 152, since: 2025, st: 12, rt: 3, rd: 3, t: now - 3 * D }];
+if (!window.__seeded) { state.cards = F.map((f) => ({ ...f, got: now })); window.__seeded = 1; }
+NET.data.friends = [{ ...F[0], live: { day: 'Push A', start: now - 34 * 6e4 } }];
+NET.data.requests = [{ id: 'r1', from: { id: 'sofie001', name: 'Sofie Berg', user: 'sofieb', w: 18, since: 2026, st: 3, rt: 1, rd: 2 }, at: now - 3 * 36e5 }];
+NET.data.duels = [
+  { id: 'd1', kind: 'att', len: 'week', start: sw, end: sw + 7 * D, state: 'live', by: 'me', friend: F[0], them: { n: 3, days: [sw, sw + D, sw + 3 * D] } },
+  { id: 'd2', kind: 'str', lift: RANKED[1], len: 'month', start: now - 18 * D, end: now + 12 * D, state: 'live', by: 'them', friend: F[1], them: { from: 70, to: 74 } },
+  { id: 'd3', kind: 'att', len: 'week', start: sw - 7 * D, end: sw, state: 'done', by: 'me', friend: F[0], them: { n: 2 } },
+  { id: 'd4', kind: 'att', len: 'week', start: sw + 7 * D, end: sw + 14 * D, state: 'invite', by: 'them', friend: F[2], them: { n: 0 } }];
+NET.data.feed = [{ id: 'p1', friend: F[0], kind: 'rank', at: now - 12 * 6e4, title: 'Jonas rykkede op', rank: { t: 6, div: 1, was: { t: 5, div: 3 } }, sub: 'Bench Press, 125 kg × 3', reacts: { fire: 4, strong: 2, clap: 1 }, mine: 'fire' },
+  { id: 'p2', friend: F[1], kind: 'card', at: now - 20 * 36e5, title: 'Freja fik et nyt kort', card: 19, reacts: { fire: 6, strong: 1, clap: 3 }, mine: null },
+  { id: 'p3', friend: F[2], kind: 'workout', at: now - 26 * 36e5, title: 'Mads trænede Legs A', sub: '54 min · 16 sæt', reacts: {}, mine: null }];
+NET.data.splits = { jonas001: { name: 'Push / Pull / Legs', mode: 'cycle', days: [{ name: 'Push', ex: [{ exId: 'bench', sets: 4, min: 5, max: 8 }, { exId: 'ohp', sets: 3, min: 6, max: 10 }, { exId: 'nosuch', sets: 3 }] }, { name: 'Pull', ex: [{ exId: 'deadlift', sets: 3, min: 3, max: 5 }, { exId: 'row', sets: 3, min: 8, max: 12 }] }, { name: 'Legs', ex: [{ exId: 'squat', sets: 4, min: 5, max: 8 }] }] } };
+NET.data.together = { friend: F[0], ex: 'bench', set: 4, of: 4 };
+ ; numReset(); ui.stack = []; tab('friends'); }"""); fr.wait_for_timeout(300)
+    fl = fr.evaluate("""() => [document.querySelectorAll('#friendList .arfrow').length, document.querySelectorAll('#requests .frreq').length, document.querySelectorAll('#duelInvites .arfrow').length, document.querySelectorAll('#duelList .arfrow').length]""")
+    check(fl == [3, 1, 1, 3], f"with the server's data: three friends, a request, a challenge to you and three duels ({fl})"); shot(fr, "073_friends")
+    fr.evaluate("() => A.openDuelNew()"); fr.wait_for_timeout(200)
+    fr.locator('[data-act="duelWho"][data-id="freja001"]').click(); fr.locator('[data-act="duelKind"][data-v="str"]').click(); fr.locator('[data-act="duelLift"][data-v="deadlift"]').click(); fr.locator('[data-act="duelLen"][data-v="month"]').click(); fr.wait_for_timeout(200)
+    dn = fr.evaluate("() => [document.getElementById('duelSum').textContent, document.querySelectorAll('.dnlifts .chip').length, document.querySelector('[data-act=duelWho][aria-pressed=true]').dataset.id, document.getElementById('duelSend').disabled]")
+    check(dn[0] == "Strength in Deadlift against Freja, 1 month. It starts when Freja says yes." and dn[1] == st(fr, "RANKED.length") and dn[2] == "freja001" and dn[3] is False, f"Challenge a friend: friend, Strength, the lift and a month, said in one line ({dn})"); shot(fr, "073_duel_new")
+    n0 = st(fr, "JSON.stringify(NET.data.duels)"); fr.click("#duelSend"); fr.wait_for_timeout(300)
+    check(fr.locator("#netOffMsg").count() == 1 and "Nothing has been sent" in fr.locator("#netOffMsg").inner_text() and st(fr, "JSON.stringify(NET.data.duels)") == n0, "with no server, Send challenge says it needs the server and sends nothing")
+    fr.evaluate("() => { closeModal(); A.openDuel({ id: 'd1' }); }"); fr.wait_for_timeout(300)
+    dl = fr.evaluate("""() => { const d = NET.data.duels[0], mine = punchDays().filter((t) => t >= d.start && t < d.end + 864e5).length; return [document.querySelector('#duelScore .dside.me .dnum').textContent === String(mine), document.querySelector('#duelScore .dside:not(.me) .dnum').textContent, document.querySelectorAll('#duelWeek .dwrow:not(.dwh) i').length, document.querySelectorAll('#duelWeek i.them').length]; }""")
+    check(dl == [True, "3", 14, 3], f"an attendance duel: your count from your own workouts, your friend's from the server, and the week day by day ({dl})"); shot(fr, "073_duel_live")
+    fr.evaluate("() => A.openDuel({ id: 'd2' })"); fr.wait_for_timeout(200)
+    check(st(fr, "pctL(5.714)") in fr.locator("#duelScore").inner_text() and "70 → 74 kg" in fr.locator("#duelScore").inner_text() and "percentage, not your weights" in fr.locator(".dpriv").inner_text(), "a strength duel in percent of each one's start, and your friend sees your percentage only"); shot(fr, "073_duel_strength")
+    fr.evaluate("() => A.openDuel({ id: 'd3' })"); fr.wait_for_timeout(200)
+    out = fr.evaluate("() => { const d = NET.data.duels[2], m = duelMine(d).n; return [document.getElementById('duelOutcome').textContent, m > 2 ? 'You won' : m === 2 ? 'A draw' : 'Jonas won']; }")
+    check(out[0] == out[1] and fr.locator('#duelResult [data-act="duelAgain"]').count() == 1 and fr.locator("#duelResult .drcards .kc").count() == 2, f"a finished duel says who won, with both cards and a rematch ({out})"); shot(fr, "073_duel_result")
+    fr.evaluate("() => { ui.stack = []; tab('friends'); A.duelInvite({ id: 'd4' }); }"); fr.wait_for_timeout(400)
+    check(fr.locator(".sheet .diwrap .kc").count() == 1 and fr.locator(".sheet h2#mt").inner_text() == "Mads challenges you" and fr.locator('.sheet [data-act="duelAccept"]').count() == 1, "a challenge to you opens with your friend's card, what it is and the rules"); shot(fr, "073_duel_invite")
+    fr.evaluate("() => { closeModal(); ui.stack = ['friends']; ui.screen = 'feed'; render(); }"); fr.wait_for_timeout(300)
+    fd = fr.evaluate("() => [document.querySelectorAll('.fpost').length, !!document.querySelector('#post-p1 .fprank svg.orbit'), !!document.querySelector('#post-p2 .fpcard .kc'), document.querySelectorAll('#post-p1 .fpre').length, document.querySelector('#post-p1 .fpre.on').dataset.k]")
+    check(fd == [3, True, True, 3, "fire"], f"the feed: a new rank with its emblem, a new card, a workout, and three reactions as icons ({fd})"); shot(fr, "073_feed")
+    fr.locator('#post-p2 [data-act="feedReact"][data-k="clap"]').click(); fr.wait_for_timeout(200)
+    check(fr.locator("#netOffMsg").count() == 1 and st(fr, "NET.data.feed[1].mine") is None, "with no server a reaction is not sent")
+    rx = fr.evaluate("""async () => { closeModal(); NET.live = true; window.__sent = []; NET.send = async (m, p, b) => { __sent.push([m, p, b && b.kind]); return {}; };
+      A.feedReact({ id: 'p2', k: 'clap' }); const a = [NET.data.feed[1].mine, NET.data.feed[1].reacts.clap]; A.feedReact({ id: 'p2', k: 'clap' }); a.push(NET.data.feed[1].mine, NET.data.feed[1].reacts.clap); await new Promise((r) => setTimeout(r, 50)); NET.live = false; return [a, __sent]; }""")
+    check(rx == [["clap", 4, None, 3], [["POST", "/feed/p2/react", "clap"], ["POST", "/feed/p2/react", None]]], f"with the server live, a reaction counts at once and is sent, and a second tap takes it back ({rx})")
+    fr.evaluate("() => { ui.stack = ['friends']; A.openFriendCard({ id: 'jonas001' }); }"); fr.wait_for_timeout(300)
+    check(fr.locator("#friendActs .arbtn").count() == 3 and fr.locator("#friendLive").count() == 1 and "Push A" in fr.locator("#friendLive").inner_text(), "a friend's page: Challenge, Train together, Copy split, and that they train now"); shot(fr, "073_friend")
+    fr.click("#friendMore"); fr.wait_for_timeout(300)
+    check(fr.locator(".sheet .fmrow").count() == 3 and fr.locator(".sheet .fmrow.bad").inner_text().strip() == "Remove friend", "⋯ on a friend: Challenge, hide them in the feed, and Remove friend")
+    fr.evaluate("() => { closeModal(); A.friendSplit({ id: 'jonas001' }); }"); fr.wait_for_timeout(300)
+    cp = fr.evaluate("() => [document.querySelector('.sheet h2#mt').textContent, document.querySelectorAll('.sheet .cpday').length, !!document.querySelector('.sheet .cpmiss')]")
+    check(cp == ["Jonas’s split", 3, True], f"Copy split shows the days and says what is not in your library ({cp})"); shot(fr, "073_copy_split")
+    nr = st(fr, "state.routines.length"); fr.click('.sheet [data-act="copySplitGo"]'); fr.wait_for_timeout(300)
+    cs = fr.evaluate("() => { const r = state.routines[state.routines.length - 1]; return [state.routines.length, r.name, r.days.map((d) => d.ex.map((e) => e.exId).join('+'))]; }")
+    check(cs == [nr + 1, "Push / Pull / Legs", ["bench+ohp", "deadlift+row", "squat"]], f"and copies it to your splits without the unknown exercise ({cs})")
+    fr.evaluate("() => { state.settings.lang = 'da'; ui.stack = ['friends']; A.friendSplit({ id: 'jonas001' }); }"); fr.wait_for_timeout(300)
+    check(fr.locator(".sheet h2#mt").inner_text() == "Jonas’ split", "in Danish: Jonas’ split")
+    fr.evaluate("() => { closeModal(); ui.stack = []; ui.screen = 'today'; startWorkout(nextDay().day.id); }"); fr.wait_for_timeout(500)
+    check(fr.locator("#together").count() == 1 and "Træner med Jonas" in fr.locator("#together").inner_text(), "training together: a line on the workout with your friend and their set"); shot(fr, "073_together")
+    fr.evaluate("() => { state.active = null; state.settings.theme = 'light'; applyTheme && applyTheme(); ui.stack = []; tab('friends'); A.openDuel({ id: 'd1' }); }"); fr.wait_for_timeout(300); shot(fr, "073_duel_light")
+    check(fre == [], f"no errors with friends together ({fre[:2]})"); frc.close()
     b.close()
 
 srv.shutdown()
