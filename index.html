@@ -4227,6 +4227,37 @@ html[data-theme="light"] .kdshd{background:radial-gradient(closest-side,rgba(0,0
 @media (max-height:700px){.kdeck{--kdt:80px;--kdc:236px}}
 @media (max-height:620px){.kdeck{--kdt:66px;--kdc:184px}}
 /* ==== END deck ==== */
+/* ==== SECTION achievements as cards (0.75, draft C Samlerkort) ==== */
+.ach{--af:#fff;position:relative;display:block;width:100%;max-width:100%;aspect-ratio:350/214;border-radius:9%/14.7%;box-sizing:border-box;overflow:hidden;container-type:inline-size;color:var(--af);padding:0;box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.12);text-align:left;flex:none}
+.ach.r0{background:linear-gradient(135deg,#48484A,#1C1C1E)}
+.ach.r1{background:linear-gradient(125deg,rgba(255,255,255,.16),transparent 40%),linear-gradient(135deg,#24467F,#0F1F3D)}
+.ach.r2{background:linear-gradient(125deg,rgba(255,255,255,.14),transparent 40%),conic-gradient(from 200deg at 70% 30%,#2A1747,#6A38A6,#1B1030,#4A2580,#2A1747)}
+.ach.r3{--af:#111113;background:conic-gradient(from 30deg at 30% 40%,#FFF0C2,#E0B45A,#FFB3D9,#9DE2FF,#E0B45A,#FFF0C2)}
+.ach.r3::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.6) 48%,transparent 60%);background-size:250% 100%;mix-blend-mode:overlay;animation:achHolo 5s linear infinite;pointer-events:none}
+@keyframes achHolo{from{background-position:120% 0}to{background-position:-130% 0}}
+@media (prefers-reduced-motion:reduce){.ach.r3::after{animation:none;background-position:50% 0}}
+.acht{position:absolute;left:8cqw;right:8cqw;top:8cqw;display:flex;justify-content:space-between;align-items:flex-start;gap:4cqw;line-height:1}
+.acht svg{width:17cqw;height:17cqw;flex:none}.acht b{font-size:13cqw;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
+.achn{position:absolute;left:8cqw;right:8cqw;bottom:7cqw;font-size:9cqw;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.ach.sm{border-radius:5px}.ach.sm .acht{top:9cqw;left:9cqw;right:9cqw}.ach.sm .acht b{font-size:18cqw}.ach.sm .acht svg{width:22cqw;height:22cqw}
+.ach.off{background:repeating-linear-gradient(45deg,rgba(127,127,127,.07) 0 2px,transparent 2px 8px),var(--kpf,var(--fill));box-shadow:inset 0 0 0 1px var(--line2);display:flex;align-items:center;justify-content:center}
+.achb{font-size:11cqw;font-weight:800;letter-spacing:.12em;color:var(--kpm,var(--muted));opacity:.7}
+.ach.sm .achb{display:none}
+.kbg .kstgrid{gap:14px 8px}.kbg .kbst{gap:7px}.kbg .kbst .ach{width:100%}
+.achdot{width:8px;height:8px;border-radius:4px;display:inline-block;margin-right:6px;vertical-align:1px}
+.achdot.r0,.achrar.r0 i{background:#8E929B}.achdot.r1,.achrar.r1 i{background:#9DB8F2}.achdot.r2,.achrar.r2 i{background:#C9A2F5}.achdot.r3,.achrar.r3 i{background:#E0B45A}
+.achsheet #badgeBig{display:flex;justify-content:center;margin:6px 0 16px}.achsheet #badgeBig .ach{width:min(300px,100%);box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.14)}
+.achsheet #badgeBig .ach.off{box-shadow:inset 0 0 0 1px var(--line2)}
+.achrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.achrar{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px}.achrar i{width:8px;height:8px;border-radius:4px}
+.achrar.r0{color:#8E929B}.achrar.r1{color:#9DB8F2}.achrar.r2{color:#C9A2F5}.achrar.r3{color:#E0B45A}
+html[data-theme="light"] .achrar.r0{color:#5A5F68}html[data-theme="light"] .achrar.r1{color:#2E58B0}html[data-theme="light"] .achrar.r2{color:#7440B8}html[data-theme="light"] .achrar.r3{color:#83600F}
+.achsheet #badgeName{margin:8px 0 4px;text-align:left;font-size:24px;line-height:1.15}.achsheet .achdesc{margin:0 0 6px;color:var(--ink2)}.achsheet .achwhen{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.achser{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}.achser button{padding:0;border-radius:6px;display:flex}.achser button[aria-current="true"]{box-shadow:0 0 0 2px var(--fg);border-radius:6px}
+.pbstack .bst+.bst{margin-left:-24px}.bst{filter:none}.bst .ach{box-shadow:0 0 0 1.5px var(--surface),0 2px 6px rgba(0,0,0,.35)}
+.kpshows{align-items:flex-start;padding:22px 4px 18px}.kpshows .kpst{position:relative}.kpshows .kpst .ach{width:100%}
+.kpshows .kpst:first-child:not(:only-child){transform:rotate(-7deg) translateY(10px)}.kpshows .kpst:last-child:not(:first-child):nth-child(3){transform:rotate(7deg) translateY(10px)}.kpshows .kpst:nth-child(2){z-index:1;transform:scale(1.08)}
+.kpick button .ach{width:100%}
 /* ==== SECTION friends together (0.73): duels, feed, copy a split, friend menu ==== */
 .frface{position:relative;display:inline-flex;flex:none}.frrk{position:absolute;right:-7px;bottom:-7px;display:flex;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
 .dnwho{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;margin:0 -2px;scrollbar-width:none}.dnwho::-webkit-scrollbar{display:none}
@@ -9832,7 +9863,7 @@ function showcaseHtml(own, can = () => true) { // own: your profile, where you c
   syncBadges(); const bs = can('badges') ? shownBadges() : [], l = can('lifts') ? showLift() : null; if (!bs.length && !l) return '';
   const tag = own ? 'button' : 'div', rk = l && can('ranks') && RANK_STD[l.id] && rankReady() ? rankOf(l.id) : null, kg = l ? liftBest(l.id) : 0, r = rk && !rk.none ? rk : null;
   return `<section class="kpshow" id="showcase" aria-label="${L('Showcase', 'Fremhævet')}"><div class="headrow"><h2 class="ph2">${L('Showcase', 'Fremhævet')}</h2>${own ? `<button class="link" data-act="showEdit" id="showEdit">${L('Choose', 'Vælg')}</button>` : ''}</div>
-    <div class="kpshowb">${bs.length ? `<div class="kpshows">${bs.map((b) => `<button class="kpst" data-act="badgeInfo" data-id="${b.id}">${stampFace(b, true, 64)}<span>${esc(badgeName(b))}</span></button>`).join('')}</div>` : ''}
+    <div class="kpshowb">${bs.length ? `<div class="kpshows">${bs.map((b) => `<button class="kpst" data-act="badgeInfo" data-id="${b.id}" aria-label="${esc(badgeName(b))}">${stampFace(b, true, 0, true)}</button>`).join('')}</div>` : ''}
       ${l ? `<${tag} class="kpfav" id="showLift"${own ? ` data-act="openLift" data-id="${esc(l.id)}"` : ''}><span class="kpfavr">${r ? rankEmblem(r, 40) : `<span class="kpfavn">${esc(exName(l.id).charAt(0))}</span>`}</span>
         <span class="kpfavm"><span class="kpk">${l.strong ? L('Strongest exercise', 'Stærkeste øvelse') : L('Most trained exercise', 'Mest trænede øvelse')}</span><b>${esc(exName(l.id))}</b><span>${[r ? esc(rankName(r)) : '', kg ? L(`best ${fmtNum(kg)} kg`, `bedst ${fmtNum(kg)} kg`) : '', !l.strong ? l.n + ' ' + L(l.n === 1 ? 'session' : 'sessions', l.n === 1 ? 'gang' : 'gange') : ''].filter(Boolean).join(' · ')}</span></span>${own ? ICON.next : ''}</${tag}>` : ''}</div></section>`;
 }
@@ -9855,23 +9886,34 @@ const ROLES = {
 const ROLE_OF = { tobias: ['founder'] }; // username (lower case, without @) -> its badges
 const rolesOf = (u) => (ROLE_OF[cleanUser(u)] || []).filter((k) => ROLES[k]);
 const rolesHtml = (u, tap) => { const ks = rolesOf(u); return ks.length ? `<div class="proles" id="profRoles">${ks.map((k) => { const R = ROLES[k], tag = tap ? 'button' : 'span'; return `<${tag} class="prole" ${tap ? `data-act="roleInfo" data-k="${k}" ` : ''}style="background:${R.c[0]};border-color:${R.c[1]};color:${R.c[1]}">${svg(R.i, 14, 1.8)}${L(...R.t)}</${tag}>`; }).join('')}</div>` : ''; };
-// 0.42 achievements as stamps (draft AppF6Badges): a coloured ring with a short mark, the name under it
+// the colours of the old stamps (0.42), still used by the streak and workout share pictures
 const STAMP_COL = { workouts: ['#132623', '#7FD1C4'], volume: ['#132623', '#7FD1C4'], bigday: ['#132623', '#7FD1C4'], streak: ['#2A1D14', '#ff9f2e'], weekend: ['#2A1D14', '#ff9f2e'], prs: ['#24183A', '#C9A2F5'], prday: ['#24183A', '#C9A2F5'], full: ['#24183A', '#C9A2F5'], fsplit: ['#24183A', '#C9A2F5'],
   km: ['#14261A', '#8FD9A8'], xmas: ['#14261A', '#8FD9A8'], early: ['#1E2126', '#C9CFD8'], long: ['#1E2126', '#C9CFD8'], newyear: ['#1E2126', '#C9CFD8'], night: ['#16233F', '#9DB8F2'], goalw: ['#16233F', '#9DB8F2'], og: ['#16233F', '#9DB8F2'], friends: ['#16233F', '#9DB8F2'] };
-// a card stamp takes the card's own colours
-const CARD_STAMP = { 2: ['#2c2c2e', '#C7C7CC'], 3: ['#2f3940', '#D5DDE3'], 4: ['#0f1f3d', '#B9C7E2'], 5: ['#0d2e20', '#B5D6C6'], 6: ['#3d0c18', '#E7B9C3'], 7: ['#5a2a12', '#f3d2bf'], 8: ['#a7aab0', '#2C2C2E'], 9: ['#e9e6f0', '#48484A'], 10: ['#1c2026', '#B8C4D2'], 11: ['#1b1430', '#C9C2E8'],
-  12: ['#0b0b0d', '#FFB35C'], 13: ['#0b2373', '#C9D8FF'], 14: ['#05452b', '#C4F0DC'], 15: ['#5c0616', '#FFD0DA'], 16: ['#0f3b4a', '#9FF5D6'], 17: ['#1a0e33', '#FFB8E0'], 18: ['#5a0f2e', '#FFF1C9'], 19: ['#05040d', '#CFC4FF'] };
-const BADGE_KINDS = () => [['all', L('All', 'Alle')], ['workout', L('Workout', 'Træning')], ['today', L('Today', 'I dag')], ['friends', L('Friends', 'Venner')], ['routines', L('Routines', 'Rutiner')], ['streak', 'Streak'], ['goals', L('Goals', 'Mål')], ['cards', L('Cards', 'Kort')]];
+const BADGE_KINDS = () => [['all', L('All', 'Alle')], ['r3', rarName(3)], ['r2', rarName(2)], ['r1', rarName(1)], ['r0', rarName(0)]]; // 0.75: by how rare, not by kind
 const badgeKind = (b) => b.g;
 function stampMark(b) {
   if (b.k === 'streak') return b.n >= 104 ? L(`${b.n / 52} yr`, `${b.n / 52} år`) : L(`${b.n} wk`, `${b.n} u`);
   return b.m || b.lbl;
 }
-// the stamp itself, the only way an achievement is drawn: 72 on the achievements page, bigger when you open one, small in the stack on your profile
-function stampFace(b, on = !!state.badges[b.id], size = 72) {
-  const c = b.k === 'rank' ? [TIERS[b.n].fill, TIERS[b.n].ring] : b.k === 'card' ? CARD_STAMP[b.n] : STAMP_COL[b.k] || ['#1E2126', '#C9CFD8'], small = size < 48;
-  const m = small ? stampMark(b).split(' ')[0] : stampMark(b), fs = small ? [0, 13, 13, 11, 10, 8][Math.min(5, m.length)] * size / 34 : 18 * size / 72;
-  return `<span class="kstc${on ? '' : ' off'}" style="${size === 72 ? '' : `width:${size}px;height:${size}px;font-size:${fs.toFixed(1)}px;border-width:${(small ? 2 : 3 * size / 72).toFixed(1)}px;`}${on ? `background:${c[0]};border-color:${c[1]};color:${c[1]}` : ''}"><span>${esc(m)}${b.u && !small ? `<small>${b.u}</small>` : ''}</span></span>`;
+// 0.75: the achievement itself, the only way one is drawn (draft C, Samlerkort): a small card in the member card's shape, with a foil for how
+// rare it is, a mark for the kind and its mark (52 wk, 1M, PR). A locked one lies face down. size: the old stamp's size; the card is 1.5 times as wide,
+// 0 fills its box. named: the name on the card too (the big one in a sheet and the showcase)
+const RARITY = [['Common', 'Almindelig'], ['Rare', 'Sjælden'], ['Epic', 'Episk'], ['Legendary', 'Legendarisk']];
+const rarOf = (b) => (b.w >= 85 ? 3 : b.w >= 55 ? 2 : b.w >= 25 ? 1 : 0); // from the achievement's worth, the same order as everywhere else
+const rarName = (r) => L(...RARITY[r]);
+const ACH_IC = { lift: '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>', up: '<path d="M12 20V5M5 12l7-7 7 7"/>', bell: '<path d="M8 9a4 4 0 0 1 8 0M7 21h10l1-7a6 6 0 0 0-12 0z"/>',
+  run: '<path d="M5 19c3 0 3-6 7-6s4-6 7-6"/><circle cx="5" cy="19" r="1.5"/><circle cx="19" cy="7" r="1.5"/>', rank: '<path d="M12 3l7 8-7 9-7-9z"/>',
+  fire: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1.2 2.5 2.2 2.5C11 8.5 11 6 12 3z"/>', goal: '<circle cx="12" cy="13" r="8"/><circle cx="12" cy="13" r="3"/>',
+  card: '<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M6 15h5"/>', sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  moon: '<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', cal: '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>', people: '<circle cx="9" cy="8" r="3"/><path d="M3 20c.8-3.5 3.2-5 6-5s5.2 1.5 6 5M16 11a2.5 2.5 0 1 0 0-5M17 15c2 .4 3.5 2 4 5"/>',
+  split: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  body: '<circle cx="12" cy="5" r="2"/><path d="M6 9h12M12 9v5M9 20l3-6 3 6"/>' };
+const ACH_OF = { workouts: 'lift', prs: 'up', prday: 'up', volume: 'bell', bigday: 'bell', km: 'run', rank: 'rank', streak: 'fire', goalw: 'goal', og: 'goal', card: 'card', early: 'sun', night: 'moon', long: 'clock', weekend: 'cal', newyear: 'star', xmas: 'star', friends: 'people', fsplit: 'split', full: 'body' };
+function stampFace(b, on = !!state.badges[b.id], size = 72, named = false) {
+  const w = size ? Math.round(size * 1.5) : 0, st = w ? ` style="width:${w}px"` : '', sm = w && w < 70 ? ' sm' : '';
+  if (!on) return `<span class="ach off${sm}"${st}><span class="achb">KAJZEN</span></span>`;
+  return `<span class="ach r${rarOf(b)}${sm}"${st}><span class="acht">${svg(ACH_IC[ACH_OF[b.k]] || ACH_IC.star, 24, 2)}<b>${esc(stampMark(b))}</b></span>${named ? `<span class="achn">${esc(badgeName(b))}</span>` : ''}</span>`;
 }
 const stampName = (b) => (state.badges[b.id] || !b.sh ? badgeName(b) : L(b.sh[0], b.sh[1]));
 function stampHtml(b, i) {
@@ -9881,7 +9923,7 @@ function stampHtml(b, i) {
 // All: your best stamp in each series, then the next ones you are closest to; a chip shows its whole group
 function badgeShowList(f) {
   const got = topBadges(), locked = BADGES.filter((b) => !state.badges[b.id]).sort((a, b) => badgeWorth(a) - badgeWorth(b));
-  if (f !== 'all') return [...got, ...locked].filter((b) => b.g === f);
+  if (f !== 'all') return [...got, ...locked].filter((b) => 'r' + rarOf(b) === f);
   if (ui.badgeFull) return [...got, ...locked];
   const seen = new Set(), best = got.filter((b) => !seen.has(b.s) && seen.add(b.s));
   const { S } = historyScan(), next = [], done = new Set();
@@ -9928,7 +9970,7 @@ function vBadges() {
   const list = badgeShowList(f), more = f === 'all' && list.length < BADGES.length;
   return `<main class="screen k42 kbg" id="badgesPage">${kBack(L('Profile', 'Profil'))}
     <header><h1 class="title">${L('Achievements', 'Præstationer')}</h1><div class="kintro">${L(`${n} of ${BADGES.length} unlocked`, `${n} af ${BADGES.length} låst op`)}</div></header>
-    <div class="kbgchips" role="group" aria-label="${L('Show', 'Vis')}">${BADGE_KINDS().map(([k, l]) => `<button class="kachip" data-act="badgeKind" data-k="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
+    <div class="kbgchips" role="group" aria-label="${L('Show', 'Vis')}">${BADGE_KINDS().map(([k, l]) => `<button class="kachip" data-act="badgeKind" data-k="${k}" aria-pressed="${f === k}">${k === 'all' ? '' : `<i class="achdot r${k[1]}" aria-hidden="true"></i>`}${l}</button>`).join('')}</div>
     <section><button class="vh" id="badgeReplay" data-act="badgeReplay">${L('Your stamps. Tap to stamp them again', 'Dine stempler. Tryk for at stemple dem igen')}</button><div class="bgrid kstgrid" id="allBadges" data-act="badgeReplay" title="${L('Tap to stamp them again', 'Tryk for at stemple dem igen')}">${list.map(stampHtml).join('')}</div>${more || (f === 'all' && ui.badgeFull) ? `<button class="kbgmore" data-act="badgeFull">${ui.badgeFull ? L('Show your best', 'Vis dine bedste') : L(`See all ${BADGES.length}`, `Se alle ${BADGES.length}`)}</button>` : ''}</section>
     <section class="kcoll" id="cardColl"><h2 class="kah">${L(`Cards, ${c.n} of ${TOP_CARD}`, `Kort, ${c.n} af ${TOP_CARD}`)}</h2>${cardCollHtml(c)}</section></main>`;
 }
@@ -9936,7 +9978,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.74';
+const FAQ_VERSION = '0.75';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -10161,8 +10203,8 @@ const FAQ = {
       'The app needs the same lift at two different times within 6 weeks, back and forth, and at least 5 workouts before it calls a difference clear. If you always train at the same time, there is nothing to compare with. Imported workouts without a time only count for the weekday.',
       'Appen skal bruge det samme løft på to forskellige tidspunkter inden for 6 uger, frem og tilbage, og mindst 5 træninger, før den kalder en forskel tydelig. Træner du altid på samme tid, er der intet at sammenligne med. Importerede træninger uden klokkeslæt tæller kun med på ugedagen.'],
     ['How do I choose what stands in my showcase?', 'Hvordan vælger jeg, hvad der er fremhævet på min profil?',
-      'On your profile, tap Choose next to Showcase. Pick up to three achievements you have unlocked, and your strongest exercise or the one you train most. Until you choose, your three best achievements show. Friends see it if you let them see your achievements and lifts under What friends see.',
-      'På din profil trykker du på Vælg ved Fremhævet. Vælg op til tre præstationer, du har låst op, og din stærkeste øvelse eller den, du træner mest. Indtil du vælger, vises dine tre bedste præstationer. Venner ser det, hvis du lader dem se dine præstationer og løft under Hvad venner ser.'],
+      'On your profile, tap Choose next to Showcase. Pick up to three achievements you have unlocked, or open one and tap Show on your profile, and choose your strongest exercise or the one you train most. Until you choose, your three best achievements show. Friends see it if you let them see your achievements and lifts under What friends see.',
+      'På din profil trykker du på Vælg ved Fremhævet. Vælg op til tre præstationer, du har låst op, eller åbn en og tryk Fremhæv på profilen, og vælg din stærkeste øvelse eller den, du træner mest. Indtil du vælger, vises dine tre bedste præstationer. Venner ser det, hvis du lader dem se dine præstationer og løft under Hvad venner ser.'],
     ['What are the badges next to a name?', 'Hvad er badges ved et navn?',
       'Founder, Influencer and Community contributor are given by KAJZEN. You cannot choose them yourself. Tap a badge to see what it means.',
       'Founder, Influencer og Community contributor gives af KAJZEN. Du kan ikke vælge dem selv. Tryk på et badge for at se, hvad det betyder.'],
@@ -10194,8 +10236,8 @@ const FAQ = {
       'Tap Workouts on your card, find it under Recent workouts and tap Edit workout. You can change the start, the minutes, weights, reps and set types, and add or remove sets and exercises.',
       'Tryk på Træninger på dit kort, find den under Seneste træninger, og tryk på Rediger træning. Du kan rette starten, minutterne, vægte, reps og sættyper og tilføje eller fjerne sæt og øvelser.'],
     ['How do I unlock achievements?', 'Hvordan låser jeg præstationer op?',
-      'By training: workouts, streaks, records, kg lifted, cardio, early and late sessions, ranks, and a stamp for every new card up to Galaxy. Tap a badge to see what it takes and how close you are. New ones are stamped in after the workout, except one a milestone there already celebrates, such as 100 workouts. The best ones show at the top of your profile. Tap them there to see all. Under the stamps, Cards shows all 19 cards by family.',
-      'Ved at træne: træninger, streaks, rekorder, kg løftet, cardio, tidlige og sene træninger, ranks og et stempel for hvert nyt kort op til Galakse. Tryk på et badge for at se, hvad der skal til, og hvor tæt du er. Nye stemples ind efter træningen, undtagen en, som en milepæl der allerede fejrer, som 100 træninger. De bedste vises øverst på din profil. Tryk på dem der for at se alle. Under stemplerne viser Kort alle 19 kort efter familie.'],
+      'By training: workouts, streaks, records, kg lifted, cardio, early and late sessions, ranks, and one for every new card up to Galaxy. Each one is a card, Common, Rare, Epic or Legendary after how hard it is, and a locked one lies face down. Tap one to see what it takes, how close you are and the rest of its series. New ones are stamped in after the workout, except one a milestone there already celebrates, such as 100 workouts. The best ones show at the top of your profile. Tap them there to see all. Under the stamps, Cards shows all 19 cards by family.',
+      'Ved at træne: træninger, streaks, rekorder, kg løftet, cardio, tidlige og sene træninger, ranks og en for hvert nyt kort op til Galakse. Hver er et kort, almindelig, sjælden, episk eller legendarisk efter, hvor svær den er, og en låst ligger med bagsiden op. Tryk på en for at se, hvad der skal til, hvor tæt du er, og resten af serien. Nye stemples ind efter træningen, undtagen en, som en milepæl der allerede fejrer, som 100 træninger. De bedste vises øverst på din profil. Tryk på dem der for at se alle. Under stemplerne viser Kort alle 19 kort efter familie.'],
     ['What are the badges under my bio?', 'Hvad er badgene under min bio?',
       'Your overall rank and your best achievements, best on the left. Tap them to see all. Turn them off for others under Settings › Privacy.',
       'Din samlede rank og dine bedste præstationer med den bedste til venstre. Tryk på dem for at se alle. Skjul dem for andre under Indstillinger › Privatliv.'],
@@ -12068,7 +12110,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '30 December 2026', da: '30. december 2026', v: '0.74' };
+const PRIVACY_UPDATED = { en: '30 December 2026', da: '30. december 2026', v: '0.75' };
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
     ['Without an account, everything you enter stays on this phone, and the app sends nothing to the developers or to anyone else. With an account, which you choose yourself, a copy of your training is kept on our server in the EU (Stockholm, Sweden), run by Supabase for us. You can also back up to your own server.', 'Uden en konto bliver alt, hvad du skriver, på denne telefon, og appen sender intet til udviklerne eller til andre. Med en konto, som du selv vælger, gemmes en kopi af din træning på vores server i EU (Stockholm, Sverige), som Supabase driver for os. Du kan også tage backup til din egen server.']]],
@@ -12127,8 +12169,16 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.74';
+const VERSION = '0.75';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.75', '2026-12-30', 'Tobias', [
+    ['Achievements are collectible cards in the shape of your member card, with a foil for how rare they are: Common, Rare, Epic and Legendary, and Legendary shines', 'Præstationer er samlerkort i samme form som dit medlemskort, med en folie efter, hvor sjældne de er: almindelig, sjælden, episk og legendarisk, og de legendariske skinner'],
+    ['A locked achievement lies face down until you unlock it', 'En låst præstation ligger med bagsiden op, indtil du låser den op'],
+    ['Open one and see it big, how rare it is, how far you are in its series and the other cards in it', 'Åbn en, og se den stort, hvor sjælden den er, hvor langt du er i serien og de andre kort i den'],
+    ['Show on your profile right from an achievement: up to three, and a fourth takes the oldest one’s place', 'Fremhæv på profilen direkte fra en præstation: op til tre, og en fjerde tager den ældstes plads'],
+    ['Your showcase lays the three cards out in a fan, and the stack under your name is small cards', 'Fremhævet lægger de tre kort i en vifte, og stakken under dit navn er små kort'],
+    ['The chips on Achievements show by how rare, not by kind', 'Valgene på Præstationer viser efter, hvor sjældne de er, ikke efter slags', 'o']
+  ]],
   ['0.74', '2026-12-30', 'Tobias', [
     ['Challenge a friend: an attendance or strength duel for a week or a month, with your friend, the lift and the length. It is sent once friends are on our server', 'Udfordr en ven: en fremmøde- eller styrkeduel på en uge eller en måned, med din ven, løftet og længden. Den sendes, når venner er på vores server'],
     ['A duel shows you against your friend with your cards and ranks, the week day by day, and who won at the end, with a rematch', 'En duel viser dig mod din ven med jeres kort og ranks, ugen dag for dag og til sidst, hvem der vandt, med en omkamp'],
@@ -15571,15 +15621,24 @@ const A = {
     state.settings.showBadges = had ? on.filter((x) => x !== d.id) : [...on, d.id]; save(true); render(); el.setAttribute('aria-pressed', String(!had)); note.textContent = showNote(state.settings.showBadges.length);
   },
   roleInfo(d) { const R = ROLES[d.k]; if (!R) return; openSheet(`<h2 id="mt">${L(...R.t)}</h2><p>${L(...R.d)}.</p><p class="muted small">${L('This badge is given by KAJZEN. You cannot choose it yourself.', 'Badget gives af KAJZEN. Du kan ikke vælge det selv.')}</p><button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`); },
-  badgeInfo(d) {
+  badgeInfo(d) { // 0.75: the card big, how rare it is, its series and Show on your profile
     const b = badgeById(d.id); if (!b) return;
-    const t = state.badges[b.id]; const { S } = historyScan();
+    const t = state.badges[b.id]; const { S } = historyScan(), r = rarOf(b);
     const pct = Math.min(100, Math.round(S[b.k] / b.n * 100));
-    openSheet(`<div class="kbst${t ? '' : ' off'}" id="badgeBig">${stampFace(b, !!t, 104)}</div>
-      <h2 style="text-align:center" id="badgeName">${esc(badgeName(b))}</h2><p style="text-align:center">${esc(badgeDesc(b))}</p>
-      ${t ? `<p class="pos" style="text-align:center" id="badgeWhen">${L('Unlocked', 'Låst op')} ${new Date(t).toLocaleDateString(LOC(), { day: 'numeric', month: 'long', year: 'numeric' })}</p>`
+    const ser = BADGES.filter((x) => x.s === b.s).sort((x, y) => x.n - y.n), gotN = ser.filter((x) => state.badges[x.id]).length, pinned = chosenBadges().includes(b.id);
+    openSheet(`<div class="kbst${t ? '' : ' off'}" id="badgeBig">${stampFace(b, !!t, 0, true)}</div>
+      <div class="achrow"><span class="achrar r${r}" id="badgeRarity"><i aria-hidden="true"></i>${esc(rarName(r))}</span>${ser.length > 1 ? `<span id="badgeOf">${L(`${gotN} of ${ser.length} in the series`, `${gotN} af ${ser.length} i serien`)}</span>` : ''}</div>
+      <h2 id="badgeName"><span id="mt">${esc(badgeName(b))}</span></h2><p class="achdesc">${esc(badgeDesc(b))}</p>
+      ${t ? `<p class="achwhen" id="badgeWhen">${L('Unlocked', 'Låst op')} ${new Date(t).toLocaleDateString(LOC(), { day: 'numeric', month: 'long', year: 'numeric' })}</p>`
         : `<div class="msbar" style="flex:none"><div class="msfill" style="width:${pct}%"></div></div><p class="small" style="text-align:center;margin-top:4px" id="badgeProg">${esc(badgeProgress(b, S))}</p>`}
-      <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`);
+      ${ser.length > 1 ? `<div class="achser" id="badgeSeries" role="group" aria-label="${L('The series', 'Serien')}">${ser.map((x) => `<button data-act="badgeInfo" data-id="${x.id}" aria-current="${x.id === b.id}" aria-label="${esc(badgeName(x))}${state.badges[x.id] ? '' : ', ' + L('locked', 'låst')}">${stampFace(x, !!state.badges[x.id], 36)}</button>`).join('')}</div>` : ''}
+      ${t ? `<button class="btn" data-act="badgePin" data-id="${b.id}" id="badgePin">${pinned ? L('Remove from your profile', 'Fjern fra profilen') : L('Show on your profile', 'Fremhæv på profilen')}</button>` : ''}
+      <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`, null, 'achsheet');
+  },
+  badgePin(d) { // up to three on your profile; a fourth takes the place of the oldest
+    const on = chosenBadges(), had = on.includes(d.id);
+    state.settings.showBadges = had ? on.filter((x) => x !== d.id) : [...on, d.id].slice(-SHOW_MAX); save(true);
+    toast(had ? L('Removed from your profile', 'Fjernet fra profilen') : L('Shown on your profile', 'Fremhævet på profilen')); render(); A.badgeInfo(d);
   },
   openRecap(d) {
     if (d.p === 'year') { const y = yearPick(); if (y === null) return; state.recapSeenY = yearSeenKey(y); save(); ui.recap = { per: 'year', y, i: 0 }; go('recap'); window.scrollTo(0, 0); return; }

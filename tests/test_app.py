@@ -44,6 +44,8 @@ def act(page, a, nth=0):  # rest buttons are on the bar and on the full rest scr
     sel = f'#restbar [data-act="{a}"]' if a in ("restPlus", "restMinus", "restSkip") else f'[data-act="{a}"]'
     if a in ("editProfile", "shareImg") and page.locator(sel).count() == 0:  # 0.62: Edit profile and Share card live in ⋯ on the profile
         page.locator('[data-act="profMore"]').click(); page.wait_for_selector("#profMoreList"); sel = f'.sheet [data-act="{a}"]'
+    if a == "modalCancel" and nth == 0 and page.locator('.sheet [data-act="modalCancel"]').count():  # 0.75: a tall sheet covers the middle of the backdrop, so its own Close button
+        sel = '.sheet [data-act="modalCancel"]'
     page.locator(sel).nth(nth).click()
 def menu(page, e, a):  # exercise ⋯ menu, then an item in it
     page.locator(f'[data-act="exMenu"][data-e="{e}"]').click(); page.locator(f'.sheet [data-act="{a}"]').click()
@@ -2031,10 +2033,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.74", "Settings shows version 0.74")
+    check(page.locator("#appVersion").inner_text() == "0.75", "Settings shows version 0.75")
     setgo(page, "setAbout"); check(page.locator("#howCalcRow").count() == 0, "How it is calculated is on the main Settings page, not in About too"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_74").get_by_text("Current").is_visible() and page.locator("#v0_73").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_75").get_by_text("Current").is_visible() and page.locator("#v0_74").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.text_content() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.text_content() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_66 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     grp = page.evaluate("() => [CHANGELOG.every(([, day, who, xs]) => /^\\d{4}-\\d\\d-\\d\\d$/.test(day) && who && xs.length && xs.every((x) => x.length === 2 || (x.length === 3 && ['f', 'o'].includes(x[2])))), [...document.querySelectorAll('#v0_66 h3')].map((e) => e.textContent), document.querySelectorAll('.sxcl details[open]').length, document.querySelectorAll('.sxcl li.cl').length === CHANGELOG.reduce((t, [, , , xs]) => t + xs.length, 0)]")
     check(grp == [True, ["New", "Fixes", "Other"], 1, True], f"0.66: every version is sorted into New, Fixes and Other, and only the newest is open ({grp})")
@@ -2782,7 +2784,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.74%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.74%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.75%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.75%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     check(mt.startswith("mailto:?") and "no contact address yet" in page.locator("#contactAddr").inner_text() and "choose who to send it to" in page.locator("#contactAddr").inner_text(), "no address yet: Contact us says so, and that you choose the recipient")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
@@ -2901,19 +2903,19 @@ with sync_playwright() as p:
     check(st(page, "ui.screen") == "cardGuide", "Settings › Setup › How your card works opens it too")
     act(page, "back"); time.sleep(0.3)
     page.evaluate("() => { state.settings.lang = 'en'; closeModal(); ui.stack = []; tab('today'); }")
-    # achievement icons: a drawn symbol for each kind, the colours kept
-    sf = page.evaluate("""() => { const d = document.createElement('div'), bad = []; document.body.appendChild(d); BADGES.forEach((b) => [34, 64, 72, 104].forEach((z) => { d.innerHTML = stampFace(b, true, z); const c = d.firstElementChild, i = c.firstElementChild.getBoundingClientRect(), o = c.getBoundingClientRect(), s = getComputedStyle(c);
-        if (Math.abs(o.width - z) > 1 || i.width > o.width - 4 || !i.width || s.borderTopStyle !== 'solid' || s.color !== s.borderTopColor) bad.push([b.id, z, Math.round(i.width)]); })); d.remove(); return [bad, typeof badgeIcon]; }""")
+    # 0.75: every achievement is a card in the member card's shape, as wide as 1.5 times the old stamp, with its kind's mark and its own mark inside
+    sf = page.evaluate("""() => { const d = document.createElement('div'), bad = []; document.body.appendChild(d); BADGES.forEach((b) => [34, 64, 72].forEach((z) => { d.innerHTML = stampFace(b, true, z); const c = d.firstElementChild, t = c.querySelector('.acht'), o = c.getBoundingClientRect(), i = t.getBoundingClientRect(), s = c.querySelector('.acht svg').getBoundingClientRect();
+        if (Math.abs(o.width - z * 1.5) > 1 || Math.abs(o.height - z * 1.5 * 214 / 350) > 1.5 || i.right > o.right + 0.5 || i.bottom > o.bottom || s.width < 5 || !c.classList.contains('r' + rarOf(b))) bad.push([b.id, z]); })); d.remove(); return [bad, typeof badgeIcon]; }""")
     kg = page.evaluate("""() => { const was = state.settings.lang, v = BADGES.filter((b) => b.k === 'volume' || b.k === 'bigday'), o = ['en', 'da'].map((l) => { state.settings.lang = l; return v.map((b) => badgeName(b) + ' ' + badgeDesc(b)).join(' '); }); state.settings.lang = was;
       const d = document.createElement('div'); d.innerHTML = stampFace(badgeById('v1000'), true, 72) + stampFace(badgeById('v100'), true, 34); return [...o, [...d.children].map((e) => e.textContent), v.map((b) => b.id)]; }""")
-    check(not re.search(r"\btons?\b|tonne", kg[0] + kg[1]) and "Volume, 1.000.000 kg" in kg[0] and "Løft 10.000 kg i én træning" in kg[1] and kg[2] == ["1Mkg", "100K"] and kg[3] == ["v1", "v10", "v100", "v1000", "bigday"], f"0.71: achievements for volume are in kg, never tonnes, with the same ids ({kg})")
-    check(sf == [[], "undefined"], f"0.55: every achievement is drawn in one way, the stamp, in every size, with its mark inside the ring ({sf})")
+    check(not re.search(r"\btons?\b|tonne", kg[0] + kg[1]) and "Volume, 1.000.000 kg" in kg[0] and "Løft 10.000 kg i én træning" in kg[1] and kg[2] == ["1M", "100K"] and kg[3] == ["v1", "v10", "v100", "v1000", "bigday"], f"0.71: achievements for volume are in kg, never tonnes, with the same ids ({kg})")
+    check(sf == [[], "undefined"], f"every achievement is drawn in one way, the card, in every size, with its marks inside it ({sf})")
     page.evaluate("() => { ui.stack = []; tab('profile'); A.openBadges(); }"); time.sleep(0.8)
-    same = page.evaluate("""() => { const out = []; [...document.querySelectorAll('#allBadges .bcell')].forEach((c) => { const k = c.querySelector('.kstc'), a = getComputedStyle(k), m = k.textContent; A.badgeInfo({ id: c.dataset.id }); const z = document.querySelector('.sheet #badgeBig .kstc'), y = getComputedStyle(z);
-        if (z.textContent !== m || y.borderTopStyle !== a.borderTopStyle || (!c.classList.contains('off') && (y.color !== a.color || y.backgroundColor !== a.backgroundColor))) out.push(c.dataset.id); closeModal(); }); return out; }""")
-    check(same == [] and page.locator(".sheet svg.flame").count() == 0, f"the achievement you open looks like the stamp you tapped ({same})")
+    same = page.evaluate("""() => { const out = []; [...document.querySelectorAll('#allBadges .bcell')].forEach((c) => { const k = c.querySelector('.ach'); A.badgeInfo({ id: c.dataset.id }); const z = document.querySelector('.sheet #badgeBig .ach');
+        if (!z || z.className.replace(' sm', '') !== k.className.replace(' sm', '') || (z.querySelector('.acht') || {}).textContent !== (k.querySelector('.acht') || {}).textContent || (!k.classList.contains('off') && !z.querySelector('.achn'))) out.push(c.dataset.id); closeModal(); }); return out; }""")
+    check(same == [] and page.locator(".sheet svg.flame").count() == 0, f"the achievement you open is the card you tapped, big and with its name ({same})")
     page.evaluate("() => { ui.stack = []; tab('today'); }")
-    check(st(page, "Object.values(STAMP_COL).concat(Object.values(CARD_STAMP).slice(0, 16)).every(([, c]) => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return !(r > 200 && g > 160 && b < 90); })"), "none of the achievement colours is yellow")
+    check(st(page, "Object.values(STAMP_COL).every(([, c]) => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return !(r > 200 && g > 160 && b < 90); })"), "none of the achievement colours is yellow")
 
     # Tour: welcome after setup, coach marks on the real screens, tried marks, replay
     tctx = b.new_context(viewport={"width": 440, "height": 956}, device_scale_factor=2)
@@ -5072,6 +5074,38 @@ NET.data.together = { friend: F[0], ex: 'bench', set: 4, of: 4 };
     check(fr.locator("#together").count() == 1 and "Træner med Jonas" in fr.locator("#together").inner_text(), "training together: a line on the workout with your friend and their set"); shot(fr, "073_together")
     fr.evaluate("() => { state.active = null; state.settings.theme = 'light'; applyTheme && applyTheme(); ui.stack = []; tab('friends'); A.openDuel({ id: 'd1' }); }"); fr.wait_for_timeout(300); shot(fr, "073_duel_light")
     check(fre == [], f"no errors with friends together ({fre[:2]})"); frc.close()
+    # ---- 0.75: achievements as collectible cards (draft C): rarity, face down when locked, the sheet with its series, Show on your profile, the fan
+    acc = b.new_context(viewport={"width": 440, "height": 956}, device_scale_factor=1, has_touch=True, is_mobile=True, service_workers="block", timezone_id="Europe/Copenhagen")
+    acc.add_init_script("window.__KAJZEN_NOSPLASH = 1; window.__LOEFT_NOSPLASH = 1; window.__noRecWarn = 1;")
+    ac = acc.new_page(); ace = []; ac.on("pageerror", lambda e: ace.append(str(e))); ac.goto(URL); ac.wait_for_timeout(500)
+    ac.evaluate("""() => { state = demoState(); Object.assign(state.settings, { onboarded: true, name: 'Tobias', username: 'tobias', lang: 'en', motion: 'less', tourSeen: true }); state.account = { method: 'local' }; state.body.sex = 'male'; state.body.weights = [{ t: Date.now() - 400 * 864e5, kg: 83 }]; save(true); }""")
+    ac.reload(); ac.wait_for_timeout(800)
+    ac.evaluate("() => { ui.stack = []; ui.badgeKind = 'all'; ui.badgeFull = true; tab('profile'); A.openBadges(); }"); ac.wait_for_timeout(600)
+    ra = ac.evaluate("""() => { const cells = [...document.querySelectorAll('#allBadges .bcell')]; return [cells.length, cells.every((c) => { const b = badgeById(c.dataset.id), k = c.querySelector('.ach'); return state.badges[b.id] ? k.classList.contains('r' + rarOf(b)) && !k.classList.contains('off') : k.classList.contains('off') && !k.querySelector('.acht') && k.textContent === 'KAJZEN'; }),
+      [...document.querySelectorAll('.kbgchips .kachip')].map((e) => e.textContent), [0, 1, 2, 3].map((r) => BADGES.filter((b) => rarOf(b) === r).length)]; }""")
+    check(ra[0] == st(ac, "BADGES.length") and ra[1] and ra[2] == ["All", "Legendary", "Epic", "Rare", "Common"] and all(n > 0 for n in ra[3]) and sum(ra[3]) == ra[0], f"every achievement is a card with its rarity, a locked one face down, and the chips go by rarity ({ra[:3]}, {ra[3]})"); shot(ac, "075_achievements")
+    ac.locator('.kachip[data-k="r3"]').click(); ac.wait_for_timeout(300)
+    lg = ac.evaluate("() => [...document.querySelectorAll('#allBadges .bcell')].map((c) => rarOf(badgeById(c.dataset.id)))")
+    check(lg and all(x == 3 for x in lg) and len(lg) == st(ac, "BADGES.filter((b) => b.w >= 85).length"), f"Legendary shows only the legendary ones ({len(lg)})")
+    sh = ac.evaluate("() => { const a = document.querySelector('#allBadges .ach.r3'); const s = getComputedStyle(a, '::after'); return [s.content !== 'none', s.animationName]; }")
+    check(sh[0] and sh[1] == "none", f"a legendary card has its shine, and it stands still with Less motion ({sh})")
+    ac.evaluate("() => { A.badgeKind({ k: 'all' }); A.badgeInfo({ id: 'w300' }); }"); ac.wait_for_timeout(400)
+    si = ac.evaluate("""() => { const q = (s) => document.querySelector('.sheet ' + s); return [q('#badgeRarity').textContent, (q('#badgeOf') || {}).textContent, document.querySelectorAll('.sheet #badgeSeries button').length, q('#badgeSeries [aria-current=true]').getAttribute('aria-label'), q('#badgeBig .achn').textContent, !!q('#badgePin'), q('#badgeBig .ach').getBoundingClientRect().width]; }""")
+    exp_of = st(ac, "(() => { const s = BADGES.filter((x) => x.s === 'workouts'); return s.filter((x) => state.badges[x.id]).length + ' of ' + s.length + ' in the series'; })()")
+    check(si[0] == st(ac, "rarName(rarOf(badgeById('w300')))") and si[1] == exp_of and si[2] == 10 and si[3] == "Workouts" and si[4] == "Workouts" and si[5] and si[6] >= 280, f"an open achievement: the card big with its name, how rare, how far in the series, and the series to tap ({si})"); shot(ac, "075_sheet")
+    ac.locator('.sheet #badgeSeries button').nth(7).click(); ac.wait_for_timeout(300)
+    check(ac.locator(".sheet #badgeBig .ach.off").count() == 1 and "400" in ac.locator(".sheet #badgeProg").inner_text() and ac.locator(".sheet #badgePin").count() == 0, "a locked one in the series opens face down with how far you are, and nothing to show on the profile"); shot(ac, "075_sheet_locked")
+    pn = ac.evaluate("""() => { closeModal(); state.settings.showBadges = []; const got = topBadges().map((b) => b.id), o = []; for (const id of got.slice(3, 7)) { A.badgeInfo({ id }); document.querySelector('.sheet #badgePin').click(); o.push(state.settings.showBadges.slice()); }
+      A.badgeInfo({ id: got[6] }); const t = document.querySelector('.sheet #badgePin').textContent; document.querySelector('.sheet #badgePin').click(); o.push(state.settings.showBadges.slice()); closeModal(); return [o, t, got.slice(3, 7)]; }""")
+    g = pn[2]
+    check(pn[0] == [[g[0]], [g[0], g[1]], [g[0], g[1], g[2]], [g[1], g[2], g[3]], [g[1], g[2]]] and pn[1] == "Remove from your profile", f"Show on your profile: up to three, a fourth takes the oldest one's place, and the same button takes it off ({pn[0]})")
+    ac.evaluate("() => { ui.stack = []; ui.profTab = 'profile'; tab('profile'); }"); ac.wait_for_timeout(500)
+    fan = ac.evaluate("""() => { const k = [...document.querySelectorAll('#showcase .kpst')]; return [k.map((e) => e.dataset.id), k.map((e) => getComputedStyle(e).transform !== 'none'), k.every((e) => e.querySelector('.ach .achn')), document.querySelectorAll('#profBadgeStack .bst .ach').length]; }""")
+    check(fan[0] == g[1:3] and fan[1] == [True, True] and fan[2] and fan[3] == 5, f"the showcase shows your choice as cards in a fan with their names, and the stack under your name is five small cards ({fan})"); shot(ac, "075_profile")
+    ac.evaluate("() => { state.settings.theme = 'light'; applyTheme(); ui.stack = []; tab('profile'); A.openBadges(); A.badgeInfo({ id: 'v1000' }); }"); ac.wait_for_timeout(500); shot(ac, "075_light")
+    ac.evaluate("() => { closeModal(); state.settings.lang = 'da'; render(); }")
+    check(ac.locator('.kachip[data-k="r2"]').inner_text().strip() == "Episk" and ac.locator('.kachip[data-k="r0"]').inner_text().strip() == "Almindelig", "in Danish: Episk, Almindelig")
+    check(ace == [], f"no errors with the achievement cards ({ace[:2]})"); acc.close()
     b.close()
 
 srv.shutdown()
