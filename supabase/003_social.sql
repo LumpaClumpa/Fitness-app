@@ -18,8 +18,10 @@ create table if not exists public.members (
   board boolean not null default false,-- on the global boards (public profile with ranks shown)
   live jsonb,                          -- { day, start } while training
   split jsonb,                         -- the active split, when friends may see splits
+  profile jsonb,                       -- 0.77: the profile as a friend sees it (only what they chose; never body weight)
   updated_at timestamptz not null default now()
 );
+alter table public.members add column if not exists profile jsonb;
 create table if not exists public.friendships (
   a uuid not null references auth.users (id) on delete cascade,
   b uuid not null references auth.users (id) on delete cascade,
@@ -81,12 +83,12 @@ language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); e jsonb; d jsonb;
 begin
   if me is null then raise exception 'not signed in'; end if;
-  insert into public.members (user_id, card_id, username, name, w, total, since, st, rt, rd, score, lifts, board, live, split, updated_at)
+  insert into public.members (user_id, card_id, username, name, w, total, since, st, rt, rd, score, lifts, board, live, split, profile, updated_at)
   values (me, m->>'id', (select username from public.usernames where user_id = me), left(coalesce(m->>'name', ''), 40), coalesce((m->>'w')::int, 0), (m->>'all')::int,
     coalesce((m->>'since')::int, 2026), (m->>'st')::int, (m->>'rt')::int, (m->>'rd')::int, (m->>'score')::real, coalesce(m->'lifts', '{}'), coalesce((m->>'board')::boolean, false),
-    case when jsonb_typeof(m->'live') = 'object' then m->'live' end, case when jsonb_typeof(m->'split') = 'object' then m->'split' end, now())
+    case when jsonb_typeof(m->'live') = 'object' then m->'live' end, case when jsonb_typeof(m->'split') = 'object' then m->'split' end, case when jsonb_typeof(m->'profile') = 'object' and length((m->'profile')::text) < 20000 then m->'profile' end, now())
   on conflict (user_id) do update set card_id = excluded.card_id, username = excluded.username, name = excluded.name, w = excluded.w, total = excluded.total, since = excluded.since,
-    st = excluded.st, rt = excluded.rt, rd = excluded.rd, score = excluded.score, lifts = excluded.lifts, board = excluded.board, live = excluded.live, split = excluded.split, updated_at = now();
+    st = excluded.st, rt = excluded.rt, rd = excluded.rd, score = excluded.score, lifts = excluded.lifts, board = excluded.board, live = excluded.live, split = excluded.split, profile = excluded.profile, updated_at = now();
   for e in select * from jsonb_array_elements(coalesce(events, '[]')) loop
     insert into public.feed (user_id, key, kind, at, title, sub, rank, card)
     values (me, left(e->>'key', 80), e->>'kind', (e->>'at')::bigint, left(coalesce(e->>'title', ''), 80), left(coalesce(e->>'sub', ''), 120), e->'rank', (e->>'card')::int)
@@ -108,7 +110,7 @@ begin
   if me is null then raise exception 'not signed in'; end if;
   select coalesce(array_agg(f), '{}') into fr from public.k_friends(me) f;
   res := jsonb_build_object(
-    'friends', coalesce((select jsonb_agg(public.k_card(m)) from public.members m where m.user_id = any(fr)), '[]'),
+    'friends', coalesce((select jsonb_agg(public.k_card(m) || jsonb_build_object('profile', m.profile)) from public.members m where m.user_id = any(fr)), '[]'),
     'requests', coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'from', public.k_card(m), 'at', (extract(epoch from r.at) * 1000)::bigint))
       from public.friend_requests r join public.members m on m.user_id = r.from_id where r.to_id = me), '[]'),
     'duels', coalesce((select jsonb_agg(jsonb_build_object('id', d.id, 'kind', d.kind, 'lift', d.lift, 'len', d.len, 'start', coalesce(d.start, (extract(epoch from d.at) * 1000)::bigint),

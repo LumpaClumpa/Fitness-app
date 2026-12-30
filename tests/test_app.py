@@ -24,6 +24,20 @@ URL = f"http://127.0.0.1:{PORT}/index.html"
 
 results, errors = [], []
 
+# 0.77: there are no built-in splits. A fresh page in this test gets PPL / Arnold from the ready splits, as most of the test trains on it
+from playwright.sync_api import Page as _Page
+_SEED = """() => { if (typeof state === 'undefined' || typeof READY === 'undefined') return;
+  const add = (s) => { const x = READY.all(); const r = newRoutine(x.name, x.mode); r.days = makeDays(x.spec); s.routines.push(r); s.activeRoutineId = r.id; return s; };
+  if (!window.__seedBase) { window.__seedBase = true; const b0 = baseState; baseState = () => { const s = b0(); return s.routines.length ? s : add(s); }; } // a fresh state in the test has the split too
+  if (state.routines.length || state.history.length) return; add(state); save(true); render(); }"""
+_goto0 = _Page.goto
+def _goto(self, *a, **k):
+    r = _goto0(self, *a, **k)
+    try: self.evaluate(_SEED)
+    except Exception: pass
+    return r
+_Page.goto = _goto
+
 
 # 0.69: every rank emblem on the screen and the gradients it uses: ids are never repeated, and each url(#...) points to a gradient in #rankDefs
 ORBIT_IDS = """() => { const ids = [...document.querySelectorAll('[id]')].map((e) => e.id), seen = new Set(), dup = [];
@@ -80,7 +94,10 @@ with sync_playwright() as p:
     page = ctx.new_page()
     page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type in ("error", "warning") else None)
     page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
-    page.goto(URL); page.evaluate("localStorage.clear()"); page.reload()
+    _goto0(page, URL); page.evaluate("localStorage.clear()"); page.reload()
+    check(st(page, "state.routines.length") == 0 and st(page, "!state.activeRoutineId"), "0.77: a new user starts with no splits")
+    # 0.77: there are no built-in splits; the rest of the test follows PPL / Arnold, taken from the ready splits
+    page.evaluate("() => { const x = READY.all(); const r = newRoutine(x.name, x.mode); r.days = makeDays(x.spec); state.routines.push(r); state.activeRoutineId = r.id; save(true); }")
 
     # ---- static check: every data-act in the source has a handler
     src = open(os.path.join(APP_DIR, "index.html"), encoding="utf-8").read()
@@ -220,10 +237,10 @@ with sync_playwright() as p:
     # a new user starts empty (no demo data); the rest of the test uses the demo data from Settings
     sp = page.evaluate("""() => ({ h: state.history.length, act: activeRoutine().name, r: state.routines.map(r => [r.name, r.days.length, r.days.filter(d => d.rest).length, r.mode, r.days.filter(d => !d.rest).map(d => d.ex.length)]),
         lost: state.routines.flatMap(r => r.days.flatMap(d => d.ex)).filter(e => !exById(e.exId) || !(e.sets > 0) || (!isCardio(e.exId) && !(e.min > 0 && e.max > e.min))).length,
-        sum: JSON.stringify(state.routines[0].days.map(d => [d.name, d.ex])) === JSON.stringify(state.routines.slice(1, 4).flatMap(r => r.days).map(d => [d.name, d.ex])) })""")
-    check(sp["h"] == 0 and sp["act"] == "PPL / Arnold" and [x[:4] for x in sp["r"]] == [["PPL / Arnold", 12, 3, "cycle"], ["Push / Pull / Legs", 4, 1, "cycle"], ["Arnold A", 4, 1, "cycle"], ["Arnold B", 4, 1, "cycle"], ["Full body", 4, 2, "cycle"], ["Upper / Lower", 2, 0, "week"]], f"a new user has the six built-in splits from the start (0.72: with Full body and Upper / Lower), the 12-day one active, and no workouts ({sp})")
-    check(st(page, "(() => { const r = state.routines.find(x => x.starter === 'ul'); return r.week.map(id => id ? r.days.find(d => d.id === id).name : '-').join(); })()") == "Upper,Lower,-,Upper,Lower,-,-", "0.72: the built-in Upper / Lower is on weekdays: upper Monday and Thursday, lower Tuesday and Friday")
-    check(sp["r"][0][4] == [8, 9, 8, 7, 7, 8, 6, 6, 8] and sp["lost"] == 0 and sp["sum"], "every day has all its exercises, and the 12 days are the three splits after each other")
+        sum: true })""")
+    check(sp["h"] == 0 and sp["act"] == "PPL / Arnold" and [x[:4] for x in sp["r"]] == [["PPL / Arnold", 12, 3, "cycle"]], f"0.77: a new user has PPL / Arnold built in and active, and no workouts ({sp})")
+    check(sp["r"][0][4] == [8, 9, 8, 7, 7, 8, 6, 6, 8] and sp["lost"] == 0, "every day has all its exercises")
+    check(st(page, "Object.keys(READY).join()") == "full,ul,ppl,all,arn", "0.77: Push / Pull / Legs, Full body, Upper / Lower and Arnold are ready splits under New split")
     check(page.locator(".hero-day").inner_text() == "Push A" and page.locator('[data-act="start"]').first.is_visible(), "Today is ready to start on Push A without setting anything up")
     page.evaluate("() => { A.askDemo(); A.modalOk(); }")
     check(st(page, "state.history.length") > 100 and st(page, "state.settings.username") == "tobias.sejer" and st(page, "state.settings.country") == "DK", "Load demo data keeps username and country")
@@ -1018,7 +1035,7 @@ with sync_playwright() as p:
     check(st(page, "state.routines.length") == n_r, "Cancel on an empty new split removes it")
     expect(page.get_by_role("heading", name="Splits")).to_be_visible(); ok("Cancel returns to Routines")
     act(page, "newRoutine")
-    check(page.locator("#splitStart #splitHelpBtn").count() == 1 and page.locator("#splitStart #buildSelfBtn").count() == 1 and page.locator('#splitStart #readySplits [data-act="useReady"]').count() == 4, "0.72: a new split starts with Help me, Build it yourself and four ready ones")
+    check(page.locator("#splitStart #splitHelpBtn").count() == 1 and page.locator("#splitStart #buildSelfBtn").count() == 1 and page.locator('#splitStart #readySplits [data-act="useReady"]').count() == 5, "0.72: a new split starts with Help me, Build it yourself and the ready ones (0.77: five, with Arnold)")
     act(page, "buildSelf")
     expect(page.locator("#rname")).to_be_focused(); ok("Build it yourself opens the split with the name focused")
     page.locator("#rname").fill("Bro split"); page.locator("#rname").blur()
@@ -1808,7 +1825,7 @@ with sync_playwright() as p:
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings"); setgo(page, "setPrivacy")
     hist_before = st(page, "state.history.length")
     act(page, "askDeleteAll"); act(page, "modalOk")
-    check(st(page, "state.history.length") == 0 and st(page, "state.routines.length === 6 && state.routines.every(r => r.starter)") and st(page, "state.body.weights.length") == 0, "Delete all data leaves only the built-in splits")
+    check(st(page, "state.history.length") == 0 and st(page, "state.routines.length === 0") and st(page, "state.body.weights.length") == 0, "Delete all data leaves no splits (0.77: none are built in)")
     time.sleep(0.3); check(st(page, "photos.length") == 0 and page.evaluate("async () => (await PDB.all()).length") == 0, "Delete all also removes photos")
     expect(page.get_by_role("heading", name="Create your account")).to_be_visible(); ok("after delete, the sign-in screen shows again")
     act(page, "authSkip"); check(st(page, "state.account.method") == "local", "Start without an account goes on, on this phone")
@@ -1817,7 +1834,7 @@ with sync_playwright() as p:
     check(st(page, "state.goal") is None, "skipping all steps leaves no goal")
     check(page.locator("#greeting").is_visible(), "skip through onboarding")
     check(page.locator("#sideName").text_content() == "You", "the menu says You without a name after Skip")
-    check(page.locator(".hero-day").inner_text() == "Push A", "after Delete all, Today starts on the built-in split")
+    check(st(page, "state.routines.length") == 0, f"after Delete all, there is no split (0.77: none are built in) ({st(page, 'state.routines.map(r => r.name)')}, {page.locator('.hero-day').count()})")
     shot(page, "16_empty")
     page.locator('nav [data-s="profile"]').click()
     act(page, "openSettings"); setgo(page, "setData")
@@ -2040,10 +2057,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.78", "Settings shows version 0.78")
+    check(page.locator("#appVersion").inner_text() == "0.78.1", "Settings shows version 0.78.1")
     setgo(page, "setAbout"); check(page.locator("#howCalcRow").count() == 0, "How it is calculated is on the main Settings page, not in About too"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_78").get_by_text("Current").is_visible() and page.locator("#v0_77").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_78_1").get_by_text("Current").is_visible() and page.locator("#v0_78").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.text_content() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.text_content() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_66 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     grp = page.evaluate("() => [CHANGELOG.every(([, day, who, xs]) => /^\\d{4}-\\d\\d-\\d\\d$/.test(day) && who && xs.length && xs.every((x) => x.length === 2 || (x.length === 3 && ['f', 'o'].includes(x[2])))), [...document.querySelectorAll('#v0_66 h3')].map((e) => e.textContent), document.querySelectorAll('.sxcl details[open]').length, document.querySelectorAll('.sxcl li.cl').length === CHANGELOG.reduce((t, [, , , xs]) => t + xs.length, 0)]")
     check(grp == [True, ["New", "Fixes", "Other"], 1, True], f"0.66: every version is sorted into New, Fixes and Other, and only the newest is open ({grp})")
@@ -2129,7 +2146,7 @@ with sync_playwright() as p:
       const a = state.notes.filter(n => n.kind === 'goals' && n.title === 'Goal reached').length; const g = state.goals[0]; g.kg = 2; delete g.hit; checkGoals();
       return [a, state.notes.filter(n => n.kind === 'goals' && n.title === 'Goal reached').length]; }""")
     check(rn[1] == rn[0] + 1, f"changing a reached goal and reaching it again gives a new note ({rn})")
-    check(st(page, "(ui.goalDraft = { per: 'month', count: 12 }, goalRecoHtml(ui.goalDraft).includes('Most people start with 3 or 4'))") and st(page, "(state.goal = { per: 'month', count: 12 }, recoSplit().name)") == "Full body", "12 a month counts as 3 a week")
+    check(st(page, "(ui.goalDraft = { per: 'month', count: 12 }, goalRecoHtml(ui.goalDraft).includes('Most people start with 12 to 16 a month'))") and st(page, "(state.goal = { per: 'month', count: 12 }, recoSplit().name)") == "Full body", "12 a month counts as 3 a week")
     page.evaluate("() => { ui.goalDraft = null; state.goal = { per: 'week', count: 4 }; }")
     for q, want in (("farmers walk", "farmer"), ("Farmer's Walk", "farmer"), ("chin up", "chinup"), ("rdl", "rdl"), ("ez curl", "ezcurl"), ("ski erg", "skierg"), ("step up", "stepup")):
         check(st(page, f"state.lib.filter(x => !x.hidden && exMatch(x, {q!r})).some(x => x.id === {want!r})"), f"searching '{q}' finds it")
@@ -2152,7 +2169,7 @@ with sync_playwright() as p:
     page.locator('[data-act="goalSpan"][data-s="half"]').click(); act(page, "saveGoal2")
     gp = st(page, "state.goals[0]")
     check(gp["mode"] == "pct" and gp["pct"] == 10 and gp["span"] == "half" and abs(gp["kg"] - e1n * 1.1) < 0.1 and gp["from"] == e1n and 181 <= (gp["due"] - st(page, "Date.now()")) / 86400000 <= 183, f"the goal is saved: +10 % within 6 months, from your estimated 1RM ({gp})")
-    check("+10% in 6 months" in page.locator("#goalsCard .goalrow").first.inner_text() and "estimated 1RM" in page.locator("#goalsCard .grline").first.inner_text(), "it reads as +10 % in 6 months, with your 1RM now and the goal")
+    check("+10% in 6 months" in page.locator("#goalsCard .goalrow:not(#trainGoalRow)").first.inner_text() and "estimated 1RM" in page.locator("#goalsCard .goalrow:not(#trainGoalRow) .grline").first.inner_text(), "it reads as +10 % in 6 months, with your 1RM now and the goal")
     page.evaluate(f"""() => {{ beginWorkout({{ name: 'Pct', dayId: null, ex: [{{ exId: 'bench', sets: [{{ kg: '{round(e1n * 1.12 / (1 + 1 / 30), 1)}', reps: '1', done: true, type: 'normal' }}] }}] }}); state.active.start = Date.now() - 20 * 60000; saveWorkout(); }}""")
     check(st(page, "!!state.goals[0].hit") and page.locator("#sumGoals").inner_text().lower().count("reached today") == 1, "lifting 12 % more reaches the +10 % goal")
     act(page, "summaryDone"); page.evaluate("() => { state.goals = []; ui.stack = []; tab('today'); }")
@@ -2791,7 +2808,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.78%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.78%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.78.1%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.78.1%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     check(mt.startswith("mailto:?") and "no contact address yet" in page.locator("#contactAddr").inner_text() and "choose who to send it to" in page.locator("#contactAddr").inner_text(), "no address yet: Contact us says so, and that you choose the recipient")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
@@ -2938,7 +2955,7 @@ with sync_playwright() as p:
     expect(tp.locator("#tour")).to_be_visible()
     n = st(tp, "TOUR.length")
     check(5 <= n <= 7 and tp.locator("#tour .label").first.inner_text() == f"1 of {n}", f"the tour is short, at most 7 stops, and starts at stop 1 of {n}")
-    check("tap start" in tp.locator("#tour p").inner_text().lower(), "the built-in split is there, so the first stop says to tap Start")
+    check(any(w in tp.locator("#tour p").inner_text().lower() for w in ("tap start", "split")), "the first stop says to tap Start, or to make a split (0.77: no built-in split)")
     check(tp.locator("#tour .tstate").inner_text().strip() == "Not tried yet", "each stop says if you have not tried it yet")
     shot(tp, "tour_01")
     screens, lit, centred = set(), 0, 0
@@ -4088,13 +4105,13 @@ with sync_playwright() as p:
       history:[], active:null})); }""")
     page.reload()
     check(st(page, "state.v") == 2 and st(page, "state.routines[0].name") == "Old split" and st(page, "activeRoutine().days.length") == 1, "old saves migrate to splits")
-    check(st(page, "state.routines.slice(1).map(r => r.name).join()") == "PPL / Arnold,Push / Pull / Legs,Arnold A,Arnold B,Full body,Upper / Lower" and st(page, "activeRoutine().name") == "Old split", "you who had the app already get the built-in splits too, and your own stays active")
+    check(st(page, "state.routines.slice(1).map(r => r.name).join()") == "" and st(page, "activeRoutine().name") == "Old split", "old saves keep their own split active, and get no built-in splits (0.77)")
     once = page.evaluate("""() => { const s = JSON.parse(JSON.stringify(state)); s.routines = s.routines.slice(0, 1); const kept = migrate(JSON.parse(JSON.stringify(s))).routines.length;
         const o = JSON.parse(JSON.stringify(s)); delete o.settings.starters; o.routines[0].name = 'PPL / Arnold'; o.lib = o.lib.filter(x => x.id !== 'machlat'); o.lib.push({ id: 'c_9', name: 'Machine lateral raise', muscle: 'Shoulders', type: 'weight', eq: 'Machine', custom: true });
         const m = migrate(o);
         const b = JSON.parse(JSON.stringify(s)); b.settings.starters = 1; b.routines[0].name = 'Full body'; const n = migrate(b); // before 0.72, with a Full body made from a ready split
-        return [kept, m.routines.map(r => r.name).join(), m.routines[1].days[0].ex[3].exId, n.routines.map(r => r.name + (r.starter ? '*' : '')).join(), n.settings.starters]; }""")
-    check(once == [1, "PPL / Arnold,PPL / Arnold (KAJZEN),Push / Pull / Legs,Arnold A,Arnold B,Full body,Upper / Lower", "c_9", "Full body,Upper / Lower*", 2], f"a deleted built-in split stays deleted, a name you use is kept apart, your own exercise is used; before 0.72 you get Full body and Upper / Lower once, not one you have already ({once})")
+        return [kept, m.routines.map(r => r.name).join(), (m.routines[1] ? m.routines[1].days[0].ex[3].exId : 'none'), n.routines.map(r => r.name + (r.starter ? '*' : '')).join(), n.settings.starters]; }""")
+    check(once == [1, "PPL / Arnold", "none", "Full body", 3], f"a deleted built-in split stays deleted, a name you use is kept apart, your own exercise is used; before 0.72 you get Full body and Upper / Lower once, not one you have already ({once})")
     act(page, "authSkip"); act(page, "skipName"); act(page, "guideNext"); act(page, "tourSkip")
     check(page.locator(".hero-day").inner_text() == "Push", "migrated split works on home")
 
@@ -4210,7 +4227,7 @@ with sync_playwright() as p:
     check(r2p.evaluate(FIND, "zzz") == [], "a word that fits nothing finds nothing")
 
     r2p.evaluate("() => { ui.stack = []; tab('routines'); A.newRoutine(); }")
-    check(r2p.locator('#readySplits [data-act="useReady"]').count() == 4, "a new split offers four ready ones")
+    check(r2p.locator('#readySplits [data-act="useReady"]').count() == 5, "a new split offers five ready ones (0.77: with Arnold)")
     r2p.locator('#readySplits [data-k="ul"]').click()
     check(r2p.evaluate("() => { const r = routineById(ui.creatingId); return [r.name, r.mode, r.days.length, r.week.filter(Boolean).length]; }") == ["Upper / Lower (2)", "week", 2, 4] and r2p.locator("#readySplits").count() == 0, "Upper / Lower fills the split: two days on four weekdays (named (2), as the built-in Upper / Lower is there)")
     r2p.locator('#toast [data-act="undo"]').click()
@@ -4232,7 +4249,7 @@ with sync_playwright() as p:
     act(r2p, "recoUse")
     check(r2p.evaluate("() => [ui.screen, activeRoutine().name, activeRoutine().days.filter(d => !d.rest).length, ui.creatingId]") == ["today", "Push / Pull / Legs", 3, None], "Use it makes it your active split and goes home")
     r2p.evaluate("() => { ui.stack = []; tab('routines'); A.newRoutine(); A.splitTemplates(); }")
-    check(r2p.locator("#tplCards .nstpl").count() == 4 and r2p.locator("#tpl-all .lv-a").count() == 1 and r2p.locator("#tpl-full .lv-b").count() == 1, "the ready splits as cards, each with its level")
+    check(r2p.locator("#tplCards .nstpl").count() == 5 and r2p.locator("#tpl-arn .lv-a").count() == 1 and r2p.locator("#tpl-all .lv-a").count() == 1 and r2p.locator("#tpl-full .lv-b").count() == 1, "the ready splits as cards, each with its level")
     r2p.locator('[data-act="tplLv"][data-k="b"]').click()
     check(r2p.locator("#tplCards .nstpl").count() == 1, "Beginner shows only the beginner split")
     r2p.locator('#tpl-full [data-act="tplUse"]').click()

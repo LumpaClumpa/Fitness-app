@@ -2822,6 +2822,8 @@ html[data-theme="dark"] .spcard.t0{background:#FFFFFF;color:#000;--cm:#6E6E73;--
 html[data-theme="dark"] .spcard.t2{background:#1C1C1E;color:#fff;--cm:#A1A1A6;--cb:rgba(255,255,255,.12);box-shadow:0 -6px 20px rgba(0,0,0,.5),inset 0 0 0 1px #2C2C2E}
 html[data-theme="dark"] .spcard.t3{background:#636366;color:#fff;--cm:#E5E5EA;--cb:rgba(255,255,255,.16)}
 .spcard:active:not(:disabled){transform:scale(.985)}
+.spnew{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:190px;margin-top:12px;border-radius:22px;border:2px dashed rgba(127,127,127,.45);background:transparent;color:var(--fg);text-align:center;padding:0 24px;box-sizing:border-box}
+.spnew b{font-size:20px;font-weight:800}.spnew span{font-size:14px;color:var(--muted)}.spnew.first{margin-top:20px}
 .spcard .sptop{min-height:24px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
 .spcard .spmeta{font-size:13px;color:var(--cm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spbadge{height:24px;padding:0 10px;border-radius:12px;background:var(--cb,rgba(0,0,0,.08));font-size:12px;font-weight:700;display:flex;align-items:center;flex:none;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
@@ -5210,7 +5212,7 @@ const START_DAYS = [
   ['Legs C', ['pendulum', 2, 6, 8], ['hipthrust', 2, 6, 8], ['legext', 2, 13, 15], ['legcurl', 2, 9, 11], ['calf', 2, 9, 11], ['cableabd', 2, 23, 25], ['treadmill', 1, 0, 0], ['crunch', 3, 10, 12]],
   ['Rest']
 ];
-const STARTERS = [['all', 'PPL / Arnold', 0, 12], ['ppl', 'Push / Pull / Legs', 0, 4], ['arnA', 'Arnold A', 4, 8], ['arnB', 'Arnold B', 8, 12]];
+const STARTERS = []; // 0.77: no built-in splits: PPL / Arnold, Push / Pull / Legs, Arnold, Full body and Upper / Lower are ready splits under New split, and Splits starts with a Create a split card
 function addStarters(s) { // once for each person: a split you change or delete stays that way. Your own active split stays active
   const same = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9æøå]/g, '');
   const idOf = (id) => { if (s.lib.some((x) => x.id === id && !x.hidden)) return id; const b = LIB.find((x) => x.id === id), own = b && s.lib.find((x) => !x.hidden && same(x.name) === same(b.name)); return own ? own.id : id; }; // an exercise of your own with the same name is used instead
@@ -5222,14 +5224,16 @@ function addStarters(s) { // once for each person: a split you change or delete 
   });
   // 0.72: Full body and Upper / Lower, the same as the ready splits, so a beginner has a start in the wallet. Splits and their days always have English names.
   // You who have one of them already, made from a ready split, do not get it twice
-  if ((s.settings.starters || 0) < 2) STARTERS_2.forEach(([key, name, da, mode, spec]) => {
+  if (false) STARTERS_2.forEach(([key, name, da, mode, spec]) => { // 0.77: no longer added
     if (s.routines.some((x) => x.starter === key || same(x.name) === same(name) || same(x.name) === same(da))) return; // da: the name a ready split had in Danish before 0.72
     const r = newRoutine(name, mode);
     r.days = makeDays(spec()); r.days.forEach((d) => d.ex.forEach((e) => { e.exId = idOf(e.exId); }));
     if (mode === 'week') r.week = ulWeek(r.days);
     r.starter = key; s.routines.push(r);
   });
-  s.settings.starters = 2; return s;
+  // 0.77: the other built-in splits move to New split › ready splits. The one you follow stays
+  if ((s.settings.starters || 0) < 3) s.routines = s.routines.filter((r) => !(['all', 'ppl', 'arnA', 'arnB', 'full', 'ul'].includes(r.starter) && r.id !== s.activeRoutineId));
+  s.settings.starters = 3; return s;
 }
 const STARTERS_2 = [
   ['full', 'Full body', 'Hele kroppen', 'cycle', () => FULL_BODY],
@@ -5351,7 +5355,7 @@ function migrate(s) {
     s.lib.forEach((x) => { const b = LIB.find((l) => l.id === x.id); if (b) { x.muscle = b.muscle; x.type = b.type; x.eq = b.eq; } else { if (!MUSCLES.includes(x.muscle)) x.muscle = 'Other'; if (!x.type) x.type = 'weight'; if (!x.eq) x.eq = 'Other'; if (x.help) { x.help = cleanHelp(x.muscle, x.help); if (!x.help.length) delete x.help; } } });
     const nq = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9æøå]/g, ''); // "Farmer's Walk" and "Farmer’s Walk" are the same exercise
     LIB.forEach((b) => { if (!have.has(b.id) && !s.lib.some((x) => !x.hidden && nq(x.name) === nq(b.name))) s.lib.push({ ...b }); });
-    if ((s.settings.starters || 0) < 2) addStarters(s); // the built-in splits, also for you who had the app before 0.51 (and before 0.72: Full body, Upper / Lower)
+    if ((s.settings.starters || 0) < 3) addStarters(s); // the built-in splits, also for you who had the app before 0.51 (and before 0.72: Full body, Upper / Lower)
   }
   return s;
 }
@@ -5824,8 +5828,9 @@ function cardEtaHtml(g) {
 // what we suggest for a training goal: 3–4 a week (or 12–16 a month) for most people
 function goalRecoHtml(g) {
   const w = g.per === 'week' ? g.count : g.count / 4, sweet = w >= 2.8 && w <= 4.2;
-  const t = sweet ? L('Most people start with 3 or 4', 'De fleste starter med 3 eller 4')
-    : w < 2.8 ? L('A good start. 3–4 a week gets you stronger faster', 'En god start. 3–4 om ugen gør dig stærkere hurtigere')
+  const mo = g.per === 'month'; // 0.77: the numbers follow week or month
+  const t = sweet ? (mo ? L('Most people start with 12 to 16 a month', 'De fleste starter med 12 til 16 om måneden') : L('Most people start with 3 or 4 a week', 'De fleste starter med 3 eller 4 om ugen'))
+    : w < 2.8 ? (mo ? L('A good start. 12–16 a month gets you stronger faster', 'En god start. 12–16 om måneden gør dig stærkere hurtigere') : L('A good start. 3–4 a week gets you stronger faster', 'En god start. 3–4 om ugen gør dig stærkere hurtigere'))
       : L('For experienced lifters. Keep one or two rest days a week', 'Til øvede. Hold en eller to hviledage om ugen');
   return `<div class="goalreco" id="goalReco"><span>${t}</span></div>`;
 }
@@ -6041,10 +6046,17 @@ function vToday() {
   </main>${sideHtml()}${tabsHtml()}`;
 }
 // your own goals on Today: name, how far, a bar; tap one to edit it (the week goal lives in the streak)
+// 0.77: your training goal shows here too, as on your profile, so a goal you set in one place is in the other as well
+function trainGoalTile() {
+  const g = state.goal; if (!g || !g.count) return '';
+  const cur = goalPeriods().slice(-1)[0] || { n: 0 }, pc = Math.max(0, Math.min(1, cur.n / g.count));
+  return `<button class="tgoal" data-act="openGoal" id="todayTrainGoal"><span class="tgn">${esc(L(`${g.count} a ${g.per}`, `${g.count} om ${g.per === 'week' ? 'ugen' : 'måneden'}`))}</span><b>${fmtNum(cur.n)}/${fmtNum(g.count)}</b><span class="grbar" aria-hidden="true"><i style="width:${(pc * 100).toFixed(1)}%"></i></span></button>`;
+}
 function todayGoalsHtml() {
-  const gs = goalsList().filter((g) => !g.hit).slice(0, 2);
+  const tg = trainGoalTile(), gs = goalsList().filter((g) => !g.hit).slice(0, tg ? 1 : 2);
+  if (!gs.length && tg) return `<section class="tgoals" id="todayGoals" style="grid-template-columns:repeat(2,minmax(0,1fr))">${tg}<button class="tgoal add" id="todayGoalAdd" data-act="newGoal"><span>${L('Set your own goal', 'Sæt dit eget mål')}</span></button></section>`;
   if (!gs.length) return `<button class="tgoal add" id="todayGoalAdd" data-act="newGoal"><span>${L('Set your own goal', 'Sæt dit eget mål')}</span><span class="muted small">${L('Like 100 kg in bench press or a body weight', 'Fx 100 kg i bænkpres eller en kropsvægt')}</span></button>`;
-  return `<section class="tgoals" id="todayGoals" style="grid-template-columns:repeat(${gs.length},minmax(0,1fr))">${gs.map((g) => { const pc = goalPct(g);
+  return `<section class="tgoals" id="todayGoals" style="grid-template-columns:repeat(${gs.length + (tg ? 1 : 0)},minmax(0,1fr))">${tg}${gs.map((g) => { const pc = goalPct(g);
     return `<button class="tgoal" data-act="editGoal2" data-id="${esc(g.id)}"><span class="tgn">${esc(goalTitle(g))}</span><b>${Math.round(pc * 100)}%</b><span class="grbar" aria-hidden="true"><i style="width:${(pc * 100).toFixed(1)}%"></i></span></button>`; }).join('')}</section>`;
 }
 /* the side menu on Today: your streak, goal, rank and recaps, out of the way until you want them */
@@ -6391,9 +6403,10 @@ function vRoutines() {
     <h1 class="title sph1">${L('Splits', 'Splits')}</h1>
     ${n ? `<div class="spsub">${L('Tap a split to pull it out', 'Tryk på et split for at trække det ud')}</div>
     <section class="spwallet wallet" id="splitWallet" aria-label="${L('Your splits', 'Dine splits')}" style="height:${h}px">${cards}</section>
-    <div class="spbtns"><button class="spbtn" data-act="newRoutine" aria-label="${L('New split', 'Nyt split')}">+ ${L('New split', 'Nyt split')}</button></div>`
+    <button class="spnew" data-act="newRoutine" id="newSplitCard" aria-label="${L('New split', 'Nyt split')}"><b>+ ${L('Create a split', 'Lav et split')}</b></button>`
     : `<div class="spsub">${L('A split is the days you train, like Push, Pull and Legs.', 'Et split er de dage, du træner, fx Push, Pull og Legs.')}</div>
-    <div class="spbtns spempty"><button class="spbtn dark" data-act="newRoutine" id="emptyNewSplit">${L('Create your first split', 'Lav dit første split')}</button><button class="spbtn" data-act="importSplitClick" id="emptyImportSplit">${L('Import a split from a friend', 'Importér et split fra en ven')}</button></div>`}
+    <button class="spnew first" data-act="newRoutine" id="emptyNewSplit"><b>+ ${L('Create a split', 'Lav et split')}</b></button>
+    <div class="spbtns spempty"><button class="spbtn" data-act="importSplitClick" id="emptyImportSplit">${L('Import a split from a friend', 'Importér et split fra en ven')}</button></div>`}
   </main>${tabsHtml()}`;
 }
 // pull a split out of the wallet: the cards slide, nothing else is drawn again
@@ -6992,9 +7005,10 @@ function goalRowHtml(g, extra = '') {
     <span class="grbar" aria-hidden="true"><i style="width:${(pc * 100).toFixed(1)}%"></i></span><span class="grline">${esc(goalLine(g, v))}${extra}</span></button>`;
 }
 function goalsCardHtml() {
-  const gs = goalsList();
+  const gs = goalsList(), tg = state.goal && state.goal.count ? state.goal : null, cur = tg ? goalPeriods().slice(-1)[0] || { n: 0 } : null;
+  const trow = tg ? `<button class="goalrow" data-act="openGoal" id="trainGoalRow"><span class="grtop"><span class="grname">${esc(L('Training goal', 'Træningsmål'))}</span><span class="grpct">${fmtNum(cur.n)}/${fmtNum(tg.count)}</span></span><span class="grbar" aria-hidden="true"><i style="width:${(Math.max(0, Math.min(1, cur.n / tg.count)) * 100).toFixed(1)}%"></i></span><span class="grline">${esc(L(`${tg.count} a ${tg.per}`, `${tg.count} om ${tg.per === 'week' ? 'ugen' : 'måneden'}`))}</span></button>` : ''; // 0.77: the training goal is a goal too
   return `<section class="pcard" id="goalsCard"><div class="headrow"><h2 class="ph2">${L('Goals', 'Mål')}</h2><button class="link-muted" data-act="newGoal">${L('Add goal', 'Tilføj mål')}</button></div>
-    ${gs.length ? `<div class="goallist">${gs.map((g) => goalRowHtml(g)).join('')}</div>` : `<p class="muted small goalempty">${L('Set your own goal, like 100 kg in bench press or a body weight.', 'Sæt dit eget mål, fx 100 kg i bænkpres eller en kropsvægt.')}</p>`}</section>`;
+    ${gs.length || trow ? `<div class="goallist">${trow}${gs.map((g) => goalRowHtml(g)).join('')}</div>` : `<p class="muted small goalempty">${L('Set your own goal, like 100 kg in bench press or a body weight.', 'Sæt dit eget mål, fx 100 kg i bænkpres eller en kropsvægt.')}</p>`}</section>`;
 }
 // marks goals you have just reached, with a note; called after a workout, after logging your weight and when the day turns over
 function checkGoals() { numReset(); fixGoals(); // a goal or your weight may just have changed
@@ -7255,7 +7269,8 @@ const lbMe = (extra) => ({ name: state.settings.username ? '@' + state.settings.
 function lbPlace(list, key) { list.sort((a, b) => b[key] - a[key] || (a.you ? 1 : 0) - (b.you ? 1 : 0)); list.forEach((e, i) => (e.pos = i + 1)); return list; }
 function lbServer(scope, key, me) { // the server's board, with you put in your place
   const b = NET.data.board && NET.data.board[scope] && NET.data.board[scope][key]; if (!b) return null;
-  const entries = (b.entries || []).map((e) => ({ ...e })), mine = me ? { ...me, ...(b.me || {}) } : null;
+  let mine = me ? { ...me, ...(b.me || {}) } : null;
+  const entries = (b.entries || []).map((e) => { if (e.you && mine) { Object.assign(mine, { pos: e.pos }); return mine; } return { ...e }; }); // 0.76: you are one row, the same one as your own card (no second you)
   return { entries: mine && scope === 'friends' && !entries.some((e) => e.you) ? lbPlace([...entries, mine], key === 'streak' ? 'n' : 'score') : entries, me: mine, total: b.total || entries.length, preview: !mine || !mine.pos };
 }
 function leaderboard(scope, lift) {
@@ -7379,6 +7394,7 @@ function vArena() { // the streak and the recaps are in the menu on Today, achie
     <header class="arhead"><h1 class="title">Arena</h1><div class="arsub">${L('Ranks, leaderboard and friends', 'Ranks, rangliste og venner')}</div></header>
     ${rankSectionHtml()}
     ${arPeopleHtml()}
+    <section class="list arlist" id="arTogether"><h2 class="arh2">${L('Together', 'Sammen')}</h2><button class="arfrow arto" data-act="openDuelNew" id="arGoDuel"><span class="arfm"><b>${L('Challenge a friend', 'Udfordr en ven')}</b><span>${L('An attendance or strength duel for a week or a month', 'En fremmøde- eller styrkeduel på en uge eller en måned')}</span></span>${ICON.next}</button></section>
   </main>${tabsHtml()}`;
 }
 /* 0.78: the Arena's leaderboard, one list with one kind of row whichever you pick: Friends or Global, by Rank or Streak. The top three and you,
@@ -7437,6 +7453,9 @@ function vFriends() {
     ${friendsTogetherHtml()}
   </main>${tabsHtml()}`;
 }
+// the search results under Friends (0.77: drawn the same way when the page is drawn again)
+const foundHtml = (F, q) => (F.length ? F.map((x) => `<div class="frfound"><span><b>@${esc(x.user)}</b>${x.name ? ' · ' + esc(x.name) : ''}</span><button class="arbtn dark sm" data-act="friendAsk" data-u="${esc(x.user)}">${L('Add', 'Tilføj')}</button></div>`).join('')
+  : esc(L(`No one called @${q}`, `Ingen hedder @${q}`)));
 /* ---------- Friends together (0.73): duels, the feed, requests, training together and copying a split ----------
    Everything here needs other people, so it runs on the server. NET is the one place the server plugs in; the screens are drawn from
    NET.data already, and while NET.live is false every action that would send something says so and sends nothing. No example people:
@@ -10094,7 +10113,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.78';
+const FAQ_VERSION = '0.78.1';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -10476,7 +10495,8 @@ const READY = {
   full: () => ({ name: 'Full body', mode: 'cycle', spec: FULL_BODY, sub: L('2 to 3 a week, every muscle each time', '2 til 3 om ugen, hver muskel hver gang') }),
   ul: () => ({ name: 'Upper / Lower', mode: 'week', spec: UPPER_LOWER, week: ulWeek, sub: L('4 a week, on set weekdays', '4 om ugen, på faste ugedage') }),
   ppl: () => ({ name: 'Push / Pull / Legs', mode: 'cycle', spec: [...PPL.slice(0, 3), ['Rest']], sub: L('5 to 6 a week, each muscle about twice', '5 til 6 om ugen, hver muskel cirka to gange') }),
-  all: () => ({ name: 'PPL / Arnold', mode: 'cycle', spec: START_DAYS, sub: L('12 days: push, pull, legs and two Arnold rounds', '12 dage: push, pull, legs og to runder Arnold') })
+  all: () => ({ name: 'PPL / Arnold', mode: 'cycle', spec: START_DAYS, sub: L('12 days: push, pull, legs and two Arnold rounds', '12 dage: push, pull, legs og to runder Arnold') }),
+  arn: () => ({ name: 'Arnold', mode: 'cycle', spec: START_DAYS.slice(4, 12), sub: L('8 days: chest and back, arms and shoulders, legs, twice', '8 dage: bryst og ryg, arme og skuldre, ben, to gange') }) // 0.77
 };
 function recoSplit() {
   const g = state.goal, w = !g ? 3 : g.per === 'week' ? g.count : g.count / 4;
@@ -10496,7 +10516,7 @@ function recoCardHtml() {
 /* ---- A new split (0.72): help me or build it yourself, the ready splits as cards, a calendar of the schedule, days from a template,
    what the split misses, simple or advanced days, and a picker with equipment, recently used and copy a day ---- */
 const LEVELS = { b: () => L('Beginner', 'Begynder'), i: () => L('Intermediate', 'Øvet'), a: () => L('Advanced', 'Avanceret') };
-const READY_LV = { full: 'b', ul: 'i', ppl: 'i', all: 'a' };
+const READY_LV = { full: 'b', ul: 'i', ppl: 'i', all: 'a', arn: 'a' };
 const lvTag = (k) => `<span class="nslv lv-${k}">${LEVELS[k]()}</span>`;
 // a split as it would be made from a spec, without saving anything: for the calendar, the sets per muscle and the cards
 const specSplit = (x) => { const days = makeDays(x.spec); return { mode: x.mode, days, next: 0, week: x.week ? x.week(days) : [null, null, null, null, null, null, null] }; };
@@ -10688,7 +10708,7 @@ function vTourIntro() {
     ${ph < 3 ? cardGuideHtml() : ''}
     <p class="obhint obfind" id="guideFind">${L('See it again under Settings › Setup.', 'Se det igen under Indstillinger › Opsætning.')}</p>
     <section class="obstops" aria-labelledby="tourListT"><h2 id="tourListT">${L('Stops on the tour', 'Stop på rundvisningen')}</h2><ol id="tourList">${TOUR.map((st, i) => `<li class="row tchip"><b>${i + 1}</b><span>${esc(L(...st.t))}</span></li>`).join('')}</ol></section>
-    <section class="obfoot obstick">${ph < 3 ? `<button class="btn${state.routines.length ? ' obg1' : ''}" data-act="guideNext" id="guideNext">${L('Continue', 'Fortsæt')}</button>${state.routines.length ? `<button class="btn obg2" data-act="tourSkip" id="startTraining">${L('Start training', 'Start med at træne')}</button><button class="btn-quiet obg2" data-act="tourStart">${L('Take the tour', 'Tag rundvisningen')}</button>` : ''}` : `<button class="btn" data-act="tourStart">${L('Take the tour', 'Tag rundvisningen')}</button><button class="btn-quiet" data-act="tourSkip">${L('Skip for now', 'Spring over')}</button>`}</section></div>
+    <section class="obfoot obstick">${ph < 3 ? `<button class="btn obg1" data-act="guideNext" id="guideNext">${L('Continue', 'Fortsæt')}</button>${true ? `<button class="btn obg2" data-act="tourSkip" id="startTraining">${L('Start training', 'Start med at træne')}</button><button class="btn-quiet obg2" data-act="tourStart">${L('Take the tour', 'Tag rundvisningen')}</button>` : ''}` : `<button class="btn" data-act="tourStart">${L('Take the tour', 'Tag rundvisningen')}</button><button class="btn-quiet" data-act="tourSkip">${L('Skip for now', 'Spring over')}</button>`}</section></div>
     ${ph < 3 ? '' : recoCardHtml()}
   </main>`;
 }
@@ -11010,7 +11030,9 @@ const NOTE_KINDS = {
   habit: { name: 'Training days', desc: 'On your usual training days', da: ['Træningsdage', 'På dine faste træningsdage'] },
   badges: { name: 'Achievements', desc: 'New achievements', da: ['Præstationer', 'Nye præstationer'] },
   goals: { name: 'Goals', desc: 'Weekly progress, and when you reach a goal', da: ['Mål', 'Ugentlig status, og når du når et mål'] },
-  friends: { name: 'Friends’ workouts', desc: 'When a friend starts or finishes a workout', da: ['Venners træninger', 'Når en ven starter eller afslutter en træning'] }
+  friends: { name: 'Friends’ workouts', desc: 'When a friend starts or finishes a workout', da: ['Venners træninger', 'Når en ven starter eller afslutter en træning'] },
+  requests: { name: 'Friend requests', desc: 'When someone wants to be your friend', da: ['Venneanmodninger', 'Når nogen vil være din ven'] },
+  duels: { name: 'Duels', desc: 'A challenge to you, and when a friend says yes or no to yours', da: ['Dueller', 'En udfordring til dig, og når en ven siger ja eller nej til din'] }
 };
 const notifyOn = (kind) => (state.settings.notify || {})[kind] !== false;
 function pushNote(n) {
@@ -11677,8 +11699,43 @@ function cardFromLink() {
   openCardCode(m[1]);
 }
 setTimeout(cardFromLink, 0); window.addEventListener('hashchange', cardFromLink);
+/* 0.77: a friend on the server shows their profile as they chose to share it, laid out as Profile › Preview › A friend. Every value is theirs, as text */
+function vFriendProfile(f) {
+  const v = f.profile || {}, first = fFirst(f), c = fcInfo(f), live = f.live;
+  const row = (k, val, more) => `<div class="arsh${more != null ? ' one' : ''}"><span>${esc(k)}</span><b>${esc(val)}</b>${more ? `<i>${L(`+ ${more} more`, `+ ${more} mere`)}</i>` : ''}</div>`;
+  const lockI = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 16, 1.8);
+  const B = (id) => BADGES.find((b) => b.id === id), rk = (t, div) => (Number.isInteger(t) && t >= 0 && t <= 6 ? { t, div: Number.isInteger(div) ? div : 1 } : null);
+  const rows = [];
+  if (v.stats) rows.push([L('Workouts this month', 'Træninger denne måned'), String(v.stats.month || 0)]);
+  if (v.best && rk(v.best.t, v.best.div)) rows.push([L('Best lift', 'Bedste løft'), `${exName(v.best.exId)}, ${rankName(rk(v.best.t, v.best.div))}`]);
+  if (v.split) rows.push(['Split', v.split.name, v.split.more || null]);
+  const style = v.style === 'other' ? (v.styleOther || styleName('other')) : styleName(v.style);
+  const tags = [style, v.gym, v.city, v.split && v.split.name].filter(Boolean);
+  const badges = (v.badges || []).map(B).filter(Boolean), shown = (v.show || []).map(B).filter(Boolean), ov = v.overall && rk(v.overall.t, v.overall.div);
+  const lift = v.lift && v.lift.id ? v.lift : null, lr = lift && rk(lift.t, lift.div);
+  const ranks = (v.ranks || []).filter((r) => rk(r.t, r.div));
+  return `<main class="screen tabbed ar arpub" id="friendCardPage">${arBar(backLabel(L('Friends', 'Venner')), `<button class="iconbtn armore" id="friendMore" data-act="friendMore" data-id="${esc(f.id)}" aria-label="${L('More', 'Mere')}">${svg('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', 22, 2.4)}</button>`, undefined, 'friends')}
+    <section class="kpub" id="pubCard">${fcFront(f)}${live ? `<span class="frlive" id="friendLive"><i></i>${esc(L(`Training now · ${live.day || ''}`, `Træner nu · ${live.day || ''}`))}</span>` : ''}</section>
+    <h2 class="arh2">${esc(L(`What ${first} shares`, `Det deler ${first}`))}</h2>${rows.map(([k, val, m]) => row(k, val, m)).join('')}
+    <div class="arlock">${lockI}<span>${esc(L(`${first} keeps their body weight to themselves`, `${first} holder sin kropsvægt for sig selv`))}</span></div>
+    <div class="fcacts" id="friendActs"><button class="arbtn dark" data-act="friendDuel" data-id="${esc(f.id)}">${L('Challenge', 'Udfordr')}</button><button class="arbtn" data-act="friendSplit" data-id="${esc(f.id)}">${L('Copy split', 'Kopiér split')}</button><button class="arbtn" data-act="friendTrain" data-id="${esc(f.id)}">${L('Train together', 'Træn sammen')}</button></div>
+    <section class="phead arabout" id="pubAbout">
+      <div class="pavrow"><span class="avatar big" aria-hidden="true">${esc((f.name || f.user || '?').charAt(0).toUpperCase())}</span>
+        <div class="pid"><div class="pname"><span class="pn">${esc(fcName(f))}</span>${v.country && /^[A-Z]{2}$/.test(v.country) ? flagSvg(v.country, 22) : ''}</div>${f.user ? `<div class="phandle">@${esc(f.user)}</div>` : ''}</div></div>
+      ${f.user ? rolesHtml(f.user, false) : ''}
+      ${v.bio ? `<p class="bio">${esc(v.bio)}</p>` : ''}
+      ${ov || badges.length ? `<div class="pbadges">${ov ? `<div class="pbtn" role="img" aria-label="${esc(L('Overall rank', 'Samlet rank') + ': ' + rankName(ov))}">${rankEmblem(ov, 30)}<span class="pbl">${esc(rankName(ov))}</span></div>` : ''}${badges.length ? `<div class="pbtn pbstack"><span class="bstack">${badges.map((b, i) => `<button class="bst" data-act="badgeInfo" data-id="${b.id}" style="z-index:${badges.length - i}" aria-label="${esc(badgeName(b))}">${stampFace(b, true, 44)}</button>`).join('')}</span><span class="pbl">${fmtNum(v.got || badges.length)}/${fmtNum(v.all || BADGES.length)}</span></div>` : ''}</div>` : ''}
+      ${tags.length ? `<p class="ptags">${tags.map((t, i) => `<span class="ptagi uw">${esc(t)}${i < tags.length - 1 ? '<span class="psep" aria-hidden="true">\u00a0–</span>' : ''}</span>`).join(' ')}</p>` : ''}</section>
+    ${shown.length || lift ? `<section class="kpshow" id="showcase"><div class="headrow"><h2 class="ph2">${L('Showcase', 'Fremhævet')}</h2></div><div class="kpshowb">${shown.length ? `<div class="kpshows">${shown.map((b) => `<button class="kpst" data-act="badgeInfo" data-id="${b.id}" aria-label="${esc(badgeName(b))}">${stampFace(b, true, 0, true)}</button>`).join('')}</div>` : ''}
+      ${lift ? `<div class="kpfav"><span class="kpfavr">${lr ? rankEmblem(lr, 40) : `<span class="kpfavn">${esc(exName(lift.id).charAt(0))}</span>`}</span><span class="kpfavm"><span class="kpk">${lift.strong ? L('Strongest exercise', 'Stærkeste øvelse') : L('Most trained exercise', 'Mest trænede øvelse')}</span><b>${esc(exName(lift.id))}</b><span>${[lr ? esc(rankName(lr)) : '', lift.kg ? esc(L(`best ${fmtNum(lift.kg)} kg`, `bedst ${fmtNum(lift.kg)} kg`)) : ''].filter(Boolean).join(' · ')}</span></span></div>` : ''}</div></section>` : ''}
+    ${v.stats ? `<section class="statstrip arstats" aria-label="${L('Numbers', 'Tal')}"><div><div class="stat-v">${fmtNum(v.stats.w || 0)}</div><div class="arnote2">${L('Workouts', 'Træninger')}</div></div><div><div class="stat-v">${fmtNum(v.stats.hours || 0)}</div><div class="arnote2">${L('Hours', 'Timer')}</div></div><div><div class="stat-v">${fmtNum(v.stats.friends || 0)}</div><div class="arnote2">${L('Friends', 'Venner')}</div></div></section>` : ''}
+    ${(v.recent || []).length ? `<section class="list arlist"><h2 class="arh2">${L('Recent workouts', 'Seneste træninger')}</h2>${v.recent.map((w) => `<div class="row"><span><span class="row-main" style="display:block">${esc(w.name)}</span><span class="sub">${esc(new Date(w.start).toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'short' }))}</span></span><span class="right">${fmtNum(w.n || 0)} ${L(w.n === 1 ? 'exercise' : 'exercises', w.n === 1 ? 'øvelse' : 'øvelser')}</span></div>`).join('')}</section>` : ''}
+    ${ranks.length ? `<section class="list arrl"><h2 class="arh2">${L('Best ranks', 'Bedste ranks')}</h2>${ranks.map((r) => { const R = rk(r.t, r.div); return `<div class="rank-row arrk"><span class="arrke">${rankEmblem(R, 40)}</span><span class="arrkt"><span class="arrkm"><b>${esc(exName(r.exId))}</b><span>${esc(rankName(R))}${r.set && r.set.reps ? ' · ' + esc(`${fmtNum(r.set.kg)} kg × ${r.set.reps}`) : ''}</span></span></span><span class="arrkbar"><i style="width:${(Math.max(0, Math.min(1, +r.p || 0)) * 100).toFixed(1)}%;background:${tierInk(R.t)}"></i></span></div>`; }).join('')}</section>` : ''}
+  </main>${arTabs('arena')}`;
+}
 function vFriendCard() {
   const f = friendCards().find((x) => x.id === ui.fcId) || ((p) => p && { t: Date.now(), ...p })(personOf(ui.fcId)); if (!f) { ui.screen = 'friends'; return vFriends(); }
+  const srv0 = personOf(f.id); if (srv0 && srv0.profile) return vFriendProfile({ ...f, ...srv0 }); // 0.78: the friend's profile, as they share it
   const c = fcInfo(f), p = personOf(f.id) || f, live = p.live, r = fRank(p), sp = (NET.data.splits || {})[f.id];
   const tile = (ic, v, k) => `<div class="frtile">${ic}<span class="arfm"><b>${esc(v)}</b><span>${esc(k)}</span></span></div>`;
   const traded = friendCards().some((x) => x.id === f.id);
@@ -12231,7 +12288,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '31 December 2026', da: '31. december 2026', v: '0.78' };
+const PRIVACY_UPDATED = { en: '31 December 2026', da: '31. december 2026', v: '0.78.1' };
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
     ['Without an account, everything you enter stays on this phone, and the app sends nothing to the developers or to anyone else. With an account, which you choose yourself, a copy of your training is kept on our server in the EU (Stockholm, Sweden), run by Supabase for us. You can also back up to your own server.', 'Uden en konto bliver alt, hvad du skriver, på denne telefon, og appen sender intet til udviklerne eller til andre. Med en konto, som du selv vælger, gemmes en kopi af din træning på vores server i EU (Stockholm, Sverige), som Supabase driver for os. Du kan også tage backup til din egen server.']]],
@@ -12260,7 +12317,7 @@ const PRIVACY = [
     ['Emails: we send you a link to confirm your email, and a link when you ask for a new password. Nothing else.', 'Mails: vi sender dig et link for at bekræfte din e-mail, og et link, når du beder om en ny adgangskode. Intet andet.'],
     ['How long: as long as you have the account. Settings › Account › Delete my account deletes the account and the copy on the server at once. Log out only removes the login from this phone.', 'Hvor længe: så længe du har kontoen. Indstillinger › Konto › Slet min konto sletter kontoen og kopien på serveren med det samme. Log ud fjerner kun login fra denne telefon.']]],
   ['Friends and the leaderboards', 'Venner og ranglisterne', [
-    ['Only with an account. Your friends see your card (name, username, punches, the year you started), and, as you choose in Settings › Privacy › What friends see, your workouts and streak, your ranks and your active split. While you train, they see the name of the day; while you train together with a friend, they also see which exercise and set you are on. They never see your weights or your body weight.', 'Kun med en konto. Dine venner ser dit kort (navn, brugernavn, klip, det år, du startede), og, som du vælger under Indstillinger › Privatliv › Hvad venner ser, dine træninger og din streak, dine ranks og dit aktive split. Mens du træner, ser de navnet på dagen; mens du træner sammen med en ven, ser de også, hvilken øvelse og hvilket sæt du er ved. De ser aldrig dine vægte eller din kropsvægt.'],
+    ['Only with an account. Your friends see your card (name, username, punches, the year you started) and your profile as you choose in Settings › Privacy › What friends see: your workouts and streak, bio, achievements, numbers, ranks, your active split, and your best weights only if you share lifts and records. While you train, they see the name of the day; while you train together with a friend, they also see which exercise and set you are on. They never see your body weight.', 'Kun med en konto. Dine venner ser dit kort (navn, brugernavn, klip, det år, du startede) og din profil, som du vælger under Indstillinger › Privatliv › Hvad venner ser: dine træninger og din streak, bio, præstationer, tal, ranks, dit aktive split og dine bedste vægte, kun hvis du deler løft og rekorder. Mens du træner, ser de navnet på dagen; mens du træner sammen med en ven, ser de også, hvilken øvelse og hvilket sæt du er ved. De ser aldrig din kropsvægt.'],
     ['The feed shows your friends the name of each workout and how many exercises it had, for 14 days. It is deleted from the server after 60 days.', 'Feedet viser dine venner navnet på hver træning og hvor mange øvelser den havde, i 14 dage. Det slettes fra serveren efter 60 dage.'],
     ['The global leaderboard shows your name and your rank to everyone logged in, but only when your profile is public and shows ranks. In a duel your friend sees how many days you trained, or in a strength duel only your percent, never the weights.', 'Den globale rangliste viser dit navn og din rank til alle, der er logget ind, men kun når din profil er offentlig og viser ranks. I en duel ser din ven, hvor mange dage du har trænet, eller i en styrkeduel kun din procent, aldrig vægtene.'],
     ['Others can find you by your username when they search. Friend requests, friendships, duels and reactions are kept on the server until you remove them or delete your account.', 'Andre kan finde dig på dit brugernavn, når de søger. Venneanmodninger, venskaber, dueller og reaktioner gemmes på serveren, til du fjerner dem eller sletter din konto.']]],
@@ -12296,8 +12353,21 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.78';
+const VERSION = '0.78.1';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.78.1', '2026-12-31', 'Tobias', [
+    ['Search results under Friends stay when the page is drawn again', 'Søgeresultaterne under Venner bliver stående, når siden tegnes igen', 'f'],
+    ['A notification when a friend challenges you, and when a friend says yes or no to your challenge (Settings › Notifications › Duels)', 'En notifikation, når en ven udfordrer dig, og når en ven siger ja eller nej til din udfordring (Indstillinger › Notifikationer › Dueller)'],
+    ['Challenge a friend is on the Arena too', 'Udfordr en ven står også på Arena'],
+    ['No built-in splits: PPL / Arnold, Push / Pull / Legs, Full body, Upper / Lower and the new Arnold are ready splits under Create a split. The built-in ones you do not follow are gone from Splits; the one you follow stays', 'Ingen indbyggede splits: PPL / Arnold, Push / Pull / Legs, Full body, Upper / Lower og det nye Arnold er færdige splits under Lav et split. De indbyggede, du ikke følger, er væk fra Splits; det, du følger, bliver', 'o'],
+    ['Splits ends with a dashed card, Create a split, in the same shape as your splits', 'Splits slutter med et stiplet kort, Lav et split, i samme form som dine splits'],
+    ['The training goal per month suggests 12 to 16 a month, not 3 or 4', 'Træningsmålet pr. måned foreslår 12 til 16 om måneden, ikke 3 eller 4', 'f'],
+    ['Your goals are the same on Today and on your profile: the training goal shows in both places, next to your own goals', 'Dine mål er de samme på I dag og på din profil: træningsmålet vises begge steder, ved siden af dine egne mål', 'f'],
+    ['A notification when someone sends you a friend request (Settings › Notifications › Friend requests)', 'En notifikation, når nogen sender dig en venneanmodning (Indstillinger › Notifikationer › Venneanmodninger)'],
+    ['The global streak board no longer says you need a rank for a place', 'Den globale streak-liste siger ikke længere, at du skal have en rank for at få en plads', 'f'],
+    ['A friend’s page is their profile, as they chose to share it: what they share, their achievements and showcase, numbers, recent workouts and best ranks', 'En vens side er deres profil, som de har valgt at dele den: hvad de deler, deres præstationer og fremhævede, tal, seneste træninger og bedste ranks'],
+    ['You were on the leaderboard twice among your friends; now you are there once', 'Du stod to gange på ranglisten blandt dine venner; nu står du der én gang', 'f'],
+    ['With friends on the server, Arena no longer asks you to trade cards to see them', 'Med venner på serveren beder Arena dig ikke længere om at bytte kort for at se dem', 'f']]],
   ['0.78', '2026-12-31', 'Tobias', [
     ['The Arena has one Leaderboard: Friends or Global, then Rank or Streak, and every row looks the same with the same size card', 'Arenaen har én rangliste: Venner eller Global, derefter Rank eller Streak, og alle rækker ser ens ud med kort i samme størrelse'],
     ['See the whole leaderboard sits under the list and opens the board you are looking at. Your friends, duels and the feed are their own row below', 'Se hele ranglisten står under listen og åbner den rangliste, du kigger på. Dine venner, dueller og feedet har deres egen række nedenunder'],
@@ -15677,7 +15747,8 @@ const A = {
     const n = state.notes.find((x) => x.id === d.id); if (!n) return;
     if (n.act === 'openWorkout' && !state.history.some((w) => w.id === n.id)) { toast(L('That workout was deleted', 'Den træning er slettet')); return; }
     if (n.act === 'tabToday') { ui.stack = []; tab('today'); return; }
-    if (n.act && A[n.act]) A[n.act](n.act === 'openWorkout' ? { id: n.id } : n.act === 'openRecap' ? { p: n.p || 'week' } : n.act === 'openAn' ? { s: n.s } : n.act === 'openFriendCard' ? { id: n.fid } : {});
+    if (n.act === 'tabFriends') { ui.stack = []; tab('friends'); return; }
+    if (n.act && A[n.act]) A[n.act](n.act === 'openWorkout' ? { id: n.id } : n.act === 'openRecap' ? { p: n.p || 'week' } : n.act === 'openAn' ? { s: n.s } : n.act === 'openFriendCard' ? { id: n.fid } : n.act === 'openDuel' || n.act === 'duelInvite' ? { id: n.did } : {});
   },
   clearNotes() { confirmSheet({ title: L('Clear all notifications?', 'Ryd alle notifikationer?'), text: L('They are removed from this phone.', 'De fjernes fra denne telefon.'), ok: L('Clear all', 'Ryd alle'), danger: true, onOk: () => { state.notes = []; save(true); render(); } }); },
   toggleNotify(d) { const n = state.settings.notify = state.settings.notify || {}; n[d.k] = !notifyOn(d.k); save(true); render(); },
@@ -16989,7 +17060,23 @@ const Cloud = (() => {
     const split = r ? { name: r.name, mode: r.mode, days: r.days.map((d) => ({ name: d.name, rest: !!d.rest, ex: (d.ex || []).map((e) => { const st = Array.isArray(e.sets) ? e.sets : []; return { exId: e.exId, sets: st.length || e.sets || 3, min: (st[0] && st[0].min) || e.min || 8, max: (st[0] && st[0].max) || e.max || 12 }; }) })) } : null;
     return { id: cardId(), name: [...(s.name || '')].slice(0, 40).join(''), w: c.w, all: f.workouts ? c.total : null, since: c.since, st: f.workouts ? c.st.n : null,
       rt: f.ranks && c.rank ? c.rank.t : null, rd: f.ranks && c.rank ? c.rank.div : null, score: ranks ? sc('overall') : null, lifts, board: !pv.private && pv.show.ranks && !!ranks,
-      live: state.active ? { day: state.active.name || '', start: state.active.start, ...(myTogetherLine() || {}) } : null, split };
+      live: state.active ? { day: state.active.name || '', start: state.active.start, ...(myTogetherLine() || {}) } : null, split, profile: friendView() };
+  }
+  /* 0.77: your profile as a friend sees it (the same as Profile › Preview › A friend), worked out here and sent as plain values.
+     Only what Settings › Privacy › What friends see allows; never your body weight. */
+  function friendView() {
+    const s = state.settings, f = privacy().friends, H = state.history, ok = (k) => !!f[k];
+    const ranked = rankReady() ? rankAll().filter((x) => !x.none).sort((a, b) => b.score - a.score) : [];
+    const ar = activeRoutine(), v = { v: 1, country: s.country || '', gym: s.gym || '', city: s.city || '', style: s.style || '', styleOther: s.styleOther || '' };
+    if (ok('workouts')) { v.bio = String(s.bio || '').slice(0, 150); v.recent = H.slice(-5).reverse().map((w) => ({ name: String(w.name || '').slice(0, 60), start: w.start, n: w.ex.length })); }
+    if (ok('workouts') && ok('splits') && ar) v.split = { name: ar.name, more: state.routines.length - 1 };
+    if (ok('stats')) v.stats = { month: H.filter((w) => w.start >= monthKey(Date.now())).length, w: H.length, hours: Math.round(H.reduce((t, w) => t + durOf(w), 0) / 3600000), friends: people().length };
+    if (ok('ranks') && ok('lifts') && ranked[0]) v.best = { exId: ranked[0].exId, t: ranked[0].t, div: ranked[0].div };
+    if (ok('badges')) { syncBadges(); v.badges = topBadges().slice(0, 5).map((b) => b.id); v.got = topBadges().length; v.all = BADGES.length; v.show = shownBadges().map((b) => b.id); }
+    if (ok('lifts')) { const l = showLift(); if (l) { const r = ok('ranks') && RANK_STD[l.id] && rankReady() ? rankOf(l.id) : null; v.lift = { id: l.id, strong: !!l.strong, kg: liftBest(l.id) || 0, t: r && !r.none ? r.t : null, div: r && !r.none ? r.div : null }; } }
+    if (ok('ranks')) { const o = rankReady() ? overallRank(rankAll()) : null; if (o && o.t != null) v.overall = { t: o.t, div: o.div };
+      v.ranks = ranked.slice(0, 3).map((r) => ({ exId: r.exId, t: r.t, div: r.div, p: Math.round((r.p || 0) * 100) / 100, set: ok('lifts') && r.best && r.best.set ? { kg: r.best.set.kg || 0, reps: r.best.set.reps || 0 } : null })); }
+    return v;
   }
   function myEvents() { // your last workouts, for your friends' feed
     if (!privacy().friends.workouts) return [];
@@ -17038,7 +17125,16 @@ const Cloud = (() => {
       pushNote({ kind: 'friends', key: 'flive:' + f.id + ':' + f.live.start, title: L(`${fFirst(f)} is training`, `${fFirst(f)} træner`), body: f.live.day || L('Started a workout', 'Har startet en træning'), act: 'openFriendCard', fid: f.id }); n++; } });
     (d.feed || []).filter((p) => p.kind === 'workout' && p.friend && p.at > (seen || 0)).forEach((p) => { top = Math.max(top, p.at); if (first) return;
       pushNote({ kind: 'friends', key: 'ffeed:' + p.id, title: L(`${fFirst(p.friend)} trained`, `${fFirst(p.friend)} har trænet`), body: [p.title, p.sub].filter(Boolean).join(' · '), act: 'openFeed' }); n++; });
-    set({ feedSeen: Math.max(top, first ? now : 0) }); if (n) save();
+    // duels (0.77): a challenge to you, and a yes or a no to yours. A challenge of yours that is gone while it waited was said no to
+    const reqWas = cfg().reqSeen, reqNow = (d.requests || []).map((r) => r.id);
+    if (reqWas) (d.requests || []).filter((r) => !reqWas.includes(r.id)).forEach((r) => { pushNote({ kind: 'requests', key: 'freq:' + r.id, title: L(`${fFirst(r.from || {})} wants to be your friend`, `${fFirst(r.from || {})} vil være din ven`), body: r.from && r.from.user ? '@' + r.from.user : '', act: 'tabFriends' }); n++; });
+    set({ reqSeen: reqNow });
+    const was = cfg().duelSeen, D = d.duels || [], seenNow = {};
+    D.forEach((x) => { seenNow[x.id] = { s: x.state, by: x.by, f: fFirst(x.friend || {}) }; if (!was) return; const p = was[x.id], f = fFirst(x.friend || {});
+      if (!p && x.by === 'them' && x.state === 'invite') { pushNote({ kind: 'duels', key: 'dinv:' + x.id, title: L(`${f} challenges you`, `${f} udfordrer dig`), body: kindL(x) + ' · ' + lenL(x.len), act: 'duelInvite', did: x.id }); n++; }
+      if (p && p.s === 'invite' && x.state === 'live' && x.by === 'me') { pushNote({ kind: 'duels', key: 'dyes:' + x.id, title: L(`${f} took your challenge`, `${f} tog imod din udfordring`), body: kindL(x) + ' · ' + daysLeftL(x.end), act: 'openDuel', did: x.id }); n++; } });
+    if (was) Object.entries(was).forEach(([id, p]) => { if (!seenNow[id] && p.s === 'invite' && p.by === 'me') { pushNote({ kind: 'duels', key: 'dno:' + id, title: L(`${p.f} said no to your challenge`, `${p.f} sagde nej til din udfordring`), body: L('Challenge someone else, or try again later', 'Udfordr en anden, eller prøv igen senere') }); n++; } });
+    set({ feedSeen: Math.max(top, first ? now : 0), duelSeen: seenNow }); if (n) save();
   }
   NET.sync = async () => { if (!NET.live) return; const d = await NET.send('GET', '/social'); if (d && typeof d === 'object') { Object.assign(NET.data, d); friendNotes(d); if (ui.screen !== 'workout' || !state.active) render(); } };
   // the search under Friends
