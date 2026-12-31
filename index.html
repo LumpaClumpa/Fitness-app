@@ -4472,6 +4472,121 @@ html[data-theme="light"] .b2glow::before{opacity:.55}
 /* ---- b2:today (screen styles for this area go right under this line) ---- */
 /* ---- end b2:today ---- */
 /* ---- b2:splits (screen styles for this area go right under this line) ---- */
+/* the Splits tab and all under it: the split's greys follow B2, surfaces are panels, buttons are raised controls */
+.screen.spl,html[data-theme="dark"] .screen.spl,.sheet.spsheet,html[data-theme="dark"] .sheet.spsheet{--m6:var(--muted);--m3:var(--muted)}
+html[data-theme="dark"] .screen.spl{--sln:rgba(255,255,255,.12)}html[data-theme="light"] .screen.spl{--sln:rgba(0,0,0,.09)}
+/* the top: back, Edit, Done, Cancel and Save are raised pills */
+.spl .sphead .spback,.pk2>.back,.cxpage>.back,.myexpage>.back{height:44px;min-height:44px;padding:0 17px 0 11px;margin:0;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg);font-size:16px!important;font-weight:600;gap:4px;align-self:flex-start;flex:0 1 auto;max-width:72%}
+.spl .sphead .spback span,.pk2>.back span,.cxpage>.back span,.myexpage>.back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cxpage>.back,.myexpage>.back{margin-bottom:-12px}
+.spl .sphead .sptxt{height:44px;min-width:0;padding:0 17px;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);font-size:15px;font-weight:600;text-align:center}
+.spl .sphead>.sptxt:first-child{text-align:center}
+.spl .sph1{font-weight:800}.spl.spview#splitView .sph1{font-size:36px;line-height:40px;font-weight:750;letter-spacing:-.025em}
+.spl .spsub{color:var(--muted)}.spl.spview#splitView .spsub{font-size:16px;line-height:21px;margin-top:4px}
+/* the Splits tab: Share and help are raised; the cards keep their look, in light too */
+.spl .sphead .spshare{height:48px;padding:0 20px;border-radius:24px;background:var(--ctl);box-shadow:var(--ctlsh);font-size:16px;font-weight:600;gap:8px}
+.spl .sphead .helpbtn{width:48px;height:48px;margin:0 0 0 8px;border-radius:24px;background:var(--ctl);box-shadow:var(--ctlsh)}
+#splitsScreen .sph1{font-size:36px;line-height:40px;font-weight:750;letter-spacing:-.025em;margin-top:8px}#splitsScreen .spsub{font-size:16px;margin-top:4px}
+html[data-theme="light"] .spcard{box-shadow:0 -4px 18px rgba(0,0,0,.16),inset 0 0 0 1px rgba(0,0,0,.06)}
+html[data-theme="light"] .spcard.t0{background:#FFFFFF;color:#000;--cm:#6E6E73;--cb:rgba(0,0,0,.08)}
+.spnew{border-color:rgba(127,127,127,.45)}
+/* Cycle or Weekdays */
+.spl .spseg,.spseg{height:44px;padding:4px;border-radius:22px;background:var(--segtr)!important;box-shadow:none;box-sizing:border-box}
+.spseg button{height:36px;border-radius:18px;font-size:15px;color:var(--muted)}
+.spseg button[aria-pressed="true"],html[data-theme="dark"] .spseg button[aria-pressed="true"]{background:var(--sel)!important;box-shadow:var(--selsh);color:var(--fg);font-weight:700}
+/* the calendar: a panel; on the split itself drawn as in B2-Split, elsewhere white training days and an orange ring for today */
+.nscalw{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;padding:14px}
+.nscd{background:var(--ctl);box-shadow:var(--ctlsh);border-radius:20px}
+.nscd.on{background:var(--fg);color:var(--bg);box-shadow:none;border-radius:10px}
+.nscd.today{box-shadow:inset 0 0 0 2px var(--cstr,#FF9F2E)}
+.spview .nscalw{border-radius:30px;padding:16px 18px 18px;gap:0}
+.spview .nswd span{font-size:13px;color:var(--muted)}
+.spview .nscal{gap:6px;margin-top:10px}.spview .nscal+.nscal{margin-top:12px}.spview .nsclb{font-size:14px;color:var(--muted)}
+.spview .nscd{height:44px;border-radius:14px;font-size:16px;background:rgba(255,255,255,.07);box-shadow:none;color:var(--fg)}
+.spview .nscd.on{background:rgba(255,255,255,.2)}
+.spview .nscd.today{background:var(--fg);color:var(--bg)}
+.spview .nsleg{margin-top:14px;gap:6px 16px;font-size:13px;color:var(--muted)}.spview .nsleg span{gap:7px}
+.spview .nsleg i{width:11px;height:11px;border-radius:4px;background:rgba(255,255,255,.25)}.spview .nsleg i.td{background:var(--fg);box-shadow:none}
+html[data-theme="light"] .spview .nscd{background:rgba(0,0,0,.06)}html[data-theme="light"] .spview .nscd.on{background:rgba(0,0,0,.14)}html[data-theme="light"] .spview .nscd.today{background:#000;color:#fff}
+html[data-theme="light"] .spview .nsleg i{background:rgba(0,0,0,.17)}html[data-theme="light"] .spview .nsleg i.td{background:#000}
+/* the days: the next one on its own with the coloured rim, the others in one panel; a day you have done shows only a check mark */
+.spnextp{margin-top:12px;border-radius:28px;padding:0 18px;background:var(--pnlhi);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.spl .spnextp .spdrow.next{background:none;color:var(--fg);padding:0;border-radius:0;min-height:68px;gap:13px;width:100%}
+.spl .spnextp .spnum,html[data-theme="dark"] .spl .spnextp .spnum{width:34px;height:34px;font-size:15px;background:var(--fg);color:var(--bg)}
+html .spl .spnextp .spdrow.next .spdm span{color:var(--muted)}
+.spl .spnextp .spdr{color:var(--fg);font-size:16px;font-weight:700}
+.spl .spdlist.spgroup{gap:0;margin-top:12px;border-radius:30px;padding:2px 18px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.spl .spgroup .spdrow{background:none;border-radius:0;padding:0;min-height:62px;gap:13px;border-bottom:1px solid var(--sln)}
+.spl .spgroup .spdrow:last-child{border-bottom:0}
+.spl .spgroup .spnum,html[data-theme="dark"] .spl .spgroup .spdrow .spnum{width:34px;height:34px;font-size:15px;background:rgba(255,255,255,.1);color:var(--fg)}
+html[data-theme="light"] .spl .spgroup .spdrow .spnum{background:rgba(0,0,0,.08)}
+.spview .spdm{padding:8px 0}.spview .spdm b{font-size:17px;line-height:22px;font-weight:600}.spview .spdm span{font-size:14px;line-height:18px;color:var(--muted)}
+.spview .spgroup .spdrow.rest .spdm b{color:var(--muted)}
+.spview .spdr{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--muted)}
+.spchev{display:flex;color:var(--muted)}.spnextp .spchev{color:var(--muted)}
+.spdone{width:26px;height:26px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.16);color:var(--fg);flex:none}
+html[data-theme="light"] .spdone{background:rgba(0,0,0,.12)}
+/* while you edit: each day a panel, the next one filled */
+.spl .spdlist:not(.spgroup) .spdrow{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.spl .spdlist:not(.spgroup) .spdrow.next,.spl .spdlist:not(.spgroup) .spdrow.mvon{background:var(--fg);color:var(--bg);border-color:transparent;box-shadow:none}
+.spl .spdlist:not(.spgroup) .spdrow:not(.next):not(.mvon) .spnum{background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg)}
+.spl .spdlist:not(.spgroup) .spdrow.next .spdm span{color:var(--bg);opacity:.6}
+/* fields and the week plan */
+.spl .spin{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.spwrow select,.spl .spwrow select{background-color:var(--ctl);background:var(--ctl);box-shadow:var(--ctlsh);border-radius:22px;height:44px}
+.spwrow.mvon .spwmv{background:var(--fg)}
+/* buttons */
+.spbtn,.spl .spbtn{background:var(--ctl);box-shadow:var(--ctlsh)}
+.spbtn.dark,.spl .spbtn.dark{background:var(--fg);color:var(--bg);box-shadow:none}
+.nstb .spbtn,.nstb .spbtn.dark{box-shadow:none}
+.spx,.spiic{background:var(--ctl);box-shadow:var(--ctlsh)}
+.spilist,html[data-theme="light"] .spilist{background:var(--gson)}
+/* sets per muscle: as bars in one panel on the split, as a list while you edit */
+.plb2 .sph2{margin:26px 0 12px;font-size:22px;line-height:26px;font-weight:700;letter-spacing:-.02em;color:var(--fg)}
+.plpanel{border-radius:30px;padding:16px 18px 18px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.plpanel>.spnote:first-child{margin-top:0;font-size:14px;line-height:19px}
+.plbars>div{margin-top:11px;display:grid;grid-template-columns:118px minmax(0,1fr) 40px;align-items:center;gap:10px;font-size:15px;line-height:19px}
+.plbars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plbars i{display:block;height:6px;border-radius:3px;background:var(--trk);overflow:hidden}.plbars i b{display:block;height:6px;border-radius:3px;background:var(--fg)}
+.plbars>div>b{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.plgrid>div{border-bottom-color:var(--sln)}
+@media (max-width:379px){.plbars>div{grid-template-columns:100px minmax(0,1fr) 36px}}
+/* one day: the ticket is the panel with the coloured rim, the muscles a panel */
+.spticket{background:var(--pnlhi);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;--hole:#000}
+html[data-theme="light"] .spticket{--hole:#EEEEF2}
+.spticket .sph.l{left:-28.5px}.spticket .sph.r{right:-28.5px}
+.sheet .spticket.dark{border:0}
+.spex{border-bottom-color:var(--sln)}
+.spl .daymus{margin-top:16px;padding:16px;border-radius:26px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);gap:8px}
+.spl .daymus>.label{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.spl .daymus .bmwrap{border-radius:26px}
+.spl:not(.spview) .daymus{background:var(--pnlhi)}
+/* editing a day: rep range, optional and the set steppers are raised */
+.spl .dayex{border-top-color:var(--sln)}
+.spl .rrbtn,.cxpage .rrbtn{background:var(--ctl);box-shadow:var(--ctlsh);border-color:transparent}
+.spl .rrbtn.on{background:var(--fg);color:var(--bg);box-shadow:none}
+.spl .dayex .stepper button,.rrcol .stepper button{background:var(--ctl);box-shadow:var(--ctlsh);border-color:transparent;color:var(--fg)}
+/* the exercise picker */
+.pk2 .pksearch{background:var(--ctl);box-shadow:var(--ctlsh);border-radius:22px}
+.pk2 .pkic,.pk2 .pkplus{background:var(--ctl);box-shadow:var(--ctlsh)}
+.pk2 .pkrow.sel.on .pkplus{background:var(--fg);color:var(--bg);box-shadow:none}
+.pk2 .pkrow{border-bottom-color:var(--line)}
+.nscpr{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+/* a new exercise */
+.cxpage input.text{height:44px;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);border-color:transparent}
+.cxpage .bmwrap{background:var(--pnlhi)!important;border-radius:26px}
+.pk2 .pkeq .chip{background:none;box-shadow:none}
+/* a new split, Help me, the suggestion and the ready splits */
+.nsway{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.nsway:not(.help){background:var(--pnlhi)}
+.nsway.help{background:var(--fg);color:var(--bg);border-color:transparent;box-shadow:none;border-radius:22px}
+.nsmini{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.nslv.lv-i{background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg)}
+.nstpl .nslv.lv-i{background:var(--bg);box-shadow:none;color:var(--fg)}
+.nschip{background:var(--ctl);box-shadow:var(--ctlsh);border-color:transparent}
+.nschip.on{background:var(--fg);color:var(--bg);border-color:var(--fg);box-shadow:none}
+.nsbars,.nsdays div{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.nsbars i{background:var(--trk)}
 /* ---- end b2:splits ---- */
 /* ---- b2:workout (screen styles for this area go right under this line) ---- */
 /* ---- end b2:workout ---- */
@@ -6514,13 +6629,18 @@ function vSplit() {
   const creating = ui.creatingId === r.id, edit = creating || !!ui.splitEdit;
   if (creating && ui.splitStart && !r.days.length) return splitStartHtml(r); // 0.72: help me, build it yourself or a ready one
   const wdShort = L(WD_SHORT, ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn']);
-  const rows = r.days.length ? r.days.map((d, i) => {
+  const rowsA = r.days.map((d, i) => {
     const next = isActive && !state.active && spIsNext(r, d);
     const wds = cycle ? '' : r.week.map((id, w) => (id === d.id ? wdShort[w] : null)).filter(Boolean).join(', ');
-    const right = next ? L('Next', 'Næste') : cycle ? (edit ? '' : spDone(d)) : wds || (d.rest ? '' : L('Not planned', 'Ikke planlagt'));
+    const done = !next && cycle && !edit ? spDone(d) : ''; // B2 (0.79): a day you have done shows only a check mark; the words are for a screen reader
+    const right = next ? L('Next', 'Næste') : cycle ? '' : wds || (d.rest ? '' : L('Not planned', 'Ikke planlagt'));
     const go = `data-act="openDay" data-id="${d.id}"`, mv = edit && r.days.length > 1;
-    return `${mv ? `<div class="spdrow mvrow${next ? ' next' : ''}${mvOn('days', i)}" data-mv="days" data-i="${i}"><button class="spdgo" ${go}>` : `<button class="spdrow${next ? ' next' : ''}" ${go}>`}<span class="spnum">${i + 1}</span><span class="spdm"><b class="row-main">${esc(d.rest ? (d.name === 'Rest' || !d.name ? L('Rest', 'Hvile') : d.name) : d.name)}</b><span>${esc(d.rest ? L('Rest day', 'Hviledag') : spMuscles(d))}</span></span><span class="spdr">${esc(right)}</span></button>${mv ? gripHtml('days', i, r.days.length, d.name) + '</div>' : ''}`;
-  }).join('') : `<div class="spnone">${edit ? L('No days yet.', 'Ingen dage endnu.') : L('No days yet. Tap Edit, then Add day.', 'Ingen dage endnu. Tryk Rediger og så Tilføj dag.')}</div>`;
+    const chev = edit || d.rest ? '' : `<span class="spchev" aria-hidden="true">${svg('<path d="M9 5l7 7-7 7"/>', 17, 2)}</span>`;
+    return `${mv ? `<div class="spdrow mvrow${next ? ' next' : ''}${mvOn('days', i)}" data-mv="days" data-i="${i}"><button class="spdgo" ${go}>` : `<button class="spdrow${next ? ' next' : ''}${d.rest ? ' rest' : ''}" ${go}>`}<span class="spnum">${i + 1}</span><span class="spdm"><b class="row-main">${esc(d.rest ? (d.name === 'Rest' || !d.name ? L('Rest', 'Hvile') : d.name) : d.name)}</b><span>${esc(d.rest ? L('Rest day', 'Hviledag') : spMuscles(d))}</span></span>${right || done || chev ? `<span class="spdr">${esc(right)}${done ? `<span class="spdone" role="img" aria-label="${esc(done)}">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 15, 2.8)}</span>` : ''}${chev}</span>` : ''}</button>${mv ? gripHtml('days', i, r.days.length, d.name) + '</div>' : ''}`;
+  });
+  const nextAt = edit ? -1 : r.days.findIndex((d) => isActive && !state.active && spIsNext(r, d)); // the next day stands on its own, the rest in one panel (B2)
+  const rowsHtml = (list) => list.join('') || `<div class="spnone">${edit ? L('No days yet.', 'Ingen dage endnu.') : L('No days yet. Tap Edit, then Add day.', 'Ingen dage endnu. Tryk Rediger og så Tilføj dag.')}</div>`;
+  const rows = rowsHtml(rowsA);
   let week = '';
   if (!cycle) {
     const ti = todayIndex();
@@ -6536,14 +6656,15 @@ function vSplit() {
     ? `<header class="sphead"><button class="sptxt" data-act="cancelSplit">${L('Cancel', 'Annuller')}</button><span class="sptl">${L('New split', 'Nyt split')}</span><button class="sptxt b" data-act="saveSplit">${L('Save', 'Gem')}</button></header>`
     : `<header class="sphead">${spBack(prevScreen() === 'routines' || !prevScreen() ? L('Splits', 'Splits') : backLabel(L('Splits', 'Splits')))}<button class="sptxt b" data-act="splitEdit" aria-pressed="${edit}">${edit ? L('Done', 'Færdig') : L('Edit', 'Rediger')}</button></header>`;
   const d0 = spDayOf(r); const can = d0 && !d0.rest && d0.ex.length;
-  if (!edit) return `<main class="screen spl spfull" id="splitView">${top}
+  if (!edit) return `<main class="screen spl spfull spview" id="splitView">${top}
     <h1 class="title sph1 t36 uw">${esc(r.name)}</h1>
     <div class="spsub">${esc(sub)}</div>
     <div class="spmt14">${seg}</div>
-    ${r.days.length ? calHtml(r, 'splitCal') : ''}
-    <div class="spdlist">${rows}</div>
+    ${r.days.length ? calHtml(r, 'splitCal', nextAt < 0) : ''}
+    ${nextAt >= 0 ? `<div class="spnextp b2hi">${rowsA[nextAt]}</div>` : ''}
+    ${rowsA.length > (nextAt >= 0 ? 1 : 0) || !r.days.length ? `<div class="spdlist spgroup">${rowsHtml(rowsA.filter((_, i) => i !== nextAt))}</div>` : ''}
     ${week}
-    ${planHtml(r)}
+    ${planHtml(r, null, true)}
     <div class="spfoot">${isActive ? '' : `<button class="spbtn b52" data-act="setActive" data-id="${r.id}">${L('Use this split', 'Brug dette split')}</button>`}
       <div class="spgrid"><button class="spbtn b52" data-act="shareSplit" id="shareSplitBtn">${SP_SHARE(18)}${L('Share split', 'Del split')}</button>${can ? `<button class="spbtn b52 dark" data-act="start" data-id="${d0.id}">${esc(L('Start ', 'Start ') + d0.name)}</button>` : `<button class="spbtn b52 dark" ${d0 ? `data-act="openDay" data-id="${d0.id}"` : 'data-act="splitEdit"'}>${d0 ? (d0.rest ? L('Rest day', 'Hviledag') : L('Add exercises', 'Tilføj øvelser')) : L('Add days', 'Tilføj dage')}</button>`}</div></div>
   </main>`;
@@ -6567,12 +6688,15 @@ function vSplit() {
    In a workout each of those sets carries opt. One you skip is never missing: not on the Finish sheet, not in the bar, not as the next set. */
 const planSets = (days) => { const by = {}; days.forEach((d) => { if (!d || d.rest) return; d.ex.forEach((e) => { if (isCardio(e.exId)) return; Object.entries(muscleShare(e.exId)).forEach(([m, q]) => { if (BODY_MUSCLES.includes(m)) by[m] = (by[m] || 0) + q * (e.sets || 0); }); }); }); return by; };
 const planDays = (r) => (r.mode === 'cycle' ? r.days : r.week.map((id) => r.days.find((d) => d.id === id)).filter(Boolean)); // one round, or one week as it is planned
-function planHtml(r, day) { // 0.60: how many sets each muscle gets from the split, while you build it. day: the ones this day works, and what it gives of them
+function planHtml(r, day, bars) { // bars: as bars in one panel, on the split itself (B2) // 0.60: how many sets each muscle gets from the split, while you build it. day: the ones this day works, and what it gives of them
   const by = planSets(planDays(r)), own = day ? planSets([day]) : null, ms = BODY_MUSCLES.filter((m) => (own ? own[m] : by[m])).sort((a, b) => (own ? own[b] - own[a] : by[b] - by[a])); if (!ms.length) return '';
   const none = own ? [] : BODY_MUSCLES.filter((m) => !by[m]), cyc = r.mode === 'cycle', tot = (m) => Math.max(by[m] || 0, own ? own[m] : 0);
+  const nb = none.length ? `<div class="spnote" id="planNone">${L('No sets: ', 'Ingen sæt: ')}${esc(none.map((m, i) => (i ? mName(m).toLowerCase() : mName(m))).join(', '))}</div>` : '';
+  if (bars) return `<section class="plansets plb2" id="planSets"><h2 class="sph2">${L('Sets per muscle', 'Sæt pr. muskel')}</h2><div class="plpanel"><div class="spnote">${cyc ? L(`In one cycle of ${spDays(r)}`, `I én cyklus på ${spDays(r)}`) : L('In one week', 'På en uge')}. ${L('A helping muscle gets half a set.', 'En hjælpemuskel får et halvt sæt.')}</div>
+    <div class="plbars">${ms.map((m) => `<div><span>${esc(mName(m))}</span><i aria-hidden="true"><b style="width:${Math.round(by[m] / by[ms[0]] * 1000) / 10}%"></b></i><b>${fmtNum(by[m])}</b></div>`).join('')}</div>${nb}</div></section>`;
   return `<section class="plansets" id="planSets"><h2 class="sph2">${L('Sets per muscle', 'Sæt pr. muskel')}</h2><div class="spnote">${own ? (cyc ? L('This day, and the whole cycle', 'Denne dag og hele cyklussen') : L('This day, and the whole week', 'Denne dag og hele ugen')) : cyc ? L(`In one cycle of ${spDays(r)}`, `I én cyklus på ${spDays(r)}`) : L('In one week', 'På en uge')}. ${L('A helping muscle gets half a set.', 'En hjælpemuskel får et halvt sæt.')}</div>
     <div class="plgrid">${ms.map((m) => `<div><span>${esc(mName(m))}</span><b>${own ? `${fmtNum(own[m])}<i> ${L('of', 'af')} ${fmtNum(tot(m))}</i>` : fmtNum(by[m])}</b></div>`).join('')}</div>
-    ${none.length ? `<div class="spnote" id="planNone">${L('No sets: ', 'Ingen sæt: ')}${esc(none.map((m, i) => (i ? mName(m).toLowerCase() : mName(m))).join(', '))}</div>` : ''}</section>`;
+    ${nb}</section>`;
 }
 const optN = (e) => Math.max(0, Math.min(e.opt || 0, e.sets));
 const optTxt = (n, all, short) => (n >= all ? (short ? L('Optional', 'Valgfri') : L('optional exercise', 'valgfri øvelse')) : n === 1 ? L('1 optional', '1 valgfrit') : L(`${n} optional`, `${n} valgfri`));
@@ -6733,7 +6857,7 @@ function vDay() {
     const ex = d.ex.map((e, k) => { const cardio = isCardio(e.exId), kg = cardio ? null : splitKg(e), bw = /bodyweight/i.test((exById(e.exId) || {}).eq || '');
       const reps = cardio ? spPl(e.sets, 'set', 'sets', 'sæt', 'sæt') : `${e.sets} × ${(e.min || 8) === (e.max || 12) ? e.min || 8 : (e.min || 8) + '–' + (e.max || 12)}`;
       return `<button class="spex" data-act="howTo" data-id="${esc(e.exId)}" aria-label="${esc(exName(e.exId))}, ${reps}${optN(e) ? ', ' + optWords(e) : ''}. ${L('How to do it', 'Sådan gør du')}"><span class="spexn">${k + 1}</span><span class="spexm"><b>${esc(exName(e.exId))}</b><span>${reps}${optN(e) ? ', ' + optWords(e) : ''}</span></span><span class="spexkg">${kg ? (bw ? '+' : '') + fmtNum(kg) + ' kg' : ''}</span></button>`; }).join('');
-    return `<main class="screen spl spfull" id="dayView">${top}
+    return `<main class="screen spl spfull spview" id="dayView">${top}
       <h1 class="title sph1 t36 uw">${esc(d.name)}</h1>
       <div class="spsub">${esc(sub)}</div>
       ${ticket}
@@ -9489,7 +9613,7 @@ function goalChartHtml() {
 /* Custom exercises */
 function vCustomEx() {
   const d = ui.exDraft; const editing = !!ui.editExId;
-  return `<main class="screen">${backHtml(L('Back', 'Tilbage'))}
+  return `<main class="screen cxpage">${backHtml(L('Back', 'Tilbage'))}
     <header><h1 class="title">${editing ? L('Edit exercise', 'Rediger øvelse') : L('New exercise', 'Ny øvelse')}</h1></header>
     <section><div class="label">${L('How you log it', 'Sådan logger du den')}</div>
       <div class="seg"><button data-act="exType" data-t="weight" aria-pressed="${d.type !== 'cardio'}">${L('Weight &amp; reps', 'Vægt og reps')}</button><button data-act="exType" data-t="cardio" aria-pressed="${d.type === 'cardio'}">${L('Cardio (time, km)', 'Kondition (tid, km)')}</button></div></section>
@@ -9507,7 +9631,7 @@ function vCustomEx() {
 }
 function vMyEx() {
   const xs = state.lib.filter((x) => x.custom && !x.hidden).sort((a, b) => a.name.localeCompare(b.name));
-  return `<main class="screen">${backHtml(backLabel(L('Profile', 'Profil')))}
+  return `<main class="screen myexpage">${backHtml(backLabel(L('Profile', 'Profil')))}
     <header class="headrow"><h1 class="title">${L('Your exercises', 'Dine øvelser')}</h1><button class="iconbtn" data-act="newCustom" aria-label="${L('New exercise', 'Ny øvelse')}">${ICON.plus}</button></header>
     <section class="list">${xs.length ? xs.map((x) => `<button class="row" data-act="editCustom" data-id="${esc(x.id)}"><span class="row-main">${esc(x.name)}</span><span class="right r2"><span>${esc(mName(x.muscle))}${x.help && x.help.length ? ' +' + x.help.length : ''}</span><span>${esc(eqName(x.eq || 'Other'))}</span></span></button>`).join('') : '<div class="empty">' + L('No custom exercises yet. Tap + to make one.', 'Ingen egne øvelser endnu. Tryk + for at lave en.') + '</div>'}</section></main>`;
 }
@@ -10601,12 +10725,12 @@ function calDays(r, n = 14) {
   return out;
 }
 // the calendar of the next 2 weeks: the number of each day in the split, rest blank. Past days of this week are faint
-function calHtml(r, id) {
+function calHtml(r, id, hi = true) { // hi: the calendar is the panel with the coloured rim (B2), unless the next day is
   const ti = todayIndex(), wd = L(WD_SHORT, ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn']), cells = calDays(r);
   const cell = (d, i) => { const train = d && !d.rest, n = d ? r.days.indexOf(d) + 1 : 0, past = i < ti;
     return `<span class="nscd${train ? ' on' : ''}${i === ti ? ' today' : ''}${past ? ' past' : ''}"${train ? ` title="${esc(d.name)}"` : ''}>${train ? n : ''}</span>`; };
   const row = (from, lbl) => `<div class="nscal"><span class="nsclb">${lbl}</span><div class="nscr">${cells.slice(from, from + 7).map((d, i) => cell(d, from + i)).join('')}</div></div>`;
-  return `<section class="nscalw"${id ? ` id="${id}"` : ''} aria-label="${L('The next two weeks', 'De næste to uger')}"><div class="nscr nswd">${wd.map((w) => `<span>${w}</span>`).join('')}</div>
+  return `<section class="nscalw${hi ? ' b2hi' : ''}"${id ? ` id="${id}"` : ''} aria-label="${L('The next two weeks', 'De næste to uger')}"><div class="nscr nswd">${wd.map((w) => `<span>${w}</span>`).join('')}</div>
     ${row(0, L('This week', 'Denne uge'))}${row(7, L('Next week', 'Næste uge'))}
     <div class="nsleg"><span><i class="on"></i>${L('A training day: its number in the split', 'En træningsdag: dens nummer i splittet')}</span><span><i class="td"></i>${L('Today', 'I dag')}</span></div></section>`;
 }
