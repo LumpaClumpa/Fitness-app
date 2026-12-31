@@ -4474,6 +4474,130 @@ html[data-theme="light"] .b2glow::before{opacity:.55}
 /* ---- b2:splits (screen styles for this area go right under this line) ---- */
 /* ---- end b2:splits ---- */
 /* ---- b2:workout (screen styles for this area go right under this line) ---- */
+/* the workout (B2-Workout, L-Workout): a round glass minimise button, a filled Finish, one panel per exercise; the exercise you are on gets the coloured rim */
+.wk-top{background:var(--bg)}
+html[data-theme="light"] .wk-top{background:#F4F4F7}
+.wk-head{height:48px;padding-top:calc(env(safe-area-inset-top) + 14px)}
+.wk-head .x{width:48px;height:48px;border-radius:24px;justify-content:center;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg)}
+.wk-title .t{font-size:17px;line-height:21px;font-weight:700}
+.wk-title .muted{font-size:14px;line-height:18px}
+.wk-finish{height:48px;padding:0 22px;border-radius:24px;font-size:16px;font-weight:700}
+.wk-acts .helpbtn.hbtop{width:44px;height:44px;margin-left:7px;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg);display:grid;place-items:center}
+.wk-body>.ex.card.wkx{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:32px;padding:12px 20px 6px;margin:12px 0 0}
+#app .wk-body>.ex.card.wkx.cur{background:var(--pnlhi);padding-top:22px} /* #app: the shared panel rule counts as an id (#profileData in its :is) */
+.wk-body>.ex.card.wkx:first-of-type,.wk-body>.ex.card.wkx.cur{margin-top:14px}
+.wk-body>.ex.card.wkx+.ex.card,.wk-body>.exfold+.ex.card.wkx,.wk-body>.ex.card+.exfold{margin-top:12px}
+.wk-body>.exfold.card{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;min-height:58px;padding:0 20px}
+.wk-body>.exfold .nm{font-size:16px}
+.wkx .exprog{left:24px;right:24px;top:5px}
+.wkx .ex-name{font-size:23px;line-height:28px;font-weight:700;letter-spacing:-.02em}
+.wkx.cur .ex-name{font-size:32px;line-height:36px;font-weight:750;letter-spacing:-.025em}
+.wkx .wk-sub{font-size:15px;line-height:20px;margin-top:3px}
+.wkx .wk-more{width:44px;height:44px;margin:0 -12px 0 0;color:var(--fg)}
+.wkx .exrank .krank{height:28px;padding:0 11px 0 4px;border-radius:14px;font-size:13px;font-weight:700;gap:5px}
+.wkx .exmleg{font-size:15px;gap:5px}
+.wkx .in-card .exfig .bodymap{width:48px}
+.wkx .exhow>.x{color:var(--muted)}
+/* the sets: plain numbers as in the draft, the set you do next a size bigger; a suggestion stays muted until it is yours */
+.wkx .set-grid{grid-template-columns:30px minmax(0,1fr) 80px 56px 52px;height:52px;min-height:52px;padding:0;font-size:16px}
+.wkx .set-grid.sd{grid-template-columns:62px minmax(0,1fr) 72px 52px 52px}
+.wkx .set-grid.set-head{margin-top:14px;font-size:14px;line-height:20px}
+.wkx .set-grid:not(.c).set-head>span:nth-child(3),.wkx .set-grid:not(.c).set-head>span:nth-child(4){text-align:right;width:auto}
+.wkx .set-grid.nextset{background:none;height:62px}
+.wkx .stype{height:52px;font-size:16px}
+.wkx .wk-prev{font-size:16px}
+.wkx .set-grid:not(.c) .num,.wkx .set-grid:not(.c) .num[data-input="kg"]{width:100%;height:48px;border-width:6px 0;background:transparent;font-size:21px;font-weight:700;text-align:right;padding:0 2px 0 0;border-radius:12px}
+.wkx .set-grid.nextset:not(.c) .num{background:transparent;font-size:28px;height:58px}
+.wkx .set-grid:not(.c) .num.sug,.wkx .set-grid:not(.c) .num::placeholder{font-weight:500}
+.wkx .set-grid.nextset:not(.c) .num.sug,.wkx .set-grid.nextset:not(.c) .num::placeholder{color:var(--fg);font-weight:700} /* the set you do next shows its numbers in full, as the draft */
+.wkx .set-grid.c .num{background:var(--trk)}
+.wkx .set-grid.c.nextset .num{background:var(--trk)}
+.wkx .check{width:34px;height:34px;border:2px solid rgba(255,255,255,.6)}
+html[data-theme="light"] .wkx .check{border-color:rgba(0,0,0,.47)}
+html:not([data-theme="light"]) .wkx .check{border-color:rgba(255,255,255,.6)}
+.wkx .check.on,html:not([data-theme="light"]) .wkx .check.on{background:var(--fg);color:var(--bg)}
+html[data-theme="light"] .wkx .check.on{color:#FFFFFF}
+.wkx .check svg{width:19px;height:19px}
+.wkx .check::before{inset:-5px}
+@media (max-width:419px){.wkx .set-grid{grid-template-columns:28px minmax(0,1fr) 72px 50px 46px}.wkx .set-grid.sd{grid-template-columns:66px minmax(0,1fr) 64px 46px 46px}.wkx .check{width:32px;height:32px}}
+@media (max-width:359px){.wk-body{padding-left:12px;padding-right:12px}.wk-body>.ex.card.wkx{padding-left:14px;padding-right:14px}.wkx .set-grid{grid-template-columns:24px minmax(0,1fr) 62px 44px 40px}.wkx .set-grid.sd{grid-template-columns:54px minmax(0,1fr) 56px 40px 40px}.wkx .set-grid:not(.c) .num,.wkx .set-grid:not(.c) .num[data-input="kg"]{font-size:19px}.wkx .set-grid.nextset:not(.c) .num{font-size:24px}.wkx .wk-prev{font-size:14px}.wkx .check{width:30px;height:30px}.wkx.cur .ex-name{font-size:28px;line-height:32px}}
+/* + Add set and the target on one line under the sets */
+.wkx .ex-actions{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;min-height:48px;margin-top:2px}
+.wkx .wk-addset{width:auto;height:44px;padding:0;background:none;font-size:16px;font-weight:600;gap:7px;align-items:center}
+.wkx .ex-actions .target{margin:0;padding:0;min-height:44px;font-size:15px;flex:0 1 auto;gap:8px}
+.wkx .ex-actions .target .mono{font-weight:700}
+.wkx .ex-actions .target .link-muted{min-height:44px;font-size:15px;font-weight:700;margin-right:0}
+.wkx .exnote{font-size:15px;padding:0}
+.wk-end{margin-top:14px;gap:12px}
+.wk-addex,html:not([data-theme="light"]) .wk-addex{height:58px;border-radius:30px;border:1.5px dashed var(--dash);font-size:17px;font-weight:700;color:var(--fg)}
+.wk-end .btn{margin-top:0;height:58px;border-radius:29px;font-size:19px;font-weight:700}
+.wk-end .btn-quiet.danger{font-size:16px;color:#FF7B7F}
+html[data-theme="light"] .wk-end .btn-quiet.danger{color:#C62F36}
+.wk-help{font-size:15px}
+/* the rest bar (B2-Workout): floats over the workout; the field fills from the left while the rest runs and is full when it is over */
+#restbar{--rbb:rgba(255,255,255,.18);left:14px;right:14px;width:auto;max-width:none;transform:translateY(130%);bottom:calc(env(safe-area-inset-bottom) + 18px - var(--vfix,0px));height:92px;box-sizing:border-box;border-radius:46px;padding:0 20px 0 28px;display:flex;flex-direction:row;align-items:center;gap:0;overflow:hidden;background:var(--ctl);border:0;box-shadow:var(--ctlsh),0 12px 34px rgba(0,0,0,.5);color:var(--restink)}
+#restbar.show{transform:none}
+@media (min-width:460px){#restbar{left:50%;right:auto;width:412px;transform:translate(-50%,130%)}#restbar.show{transform:translate(-50%,0)}}
+html[data-theme="light"] #restbar{--rbb:rgba(0,0,0,.13);box-shadow:var(--ctlsh)}
+#restbar .track{position:absolute;inset:0;z-index:0;height:auto;border-radius:0;background:none;pointer-events:none}
+#restbar .fill{height:100%;border-radius:0;background:var(--restfill);transition:width .25s linear}
+#restbar .restrow{position:relative;z-index:1;flex:1;min-width:0;gap:8px}
+#restbar #rbL{font-size:14px;line-height:16px;color:var(--restink);opacity:.92}
+#restbar .restv{font-size:38px;line-height:42px;font-weight:700;letter-spacing:-.02em;color:var(--restink)}
+#restbar .restbtns{gap:6px}
+html #restbar .restbtns .chip,#restbar .restbtns .chip:not(.rmute),#restbar .rmute{width:48px;height:48px;padding:0;border-radius:24px;background:var(--rbb);box-shadow:none;color:var(--restink);font-size:15px;font-weight:600;font-family:var(--kfont)}
+#restbar .rmute.off{opacity:.4;color:var(--restink)}
+#restbar .restbtns .skip{width:auto;min-width:64px;max-width:116px;height:48px;padding:0 18px;border-radius:24px;background:var(--fg);color:var(--on-fg);font-size:16px;font-weight:700;white-space:normal;line-height:1.05}
+@media (max-width:419px){#restbar{height:84px;border-radius:42px;padding:0 14px 0 22px}#restbar .restv{font-size:32px;line-height:36px}#restbar .restbtns{gap:5px}html #restbar .restbtns .chip,#restbar .restbtns .chip:not(.rmute),#restbar .rmute{width:42px;height:42px}#restbar .restbtns .skip{min-width:0;height:42px;padding:0 14px;font-size:15px}}
+@media (max-width:359px){#restbar{padding:0 10px 0 16px}#restbar .restv{font-size:28px}html #restbar .restbtns .chip,#restbar .restbtns .chip:not(.rmute),#restbar .rmute{width:38px;height:38px}#restbar .restbtns .skip{max-width:72px;padding:0 10px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){#restbar .fill,#restfull .rfarc{transition:none}}
+.wk-body{padding-bottom:calc(env(safe-area-inset-bottom) + 190px)}
+/* the big rest screen (B2-Rest, L-Rest): the ring fills the same way and in the same colours as the bar */
+#restfull{--rfa:#7A1D49;--rfb:#B8431F;background:var(--bg)}
+html[data-theme="light"] #restfull{--rfa:#FFC48F;--rfb:#FF9A52;background:linear-gradient(180deg,#F4F4F7,#E9E9EE)}
+#restfull .rfg1{stop-color:var(--rfa)}#restfull .rfg2{stop-color:var(--rfb)}
+#restfull .rftop{height:48px;margin-top:2px}
+#restfull .rftop span{font-size:17px;font-weight:700;color:var(--fg)}
+#restfull .rftop button{height:48px;padding:0 20px;border-radius:24px;background:var(--ctl);box-shadow:var(--ctlsh);font-size:16px;font-weight:600}
+#restfull .rfring{margin:44px auto 0;width:min(296px,calc(100vw - 80px))}
+#restfull .rfbg{stroke:var(--trk);stroke-width:10}
+#restfull .rfarc,#restfull.over .rfarc{stroke:url(#rfGrad);stroke-width:10;transition:stroke-dashoffset .25s linear}
+#restfull.over .rfarc{transition:stroke-dashoffset .5s ease-out}
+#restfull .rfc .rft{margin:0;font-size:17px;line-height:22px;font-weight:600;text-align:center}
+#restfull .rfc b{font-size:82px;line-height:84px;font-weight:750;letter-spacing:-.04em}
+#restfull .rfc span{margin-top:0;font-size:16px;line-height:21px}
+#restfull .rfpr{top:calc(env(safe-area-inset-top) + 82px)}
+#restfull .rfbtns{margin-top:38px}
+#restfull .rfbtns .chip{height:54px;padding:0 20px;border-radius:27px;background:var(--ctl);box-shadow:var(--ctlsh);font-size:16px;font-weight:600}
+#restfull .rfbtns .rmute{width:54px}
+#restfull .rfbtns .rmute.off{opacity:.4;color:var(--fg)}
+#restfull .rfnext{margin-top:44px;padding:18px 20px;border-radius:30px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+#restfull .rfnext>span:first-child{font-size:15px;line-height:19px}
+#restfull .rfnext b{margin-top:3px;font-size:24px;line-height:29px;font-weight:750;letter-spacing:-.02em}
+#restfull .rfnext .rfn2{margin-top:3px;font-size:16px;line-height:21px;color:var(--muted)}
+#restfull .btn{height:62px;border-radius:31px;font-size:18px;margin-bottom:max(34px,calc(env(safe-area-inset-bottom) + 12px))}
+@media (max-height:780px){#restfull .rfring{margin-top:24px;width:min(250px,calc(100vw - 80px))}#restfull .rfc b{font-size:66px;line-height:70px}#restfull .rfbtns{margin-top:24px}#restfull .rfnext{margin-top:24px}}
+@media (max-height:640px){#restfull .rfring{margin-top:12px;width:210px}#restfull .rfc b{font-size:54px;line-height:58px}#restfull .rfbtns,#restfull .rfnext{margin-top:14px}#restfull .rfnext{padding:12px 16px}#restfull .btn{height:54px}}
+/* the minibar (a workout running while you look elsewhere): glass, its line fills like the rest bar */
+#minibar{border-radius:26px}
+#minibar .mb-fill{background:var(--restfill)}
+/* the number pad (B2-NumPad): raised glass keys, the filled Next */
+.numpad .pk,.numpad .pstep,html:not([data-theme="light"]) .numpad :is(.pk,.pstep){border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh)}
+.numpad .pk{font-size:22px;font-weight:600}
+.numpad .pnext{border-radius:22px}
+.numpad .pk:active,.numpad .pstep:active,html:not([data-theme="light"]) .numpad .pk:active,html:not([data-theme="light"]) .numpad .pstep:active{background:var(--sel)}
+/* the sheets during a workout (B2-ExerciseMenu and the rest): big title, rows of 52 with a hairline, the exercise menu with the coloured rim */
+#app:has(.wk-body)~#modal .sheet h2{font-size:26px;line-height:34px;font-weight:750;letter-spacing:-.02em}
+#app:has(.wk-body)~#modal .sheet .list{background:none;border:0;box-shadow:none;padding:0;margin-top:6px}
+#app:has(.wk-body)~#modal .sheet .list .row{min-height:52px;padding:0 4px;border-radius:0;background:none;border-top:0;border-bottom:1px solid var(--gsbd);font-size:17px;font-weight:600}
+#app:has(.wk-body)~#modal .sheet .list .row:last-child{border-bottom:0}
+#app:has(.wk-body)~#modal .sheet .list .row svg{width:21px;height:21px;flex:none}
+#app:has(.wk-body)~#modal .sheet .list .row>span:first-child{gap:13px!important}
+#app:has(.wk-body)~#modal .sheet .list .row .right{font-size:16px;font-weight:400}
+#app:has(.wk-body)~#modal .sheet .list .row.danger{color:#FF7B7F}
+html[data-theme="light"] #app:has(.wk-body)~#modal .sheet .list .row.danger{color:#C62F36}
+#modal .sheet:has(>.list [data-act="swapOpen"]){position:relative}
+#modal .sheet:has(>.list [data-act="swapOpen"])::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:var(--rimhi);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
 /* ---- end b2:workout ---- */
 /* ---- b2:finish (screen styles for this area go right under this line) ---- */
 /* ---- end b2:finish ---- */
@@ -4525,10 +4649,9 @@ window.__splT = performance.now();
 <section id="restfull" hidden role="dialog" aria-modal="false" aria-label="Rest">
   <div class="rfgrab" aria-hidden="true"></div>
   <div class="rftop"><span id="rfName"></span><button data-act="restHide" id="rfHide">Hide</button></div>
-  <h2 class="rft" aria-live="polite">Rest</h2>
   <div class="rfpr" id="rfPr" hidden aria-live="polite"></div>
-  <div class="rfring"><svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="118" class="rfbg"/><circle cx="140" cy="140" r="118" class="rfarc" id="rfArc"/><circle cx="140" cy="140" r="78" class="rfin"/></svg>
-    <div class="rfc"><b id="rfTime" role="timer">0:00</b><span id="rfOf"></span></div></div>
+  <div class="rfring"><svg viewBox="0 0 296 296" aria-hidden="true"><defs><linearGradient id="rfGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="rfg1"/><stop offset="1" class="rfg2"/></linearGradient></defs><circle cx="148" cy="148" r="132" class="rfbg"/><circle cx="148" cy="148" r="132" class="rfarc" id="rfArc"/></svg>
+    <div class="rfc"><h2 class="rft" aria-live="polite">Rest</h2><b id="rfTime" role="timer">0:00</b><span id="rfOf"></span></div></div>
   <div class="rfbtns"><button class="chip" data-act="restMinus" aria-label="15 seconds less">−15 s</button><button class="chip rmute" data-act="restMute" id="rfMute"></button><button class="chip" data-act="restPlus" aria-label="15 seconds more">+15 s</button></div>
   <div class="rfnext"><span id="rfNextL">Up next</span><b id="rfNext"></b><span class="rfn2" id="rfNext2"></span></div>
   <button class="btn" data-act="restSkip" id="rfSkip">Skip rest</button>
@@ -6333,7 +6456,7 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
     h += `<section class="ex card wkx${ei === cur ? ' cur' : ''}${allDone ? ' done' : ''}" id="ex-${ei}" aria-label="${esc(exName(e.exId))}${allDone ? ', ' + L('done', 'færdig') : ''}">${exProgHtml(a, ei)}<div class="ex-head">
       <div class="wk-nm"><button data-act="exHistory" data-e="${ei}" aria-label="${esc(exName(e.exId))}: ${L('show history', 'vis historik')}"><span class="ex-name" style="display:block">${esc(exName(e.exId))}</span></button>
       ${allOpt(e) ? `<span class="wk-opt">${L('Optional exercise', 'Valgfri øvelse')}</span>` : ''}${meta}${linked ? `<span class="wk-sub pos">${L('Superset with', 'Supersæt med')} ${esc(partners)}</span>` : ''}</div>
-      <span class="wk-hr">${allDone ? `<button class="x wk-foldb" data-act="fold" data-e="${ei}" aria-label="${L('Fold', 'Fold sammen')} ${esc(exName(e.exId))}">${svg('<path d="M6 15l6-6 6 6"/>', 22, 1.8)}</button>` : ''}${rk && !rk.none && rk.t != null ? `<span class="exrank">${krank(rk)}</span>` : ''}<button class="x wk-more" data-act="exMenu" data-e="${ei}" aria-label="${L('Options for', 'Valg for')} ${esc(exName(e.exId))}">${ICON.more}</button></span></div>
+      <span class="wk-hr">${allDone ? `<button class="x wk-foldb" data-act="fold" data-e="${ei}" aria-label="${L('Fold', 'Fold sammen')} ${esc(exName(e.exId))}">${svg('<path d="M6 15l6-6 6 6"/>', 22, 1.8)}</button>` : ''}${rk && !rk.none && rk.t != null ? `<span class="exrank">${themeNow() === 'light' ? krank(rk).replace(`background:${TIERS[rk.t].fill};color:${TIERS[rk.t].ring}`, `background:${TIERS[rk.t].ink}22;color:${TIERS[rk.t].ink}`) : krank(rk)}</span>` : ''}<button class="x wk-more" data-act="exMenu" data-e="${ei}" aria-label="${L('Options for', 'Valg for')} ${esc(exName(e.exId))}">${ICON.more}</button></span></div>
       <div class="exhow">${exImgHtml(e.exId, 'in-card')}<button class="x" data-act="howTo" data-id="${esc(e.exId)}" aria-label="${L('How to do', 'Sådan laver du')} ${esc(exName(e.exId))}">${HOW_ICON(20)}</button></div>${e.note ? `<button class="exnote" data-act="editNote" data-e="${ei}" aria-label="${L('Edit note', 'Ret note')}">${ICON.note}<span>${esc(e.note)}</span></button>` : ''}`;
     const chk = (st, si) => { const r = recs.has(ei + '-' + si); return `<button class="check${st.done ? ' on' : ''}${r ? ' pr' : ''}" id="chk-${ei}-${si}" data-act="toggleSet" data-e="${ei}" data-s="${si}" aria-pressed="${!!st.done}" aria-label="${L('Complete set', 'Færdig med sæt')} ${st.side ? setWord(e, si) : si + 1}${r ? ', ' + L('new record', 'ny rekord') : ''}">${r ? prCheck() : WK_CHECK}</button>`; };
     const nextSi = ei === cur ? at[1] : -1;
@@ -6367,7 +6490,7 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
           ${chk(st, si)}</div>`;
       });
     }
-    h += `<div class="ex-actions"><button class="link wk-addset" data-act="addSet" data-e="${ei}">${L('+ Add set', '+ Tilføj sæt')}</button></div>${cardio || allDone ? '' : targetLineHtml(e, ei)}`;
+    h += `<div class="ex-actions"><button class="link wk-addset" data-act="addSet" data-e="${ei}">${L('+ Add set', '+ Tilføj sæt')}</button>${cardio || allDone ? '' : targetLineHtml(e, ei)}</div>`; // B2: + Add set and the target share a line
     h += `</section>`;
   });
   h += `${WK_CUT}<section id="finishArea" class="wk-end"><button class="wk-addex" data-act="pickForWorkout">${L('+ Add exercise', '+ Tilføj øvelse')}</button>
@@ -13814,7 +13937,7 @@ function updateMiniBar() {
   const html = resting ? `<span class="mb-rest">${L(`Rest ${fmtTime(rem)}`, `Pause ${fmtTime(rem)}`)}</span> · ${esc(nextSetText())}` : esc(curExText());
   if (sub && sub.innerHTML !== html) sub.innerHTML = html;
   bar.classList.toggle('resting', !!resting);
-  const fill = document.getElementById('mbFill'); if (fill) fill.style.width = resting ? Math.min(100, rem / Math.max(1, a.restDur) * 100).toFixed(1) + '%' : '0%';
+  const fill = document.getElementById('mbFill'); if (fill) fill.style.width = resting ? (restPart(a) * 100).toFixed(1) + '%' : '0%'; // B2 (0.79): fills up like the rest bar
   bar.setAttribute('aria-label', L(`Resume ${a.name}. ${resting ? 'Resting, ' + fmtTime(rem) + ' left' : curExText()}`, `Fortsæt ${a.name}. ${resting ? 'Pause, ' + fmtTime(rem) + ' tilbage' : curExText()}`));
 }
 /* Each exercise card has a bar along its top edge. Every set and every rest between them is one step:
@@ -13865,12 +13988,13 @@ function restFull(a, rem) {
   const f = document.getElementById('restfull'); if (!f) return false;
   const on = !!(a && !a.restMin && !window.__noRestFull);
   if (!on) { if (!f.hidden && f.classList.contains('show')) { f.classList.remove('show'); f.style.transform = ''; setTimeout(() => { if (!f.classList.contains('show')) { f.hidden = true; f.classList.remove('over'); } }, 380); } return false; }
+  const fresh = f.hidden || f.classList.contains('over'); // a new rest: the ring starts empty at once, it does not run back
   if (f.hidden) { f.hidden = false; void f.offsetWidth; } f.classList.add('show');
   if (f.classList.contains('over')) { f.classList.remove('over'); f.setAttribute('aria-label', L('Rest', 'Pause')); } restOverAt = 0; // a new rest
-  const L2 = 2 * Math.PI * 118, dur = Math.max(1, a.restDur);
+  const L2 = 2 * Math.PI * 132;
   document.getElementById('rfTime').textContent = fmtTime(rem);
   document.getElementById('rfOf').textContent = L('of ', 'af ') + fmtTime(a.restDur);
-  const arc = document.getElementById('rfArc'); arc.style.strokeDasharray = L2.toFixed(1); arc.style.strokeDashoffset = (L2 * (1 - rem / dur)).toFixed(1);
+  const arc = document.getElementById('rfArc'); arc.style.strokeDasharray = L2.toFixed(1); arc.style.strokeDashoffset = (L2 * (1 - restPart(a))).toFixed(1); arc.style.transition = calm() || fresh ? 'none' : ''; // B2 (0.79): the ring fills from empty to full as the rest runs out
   document.getElementById('rfName').textContent = `${a.name}, ${fmtClock(Math.floor((Date.now() - a.start) / 1000))}`;
   document.getElementById('rfNextL').textContent = L('Up next', 'Næste');
   const nx = upNext(); const el = document.getElementById('rfNext'); if (el.textContent !== nx[0]) el.textContent = nx[0];
@@ -13914,11 +14038,14 @@ function updateRestBar() {
   const wait = (ui.restWait || 0) - Date.now(); // 0.70: after a record the big rest screen comes up when the flame has lit, the small bar does not wait
   if (wait > 0 && !a.restMin && !window.__noRestFull && !document.getElementById('restfull').classList.contains('show')) { if (bar.classList.contains('show')) { bar.classList.remove('show'); bar.hidden = true; } clearTimeout(prWaitTimer); prWaitTimer = setTimeout(updateRestBar, wait + 5); return; }
   if (restFull(a, rem)) { if (bar.classList.contains('show')) { bar.classList.remove('show'); bar.hidden = true; } return; }
+  const fresh = bar.hidden || !bar.classList.contains('show');
   if (bar.hidden) { clearTimeout(restHideTimer); bar.hidden = false; void bar.offsetWidth; }
   bar.classList.add('show');
   document.getElementById('restlabel').textContent = fmtTime(rem);
-  document.getElementById('restfill').style.width = Math.min(100, rem / Math.max(1, a.restDur) * 100).toFixed(1) + '%';
+  const rf = document.getElementById('restfill'); rf.style.width = (restPart(a) * 100).toFixed(2) + '%'; rf.style.transition = calm() || fresh ? 'none' : ''; // B2 (0.79): the bar fills from the left and is full when the rest is over
 }
+// how much of the rest has gone, 0 to 1, to the millisecond. +15 adds to the rest's length too, −15 only moves the end closer, so the fill stays right either way
+function restPart(a, now = Date.now()) { return a && a.restEnd ? Math.min(1, Math.max(0, 1 - (a.restEnd - now) / Math.max(1000, a.restDur * 1000))) : 1; }
 /* 0.68: the phone may clear a website's data when it runs out of space. Asking for persistent storage keeps your training safe from that.
    Safari and Chrome decide by themselves, without a question (an app on the Home Screen gets it); Firefox would show a question, so it is not asked there */
 let keepAsked = false;
