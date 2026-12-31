@@ -4416,6 +4416,79 @@ html[data-theme="light"] .sidewrap .sidescrim{background:rgba(0,0,0,.18)}
 html:not([data-theme="light"]) .numpad :is(.pk,.pstep){background:var(--gson)}
 .numpad,html[data-theme="light"] .numpad{--muted:var(--gsm2)}
 html[data-theme="light"] .numpad{background:rgba(226,226,232,.84)}
+/* ==== B2 (0.79): content gets calm glass panels with a thin rim, controls are raised glass, what floats keeps its blur.
+   The member card is never glass, and the most important button stays filled (white in dark, black in light).
+   A panel: background:var(--pnl); border:var(--pnlb); box-shadow:var(--pnlsh). The rim is the border box under a transparent border,
+   so a panel needs no extra element. --pnlhi: the one panel per screen with the coloured rim. --pnlar: Arena and Ranks.
+   A control: background:var(--ctl); box-shadow:var(--ctlsh). Chosen: var(--sel). Content panels are never blurred: only what floats is. */
+:root{--b2bg:#000;--b2mut:#A9A9AF;
+  --pnlf:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));--pnlbase:linear-gradient(#000,#000);
+  --rimn:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.1) 40%);
+  --rimhi:linear-gradient(215deg,#FFC27A 0,#FF7A2E 14%,#A32A5C 36%,rgba(255,255,255,.13) 62%,rgba(255,255,255,.1));
+  --rimar:linear-gradient(180deg,#9FF0E2 0,#3F9D90 16%,rgba(255,255,255,.13) 52%,rgba(255,255,255,.1));
+  --pnl:var(--pnlf) padding-box,var(--pnlbase) padding-box,var(--rimn) border-box;
+  --pnlhi:var(--pnlf) padding-box,var(--pnlbase) padding-box,var(--rimhi) border-box;
+  --pnlar:var(--pnlf) padding-box,var(--pnlbase) padding-box,var(--rimar) border-box;
+  --pnlb:1.5px solid transparent;--pnlsh:none;--pnlr:28px;
+  --ctl:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.07));--ctlsh:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.08);
+  --sel:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.1));--selsh:inset 0 1px 0 rgba(255,255,255,.5);
+  --segtr:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.07));--tabsel:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.1));--tabselsh:inset 0 1px 0 rgba(255,255,255,.6);
+  --trk:rgba(255,255,255,.16);--dash:rgba(255,255,255,.28);--switchon:#FFFFFF;
+  --rkglow:62,190,170;--restfill:linear-gradient(90deg,#7A1D49,#B8431F);--restink:#FFFFFF}
+html[data-theme="light"]{--b2bg:#EFEFF3;--b2mut:#5E5E64;--bg:#EFEFF3;--deep:#EFEFF3;--fg:#000000;--muted:#5E5E64;--faint:#5E5E64;
+  --pnlf:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,.72));--pnlbase:linear-gradient(#EFEFF3,#EFEFF3);
+  --rimn:linear-gradient(rgba(0,0,0,.09),rgba(0,0,0,.09));--rimhi:linear-gradient(215deg,#FFC27A 0,#FF7A2E 14%,#A32A5C 36%,rgba(0,0,0,.09) 62%,rgba(0,0,0,.09));
+  --rimar:linear-gradient(180deg,#5FCFBE 0,#2F8F82 16%,rgba(0,0,0,.09) 52%,rgba(0,0,0,.09));
+  --pnlsh:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.05),0 8px 22px rgba(0,0,0,.07);
+  --ctl:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,.72));--ctlsh:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05),0 8px 22px rgba(0,0,0,.07);
+  --sel:#FFFFFF;--selsh:0 1px 3px rgba(0,0,0,.12);--segtr:rgba(118,118,128,.16);--tabsel:rgba(118,118,128,.17);--tabselsh:none;
+  --trk:rgba(0,0,0,.12);--dash:rgba(0,0,0,.19);--switchon:#34C759;--restfill:linear-gradient(90deg,#FFC48F,#FF9A52);--restink:#000000}
+html[data-theme="light"],html[data-theme="light"] body{background:linear-gradient(180deg,#F4F4F7,#E9E9EE) fixed}
+:root{--muted:var(--b2mut);--faint:var(--b2mut)}
+/* a phone without blur, or set to less transparency or more contrast: denser panels, more contrast */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--pnlf:linear-gradient(#1C1C1E,#1C1C1E);--ctl:linear-gradient(#3A3A3C,#2C2C2E);--rimn:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4))}
+  html[data-theme="light"]{--pnlf:linear-gradient(#fff,#fff);--ctl:linear-gradient(#fff,#fff);--rimn:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22))}}
+/* content panels */
+:is(.card-s,.card,.rcard,.statstrip,.pcard,.barfig,.sumstats div,.ffpr,.ffn,.ffg,.clcard,.sumcard,#profileData>.fold,.rvtile,#review>section.list,.widget,.metric,.splitcard,.bmwrap,.navcard,.impcard,.bT,.bGo,.rkurow,.exfold,.acard){background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+:is(.card-s,.clcard,.sumcard,#profileData>.fold,#review>section.list,.splitcard,.bT){border-radius:var(--pnlr)}
+.b2hi{background:var(--pnlhi)!important}.b2ar{background:var(--pnlar)!important}
+/* controls */
+:is(.btn.ghost,.chip:not(.on),.splitbtn,.sidebtn,.streakpill,.pbtn,.authbtn,.note .ic,.lbnote,.dB .bChip,.iconbtn.round){background:var(--ctl);box-shadow:var(--ctlsh);border-color:transparent}
+.chip.on{background:var(--fg);color:var(--on-fg)}
+:is(.seg,.pseg,.bSeg),html[data-theme="light"] :is(.seg,.pseg){background:var(--segtr);border:0;box-shadow:none}
+.seg button[aria-pressed="true"],.pseg button[aria-pressed="true"],html[data-theme="light"] :is(.seg,.pseg) button[aria-pressed="true"],.seg.pill::before,.pseg.pill::before,html[data-theme="light"] :is(.seg,.pseg).pill::before{background:var(--sel);box-shadow:var(--selsh);color:var(--fg)}
+/* switches: white in dark, green in light */
+.switch[aria-checked="true"],html[data-theme="light"] .switch[aria-checked="true"]{background:var(--switchon)}
+.switch[aria-checked="true"]::after{background:#000}
+html[data-theme="light"] .switch[aria-checked="true"]::after{background:#FFFFFF}
+/* the tab bar: in light the tab you are on is grey */
+nav.tabs .tlens{background:var(--tabsel);box-shadow:var(--tabselsh)}
+html[data-theme="light"] nav.tabs{background:var(--ctl);box-shadow:var(--ctlsh)}
+html[data-theme="light"] nav.tabs::before,html[data-theme="light"] .tlens::before{opacity:0}
+/* the light behind your rank: it follows your rank's colour (--rkglow, set from the rank in JS) */
+.b2glow{position:relative;isolation:isolate}
+.b2glow::before{content:"";position:absolute;left:50%;top:0;width:440px;height:520px;transform:translateX(-50%);z-index:-1;pointer-events:none;background:radial-gradient(420px 330px at 50% 21%,rgba(var(--rkglow),.36),rgba(var(--rkglow),.16) 52%,transparent 78%)}
+html[data-theme="light"] .b2glow::before{opacity:.55}
+/* ---- b2:today (screen styles for this area go right under this line) ---- */
+/* ---- end b2:today ---- */
+/* ---- b2:splits (screen styles for this area go right under this line) ---- */
+/* ---- end b2:splits ---- */
+/* ---- b2:workout (screen styles for this area go right under this line) ---- */
+/* ---- end b2:workout ---- */
+/* ---- b2:finish (screen styles for this area go right under this line) ---- */
+/* ---- end b2:finish ---- */
+/* ---- b2:arena (screen styles for this area go right under this line) ---- */
+/* ---- end b2:arena ---- */
+/* ---- b2:friends (screen styles for this area go right under this line) ---- */
+/* ---- end b2:friends ---- */
+/* ---- b2:profile (screen styles for this area go right under this line) ---- */
+/* ---- end b2:profile ---- */
+/* ---- b2:analysis (screen styles for this area go right under this line) ---- */
+/* ---- end b2:analysis ---- */
+/* ---- b2:menu (screen styles for this area go right under this line) ---- */
+/* ---- end b2:menu ---- */
+/* ---- b2:onboarding (screen styles for this area go right under this line) ---- */
+/* ---- end b2:onboarding ---- */
 /* ==== END glass ==== */
 </style>
 </head>
@@ -11136,13 +11209,13 @@ function vNotes() {
    Machines and cables are not ranked: they differ too much between gyms. */
 const tierInk = (t) => (themeNow() === 'light' ? TIERS[t].ink : TIERS[t].ring); // a rank name as text
 const TIERS = [ // hi, lo and deep: the light, dark and darkest shade of the ring's metal in the rank emblem (0.69)
-  { id: 'iron', name: 'Iron', ring: '#8E929B', fill: '#1A1C20', ink: '#5A5F68', hi: '#E4E7EC', lo: '#4C5058', deep: '#1B1D21' },
-  { id: 'bronze', name: 'Bronze', ring: '#C8875A', fill: '#2A1D14', ink: '#8A5226', hi: '#FAD7B2', lo: '#86501F', deep: '#2B170A' },
-  { id: 'silver', name: 'Silver', ring: '#C9CFD8', fill: '#1E2126', ink: '#5A6270', hi: '#FFFFFF', lo: '#77808E', deep: '#23272E' },
-  { id: 'gold', name: 'Gold', ring: '#E0B45A', fill: '#2B2414', ink: '#83600F', hi: '#FFF0C2', lo: '#9C6F16', deep: '#352505' },
-  { id: 'platinum', name: 'Platinum', ring: '#7FD1C4', fill: '#132623', ink: '#1A7366', hi: '#E2FFF9', lo: '#2A8679', deep: '#0A2E29' },
-  { id: 'diamond', name: 'Diamond', ring: '#9DB8F2', fill: '#16233F', ink: '#2E58B0', hi: '#EEF3FF', lo: '#4669C2', deep: '#101C40' },
-  { id: 'master', name: 'Master', ring: '#C9A2F5', fill: '#24183A', ink: '#7440B8', hi: '#F8EEFF', lo: '#7A47C4', deep: '#22103B' }
+  { id: 'iron', name: 'Iron', ring: '#8E929B', fill: '#1A1C20', ink: '#5E5E64', hi: '#E4E7EC', lo: '#4C5058', deep: '#1B1D21' },
+  { id: 'bronze', name: 'Bronze', ring: '#C8875A', fill: '#2A1D14', ink: '#9A5520', hi: '#FAD7B2', lo: '#86501F', deep: '#2B170A' },
+  { id: 'silver', name: 'Silver', ring: '#C9CFD8', fill: '#1E2126', ink: '#666B75', hi: '#FFFFFF', lo: '#77808E', deep: '#23272E' },
+  { id: 'gold', name: 'Gold', ring: '#E0B45A', fill: '#2B2414', ink: '#8A6200', hi: '#FFF0C2', lo: '#9C6F16', deep: '#352505' },
+  { id: 'platinum', name: 'Platinum', ring: '#7FD1C4', fill: '#132623', ink: '#0F766A', hi: '#E2FFF9', lo: '#2A8679', deep: '#0A2E29' },
+  { id: 'diamond', name: 'Diamond', ring: '#9DB8F2', fill: '#16233F', ink: '#2456C4', hi: '#EEF3FF', lo: '#4669C2', deep: '#101C40' },
+  { id: 'master', name: 'Master', ring: '#C9A2F5', fill: '#24183A', ink: '#7A35C9', hi: '#F8EEFF', lo: '#7A47C4', deep: '#22103B' }
 ];
 // where Bronze, Silver, Gold, Platinum, Diamond and Master start, as a bodyweight multiple (men).
 // f: women, either a factor on the men's numbers or their own list. Our own starting table; tune it on real user data later.
