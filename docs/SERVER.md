@@ -97,3 +97,7 @@ Typen `friends` ("Venners træninger") i `NOTE_KINDS` er markeret `soon`. Når s
 
 - Tilføj venner, dueller og feed i privatlivspolitikken (`PRIVACY_UPDATED` og teksten): hvad en ven kan se, og hvad der ligger på serveren.
 - Sæt `NET.live` til `true`.
+
+## Træn sammen (0.77)
+
+Ingen ny tabel eller funktion. Mens du træner sammen med en ven (`state.active.together`), sender `publish_me` mere i `live`: `{ day, start, ex, set, of, resting }`. Det er øvelsens id, sættets nummer, antallet af sæt og om du holder pause. Aldrig vægte. Appen synkroniserer hvert 20. sekund, så længe I træner sammen.
