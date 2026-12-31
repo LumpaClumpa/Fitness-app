@@ -20,7 +20,7 @@ Brugernavne er unikke på serveren (`supabase/002_usernames.sql`). Med en konto 
 - I appen: afsnittet "friends on the server (0.76)" i Supabase-delen sætter `NET.live`, `NET.send` og `NET.sync`.
 - Før hver `GET /social` sender appen `publish_me`: kortet, ranks og streak hvis venner må se dem, de seneste træninger til feedet, det aktive split hvis venner må se splits, og sin side af duellerne (antal dage eller procent, aldrig vægte).
 - Byttede kort og scannede vennekoder bliver til venneanmodninger én gang.
-- Ikke på serveren endnu: Træn sammen og notifikationer om venners træninger.
+- Træn sammen med vægt kører med `supabase/004_together.sql` (se "Træn sammen" nedenfor). Ikke på serveren endnu: notifikationer om venners træninger.
 
 ## 3. Venner, dueller og feed: `NET`
 
@@ -65,7 +65,7 @@ friend = { id, user, name, w, since, st, rt, rd, live: { day, start } | null }
 | Reagér i feedet | `POST /feed/:id/react { kind }` (`kind`: `fire`, `strong`, `clap` eller `null` for at fjerne) |
 | Skjul en ven i feedet | `POST /friends/:id/mute` |
 | Fjern en ven | `DELETE /friends/:id` |
-| Træn sammen | `POST /together { friend }` |
+| Træn sammen | `POST /together { friend, start, share, line }`, `POST /together/end { friend, share, sum }`, `GET /together/:id`, `DELETE /together` (se "Træn sammen") |
 | Hent en vens split | `GET /friends/:id/split` (form som `splits` ovenfor) |
 | Svar på en venneanmodning | `POST /requests/:id { yes }` |
 | Søg efter brugernavn | `GET /users?q=` (søgefeltet under Venner viser i dag "kommer med serveropdateringen") |
@@ -104,9 +104,43 @@ Appen læser `NET.data.reacted = [{ post, key, title, friend: k_card(member) }]`
 - Tilføj venner, dueller og feed i privatlivspolitikken (`PRIVACY_UPDATED` og teksten): hvad en ven kan se, og hvad der ligger på serveren.
 - Sæt `NET.live` til `true`.
 
-## Træn sammen (0.77)
+## Træn sammen (0.80: med vægt)
 
-Ingen ny tabel eller funktion. Mens du træner sammen med en ven (`state.active.together`), sender `publish_me` mere i `live`: `{ day, start, ex, set, of, resting }`. Det er øvelsens id, sættets nummer, antallet af sæt og om du holder pause. Aldrig vægte. Appen synkroniserer hvert 20. sekund, så længe I træner sammen.
+Fra 0.80 ser man hele sin vens træning: øvelse, sæt, reps, hvilket sæt vennen er ved, og hvad der kommer bagefter. Vægten vises kun, hvis ejeren selv slår **Vis mine vægte** til (fra som standard), og hver bestemmer kun over sine egne. Det kører i en ny fil, `supabase/004_together.sql`, med sin egen tabel og sine egne funktioner. Vægt kommer aldrig i `members.live`, for den sendes ud til hele vennelisten i `k_card`.
+
+Det gør filen (den tilføjer kun, kan køres flere gange, og virker både før og efter `005_speed.sql`):
+
+- **Tabellen `k_together`**: én række pr. person: hvem man træner med, hvornår træningen startede, om vægten deles, og træningen som en kort linje `{ day, cur, set, resting, ex: [{ id, s: [{ r, kg, d, w }] }] }` (r = reps, d = lavet, w = opvarmning). Tabellen er lukket for appen; alt går gennem funktionerne.
+- **Vægt kun når det er tilladt**: serveren fjerner selv `kg` fra linjen, når deling er slået fra, også hvis appen sender den. En ven læser kun linjen, når I er venner og træner sammen lige nu (begge rækker peger på hinanden).
+- **Slettes igen**: slår man vægten fra, skrives linjen om uden vægt med det samme. Når træningen slutter, slettes linjen, og kun en kort opsummering bliver (tid, sæt, og volumen og bedste løft kun hvis man delte), til vennen har set den. Alle rækker er væk efter højst 6 timer. Stopper man (×), logger ud eller kasserer træningen, slettes rækken med det samme.
+- **Funktioner** (kun for loggede ind):
+  - `together_put(card, start, share, line)`: hvert 20. sekund, mens man træner sammen, og med det samme ved start og når vægten slås til eller fra. Svarer med det, man må se af vennen.
+  - `together_get(card)`: vennens side uden at sende sin egen (slutskærmen spørger, mens vennen stadig træner).
+  - `together_end(card, share, summary)`: træningen er slut. Svarer med vennens opsummering, eller hvor langt vennen er (uden vægt).
+  - `together_stop()`: sletter ens egen række.
+
+I appen:
+
+- `NET.send` kender stierne `POST /together`, `POST /together/end`, `GET /together/:id` og `DELETE /together` (Supabase-delen, `NET_PATHS`).
+- **Træn sammen** åbner et ark: hvem vennen er, at øvelse, sæt og reps altid ses, og kontakten "Vis mine vægte for [navn]" (fra). **Start sammen** starter træningen.
+- Øverst i træningen vælger man Dig eller vennen; man kan også trykke på navnet eller swipe sidelæns. Vennens side er kun til at se på. En hængelås betyder, at vennen holder sin vægt skjult.
+- Når man afslutter, kommer "I trænede sammen" med begge kort og tallene side om side, før ens egen opsummering. Volumen og bedste løft kun, hvis begge delte vægten.
+- **Uden 004 på serveren** virker appen som før: fejlen "Could not find the function" (`PGRST202`) får appen til at bruge linjen fra `members.live` (øvelse og sæt, aldrig vægt), og den husker det på telefonen (`kajzen:tog4`). Så længe man træner sammen, sender `publish_me` stadig `live: { day, start, ex, set, of, resting }` som i 0.77.
+
+### Sådan køres den
+
+1. Åbn projektet i Supabase, og vælg **SQL Editor** og **New query**.
+2. Kopiér hele indholdet af `supabase/004_together.sql` ind, og tryk **Run**. Den skal svare **Success. No rows returned**. Filen kan køres efter `003_social.sql` og må gerne køres igen, også efter `005_speed.sql`.
+3. Tjek, at den er der: kør
+
+   ```sql
+   select proname from pg_proc where proname in ('together_put', 'together_get', 'together_end', 'together_stop');
+   select count(*) from public.k_together;
+   ```
+
+   Det skal give fire funktioner og tallet 0 (eller det antal, der træner sammen lige nu).
+4. Kør testen: en ny query med hele `supabase/test_004.sql`. Den laver tre testkonti (`t004a`, `t004b`, `t004c` @example.invalid). A og B træner sammen, C er A's ven men træner ikke med A, og C er ikke B's ven. Den prøver, at C ikke kan læse noget, at vægten kun er der, når ejeren deler den, at den slettes, når deling slås fra, og at alt er væk efter træningen og efter 6 timer. Den sletter konti igen til sidst. Den sidste tabel skal have `ok = true` i alle rækker.
+5. Åbn appen på to telefoner med to konti, der er venner. Start en træning på den ene, og tryk **Træn sammen** hos vennen på den anden (og omvendt). I Supabase under **Logs** (API-loggen) skal der komme `rpc/together_put` cirka hvert 20. sekund fra hver telefon, og `rpc/together_end`, når I afslutter.
 
 ## Hastighed (005_speed.sql)
 

@@ -5450,6 +5450,80 @@ html[data-theme="light"] .obstick{background:linear-gradient(180deg,rgba(233,233
 .recap .rcardbar b{font-size:17px;line-height:22px;font-weight:600}
 .recap .rcardbar span{font-size:14px;line-height:18px;color:var(--muted)}
 /* ---- end b2:onboarding ---- */
+/* ---- b2:together (screen styles for this area go right under this line) ---- */
+/* 0.80 Train together with weight: the chooser at the top of the workout, your friend's workout beside yours, the start sheet and the end */
+.togwho{display:grid;grid-template-columns:1fr 1fr;height:64px;box-sizing:border-box;padding:4px;margin:10px 20px 10px;border-radius:32px;background:var(--ctl);box-shadow:var(--ctlsh)}
+html[data-theme="light"] .togwho{background:var(--segtr);box-shadow:none}
+.togwho [role="tab"]{border:0;border-radius:28px;padding:0 12px 0 8px;background:none;color:var(--fg);font:inherit;text-align:left;display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer}
+.togwho [role="tab"][aria-selected="true"]{background:var(--sel);box-shadow:var(--selsh)}
+.togwho .arfm,.togpanel .arfm,.togsheet .arfm,.tdwho .arfm{display:flex;flex-direction:column;min-width:0}
+.togwho .arfm b{font-size:16px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.togwho .arfm span{font-size:13px;line-height:17px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:359px){.togwho{margin-left:12px;margin-right:12px}}
+/* the two workouts side by side: only while you swipe or it slides; settled, each side shows only its own */
+#app:has(.wk-body.togon){overflow-x:clip}
+.wk-body.togon>.togthem{display:none}
+.wk-body.togon.togdrag{will-change:transform}
+.wk-body.togon.togdrag>.togthem{display:block;position:absolute;top:var(--togtop,0);left:100%;width:100%;box-sizing:border-box;padding-left:inherit;padding-right:inherit}
+.wk-body.togon.togslide{transition:transform .38s cubic-bezier(.3,.9,.3,1)}
+.wk-body.togon.tog1>:not(.togthem){display:none}
+.wk-body.togon.tog1>.togthem{display:block}
+.wk-body section.wktog.togshare{margin-top:14px;padding:10px 12px 10px 20px;min-height:60px;box-sizing:border-box}
+.togshare .arfm{flex:1;min-width:0}.togshare .arfm b{font-size:16px;font-weight:600;line-height:20px}
+/* your friend's side: their exercise now, sets with kg (or a padlock) and reps, then what comes next */
+.togthem{--togc:var(--fg)}
+.togcard{margin-top:14px;padding:22px 20px 12px;border-radius:32px;border:var(--pnlb);box-shadow:var(--pnlsh);background:var(--pnlf) padding-box,var(--pnlbase) padding-box,linear-gradient(215deg,var(--togc),transparent 42%) border-box,var(--rimn) border-box}
+.togex{margin:0;font-size:32px;line-height:36px;font-weight:750;letter-spacing:-.025em;overflow-wrap:anywhere}
+.togsub{display:block;margin-top:5px;font-size:15px;line-height:20px;color:var(--muted)}
+.togrow{display:grid;grid-template-columns:34px 1fr 1fr 70px;align-items:center;height:52px;font-variant-numeric:tabular-nums}
+.togrow.toghd{height:auto;margin-top:16px;font-size:14px;line-height:20px;color:var(--muted)}
+.togno{font-size:16px;color:var(--muted)}
+.togrow b{font-size:21px;font-weight:700;color:var(--fg)}
+.togrow.now{height:60px}.togrow.now b{font-size:28px}
+.togrow:not(.isdone):not(.now):not(.toghd) b{font-weight:500;color:var(--muted)}
+.togst{display:grid;justify-items:end}
+.togst i{font-style:normal}
+.togck{width:34px;height:34px;border-radius:17px;background:var(--togc);color:var(--bg);display:grid;place-items:center}
+.tognow{height:30px;padding:0 12px;border-radius:15px;background:color-mix(in srgb,var(--togc) 24%,transparent);color:var(--togc);font-size:14px;font-weight:700;line-height:30px}
+.togring{width:34px;height:34px;box-sizing:border-box;border-radius:17px;border:2px solid var(--line)}
+.toglock{display:inline-flex;vertical-align:middle;color:var(--fg)}
+.togpanel{margin-top:12px;padding:16px 20px;border-radius:28px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.togthem :is(.togcard,.togpanel){text-align:left}
+.togpanel.togwait,.togpanel.toghid{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}.togpanel.togwait{margin-top:14px}
+.togpanel>svg{flex:none}
+.togpanel .arfm{flex:1}
+.togpanel .arfm b{font-size:17px;line-height:22px;font-weight:600}
+.togpanel .arfm span{font-size:14px;line-height:18px;color:var(--muted)}
+.togpanel .arfm .togwnow{margin-top:4px;color:var(--fg)}
+.toglist h3{margin:0;font-size:15px;line-height:20px;font-weight:400;color:var(--muted)}
+.toglist div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:9px;font-size:17px;line-height:22px}
+.toglist b{font-weight:600;min-width:0}.toglist span{color:var(--muted);white-space:nowrap}
+/* the sheet before you start */
+.togsheet .togsw{display:flex;align-items:center;gap:13px;margin-top:16px}
+.togsheet .arfm{flex:1}
+.togsheet .arfm b{font-size:17px;line-height:22px;font-weight:600}
+.togsheet .arfm span{font-size:14px;line-height:18px;color:var(--muted)}
+.togsheet .toglst{margin-top:16px;border-top:1px solid var(--line)}
+.togsheet .togli{display:flex;align-items:center;gap:14px;min-height:66px;padding:8px 0;box-sizing:border-box}
+.togsheet .togli+.togli{border-top:1px solid var(--line);min-height:78px}
+.togsheet .togok{color:var(--muted);display:flex;flex:none}
+.togsheet .switch{flex:none}
+.togsheet .tognote{margin:4px 0 16px;font-size:14px;line-height:19px;color:var(--muted)}
+/* the end: You trained together */
+.togdone .tdtop{text-align:center;padding-top:6px}.togdone .tdtop .title{font-size:36px;line-height:40px;margin:0;letter-spacing:-.025em}
+.togdone .tdsub{margin-top:5px;font-size:16px;color:var(--muted)}
+.togdone .tdcards{height:auto;aspect-ratio:400/312;margin:22px 0 0}
+.togdone .tdcards .drback{opacity:1;left:0;right:0;transform:rotate(-3deg) scale(.88)}.togdone .tdcards .drfront{top:82px;transform:rotate(2deg) scale(.92)}
+.togdone .tdnums{margin-top:26px;padding:18px 20px 6px;border-radius:32px;background:var(--pnlhi);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.togdone .tdwho{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.togdone .tdwho>span{display:flex;align-items:center;gap:10px;font-weight:700;min-width:0}
+.togdone .tdwho .arfm{align-items:flex-end}.togdone .tdwho .arfm span{font-size:13px;font-weight:400;color:var(--muted)}
+.togdone .tdrow{display:grid;grid-template-columns:1fr 104px 1fr;align-items:center;min-height:56px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.togdone .tdrow b{font-size:20px}.togdone .tdrow span{text-align:center;font-size:14px;color:var(--muted)}.togdone .tdrow .tdthem{text-align:right;color:var(--togc)}
+.togdone .tdnote{margin:12px 0 0;text-align:center;font-size:14px;line-height:19px;color:var(--muted)}
+.togdone .tdbtns{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.togdone .tdbtns .btn{height:58px;border-radius:29px;margin:0;width:100%}
+.togdone .tdbtns .btn.ghost{background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg);border:0}
+/* ---- end b2:together ---- */
 /* ==== END glass ==== */
 </style>
 </head>
@@ -7263,8 +7337,8 @@ function vWorkout() { // 0.42: as the draft AppC1Workout
       <span class="wk-l"><button class="x" data-act="minimize" aria-label="${L('Minimise workout. It keeps running', 'Minimér træningen. Den kører videre')}">${svg('<path d="M6 9l6 6 6-6"/>', 24, 1.8)}</button></span>
       <div class="wk-title"><div class="t">${esc(a.name)}</div><div class="muted small tnum"><span id="elapsed">${fmtClock(Math.floor((Date.now() - a.start) / 1000))}</span><span class="vh">, <span id="setcount">${done}/${total}</span> ${L('sets', 'sæt')}</span></div></div>
       <span class="wk-acts"><button class="wk-finish" id="wkFinish" data-act="askFinish">${L('Finish', 'Afslut')}</button>${helpTop('workout')}</span></header>
-    <div class="wk-prog" aria-hidden="true"><span class="f" id="wkF" data-tw style="width:${pct.toFixed(1)}%"></span><span class="t" id="wkT" data-tw style="left:${pct.toFixed(1)}%"></span></div></div>
-    <main class="wk-body">${togetherHtml()}`;
+    <div class="wk-prog" aria-hidden="true"><span class="f" id="wkF" data-tw style="width:${pct.toFixed(1)}%"></span><span class="t" id="wkT" data-tw style="left:${pct.toFixed(1)}%"></span></div>${togNew() ? togWhoHtml() : ''}</div>
+    <main class="wk-body${togNew() ? ' togon' + (ui.togSide ? ' tog1' : '') : ''}">${togetherHtml()}`;
   if (!a.ex.length) h += `<div class="empty">${L('No exercises yet.', 'Ingen øvelser endnu.')}</div>`;
   ui.openEx = ui.openEx || {};
   a.ex.forEach((e, ei) => {
@@ -8536,9 +8610,9 @@ const NET = {
 setTimeout(() => NET.sync().catch(() => {}), 0);
 /* 0.80: one tap sends once. A button that sends something to the server is locked while it sends (aria-busy, and disabled when it is a
    button), and for a moment after; taps meanwhile are ignored. The click handler below does it for the actions in NET_ACTS. */
-const NET_ACTS = new Set(['friendAsk', 'reqYes', 'reqNo', 'friendRemove', 'friendMute', 'duelSend', 'duelAccept', 'duelDecline', 'feedReact', 'friendTrain', 'togetherStop', 'friendSplit',
+const NET_ACTS = new Set(['friendAsk', 'reqYes', 'reqNo', 'friendRemove', 'friendMute', 'duelSend', 'duelAccept', 'duelDecline', 'feedReact', 'friendTrain', 'togetherGo', 'togShare', 'togetherStop', 'friendSplit',
   'authGo', 'authForgot', 'cloudSyncNow', 'cloudNewPw', 'cloudUsePhone', 'cloudUseCloud']);
-const NET_GROUP = { reqYes: 'req', reqNo: 'req', duelAccept: 'duelAns', duelDecline: 'duelAns', friendTrain: 'together', togetherStop: 'together' };
+const NET_GROUP = { reqYes: 'req', reqNo: 'req', duelAccept: 'duelAns', duelDecline: 'duelAns', friendTrain: 'together', togetherGo: 'together', togetherStop: 'together' };
 const NET_COOL = 1200;
 function netLockMap() { return netLockMap.m || (netLockMap.m = new Map()); } // key → { busy, until }
 const netLockKey = (act, d) => (NET_GROUP[act] || act) + ':' + ((d && (d.id || d.u)) || '');
@@ -8753,23 +8827,191 @@ function vFeed() {
   </main>${arTabs('arena')}`;
 }
 
-/* ---- Training together and copying a friend's split ---- */
+/* ---- Training together and copying a friend's split ----
+   0.80: Train together with weight. With supabase/004_together.sql on the server you see your friend's whole workout: sets, reps, which set is
+   in progress and what comes next, and the weights only when they turn on "Show my weights". Each of you decides for yourself, and it can be
+   turned off during the workout. A chooser at the top (You / your friend), or a swipe sideways, moves between the two workouts.
+   Without 004 on the server it is the 0.77 line from members.live (exercise and set), as before. TOG.v4 remembers which: 'on', 'off' or null. */
+const TOG = { v4: (() => { try { return localStorage.getItem('kajzen:tog4'); } catch (e) { return null; } })(), view: null, y0: 0 }; // view: what the server gives back about your friend
+function togMark(on) { const v = on ? 'on' : 'off'; if (TOG.v4 === v) return false; TOG.v4 = v; try { localStorage.setItem('kajzen:tog4', v); } catch (e) { /* ignore */ } return true; }
+const togMissing = (e) => /PGRST202|together_|could not find|does not exist|404/i.test(String((e && e.code) || '') + ' ' + String((e && e.message) || e || ''));
 function togetherWho() { const a = state.active; return a && a.together ? personOf(a.together) || { id: a.together } : null; }
-function togetherHtml() { // 0.77: the friend you train with, what they are doing now (exercise and set, never weights), from their live line on the server
+const togNew = () => TOG.v4 === 'on' && !!togetherWho(); // the new screen: only once the server has answered with 004
+const togNum = (v) => { const x = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(',', '.')); return Number.isFinite(x) ? x : null; };
+const LOCK_IC = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+// your workout as the friend sees it: exercises, sets, reps, which are done; kg only when you share
+function myTogLine(share) {
+  const a = state.active; if (!a) return null; const at = openAt(a);
+  return { day: String(a.name || '').slice(0, 60), cur: at ? at[0] : -1, set: at ? at[1] + 1 : 0, resting: !!(a.restEnd && a.restEnd > Date.now()),
+    ex: a.ex.slice(0, 40).map((e) => ({ id: e.exId, s: (e.sets || []).slice(0, 30).map((s) => { const c = isCardio(e.exId), o = {}; const r = c ? null : togNum(s.reps); if (r != null) o.r = r;
+      if (share && !c) { const k = togNum(s.kg); if (k != null) o.kg = k; } if (s.done) o.d = true; if (isWarm(s)) o.w = true; return o; }) })) };
+}
+function togSumOf(a, sum, end) { // the end in numbers; volume and best lift go to the server only when you share
+  let best = null; a.ex.forEach((e) => { if (isCardio(e.exId)) return; cleanSets(e).filter((s) => !isWarm(s) && togNum(s.kg) > 0).forEach((s) => { if (!best || s.kg > best.kg || (s.kg === best.kg && s.reps > best.reps)) best = { ex: e.exId, kg: togNum(s.kg), reps: togNum(s.reps) || 0 }; }); });
+  return { time: Math.max(0, end - a.start), sets: sum.sets || 0, vol: Math.round(sum.volume || 0), best };
+}
+// the server: every 20 seconds while you train together (Cloud code), at once when you start or turn your weights on or off
+async function togPut() {
+  const a = state.active, f = togetherWho(); if (!a || !f || !NET.live || TOG.v4 === 'off') return;
+  const share = !!a.togShare; let flip = false;
+  try { const v = await NET.send('POST', '/together', { friend: f.id, start: a.start, share, line: myTogLine(share) }); flip = togMark(true); TOG.view = v && typeof v === 'object' && v.friend ? v : null; }
+  catch (e) { if (!togMissing(e)) return; flip = togMark(false); TOG.view = null; }
+  if (flip) { if (ui.screen === 'workout') render(); } else togPaint();
+}
+function togServerStop() { if (NET.live && TOG.v4 !== 'off') NET.send('DELETE', '/together').catch(() => {}); }
+function togPaint() { // your friend's side and the chooser, drawn again in place (the workout itself stays as it is)
+  if (ui.screen === 'togDone') { render(); return; }
+  if (ui.screen !== 'workout' || !togNew()) return;
+  [['togWho', togWhoHtml], ['togThem', togThemHtml]].forEach(([id, fn]) => { const el = document.getElementById(id); if (!el) return; const t = document.createElement('div'); t.innerHTML = fn(); const n = t.firstElementChild; if (n) { if (id === 'togThem' && el.style.getPropertyValue('--togtop')) n.style.setProperty('--togtop', el.style.getPropertyValue('--togtop')); el.replaceWith(n); } });
+}
+// where someone is: "Set 2 of 3", resting, done
+function togWhere(line) {
+  if (!line || !Array.isArray(line.ex)) return L('Getting started', 'Er ved at gå i gang');
+  const e = line.ex[line.cur]; if (!e || line.cur < 0) return line.ex.length && line.ex.every((x) => (x.s || []).every((s) => s.d)) ? L('All sets done', 'Alle sæt er lavet') : L('Getting started', 'Er ved at gå i gang');
+  if (line.resting) return L('Resting', 'Holder pause');
+  return L(`Set ${line.set || 1} of ${(e.s || []).length}`, `Sæt ${line.set || 1} af ${(e.s || []).length}`);
+}
+function togWhoHtml() { // the chooser at the top: you and your friend, with the set each of you is on
+  const f = togetherWho(), v = TOG.view, me = myTogLine(false), s = ui.togSide ? 1 : 0;
+  const them = !v ? L('Waiting', 'Venter') : v.done ? L('Done', 'Færdig') : togWhere(v.line);
+  const tab = (i, av, name, sub) => `<button role="tab" id="togTab${i}" aria-selected="${s === i}" aria-controls="${i ? 'togThem' : 'together'}" data-act="togSide" data-v="${i}">${av}<span class="arfm"><b>${esc(name)}</b><span>${esc(sub)}</span></span></button>`;
+  return `<div class="togwho" id="togWho" role="tablist" aria-label="${esc(L('Whose workout', 'Hvis træning'))}">${tab(0, avHtml(null, 40, { me: true, badge: false }), L('You', 'Dig'), togWhere(me))}${tab(1, avHtml(f, 40, { badge: false }), fFirst(f), them)}</div>`;
+}
+const togKg = (k) => (k == null ? '·' : fmtNum(k));
+function togThemHtml() { // your friend's workout, to look at: the set they are on, what they lifted, what comes next
+  const f = togetherWho(), v = TOG.view, n = fFirst(f), ink = f.rt != null && TIERS[f.rt] ? tierInk(f.rt) : 'var(--fg)';
+  const lock = (sz = 17) => `<span class="toglock" role="img" aria-label="${esc(L('Hidden', 'Skjult'))}">${svg(LOCK_IC, sz, 1.8)}</span>`;
+  const wrap = (inner) => `<section class="togthem" id="togThem" role="tabpanel" aria-labelledby="togTab1" style="--togc:${ink}">${inner}</section>`;
+  if (!v) { const lv = f.live; return wrap(`<div class="togpanel togwait">${avHtml(f, 44)}<span class="arfm"><b>${esc(L(`Waiting for ${n}`, `Venter på ${n}`))}</b><span>${esc(L(`You see ${fGen(f)} workout here once ${n} taps Train together with you too.`, `Du ser ${fGen(f)} træning her, når ${n} også trykker Træn sammen med dig.`))}</span>${lv && lv.ex ? `<span class="togwnow">${esc(L(`Now: ${exName(lv.ex)}${lv.set ? ', set ' + lv.set + (lv.of ? ' of ' + lv.of : '') : ''}`, `Nu: ${exName(lv.ex)}${lv.set ? ', sæt ' + lv.set + (lv.of ? ' af ' + lv.of : '') : ''}`))}</span>` : ''}</span></div>`); }
+  if (v.done) { const d = v.done; return wrap(`<div class="togpanel togwait">${avHtml(f, 44)}<span class="arfm"><b>${esc(L(`${n} is done`, `${n} er færdig`))}</b><span>${esc([d.time ? fmtDur(d.time) : '', d.sets != null ? `${d.sets} ${L(d.sets === 1 ? 'set' : 'sets', 'sæt')}` : ''].filter(Boolean).join(', '))}</span></span></div>`); }
+  const line = v.line || {}, X = Array.isArray(line.ex) ? line.ex.filter((e) => e && e.id) : [], share = !!v.share;
+  let ci = line.cur >= 0 && line.cur < X.length ? line.cur : X.findIndex((e) => (e.s || []).some((s) => !s.d)); if (ci < 0) ci = X.length - 1;
+  const e = X[ci];
+  if (!e) return wrap(`<div class="togpanel togwait">${avHtml(f, 44)}<span class="arfm"><b>${esc(L(`${n} is getting started`, `${n} er ved at gå i gang`))}</b><span>${esc(line.day || '')}</span></span></div>`);
+  const S = e.s || [], now = S.findIndex((s) => !s.d), cardio = isCardio(e.id);
+  const rows = S.map((s, i) => `<div class="togrow${s.d ? ' isdone' : ''}${i === now ? ' now' : ''}"><span class="togno">${s.w ? 'W' : i + 1}</span><b class="togkg">${cardio ? '·' : share ? togKg(s.kg) : lock(i === now ? 19 : 17)}</b><b class="togreps">${s.r == null ? '·' : fmtNum(s.r)}</b><span class="togst">${s.d ? `<i class="togck" aria-label="${esc(L('Done', 'Færdig'))}">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 19, 2.8)}</i>` : i === now ? `<i class="tognow">${line.resting ? L('Rest', 'Pause') : L('Now', 'Nu')}</i>` : '<i class="togring" aria-hidden="true"></i>'}</span></div>`).join('');
+  const nextX = X.slice(ci + 1).filter((x) => (x.s || []).some((s) => !s.d)).slice(0, 3), doneX = X.filter((x, i) => i !== ci && (x.s || []).length && (x.s || []).every((s) => s.d));
+  const plan = (x) => { const s = x.s || [], k = s.find((y) => !y.w && y.kg != null); return share && k ? `${s.filter((y) => !y.w).length} × ${fmtNum(k.kg)} kg` : `${s.filter((y) => !y.w).length} ${L(s.length === 1 ? 'set' : 'sets', 'sæt')}`; };
+  return wrap(`<section class="togcard" aria-label="${esc(L(`${fGen(f)} exercise now`, `${fGen(f)} øvelse nu`))}"><div class="toghead"><span><h2 class="togex">${esc(exName(e.id))}</h2><span class="togsub">${esc(`${n}, ${S.length} ${L(S.length === 1 ? 'set' : 'sets', 'sæt')}`)}</span></span></div>
+    <div class="togrow toghd" aria-hidden="true"><span></span><span>kg</span><span>Reps</span><span></span></div>${rows}</section>
+    ${share ? '' : `<section class="togpanel toghid" id="togHidden">${svg(LOCK_IC, 24, 1.8)}<span class="arfm"><b>${esc(L(`${fGen(f)} weights are hidden`, `${fGen(f)} vægte er skjult`))}</b><span>${esc(L(`You still see ${fGen(f)} exercise, sets and reps`, `Du ser stadig ${fGen(f)} øvelse, sæt og reps`))}</span></span></section>`}
+    ${nextX.length ? `<section class="togpanel toglist" id="togNext"><h3>${esc(L(`${n} does next`, `${n} laver derefter`))}</h3>${nextX.map((x) => `<div><b>${esc(exName(x.id))}</b><span>${esc(plan(x))}</span></div>`).join('')}</section>` : ''}
+    ${doneX.length ? `<section class="togpanel toglist" id="togDoneList"><h3>${esc(L('Done so far', 'Lavet indtil nu'))}</h3>${doneX.map((x) => `<div><b>${esc(exName(x.id))}</b><span>${esc(plan(x))}</span></div>`).join('')}</section>` : ''}`);
+}
+function togetherHtml() { // at the top of the workout: the friend you train with
   const f = togetherWho(); if (!f) return '';
+  if (togNew()) { // 0.80: your weights switch; your friend's workout is beside yours (swipe, or tap their name)
+    const on = !!state.active.togShare, n = fFirst(f);
+    return `<section class="wktog togshare" id="together" role="tabpanel" aria-labelledby="togTab0"><span class="arfm"><b id="togShareT">${esc(on ? L(`${n} can see your weights`, `${n} kan se dine vægte`) : L(`Your weights are hidden from ${n}`, `Dine vægte er skjult for ${n}`))}</b></span>${switchHtml(on, 'togShare', L(`Show my weights to ${n}`, `Vis mine vægte for ${n}`))}<button class="iconbtn" data-act="togetherStop" aria-label="${esc(L(`Stop training with ${n}`, `Stop med at træne med ${n}`))}">${svg('<path d="M6 6l12 12M18 6L6 18"/>', 18, 2)}</button></section>
+    <p class="wktognote">${esc(L(`${n} sees your exercise, sets and reps, and your weights only while this is on. You each save your own workout.`, `${n} ser din øvelse, dine sæt og reps, og kun dine vægte, mens den er slået til. Hver gemmer sin egen træning.`))}</p>${togThemHtml()}`;
+  }
+  // 0.77, and without 004 on the server: what they are doing now (exercise and set, never weights), from their live line
   const lv = f.live, of = lv && lv.of ? Math.min(12, lv.of) : 0, done = lv && lv.set ? Math.max(0, lv.set - 1) : 0;
   const what = !lv ? L(`${fFirst(f)} is not training right now`, `${fFirst(f)} træner ikke lige nu`) : lv.resting ? L('Resting', 'Holder pause') : lv.set ? L(`Doing set ${lv.set}${of ? ' of ' + of : ''}`, `Laver sæt ${lv.set}${of ? ' af ' + of : ''}`) : L('Getting started', 'Er ved at gå i gang');
   return `<section class="wktog" id="together" aria-label="${esc(L(`${fFirst(f)} right now`, `${fFirst(f)} lige nu`))}">${avHtml(f, 40)}<span class="arfm"><b>${esc(fFirst(f))}${lv && lv.ex ? ' · ' + esc(exName(lv.ex)) : lv && lv.day ? ' · ' + esc(lv.day) : ''}</b><span>${lv ? '<i class="frdot"></i>' : ''}${esc(what)}</span></span>
     ${of ? `<span class="wkpills" aria-hidden="true">${Array.from({ length: of }, (_, k) => `<i class="${k < done ? 'on' : ''}"></i>`).join('')}</span>` : ''}<button class="iconbtn" data-act="togetherStop" aria-label="${esc(L(`Stop training with ${fFirst(f)}`, `Stop med at træne med ${fFirst(f)}`))}">${svg('<path d="M6 6l12 12M18 6L6 18"/>', 18, 2)}</button></section>
     <p class="wktognote">${esc(L(`${fFirst(f)} sees which exercise and set you are on. Not your weights. You each save your own workout.`, `${fFirst(f)} ser, hvilken øvelse og hvilket sæt du er ved. Ikke dine vægte. Hver gemmer sin egen træning.`))}</p>`;
 }
-// what you are doing now, for a friend you train with (only while you train together): the exercise you are on and the set
+// what you are doing now, for a friend you train with (only while you train together): the exercise you are on and the set. Never weights (it goes out in members.live)
 function myTogetherLine() {
   const a = state.active; if (!a || !a.together) return null;
   const ei = a.ex.findIndex((e) => (e.sets || []).some((x) => !x.done)), e = a.ex[ei];
   if (!e) return { resting: false };
   const st = e.sets || [], done = st.filter((x) => x.done).length;
   return { ex: e.exId, set: done + 1, of: st.length, resting: !!(a.restEnd && a.restEnd > Date.now()) };
+}
+// the sheet before you start: who, what you both always see, and your weights switch (off until you turn it on)
+function togSheetHtml(f) {
+  const n = fFirst(f), lv = f.live || {}, m = lv.start ? Math.max(1, Math.round((Date.now() - lv.start) / 60000)) : 0;
+  return `<h2 id="mt">${esc(L(`Train with ${n}`, `Træn med ${n}`))}</h2>
+    <div class="togsw">${avHtml(f, 40)}<span class="arfm"><b>${esc(L(`${n} is training now`, `${n} træner nu`))}</b><span>${esc([lv.day || '', m ? L(`${m} min in`, `i gang i ${m} min`) : ''].filter(Boolean).join(', '))}</span></span></div>
+    <div class="toglst"><div class="togli"><span class="arfm"><b>${L('Exercise, sets and reps', 'Øvelse, sæt og reps')}</b><span>${L('You both always see these', 'Dem ser I altid begge')}</span></span><span class="togok" aria-hidden="true">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 20, 2.4)}</span></div>
+      <label class="togli"><span class="arfm"><b>${esc(L(`Show my weights to ${n}`, `Vis mine vægte for ${n}`))}</b><span>${L('Only while you train together. You can turn it off at any time', 'Kun mens I træner sammen. Du kan slå det fra når som helst')}</span></span>${switchHtml(!!ui.togShare, 'togShareSheet', L(`Show my weights to ${n}`, `Vis mine vægte for ${n}`))}</label></div>
+    <p class="tognote">${esc(L(`You see ${fGen(f)} weights if ${n} turns it on too. You each save your own workout.`, `Du ser ${fGen(f)} vægte, hvis ${n} også slår det til. Hver gemmer sin egen træning.`))}</p>
+    <button class="btn" data-act="togetherGo" data-id="${esc(f.id)}">${L('Start together', 'Start sammen')}</button><button class="btn-quiet" data-act="modalCancel">${L('Cancel', 'Annuller')}</button>`;
+}
+// sideways between your workout and your friend's: the chooser at the top, or a swipe. The settled side shows only its own content
+function togGo(to, fromX) {
+  const m = document.querySelector('.wk-body.togon'), was = ui.togSide ? 1 : 0; ui.togSide = to ? 1 : 0;
+  document.querySelectorAll('#togWho [role="tab"]').forEach((b) => b.setAttribute('aria-selected', String(Number(b.dataset.v) === ui.togSide)));
+  if (!m) { render(); return; }
+  if (to && !was) TOG.y0 = window.scrollY;
+  const w = m.offsetWidth, x0 = fromX != null ? fromX : -was * w, x1 = -ui.togSide * w;
+  if (calm() || Math.abs(x0 - x1) < 1) { togSettle(m); return; }
+  togDragOn(m); m.style.transform = `translate3d(${x0}px,0,0)`; void m.offsetWidth;
+  m.classList.add('togslide'); m.style.transform = `translate3d(${x1}px,0,0)`;
+  let tid = 0; const end = (ev) => { if (ev && ev.target !== m) return; m.removeEventListener('transitionend', end); clearTimeout(tid); togSettle(m); };
+  m.addEventListener('transitionend', end); tid = setTimeout(end, 520);
+}
+function togDragOn(m) { // both sides laid out next to each other, your friend's at the height you look at
+  if (m.classList.contains('togdrag')) return;
+  const top = document.querySelector('.wk-top'), y = Math.max(0, (top ? top.getBoundingClientRect().bottom : 0) - m.getBoundingClientRect().top);
+  const p = document.getElementById('togThem'); if (p) p.style.setProperty('--togtop', (m.classList.contains('tog1') ? 0 : y) + 'px');
+  m.classList.remove('tog1'); m.classList.add('togdrag');
+}
+function togSettle(m) {
+  m.classList.remove('togdrag', 'togslide'); m.style.transform = ''; m.classList.toggle('tog1', !!ui.togSide);
+  const p = document.getElementById('togThem'); if (p) p.style.removeProperty('--togtop');
+  if (ui.togSide) { const top = document.querySelector('.wk-top'); if (m.getBoundingClientRect().top < (top ? top.getBoundingClientRect().bottom : 0) - 1) window.scrollTo(0, 0); } else if (TOG.y0) { window.scrollTo(0, TOG.y0); TOG.y0 = 0; }
+}
+let togSw = null;
+document.addEventListener('touchstart', (e) => {
+  const t = e.touches[0]; togSw = null;
+  if (!t || e.touches.length > 1 || ui.screen !== 'workout' || ui.modal || ui.tour || ui.mv || MV.on || !togNew()) return;
+  const m = document.querySelector('.wk-body.togon'), tg = e.target; if (!m || !tg.closest || !(tg.closest('.wk-body') || tg.closest('#togWho'))) return;
+  if (tg.closest('input,textarea,select,.grip,.numpad,[data-nodrag],.mvon') || t.clientX < 24 || t.clientX > window.innerWidth - 24) return; // fields and rows you drag keep their touch; the phone keeps its swipe from the edge
+  togSw = { x: t.clientX, y: t.clientY, lock: false, dx: 0, lx: t.clientX, lt: Date.now(), v: 0, w: m.offsetWidth || window.innerWidth, side: ui.togSide ? 1 : 0, m };
+}, { passive: true });
+document.addEventListener('touchmove', (e) => {
+  const S = togSw; if (!S) return; const t = e.touches[0]; if (!t) return;
+  const dx = t.clientX - S.x, dy = t.clientY - S.y;
+  if (!S.lock) {
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+    if (Math.abs(dx) <= Math.abs(dy) * 1.2 || (S.side ? dx < 0 : dx > 0)) { togSw = null; return; } // a scroll, or the way there is nothing
+    S.lock = true; togDragOn(S.m);
+  }
+  if (e.cancelable) e.preventDefault();
+  const now = Date.now(); S.v = (t.clientX - S.lx) / Math.max(1, now - S.lt); S.lx = t.clientX; S.lt = now; S.dx = dx;
+  S.x1 = Math.max(-S.w, Math.min(0, -S.side * S.w + dx)); S.m.style.transform = `translate3d(${S.x1}px,0,0)`;
+}, { passive: false });
+function togSwEnd() {
+  const S = togSw; togSw = null; if (!S || !S.lock) return;
+  const to = S.side ? ((S.dx > S.w * 0.25 || S.v > 0.4) ? 0 : 1) : ((S.dx < -S.w * 0.25 || S.v < -0.4) ? 1 : 0);
+  togGo(to, S.x1);
+}
+document.addEventListener('touchend', togSwEnd, { passive: true }); document.addEventListener('touchcancel', togSwEnd, { passive: true });
+// the end: "You trained together", both cards and the numbers side by side. Volume and best lift only when you both shared your weights
+function togFinish(a, sum, end) {
+  if (!a.together || TOG.v4 !== 'on') { if (a.together) togServerStop(); return; }
+  const f = togetherWho() || { id: a.together }, mine = togSumOf(a, sum, end), share = !!a.togShare;
+  ui.togDone = { fid: f.id, f: { ...f }, share, mine, them: TOG.view, day: a.name || '', at: end };
+  TOG.view = null; ui.togSide = 0;
+  if (NET.live) NET.send('POST', '/together/end', { friend: f.id, share, sum: { time: mine.time, sets: mine.sets, ...(share ? { vol: mine.vol, best: mine.best } : {}) } })
+    .then((v) => { if (ui.togDone && ui.togDone.fid === f.id && v && typeof v === 'object' && v.friend) { ui.togDone.them = v; if (ui.screen === 'togDone') render(); } }).catch(() => {});
+}
+async function togDonePoll() { // while your friend still trains, the end screen asks how far they are
+  const D = ui.togDone; if (!D || ui.screen !== 'togDone' || !NET.live || (D.them && D.them.done)) return;
+  try { const v = await NET.send('GET', '/together/' + D.fid); if (v && typeof v === 'object' && v.friend) { D.them = v; render(); } } catch (e) { /* tried again in 20 seconds */ }
+}
+function togTheirs(v) { // their numbers from what the server sent: the summary, or how far they are now
+  if (!v) return null; if (v.done) return { ...v.done, done: true, share: !!v.share };
+  const X = (v.line && v.line.ex) || []; return { time: v.start ? Math.max(0, Date.now() - v.start) : null, sets: X.reduce((t, e) => t + (e.s || []).filter((s) => s.d && !s.w).length, 0), done: false, share: false };
+}
+function vTogDone() {
+  const D = ui.togDone; if (!D) { ui.screen = ui.summary ? 'summary' : 'today'; return (VIEWS[ui.screen] || vToday)(); }
+  const f = personOf(D.fid) || D.f, n = fFirst(f), T = togTheirs(D.them), M = D.mine, both = D.share && T && T.done && T.share && T.vol != null;
+  const ink = f.rt != null && TIERS[f.rt] ? tierInk(f.rt) : 'var(--fg)';
+  const row = (k, a, b) => `<div class="tdrow"><b>${a}</b><span>${k}</span><b class="tdthem">${b}</b></div>`;
+  const best = (x) => (x && x.best ? `${fmtNum(x.best.kg)} × ${x.best.reps}` : '·');
+  const sameLift = both && M.best && T.best && M.best.ex === T.best.ex;
+  return `<main class="screen togdone" id="togDone"><div class="tdtop"><h1 class="title">${L('You trained together', 'I trænede sammen')}</h1><div class="tdsub">${esc([D.day, fmtWDM(D.at)].filter(Boolean).join(', '))}</div></div>
+    <div class="drcards tdcards" aria-hidden="true"><div class="drback">${f.id ? fcFront({ t: Date.now(), ...f }) : ''}</div><div class="drfront">${cardFront(cardInfo())}</div></div>
+    <section class="tdnums" id="togNums" style="--togc:${ink}"><div class="tdwho"><span>${avHtml(null, 40, { me: true, badge: false })}<b>${L('You', 'Dig')}</b></span><span><span class="arfm"><b>${esc(n)}</b>${T && !T.done ? `<span>${L('Still training', 'Træner stadig')}</span>` : ''}</span>${avHtml(f, 40, { badge: false })}</span></div>
+      ${row(L('Time', 'Tid'), esc(fmtDur(M.time)), T && T.time ? esc(fmtDur(T.time)) : '·')}
+      ${row(L('Sets', 'Sæt'), M.sets, T ? T.sets : '·')}
+      ${both ? row(L('Volume', 'Volumen'), esc(fmtNum(M.vol) + ' kg'), esc(fmtNum(T.vol) + ' kg')) + row(sameLift ? esc(exName(M.best.ex)) : L('Best lift', 'Bedste løft'), esc(best(M)), esc(best(T))) : ''}</section>
+    <p class="tdnote" id="togNote">${both ? L('Weights show because you both turned them on', 'Vægtene vises, fordi I begge slog dem til') : T && !T.done ? esc(L(`${n} is still training. The numbers update by themselves.`, `${n} træner stadig. Tallene opdaterer sig selv.`)) : L('Volume and best lift show when you both share your weights', 'Volumen og bedste løft vises, når I begge deler jeres vægte')}</p>
+    <div class="tdbtns"><button class="btn ghost" data-act="togDuel" data-id="${esc(D.fid)}">${esc(L(`Challenge ${n}`, `Udfordr ${n}`))}</button><button class="btn" data-act="togDoneGo">${L('Done', 'Færdig')}</button></div></main>`;
 }
 function copySplitHtml(f, sp) {
   const known = (id) => state.lib.some((x) => x.id === id && !x.hidden);
@@ -11402,8 +11644,8 @@ const FAQ = {
       'Under Arena › Friends › Challenge a friend you pick a friend, Attendance or Strength, and a week or a month. Attendance counts the days you train, one a day. Strength compares how much each of you improves on a lift, in percent of your own start, so your weights never meet. Your friend sees only the count or the percentage. Sending a challenge needs friends on our server; until then, nothing is sent.',
       'Under Arena › Venner › Udfordr en ven vælger du en ven, Fremmøde eller Styrke og en uge eller en måned. Fremmøde tæller de dage, du træner, én om dagen. Styrke sammenligner, hvor meget I hver især forbedrer jer på et løft, i procent af jeres egen start, så jeres vægte aldrig mødes. Din ven ser kun antallet eller procenten. At sende en udfordring kræver venner på vores server; indtil da sendes intet.'],
     ['How does Train together work?', 'Hvordan virker Træn sammen?',
-      'Open a friend under Friends while they train and tap Train together. Your workout starts, if it has not, and your friend’s exercise and set show at the top of it, updated every 20 seconds. They see yours in the same way. Neither of you sees the other’s weights, and you each save your own workout. Tap × on the line to stop.',
-      'Åbn en ven under Venner, mens de træner, og tryk Træn sammen. Din træning starter, hvis den ikke er i gang, og din vens øvelse og sæt står øverst i den og opdateres hvert 20. sekund. De ser dit på samme måde. Ingen af jer ser den andens vægte, og I gemmer hver jeres træning. Tryk × på linjen for at stoppe.'],
+      'Open a friend under Friends while they train and tap Train together. A sheet shows what you share: you both always see each other’s exercise, sets and reps. Your weights are hidden until you turn on Show my weights, and you can turn it off at any time during the workout; your friend decides the same for their own. Tap Start together: your workout starts, if it has not, and at the top you choose You or your friend. Tap their name or swipe sideways to see their workout: their sets with weights and reps, which set they are on and what comes next. A padlock means they keep their weights hidden. It updates every 20 seconds, once your friend has tapped Train together with you too. When you are both done, You trained together shows both cards and your numbers side by side; volume and best lift only if you both shared your weights. You each save your own workout, and the weights are only shared while you train together. Tap × to stop.',
+      'Åbn en ven under Venner, mens de træner, og tryk Træn sammen. Et ark viser, hvad I deler: I ser altid hinandens øvelse, sæt og reps. Dine vægte er skjult, indtil du slår Vis mine vægte til, og du kan slå det fra når som helst under træningen; din ven bestemmer det samme for sine egne. Tryk Start sammen: din træning starter, hvis den ikke er i gang, og øverst vælger du Dig eller din ven. Tryk på deres navn eller swipe sidelæns for at se deres træning: deres sæt med vægt og reps, hvilket sæt de er ved, og hvad der kommer bagefter. En hængelås betyder, at de holder deres vægte skjult. Det opdateres hvert 20. sekund, når din ven også har trykket Træn sammen med dig. Når I begge er færdige, viser I trænede sammen begge kort og jeres tal side om side; volumen og bedste løft kun, hvis I begge delte jeres vægte. I gemmer hver jeres træning, og vægtene deles kun, mens I træner sammen. Tryk × for at stoppe.'],
     ['What is the feed?', 'Hvad er feedet?',
       'The feed shows your friends’ workouts, new ranks and new cards, and you can react with a flame, a dumbbell or a high five. It comes with friends on our server and is empty until then.',
       'Feedet viser dine venners træninger, nye ranks og nye kort, og du kan reagere med en flamme, en håndvægt eller en high five. Det kommer med venner på vores server og er tomt indtil da.']
@@ -14264,7 +14506,7 @@ function vChangelog() {
 const VIEWS = { splitGuide: vSplitGuide, splitReco: vSplitReco, splitTemplates: vSplitTemplates, workouts: vWorkouts, cardIntro: () => vCardIntro(), cardGuide: vCardGuide, setAccount: vSetAccount, login: () => vLogin(true), contact: vContact, goalEdit: vGoalEdit, setLook: vSetLook, setLang: vSetLang, setUnits: vSetUnits, setTraining: vSetTraining, setNotify: vSetNotify, setData: vSetData, setSetup: vSetSetup, setPrivacy: vSetPrivacy, setAbout: vSetAbout, publicProfile: vPublicProfile, notes: vNotes, leaderboard: vLeaderboard, arena: vArena, friends: vFriends, ranks: vRanks, badges: vBadges, recap: vRecap, changelog: vChangelog, privacyPolicy: vPrivacyPolicy,  editWorkout: vEditWorkout, editProfile: vEditProfile, photo: vPhoto, summary: vSummary, goal: () => vGoal(true), customEx: vCustomEx, myEx: vMyEx, body: vBody, profile: vProfile, workoutDetail: vWorkoutDetail, welcome: vOnboarding, name: () => vName(true), today: vToday, workout: vWorkout, rest: vRest, routines: vRoutines, split: vSplit, day: vDay, picker: vPicker, progress: () => { ui.profTab = 'analysis'; ui.screen = 'profile'; return vProfile(); }, training: vTraining, muscles: vMuscles, readiness: vReadiness, bodyProgress: vBodyProgress, patterns: vPatterns, lift: vLift, tourIntro: vTourIntro, review: vReview, howCalc: vHowCalc, settings: vSettings, privacy: vPrivacy };
 Object.assign(VIEWS, { punches: vPunches, friendCard: vFriendCard, duelNew: vDuelNew, duel: vDuel, feed: vFeed, findFriends: vFindFriends }); FAQ_OF.duelNew = FAQ_OF.duel = FAQ_OF.feed = FAQ_OF.findFriends = 'friends'; FAQ_OF.punches = 'profile'; FAQ_OF.friendCard = 'friends';
 Object.assign(VIEWS, { pause: vPause, weights: vWeights }); FAQ_OF.pause = 'today'; FAQ_OF.weights = 'profile';
-Object.assign(VIEWS, { whoSees: vWhoSees, rescue: vRescue }); FAQ_OF.whoSees = 'settings'; FAQ_OF.setAccount = FAQ_OF.setAccount || 'settings';
+Object.assign(VIEWS, { whoSees: vWhoSees, rescue: vRescue, togDone: vTogDone }); FAQ_OF.togDone = 'friends'; FAQ_OF.whoSees = 'settings'; FAQ_OF.setAccount = FAQ_OF.setAccount || 'settings';
 /* The language is your choice under Settings › Language. A new user starts in Danish on a Danish phone, in English on any other.
    render() calls applyLang() when it has changed: the page's own language (for VoiceOver) and the bars that stand in the HTML */
 function applyLang() {
@@ -15064,6 +15306,7 @@ function saveWorkout() {
     if (a.changed && ui.finish.updateRoutine) f.d.ex = a.ex.filter((e) => e.sets.length).map((e) => ({ exId: e.exId, sets: Math.max(1, setsN(e.sets.filter((x) => !isWarm(x)))), min: e.min || 8, max: e.max || 12, ...(e.ss ? { ss: e.ss } : {}), ...(e.kg > 0 ? { kg: e.kg } : {}), ...(optCount(e) ? { opt: optCount(e) } : {}) }));
     if (f.r.mode === 'cycle') { f.r.next = (f.i + 1) % f.r.days.length; f.r.rest = dayPlus(a.start, 1); } // move that split's pointer
   }
+  ui.togDone = null; if (a.together) togFinish(a, sum, end); // 0.80: trained together: the end screen with both of you comes first
   state.active = null;
   const newBadges = syncBadges();
   save(true);
@@ -15071,7 +15314,7 @@ function saveWorkout() {
   ui.summary = { id: a.id, name: a.name, count: state.history.length, punches: punchCount(), punch: state.history.filter((w) => punchDay(w) === startOfDay(a.start)).length === 1, dur: end - a.start, ...sum, volPct: prevVol > 0 && sum.volume > 0 ? (sum.volume / prevVol - 1) : null, streak: streakInfo(), streakBefore, goalNow: state.goal ? goalPeriods().slice(-1)[0].n : null, pick: Math.floor(Math.random() * 4), badges: newBadges, rankUps };
   notesAfterWorkout(state.history[state.history.length - 1], ui.summary);
   ui.summary.intro = true; ui.sumEx = false;
-  ui.stack = []; ui.screen = 'summary'; render(); window.scrollTo(0, 0);
+  ui.stack = []; ui.screen = ui.togDone ? 'togDone' : 'summary'; render(); window.scrollTo(0, 0);
 }
 /* ---- the finish (0.40): screens you tap through, like a streak screen in a language app ----
    1 Training finished (goes on by itself) · 2 your streak: the flame lights, the number rolls, this week's days fill in ·
@@ -15806,6 +16049,7 @@ function askForgot() {
 }
 function discardWorkout() {
   const a = state.active; state.active = null; // split pointer does NOT move
+  if (a && a.together) { togServerStop(); TOG.view = null; }
   save(true); ui.stack = []; ui.screen = 'today'; render(); window.scrollTo(0, 0);
   toast(L('Workout discarded', 'Træning kasseret'), a ? () => { if (!state.active) state.active = a; } : null);
 }
@@ -16992,15 +17236,33 @@ const A = {
   friendDuel(d) { closeModal(); ui.duel = { who: d.id, kind: 'att', lift: RANKED[0], len: 'week' }; go('duelNew'); },
   friendMute(d) { closeModal(); return netDo('POST', `/friends/${d.id}/mute`, null, L('Hiding a friend in the feed', 'At skjule en ven i feedet')); },
   friendRemove(d) { closeModal(); const p = NET.live ? NET.send('DELETE', `/friends/${d.id}`).catch(() => {}) : null; if (friendCards().some((x) => x.id === d.id)) A.cardForget(d); else { NET.data.friends = (NET.data.friends || []).filter((x) => x.id !== d.id); back(); } return p; },
-  friendTrain(d) { // 0.77: train together while you both train. Your friend sees your exercise and set, and you see theirs
+  friendTrain(d) { // 0.77: train together while you both train. 0.80: first a sheet with what you share, and your weights switch (off)
     const f = personOf(d.id); if (!f) return;
     if (!NET.live) return netDo('POST', '/together', null, L('Training together', 'At træne sammen'));
     if (!f.live) { openSheet(`<h2 id="mt">${esc(L(`${fFirst(f)} is not training now`, `${fFirst(f)} træner ikke nu`))}</h2><p>${esc(L(`Training together works while you both train. Start when ${fFirst(f)} does, and tap Train together again.`, `Træn sammen virker, mens I begge træner. Start, når ${fFirst(f)} gør, og tryk Træn sammen igen.`))}</p><button class="btn" data-act="modalCancel">OK</button>`, '.sheet .btn'); return; }
-    if (!state.active) { const n = nextDay(); if (!n || !n.day) { toast(L('Make a split first', 'Lav en split først')); return; } startWorkout(n.day.id); }
-    state.active.together = f.id; save(true); ui.stack = []; go('workout'); NET.sync(true).catch(() => {});
-    toast(L(`Training with ${fFirst(f)}`, `Træner med ${fFirst(f)}`));
+    if (TOG.v4 === 'off') return A.togetherGo(d); // the server has no 004 yet: as in 0.77, it starts at once
+    ui.togShare = !!(state.active && state.active.together === f.id && state.active.togShare);
+    openSheet(togSheetHtml(f), '.sheet .btn', 'frsheet togsheet');
   },
-  togetherStop() { if (state.active) { delete state.active.together; save(true); render(); NET.sync(true).catch(() => {}); } },
+  togShareSheet() { ui.togShare = !ui.togShare; const b = document.querySelector('.sheet [data-act="togShareSheet"]'); if (b) b.setAttribute('aria-checked', String(ui.togShare)); },
+  togetherGo(d) {
+    const f = personOf(d.id); if (!f) return; if (ui.modal) closeModal();
+    if (!state.active) { const n = nextDay(); if (!n || !n.day) { toast(L('Make a split first', 'Lav en split først')); return; } startWorkout(n.day.id); }
+    if (state.active.together !== f.id) { TOG.view = null; ui.togSide = 0; }
+    state.active.together = f.id; if (TOG.v4 !== 'off') state.active.togShare = !!ui.togShare; save(true); ui.stack = []; go('workout'); NET.sync(true).catch(() => {});
+    toast(L(`Training with ${fFirst(f)}`, `Træner med ${fFirst(f)}`));
+    return togPut();
+  },
+  togShare() { // your weights for your friend, on or off during the workout. Off deletes them on the server at once
+    const a = state.active, f = togetherWho(); if (!a || !f) return; a.togShare = !a.togShare; save(true);
+    const n = fFirst(f), b = document.querySelector('#together [data-act="togShare"]'), t = document.getElementById('togShareT');
+    if (b) b.setAttribute('aria-checked', String(a.togShare)); if (t) t.textContent = a.togShare ? L(`${n} can see your weights`, `${n} kan se dine vægte`) : L(`Your weights are hidden from ${n}`, `Dine vægte er skjult for ${n}`);
+    return togPut();
+  },
+  togSide(d) { togGo(Number(d.v) ? 1 : 0); },
+  togDoneGo() { ui.togDone = null; ui.stack = []; ui.screen = ui.summary ? 'summary' : 'today'; render(); window.scrollTo(0, 0); },
+  togDuel(d) { ui.togDone = null; ui.stack = []; ui.screen = ui.summary ? 'summary' : 'today'; A.friendDuel(d); },
+  togetherStop() { if (state.active) { const was = state.active.together; delete state.active.together; delete state.active.togShare; TOG.view = null; ui.togSide = 0; save(true); render(); NET.sync(true).catch(() => {}); if (was && NET.live && TOG.v4 !== 'off') return NET.send('DELETE', '/together').catch(() => {}); } },
   openFindFriends() { go('findFriends'); },
   duelShare(d) { const x = (NET.data.duels || []).find((y) => y.id === d.id); if (!x) return; const f = x.friend || {}, a = duelScore(duelMine(x), x), b = duelScore(duelTheirs(x), x);
     const t = a === b ? L(`A draw against ${fFirst(f)} in KAJZEN`, `Uafgjort mod ${fFirst(f)} i KAJZEN`) : a > b ? L(`I beat ${fFirst(f)} in a KAJZEN duel`, `Jeg slog ${fFirst(f)} i en KAJZEN-duel`) : L(`${fFirst(f)} beat me in a KAJZEN duel`, `${fFirst(f)} slog mig i en KAJZEN-duel`);
@@ -18341,7 +18603,12 @@ const Cloud = (() => {
     [/^GET \/friends\/(\w+)\/split$/, (m) => rpc('friend_split', { card: m[1] })],
     [/^POST \/requests\/([\w-]+)$/, (m, b) => rpc('friend_answer', { req: m[1], yes: !!(b && b.yes) })],
     [/^POST \/requests$/, (m, b) => rpc('friend_ask', { who: b.who })],
-    [/^GET \/users\?q=(.*)$/, (m) => rpc('search_users', { q: decodeURIComponent(m[1]) })]
+    [/^GET \/users\?q=(.*)$/, (m) => rpc('search_users', { q: decodeURIComponent(m[1]) })],
+    // 0.80: training together (supabase/004_together.sql): your line every 20 seconds, the end, your friend's side, and stop
+    [/^POST \/together$/, (m, b) => rpc('together_put', { card: b.friend, start: b.start || 0, share: !!b.share, line: b.line || {} })],
+    [/^POST \/together\/end$/, (m, b) => rpc('together_end', { card: b.friend, share: !!b.share, summary: b.sum || {} })],
+    [/^GET \/together\/(\w+)$/, (m) => rpc('together_get', { card: m[1] })],
+    [/^DELETE \/together$/, () => rpc('together_stop')]
   ];
   let liveForced = null; // NET.live = true forces it on (tests); false gives it back to the account
   Object.defineProperty(NET, 'live', { get: () => liveForced != null ? liveForced : signedIn() && navigator.onLine, set: (v) => { liveForced = v ? true : null; }, configurable: true });
@@ -18411,15 +18678,19 @@ const Cloud = (() => {
     catch (e) { netFail(e); }
   };
   setInterval(() => { if (NET.live && !document.hidden && /^(friends|arena|leaderboard|duel|feed|findFriends)/.test(ui.screen)) NET.sync().catch(() => {}); }, 60000);
-  // 0.77: training together, every 20 seconds: send where you are and update your friend's line at the top of the workout
+  // 0.77: training together, every 20 seconds: send where you are and update your friend's line at the top of the workout.
+  // 0.80: with 004 on the server also your workout line (together_put), which answers with your friend's; on the end screen, how far your friend is
   setInterval(async () => {
-    if (!NET.live || document.hidden || !state.active || !state.active.together) return;
+    if (!NET.live || document.hidden) return;
+    if (!state.active || !state.active.together) { if (ui.screen === 'togDone') togDonePoll(); return; }
     try { await NET.sync(); } catch (e) { return; }
+    await togPut();
+    if (togNew()) return;
     const el = document.getElementById('together'); if (!el || ui.screen !== 'workout') return;
     const t = document.createElement('div'); t.innerHTML = togetherHtml(); const n = t.querySelector('#together'); if (n) el.replaceWith(n);
   }, 20000);
   async function reset(email) { await client(); const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: HOME }); if (error) throw error; }
-  async function signOut() { try { await client(); await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* offline: the login on this phone is dropped below */ } try { localStorage.removeItem('kajzen:auth'); } catch (e) { /* ignore */ } set({ syncedAt: null, uid: null, claimed: null, pub: null }); socClear(); syncAt = 0; }
+  async function signOut() { try { if (state.active && state.active.together && TOG.v4 !== 'off') await rpc('together_stop'); } catch (e) { /* gone by itself within 6 hours */ } TOG.view = null; try { await client(); await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* offline: the login on this phone is dropped below */ } try { localStorage.removeItem('kajzen:auth'); } catch (e) { /* ignore */ } set({ syncedAt: null, uid: null, claimed: null, pub: null }); socClear(); syncAt = 0; }
   async function deleteAccount() { await client(); const { error } = await sb.rpc('delete_my_account'); if (error) throw error; await signOut(); }
   function newPwSheet() {
     openSheet(`<h2 id="mt">${L('Choose a new password', 'Vælg en ny adgangskode')}</h2>
