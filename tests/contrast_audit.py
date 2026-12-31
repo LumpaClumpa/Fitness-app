@@ -35,9 +35,17 @@ MEASURE = r"""
     for (const e of chain.reverse()) {
       const cs = getComputedStyle(e);
       if (e.tagName === 'IMG' || /url\(/.test(cs.backgroundImage)) return { photo: true };
-      const g = cs.backgroundImage && cs.backgroundImage !== 'none' ? gradStops(cs.backgroundImage) : [];
-      const c = parse(cs.backgroundColor); if (c && c[3] > 0) bg = over(c, bg);
-      if (g.length) { const cols = g.map((s) => over(s, bg)); worst = cols; bg = cols[0]; }
+      const c = parse(cs.backgroundColor); if (c && c[3] > 0) { bg = over(c, bg); worst = worst && c[3] < 1 ? worst.map((w) => over(c, w)) : null; } // an opaque fill hides the gradients under it
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') {
+        // B2 (0.79): a panel is several layers. The rim is a border-box layer under padding-box layers, so text never sits on it:
+        // paint only the layers under the text, bottom first; the top layer's stops are the alternatives
+        const layers = cs.backgroundImage.split(/,\s*(?=(?:linear|radial|conic|repeating-[a-z]+)-gradient\()/), clips = cs.backgroundClip.split(/,\s*/);
+        let use = layers.map((l, i) => ({ l, clip: clips[i % clips.length] || 'border-box' }));
+        if (use.some((x) => x.clip !== 'border-box')) use = use.filter((x) => x.clip !== 'border-box');
+        let cols = null;
+        for (const x of use.reverse()) { const g = gradStops(x.l); if (!g.length) continue; cols = g.map((s0) => over(s0, bg)); bg = cols[0]; }
+        if (cols) worst = cols;
+      }
     }
     return { bg, alts: worst };
   }
