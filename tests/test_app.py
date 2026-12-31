@@ -439,16 +439,18 @@ with sync_playwright() as p:
     rows = page.locator("#arFriends #arFriendList .arfrow")
     nfr = st(page, "people().length")
     check(min(3, nfr) <= rows.count() <= min(3, nfr) + 1 and page.locator("#arFriendList .arfrow.me").count() <= 1 and page.locator("#arFriends .arpseg").inner_text().replace("\n", " ") == "Friends Global" and page.locator("#arSeeAll").inner_text().strip() == "See the whole leaderboard" and page.locator("#arenaFriends, #lbCard").count() == 0, f"0.78 Arena: one Leaderboard, Friends first, the top three and you once, See the whole leaderboard under it ({rows.count()} of {nfr})")
-    check(all(rows.nth(i).locator(".arl").count() == 1 and rows.nth(i).locator(".arfr").count() == 1 for i in range(rows.count())), "each row with their card and their rank on the right")
-    sz = page.evaluate("() => [...document.querySelectorAll('#arFriendList .arl')].map((e) => Math.round(e.getBoundingClientRect().width))")
+    check(all(rows.nth(i).locator(".arem svg.orbit").count() == 1 and rows.nth(i).locator(".arfr").count() == 1 for i in range(rows.count())), "0.79: each row with their rank emblem and their rank on the right")
+    yn = page.evaluate("() => { const me = document.querySelector('#arFriendList .arfrow.me'); return me ? [me.querySelector('.arfm b').textContent, me.querySelector('.arfm span').textContent] : null; }")
+    check(yn is None or (yn[0] == st(page, "lbYouName()") and (yn[0].endswith(" (You)") or yn[0] == "You") and "you" not in yn[1].lower()), f"0.79: your own row is named Tobias (You), with no ', you' in the line under it ({yn})")
+    sz = page.evaluate("() => [...document.querySelectorAll('#arFriendList .arem')].map((e) => Math.round(e.getBoundingClientRect().width))")
     page.locator('#arFriends [data-act="arBy"][data-v="streak"]').click(); page.wait_for_timeout(200)
-    sz += page.evaluate("() => [...document.querySelectorAll('#arFriendList .arl')].map((e) => Math.round(e.getBoundingClientRect().width))")
+    sz += page.evaluate("() => [...document.querySelectorAll('#arFriendList .arem')].map((e) => Math.round(e.getBoundingClientRect().width))")
     page.locator('#arFriends [data-act="arBy"][data-v="rank"]').click(); page.wait_for_timeout(200)
-    check(len(set(sz)) == 1, f"0.78: the cards are the same size by Rank and by Streak ({sz})")
+    check(len(set(sz)) == 1, f"0.78: the rows look the same by Rank and by Streak, the emblems the same size (0.79) ({sz})")
     check(page.locator('#arFriends [data-act="arScope"][data-v="friends"]').get_attribute("aria-pressed") == "true", "Friends is chosen first")
     page.locator('#arFriends [data-act="arScope"][data-v="global"]').click(); page.wait_for_timeout(200)
     grows = page.locator('#arFriendList[data-scope="global"] .arfrow')
-    check(grows.count() >= 3 and all(grows.nth(i).locator(".arl").count() == 1 and grows.nth(i).locator(".arfr").count() == 1 for i in range(grows.count())) and grows.first.locator(".arpos").inner_text() == "#1", f"Global shows the top three players, each with a card and a rank ({grows.count()} rows)")
+    check(grows.count() >= 3 and all(grows.nth(i).locator(".arem").count() == 1 and grows.nth(i).locator(".arfr").count() == 1 for i in range(grows.count())) and grows.first.locator(".arpos").inner_text() == "1", f"Global shows the top three players, each with an emblem and a rank ({grows.count()} rows)")
     check(st(page, "!!leaderboard('global', 'overall').me") is False or (page.locator('#arFriendList .arfrow.me').count() == 1 and page.locator('#arFriendList .arfrow.me .arpos').count() == 0 and "#" not in page.locator('#arFriendList .arfrow.me').inner_text()), "and you, with your own card and rank, but no invented place")
     check(any(t in page.locator("#arFriends .arfex").inner_text() for t in (st(page, "lbNoPlace()"), "Log in to see the global board")) and "real" not in page.locator("#arFriends .arfex").inner_text(), "the Arena says to log in for your place")
     page.locator("#arSeeAll").click(); page.wait_for_timeout(300)
@@ -462,7 +464,7 @@ with sync_playwright() as p:
     check(st(page, "ui.screen") == "friends" and page.locator("#friendList .arfrow").count() == nfr and page.locator('#findFriendsBtn').count() == 1 and page.locator('[data-act="openFriendsBoard"]').count() == 1, "0.78: the Friends row under the leaderboard opens Friends: everyone, + to find friends, and the leaderboard")
     # 0.69: the people on the Arena by weekly streak instead of rank, Global and Friends, and the leaderboard by streak too
     page.evaluate("() => { ui.stack = []; ui.arScope = 'friends'; ui.arBy = 'rank'; tab('arena'); }"); page.wait_for_timeout(200)
-    check(page.locator('#arFriends .arby [data-act="arBy"]').count() == 2 and page.locator('#arFriends [data-act="arBy"][data-v="rank"]').get_attribute("aria-pressed") == "true" and page.locator('#arFriends .arby').inner_text().replace("\n", " ").split() == ["Rank", "Streak"], "the Arena people can be ranked by Rank or Streak, Rank first")
+    check(page.locator('#arFriends [data-act="arBy"]').count() == 1 and page.locator('#arByStreak').get_attribute("aria-pressed") == "false" and page.locator('#arByStreak').get_attribute("data-v") == "streak" and page.locator('#arByStreak .sflame').count() == 1, "0.79: the Arena people are ranked by Rank first, and the flame beside Friends and Global ranks them by weekly streak")
     page.locator('#arFriends [data-act="arBy"][data-v="streak"]').click(); page.wait_for_timeout(200)
     srows = page.locator('#arFriendList[data-by="streak"] .arfrow.arstk')
     sv = [int(srows.nth(i).locator(".stkn b").inner_text().replace(".", "")) for i in range(srows.count())]
@@ -477,11 +479,11 @@ with sync_playwright() as p:
     grs = page.locator('#arFriendList[data-scope="global"][data-by="streak"] .arfrow.arstk')
     gv = [int(grs.nth(i).locator(".stkn b").inner_text().replace(".", "")) for i in range(grs.count())]
     gb = st(page, "streakBoard('global')")
-    check(grs.count() >= 3 and gv[:3] == [e["n"] for e in gb["entries"][:3]] and gv[:3] == sorted(gv[:3], reverse=True) and grs.first.locator(".arpos").inner_text() == "#1", f"Streak on Global: the top three players by weekly streak, highest first ({gv})")
+    check(grs.count() >= 3 and gv[:3] == [e["n"] for e in gb["entries"][:3]] and gv[:3] == sorted(gv[:3], reverse=True) and grs.first.locator(".arpos").inner_text() == "1", f"Streak on Global: the top three players by weekly streak, highest first ({gv})")
     me_s = st(page, "streakInfo().n")
     check(me_s == 0 or (page.locator('#arFriendList .arfrow.arstk.me').count() == 1 and int(page.locator('#arFriendList .arfrow.me .stkn b').inner_text().replace(".", "")) == me_s and page.locator('#arFriendList .arfrow.me .arpos').count() == 0), f"and you on Global with your real streak, without an invented place ({me_s} weeks)")
     check(st(page, "JSON.stringify(streakBoard('global').entries.map(e => [e.name, e.n])) === JSON.stringify(NET.data.board.global.streak.entries.map(e => [e.name, e.n]))") is True, "the global streak board is the server's, as it sends it")
-    check(page.evaluate("() => { const r = document.querySelector('#arFriends .arby').getBoundingClientRect(), s = document.querySelector('#arFriends .arpseg').getBoundingClientRect(); return r.top >= s.bottom - 1 && r.height < 44 && s.height < 50; }"), "the choice is one small row under Friends and Global")
+    check(page.evaluate("() => { const r = document.querySelector('#arFriends .arby').getBoundingClientRect(), s = document.querySelector('#arFriends .arpseg').getBoundingClientRect(); return Math.abs(r.top - s.top) < 2 && r.height <= 44 && s.height <= 44 && r.left >= s.right; }") and page.locator('#arByStreak').get_attribute("aria-pressed") == "true", "0.79: the flame is pressed, on the same row as Friends and Global")
     page.set_viewport_size({"width": 320, "height": 700}); page.wait_for_timeout(200)
     over = page.evaluate("() => [...document.querySelectorAll('#arFriends .arfrow, #arFriends .arby')].filter((e) => e.scrollWidth > e.clientWidth + 1).length + [...document.querySelectorAll('#arFriends .arfrow > *, #arFriends .arby > *, #arFriends .arpseg > *, #arFriendsHub > *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5).length")  # See all reaches 6 px into the margin on purpose, for its tap area
     check(over == 0, f"at 320 px the streak rows and the choice fit ({over} too wide)")
@@ -2870,7 +2872,7 @@ with sync_playwright() as p:
         if page.locator(f'.hbtop[data-act="openHelp"][data-s="{scr}"], .sphead [data-act="openHelp"][data-s="{scr}"]').count() != 1: missing.append(scr)
         elif scr == "today":  # B2 (0.79): on Today the ? is a raised round control, 44 px, in the bar beside the bell
             if page.locator('.home .home-bar .hbtop[data-act="openHelp"]').evaluate("b => { const r = b.getBoundingClientRect(); return r.top > 24 || Math.abs(r.width - 44) > 1 || innerWidth - r.right > 26; }"): missing.append(scr + " (not in the top right corner)")
-        elif page.locator(f'[data-act="openHelp"][data-s="{scr}"]').first.evaluate("b => { const r = b.getBoundingClientRect(); return Math.abs(innerWidth - r.right - 14) > 1 || Math.abs(r.top - 20) > 1 || Math.abs(r.width - 36) > 1; }"): missing.append(scr + " (not in the Splits spot)")
+        elif scr != "arena" and page.locator(f'[data-act="openHelp"][data-s="{scr}"]').first.evaluate("b => { const r = b.getBoundingClientRect(); return Math.abs(innerWidth - r.right - 14) > 1 || Math.abs(r.top - 20) > 1 || Math.abs(r.width - 36) > 1; }"): missing.append(scr + " (not in the Splits spot)")
     check(not missing, f"a ? sits on Today, Routines, Arena, Friends, Profile and Settings, in the same spot: the top right corner (0.62) {missing or ''}")
     # 0.62: bigger back buttons, the card's streak, Body in Settings, and the menu takes its own scroll
     page.evaluate("() => { closeModal(); ui.stack = []; tab('profile'); A.openSettings(); }"); time.sleep(0.5)
@@ -3261,8 +3263,8 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading", name="Strength ranks")).to_be_visible()
     check(page.locator("#rankList .rank-row").count() == 9 and "each side" in page.locator("#rankList").inner_text(), "Ranks screen lists all 8 ranked lifts")
     rko = page.evaluate(ORBIT_IDS)
-    check(rko["n"] >= 20 and rko["dup"] == [] and rko["bad"] == 0 and rko["own"] == 0, f"0.69: the Ranks screen's emblems ({rko['n']}: the seven tiers, each lift and its pill) never repeat an id and every gradient is found ({rko['dup'][:3]}, {rko['bad']} missing)")
-    check(page.locator(".artiers svg.orbit").count() == 7 and page.locator("#rankList .arrke svg.orbit").count() == 9 and page.locator("#rankList .arpill svg.orbit").count() == 9, "0.69: Ranks shows the seven tier emblems under the title, and every lift has its emblem in front and in its pill")
+    check(rko["n"] >= 16 and rko["dup"] == [] and rko["bad"] == 0 and rko["own"] == 0, f"0.69: the Ranks screen's emblems ({rko['n']}: the seven tiers and each lift) never repeat an id and every gradient is found ({rko['dup'][:3]}, {rko['bad']} missing)")
+    check(page.locator(".artiers svg.orbit").count() == 7 and page.locator("#rankList .arrke svg.orbit").count() == 9 and page.locator("#rankList .arrkn").count() == 9 and page.evaluate("() => [...document.querySelectorAll('.artiers i')].every((i) => i.style.color)"), "0.69: Ranks shows the seven tier emblems under the title, and every lift has its emblem in front; 0.79: rank names in their own colour")
     orb = page.evaluate("""() => { const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.querySelector('svg'); };
       const shape = (s) => { const g = s.querySelector('.orbg'); return !g ? null : g.tagName === 'circle' ? 'dot' : g.getAttribute('points').trim().split(/\\s+/).length; };
       const out = { lit: [], shapes: [], small: [], halo: [] };

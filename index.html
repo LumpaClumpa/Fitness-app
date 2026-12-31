@@ -4799,6 +4799,127 @@ main.ewv .ex.card .ex-name{font-size:22px;font-weight:800}
 main.ewv>section>.text,main.ewv .ewtime .text{height:44px;border-radius:22px;border:1px solid transparent;background:var(--ctl);box-shadow:var(--ctlsh);padding:0 14px}
 /* ---- end b2:finish ---- */
 /* ---- b2:arena (screen styles for this area go right under this line) ---- */
+/* separators inside a panel, and the line under a list row (as the drafts: #2C2C2E dark, #E3E3E8 light) */
+.ar,#badgesPage{--arsep:rgba(255,255,255,.12);--arsep2:#2C2C2E}
+html[data-theme="light"] :is(.ar,#badgesPage){--arsep:rgba(0,0,0,.09);--arsep2:#E3E3E8}
+/* the back button is a raised pill, ? a round button (Leaderboard, Ranks, Achievements) */
+.ar:is(.arlb,.arranks) .arback,#badgesPage .kbackrow .back{height:44px;min-height:44px;padding:0 17px 0 11px;margin-left:-6px;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);font-size:16px;font-weight:600;gap:4px;color:var(--fg)}
+.ar:is(.arlb,.arranks) .arback svg,#badgesPage .kbackrow .back svg{width:26px;height:26px}
+.ar:is(.arena,.arlb,.arranks) .helpbtn.hbtop,#badgesPage .helpbtn.hbtop{width:44px;height:44px;min-width:44px;min-height:44px;margin:0;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh)}
+.ar:is(.arena,.arlb,.arranks) .helpbtn.hbtop::after,#badgesPage .helpbtn.hbtop::after{inset:-2px}
+/* Arena: the title with ? beside it */
+.ar.arena{padding-top:calc(env(safe-area-inset-top) + 12px)}
+.arena .arhrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.arena .arhead .title{margin:0;padding:0;font-size:36px;line-height:48px;font-weight:750;letter-spacing:-.025em}
+.arena .arhead .helpbtn.hbtop{position:relative;right:auto;top:auto;width:48px;height:48px;min-width:48px;border-radius:24px}
+.arena .arhead .arsub{margin-top:0;color:var(--muted)}
+/* your rank big in the middle, the light behind it in your rank's colour (b2glow, --rkglow from the rank) */
+#rankSection.arhero{margin-top:10px}
+.arhero.b2glow::before{top:-260px;height:700px;background:radial-gradient(420px 330px at 50% 335px,rgba(var(--rkglow),.36),rgba(var(--rkglow),.16) 52%,transparent 78%)} /* centred on the emblem */
+.arena .arhead,.arranks .arbar{position:relative;z-index:1}
+:is(.arhero,.arrkhead).b2glow::before{width:min(440px,100vw)} /* never wider than the phone: a 440 px light made the page scroll sideways on a 375 px screen */
+.arena .arfsec{position:relative}
+.arhero .arrank{margin:0;padding:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;background:none;border-radius:0;color:var(--fg)}
+.arhero .arrko{width:150px;height:150px}
+.arhero .arrko svg{width:150px;height:150px}
+.arhero .arrkx{align-items:center}
+.arhero .arrkx .t1{margin-top:10px;font-size:13px;line-height:17px;color:var(--muted)}
+.arhero .arrkx .t2{font-size:42px;line-height:46px;font-weight:750;letter-spacing:-.03em;text-wrap:balance}
+.arhero .arrkx .t3{margin-top:4px;font-size:16px;line-height:21px;color:var(--muted);text-wrap:balance}
+@media (max-width:380px){.arhero .arrko,.arhero .arrko svg{width:124px;height:124px}.arhero .arrkx .t2{font-size:36px;line-height:40px}}
+/* the leaderboard in the teal panel: Friends or Global and the flame, the rows, See the whole leaderboard */
+.arlb2 .arlbt{margin:24px 0 10px}
+.arlbp{background:var(--pnlar);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:32px;padding:14px 18px 4px}
+.arlbctl{display:flex;align-items:center;gap:8px}
+.ar .arlb2 .arlbctl .arpseg{flex:1 1 auto;width:auto;min-width:0;height:44px;padding:4px;border-radius:22px;background:var(--segtr);box-shadow:none}
+.arlbctl .arpseg button{height:36px;border-radius:18px;font-size:15px;font-weight:500;color:var(--fg)}
+.arlbctl .arpseg button[aria-pressed="true"]{font-weight:700}
+.ar .arstkbtn{flex:none;width:44px;height:44px;margin:0;padding:0;border-radius:22px;display:grid;place-items:center;background:var(--ctl);box-shadow:var(--ctlsh)}
+.ar .arstkbtn[aria-pressed="true"]{background:var(--sel);box-shadow:var(--selsh),inset 0 0 0 1.5px var(--streak)}
+.ar .arstkbtn:active{transform:scale(.94)}
+.arlbp .arflist{margin-top:8px}
+.arlbp .arfrow.arrow2{min-height:58px;padding:0;gap:13px;border-bottom:0}
+.arlbp .arfrow :is(.arpos,.arposx){width:16px;margin:0;flex:none;font-size:17px;font-weight:600;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.arem{width:38px;height:38px;flex:none;display:flex;border-radius:50%}
+.arem[style]{background:radial-gradient(circle,rgba(var(--ec),.34),rgba(var(--ec),.08) 72%);box-shadow:0 0 19px rgba(var(--ec),.32)}
+.arlbp .arfm b{font-size:17px;line-height:22px;font-weight:600}
+.arlbp .arfrow.me .arfm b{font-weight:750}
+.arlbp .arfm span{font-size:14px;line-height:18px;color:var(--muted)}
+.arlbp .arfr{font-size:16px;font-weight:600}
+.arlbp .arnorank{font-size:15px}
+.arlbp .arfex{margin:6px 0 10px}
+.ar .arseeall{display:block;width:100%;min-height:44px;margin:4px 0 0;padding:12px 0 10px;border-top:1px solid var(--arsep);border-radius:0;background:none;text-align:center;font-size:16px;font-weight:600;color:var(--fg)}
+/* Friends and Challenge a friend in one panel */
+.arfp{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:28px;padding:2px 20px}
+.arfp :is(.arfhub,.arto){display:flex;align-items:center;gap:14px;width:100%;min-height:60px;margin:0;padding:6px 0;border:0;border-radius:0;background:none;text-align:left;color:var(--fg)}
+.arfp .aric,.archv{display:flex;flex:none}
+.archv{color:var(--muted)}
+.arfp .arfm b{font-size:17px;line-height:22px;font-weight:600}
+.arfp .arfm span{font-size:14px;line-height:18px;color:var(--muted)}
+.arfp .frstack .frav{box-shadow:0 0 0 2px var(--b2bg)}
+/* Leaderboard */
+.arlb .arlbrow.me{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;padding:0 8.5px}
+html[data-theme="light"] .arlb .arbar2{background:#C7C7CC}
+.arlb .arlbrow.me .arbar2{background:var(--fg)}
+.arlb .arpass{background:var(--ctl);box-shadow:var(--ctlsh);border-radius:21.5px}
+.arlb .arstr .pod .step{background:var(--pnl)!important;border:var(--pnlb)!important;box-shadow:var(--pnlsh)!important;border-radius:26px!important}
+.arlb .arstr .pod.me .step{background:var(--ctl)!important;border:0!important;box-shadow:var(--ctlsh)!important;border-radius:22px!important}
+.arlb .arstr .pod .rk2:not([style]){color:var(--muted)}
+.arlb .arstr .lbrow{border-bottom:1px solid var(--arsep2)}
+.arlb .arstr .lbrow.me{background:var(--pnl)!important;border:var(--pnlb)!important;box-shadow:var(--pnlsh);border-radius:26px;padding:0 8.5px}
+.arlb .arstr .mecard{background:var(--pnlar)!important;border:var(--pnlb)!important;box-shadow:var(--pnlsh);border-radius:26px}
+.arlb .arstr .mecard{background-color:var(--b2bg)!important} /* a fill of its own under the panel */
+.arlb .arstr .lbnote{background:var(--ctl);box-shadow:var(--ctlsh)}
+/* Ranks: the tiers in the teal panel with your own rank's light behind them, your lifts in a panel, How ranks work in its own */
+.arrkhead{margin-top:20px}
+.arrkhead.b2glow::before{top:-240px;height:700px;background:radial-gradient(460px 330px at 50% 370px,rgba(var(--rkglow),.32),rgba(var(--rkglow),.14) 52%,transparent 78%)} /* centred on the tiers */
+.arranks :is(.arrl,.arhowp){position:relative}
+.arranks .arrkhead .title{margin:0;font-size:36px;line-height:40px;font-weight:750;letter-spacing:-.025em}
+.arranks .arsub{margin-top:4px;font-size:16px;line-height:21px;color:var(--muted)}
+.arranks .artiers{margin-top:18px;padding:16px 14px 13px;border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:28px}
+.arranks .artiers span{flex:none}
+.arranks .artiers i{font-size:12px;font-weight:500}
+.arranks .artiers span.mine i{font-weight:700}
+.arranks .arh2row{margin:22px 0 12px;align-items:baseline}
+.arranks :is(.arh2row,.arlist) .arh2{margin:0;font-size:22px;line-height:26px;font-weight:700;letter-spacing:-.02em;color:var(--fg)}
+.arranks .arlist .arh2{margin:22px 0 12px}
+.arrkc{font-size:15px;color:var(--muted)}
+.arrkp{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:30px;padding:2px 18px}
+.arrkp .row{border:0}
+.ar .rank-row.arrk2{grid-template-columns:42px minmax(0,1fr);column-gap:14px;padding:14px 0 15px;border-bottom:1px solid var(--arsep)}
+.ar .rank-row.arrk2:last-child{border-bottom:0}
+.arrk2 .arrke{width:42px;height:42px;border-radius:50%}
+.arrk2 .arrke[style]{background:radial-gradient(circle,rgba(var(--ec),.34),rgba(var(--ec),.08) 72%);box-shadow:0 0 21px rgba(var(--ec),.32)}
+.arrk2 .arrkt{align-items:baseline}
+.arrk2 .arrkm{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:6px;line-height:22px}
+.arrk2 .arrkm b{font-size:17px;font-weight:600}
+.arrk2 .arrkm>span{font-size:14px;color:var(--muted);white-space:nowrap}
+.arrk2 .arrkn{flex:none;font-size:15px;font-weight:600;white-space:nowrap}
+.arrk2 .arrkbar{margin-top:9px;height:6px;border-radius:3px;background:var(--trk)}
+.arrk2 .arrkbar i{border-radius:3px}
+.arhowp{margin-top:12px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:28px;padding:0 18px}
+.arranks .arhow{width:100%;min-height:56px;height:auto;margin:0;gap:13px;font-size:17px;font-weight:600;text-align:left}
+.arranks .arhow>span:not(.archv){flex:1}
+.arranks .arhow .archv{transition:transform .2s var(--ease,ease)}
+.arranks .arhow[aria-expanded="true"] .archv{transform:rotate(90deg)}
+.arhowp .arhowtxt{padding:0 0 16px}
+#manualPRs .arh2row{margin-top:22px}
+#manualPRs .row{width:100%;min-height:60px;border:0;border-bottom:1px solid var(--arsep);text-align:left;gap:12px}
+#manualPRs .row:last-child{border-bottom:0}
+.mprsheet .mprf{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-size:16px}
+.mprsheet .mprf select,.mprsheet .mprf input{max-width:60%;text-align:right}
+/* Achievements: raised chips, a locked card is a raised blank, the cards themselves look the same in both themes */
+#badgesPage .kachip:not([aria-pressed="true"]){background:var(--ctl);box-shadow:var(--ctlsh)}
+:is(#badgesPage,.achsheet) .ach.off{background:var(--ctl);box-shadow:var(--ctlsh)}
+:is(#badgesPage,.achsheet) .ach.off .achb{color:#8E8E93}
+#badgesPage .kbgmore{border:1px solid var(--arsep2)}
+#badgesPage .kbcc.off .kbcard{background:var(--ctl);box-shadow:var(--ctlsh);border-color:transparent;color:#8E8E93}
+html[data-theme="light"] #badgesPage .kbcc:not(.off) .kbcard:is(.kc1,.kc10,.kc11,.kc12,.kc16,.kc17,.kc18,.kc19){box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+/* the achievement sheet: the series in a row, the current one ringed, Show on your profile filled */
+.achsheet .achser{gap:8px}
+.achsheet .achser button[aria-current="true"]{box-shadow:0 0 0 2px var(--fg)}
+.achsheet .achdesc{color:var(--fg);opacity:.86}
+.achsheet #badgePin{height:56px;border-radius:28px;font-size:17px;font-weight:700}
 /* ---- end b2:arena ---- */
 /* ---- b2:friends (screen styles for this area go right under this line) ---- */
 /* B2 friends: Friends, Find friends, a friend's page, the feed, Challenge a friend, a duel and its end, the friend sheets, training together.
@@ -6226,6 +6347,7 @@ function migrate(s) {
     if (!s.exSides || typeof s.exSides !== 'object') s.exSides = {}; // 0.71
     if (!s.exStep) s.exStep = {};
     s.cards = (Array.isArray(s.cards) ? s.cards : []).map(cardOk).filter(Boolean).slice(-200); // friends' cards, 0.61
+    s.manualPRs = (Array.isArray(s.manualPRs) ? s.manualPRs : []).filter((p) => p && typeof p.exId === 'string' && Number.isFinite(p.kg) && p.kg >= 0 && Number.isInteger(p.reps) && p.reps >= 1 && p.reps <= 50 && Number.isFinite(p.t)).slice(-200); // 0.79: PRs entered by hand on Ranks, { id, exId, kg, reps, t }
     s.breaks = (Array.isArray(s.breaks) ? s.breaks : []).filter((p) => p && PAUSE_WHY[p.why] && Number.isFinite(p.from) && (p.to == null || (Number.isFinite(p.to) && p.to >= p.from))); // 0.60
     if (!s.badges) s.badges = {};
     if (!s.settings.lang) s.settings.lang = 'en';
@@ -8182,20 +8304,20 @@ const weeksL = (n) => L(`${n} ${n === 1 ? 'week' : 'weeks'} in a row`, `${n} ${n
 const stkNum = (n, h = 18) => `<span class="stkn">${smallFlame(n > 0, h)}<b>${fmtNum(n)}</b></span>`;
 function lbRowHtml(e, idMe = false, stk = false) {
   if (stk) return `<div class="lbrow lbstk${e.you ? ' me' : ''}"${e.you && idMe ? ' id="lbMeRow"' : ''}${e.you ? ' aria-current="true"' : ''}><span class="pos">#${fmtNum(e.pos)}</span>${miniCard(cardOf(e.w).n, 'lbml')}
-    <span class="who">${esc(e.name)}${e.you && state.settings.username ? L(' · You', ' · Dig') : ''}</span><span class="r" aria-label="${esc(weeksL(e.n))}">${stkNum(e.n, 16)}</span></div>`;
+    <span class="who">${esc(e.you ? lbYouName() : e.name)}</span><span class="r" aria-label="${esc(weeksL(e.n))}">${stkNum(e.n, 16)}</span></div>`;
   const r = scoreRank(e.score);
   return `<div class="lbrow${e.you ? ' me' : ''}"${e.you && idMe ? ' id="lbMeRow"' : ''}${e.you ? ' aria-current="true"' : ''}><span class="pos">#${fmtNum(e.pos)}</span>${rankEmblem(r, 32)}
-    <span class="who">${esc(e.name)}${e.you && state.settings.username ? L(' · You', ' · Dig') : ''}</span><span class="r" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span></div>`;
+    <span class="who">${esc(e.you ? lbYouName() : e.name)}</span><span class="r" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span></div>`;
 }
 function podiumHtml(top, mini = false, stk = false) {
   const fill = [0, 1, 2].map((i) => top[i] || { name: L('Open spot', 'Ledig plads'), score: 0, n: 0, pos: i + 1, empty: true });
   const order = [fill[1], fill[0], fill[2]];
-  return `<div class="podium${mini ? ' mini' : ''}${stk ? ' stk' : ''}"${mini ? '' : ' id="podium"'} role="list" aria-label="${L('Top 3', 'Top 3')}">${order.map((e) => { const r = scoreRank(e.score);
+  return `<div class="podium${mini ? ' mini' : ''}${stk ? ' stk' : ''}"${mini ? '' : ' id="podium"'} role="list" aria-label="${L('Top 3', 'Top 3')}">${order.map((e) => { const r = scoreRank(e.score); if (e.you) e = { ...e, name: lbYouName() }; // 0.79: Tobias (You)
     if (stk) return `<div class="pod p${e.pos}${e.you ? ' me' : ''}" role="listitem" aria-label="${esc(L(`Place ${e.pos}: ${e.name}${e.empty ? '' : ', ' + weeksL(e.n)}`, `Plads ${e.pos}: ${e.name}${e.empty ? '' : ', ' + weeksL(e.n)}`))}">
       <div class="who">${smallFlame(!e.empty, e.pos === 1 ? 44 : 36)}<span class="nm">${esc(e.name)}</span><span class="rk2 stk">${e.empty ? '—' : L(`${fmtNum(e.n)} ${e.n === 1 ? 'week' : 'weeks'}`, `${fmtNum(e.n)} ${e.n === 1 ? 'uge' : 'uger'}`)}</span></div>
       <div class="step"><span class="n" aria-hidden="true">${e.pos}</span></div></div>`;
     return `<div class="pod p${e.pos}${e.you ? ' me' : ''}" role="listitem" aria-label="${L(`Place ${e.pos}: ${esc(e.name)}${e.empty ? '' : ', ' + esc(rankName(r))}`, `Plads ${e.pos}: ${esc(e.name)}${e.empty ? '' : ', ' + esc(rankName(r))}`)}">
-      <div class="who">${e.empty ? rankEmblem(null, mini ? 32 : 44) : rankEmblem(r, mini ? (e.pos === 1 ? 40 : 32) : e.pos === 1 ? 56 : 44)}<span class="nm">${esc(e.name)}</span><span class="rk2">${e.empty ? '—' : esc(rankName(r))}</span></div>
+      <div class="who">${e.empty ? rankEmblem(null, mini ? 32 : 44) : rankEmblem(r, mini ? (e.pos === 1 ? 40 : 32) : e.pos === 1 ? 56 : 44)}<span class="nm">${esc(e.name)}</span><span class="rk2"${e.empty ? '' : ` style="color:${tierInk(r.t)}"`}>${e.empty ? '—' : esc(rankName(r))}</span></div>
       <div class="step"><span class="n" aria-hidden="true">${e.pos}</span></div></div>`; }).join('')}</div>`;
 }
 function meTopHtml(lb, scope, what, ink, icon) { // the top of your own card: your place, once it is real; until then what you have and why there is no number
@@ -8222,7 +8344,7 @@ function myStatsHtml(lb, scope, lift) { // your own card at the end of the list
     cells = [[L('Lifts ranked', 'Rankede løft'), String(all.length)], [L('Best lift', 'Bedste løft'), all[0] ? exName(all[0].exId) : '—'], [L('Next', 'Næste'), o.nextRank ? rankName(o.nextRank) : 'Top']];
   } else {
     const x = rankOf(lift);
-    cells = [[L('Best set', 'Bedste sæt'), fmtSet(x.best.set)], [L('Est. 1RM', 'Anslået 1RM'), fmtNum(Math.round(x.best.e1 * 2) / 2) + ' kg'], [L('To next', 'Til næste'), x.gap ? (x.gap.reps ? `+${x.gap.reps} reps` : `+${fmtNum(x.gap.kg)} kg`) : 'Top']];
+    cells = [[L('Best set', 'Bedste sæt'), fmtSet(x.best.set) + (x.best.set.manual ? ' · ' + L('by hand', 'manuelt') : '')], [L('Est. 1RM', 'Anslået 1RM'), fmtNum(Math.round(x.best.e1 * 2) / 2) + ' kg'], [L('To next', 'Til næste'), x.gap ? (x.gap.reps ? `+${x.gap.reps} reps` : `+${fmtNum(x.gap.kg)} kg`) : 'Top']];
   }
   return `<section class="mecard" id="lbMe" aria-label="${L('You', 'Dig')}">${meTopHtml(lb, scope, rankName(r), tierInk(r.t), rankEmblem(r, 44))}
     <div class="stats">${cells.map(([k, v]) => `<div><div class="muted small">${k}</div><div class="stat-v">${esc(v)}</div></div>`).join('')}</div></section>`;
@@ -8273,22 +8395,28 @@ function arPeriod(per) {
 }
 const arWorkouts = (n) => `${n} ${L(n === 1 ? 'workout' : 'workouts', n === 1 ? 'træning' : 'træninger')}`;
 function vArena() { // the streak and the recaps are in the menu on Today, achievements on your profile: not here too. 0.62: no You against you here; it is on the leaderboard (Friends › See the friends leaderboard)
+  // 0.79 (B2): the title with ? beside it, your rank big in the middle with its light behind it, the leaderboard in the teal panel, Friends and Challenge a friend in one panel
   return `<main class="screen tabbed ar arena">
-    <div class="arbar"><span class="hbl"></span><div class="arbar-r">${helpTop('arena')}</div></div>
-    <header class="arhead"><h1 class="title">Arena</h1><div class="arsub">${L('Ranks, leaderboard and friends', 'Ranks, rangliste og venner')}</div></header>
+    <header class="arhead"><div class="arhrow"><h1 class="title">Arena</h1>${helpTop('arena')}</div><div class="arsub">${L('Ranks, leaderboard and friends', 'Ranks, rangliste og venner')}</div></header>
     ${rankSectionHtml()}
     ${arPeopleHtml()}
-    <section class="list arlist" id="arTogether"><h2 class="arh2">${L('Together', 'Sammen')}</h2><button class="arfrow arto" data-act="openDuelNew" id="arGoDuel"><span class="arfm"><b>${L('Challenge a friend', 'Udfordr en ven')}</b><span>${L('An attendance or strength duel for a week or a month', 'En fremmøde- eller styrkeduel på en uge eller en måned')}</span></span>${ICON.next}</button></section>
   </main>${tabsHtml()}`;
 }
+// 0.79: your own row on every leaderboard is your name with (You) after it, not ", you" in the line under it
+const lbYouName = () => { const n = state.settings.name || (state.settings.username ? '@' + state.settings.username : ''); return n ? L(`${n} (You)`, `${n} (dig)`) : L('You', 'Dig'); };
+const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(','); // #7FD1C4 → 127,209,196, for the light behind a rank
+const arChevR = () => svg('<path d="M9 5l7 7-7 7"/>', 18, 2);
 /* 0.78: the Arena's leaderboard, one list with one kind of row whichever you pick: Friends or Global, by Rank or Streak. The top three and you,
    then See the whole leaderboard under the list. Friends is its own row below (the people, requests, duels and the feed) */
-function arRowHtml(e, sc, by, B) {
-  const c = e.you ? cardOf(punchCount()) : cardOf(e.w || 0), nm = e.you ? (state.settings.name || L('You', 'Dig')) : e.name;
-  const fr = !e.you && e.id && personOf(e.id), r = by === 'rank' && e.score != null ? scoreRank(e.score) : null;
-  const sub = by === 'streak' ? weeksL(e.n) + (e.you ? L(', you', ', dig') : '') : (e.you ? L(`Card ${c.n}, ${cardName(c.n)}, you`, `Kort ${c.n}, ${cardName(c.n)}, dig`) : L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`));
+function arRowHtml(e, sc, by, B) { // 0.79 (B2): the place, the rank emblem with its light, the name and the line under it, the rank or the weeks on the right
+  const fr = !e.you && e.id && personOf(e.id), c = e.you ? cardOf(punchCount()) : cardOf(e.w != null ? e.w : (fr && fr.w) || 0), nm = e.you ? lbYouName() : e.name; // 0.79: a friend's row has their own card, not Card 1
+  const r = by === 'rank' && e.score != null ? scoreRank(e.score) : null;
+  let em = r; // by streak the emblem is still their rank, where it is known
+  if (by === 'streak') em = e.score != null ? scoreRank(e.score) : fr ? fRank(fr) : e.you && rankReady() ? ((o) => (o.t == null ? null : o))(overallRank(rankAll())) : null;
+  const sub = by === 'streak' ? weeksL(e.n) : L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`);
   const act = fr ? `data-act="openFriendCard" data-id="${esc(e.id)}"` : `data-act="arBoard" data-v="${sc}"${by === 'streak' ? ' data-by="streak"' : ''}`;
-  return `<button class="arfrow arrow2${by === 'streak' ? ' arstk' : ''}${e.you ? ' me' : ''}" ${act}${e.you ? ' aria-current="true"' : ''}>${miniCard(c.n, 'arl')}<span class="arfm"><b>${lbPos(B, e)}${esc(nm)}</b><span>${esc(sub)}</span></span>${by === 'streak' ? `<span class="arfr" aria-hidden="true">${stkNum(e.n)}</span>` : (r ? `<span class="arfr" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span>` : `<span class="arfr arnorank">${L('Unranked', 'Ingen rank')}</span>`)}</button>`;
+  const pos = (e.you && B.preview) || !e.pos ? '<span class="arposx" aria-hidden="true"></span>' : `<span class="arpos">${fmtNum(e.pos)}</span>`;
+  return `<button class="arfrow arrow2${by === 'streak' ? ' arstk' : ''}${e.you ? ' me' : ''}" ${act}${e.you ? ' aria-current="true"' : ''}>${pos}<span class="arem"${em ? ` style="--ec:${hexRgb(TIERS[em.t].ring)}"` : ''}>${rankEmblem(em, 38)}</span><span class="arfm"><b>${esc(nm)}</b><span>${esc(sub)}</span></span>${by === 'streak' ? `<span class="arfr" aria-label="${esc(weeksL(e.n))}">${stkNum(e.n)}</span>` : (r ? `<span class="arfr" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span>` : `<span class="arfr arnorank">${L('Unranked', 'Ingen rank')}</span>`)}</button>`;
 }
 function arRows(B) { const rows = B.entries.slice(0, 3); if (B.me && !rows.some((e) => e.you)) rows.push(B.me); return rows; } // you once, never twice
 function arGlobalRowsHtml() { const B = leaderboard('global', 'overall'); return arRows(B).map((e) => arRowHtml(e, 'global', 'rank', B)).join(''); }
@@ -8306,17 +8434,24 @@ function arPeopleHtml() {
       : people().length ? (by === 'streak' ? L('Your friends have no streak to show yet', 'Dine venner har ingen streak at vise endnu') : L('Your friends have no rank to show yet', 'Dine venner har ingen rank at vise endnu')) : L('Add a friend to compare with them here', 'Tilføj en ven for at måle dig med dem her'))
     : B.preview && B.me ? lbNoPlace() : '';
   const P = people(), R = (NET.data.requests || []).length + (NET.data.duels || []).filter((d) => d.state === 'invite' && d.by === 'them').length;
+  // 0.79 (B2): Friends or Global and the flame (by weekly streak) in one row at the top of the panel, See the whole leaderboard at its foot
   return `<section id="arFriends" class="arfsec arlb2">
       <h2 class="arh2 arlbt">${L('Leaderboard', 'Rangliste')}</h2>
-      <div class="seg arpseg" role="group" aria-label="${L('Friends or everyone', 'Venner eller alle')}">${[['friends', L('Friends', 'Venner')], ['global', 'Global']].map(([v, l]) => `<button data-act="arScope" data-v="${v}" aria-pressed="${sc === v}">${l}</button>`).join('')}</div>
-      <div class="archips arby" role="group" aria-label="${L('Rank by', 'Rangér efter')}">${[['rank', 'Rank'], ['streak', 'Streak']].map(([v, l]) => `<button class="chip${by === v ? ' on' : ''}" data-act="arBy" data-v="${v}" aria-pressed="${by === v}">${v === 'streak' ? smallFlame(true, 14) : ''}${l}</button>`).join('')}</div>
+      <div class="arlbp b2ar">
+      <div class="arlbctl"><div class="seg arpseg" role="group" aria-label="${L('Friends or everyone', 'Venner eller alle')}">${[['friends', L('Friends', 'Venner')], ['global', 'Global']].map(([v, l]) => `<button data-act="arScope" data-v="${v}" aria-pressed="${sc === v}">${l}</button>`).join('')}</div>
+        <button class="arby arstkbtn" id="arByStreak" data-act="arBy" data-v="${by === 'streak' ? 'rank' : 'streak'}" aria-pressed="${by === 'streak'}" aria-label="${L('Rank by streak', 'Rangér efter streak')}">${smallFlame(true, 22)}</button></div>
       <div class="arflist" id="arFriendList" data-scope="${sc}" data-by="${by}">${rows.map((e) => arRowHtml(e, sc, by, B)).join('')}</div>
       ${note ? `<div class="arnote2 arfex">${note}</div>` : ''}
-      <button class="arbtn quiet arseeall" id="arSeeAll" data-act="arBoard" data-v="${sc}"${by === 'streak' ? ' data-by="streak"' : ''}>${L('See the whole leaderboard', 'Se hele ranglisten')}</button>
+      <button class="arseeall" id="arSeeAll" data-act="arBoard" data-v="${sc}"${by === 'streak' ? ' data-by="streak"' : ''}>${L('See the whole leaderboard', 'Se hele ranglisten')}</button>
+      </div>
     </section>
     <section class="arfsec"><h2 class="arh2 arlbt">${L('Friends', 'Venner')}</h2>
-      <button class="frwait arfhub" id="arFriendsHub" data-act="tab" data-s="friends"><span class="frstack">${P.slice(0, 3).map((f) => avHtml(f, 32, { badge: false })).join('') || `<span class="frico" aria-hidden="true">${svg('<circle cx="9" cy="8" r="3"/><path d="M3 20c.8-3.5 3.2-5 6-5s5.2 1.5 6 5M16 11a2.5 2.5 0 1 0 0-5M17 15c2 .4 3.5 2 4 5"/>', 20, 1.9)}</span>`}</span>
-        <span class="arfm"><b>${P.length ? `${P.length} ${P.length === 1 ? L('friend', 'ven') : L('friends', 'venner')}` : L('Find friends', 'Find venner')}${R ? `<i class="arbadge">${R}</i>` : ''}</b><span>${L('Duels and the feed', 'Dueller og feedet')}</span></span>${ICON.next}</button></section>`;
+      <div class="arfp" id="arTogether">
+      <button class="frwait arfhub" id="arFriendsHub" data-act="tab" data-s="friends">${P.length ? `<span class="frstack">${P.slice(0, 3).map((f) => avHtml(f, 32, { badge: false })).join('')}</span>` : `<span class="aric" aria-hidden="true">${svg('<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c1-3.6 3.6-5.2 6.5-5.2s5.5 1.6 6.5 5.2"/><path d="M16 5.3a3.5 3.5 0 0 1 0 6.4M18 15.2c1.9.7 3.1 2.3 3.6 4.8"/>', 24, 1.8)}</span>`}
+        <span class="arfm"><b>${P.length ? `${P.length} ${P.length === 1 ? L('friend', 'ven') : L('friends', 'venner')}` : L('Find friends', 'Find venner')}${R ? `<i class="arbadge">${R}</i>` : ''}</b><span>${L('Duels and the feed', 'Dueller og feedet')}</span></span><span class="archv" aria-hidden="true">${arChevR()}</span></button>
+      <h3 class="vh">${L('Together', 'Sammen')}</h3>
+      <button class="arfrow arto" data-act="openDuelNew" id="arGoDuel"><span class="aric" aria-hidden="true">${svg('<path d="M6 4l12 16M18 4L6 20"/><path d="M4 16l4 4M20 16l-4 4"/>', 24, 1.8)}</span><span class="arfm"><b>${L('Challenge a friend', 'Udfordr en ven')}</b><span>${L('An attendance or strength duel for a week or a month', 'En fremmøde- eller styrkeduel på en uge eller en måned')}</span></span><span class="archv" aria-hidden="true">${arChevR()}</span></button>
+      </div></section>`;
 }
 /* the friend rows: your friends' cards (0.73: no example friends). Friends shows them all, the Arena the top three (0.62) */
 function friendRowsHtml(max = Infinity) {
@@ -11176,8 +11311,8 @@ const FAQ = {
       'The average of all your ranked lifts. It needs at least 3 ranked lifts and shows in the menu on Today (the menu button at the top left) and on your profile.',
       'Gennemsnittet af alle dine rankede løft. Den kræver mindst 3 rankede løft og står i menuen på I dag (menuknappen øverst til venstre) og på din profil.'],
     ['Who is on the leaderboard?', 'Hvem er på ranglisten?',
-      'Only real people. Friends: you and your friends, by overall rank, weekly streak or a lift. Global: everyone logged in who shows their ranks on a public profile. Your own rank, lifts and weeks in a row are always real.',
-      'Kun rigtige mennesker. Venner: dig og dine venner, efter samlet rank, ugentlig streak eller et løft. Global: alle, der er logget ind og viser deres ranks på en offentlig profil. Din egen rank, dine løft og dine uger i træk er altid rigtige.']
+      'Only real people. Friends: you and your friends, by overall rank, weekly streak or a lift. Global: everyone logged in who shows their ranks on a public profile. Your own rank, lifts and weeks in a row are always real. On the Arena, the flame next to Friends and Global switches the list to weekly streak.',
+      'Kun rigtige mennesker. Venner: dig og dine venner, efter samlet rank, ugentlig streak eller et løft. Global: alle, der er logget ind og viser deres ranks på en offentlig profil. Din egen rank, dine løft og dine uger i træk er altid rigtige. På Arena skifter flammen ved siden af Venner og Global listen til ugentlig streak.']
   ],
   friends: [
     ['How do I trade cards?', 'Hvordan bytter jeg kort?',
@@ -12110,15 +12245,20 @@ function rankFromRatio(r, th) {
 const rankOf = (exId, at = numNow()) => keep(`r${exId}|${at}`, () => {
   const sex = rankSex(); if (!sex || !RANK_STD[exId] || !state.body.weights.length) return null;
   const std = RANK_STD[exId]; let best = null, high = null; // sets of 13 reps or more only count when there is nothing better to go by, like the estimated 1RM on the lift's page
+  const take = (s, bw, t) => {
+    const e1v = rankLoad(exId, s, bw); if (!e1v) return;
+    const ratio = std.bw ? e1v / bw : e1v / bw * rankScale(bw, sex);
+    const q = { ratio, e1: e1v, bw, set: s, t };
+    if (!std.bw && s.reps > E1_MAX) { if (!high || ratio > high.ratio) high = q; } else if (!best || ratio > best.ratio) best = q;
+  };
   state.history.forEach((w) => {
     if (w.start > at || w.start < at - RANK_WINDOW) return;
     const bw = weightAt(w.start); if (!bw) return;
-    w.ex.forEach((e) => { if (e.exId !== exId) return; e.sets.forEach((s) => {
-      const e1v = rankLoad(exId, s, bw); if (!e1v) return;
-      const ratio = std.bw ? e1v / bw : e1v / bw * rankScale(bw, sex);
-      const q = { ratio, e1: e1v, bw, set: s, t: w.start };
-      if (!std.bw && s.reps > E1_MAX) { if (!high || ratio > high.ratio) high = q; } else if (!best || ratio > best.ratio) best = q;
-    }); });
+    w.ex.forEach((e) => { if (e.exId !== exId) return; e.sets.forEach((s) => take(s, bw, w.start)); });
+  });
+  (state.manualPRs || []).forEach((p) => { // 0.79: a PR you entered by hand counts as a logged best set
+    if (p.exId !== exId || p.t > at || p.t < at - RANK_WINDOW) return;
+    const bw = weightAt(p.t); if (bw) take({ kg: p.kg, reps: p.reps, manual: p.id }, bw, p.t);
   });
   best = best || high;
   if (!best) return { exId, none: true };
@@ -12232,19 +12372,19 @@ function rankRowHtml(r) {
     ${rankBarHtml(r)}<span class="muted small">${esc(rankGapText(r))}</span></span></button>`;
 }
 const arPill = (r) => `<span class="arpill kre" style="background:${TIERS[r.t].fill};color:${TIERS[r.t].ring};padding-left:.3em">${rankEmblem(r, 20)}${esc(rankName(r))}</span>`;
-function rankSectionHtml() { // the strength rank card at the top of the Arena
-  const chev = (c) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
-  const card = (act, bg, ring, soft, mark, t2, t3, ink = '#FFFFFF') => `<section id="rankSection"><button class="arrank" id="overallRank" data-act="${act}" style="background:${bg};color:${ink}">
-    <span class="arrko">${rankEmblem(mark, 58)}</span><span class="arrkx"><span class="t1" style="color:${soft}">${L('Your strength rank', 'Din styrkerank')}</span><span class="t2">${t2}</span><span class="t3" style="color:${soft}">${t3}</span></span>${chev(ring)}</button></section>`;
-  if (!rankReady()) return card('openBody', 'var(--fill)', 'var(--arm)', 'var(--arm)', null, L('No rank yet', 'Ingen rank endnu'), L('Add your weight and sex to get your rank', 'Tilføj din vægt og dit køn for at få din rank'), 'var(--fg)');
+const RANK_GLOW_NONE = '142,146,155'; // the light behind no rank yet: a neutral grey
+function rankSectionHtml() { // the strength rank at the top of the Arena. 0.79 (B2): the emblem big in the middle, the name in its colour, the light behind it in your own rank's colour
+  const card = (act, mark, t2, t3, ink) => `<section id="rankSection" class="arhero b2glow" style="--rkglow:${mark ? hexRgb(TIERS[mark.t].ring) : RANK_GLOW_NONE}"><button class="arrank" id="overallRank" data-act="${act}">
+    <span class="arrko">${rankEmblem(mark, 150)}</span><span class="arrkx"><span class="t1">${L('Your strength rank', 'Din styrkerank')}</span><span class="t2"${ink ? ` style="color:${ink}"` : ''}>${t2}</span><span class="t3">${t3}</span></span></button></section>`;
+  if (!rankReady()) return card('openBody', null, L('No rank yet', 'Ingen rank endnu'), L('Add your weight and sex to get your rank', 'Tilføj din vægt og dit køn for at få din rank'));
   const all = rankAll(); const o = overallRank(all);
   if (o.t == null) { const need = 3 - o.count;
-    return card('openRanks', 'var(--fill)', 'var(--arm)', 'var(--arm)', null, L('Unranked', 'Ingen rank endnu'), L(`Train ${need} more ranked lift${need === 1 ? '' : 's'} to get your overall rank`, `Træn ${need} rankede løft mere for at få din samlede rank`), 'var(--fg)'); }
-  const T = TIERS[o.t]; const soft = { platinum: '#A8D8CF' }[T.id] || mixHex(T.ring, '#FFFFFF', 0.2);
+    return card('openRanks', null, L('Unranked', 'Ingen rank endnu'), L(`Train ${need} more ranked lift${need === 1 ? '' : 's'} to get your overall rank`, `Træn ${need} rankede løft mere for at få din samlede rank`)); }
   const near = all.filter((x) => !x.none && x.nextRank && x.gap).sort((a, b) => b.p - a.p)[0];
   const gap = near ? (near.gap.reps ? L(`${near.gap.reps} rep${near.gap.reps === 1 ? '' : 's'}`, `${near.gap.reps} rep`) : `${fmtNum(near.gap.kg)} kg`) : '';
-  const t3 = near ? L(`${exName(near.exId)} ${gap} from ${rankName(near.nextRank)}`, `${exName(near.exId)} ${gap} fra ${rankName(near.nextRank)}`) : L('Top rank', 'Højeste rank');
-  return card('openRanks', T.fill, T.ring, soft, o, esc(rankName(o)), esc(t3));
+  const nx = near ? `<span style="color:${tierInk(near.nextRank.t)}">${esc(rankName(near.nextRank))}</span>` : '';
+  const t3 = near ? L(`${esc(exName(near.exId))} ${gap} from ${nx}`, `${esc(exName(near.exId))} ${gap} fra ${nx}`) : L('Top rank', 'Højeste rank');
+  return card('openRanks', o, esc(rankName(o)), t3, tierInk(o.t));
 }
 function arRankRow(r) {
   const nm = esc(exName(r.exId)) + (RANK_STD[r.exId] && RANK_STD[r.exId].side ? `<span class="arside"> · ${L('each side', 'hver side')}</span>` : '');
@@ -12253,21 +12393,52 @@ function arRankRow(r) {
   return `<button class="rank-row arrk" data-act="openLift" data-id="${esc(r.exId)}" aria-label="${esc(`${exName(r.exId)}, ${rankName(r)}. ${set}. ${rankGapText(r)}`)}"><span class="arrke">${rankEmblem(r, 40)}</span><span class="arrkt"><span class="arrkm"><b>${nm}</b><span>${esc(set)}</span></span>${arPill(r)}</span>
     <span class="arrkbar"><i style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(1)}%;background:${tierInk(r.t)}"></i></span></button>`;
 }
-function vRanks() {
+// 0.79 (B2): a lift's row on Ranks: the emblem, the name with the best set beside it, the rank on the right in its own colour, the bar under them
+function arRankRowB2(r) {
+  const nm = esc(exName(r.exId)) + (RANK_STD[r.exId] && RANK_STD[r.exId].side ? `<span class="arside"> · ${L('each side', 'hver side')}</span>` : '');
+  if (r.none) return `<button class="rank-row arrk arrk2" data-act="openLift" data-id="${esc(r.exId)}"><span class="arrke">${rankEmblem(null, 42)}</span><span class="arrkt"><span class="arrkm"><b>${nm}</b> <span>${L('Not ranked yet · log a working set', 'Ingen rank endnu · log et arbejdssæt')}</span></span><span class="arrkn arnorank">${L('Unranked', 'Ingen rank')}</span></span><span class="arrkbar"><i style="width:0"></i></span></button>`;
+  const s = r.best.set; const set = RANK_STD[r.exId].bw ? (s.kg > 0 ? `+${fmtNum(s.kg)} kg × ${s.reps}` : `BW × ${s.reps}`) : fmtSet(s);
+  return `<button class="rank-row arrk arrk2" data-act="openLift" data-id="${esc(r.exId)}" aria-label="${esc(`${exName(r.exId)}, ${rankName(r)}. ${set}${s.manual ? ', ' + L('entered by hand', 'indtastet manuelt') : ''}. ${rankGapText(r)}`)}"><span class="arrke" style="--ec:${hexRgb(TIERS[r.t].ring)}">${rankEmblem(r, 42)}</span><span class="arrkt"><span class="arrkm"><b>${nm}</b> <span>${esc(set)}${s.manual ? ` · ${L('by hand', 'manuelt')}` : ''}</span></span><span class="arrkn" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span></span>
+    <span class="arrkbar"><i style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(1)}%;background:${tierInk(r.t)}"></i></span></button>`;
+}
+// 0.79: a PR entered by hand for a ranked lift (kg and reps, a date if you like). It counts for your rank like a logged best set, and is marked by hand wherever it shows
+const mprSet = (p) => (RANK_STD[p.exId] && RANK_STD[p.exId].bw ? (p.kg > 0 ? `+${fmtNum(p.kg)} kg × ${p.reps}` : `BW × ${p.reps}`) : `${fmtNum(p.kg)} kg × ${p.reps}`);
+function manualPRsHtml() {
+  const P = (state.manualPRs || []).slice().sort((a, b) => b.t - a.t);
+  return `<section class="arrl" id="manualPRs"><div class="arh2row"><h2 class="arh2">${L('PRs entered by hand', 'PR indtastet manuelt')}</h2></div><div class="arrkp">
+    ${P.map((p) => `<button class="row armpr" data-act="manualPR" data-id="${esc(p.id)}"><span><span class="row-main" style="display:block">${esc(exName(p.exId))}</span><span class="sub">${esc(mprSet(p))} · ${new Date(p.t).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: 'numeric' })} · ${L('by hand', 'manuelt')}</span></span><span class="archv" aria-hidden="true">${arChevR()}</span></button>`).join('')}
+    <button class="row armpradd" id="manualPRAdd" data-act="manualPR"><span><span class="row-main" style="display:block">${L('Add a PR by hand', 'Tilføj en PR manuelt')}</span><span class="sub">${L('Your best set, also without a logged workout', 'Dit bedste sæt, også uden en logget træning')}</span></span><span class="pos small">${L('Add', 'Tilføj')}</span></button></div></section>`;
+}
+function manualPRSheet(id) {
+  const p = (state.manualPRs || []).find((x) => x.id === id) || { exId: RANKED[0], kg: '', reps: '', t: Date.now() };
+  openSheet(`<h2 id="mt">${id ? L('Edit PR', 'Ret PR') : L('Add a PR by hand', 'Tilføj en PR manuelt')}</h2>
+    <p class="muted small" style="margin:0">${L('It counts for your rank like a logged set, and shows as entered by hand. For pull-ups and dips enter the added weight (0 for body weight), for lateral raises one dumbbell.', 'Den tæller for din rank som et logget sæt og vises som indtastet manuelt. For pull-ups og dips skriver du den ekstra vægt (0 for kropsvægt), for sideløft én håndvægt.')}</p>
+    <label class="mprf"><span>${L('Lift', 'Løft')}</span><select id="mprEx">${RANKED.map((x) => `<option value="${x}"${x === p.exId ? ' selected' : ''}>${esc(exName(x))}</option>`).join('')}</select></label>
+    <label class="mprf"><span>${L('Weight in kg', 'Vægt i kg')}</span><input id="mprKg" class="num" inputmode="decimal" autocomplete="off" maxlength="6" value="${esc(String(p.kg))}"></label>
+    <label class="mprf"><span>${L('Reps', 'Reps')}</span><input id="mprReps" class="num" inputmode="numeric" autocomplete="off" maxlength="2" value="${esc(String(p.reps))}"></label>
+    <label class="mprf"><span>${L('Date', 'Dato')}</span><input id="mprDay" class="text" type="date" max="${dayStr(Date.now())}" value="${dayStr(p.t)}"></label>
+    <p class="small" id="mprNote" role="alert" style="margin:0;color:var(--danger,#FF453A)"></p>
+    <button class="btn" data-act="manualPRSave" data-id="${esc(id || '')}">${L('Save', 'Gem')}</button>
+    ${id ? `<button class="btn ghost" data-act="manualPRDel" data-id="${esc(id)}">${L('Delete', 'Slet')}</button>` : ''}
+    <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`, '#mprKg', 'mprsheet');
+}
+function vRanks() { // 0.79 (B2): the tiers in the teal panel with the light of your own rank behind them, your lifts in a panel, How ranks work in its own
   const ready = rankReady(); const all = ready ? rankAll() : [];
   const done = all.filter((x) => !x.none).sort((a, b) => b.score - a.score), todo = all.filter((x) => x.none);
-  const info = svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 18, 1.8);
+  const o = ready ? overallRank(all) : null, mine = o && o.t != null ? o.t : -1;
+  const info = svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>', 21, 1.8);
   return `<main class="screen tabbed ar arranks">${arBar(backLabel('Arena'), '', undefined, 'arena')}
-    <h1 class="title">${L('Strength ranks', 'Styrkeranks')}</h1>
+    <div class="arrkhead b2glow" style="--rkglow:${mine >= 0 ? hexRgb(TIERS[mine].ring) : RANK_GLOW_NONE}"><h1 class="title">${L('Strength ranks', 'Styrkeranks')}</h1>
     <div class="arsub">${L('Your best set against your body weight. Iron to Master', 'Dit bedste sæt mod din kropsvægt. Fra Iron til Master')}</div>
-    <div class="artiers" role="img" aria-label="Iron, Bronze, Silver, Gold, Platinum, Diamond, Master">${TIERS.map((t, i) => `<span>${rankEmblem({ t: i, div: 3 }, 40)}<i>${t.name}</i></span>`).join('')}</div>
-    ${ready ? `<section class="list arrl" id="rankList"><h2 class="arh2">${L('Your lifts', 'Dine løft')}</h2>${[...done, ...todo].map(arRankRow).join('')}</section>`
-    : `<section class="list arrl arlist"><h2 class="arh2">${L('Your lifts', 'Dine løft')}</h2>${rankBodyRow()}</section>`}
-    <button class="arhow" data-act="ranksHow" aria-expanded="${!!ui.ranksHow}"${ui.ranksHow ? ' aria-controls="ranksHow"' : ''}>${info}${L('How ranks work', 'Sådan virker ranks')}</button>
+    <div class="artiers b2ar" role="img" aria-label="Iron, Bronze, Silver, Gold, Platinum, Diamond, Master">${TIERS.map((t, i) => `<span${i === mine ? ' class="mine"' : ''}>${rankEmblem({ t: i, div: 3 }, 40)}<i style="color:${tierInk(i)}">${t.name}</i></span>`).join('')}</div></div>
+    ${ready ? `<section class="list arrl" id="rankList"><div class="arh2row"><h2 class="arh2">${L('Your lifts', 'Dine løft')}</h2><span class="arrkc">${L(`${done.length} ranked`, `${done.length} rankede`)}</span></div><div class="arrkp">${[...done, ...todo].map(arRankRowB2).join('')}</div></section>`
+    : `<section class="list arrl arlist"><h2 class="arh2">${L('Your lifts', 'Dine løft')}</h2><div class="arrkp">${rankBodyRow()}</div></section>`}
+    ${ready ? manualPRsHtml() : ''}
+    <div class="arhowp"><button class="arhow" data-act="ranksHow" aria-expanded="${!!ui.ranksHow}"${ui.ranksHow ? ' aria-controls="ranksHow"' : ''}>${info}<span>${L('How ranks work', 'Sådan virker ranks')}</span><span class="archv" aria-hidden="true">${arChevR()}</span></button>
     ${ui.ranksHow ? `<section class="arhowtxt" id="ranksHow">
       <p>${L('Each lift is ranked from your best set in the last 12 months: your estimated 1RM compared with your bodyweight that day. Sets of up to 15 reps count (25 for pull-ups and dips, where your bodyweight counts as part of the load, and 20 for lateral raises, where the weight of one dumbbell counts). Lighter and heavier lifters are scaled so they compare fairly. Every tier has three steps, and 3 is the best. Your overall rank is the average of your ranked lifts, from three lifts up.',
         'Hvert løft får sin rank ud fra dit bedste sæt de sidste 12 måneder: din estimerede 1RM sammenlignet med din kropsvægt den dag. Sæt med op til 15 reps tæller (25 for pull-ups og dips, hvor din kropsvægt tæller med i belastningen, og 20 for sideløft, hvor vægten af én håndvægt tæller). Lette og tunge løftere skaleres, så de kan sammenlignes fair. Hvert niveau har tre trin, og 3 er bedst. Din samlede rank er gennemsnittet af dine rankede løft, fra tre løft og op.')}</p>
-      <p>${L('Machines and cable exercises are not ranked, because they differ too much from gym to gym.', 'Maskiner og kabeløvelser får ingen rank, fordi de varierer for meget fra center til center.')}</p></section>` : ''}
+      <p>${L('Machines and cable exercises are not ranked, because they differ too much from gym to gym.', 'Maskiner og kabeløvelser får ingen rank, fordi de varierer for meget fra center til center.')}</p></section>` : ''}</div>
   </main>${tabsHtml()}`;
 }
 function liftRankHtml(id) { // on an exercise's own screen
@@ -12278,7 +12449,7 @@ function liftRankHtml(id) { // on an exercise's own screen
   if (r.none) return `<section id="liftRank">${head}<div class="rank-hero">${rankEmblem(null, 56)}<div class="rank-main"><div class="rank-name">${L('Not ranked yet', 'Ingen rank endnu')}</div><div class="muted small">${L('Log a working set to get your rank', 'Log et arbejdssæt for at få din rank')}</div></div></div></section>`;
   return `<section id="liftRank">${head}<div class="rank-hero">${rankEmblem(r, 56)}<div class="rank-main"><div class="rank-name" style="color:${tierInk(r.t)}">${esc(rankName(r))}</div>
     ${rankBarHtml(r)}<div class="muted small">${esc(rankGapText(r))}</div></div></div>
-    <div class="muted small">${L('From', 'Fra')} ${esc(fmtSet(r.best.set))} ${L('at', 'ved')} ${fmtNum(r.best.bw)} kg ${L('bodyweight', 'kropsvægt')}, ${new Date(r.best.t).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+    <div class="muted small">${L('From', 'Fra')} ${esc(fmtSet(r.best.set))} ${L('at', 'ved')} ${fmtNum(r.best.bw)} kg ${L('bodyweight', 'kropsvægt')}, ${new Date(r.best.t).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: 'numeric' })}${r.best.set.manual ? ` (${L('entered by hand', 'indtastet manuelt')})` : ''}</div>
     <button class="link" style="align-self:flex-start" data-act="openRanks">${L('All ranks', 'Alle ranks')}</button></section>`;
 }
 // ranks that went up between two moments (used by the workout summary and the recaps)
@@ -16695,6 +16866,19 @@ const A = {
   lbMetric(d) { ui.lbMetric = d.v; render(); },
   lbPer(d) { ui.lbPer = d.v; render(); },
   ranksHow() { ui.ranksHow = !ui.ranksHow; render(); },
+  manualPR(d) { manualPRSheet(d.id || null); },
+  manualPRSave(d) { // 0.79: a PR by hand; one tap saves it once
+    const g = (i) => document.getElementById(i), note = g('mprNote'), exId = g('mprEx').value, kg = parseFloat(String(g('mprKg').value).replace(',', '.')), reps = parseInt(g('mprReps').value, 10);
+    const day = g('mprDay').value, t = day ? new Date(day + 'T12:00').getTime() : Date.now(), std = RANK_STD[exId];
+    if (!std) return;
+    if (!Number.isFinite(kg) || kg < 0 || kg > 1000 || (!std.bw && kg <= 0)) { note.textContent = L('Enter the weight in kg', 'Skriv vægten i kg'); return; }
+    if (!Number.isInteger(reps) || reps < 1 || reps > (std.reps || (std.bw ? 25 : 15))) { note.textContent = L(`Reps from 1 to ${std.reps || (std.bw ? 25 : 15)} count for the rank`, `Reps fra 1 til ${std.reps || (std.bw ? 25 : 15)} tæller for din rank`); return; }
+    if (!Number.isFinite(t) || t > Date.now() + DAY) { note.textContent = L('Choose a day that has been', 'Vælg en dag, der har været'); return; }
+    const P = state.manualPRs || (state.manualPRs = []), old = d.id && P.find((x) => x.id === d.id);
+    if (old) Object.assign(old, { exId, kg, reps, t }); else P.push({ id: uid(), exId, kg, reps, t });
+    save(true); closeModal(); render(); toast(L('PR saved', 'PR gemt'));
+  },
+  manualPRDel(d) { state.manualPRs = (state.manualPRs || []).filter((x) => x.id !== d.id); save(true); closeModal(); render(); toast(L('PR deleted', 'PR slettet')); },
   pubWorkouts() { ui.pubW = !ui.pubW; ui.showAll = false; render(); },
   // 0.73: friends together. Everything that sends goes through netDo, which sends nothing while the server is not live
   openDuelNew() { ui.duel = null; go('duelNew'); },
