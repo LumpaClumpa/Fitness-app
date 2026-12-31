@@ -4834,6 +4834,54 @@ html:not([data-theme="light"]) .kbd .wchips{box-shadow:var(--ctlsh)}
 .kbd .kbtake{border-color:var(--dash)}
 /* ---- end b2:profile ---- */
 /* ---- b2:analysis (screen styles for this area go right under this line) ---- */
+/* Analysis (Profile › Analysis): calm panels, the week grid is the one panel with the coloured rim, raised controls */
+.dB .bT,.dB .bGo{border-radius:26px}
+.dB #ovTraining.bHero{background:var(--pnlhi)}
+.dB .bSeg{border-radius:20px}
+.dB .bSeg button{border-radius:17px}
+html .dB .bSeg button[aria-pressed="true"],html[data-theme="light"] .dB .bSeg button[aria-pressed="true"]{background:var(--sel);box-shadow:var(--selsh);color:var(--fg)}
+.dB .bUp.flat{background:var(--ctl);box-shadow:var(--ctlsh)}
+.dB .bChip:not(.hot){background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.dB .bChip:not(.hot) .d{background:var(--ctl);box-shadow:var(--ctlsh)}
+.dB .bEdit{box-shadow:inset 0 0 0 1.5px var(--dash)}
+.dB .bWv[data-w="prs"] .bV{color:var(--prfl)} /* new records burn blue */
+/* sub pages of Analysis: the muted text of B2 */
+.krv,.krc,.khc{--kpm:var(--b2mut)}
+.screen.lf2{--muted:var(--b2mut)}
+/* segmented controls on the sub pages: a raised track, the chosen one lifted */
+:is(.krv .seg.kseg3,.krc #recovery .seg),.lf2 .lftabs{border-radius:21px;background:var(--segtr);box-shadow:none}
+:is(.krv,.krc #recovery) .seg button,.lf2 .lftabs button{border-radius:18px}
+html .lf2 .lftabs button.on,html:not([data-theme="light"]) .lf2 .lftabs button.on{background:var(--sel);box-shadow:var(--selsh);color:var(--fg)}
+/* Training: the period chip, search and sort are controls; trained days in the calendar are raised */
+#trainingPage .pchip,#trainingPage .sfield,#trainingPage .fbtn,:is(#trainingPage,#musclesPage,#patternsPage) .morebtn{background:var(--ctl);box-shadow:var(--ctlsh);border-color:transparent}
+#trainingPage .sfield{border-radius:24px}
+#trainingPage .sfield:focus-within{box-shadow:var(--ctlsh),inset 0 0 0 1.5px var(--dash)}
+#trCal .cald.on{background:var(--ctl);box-shadow:var(--ctlsh);border-radius:20px;color:var(--fg)}
+#trCal .cald.today{box-shadow:inset 0 0 0 1px var(--fg);color:var(--fg)}
+#trCal .cald.on.today{box-shadow:var(--ctlsh),inset 0 0 0 1px var(--fg)}
+/* the numbers along the charts in the muted colour, and grid lines you can see in light */
+:is(#trainingPage,#musclesPage,#patternsPage) .achart text[fill="#8E8E93"]{fill:var(--muted)}
+html[data-theme="light"] :is(#trainingPage,#musclesPage,#patternsPage) .achart line[stroke="rgba(237,237,235,.09)"],html[data-theme="light"] :is(#trainingPage,#musclesPage,#patternsPage) .achart line[stroke="rgba(237,237,235,.08)"]{stroke:rgba(0,0,0,.07)}
+html[data-theme="light"] :is(#trainingPage,#musclesPage,#patternsPage) .achart line[stroke="rgba(237,237,235,.2)"],html[data-theme="light"] :is(#trainingPage,#musclesPage,#patternsPage) .achart line[stroke="rgba(237,237,235,.28)"]{stroke:rgba(0,0,0,.2)}
+/* Training pattern: the day columns stand in a raised track */
+.ptweek i{background:var(--ctl);box-shadow:var(--ctlsh)}
+/* Review: stalled lifts are panels */
+.krv .krvbox{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+/* Muscle recovery: two tiles, the body in the panel with the coloured rim, the readiness number in a panel */
+.krc .katile,.krc .krvbox{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.krc #recovery .bmwrap{background:var(--pnlhi);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+/* the sheet of a muscle */
+.mgstat div{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+/* How it is calculated: every number is a panel, the first has the coloured rim */
+.khc .hci{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.khc .hci:first-child{background:var(--pnlhi)}
+/* a lift: the next target in a panel, raised step numbers, Share as a panel */
+.lf2 .lfnext{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.lf2 .how li>b{background:var(--ctl);box-shadow:var(--ctlsh)}
+.lf2 #shareLift{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;min-height:56px;font-size:17px;font-weight:700}
+/* the back button and help on the Analysis sub pages (and Body, reached from it) are raised controls, as drawn */
+:is(#trainingPage,#musclesPage,#patternsPage,.krv,.krc,.khc,.kbd) .kbackrow .back,.lf2>.lfbar .back{height:44px;min-height:44px;padding:0 17px 0 11px;margin-left:-6px;gap:4px;border-radius:22px;font-size:16px;font-weight:600;background:var(--ctl);box-shadow:var(--ctlsh)}
+:is(#trainingPage,#musclesPage,#patternsPage,.krv,.krc,.khc,.kbd) .kbackrow .helpbtn.hbtop{width:44px;height:44px;min-width:44px;min-height:44px;margin:0;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh)}
 /* ---- end b2:analysis ---- */
 /* ---- b2:menu (screen styles for this area go right under this line) ---- */
 /* ---- end b2:menu ---- */
