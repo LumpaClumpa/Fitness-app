@@ -4595,6 +4595,153 @@ html[data-theme="light"] .spticket{--hole:#EEEEF2}
 /* ---- b2:arena (screen styles for this area go right under this line) ---- */
 /* ---- end b2:arena ---- */
 /* ---- b2:friends (screen styles for this area go right under this line) ---- */
+/* B2 friends: Friends, Find friends, a friend's page, the feed, Challenge a friend, a duel and its end, the friend sheets, training together.
+   The lists are one panel each, with a thin line between rows; the friend list carries the coloured rim. */
+:root{--frln:rgba(255,255,255,.12);--frhit:#FFFFFF;--frhitink:#000000;--frsb:#232325}
+html[data-theme="light"]{--frln:rgba(0,0,0,.09);--frhit:#000000;--frhitink:#FFFFFF;--frsb:#F7F7F9}
+:is(.frv2,.frfind,.duelnew,#duelLive,#duelResult,#feedPage,#friendCardPage){--arm:var(--muted);--artrack:var(--trk);--ark:var(--dash)}
+/* the bar: Back is a raised pill with its label, Help and ⋯ are round controls */
+:is(.frv2,.frfind,.duelnew,#duelLive,#duelResult,#feedPage,#friendCardPage) .arbar{height:48px}
+:is(.frv2,.frfind,.duelnew,#duelLive,#duelResult,#feedPage,#friendCardPage) .arback{height:44px;min-height:44px;padding:0 17px 0 11px;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);font-size:16px;font-weight:600;gap:4px}
+:is(.frv2,.frfind,.duelnew,#duelLive,#duelResult,#feedPage,#friendCardPage) .arbar-r :is(.helpbtn,.armore){width:44px;height:44px;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg);display:flex;align-items:center;justify-content:center;flex:none}
+:is(.frv2,.frfind,.duelnew,#duelLive,#duelResult,#feedPage,#friendCardPage) .arbar-r{gap:8px}
+.frv2 .frplus{width:48px;height:48px;border-radius:24px;background:var(--ctl);box-shadow:var(--ctlsh)}
+/* titles and headings as drawn */
+.frv2 .frhead .title,#feedPage .title,#duelLive .title{margin:16px 0 0;font-size:36px;line-height:40px;font-weight:750;letter-spacing:-.025em}
+.frv2 .frhead{margin-top:16px}.frv2 .frhead .title{margin:0}
+:is(.frfind,.duelnew) .title{margin-top:12px}
+#feedPage .arsub{margin-top:4px;font-size:16px;line-height:21px;color:var(--muted)}
+:is(.frv2,#duelLive,#friendCardPage) .arh2{margin:26px 0 12px;font-size:22px;line-height:26px;font-weight:700;letter-spacing:-.02em;color:var(--fg)}
+:is(.frfind,.duelnew) .arh2{color:var(--muted)}
+/* one panel per list: rows inside it, a thin line between them */
+.frv2 #friendList,:is(.frv2,.frfind,#duelLive,#friendCardPage) .frgrp,.frfind #searchNote:has(.frfound2){display:block;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:30px;padding:2px 18px;margin-top:0}
+.frv2 #friendList{background:var(--pnlhi);border-radius:32px}
+:is(.frv2,.frfind,#duelLive) :is(.frgrp,#friendList,#searchNote)>:is(.arfrow,.frrow,.frreq2,.dlrow){background:none;border-radius:0;padding:8px 0;min-height:66px;border-bottom:1px solid var(--frln);box-shadow:none}
+:is(.frv2,.frfind,#duelLive) :is(.frgrp,#friendList,#searchNote)>:is(.arfrow,.frrow,.frreq2,.dlrow):last-child{border-bottom:0}
+.frv2 #friendList>.frrow{min-height:70px}
+.frv2 .frrow .kmini.arl,.frfind .frrow .kmini.arl{width:58px;height:36px;border-radius:8px}
+:is(.frv2,.frfind,#duelLive,#feedPage,#friendCardPage) .arfm b{font-size:17px;line-height:22px;font-weight:600}
+:is(.frv2,.frfind,#duelLive,#feedPage,#friendCardPage) .arfm>span{font-size:14px;line-height:18px;color:var(--muted)}
+.frrkr{flex:none;display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;white-space:nowrap}
+.frrkr svg{flex:none}
+@media (max-width:400px){.frrkr svg{display:none}.frv2 .frrow{gap:10px}}
+.frv2 .frchev{margin-left:-2px}
+.frv2 .arfr{font-size:16px;font-weight:700;flex:none}
+/* the line to your friend requests */
+.frv2 #reqLine{margin-top:18px;min-height:66px;padding:10px 16px 10px 14px;border-radius:28px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.frv2 #reqLine .frstack .frav{box-shadow:0 0 0 2px var(--b2bg)}
+.frv2 #reqLine>svg,.frv2 .frgrp .arfrow>svg:last-child{color:var(--muted);flex:none}
+/* Together: a round icon in front of each row */
+:is(.frv2,#friendCardPage) .frico{width:38px;height:38px;border-radius:19px;background:var(--frln)}
+.frv2 #friendsNone{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:28px;padding:18px 20px}
+/* Find friends */
+.frfind .arsearch{height:44px;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh)}
+.frfind .frgrp.frreqs{background:var(--pnlhi);border-radius:26px;padding:2px 14px}
+.frfind .frreq2{padding:10px 0}
+.frfind .frreq2 .kmini.arl{width:80px;height:49px;border-radius:6px}
+.frfind #requests .arnote2{padding:4px 2px}
+.frfind .arcode{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.frfind .arbtn:not(.dark):not(.quiet){background:var(--ctl);box-shadow:var(--ctlsh)}
+.frfind #swapCards{height:48px}
+/* a friend's page */
+#friendCardPage .frname{margin-top:22px}
+#friendCardPage .frname .title{font-size:34px;line-height:38px;font-weight:750;letter-spacing:-.025em}
+#friendCardPage .frname span{font-size:16px}
+#friendCardPage .fcacts{margin-top:18px}
+#friendCardPage .fcacts .arbtn{height:48px;border-radius:24px;font-size:15px}
+#friendCardPage .arbtn:not(.dark){background:var(--ctl);box-shadow:var(--ctlsh);font-weight:600}
+#friendCardPage .frtiles{margin:16px 0 12px;gap:12px}
+#friendCardPage .frtile{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;padding:13px 14px;gap:13px}
+#friendCardPage .frtic{width:38px;height:38px;border-radius:19px;background:var(--frln)}
+#friendCardPage .frtile .kmini.arl{width:44px;height:27px}
+#friendCardPage>.frrow{background:var(--pnlhi);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:28px;padding:14px 18px;min-height:0}
+#friendCardPage>.frrow .arfm b{font-size:17px}
+#friendCardPage .arpbtn{margin-top:16px}
+#friendCardPage .arsh{border-bottom-color:var(--frln);min-height:54px;font-size:17px}
+#friendCardPage .frgrp .arsh:last-child{border-bottom:0}
+#friendCardPage .arlock{margin-top:12px}
+#friendCardPage .arlock{color:var(--muted)}
+/* the feed: each post is a panel; a new rank has the rank's colour as a light behind it and on its rim */
+#feedPage .fplist{margin-top:18px;gap:12px}
+#feedPage .fpost{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:30px;padding:18px 20px 20px;gap:14px!important}
+#feedPage .fpost.fprk{border-radius:32px;background:radial-gradient(260px 200px at 62px 114px,rgba(var(--rkglow),.5),rgba(var(--rkglow),.18) 55%,transparent 85%) padding-box,var(--pnlf) padding-box,var(--pnlbase) padding-box,linear-gradient(200deg,rgba(var(--rkglow),1) 0,rgba(var(--rkglow),.75) 16%,rgba(var(--rkglow),.32) 40%,rgba(255,255,255,.12) 66%,rgba(255,255,255,.1)) border-box}
+html[data-theme="light"] #feedPage .fpost.fprk{background:radial-gradient(260px 200px at 62px 114px,rgba(var(--rkglow),.42),rgba(var(--rkglow),.14) 55%,transparent 85%) padding-box,linear-gradient(#fff,#fff) padding-box,linear-gradient(200deg,rgba(var(--rkglow),1) 0,rgba(var(--rkglow),.7) 16%,rgba(var(--rkglow),.3) 40%,rgba(0,0,0,.09) 66%,rgba(0,0,0,.09)) border-box}
+#feedPage .fphead{gap:13px}
+#feedPage .fprank{background:none;padding:2px 0 0;gap:18px}
+#feedPage .fprke{display:flex;flex:none;border-radius:50%;background:radial-gradient(circle,rgba(var(--rkglow),.34),rgba(var(--rkglow),.08) 72%);box-shadow:0 0 42px rgba(var(--rkglow),.32)}
+#feedPage .fprank b{font-size:32px;line-height:37px;font-weight:750;letter-spacing:-.03em}
+#feedPage .fprank .arnote2{font-size:15px;color:var(--muted)}
+#feedPage .fpres{gap:8px}
+#feedPage .fpre{height:44px;padding:0 16px;border-radius:22px;gap:7px;font-size:15px;background:var(--ctl);box-shadow:var(--ctlsh)}
+#feedPage .fpre.on{background:var(--frhit);color:var(--frhitink);box-shadow:none}
+#feedPage .fpcard .kc{border-radius:18px}
+#feedPage #feedEmpty{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:28px;padding:18px 20px}
+/* Challenge a friend */
+.duelnew .dnf[aria-pressed="true"]{background:var(--ctl);box-shadow:var(--ctlsh)}
+.duelnew .frav.ring{box-shadow:0 0 0 3px var(--b2bg),0 0 0 5px var(--fg)}
+.duelnew .dnk{border-radius:26px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.duelnew .dnk:not([aria-pressed="true"]){background:var(--pnlhi)}
+.duelnew .dnk[aria-pressed="true"]{background:var(--frhit);color:var(--frhitink);border-color:transparent}
+.duelnew .dnk[aria-pressed="true"] i{border-color:var(--frhitink)}
+.duelnew .dnkic{background:var(--ctl);box-shadow:var(--ctlsh)}
+.duelnew .dnk[aria-pressed="true"] .dnkic{background:rgba(127,127,127,.16);box-shadow:none}
+.duelnew .dnsend{height:56px;border-radius:28px}
+.duelnew #duelNoFriends{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:28px;padding:18px 20px}
+/* a duel: the two of you with VS between, the week as dots, the latest days */
+#duelLive .dchips{margin-top:18px;gap:8px}
+#duelLive .dchips .chip{height:38px;padding:0 15px;border-radius:19px;font-size:15px;font-weight:600;display:inline-flex;align-items:center}
+#duelLive .dchips .chip.on{background:var(--frhit);color:var(--frhitink);font-weight:700}
+#duelLive .dscore{margin-top:18px;background:var(--pnlhi);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:32px;padding:24px 20px 22px}
+#duelLive .dside{gap:8px}
+#duelLive .dside .arnote2{font-size:16px;font-weight:600;color:var(--fg)}
+#duelLive .dnum{font-size:76px;line-height:76px;font-weight:750;letter-spacing:-.04em}
+#duelLive .dside:not(.me) .dnum{color:var(--frk,var(--muted))}
+#duelLive .dvs{font-size:16px;font-weight:750;letter-spacing:.02em;color:var(--muted)}
+#duelLive .dlead{margin-top:12px;font-size:17px;font-weight:700}
+#duelLive .frav.ring{box-shadow:0 0 0 3px var(--b2bg),0 0 0 5px var(--fg)}
+#duelLive .dweek{margin-top:12px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:30px;padding:18px 16px}
+#duelLive .dwrow{grid-template-columns:48px repeat(7,minmax(0,1fr));gap:4px;justify-items:center}
+#duelLive .dwrow .dwn{justify-self:start;font-size:14px;font-weight:600}
+#duelLive .dwh span{font-size:14px;font-weight:500;color:var(--muted)}
+#duelLive .dwrow i{width:32px;height:32px;border-radius:16px;background:none;box-shadow:inset 0 0 0 1.5px var(--dash)}
+#duelLive .dwrow i.later{box-shadow:inset 0 0 0 1.5px var(--dash)}
+#duelLive .dwrow i.me{background:var(--fg);box-shadow:none}
+#duelLive .dwrow i.them{background:var(--frk,#8E7CF0);box-shadow:none}
+#duelLive .dwrow i.now:not(.me):not(.them){box-shadow:inset 0 0 0 2px var(--fg)}
+#duelLive .dwrow i.me.now{box-shadow:inset 0 0 0 2px var(--fg),inset 0 0 0 4px var(--b2bg)}
+#duelLive .dlatest{margin-top:0}
+#duelLive .dlrow{min-height:54px}
+#duelLive .dpriv{margin-top:14px;font-size:14px;line-height:19px;color:var(--muted);text-align:left}
+/* a strength duel */
+#duelLive .dstr{margin-top:14px;gap:12px;background:var(--pnlhi);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;padding:16px}
+#duelLive .dbar{background:var(--trk)}
+#duelLive .dbar i.them{background:var(--frk,#9DB8F2)}
+#duelLive .dranks>div{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+#duelLive .dranks b{font-size:15px;font-weight:700}
+#duelLive .dranks svg.orbit{border-radius:50%}
+#duelLive .dtip{border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh)}
+/* the end of a duel */
+#duelResult .drstats{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+#duelResult .drbtns .btn{height:56px;border-radius:28px}
+html[data-theme="light"] #duelResult .drglow{opacity:.7}
+html[data-theme="light"] #duelResult .glassbtn{color:var(--fg)!important;background:var(--ctl)!important;box-shadow:var(--ctlsh);border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* the friend sheets: panels in the glass, one with the coloured rim, the main button filled */
+.frsheet :is(.ditile,.spin,.swapin input){background:var(--pnlf);box-shadow:var(--ctlsh);border:0;border-radius:26px}
+.frsheet .ditile{padding:10px 12px}
+.frsheet .ditile span{color:var(--muted)}
+.frsheet .diwho{color:var(--muted)}
+.frsheet .fmlist{background:var(--pnlf) padding-box,linear-gradient(var(--frsb),var(--frsb)) padding-box,var(--rimhi) border-box;border:1.5px solid transparent;border-radius:26px}
+.frsheet .fmrow+.fmrow{border-top-color:var(--frln)}
+.frsheet .fmhead .kmini.arl{width:52px;height:32px;border-radius:6px}
+.frsheet .spbtn:not(.dark){background:var(--ctl);box-shadow:var(--ctlsh)}
+.frsheet .spbtn.dark{background:var(--frhit);color:var(--frhitink)}
+.frsheet .spx{background:var(--ctl);box-shadow:var(--ctlsh)}
+.frsheet>.btn:not(.ghost){height:56px;border-radius:28px}
+.frsheet .btn.ghost{height:56px;border-radius:26px;background:var(--pnlf);box-shadow:var(--ctlsh)}
+.frsheet .swapcard .kc,.frsheet .diwrap .kc{max-width:none}
+/* training together, on top of a workout: a panel */
+.wk-body section.wktog{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;padding:14px 16px}
+.wktog .iconbtn{background:var(--ctl);box-shadow:var(--ctlsh);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex:none}
 /* ---- end b2:friends ---- */
 /* ---- b2:profile (screen styles for this area go right under this line) ---- */
 /* ---- end b2:profile ---- */
@@ -7636,7 +7783,7 @@ function friendRowsHtml(max = Infinity) {
   const P = people().map((f) => ({ t: Date.now(), ...f }));
   const chev = svg('<path d="M9 6l6 6-6 6"/>', 18, 2);
   return P.length ? P.sort((a, b) => b.w - a.w).slice(0, max).map((f) => { const c = cardOf(f.w), r = fRank(f);
-      return `<button class="arfrow frrow" data-act="openFriendCard" data-id="${esc(f.id)}">${miniCard(c.n, 'arl')}<span class="arfm"><b>${esc(fcName(f))}${f.live ? `<i class="frdot" aria-label="${esc(L('training now', 'træner nu'))}"></i>` : ''}</b><span>${r ? rankEmblem(r, 16) : ''}${esc([r ? rankName(r) : '', cardName(c.n)].filter(Boolean).join(' · '))}</span></span><span class="frchev" aria-hidden="true">${chev}</span></button>`; }).join('') : '';
+      return `<button class="arfrow frrow" data-act="openFriendCard" data-id="${esc(f.id)}">${miniCard(c.n, 'arl')}<span class="arfm"><b>${esc(fcName(f))}${f.live ? `<i class="frdot" aria-label="${esc(L('training now', 'træner nu'))}"></i>` : ''}</b><span>${esc(cardName(c.n))}</span></span>${r ? `<span class="frrkr">${rankEmblem(r, 22)}${rkName(r)}</span>` : ''}<span class="frchev" aria-hidden="true">${chev}</span></button>`; }).join('') : '';
 }
 /* Friends: your friends' cards, your friend code, requests, duels and what you do together (0.73) */
 function vFriends() {
@@ -7695,6 +7842,8 @@ const personOf = (id) => people().find((f) => f.id === id) || (NET.data.duels ||
 const fFirst = (f) => String(fcName(f)).replace(/^@/, '').split(' ')[0];
 const fGen = (f) => { const n = fFirst(f); return DA() ? (/[sxz]$/i.test(n) ? n + '’' : n + 's') : n + '’s'; }; // Jonas’ split, Freja’s split
 const fRank = (f) => (f && f.rt != null ? { t: f.rt, div: f.rd } : null);
+const rkName = (r) => `<span class="frrkn" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span>`; // B2: a rank name is always in its rank's colour
+const frRgb = (t) => { const h = TIERS[t].ring; return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(','); }; // a rank's ring colour as r,g,b
 function personFace(f, size = 'arl') { // the friend's mini card with their rank in the corner
   const r = fRank(f);
   return `<span class="frface">${miniCard(cardOf(f.w || 0).n, size)}${r ? `<span class="frrk">${rankEmblem(r, 22)}</span>` : ''}</span>`;
@@ -7725,7 +7874,7 @@ const duelScore = (x, d) => (d.kind === 'str' ? x.pct : x.n);
 /* ---- Find friends (draft 6): search by username, requests to you with their card, trade cards, your friend code ---- */
 function foundRowsHtml(list, q) {
   return list.length ? list.map((x) => { const r = fRank(x), sent = (ui.asked || []).includes(x.user);
-    return `<div class="arfrow frrow frfound2">${miniCard(cardOf(x.w || 0).n, 'arl')}<span class="arfm"><b>${esc(x.name || '@' + x.user)}</b><span>${r ? rankEmblem(r, 16) : ''}@${esc(x.user)}${r ? ' · ' + esc(rankName(r)) : ''}</span></span><button class="arbtn ${sent ? '' : 'dark '}sm" data-act="friendAsk" data-u="${esc(x.user)}"${sent ? ' disabled' : ''}>${sent ? L('Sent', 'Sendt') : L('Add', 'Tilføj')}</button></div>`; }).join('')
+    return `<div class="arfrow frrow frfound2">${miniCard(cardOf(x.w || 0).n, 'arl')}<span class="arfm"><b>${esc(x.name || '@' + x.user)}</b><span>${r ? rankEmblem(r, 16) : ''}@${esc(x.user)}${r ? ' · ' + rkName(r) : ''}</span></span><button class="arbtn ${sent ? '' : 'dark '}sm" data-act="friendAsk" data-u="${esc(x.user)}"${sent ? ' disabled' : ''}>${sent ? L('Sent', 'Sendt') : L('Add', 'Tilføj')}</button></div>`; }).join('')
     : `<p class="arnote2">${esc(L(`No one called @${q}`, `Ingen hedder @${q}`))}</p>`;
 }
 function vFindFriends() {
@@ -7738,14 +7887,14 @@ function vFindFriends() {
     <label class="arsearch" for="fsearch">${look}<input id="fsearch" type="search" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="${esc(L('Search by username', 'Søg på brugernavn'))}" data-input="friendSearch" value="${esc(ui.friendSearch || '')}"></label>
     ${ui.friendSearch ? `<section class="frres" aria-label="${esc(L('Results', 'Resultater'))}"><h2 class="arh2">${L('Results', 'Resultater')}</h2><div id="searchNote">${NET.live ? (ui.found ? foundRowsHtml(ui.found, q) : esc(L('Searching…', 'Søger …'))) : esc(L('Log in to find friends by username', 'Log ind for at finde venner på brugernavn'))}</div></section>` : ''}
     <section class="list arlist" id="requests"><h2 class="arh2">${L('Friend requests', 'Venneanmodninger')}${R.length ? ' · ' + R.length : ''}</h2>
-      ${R.length ? R.map((r) => { const f = r.from || {}, k = fRank(f);
-        return `<div class="frreq2">${miniCard(cardOf(f.w || 0).n, 'arl')}<span class="arfm"><b>${esc(L(`${fFirst(f)} wants to be friends`, `${fFirst(f)} vil være venner`))}</b><span>${f.user ? '@' + esc(f.user) : ''}${k ? ' · ' + esc(rankName(k)) : ''}</span></span>
-          <span class="frbtns"><button class="arbtn dark sm" data-act="reqYes" data-id="${esc(r.id)}">${L('Accept', 'Accepter')}</button><button class="arbtn sm" data-act="reqNo" data-id="${esc(r.id)}">${L('Decline', 'Afvis')}</button></span></div>`; }).join('')
+      ${R.length ? '<div class="frgrp frreqs">' + R.map((r) => { const f = r.from || {}, k = fRank(f);
+        return `<div class="frreq2">${miniCard(cardOf(f.w || 0).n, 'arl')}<span class="arfm"><b>${esc(L(`${fFirst(f)} wants to be friends`, `${fFirst(f)} vil være venner`))}</b><span>${f.user ? '@' + esc(f.user) : ''}${k ? ' · ' + rkName(k) : ''}</span></span>
+          <span class="frbtns"><button class="arbtn dark sm" data-act="reqYes" data-id="${esc(r.id)}">${L('Accept', 'Accepter')}</button><button class="arbtn sm" data-act="reqNo" data-id="${esc(r.id)}">${L('Decline', 'Afvis')}</button></span></div>`; }).join('') + '</div>'
         : `<div class="arnote2">${L('No requests yet.', 'Ingen anmodninger endnu.')}</div>`}</section>
     <div class="ar2btn one"><button class="arbtn dark" data-act="swapCards" id="swapCards">${L('Trade cards', 'Byt kort')}</button></div>
     <section class="ticket kcode arcode" id="friendCode"><div class="kcodein">${s.username ? QR.svg(friendLink(s.username), 64, L(`Friend code for @${s.username}`, `Vennekode for @${s.username}`)) : '<span class="arqrnone" aria-hidden="true"></span>'}<div><b>${s.username ? '@' + esc(s.username) : L('Your friend code', 'Din vennekode')}</b><span>${s.username ? L('Friends scan this, or search for your username', 'Venner scanner denne eller søger på dit brugernavn') : L('Choose a username in your profile, so friends can find you', 'Vælg et brugernavn i din profil, så venner kan finde dig')}</span></div></div></section>
     <button class="arbtn quiet" id="inviteBtn" data-act="invite">${L('Invite friends', 'Invitér venner')}</button>
-  </main>${tabsHtml()}`;
+  </main>${arTabs('arena')}`;
 }
 
 /* ---- Challenge a friend ---- */
@@ -7760,7 +7909,7 @@ function vDuelNew() {
   return `<main class="screen tabbed ar duelnew" id="duelNew">${arBar(backLabel(L('Friends', 'Venner')), '', undefined, 'friends')}
     <h1 class="title">${L('Challenge a friend', 'Udfordr en ven')}</h1><div class="arsub">${L('You compete against yourselves, not against each other’s weights.', 'I dyster mod jer selv, ikke mod hinandens vægte.')}</div>
     <h2 class="arh2">${L('Who?', 'Hvem?')}</h2>
-    ${P.length ? `<div class="dnwho" id="duelWho" role="group" aria-label="${L('Friend', 'Ven')}">${P.map((x) => `<button class="dnf" data-act="duelWho" data-id="${esc(x.id)}" aria-pressed="${u.who === x.id}">${avHtml(x, 56, { ring: u.who === x.id })}<b>${esc(fFirst(x))}</b><span>${fRank(x) ? esc(rankName(fRank(x))) : L('No rank', 'Ingen rank')}</span></button>`).join('')}</div>`
+    ${P.length ? `<div class="dnwho" id="duelWho" role="group" aria-label="${L('Friend', 'Ven')}">${P.map((x) => `<button class="dnf" data-act="duelWho" data-id="${esc(x.id)}" aria-pressed="${u.who === x.id}">${avHtml(x, 56, { ring: u.who === x.id })}<b>${esc(fFirst(x))}</b><span>${fRank(x) ? rkName(fRank(x)) : L('No rank', 'Ingen rank')}</span></button>`).join('')}</div>`
       : `<section class="arbox" id="duelNoFriends"><h2>${L('No friends yet', 'Ingen venner endnu')}</h2><p>${L('Find a friend by username or trade cards. Then you can challenge them here.', 'Find en ven på brugernavn eller byt kort. Så kan du udfordre dem her.')}</p><button class="arbtn dark" data-act="openFindFriends">${L('Find friends', 'Find venner')}</button></section>`}
     <h2 class="arh2">${L('Which duel?', 'Hvilken duel?')}</h2>
     <div class="dnkinds" role="group" aria-label="${L('Duel', 'Duel')}">${kinds.map(([v, t, d, ic]) => `<button class="dnk" data-act="duelKind" data-v="${v}" aria-pressed="${u.kind === v}"><span class="dnkic" aria-hidden="true">${svg(ic, 22, 1.9)}</span><span><b>${t}</b><span>${d}</span></span><i aria-hidden="true"></i></button>`).join('')}</div>
@@ -7784,7 +7933,7 @@ function duelLatestHtml(d, me, th, f) { // the last days either of you trained, 
   const nm = (t) => { const w = state.history.find((x) => startOfDay(x.end) === startOfDay(t)); return w ? w.name : ''; };
   const ev = [...me.days.map((t) => ({ t, me: true })), ...(th.days || []).map((t) => ({ t }))].sort((a, b) => b.t - a.t).slice(0, 4);
   if (!ev.length) return '';
-  return `<section class="dlatest" id="duelLatest"><h2 class="arh2">${L('Latest', 'Seneste')}</h2>${ev.map((e) => `<div class="dlrow">${e.me ? avHtml(null, 36, { me: true, badge: false }) : avHtml(f, 36, { badge: false })}<span class="arfm"><b>${esc(e.me ? (nm(e.t) ? L(`You trained ${nm(e.t)}`, `Du trænede ${nm(e.t)}`) : L('You trained', 'Du trænede')) : L(`${fFirst(f)} trained`, `${fFirst(f)} trænede`))}</b><span>${esc(fmtDM(e.t))}</span></span><b class="tnum">+1</b></div>`).join('')}</section>`;
+  return `<section class="dlatest" id="duelLatest"><h2 class="arh2">${L('Latest', 'Seneste')}</h2><div class="frgrp">${ev.map((e) => `<div class="dlrow">${e.me ? avHtml(null, 36, { me: true, badge: false }) : avHtml(f, 36, { badge: false })}<span class="arfm"><b>${esc(e.me ? (nm(e.t) ? L(`You trained ${nm(e.t)}`, `Du trænede ${nm(e.t)}`) : L('You trained', 'Du trænede')) : L(`${fFirst(f)} trained`, `${fFirst(f)} trænede`))}</b><span>${esc(fmtDM(e.t))}</span></span><b class="tnum">+1</b></div>`).join('')}</div></section>`;
 }
 function duelTipHtml(d, me) { // a strength duel: one set that gives you a point more
   if (!me.from) return '';
@@ -7811,7 +7960,7 @@ function vDuel() {
   const side = (face, name, x, me2) => `<div class="dside${me2 ? ' me' : ''}">${face}<span class="arnote2">${esc(name)}</span><b class="dnum">${esc(num(x))}</b></div>`;
   const bar = (x, cls) => `<span class="dbar"><i class="${cls}" style="width:${Math.max(2, Math.min(100, x.pct * 10)).toFixed(0)}%"></i></span>`;
   const myR = str ? rankOf(d.lift) : null, fr = fRank(f);
-  return `<main class="screen tabbed ar duel" id="duelLive">${arBar(backLabel(L('Friends', 'Venner')), '', undefined, 'friends')}
+  return `<main class="screen tabbed ar duel" id="duelLive"${fr ? ` style="--frk:${tierInk(fr.t)}"` : ''}>${arBar(backLabel(L('Friends', 'Venner')), '', undefined, 'friends')}
     <div class="dchips"><span class="chip on">${esc(kindL(d))}</span><span class="chip">${d.state === 'invite' ? L('Waiting for a yes', 'Venter på et ja') : esc(daysLeftL(d.end))}</span></div>
     <h1 class="title">${esc(L(`You against ${fFirst(f)}`, `Dig mod ${fFirst(f)}`))}</h1>
     ${str ? `<p class="arnote">${L('Measured against your own start, so 5 kg counts the same however strong you are.', 'Målt mod jeres egen start, så 5 kg tæller lige meget, uanset hvor stærk man er.')}</p>
@@ -7819,9 +7968,9 @@ function vDuel() {
         <div class="dsrow">${avHtml(null, 40, { me: true, badge: false })}<span class="arfm"><b>${L('You', 'Dig')}</b><span>${fmtNum(Math.round(me.from * 2) / 2)} kg ${L('to', 'til')} ${fmtNum(Math.round(me.to * 2) / 2)} kg</span></span><b class="dpct tnum">${esc(pctL(me.pct))}</b></div>${bar(me, 'me')}
         <div class="dsrow">${avHtml(f, 40, { badge: false })}<span class="arfm"><b>${esc(fFirst(f))}</b><span>${esc(L(`${fFirst(f)} shares the percentage only`, `${fFirst(f)} deler kun procenten`))}</span></span><b class="dpct tnum them">${esc(pctL(th.pct))}</b></div>${bar(th, 'them')}
         <p class="dlead" id="duelLead">${esc(lead)}</p></section>
-      <section class="dranks">${myR && !myR.none ? `<div>${rankEmblem(myR, 60)}<b>${esc(rankName(myR))}</b><span>${esc(L(`Your ${exName(d.lift)} rank`, `Din ${exName(d.lift)}-rank`))}</span></div>` : ''}${fr ? `<div>${rankEmblem(fr, 60)}<b>${esc(rankName(fr))}</b><span>${esc(L(`${fGen(f)} overall rank`, `${fGen(f)} samlede rank`))}</span></div>` : ''}</section>
+      <section class="dranks">${myR && !myR.none ? `<div>${rankEmblem(myR, 60)}<b>${rkName(myR)}</b><span>${esc(L(`Your ${exName(d.lift)} rank`, `Din ${exName(d.lift)}-rank`))}</span></div>` : ''}${fr ? `<div>${rankEmblem(fr, 60)}<b>${rkName(fr)}</b><span>${esc(L(`${fGen(f)} overall rank`, `${fGen(f)} samlede rank`))}</span></div>` : ''}</section>
       ${duelTipHtml(d, me)}`
-    : `<section class="dscore" id="duelScore">${side(avHtml(null, 60, { me: true, ring: true }), L('You', 'Dig'), me, true)}<span class="dvs">${L('against', 'mod')}</span>${side(avHtml(f, 60), fFirst(f), th, false)}<p class="dlead" id="duelLead">${esc(lead)}</p></section>
+    : `<section class="dscore" id="duelScore">${side(avHtml(null, 60, { me: true, ring: true }), L('You', 'Dig'), me, true)}<span class="dvs">VS</span>${side(avHtml(f, 60), fFirst(f), th, false)}<p class="dlead" id="duelLead">${esc(lead)}</p></section>
       ${d.len === 'week' ? duelWeekHtml(d, me, th, f) : ''}${duelLatestHtml(d, me, th, f)}`}
     <p class="arnote dpriv">${str ? L(`${fFirst(f)} sees your percentage, not your weights.`, `${fFirst(f)} ser din procent, ikke dine vægte.`) : L(`${fFirst(f)} only sees how many times you train. Not your weights.`, `${fFirst(f)} ser kun, hvor mange gange du træner. Ikke dine vægte.`)}</p>
   </main>${arTabs('arena')}`;
@@ -7832,7 +7981,7 @@ function duelInviteHtml(d) {
   const tile = (k, v) => `<div class="ditile"><span>${k}</span><b>${esc(v)}</b></div>`;
   const tick = svg('<path d="M20 6L9 17l-5-5"/>', 18, 2);
   return `<div class="diwrap">${f.id ? fcFront({ t: Date.now(), ...f }) : ''}</div>
-    ${f.user || fRank(f) ? `<span class="diwho">${fRank(f) ? rankEmblem(fRank(f), 18) : ''}${esc([f.user ? '@' + f.user : '', fRank(f) ? rankName(fRank(f)) : ''].filter(Boolean).join(' · '))}</span>` : ''}
+    ${f.user || fRank(f) ? `<span class="diwho">${fRank(f) ? rankEmblem(fRank(f), 18) : ''}${f.user ? '@' + esc(f.user) : ''}${f.user && fRank(f) ? ' · ' : ''}${fRank(f) ? rkName(fRank(f)) : ''}</span>` : ''}
     <h2 id="mt">${esc(L(`${fFirst(f)} challenges you`, `${fFirst(f)} udfordrer dig`))}</h2>
     <div class="ditiles">${tile(L('Duel', 'Duel'), kindL(d))}${tile(L('Length', 'Længde'), lenL(d.len))}${tile(L('Starts', 'Starter'), new Date(d.start).toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'numeric' }))}</div>
     <ul class="dirules"><li>${tick}<span>${d.kind === 'str' ? L('Your best set in the lift counts, as an estimated 1RM.', 'Dit bedste sæt i løftet tæller, som anslået 1RM.') : L('A saved workout counts once. At most one a day.', 'En gemt træning tæller én gang. Højst én om dagen.')}</span></li>
@@ -7848,11 +7997,12 @@ const REACTS = [['fire', L('Flame', 'Flamme'), '<path d="M12 3c1 3.5 5 5.5 5 10a
   ['clap', L('High five', 'High five'), '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.7-2.3L3.4 14.6a1.5 1.5 0 0 1 2.3-1.9L8 15"/>']];
 function feedPostHtml(p) {
   const f = p.friend || {}, when = fmtAgo(p.at);
-  const body = p.kind === 'rank' && p.rank ? `<div class="fprank">${rankEmblem(p.rank, 64)}<span>${p.rank.was ? `<span class="arnote2">${esc(rankName(p.rank.was))} ${L('to', 'til')}</span>` : ''}<b style="color:${tierInk(p.rank.t)}">${esc(rankName(p.rank))}</b>${p.sub ? `<span class="arnote2">${esc(p.sub)}</span>` : ''}</span></div>`
+  const rk = p.kind === 'rank' && p.rank && TIERS[p.rank.t];
+  const body = rk ? `<div class="fprank"><span class="fprke">${rankEmblem(p.rank, 84)}</span><span>${p.rank.was ? `<span class="arnote2">${TIERS[p.rank.was.t] ? rkName(p.rank.was) : esc(rankName(p.rank.was))} ${L('to', 'til')}</span>` : ''}<b style="color:${tierInk(p.rank.t)}">${esc(rankName(p.rank))}</b>${p.sub ? `<span class="arnote2">${esc(p.sub)}</span>` : ''}</span></div>`
     : p.kind === 'card' && p.card ? `<div class="fpcard">${cardFront({ n: p.card, w: Math.max(f.w || 0, cardStart(p.card)), stars: 0, name: fcName(f), since: f.since || '', st: { n: f.st || 0, per: 'week' }, rank: fRank(f) }, { label: L(`${fGen(f)} new card: ${cardName(p.card)}`, `${fGen(f)} nye kort: ${cardName(p.card)}`) })}</div>` : '';
   const re = REACTS.map(([k, l, ic]) => { const on = p.mine === k, n = ((p.reacts || {})[k] || 0);
     return `<button class="fpre${on ? ' on' : ''}" data-act="feedReact" data-id="${esc(p.id)}" data-k="${k}" aria-pressed="${on}" aria-label="${esc(l)}, ${n}">${svg(ic, 18, 1.8)}<span>${n}</span></button>`; }).join('');
-  return `<article class="fpost" id="post-${esc(p.id)}"><div class="fphead">${avHtml(f, 40)}<span class="arfm"><b>${esc(p.title || '')}</b><span>${esc([p.kind === 'workout' ? p.sub : '', when].filter(Boolean).join(' · '))}</span></span></div>${body}<div class="fpres">${re}</div></article>`;
+  return `<article class="fpost${rk ? ' fprk' : ''}" id="post-${esc(p.id)}"${rk ? ` style="--rkglow:${frRgb(p.rank.t)}"` : ''}><div class="fphead">${avHtml(f, 40)}<span class="arfm"><b>${esc(p.title || '')}</b><span>${esc([p.kind === 'workout' ? p.sub : '', when].filter(Boolean).join(' · '))}</span></span></div>${body}<div class="fpres">${re}</div></article>`;
 }
 function fmtAgo(t) { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 60 ? L(`${m} min ago`, `${m} min siden`) : m < 1440 ? L(`${Math.round(m / 60)} h ago`, `${Math.round(m / 60)} t siden`) : fmtDM(t); }
 function vFeed() {
@@ -7892,7 +8042,7 @@ function copySplitHtml(f, sp) {
 }
 function friendMoreHtml(f) {
   const row = (act, t, ic, cls = '') => `<button class="fmrow${cls}" data-act="${act}" data-id="${esc(f.id)}">${svg(ic, 20, 1.9)}<span>${t}</span></button>`;
-  return `<div class="fmhead">${miniCard(cardOf(f.w || 0).n, 'arl')}<span class="arfm"><b>${esc(fcName(f))}</b><span>${fRank(f) ? esc(rankName(fRank(f))) : ''}${f.user ? ' · @' + esc(f.user) : ''}</span></span></div>
+  return `<div class="fmhead">${miniCard(cardOf(f.w || 0).n, 'arl')}<span class="arfm"><b>${esc(fcName(f))}</b><span>${fRank(f) ? rkName(fRank(f)) : ''}${f.user ? ' · @' + esc(f.user) : ''}</span></span></div>
     <div class="fmlist">${row('friendDuel', L('Challenge', 'Udfordr'), '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/>')}${row('friendMute', L(`Hide ${fGen(f)} workouts in the feed`, `Skjul ${fGen(f)} træninger i feedet`), '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M4 4l16 16"/>')}${row('friendRemove', L('Remove friend', 'Fjern ven'), '<circle cx="9" cy="8" r="4"/><path d="M2 21c1.2-3.5 4-5.5 7-5.5M16 11h6"/>', ' bad')}</div>
     <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`;
 }
@@ -7900,18 +8050,18 @@ function friendMoreHtml(f) {
 function friendsWaitingHtml() {
   const R = NET.data.requests || [], inv = (NET.data.duels || []).filter((d) => d.state === 'invite' && d.by === 'them');
   return `${R.length ? `<button class="frwait" id="reqLine" data-act="openFindFriends"><span class="frstack">${R.slice(0, 3).map((r) => avHtml(r.from, 30, { badge: false })).join('')}</span><span class="arfm"><b>${L('Friend requests', 'Venneanmodninger')} · ${R.length}</b><span>${esc(R.slice(0, 2).map((r) => fFirst(r.from)).join(', '))}${R.length > 2 ? ' …' : ''}</span></span>${ICON.next}</button>` : ''}
-    ${inv.length ? `<section class="list arlist" id="duelInvites"><h2 class="arh2">${L('Challenges to you', 'Udfordringer til dig')}</h2>${inv.map((d) => `<button class="arfrow frrow" data-act="duelInvite" data-id="${esc(d.id)}">${avHtml(d.friend || {}, 44)}<span class="arfm"><b>${esc(L(`${fFirst(d.friend || {})} challenges you`, `${fFirst(d.friend || {})} udfordrer dig`))}</b><span>${esc(kindL(d))} · ${esc(lenL(d.len))}</span></span>${ICON.next}</button>`).join('')}</section>` : ''}`;
+    ${inv.length ? `<section class="list arlist" id="duelInvites"><h2 class="arh2">${L('Challenges to you', 'Udfordringer til dig')}</h2><div class="frgrp">${inv.map((d) => `<button class="arfrow frrow" data-act="duelInvite" data-id="${esc(d.id)}">${avHtml(d.friend || {}, 44)}<span class="arfm"><b>${esc(L(`${fFirst(d.friend || {})} challenges you`, `${fFirst(d.friend || {})} udfordrer dig`))}</b><span>${esc(kindL(d))} · ${esc(lenL(d.len))}</span></span>${ICON.next}</button>`).join('')}</div></section>` : ''}`;
 }
 function friendsTogetherHtml() {
   const mine = (NET.data.duels || []).filter((d) => !(d.state === 'invite' && d.by === 'them') && d.state !== 'no');
   const go2 = (act, t, d, id, ic) => `<button class="arfrow arto" data-act="${act}" id="${id}"><span class="frico" aria-hidden="true">${svg(ic, 20, 1.9)}</span><span class="arfm"><b>${t}</b><span>${d}</span></span>${ICON.next}</button>`;
   const drow = (d) => { const f = d.friend || {}, a = duelScore(duelMine(d), d), b = duelScore(duelTheirs(d), d);
     return `<button class="arfrow frrow" data-act="openDuel" data-id="${esc(d.id)}">${avHtml(f, 44)}<span class="arfm"><b>${esc(L(`You against ${fFirst(f)}`, `Dig mod ${fFirst(f)}`))}</b><span>${esc(kindL(d))} · ${esc(d.state === 'done' ? L('Over', 'Slut') : d.state === 'invite' ? L('Waiting for a yes', 'Venter på et ja') : daysLeftL(d.end))}</span></span><span class="arfr tnum">${d.kind === 'str' ? esc(pctL(a)) : a} : ${d.kind === 'str' ? esc(pctL(b)) : b}</span></button>`; };
-  return `${mine.length ? `<section class="list arlist" id="duelList"><h2 class="arh2">${L('Duels', 'Dueller')}</h2>${mine.map(drow).join('')}</section>` : ''}
-    <section class="list arlist" id="together"><h2 class="arh2">${L('Together', 'Sammen')}</h2>
+  return `${mine.length ? `<section class="list arlist" id="duelList"><h2 class="arh2">${L('Duels', 'Dueller')}</h2><div class="frgrp">${mine.map(drow).join('')}</div></section>` : ''}
+    <section class="list arlist" id="together"><h2 class="arh2">${L('Together', 'Sammen')}</h2><div class="frgrp">
       ${go2('openDuelNew', L('Challenge a friend', 'Udfordr en ven'), L('An attendance or strength duel for a week or a month', 'En fremmøde- eller styrkeduel på en uge eller en måned'), 'goDuel', '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/>')}
       ${go2('openFeed', 'Feed', L('Your friends’ workouts, and react', 'Dine venners træninger, og reagér'), 'goFeed', '<path d="M4 6h16M4 12h16M4 18h10"/>')}
-      ${go2('openFriendsBoard', L('Leaderboard', 'Rangliste'), L('You and your friends by rank or streak', 'Dig og dine venner efter rank eller streak'), 'goBoard', '<path d="M8 21V11M16 21V7M12 21V3"/>')}</section>`;
+      ${go2('openFriendsBoard', L('Leaderboard', 'Rangliste'), L('You and your friends by rank or streak', 'Dig og dine venner efter rank eller streak'), 'goBoard', '<path d="M8 21V11M16 21V7M12 21V3"/>')}</div></section>`;
 }
 /* Charts shared by the summary and Progress */
 const SPLIT_DARK = ['#EDEDEB', '#B9B9BC', '#8A8A8F', '#66666B', '#4A4A4F', '#3A3A3D', '#2C2C2F'], SPLIT_LIGHT = ['#111113', '#3A3A3E', '#5E5E64', '#86868C', '#A9A9AE', '#C4C4C9', '#DADADE'];
@@ -11888,7 +12038,7 @@ function cardInHtml(f) { // a card that just came in: see it, then keep it
 function openCardCode(text) {
   const f = readCardCode(text); if (!f) { toast(L('That is not a card code', 'Det er ikke en kort-kode')); return false; }
   if (f.id === state.settings.cardId) { toast(L('That is your own card', 'Det er dit eget kort')); return false; }
-  ui.cardIn = { f, code: /k[A-Za-z0-9_-]+\s*$/.exec(String(text).trim())[0].trim() }; $toast.classList.remove('show'); openSheet(cardInHtml(f), '.sheet .btn'); return true;
+  ui.cardIn = { f, code: /k[A-Za-z0-9_-]+\s*$/.exec(String(text).trim())[0].trim() }; $toast.classList.remove('show'); openSheet(cardInHtml(f), '.sheet .btn', 'frsheet'); return true;
 }
 function cardFromLink() {
   const m = /^#card=(k[A-Za-z0-9_-]+)$/.exec(location.hash || ''); if (!m) return;
@@ -11913,7 +12063,7 @@ function vFriendProfile(f) {
   const ranks = (v.ranks || []).filter((r) => rk(r.t, r.div));
   return `<main class="screen tabbed ar arpub" id="friendCardPage">${arBar(backLabel(L('Friends', 'Venner')), `<button class="iconbtn armore" id="friendMore" data-act="friendMore" data-id="${esc(f.id)}" aria-label="${L('More', 'Mere')}">${svg('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', 22, 2.4)}</button>`, undefined, 'friends')}
     <section class="kpub" id="pubCard">${fcFront(f)}${live ? `<span class="frlive" id="friendLive"><i></i>${esc(L(`Training now · ${live.day || ''}`, `Træner nu · ${live.day || ''}`))}</span>` : ''}</section>
-    <h2 class="arh2">${esc(L(`What ${first} shares`, `Det deler ${first}`))}</h2>${rows.map(([k, val, m]) => row(k, val, m)).join('')}
+    <h2 class="arh2">${esc(L(`What ${first} shares`, `Det deler ${first}`))}</h2>${rows.length ? `<div class="frgrp">${rows.map(([k, val, m]) => row(k, val, m)).join('')}</div>` : ''}
     <div class="arlock">${lockI}<span>${esc(L(`${first} keeps their body weight to themselves`, `${first} holder sin kropsvægt for sig selv`))}</span></div>
     <div class="fcacts" id="friendActs"><button class="arbtn dark" data-act="friendDuel" data-id="${esc(f.id)}">${L('Challenge', 'Udfordr')}</button><button class="arbtn" data-act="friendSplit" data-id="${esc(f.id)}">${L('Copy split', 'Kopiér split')}</button><button class="arbtn" data-act="friendTrain" data-id="${esc(f.id)}">${L('Train together', 'Træn sammen')}</button></div>
     <section class="phead arabout" id="pubAbout">
@@ -11934,13 +12084,13 @@ function vFriendCard() {
   const f = friendCards().find((x) => x.id === ui.fcId) || ((p) => p && { t: Date.now(), ...p })(personOf(ui.fcId)); if (!f) { ui.screen = 'friends'; return vFriends(); }
   const srv0 = personOf(f.id); if (srv0 && srv0.profile) return vFriendProfile({ ...f, ...srv0 }); // 0.78: the friend's profile, as they share it
   const c = fcInfo(f), p = personOf(f.id) || f, live = p.live, r = fRank(p), sp = (NET.data.splits || {})[f.id];
-  const tile = (ic, v, k) => `<div class="frtile">${ic}<span class="arfm"><b>${esc(v)}</b><span>${esc(k)}</span></span></div>`;
+  const tile = (ic, v, k, vh) => `<div class="frtile">${ic}<span class="arfm"><b>${vh || esc(v)}</b><span>${esc(k)}</span></span></div>`;
   const traded = friendCards().some((x) => x.id === f.id);
   return `<main class="screen tabbed ar arpub frprof" id="friendCardPage">${arBar(backLabel(L('Friends', 'Venner')), `<button class="iconbtn armore" id="friendMore" data-act="friendMore" data-id="${esc(f.id)}" aria-label="${L('More', 'Mere')}">${svg('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', 22, 1.8)}</button>`, undefined, 'friends')}
     <section class="kpub" id="pubCard">${fcFront(f)}${live ? `<span class="frlive" id="friendLive"><i></i>${esc(L(`Training now · ${live.day || ''}`, `Træner nu · ${live.day || ''}`))}${live.start ? ' · ' + Math.max(1, Math.round((Date.now() - live.start) / 60000)) + ' min' : ''}</span>` : ''}</section>
     <div class="frname"><h1 class="title">${esc(fcName(f))}</h1>${f.user ? `<span>@${esc(f.user)}</span>` : ''}</div>
     <div class="fcacts" id="friendActs"><button class="arbtn dark" data-act="friendDuel" data-id="${esc(f.id)}">${L('Challenge', 'Udfordr')}</button><button class="arbtn" data-act="friendTrain" data-id="${esc(f.id)}">${L('Train together', 'Træn sammen')}</button><button class="arbtn" data-act="friendSplit" data-id="${esc(f.id)}">${L('Copy split', 'Kopiér split')}</button></div>
-    <section class="frtiles" id="friendStats">${r ? tile(rankEmblem(r, 40), rankName(r), L('Overall rank', 'Samlet rank')) : ''}${tile(miniCard(c.n, 'arl'), String(f.all != null ? f.all : f.w), L('Workouts', 'Træninger'))}${f.st != null ? tile(`<span class="frtic">${svg('<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1.2 2.5 2.2 2.5C11 8.5 11 6 12 3z"/>', 22, 1.9)}</span>`, `${f.st} ${L('wk', 'u')}`, L('Weekly streak', 'Ugestreak')) : ''}${tile(`<span class="frtic">${svg('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', 22, 1.9)}</span>`, String(f.since || ''), L('Training since', 'Træner siden'))}</section>
+    <section class="frtiles" id="friendStats">${r ? tile(rankEmblem(r, 40), rankName(r), L('Overall rank', 'Samlet rank'), rkName(r)) : ''}${tile(miniCard(c.n, 'arl'), String(f.all != null ? f.all : f.w), L('Workouts', 'Træninger'))}${f.st != null ? tile(`<span class="frtic">${svg('<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1.2 2.5 2.2 2.5C11 8.5 11 6 12 3z"/>', 22, 1.9)}</span>`, `${f.st} ${L('wk', 'u')}`, L('Weekly streak', 'Ugestreak')) : ''}${tile(`<span class="frtic">${svg('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', 22, 1.9)}</span>`, String(f.since || ''), L('Training since', 'Træner siden'))}</section>
     ${sp ? `<button class="arfrow frrow" data-act="friendSplit" data-id="${esc(f.id)}"><span class="arfm"><span>${L('Split', 'Split')}</span><b>${esc(sp.name)}</b></span>${ICON.next}</button>` : ''}
     ${traded ? `<div class="ar2btn arpbtn"><button class="arbtn" data-act="cardForget" data-id="${esc(f.id)}">${L('Remove card', 'Fjern kort')}</button><button class="arbtn dark" data-act="cardSend">${L('Send my card', 'Send mit kort')}</button></div>` : ''}
   </main>${arTabs('arena')}`;
@@ -15976,7 +16126,7 @@ const A = {
   duelSend() { const u = ui.duel; if (!u || !u.who) return;
     netDo('POST', '/duels', { friend: u.who, kind: u.kind, lift: u.kind === 'str' ? u.lift : null, len: u.len }, L('Sending a challenge', 'At sende en udfordring'), () => { back(); toast(L('Challenge sent', 'Udfordringen er sendt')); }); },
   openDuel(d) { ui.duelId = d.id; go('duel'); window.scrollTo(0, 0); },
-  duelInvite(d) { const x = (NET.data.duels || []).find((y) => y.id === d.id); if (x) openSheet(duelInviteHtml(x), '.sheet .btn'); },
+  duelInvite(d) { const x = (NET.data.duels || []).find((y) => y.id === d.id); if (x) openSheet(duelInviteHtml(x), '.sheet .btn', 'frsheet'); },
   duelAccept(d) { closeModal(); netDo('POST', `/duels/${d.id}/accept`, null, L('Taking a challenge', 'At tage en udfordring'), () => { ui.duelId = d.id; go('duel'); }); },
   duelDecline(d) { closeModal(); netDo('POST', `/duels/${d.id}/decline`, null, L('Saying no to a challenge', 'At sige nej til en udfordring')); },
   duelAgain(d) { ui.duel = { who: d.id || null, kind: 'att', lift: RANKED[0], len: 'week' }; go('duelNew'); },
@@ -15985,7 +16135,7 @@ const A = {
     if (!NET.live) return netDo('POST', `/feed/${d.id}/react`, { kind: d.k }, L('Reacting', 'At reagere'));
     const was = p.mine; p.reacts = p.reacts || {}; if (was) p.reacts[was] = Math.max(0, (p.reacts[was] || 0) - 1); p.mine = was === d.k ? null : d.k; if (p.mine) p.reacts[p.mine] = (p.reacts[p.mine] || 0) + 1; render();
     NET.send('POST', `/feed/${d.id}/react`, { kind: p.mine }).catch(() => { toast(L('Could not reach the server. Try again', 'Kunne ikke nå serveren. Prøv igen')); }); },
-  friendMore(d) { const f = personOf(d.id); if (f) openSheet(friendMoreHtml(f), '.sheet .fmrow'); },
+  friendMore(d) { const f = personOf(d.id); if (f) openSheet(friendMoreHtml(f), '.sheet .fmrow', 'frsheet'); },
   friendDuel(d) { closeModal(); ui.duel = { who: d.id, kind: 'att', lift: RANKED[0], len: 'week' }; go('duelNew'); },
   friendMute(d) { closeModal(); netDo('POST', `/friends/${d.id}/mute`, null, L('Hiding a friend in the feed', 'At skjule en ven i feedet')); },
   friendRemove(d) { closeModal(); if (NET.live) NET.send('DELETE', `/friends/${d.id}`).catch(() => {}); if (friendCards().some((x) => x.id === d.id)) A.cardForget(d); else { NET.data.friends = (NET.data.friends || []).filter((x) => x.id !== d.id); back(); } },
@@ -16019,7 +16169,7 @@ const A = {
   pubTrain() { toast(L('Training together comes later', 'At træne sammen kommer senere')); },
   scanFriend() { toast(L('Point your phone camera at the code on the back of a friend’s card', 'Ret telefonens kamera mod koden bag på en vens kort')); },
   // trade cards
-  swapCards() { openSheet(tradeSheetHtml(), '#mt', 'spsheet'); },
+  swapCards() { openSheet(tradeSheetHtml(), '#mt', 'spsheet frsheet'); },
   async cardSend() { const url = cardLink(cardCode());
     try { if (navigator.share) { await navigator.share({ title: L('My KAJZEN card', 'Mit KAJZEN-kort'), url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(url); toast(L('Link copied', 'Link kopieret')); } catch (e) { toast(L('Could not copy the link', 'Linket kunne ikke kopieres')); } },
