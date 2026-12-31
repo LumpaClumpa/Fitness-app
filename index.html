@@ -4539,7 +4539,7 @@ html[data-theme="dark"] .screen.spl{--sln:rgba(255,255,255,.12)}html[data-theme=
 .spl .spsub{color:var(--muted)}.spl.spview#splitView .spsub{font-size:16px;line-height:21px;margin-top:4px}
 /* the Splits tab: Share and help are raised; the cards keep their look, in light too */
 .spl .sphead .spshare{height:48px;padding:0 20px;border-radius:24px;background:var(--ctl);box-shadow:var(--ctlsh);font-size:16px;font-weight:600;gap:8px}
-.spl .sphead .helpbtn{width:48px;height:48px;margin:0 0 0 8px;border-radius:24px;background:var(--ctl);box-shadow:var(--ctlsh)}
+.spl .sphead .helpbtn{width:44px;height:44px;min-width:44px;margin:0 0 0 8px;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh)}
 #splitsScreen .sph1{font-size:36px;line-height:40px;font-weight:750;letter-spacing:-.025em;margin-top:8px}#splitsScreen .spsub{font-size:16px;margin-top:4px}
 html[data-theme="light"] .spcard{box-shadow:0 -4px 18px rgba(0,0,0,.16),inset 0 0 0 1px rgba(0,0,0,.06)}
 html[data-theme="light"] .spcard.t0{background:#FFFFFF;color:#000;--cm:#6E6E73;--cb:rgba(0,0,0,.08)}
@@ -4668,15 +4668,15 @@ html[data-theme="light"] .wk-top{background:#F4F4F7}
 .wkx .in-card .exfig .bodymap{width:48px}
 .wkx .exhow>.x{color:var(--muted)}
 /* the sets: plain numbers as in the draft, the set you do next a size bigger; a suggestion stays muted until it is yours */
-.wkx .set-grid{grid-template-columns:30px minmax(0,1fr) 80px 56px 52px;height:52px;min-height:52px;padding:0;font-size:16px}
+.wkx .set-grid{grid-template-columns:30px minmax(0,1fr) 80px 56px 52px;height:56px;min-height:56px;padding:0;font-size:16px} /* every set row is 56 px, the next set too: ticking a set moves nothing */
 .wkx .set-grid.sd{grid-template-columns:62px minmax(0,1fr) 72px 52px 52px}
 .wkx .set-grid.set-head{margin-top:14px;font-size:14px;line-height:20px}
 .wkx .set-grid:not(.c).set-head>span:nth-child(3),.wkx .set-grid:not(.c).set-head>span:nth-child(4){text-align:right;width:auto}
-.wkx .set-grid.nextset{background:none;height:62px}
+.wkx .set-grid.nextset{background:none}
 .wkx .stype{height:52px;font-size:16px}
 .wkx .wk-prev{font-size:16px}
-.wkx .set-grid:not(.c) .num,.wkx .set-grid:not(.c) .num[data-input="kg"]{width:100%;height:48px;border-width:6px 0;background:transparent;font-size:21px;font-weight:700;text-align:right;padding:0 2px 0 0;border-radius:12px}
-.wkx .set-grid.nextset:not(.c) .num{background:transparent;font-size:28px;height:58px}
+.wkx .set-grid:not(.c) .num,.wkx .set-grid:not(.c) .num[data-input="kg"]{width:100%;height:56px;border-width:6px 0;background:transparent;font-size:21px;font-weight:700;text-align:right;padding:0 2px 0 0;border-radius:12px}
+.wkx .set-grid.nextset:not(.c) .num{background:transparent;font-size:28px}
 .wkx .set-grid:not(.c) .num.sug,.wkx .set-grid:not(.c) .num::placeholder{font-weight:500}
 .wkx .set-grid.c .num{background:var(--trk)}
 .wkx .set-grid.c.nextset .num{background:var(--trk)}
@@ -4686,7 +4686,8 @@ html:not([data-theme="light"]) .wkx .check{border-color:rgba(255,255,255,.6)}
 .wkx .check.on,html:not([data-theme="light"]) .wkx .check.on{background:var(--fg);color:var(--bg)}
 html[data-theme="light"] .wkx .check.on{color:#FFFFFF}
 .wkx .check svg{width:19px;height:19px}
-.wkx .check::before{inset:-5px}
+.wkx .check::before,.wkx .check.on::before{inset:auto -10px;top:50%;height:56px;margin-top:-28px}
+.wkx .set-grid.set-head{height:52px;min-height:52px} /* the tick can be hit in the whole height of its row */
 @media (max-width:419px){.wkx .set-grid{grid-template-columns:28px minmax(0,1fr) 72px 50px 46px}.wkx .set-grid.sd{grid-template-columns:66px minmax(0,1fr) 64px 46px 46px}.wkx .check{width:32px;height:32px}}
 @media (max-width:359px){.wk-body{padding-left:12px;padding-right:12px}.wk-body>.ex.card.wkx{padding-left:14px;padding-right:14px}.wkx .set-grid{grid-template-columns:24px minmax(0,1fr) 62px 44px 40px}.wkx .set-grid.sd{grid-template-columns:54px minmax(0,1fr) 56px 40px 40px}.wkx .set-grid:not(.c) .num,.wkx .set-grid:not(.c) .num[data-input="kg"]{font-size:19px}.wkx .set-grid.nextset:not(.c) .num{font-size:24px}.wkx .wk-prev{font-size:14px}.wkx .check{width:30px;height:30px}.wkx.cur .ex-name{font-size:28px;line-height:32px}}
 /* + Add set and the target on one line under the sets */
@@ -4811,7 +4812,7 @@ html[data-theme="light"] :is(.ar,#badgesPage){--arsep:rgba(0,0,0,.09);--arsep2:#
 .ar.arena{padding-top:calc(env(safe-area-inset-top) + 12px)}
 .arena .arhrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .arena .arhead .title{margin:0;padding:0;font-size:36px;line-height:48px;font-weight:750;letter-spacing:-.025em}
-.arena .arhead .helpbtn.hbtop{position:relative;right:auto;top:auto;width:48px;height:48px;min-width:48px;border-radius:24px}
+.arena .arhead .helpbtn.hbtop{position:relative;right:auto;top:2px;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;border-radius:22px}
 .arena .arhead .arsub{margin-top:0;color:var(--muted)}
 /* your rank big in the middle, the light behind it in your rank's colour (b2glow, --rkglow from the rank) */
 #rankSection.arhero{margin-top:10px}
@@ -4932,6 +4933,8 @@ html[data-theme="light"]{--frln:rgba(0,0,0,.09);--frhit:#000000;--frhitink:#FFFF
 :is(.frv2,.frfind,.duelnew,#duelLive,#duelResult,#feedPage,#friendCardPage) .arback{height:44px;min-height:44px;padding:0 17px 0 11px;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);font-size:16px;font-weight:600;gap:4px}
 :is(.frv2,.frfind,.duelnew,#duelLive,#duelResult,#feedPage,#friendCardPage) .arbar-r :is(.helpbtn,.armore){width:44px;height:44px;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg);display:flex;align-items:center;justify-content:center;flex:none}
 :is(.frv2,.frfind,.duelnew,#duelLive,#duelResult,#feedPage,#friendCardPage) .arbar-r{gap:8px}
+/* the ? on the Friends tab sits where it sits on Today: 44 px, at the top of the bar, flush with the edge */
+.frv2>.arbar>.arbar-r{align-self:flex-start}.frv2>.arbar>.arbar-r>.helpbtn.hbtop{margin:0!important}
 .frv2 .frplus{width:48px;height:48px;border-radius:24px;background:var(--ctl);box-shadow:var(--ctlsh)}
 /* titles and headings as drawn */
 .frv2 .frhead .title,#feedPage .title,#duelLive .title{margin:16px 0 0;font-size:36px;line-height:40px;font-weight:750;letter-spacing:-.025em}
@@ -5077,7 +5080,8 @@ html[data-theme="light"] :is(.kprof :is(.kph,.kprofcard,.kpabout,.kpshow,.kpfavs
 /* round icon buttons and the back pill at the top of the profile screens */
 .kprof .kph :is(.kpgear,.kpmore,.hbtop),.kp49 .kph .kphr .kpmore,:is(.kgoalw,.kgoal,.kbody,.kbd) .kbackrow .hbtop,.arpub:not(#friendCardPage) .arbar .hbtop,.kedp .hbtop{width:44px;height:44px;min-width:44px;min-height:44px;margin:0!important;padding:0;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--fg);background:var(--ctl)!important;box-shadow:var(--ctlsh);border:0}
 .kprof .kph .kphr{gap:7px}
-:is(.kgoalw,.kgoal,.kbody,.kbd) .kbackrow{height:48px;margin-bottom:6px}
+:is(.kgoalw,.kgoal,.kbody) .kbackrow{height:48px;margin-bottom:6px}
+.kbd .kbackrow{height:44px;margin-bottom:0}
 :is(.kgoalw,.kgoal,.kbody,.kbd) .kbackrow .back,.arpub:not(#friendCardPage) .arbar .arback,.kedp>.back{height:44px;min-height:44px;margin:0;padding:0 17px 0 11px;border-radius:22px;display:inline-flex;align-items:center;gap:4px;color:var(--fg);background:var(--ctl);box-shadow:var(--ctlsh);font-size:16px!important;font-weight:600;max-width:100%}
 :is(.kgoalw,.kgoal,.kbody,.kbd) .kbackrow .back svg,.arpub:not(#friendCardPage) .arbar .arback svg,.kedp>.back svg{width:24px;height:24px;flex:none}
 .kedp>.back{margin-bottom:0;align-self:flex-start}
@@ -5302,7 +5306,7 @@ html:not([data-theme="light"]) .screen.sx{--sxred:#F07174}
 :is(#settings,#setNotifyPage) .sxt+.sxh{margin-top:20px}
 :is(#settings,#setNotifyPage) .sxg{padding:2px 18px;border-radius:30px}
 :is(#settings,#setNotifyPage) .sxr{min-height:32px;gap:13px}
-:is(#settings,#setNotifyPage) .sxr.two{min-height:45px;padding:8px 0}
+:is(#settings,#setNotifyPage) .sxr.two{min-height:40px;padding:11px 0} /* 62 px with one line under the title; text that wraps keeps its 11 px of air */
 :is(#settings,#setNotifyPage) .sxl>b{font-size:17px;line-height:22px}
 :is(#settings,#setNotifyPage) .sxl>.sub{font-size:14px;line-height:18px}
 :is(#settings,#setNotifyPage) .sxv{font-size:16px}
@@ -5340,6 +5344,8 @@ html:not([data-theme="light"]) .sx .sxbtn.line{border-color:transparent}
 #privacyPolicy .pp .row:last-child{border-bottom:0}
 /* help: the sheet keeps its glass; the two buttons under the questions are calm panels */
 .helpsheet .btn.ghost{height:56px;border-radius:28px;font-size:17px;font-weight:700}
+/* the ? in Settings and its pages: a raised round control, 44 px, flush with the edge, as on Today */
+.sx .sxnav .sxact>.helpbtn.hbtop{width:44px;height:44px;min-width:44px;min-height:44px;margin:0!important;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg)}
 /* ---- end b2:menu ---- */
 /* ---- b2:onboarding (screen styles for this area go right under this line) ---- */
 /* setup and sign in (B2-Login, B2-Account, L-Account, B2-MakeCard): raised controls, the fields as controls, one panel with the coloured rim */
@@ -5442,7 +5448,7 @@ window.__splT = performance.now();
   if (da) document.getElementById('splGo').textContent = 'Lad os komme i gang';
   // 0.45: the card deck (I1Splash) is its own setup step now (vCardIntro), so the first launch gets the short intro like every other
   document.documentElement.classList.add('spl');
-  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) { tc.dataset.app = tc.content; tc.content = document.documentElement.dataset.theme === 'light' ? '#F4F4F7' : '#000000'; }
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) { tc.dataset.app = tc.content; tc.content = document.documentElement.dataset.theme === 'light' ? '#FFFFFF' : '#000000'; }
 })();
 </script>
 <div id="saveWarn" class="savewarn" role="alert" hidden></div>
