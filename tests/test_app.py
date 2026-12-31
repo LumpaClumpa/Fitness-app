@@ -306,7 +306,7 @@ with sync_playwright() as p:
     check(page.locator("#streakHome .sflame path").first.get_attribute("fill") == "var(--streak)" and page.locator("#streakHome .sflame path").first.evaluate("e => getComputedStyle(e).fill") == "rgb(255, 138, 61)", "the streak flame is orange")
     check(page.locator("#quests").count() == 0, "quests live in the Arena, not on Today")
     check([b.get_attribute("aria-label") for b in page.locator("nav.tabs button").all()] == ["Today", "Splits", "Arena", "Profile"] and page.locator("nav.tabs button").first.inner_text().strip() == "Today", "tab bar: four icons with their names, Today, Splits, Arena, Profile, named for screen readers")
-    check(st(page, "getComputedStyle(document.body).backgroundColor") == "rgb(0, 0, 0)" and page.locator("#hero").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(28, 28, 30)" and page.locator("#hero .btn").evaluate("e => getComputedStyle(e).borderRadius") == "24px", "the new look: black, grey cards, round white buttons")
+    check(st(page, "getComputedStyle(document.body).backgroundColor") == "rgb(0, 0, 0)" and page.locator("#hero").evaluate("e => getComputedStyle(e).backgroundImage.split('gradient').length > 3 && getComputedStyle(e).backgroundImage.includes('rgb(255, 122, 46)')") and page.locator("#hero .btn").evaluate("e => getComputedStyle(e).borderRadius") == "24px", "the new look (B2): black, the next workout on a glass panel with a coloured rim, round white buttons")
     # light mode, from Settings › Appearance
     page.evaluate("() => A.openSettings()"); setgo(page, "setLook")
     check(page.locator('#appearance [data-act="setTheme"]').count() == 3 and page.locator('#appearance [data-act="setTheme"][aria-pressed="true"]').get_attribute("data-v") == "dark", "Settings › Appearance offers Dark, Light and Automatic, Dark by default")
@@ -316,7 +316,7 @@ with sync_playwright() as p:
     page.reload()
     check(st(page, "document.documentElement.dataset.theme") == "light", "and stays light after a reload")
     page.evaluate("() => { ui.stack = []; tab('today'); }")
-    check(page.locator("#hero").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(242, 242, 247)" and page.locator("#hero .btn").evaluate("e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]") == ["rgb(0, 0, 0)", "rgb(255, 255, 255)"], "in light mode the cards are grey on white and the button black with white text (0.42)")
+    check(page.locator("#hero").evaluate("e => getComputedStyle(e).backgroundImage.includes('rgba(255, 255, 255, 0.98)')") and page.locator("#hero .btn").evaluate("e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]") == ["rgb(0, 0, 0)", "rgb(255, 255, 255)"], "in light mode the panels are white glass and the button black with white text (B2)")
     shot(page, "01c_today_light")
     page.evaluate("() => { state.settings.theme = 'auto'; applyTheme(); }")
     check(st(page, "document.documentElement.dataset.theme") == ("light" if st(page, "matchMedia('(prefers-color-scheme: light)').matches") else "dark"), "Automatic follows the phone")
@@ -2872,6 +2872,8 @@ with sync_playwright() as p:
         page.evaluate(f"() => {{ closeModal(); ui.stack = []; {js}; window.scrollTo(0, 0); }}")
         time.sleep(0.6)  # let the screen slide in before measuring
         if page.locator(f'.hbtop[data-act="openHelp"][data-s="{scr}"], .sphead [data-act="openHelp"][data-s="{scr}"]').count() != 1: missing.append(scr)
+        elif scr == "today":  # B2 (0.79): on Today the ? is a raised round control, 44 px, in the bar beside the bell
+            if page.locator('.home .home-bar .hbtop[data-act="openHelp"]').evaluate("b => { const r = b.getBoundingClientRect(); return r.top > 24 || Math.abs(r.width - 44) > 1 || innerWidth - r.right > 26; }"): missing.append(scr + " (not in the top right corner)")
         elif page.locator(f'[data-act="openHelp"][data-s="{scr}"]').first.evaluate("b => { const r = b.getBoundingClientRect(); return Math.abs(innerWidth - r.right - 14) > 1 || Math.abs(r.top - 20) > 1 || Math.abs(r.width - 36) > 1; }"): missing.append(scr + " (not in the Splits spot)")
     check(not missing, f"a ? sits on Today, Routines, Arena, Friends, Profile and Settings, in the same spot: the top right corner (0.62) {missing or ''}")
     # 0.62: bigger back buttons, the card's streak, Body in Settings, and the menu takes its own scroll

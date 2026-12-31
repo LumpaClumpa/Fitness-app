@@ -4470,6 +4470,60 @@ html[data-theme="light"] nav.tabs::before,html[data-theme="light"] .tlens::befor
 .b2glow::before{content:"";position:absolute;left:50%;top:0;width:440px;height:520px;transform:translateX(-50%);z-index:-1;pointer-events:none;background:radial-gradient(420px 330px at 50% 21%,rgba(var(--rkglow),.36),rgba(var(--rkglow),.16) 52%,transparent 78%)}
 html[data-theme="light"] .b2glow::before{opacity:.55}
 /* ---- b2:today (screen styles for this area go right under this line) ---- */
+/* Today and what you reach from your card: the B2 grey for quiet text */
+.home,#workoutsPage,#pausePage,#punchesPage,#cardGuidePage{--dmuted:var(--muted);--kpm:var(--muted)}
+/* the bar: menu, bell and help are raised controls */
+.home .homechip{height:44px;min-width:50px;padding:0 14px;border-radius:22px;justify-content:center;background:var(--ctl);box-shadow:var(--ctlsh)}
+.home .home-bar :is(.bellbtn,.helpbtn){width:44px;height:44px;margin:0 0 0 7px!important;border-radius:22px;justify-content:center;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg)}
+.home .home-bar .bellbtn .dot{top:8px;right:9px}
+/* the next workout: the one panel with the coloured rim. The border box is the rim, so the padding is 1.5 px less */
+.home .hero.ticket{background:var(--pnlhi);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;padding:14.5px 16.5px}
+.home .hero .splitbtn{background:none;box-shadow:none}
+/* a pause, your weight, your goals: calm panels */
+.home :is(.pausecard,.weighline,.tgoal:not(.add)){background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.home .pausecard{padding:12.5px 14.5px;min-height:66px}
+.home .weighline{min-height:66px}
+.home .weighline .wlgo{padding:12.5px 0 12.5px 14.5px}
+.home .tgoal:not(.add){padding:12.5px 14.5px}
+.home .tgoal .grbar{background:var(--trk)}
+.home .tgoal.add{background:none;border:1.5px dashed var(--dash);border-radius:26px;box-shadow:none;padding:12.5px 14.5px}
+.home .tgoal.add .muted{color:var(--muted);font-weight:400}
+/* the year (week, month) row on the card's colours: its × is a dark round button, and the text stops before it */
+.home .recaprow .rcmain{padding-right:56px}
+.home .recaprow .rcx{border-radius:22px;background:rgba(0,0,0,.6);color:#fff}
+/* the streak and Member since sheets: a light panel on the glass */
+.sheet :is(#streakSheet,#sinceSheet){background:var(--pnlf) padding-box,var(--rimn) border-box;border:1.5px solid transparent;border-radius:24px;box-shadow:var(--pnlsh)}
+.sheet #streakSheet .sgoal{background:var(--gson)}
+/* log your weight: − and + and the day are controls */
+.sheet .weighrow>button{background:var(--ctl);box-shadow:var(--ctlsh);border:0;color:var(--fg)}
+.sheet .weighday .text{height:44px;border:0;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);padding:0 14px}
+/* the screens from your card: back and help are raised controls */
+:is(#workoutsPage,#punchesPage,#cardGuidePage) .kbackrow .back,#pausePage .sxnav .back{height:44px;min-height:44px;margin-left:0;padding:0 17px 0 11px;border-radius:22px;gap:4px;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg);font-size:16px!important;font-weight:600}
+:is(#workoutsPage,#punchesPage,#cardGuidePage) .kbackrow .back svg,#pausePage .sxnav .back svg{width:24px;height:24px}
+:is(#workoutsPage,#pausePage,#punchesPage,#cardGuidePage) .helpbtn{width:44px;height:44px;margin:0!important;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg)}
+/* all your workouts: one panel, a row each, the date as a round control */
+#workoutsPage #recentWorkouts{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;overflow:hidden}
+#workoutsPage #recentWorkouts>.wrow{background:none;border-radius:0;min-height:60px;padding:8px 14.5px}
+#workoutsPage #recentWorkouts>.empty{background:none;border-radius:0}
+#workoutsPage .wdate{border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh)}
+#workoutsPage .morebtn{height:44px;border:0;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg)}
+/* Pause: the rows are panels, the days are controls */
+#pausePage .sxg{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;padding:0 14.5px}
+#pausePage .pausedays .text{height:48px;border:0;border-radius:24px;background:var(--ctl);box-shadow:var(--ctlsh);padding:0 14px}
+#pausePage .sxh{font-size:13px;font-weight:600;color:var(--muted)}
+/* the punch card: the card stays a card; round controls to go between cards, the numbers in a panel */
+#punchesPage .pcpan{border-radius:30px;padding:20px}
+#punchesPage .pcbar{margin-top:14px}
+#punchesPage .pcbar>span{font-size:17px;font-weight:700}
+#punchesPage .pcnav{background:var(--ctl);box-shadow:var(--ctlsh)}
+#punchesPage .pcnav:disabled{opacity:.35}
+#punchesPage .pcrows{margin-top:14px;padding:0 18.5px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:30px}
+#punchesPage .pcrows .arsh{font-size:17px;font-weight:600;border-color:var(--kpl)}
+#punchesPage .pcrows .arsh:last-child{border-bottom:0}
+#punchesPage .pcrows .arsh b{font-weight:700}
+/* how your card works: Play again and the tap icons are raised controls */
+#cardGuidePage .kgplay{padding:0 16px;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh)}
+#cardGuidePage .kgtaps .kgti{border-radius:15px;background:var(--ctl);box-shadow:var(--ctlsh)}
 /* ---- end b2:today ---- */
 /* ---- b2:splits (screen styles for this area go right under this line) ---- */
 /* the Splits tab and all under it: the split's greys follow B2, surfaces are panels, buttons are raised controls */
