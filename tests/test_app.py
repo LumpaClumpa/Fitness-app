@@ -5115,6 +5115,57 @@ NET.data.together = { friend: F[0], ex: 'bench', set: 4, of: 4 };
     check(fr.locator("#together").count() == 0 and st(fr, "state.active.together === undefined") is True, "× stops training together")
     fr.evaluate("() => { state.active = null; state.settings.theme = 'light'; applyTheme && applyTheme(); ui.stack = []; tab('friends'); A.openDuel({ id: 'd1' }); }"); fr.wait_for_timeout(300); shot(fr, "077_duel_light")
     check(fre == [], f"no errors with friends together ({fre[:2]})"); frc.close()
+    # ---- 0.80: lighter on the server. social_v2 with a stamp (and social() when the server does not have it yet), publish only on change,
+    # the answer kept on the phone, shared and throttled syncs, one tap sends once, and the server's limit says so
+    nc = b.new_context(viewport={"width": 440, "height": 956}, device_scale_factor=1, has_touch=True, is_mobile=True, service_workers="block", timezone_id="Europe/Copenhagen")
+    nc.add_init_script("""window.__KAJZEN_NOSPLASH = 1; window.__LOEFT_NOSPLASH = 1; window.__noRecWarn = 1;
+      document.addEventListener('DOMContentLoaded', () => { try { window.__cached = (NET.data.friends || []).map((f) => f.id); } catch (e) { window.__cached = 'none'; } });""")
+    sbc, v2m = [], {"m": "missing"}
+    FR_OLD = {"id": "oldfr001", "name": "Old Friend", "user": "old.f", "w": 3, "since": 2026, "st": 1, "rt": 1, "rd": 1, "live": None}
+    FR_NEW = {"id": "newfr001", "name": "New Friend", "user": "new.f", "w": 9, "since": 2026, "st": 2, "rt": 2, "rd": 1, "live": None}
+    def sb_route(route):
+        u = route.request.url; path = u.split("/rest/v1/")[-1].split("?")[0] if "/rest/v1/" in u else u; body = route.request.post_data or ""
+        sbc.append((path, body)); J = lambda o, s=200: route.fulfill(status=s, content_type="application/json", body=json.dumps(o))
+        if path == "rpc/social_v2":
+            if v2m["m"] == "missing": return J({"code": "PGRST202", "message": "Could not find the function public.social_v2(boards, known) in the schema cache"}, 404)
+            k = json.loads(body or "{}").get("known")
+            if k == 7: return J({"same": True, "stamp": 7})
+            return J({"stamp": 7, "friends": [FR_NEW], "requests": [], "duels": [], "feed": [], "reacted": [], "together": None, "splits": {}, "board": {"global": {}, "friends": {}}})
+        if path == "rpc/social": return J({"friends": [FR_OLD], "requests": [], "duels": [], "feed": [], "together": None, "splits": {}, "board": None})
+        if path.startswith("rpc/"): return J(None)
+        return J([])
+    nc.route("https://idsvcckmgyvbcuvhxmob.supabase.co/**", sb_route)
+    sp = nc.new_page(); spe = []; sp.on("pageerror", lambda e: spe.append(str(e))); sp.goto(URL); sp.wait_for_timeout(500)
+    sp.evaluate("""() => { state = demoState(); Object.assign(state.settings, { onboarded: true, name: 'Tobias', username: 'tobias', lang: 'en', motion: 'off', tourSeen: true }); state.account = { method: 'email', email: 't@example.invalid', uid: 'u-test-1', at: 1 }; state.cards = []; save(true); localStorage.removeItem('kajzen:social'); }""")
+    sp.reload(); sp.wait_for_timeout(1000); sp.evaluate("async () => { await NET.sync(true); }") # with a real login, the account sync starts it once the app is open
+    rp = lambda n: [c for c in sbc if c[0] == "rpc/" + n]
+    s1 = sp.evaluate("() => { const c = JSON.parse(localStorage.getItem('kajzen:social') || 'null'); return [NET.data.friends.map((f) => f.id), c && c.uid, c && c.stamp, c && c.data.friends.map((f) => f.id)]; }")
+    check(len(rp("social_v2")) == 1 and len(rp("social")) == 1 and len(rp("publish_me")) == 1 and s1 == [["oldfr001"], "u-test-1", None, ["oldfr001"]], f"0.80: without 005 on the server the app asks social() as before, and keeps the answer on the phone ({[c[0] for c in sbc]}, {s1})")
+    v2m["m"] = "on"; n0 = len(sbc); sp.reload(); sp.wait_for_timeout(1000); sp.evaluate("async () => { await NET.sync(true); }")
+    s2 = sp.evaluate("() => [window.__cached, NET.data.friends.map((f) => f.id), JSON.parse(localStorage.getItem('kajzen:social')).stamp]")
+    b2 = [json.loads(c[1] or "{}") for c in sbc[n0:] if c[0] == "rpc/social_v2"]
+    check(s2 == [["oldfr001"], ["newfr001"], 7] and b2 and b2[0].get("known") is None and b2[0].get("boards") is True and len([c for c in sbc[n0:] if c[0] == "rpc/social"]) == 0, f"the friends from the phone are there before the server answers; then social_v2 in full with the boards, and its stamp is kept ({s2}, {b2})")
+    n1 = len(sbc)
+    s3 = sp.evaluate("""async () => { const before = JSON.stringify(NET.data.friends); await NET.sync(true); const a = JSON.stringify(NET.data.friends) === before; await NET.sync(); await NET.sync(); return a; }""")
+    b3 = [json.loads(c[1] or "{}") for c in sbc[n1:] if c[0] == "rpc/social_v2"]
+    check(s3 is True and len(b3) == 1 and b3[0].get("known") == 7 and b3[0].get("boards") is False and len([c for c in sbc[n1:] if c[0] == "rpc/publish_me"]) == 0, f"the next sync sends the stamp and no boards, gets {{same: true}} and keeps what it has; nothing changed, so publish_me is not sent; two more syncs within 15 seconds send nothing ({b3}, {[c[0] for c in sbc[n1:]]})")
+    n2 = len(sbc)
+    s4 = sp.evaluate("""async () => { state.active = { id: 'x1', name: 'Push', start: Date.now(), ex: [], restEnd: null, restDur: 0 }; await NET.sync(true); const r = [ui.screen]; state.active = null; return r; }""")
+    check(len([c for c in sbc[n2:] if c[0] == "rpc/publish_me"]) == 1, f"starting a workout changes what you publish, so publish_me goes at once ({[c[0] for c in sbc[n2:]]})")
+    lk = sp.evaluate("""async () => { window.__sent = []; NET.live = true; NET.send = (m, p, b) => { __sent.push(m + ' ' + p); return new Promise((r) => setTimeout(() => r(p === '/social' ? {} : null), 300)); };
+      NET.data.requests = [{ id: 'r9', from: { id: 'sofie001', name: 'Sofie Berg', user: 'sofieb', w: 18, since: 2026, st: 3, rt: 1, rd: 2 }, at: Date.now() }]; ui.stack = ['friends']; ui.screen = 'findFriends'; render();
+      const q = () => document.querySelector('[data-act="reqYes"][data-id="r9"]'), o = [];
+      q().click(); o.push(q() && q().getAttribute('aria-busy'), q() && q().disabled); q() && q().click(); q() && q().click(); await new Promise((r) => setTimeout(r, 50)); render(); o.push(q() && q().getAttribute('aria-busy'));
+      await new Promise((r) => setTimeout(r, 700)); o.push(__sent.filter((x) => x.startsWith('POST')).length, q() && q().getAttribute('aria-busy'));
+      q() && q().click(); await new Promise((r) => setTimeout(r, 50)); o.push(__sent.filter((x) => x.startsWith('POST')).length);
+      await new Promise((r) => setTimeout(r, 1400)); q().click(); await new Promise((r) => setTimeout(r, 800)); o.push(__sent.filter((x) => x.startsWith('POST')).length); return o; }""")
+    check(lk == ["true", True, "true", 1, None, 1, 2], f"0.80: Accept sends once however often it is tapped: busy while it sends (also when drawn again), then a short pause, then it can send again ({lk})")
+    rl = sp.evaluate("""async () => { NET.send = () => Promise.reject({ code: 'KZ429', message: 'rate_limited' }); await A.friendAsk({ u: 'ida.lifts' }); const t = document.getElementById('toast').textContent;
+      state.settings.lang = 'da'; await netDo('POST', '/duels', {}, 'x'); const t2 = document.getElementById('toast').textContent; state.settings.lang = 'en'; return [t, t2]; }""")
+    check(rl == ["Easy there. Wait a moment and try again", "Rolig nu. Vent lidt, og prøv igen"], f"when the server's limit answers, the app says so kindly ({rl})")
+    so = sp.evaluate("""async () => { NET.live = false; await Cloud.signOut(); return [localStorage.getItem('kajzen:social'), NET.data.friends.length, NET.data.feed.length]; }""")
+    check(so == [None, 0, 0], f"logging out removes the friends kept on the phone ({so})")
+    check(spe == [], f"no errors with the lighter server code ({spe[:2]})"); nc.close()
     # ---- 0.75: achievements as collectible cards (draft C): rarity, face down when locked, the sheet with its series, Show on your profile, the fan
     acc = b.new_context(viewport={"width": 440, "height": 956}, device_scale_factor=1, has_touch=True, is_mobile=True, service_workers="block", timezone_id="Europe/Copenhagen")
     acc.add_init_script("window.__KAJZEN_NOSPLASH = 1; window.__LOEFT_NOSPLASH = 1; window.__noRecWarn = 1;")
