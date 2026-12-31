@@ -4831,6 +4831,15 @@ html[data-theme="light"] .sumbtns::before{background:linear-gradient(rgba(233,23
 #app main.ewv .ex.card{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:18px 0 10px}
 main.ewv .ex.card .ex-name{font-size:22px;font-weight:800}
 main.ewv>section>.text,main.ewv .ewtime .text{height:44px;border-radius:22px;border:1px solid transparent;background:var(--ctl);box-shadow:var(--ctlsh);padding:0 14px}
+/* 0.79 (B2-Finished): the title in the middle with the workout and the day under it, the card, then the numbers together in one panel */
+.sumv .sumtop{text-align:center}
+.sumv .sumtop .sumdone{margin-top:2px}
+.sumv .sumwhen{margin:5px 0 0;font-size:16px;line-height:21px;color:var(--muted)}
+.sumv #sumCard{margin-top:16px}
+.sumv .sumstats.sumb2{margin-top:12px;padding:16.5px 18.5px;gap:12px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:30px}
+.sumv .sumstats.sumb2>div{padding:0;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;min-width:0}
+.sumv .sumstats.sumb2 .lab{font-size:14px;line-height:18px;color:var(--muted)}
+.sumv .sumstats.sumb2 .val{font-size:clamp(20px,6vw,26px);line-height:31px;font-weight:750;letter-spacing:-.02em;white-space:nowrap}
 /* ---- end b2:finish ---- */
 /* ---- b2:arena (screen styles for this area go right under this line) ---- */
 /* separators inside a panel, and the line under a list row (as the drafts: #2C2C2E dark, #E3E3E8 light) */
@@ -5133,6 +5142,21 @@ html[data-theme="light"] #duelResult .glassbtn{color:var(--fg)!important;backgro
 #friendCardPage .frmore{margin:14px 2px 0;font-size:14px;line-height:19px;color:var(--muted)}
 #friendCardPage .frtrk{display:flex;border-radius:50%;background:radial-gradient(circle,rgba(var(--ec),.34),rgba(var(--ec),.08) 72%);box-shadow:0 0 20px rgba(var(--ec),.32)}
 #friendCardPage #friendRecent .row{min-height:58px}
+/* 0.79 (B2-Friends): the count under the title, the friends panel first, then Requests with Accept and a round × on each row */
+.frv2 .frhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.frv2 .frcount{margin-top:4px;font-size:16px;line-height:21px;color:var(--muted)}
+.frv2 .frlist{margin-top:18px}
+.frv2 .frh2row{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 12px}
+.frv2 .frh2row .arh2{margin:0}
+.frv2 .frh2row .frnew{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;height:auto!important;width:auto!important}
+.frv2 .frnew{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:-12px -6px -12px 0;padding:0 4px;border:0;background:none;font:inherit;font-size:15px;color:var(--muted)}
+.frv2 .frnew svg{width:16px;height:16px}
+.frv2 .frreqs .frgrp{padding:0 14px 0 18px;border-radius:28px}
+.frv2 .frreqrow{display:flex;align-items:center;gap:13px;min-height:72px;border-bottom:1px solid var(--frln)}
+.frv2 .frreqrow:last-child{border-bottom:0}
+.frv2 .frreqrow .arfm{flex:1;min-width:0}
+.frv2 .frreqrow .arbtn.sm{height:44px;padding:0 20px;border-radius:22px;font-size:15px;font-weight:700;flex:none;background:var(--frhit);color:var(--frhitink)}
+.frv2 .frx{width:44px;height:44px;flex:none;border:0;border-radius:22px;display:grid;place-items:center;color:var(--fg);background:var(--ctl);box-shadow:var(--ctlsh)}
 /* ---- end b2:friends ---- */
 /* ---- b2:profile (screen styles for this area go right under this line) ---- */
 /* Profile in B2 (0.79): the same card, showcase and tags, with raised glass controls and calm panels. The Analysis tab is not styled here */
@@ -8540,10 +8564,10 @@ function vFriends() {
   const back = ui.stack.length ? arBar(backLabel('Arena'), '', 'data-act="back"', 'friends') : arBar('Arena', '', 'data-act="tab" data-s="arena"', 'friends');
   const P = people(), plus = svg('<path d="M12 5v14M5 12h14"/>', 20, 2);
   return `<main class="screen tabbed ar arfriends frv2">${back}
-    <div class="frhead"><h1 class="title">${L('Friends', 'Venner')}</h1><button class="frplus" id="findFriendsBtn" data-act="openFindFriends" aria-label="${esc(L('Find friends', 'Find venner'))}">${plus}</button></div>
-    ${friendsWaitingHtml()}
-    ${P.length ? `<section class="frlist" aria-labelledby="frCount"><h2 class="arh2" id="frCount">${P.length} ${P.length === 1 ? L('friend', 'ven') : L('friends', 'venner')}</h2><div class="arflist" id="friendList">${friendRowsHtml()}</div></section>`
+    <div class="frhead"><div><h1 class="title">${L('Friends', 'Venner')}</h1>${P.length ? `<div class="frcount" id="frCount">${P.length} ${P.length === 1 ? L('friend', 'ven') : L('friends', 'venner')}</div>` : ''}</div><button class="frplus" id="findFriendsBtn" data-act="openFindFriends" aria-label="${esc(L('Find friends', 'Find venner'))}">${plus}</button></div>
+    ${P.length ? `<section class="frlist" aria-labelledby="frCount"><div class="arflist" id="friendList">${friendRowsHtml()}</div></section>`
       : `<div class="arflist" id="friendList"></div><section class="arbox" id="friendsNone"><h2>${L('No friends yet', 'Ingen venner endnu')}</h2><p>${L('Search for a username, or trade cards with someone you train with.', 'Søg på et brugernavn, eller byt kort med en, du træner med.')}</p><button class="arbtn dark" data-act="openFindFriends">${L('Find friends', 'Find venner')}</button></section>`}
+    ${friendsWaitingHtml()}
     ${friendsTogetherHtml()}
   </main>${tabsHtml()}`;
 }
@@ -8834,7 +8858,10 @@ function friendMoreHtml(f) {
 // 0.77: on Friends, what waits for you (requests, challenges), then your duels and what you can do together
 function friendsWaitingHtml() {
   const R = NET.data.requests || [], inv = (NET.data.duels || []).filter((d) => d.state === 'invite' && d.by === 'them');
-  return `${R.length ? `<button class="frwait" id="reqLine" data-act="openFindFriends"><span class="frstack">${R.slice(0, 3).map((r) => avHtml(r.from, 30, { badge: false })).join('')}</span><span class="arfm"><b>${L('Friend requests', 'Venneanmodninger')} · ${R.length}</b><span>${esc(R.slice(0, 2).map((r) => fFirst(r.from)).join(', '))}${R.length > 2 ? ' …' : ''}</span></span>${ICON.next}</button>` : ''}
+  // 0.79 (B2-Friends): Requests as a section, each request a row with Accept and a round ×; "N new" opens Find friends, where they show with their cards
+  const x = svg('<path d="M6 6l12 12M18 6 6 18"/>', 18, 2.2);
+  return `${R.length ? `<section class="frreqs" id="reqList"><div class="arh2row frh2row"><h2 class="arh2">${L('Requests', 'Anmodninger')}</h2><button class="frnew" id="reqLine" data-act="openFindFriends" aria-label="${esc(L(`Friend requests, ${R.length} new. See them in Find friends`, `Venneanmodninger, ${R.length} nye. Se dem under Find venner`))}">${L(`${R.length} new`, `${R.length} ${R.length === 1 ? 'ny' : 'nye'}`)}${ICON.next}</button></div>
+      <div class="frgrp">${R.map((r) => `<div class="frreqrow">${avHtml(r.from, 42, { badge: false })}<span class="arfm"><b>${esc(fcName(r.from))}</b><span>${r.from.user ? '@' + esc(r.from.user) : ''}</span></span><button class="arbtn dark sm" data-act="reqYes" data-id="${esc(r.id)}">${L('Accept', 'Accepter')}</button><button class="frx" data-act="reqNo" data-id="${esc(r.id)}" aria-label="${esc(L(`Decline ${fFirst(r.from)}`, `Afvis ${fFirst(r.from)}`))}">${x}</button></div>`).join('')}</div></section>` : ''}
     ${inv.length ? `<section class="list arlist" id="duelInvites"><h2 class="arh2">${L('Challenges to you', 'Udfordringer til dig')}</h2><div class="frgrp">${inv.map((d) => `<button class="arfrow frrow" data-act="duelInvite" data-id="${esc(d.id)}">${avHtml(d.friend || {}, 44)}<span class="arfm"><b>${esc(L(`${fFirst(d.friend || {})} challenges you`, `${fFirst(d.friend || {})} udfordrer dig`))}</b><span>${esc(kindL(d))} · ${esc(lenL(d.len))}</span></span>${ICON.next}</button>`).join('')}</div></section>` : ''}`;
 }
 function friendsTogetherHtml() {
@@ -10687,9 +10714,9 @@ function vSummary() {
   return `${intro ? finFxHtml(S) : ''}
   <main class="screen sumv${intro ? ' sumhold' : ''}">
     <div class="sumrow"><div class="sumdots" aria-hidden="true">${finSlides(S).map(() => '<i></i>').join('')}</div>${helpTop('workout')}</div>
-    <div class="sumtop" id="sumTop"><h1 class="sumdone">${L('Workout complete', 'Træning færdig')}</h1><span class="vh">${esc(S.name)}, ${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}</span></div>
-    <div class="sumstats sum3">${stats.map(([v, u, k]) => `<div><span class="lab">${k}</span><span class="val"><span${intro ? ' class="cu"' : ''}>${esc(v)}</span>${u ? `<small>${u}</small>` : ''}</span></div>`).join('')}</div>
+    <div class="sumtop" id="sumTop"><h1 class="sumdone">${L('Workout complete', 'Træning færdig')}</h1><p class="sumwhen">${esc(S.name)}, ${esc(new Date(w ? w.start : Date.now()).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' }))}</p><span class="vh">${fmtDur(S.dur)}, ${S.sets} ${L('sets', 'sæt')}</span></div>
     ${sumCard}
+    <div class="sumstats sum3 sumb2">${stats.map(([v, u, k]) => `<div><span class="lab">${k}</span><span class="val"><span${intro ? ' class="cu"' : ''}>${esc(v)}</span>${u ? `<small>${u}</small>` : ''}</span></div>`).join('')}</div>
     ${w ? `<section class="list sumexlist" id="sumExercises"><h2 class="label">${esc(S.name)}, ${w.ex.length} ${L(w.ex.length === 1 ? 'exercise' : 'exercises', w.ex.length === 1 ? 'øvelse' : 'øvelser')}</h2>${exRows}</section><button class="btn ghost sumshare" data-act="shareImg" data-k="${S.prs.length ? 'record' : 'workout'}" data-id="${esc(w.id)}" id="shareWorkout">${L('Share as a picture', 'Del som billede')}</button>` : ''}
     <span class="vh" id="streakLabel">${S.streak.n} ${esc(L(S.streak.per === 'week' ? (S.streak.n === 1 ? 'week in a row' : 'weeks in a row') : (S.streak.n === 1 ? 'month in a row' : 'months in a row'), S.streak.per === 'week' ? 'uger i træk' : 'måneder i træk'))}</span>
     <div class="sumextra">
