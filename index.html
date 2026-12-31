@@ -10,7 +10,7 @@
   try { const m = (localStorage.getItem('traeningsapp.v1') || '').match(/"theme":"(dark|light|auto)"/); if (m) t = m[1]; } catch (e) { /* no storage: dark */ }
   if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   document.documentElement.dataset.theme = t;
-  if (t === 'light') document.querySelector('meta[name="theme-color"]').content = '#FFFFFF';
+  if (t === 'light') document.querySelector('meta[name="theme-color"]').content = '#F4F4F7';
 })();
 </script>
 <title>KAJZEN Training Club</title>
@@ -4443,14 +4443,14 @@ html[data-theme="light"]{--b2bg:#EFEFF3;--b2mut:#5E5E64;--bg:#EFEFF3;--deep:#EFE
   --ctl:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,.72));--ctlsh:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05),0 8px 22px rgba(0,0,0,.07);
   --sel:#FFFFFF;--selsh:0 1px 3px rgba(0,0,0,.12);--segtr:rgba(118,118,128,.16);--tabsel:rgba(118,118,128,.17);--tabselsh:none;
   --trk:rgba(0,0,0,.12);--dash:rgba(0,0,0,.19);--switchon:#34C759;--restfill:linear-gradient(90deg,#FFC48F,#FF9A52);--restink:#000000}
-html[data-theme="light"],html[data-theme="light"] body{background:linear-gradient(180deg,#F4F4F7,#E9E9EE) fixed}
+html[data-theme="light"]{background:#E9E9EE linear-gradient(180deg,#F4F4F7,#E9E9EE) no-repeat fixed;min-height:100%}html[data-theme="light"] body{background:transparent}
 :root{--muted:var(--b2mut);--faint:var(--b2mut)}
 /* a phone without blur, or set to less transparency or more contrast: denser panels, more contrast */
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--pnlf:linear-gradient(#1C1C1E,#1C1C1E);--ctl:linear-gradient(#3A3A3C,#2C2C2E);--rimn:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4))}
   html[data-theme="light"]{--pnlf:linear-gradient(#fff,#fff);--ctl:linear-gradient(#fff,#fff);--rimn:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22))}}
 /* content panels */
-:is(.card-s,.card,.rcard,.statstrip,.pcard,.barfig,.sumstats div,.ffpr,.ffn,.ffg,.clcard,.sumcard,#profileData>.fold,.rvtile,#review>section.list,.widget,.metric,.splitcard,.bmwrap,.navcard,.impcard,.bT,.bGo,.rkurow,.exfold,.acard){background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
-:is(.card-s,.clcard,.sumcard,#profileData>.fold,#review>section.list,.splitcard,.bT){border-radius:var(--pnlr)}
+:is(.card-s,.card,.rcard,.statstrip,.pcard,.barfig,.sumstats div,.ffpr,.ffn,.ffg,.clcard,.sumcard,.rvtile,.widget,.metric,.splitcard,.bmwrap,.navcard,.impcard,.bT,.bGo,.rkurow,.exfold,.acard),:where(#profileData>.fold,#review>section.list){background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+:is(.card-s,.clcard,.sumcard,.splitcard,.bT),:where(#profileData>.fold,#review>section.list){border-radius:var(--pnlr)}
 .b2hi{background:var(--pnlhi)!important}.b2ar{background:var(--pnlar)!important}
 /* controls */
 :is(.btn.ghost,.chip:not(.on),.splitbtn,.sidebtn,.streakpill,.pbtn,.authbtn,.note .ic,.lbnote,.dB .bChip,.iconbtn.round){background:var(--ctl);box-shadow:var(--ctlsh);border-color:transparent}
@@ -4467,7 +4467,7 @@ html[data-theme="light"] nav.tabs{background:var(--ctl);box-shadow:var(--ctlsh)}
 html[data-theme="light"] nav.tabs::before,html[data-theme="light"] .tlens::before{opacity:0}
 /* the light behind your rank: it follows your rank's colour (--rkglow, set from the rank in JS) */
 .b2glow{position:relative;isolation:isolate}
-.b2glow::before{content:"";position:absolute;left:50%;top:0;width:440px;height:520px;transform:translateX(-50%);z-index:-1;pointer-events:none;background:radial-gradient(420px 330px at 50% 21%,rgba(var(--rkglow),.36),rgba(var(--rkglow),.16) 52%,transparent 78%)}
+.b2glow::before{content:"";position:absolute;left:50%;top:0;width:min(440px,100vw);height:520px;transform:translateX(-50%);z-index:-1;pointer-events:none;background:radial-gradient(420px 330px at 50% 21%,rgba(var(--rkglow),.36),rgba(var(--rkglow),.16) 52%,transparent 78%)}
 html[data-theme="light"] .b2glow::before{opacity:.55}
 /* ---- b2:today (screen styles for this area go right under this line) ---- */
 /* Today and what you reach from your card: the B2 grey for quiet text */
@@ -5442,7 +5442,7 @@ window.__splT = performance.now();
   if (da) document.getElementById('splGo').textContent = 'Lad os komme i gang';
   // 0.45: the card deck (I1Splash) is its own setup step now (vCardIntro), so the first launch gets the short intro like every other
   document.documentElement.classList.add('spl');
-  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) { tc.dataset.app = tc.content; tc.content = document.documentElement.dataset.theme === 'light' ? '#FFFFFF' : '#000000'; }
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) { tc.dataset.app = tc.content; tc.content = document.documentElement.dataset.theme === 'light' ? '#F4F4F7' : '#000000'; }
 })();
 </script>
 <div id="saveWarn" class="savewarn" role="alert" hidden></div>
@@ -10675,7 +10675,7 @@ function vWorkoutDetail() {
 function themeNow() { const t = state.settings.theme || 'dark'; return t === 'auto' ? (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : t; }
 function applyTheme() {
   const t = themeNow(); document.documentElement.dataset.theme = t;
-  const tc = document.querySelector('meta[name="theme-color"]'); const c = t === 'light' ? '#FFFFFF' : '#000000';
+  const tc = document.querySelector('meta[name="theme-color"]'); const c = t === 'light' ? '#F4F4F7' : '#000000';
   if (tc) { if (document.documentElement.classList.contains('spl')) tc.dataset.app = c; else tc.content = c; } // the intro keeps its black until it is gone
 }
 // Animations: on in KAJZEN by default, whatever the phone says; reduced; or follow the phone's Reduce Motion.
@@ -11135,7 +11135,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.78.1';
+const FAQ_VERSION = '0.79';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -13382,7 +13382,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '31 December 2026', da: '31. december 2026', v: '0.78.1' };
+const PRIVACY_UPDATED = { en: '31 December 2026', da: '31. december 2026', v: '0.79' };
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
     ['Without an account, everything you enter stays on this phone, and the app sends nothing to the developers or to anyone else. With an account, which you choose yourself, a copy of your training is kept on our server in the EU (Stockholm, Sweden), run by Supabase for us. You can also back up to your own server.', 'Uden en konto bliver alt, hvad du skriver, på denne telefon, og appen sender intet til udviklerne eller til andre. Med en konto, som du selv vælger, gemmes en kopi af din træning på vores server i EU (Stockholm, Sverige), som Supabase driver for os. Du kan også tage backup til din egen server.']]],
@@ -13401,10 +13401,11 @@ const PRIVACY = [
     ['When you share a split, the link or QR code holds the split itself: its name, days, exercises, sets and rep ranges, and your username as the sender. It never holds your weights or anything else. Nothing is sent to a server; whoever gets the link or scans the code can read it.', 'Når du deler et split, indeholder linket eller QR-koden selve splittet: navn, dage, øvelser, sæt og rep-intervaller, og dit brugernavn som afsender. Det indeholder aldrig dine vægte eller andet. Intet sendes til en server; den, der får linket eller scanner koden, kan læse det.'],
     ['When you trade cards, the link or QR code holds what your card shows: your name, your username, your punches, the year you started, the date, and your number of workouts, streak and rank if you let friends see them. It also holds a random number, so a newer card can take the place of the old one. It never holds your weights, your body weight or your workouts. Nothing is sent to a server; whoever gets the link or scans the code can read it.', 'Når du bytter kort, indeholder linket eller QR-koden det, dit kort viser: dit navn, dit brugernavn, dine klip, det år, du startede, datoen, og dit antal træninger, din streak og din rank, hvis du lader venner se dem. Den indeholder også et tilfældigt nummer, så et nyere kort kan erstatte det gamle. Den indeholder aldrig dine vægte, din kropsvægt eller dine træninger. Intet sendes til en server; den, der får linket eller scanner koden, kan læse det.'],
     ['Cards you keep from friends stay on this phone until you remove them.', 'Kort, du gemmer fra venner, bliver på denne telefon, indtil du fjerner dem.'],
+    ['PRs you enter by hand on Ranks (the lift, kg, reps and the date) are kept with your workouts on this phone, and in your account’s copy if you have one.', 'PR’er, du selv skriver ind under Ranks (løftet, kg, reps og datoen), gemmes sammen med dine træninger på denne telefon og i din kontos kopi, hvis du har en.'],
     ['Your choices of what friends may see (workouts and streak, ranks, splits, lifts and records, body weight, progress photos) are kept on this phone. Until accounts open, they only decide what is on the cards you send.', 'Dine valg af, hvad venner må se (træninger og streak, ranks, splits, løft og rekorder, kropsvægt, fremskridtsbilleder), gemmes på denne telefon. Indtil konti åbner, bestemmer de kun, hvad der står på de kort, du sender.'],
     ['A copy of the app itself so it works offline, with its font. It holds no personal data. The font is part of the app, so nothing is fetched from Google Fonts or any other site.', 'En kopi af selve appen, så den virker offline, med dens skrifttype. Den indeholder ingen personlige data. Skrifttypen er en del af appen, så intet hentes fra Google Fonts eller noget andet sted.']]],
   ['Your account', 'Din konto', [
-    ['An account is your choice: the app works fully without one. When you create one, you agree that your training is kept on our server, also your body weight and body measurements, which count as health data. You can take that back at any time by deleting your account.', 'En konto er dit valg: appen virker fuldt ud uden. Når du opretter en, giver du samtykke til, at din træning gemmes på vores server, også din kropsvægt og dine kropsmål, som tæller som helbredsoplysninger. Du kan trække det tilbage når som helst ved at slette din konto.'],
+    ['An account is your choice: the app works fully without one. When you create one, you tick a box to agree that your training is kept on our server, also your body weight and body measurements, which count as health data. The box is never ticked in advance. You can take that back at any time by deleting your account.', 'En konto er dit valg: appen virker fuldt ud uden. Når du opretter en, sætter du kryds for at give samtykke til, at din træning gemmes på vores server, også din kropsvægt og dine kropsmål, som tæller som helbredsoplysninger. Feltet er aldrig krydset af på forhånd. Du kan trække det tilbage når som helst ved at slette din konto.'],
     ['What is kept there: your email, a hash of your password (never the password itself) and when you last logged in, your username, so no one else can take it, and one copy of your profile: everything in Export your whole profile except your pictures and how you signed in. Pictures stay on the phone.', 'Hvad der gemmes der: din e-mail, et hash af din adgangskode (aldrig selve adgangskoden) og hvornår du sidst loggede ind, dit brugernavn, så ingen andre kan tage det, og én kopi af din profil: alt fra Eksportér hele din profil undtagen dine billeder, og hvordan du er logget ind. Billeder bliver på telefonen.'],
     ['Where: Supabase hosts the server for us in the region Stockholm, Sweden (EU), under a data processing agreement. Only you can read your copy: the server checks your login on every request. Supabase logs requests, with the IP address, for security.', 'Hvor: Supabase driver serveren for os i regionen Stockholm, Sverige (EU), under en databehandleraftale. Kun du kan læse din kopi: serveren tjekker dit login ved hver forespørgsel. Supabase logger forespørgsler, med IP-adressen, af sikkerhedshensyn.', 'https://supabase.com/legal/dpa', ['Supabase data processing agreement', 'Supabases databehandleraftale (på engelsk)']],
     ['With an account, the app asks our server whether a username is free when you choose it. Without an account, nothing is sent.', 'Med en konto spørger appen vores server, om et brugernavn er ledigt, når du vælger det. Uden en konto sendes intet.'],
@@ -13414,6 +13415,7 @@ const PRIVACY = [
     ['Only with an account. Your friends see your card (name, username, punches, the year you started) and your profile as you choose in Settings › Privacy › What friends see: your workouts and streak, bio, achievements, numbers, ranks, your active split, and your best weights only if you share lifts and records. While you train, they see the name of the day; while you train together with a friend, they also see which exercise and set you are on. They never see your body weight.', 'Kun med en konto. Dine venner ser dit kort (navn, brugernavn, klip, det år, du startede) og din profil, som du vælger under Indstillinger › Privatliv › Hvad venner ser: dine træninger og din streak, bio, præstationer, tal, ranks, dit aktive split og dine bedste vægte, kun hvis du deler løft og rekorder. Mens du træner, ser de navnet på dagen; mens du træner sammen med en ven, ser de også, hvilken øvelse og hvilket sæt du er ved. De ser aldrig din kropsvægt.'],
     ['The feed shows your friends the name of each workout and how many exercises it had, for 14 days. It is deleted from the server after 60 days.', 'Feedet viser dine venner navnet på hver træning og hvor mange øvelser den havde, i 14 dage. Det slettes fra serveren efter 60 dage.'],
     ['The global leaderboard shows your name and your rank to everyone logged in, but only when your profile is public and shows ranks. In a duel your friend sees how many days you trained, or in a strength duel only your percent, never the weights.', 'Den globale rangliste viser dit navn og din rank til alle, der er logget ind, men kun når din profil er offentlig og viser ranks. I en duel ser din ven, hvor mange dage du har trænet, eller i en styrkeduel kun din procent, aldrig vægtene.'],
+    ['When friends react to your workouts, the app can show you a notification behind the bell: at most one every 3 hours, gathered in one. Your phone remembers which reactions it has already counted, so the same reaction never counts twice. Turn it off under Settings › Notifications › Reactions.', 'Når venner reagerer på dine træninger, kan appen vise dig en notifikation bag klokken: højst én hver 3. time, samlet i én. Din telefon husker, hvilke reaktioner den allerede har talt, så den samme reaktion aldrig tæller to gange. Slå det fra under Indstillinger › Notifikationer › Reaktioner.'],
     ['Others can find you by your username when they search. Friend requests, friendships, duels and reactions are kept on the server until you remove them or delete your account.', 'Andre kan finde dig på dit brugernavn, når de søger. Venneanmodninger, venskaber, dueller og reaktioner gemmes på serveren, til du fjerner dem eller sletter din konto.']]],
   ['What the app sends', 'Hvad appen sender', [
     ['Without an account, nothing. With an account, the copy of your profile above, and what your friends may see, to our server. There are no ads, no trackers and no cookies. The usage analytics switch is off by default, and nothing is sent in this version even when it is on.', 'Uden en konto intet. Med en konto kopien af din profil ovenfor og det, dine venner må se, til vores server. Der er ingen reklamer, ingen sporing og ingen cookies. Kontakten for brugsstatistik er slået fra fra start, og intet bliver sendt i denne version, heller ikke når den er slået til.'],
@@ -13447,8 +13449,30 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.78.1';
+const VERSION = '0.79';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.79', '2026-12-31', 'Tobias', [
+    ['The whole app in the new B2 glass look, in dark and light: content sits on calm glass panels with a thin rim, buttons are raised glass, and one panel on each screen has a coloured edge', 'Hele appen i det nye B2-glas-look, i mørkt og lyst: indhold ligger på rolige glaspaneler med en tynd kant, knapper er hævet glas, og ét panel på hver skærm har en farvet kant', 'o'],
+    ['Light theme: a soft grey background, white panels with a gentle shadow, green switches, and rank names in darker rank colours that are easy to read', 'Lyst tema: en blød grå baggrund, hvide paneler med en svag skygge, grønne kontakter og ranknavne i mørkere rankfarver, der er lette at læse', 'o'],
+    ['Arena: your rank big in the middle with a light in your own rank\'s colour, and the leaderboard in one panel with Friends, Global and a flame for weekly streak', 'Arena: din rank stor i midten med et lys i din egen ranks farve, og ranglisten i ét panel med Venner, Global og en flamme for ugentlig streak', 'o'],
+    ['Add a PR by hand on Ranks: kg, reps and a date, without a logged workout. It counts for your rank and is marked as entered by hand', 'Tilføj en PR manuelt under Ranks: kg, reps og en dato, uden en logget træning. Den tæller for din rank og er markeret som indtastet manuelt'],
+    ['Your own row on every leaderboard is your name with (You) after it', 'Din egen række på alle ranglister er dit navn med (dig) efter', 'o'],
+    ['The rest timer fills up from the left while you rest and is full when the rest is over. The ring on the big rest screen fills the same way', 'Pausetimeren fyldes op fra venstre, mens du holder pause, og er fuld, når pausen er slut. Ringen på den store pauseskærm fyldes på samme måde', 'o'],
+    ['The workout: the exercise you are on has a coloured edge, bigger numbers, and + Add set and the target on one line', 'Træningen: øvelsen, du er i gang med, har en farvet kant, større tal, og + Tilføj sæt og målet står på én linje', 'o'],
+    ['In a split, a day you have done shows a check mark instead of words', 'I et split viser en dag, du har lavet, et flueben i stedet for ord', 'o'],
+    ['In the feed, a new rank has the rank\'s colour as a light behind it', 'I feedet har en ny rank rankens farve som lys bag sig', 'o'],
+    ['A duel shows VS between the two of you', 'En duel viser VS mellem jer to', 'o'],
+    ['New records are blue after a workout too: the PR tile on Week stamped and the PR mark in the summary', 'Nye rekorder er også blå efter en træning: PR-feltet på Ugen er stemplet og PR-mærket i opsummeringen', 'o'],
+    ['A notification when friends react to your workouts, at most one every 3 hours, gathered in one (Settings › Notifications › Reactions). It starts once the server sends who reacted', 'En notifikation, når venner reagerer på dine træninger, højst én hver 3. time, samlet i én (Indstillinger › Notifikationer › Reaktioner). Den starter, når serveren sender, hvem der reagerede'],
+    ['The side menu floats as a glass panel with your streak, goal, rank and recaps as one list. Notifications are only behind the bell', 'Sidemenuen svæver som et glaspanel med din streak, dit mål, din rank og dine opsummeringer som én liste. Notifikationer ligger kun bag klokken', 'o'],
+    ['Make your card can no longer be skipped, and the line about your next card is gone', 'Lav dit kort kan ikke længere springes over, og linjen om dit næste kort er væk', 'o'],
+    ['New, clearer consent text when you create an account. The box is never ticked in advance', 'Ny, tydeligere samtykketekst, når du opretter en konto. Feltet er aldrig krydset af på forhånd', 'o'],
+    ['A friend\'s row on the Arena shows their own card instead of Card 1', 'En vens række på Arena viser vennens eget kort i stedet for Kort 1', 'f'],
+    ['Find friends marks Arena in the tab bar', 'Find venner markerer Arena i fanebjælken', 'f'],
+    ['On Today, the text in the year, week or month row no longer runs under its ×', 'På I dag løber teksten i rækken for året, ugen eller måneden ikke længere ind under dens ×', 'f'],
+    ['Goals and the club on Profile no longer show an extra box around them', 'Mål og klubben på Profil har ikke længere en ekstra kasse omkring sig', 'f'],
+    ['In light, the notches in Week stamped are cut in the page\'s grey, not white', 'I lyst tema er hakkene i Ugen er stemplet skåret i sidens grå, ikke i hvid', 'f'],
+  ]],
   ['0.78.1', '2026-12-31', 'Tobias', [
     ['Search results under Friends stay when the page is drawn again', 'Søgeresultaterne under Venner bliver stående, når siden tegnes igen', 'f'],
     ['A notification when a friend challenges you, and when a friend says yes or no to your challenge (Settings › Notifications › Duels)', 'En notifikation, når en ven udfordrer dig, og når en ven siger ja eller nej til din udfordring (Indstillinger › Notifikationer › Dueller)'],

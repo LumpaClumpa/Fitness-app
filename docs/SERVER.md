@@ -93,6 +93,12 @@ Uden `board` er Global tom, og Venner viser kun byttede kort.
 
 Typen `friends` ("Venners træninger") i `NOTE_KINDS` er markeret `soon`. Når serveren sender venners træninger, fjernes `soon`, og der laves en note pr. træning.
 
+### Reaktioner (0.79)
+
+Typen `reacts` ("Reaktioner") i `NOTE_KINDS` har sin egen kontakt under Indstillinger › Notifikationer. `reactNotes(d)` kaldes fra `NET.sync` og fra `checkNotes`: højst én notifikation hver 3. time, samlet ("Jonas og 2 andre reagerede på din træning"). Telefonen husker hvert par (opslag, ven) i `state.reacts`, så en ven ikke kan fjerne og give en reaktion igen for at lave en ny notifikation. Første gang lærer den kun, hvad der allerede er.
+
+Serveren sender ikke endnu, hvem der har reageret på dine egne opslag. Appen læser `NET.data.reacted = [{ post, key, title, friend: k_card(member) }]`, én række pr. vens reaktion på et af dine egne opslag. Indtil `social()` sender feltet, sker der intet.
+
 ## 6. Før venne-delen går live
 
 - Tilføj venner, dueller og feed i privatlivspolitikken (`PRIVACY_UPDATED` og teksten): hvad en ven kan se, og hvad der ligger på serveren.
