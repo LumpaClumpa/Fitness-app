@@ -1831,7 +1831,7 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading", name="Make your card")).to_be_visible(); ok("after delete, name screen shows again")
     act(page, "onbJoin"); check(page.locator("#makeCard").is_visible() and st(page, "state.settings.onboarded") is False, "0.79: Make your card can't be skipped: Join the club needs your name")
     page.locator("#firstname").fill("Tobias"); act(page, "onbJoin"); act(page, "guideNext"); act(page, "tourSkip")
-    check(st(page, "state.goal and state.goal.count") == 4, "joining keeps the goal you picked (4 a week)")
+    check(st(page, "state.goal && state.goal.count") == 4, "joining keeps the goal you picked (4 a week)")
     check(page.locator("#greeting").is_visible(), "through onboarding")
     check(page.locator("#sideName").text_content() == "Tobias", "the menu shows the name you wrote on your card")
     check(st(page, "state.routines.length") == 0, f"after Delete all, there is no split (0.77: none are built in) ({st(page, 'state.routines.map(r => r.name)')}, {page.locator('.hero-day').count()})")
