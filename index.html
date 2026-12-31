@@ -4482,6 +4482,94 @@ html[data-theme="light"] .b2glow::before{opacity:.55}
 /* ---- b2:friends (screen styles for this area go right under this line) ---- */
 /* ---- end b2:friends ---- */
 /* ---- b2:profile (screen styles for this area go right under this line) ---- */
+/* Profile in B2 (0.79): the same card, showcase and tags, with raised glass controls and calm panels. The Analysis tab is not styled here */
+:is(.kprof :is(.kph,.kprofcard,.kpabout,.kpshow,.kpfavs,.kpclub,#goalsCard),.arpub:not(#friendCardPage),.kedp,.kgoalw,.kgoal,.kbody,.kbd){--kpm:var(--muted);--kpl:rgba(255,255,255,.12)}
+html[data-theme="light"] :is(.kprof :is(.kph,.kprofcard,.kpabout,.kpshow,.kpfavs,.kpclub,#goalsCard),.arpub:not(#friendCardPage),.kedp,.kgoalw,.kgoal,.kbody,.kbd){--kpl:rgba(0,0,0,.09)}
+/* round icon buttons and the back pill at the top of the profile screens */
+.kprof .kph :is(.kpgear,.kpmore,.hbtop),.kp49 .kph .kphr .kpmore,:is(.kgoalw,.kgoal,.kbody,.kbd) .kbackrow .hbtop,.arpub:not(#friendCardPage) .arbar .hbtop,.kedp .hbtop{width:44px;height:44px;min-width:44px;min-height:44px;margin:0!important;padding:0;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--fg);background:var(--ctl)!important;box-shadow:var(--ctlsh);border:0}
+.kprof .kph .kphr{gap:7px}
+:is(.kgoalw,.kgoal,.kbody,.kbd) .kbackrow{height:48px;margin-bottom:6px}
+:is(.kgoalw,.kgoal,.kbody,.kbd) .kbackrow .back,.arpub:not(#friendCardPage) .arbar .arback,.kedp>.back{height:44px;min-height:44px;margin:0;padding:0 17px 0 11px;border-radius:22px;display:inline-flex;align-items:center;gap:4px;color:var(--fg);background:var(--ctl);box-shadow:var(--ctlsh);font-size:16px!important;font-weight:600;max-width:100%}
+:is(.kgoalw,.kgoal,.kbody,.kbd) .kbackrow .back svg,.arpub:not(#friendCardPage) .arbar .arback svg,.kedp>.back svg{width:24px;height:24px;flex:none}
+.kedp>.back{margin-bottom:0;align-self:flex-start}
+:is(.kprof .kph,.kgoalw,.kgoal,.kbody,.kbd,.arpub:not(#friendCardPage),.kedp) :is(.kpgear,.kpmore,.hbtop,.back):active{background:var(--sel)!important}
+/* Profile or Analysis */
+.kprof .kptitle .ptabs .seg{border-radius:19px;padding:3px}
+.kprof .kptitle .ptabs .seg button{border-radius:16px}
+html:not([data-theme="light"]) .kprof .kptitle .ptabs .seg{box-shadow:var(--ctlsh)}
+/* about you: the face and its plus are raised glass */
+:is(.kpabout,#pubAbout,.kedp .avedit) .avatar.big:not(.has){background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg)}
+.kpabout .avbadge{background:var(--ctl),var(--bg);box-shadow:var(--ctlsh)}
+.kprof .pbtn.pbstack,#pubAbout .pbtn.pbstack{border-radius:22px;border:1px solid transparent}
+/* the showcase: the panel with the coloured rim */
+.kpshow .kpshowb{background:var(--pnlhi);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.kpshow .kpshowb .kpfav{box-shadow:inset 0 1px 0 var(--kpl)}
+/* favourite exercises, the club and goals: calm panels */
+.kpfavs .kpfavl{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.kpfavs .kpfav+.kpfav{box-shadow:inset 0 1px 0 var(--kpl)}
+:is(.kpfavs,.kpshow) .kpfavn{background:var(--ctl);box-shadow:var(--ctlsh);border-radius:12px}
+.kprof .kpclub{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+#app .kprof .kpclub .statstrip{background:none;border:0;border-top:1px solid var(--kpl);box-shadow:none;border-radius:0}
+.kprof .kpclub .statstrip>*{background:none;border:0;box-shadow:none}
+.kp49 .kpclub .statstrip>*+*{border-left:1px solid var(--kpl)}
+.kprof .kpclub .kmini.next{border-color:var(--dash)}
+#app .kprof #goalsCard{background:none;border:0;box-shadow:none;border-radius:0;padding:0}
+.kprof #goalsCard :is(.goallist,.goalempty){background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.kprof #goalsCard .goalrow+.goalrow{border-top-color:var(--kpl)}
+.kprof #goalsCard .grbar{background:var(--trk)}
+/* sheets on the profile: Your profile, the showcase and a role */
+#profMoreList .row{border-color:var(--gsbd)}
+.showsheet .kpick button{border-radius:14px}
+/* your profile as others see it */
+.arpub:not(#friendCardPage) .arpv.pvpill{height:36px;padding:0 14px;border-radius:18px;background:var(--ctl);box-shadow:var(--ctlsh)}
+.arpub:not(#friendCardPage) .arsh{border-color:var(--kpl)}
+.arpub:not(#friendCardPage) .arviewas .seg{border-radius:21px;padding:3px}
+.arpub:not(#friendCardPage) .arviewas .seg button{border-radius:18px}
+#app .arpub:not(#friendCardPage) .statstrip.arstats{border-radius:26px;padding:14px 4px}
+.arpub:not(#friendCardPage) .statstrip.arstats>*{background:none;border:0;box-shadow:none;border-radius:0}
+.arpub:not(#friendCardPage) .statstrip.arstats>*+*{border-left:1px solid var(--kpl)}
+.arpub:not(#friendCardPage) :is(#pubWorkouts,#pubRanks){background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;padding:4px 16px 10px}
+.arpub:not(#friendCardPage) :is(#pubWorkouts,#pubRanks)>.arh2{margin-top:10px}
+/* Edit profile */
+.kedp>header .title{font-size:32px;line-height:36px;font-weight:800}
+.kedp :is(input.text,select.text,.atfield){background:var(--ctl);box-shadow:var(--ctlsh);border:1px solid transparent;border-radius:22px;min-height:46px}
+.kedp .atfield input.text{background:none;box-shadow:none;border:0;min-height:44px}
+.kedp textarea.text{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.kedp .seg{border-radius:21px;padding:3px}
+.kedp .seg button{border-radius:18px}
+html:not([data-theme="light"]) :is(.kedp,.kgoalw,.kgoal,.kbody,.arpub:not(#friendCardPage) .arviewas) .seg{box-shadow:var(--ctlsh)}
+html:not([data-theme="light"]) :is(.kedp,.kbd) .switch[aria-checked="false"]{background:var(--ctl);box-shadow:var(--ctlsh)}
+.kedp .list .row{border-color:var(--kpl)}
+/* Training goal, New goal and Body */
+:is(.kgoalw,.kgoal,.kbody)>header .title,.kbd>header .title{font-size:32px;line-height:36px;font-weight:800}
+#app :is(.kbody,.kgoalw,.kgoal) .seg{background:var(--segtr);border-radius:21px;padding:3px}
+:is(.kbody,.kgoalw,.kgoal) .seg button{border-radius:18px}
+.kgoalw .chip{border-radius:22px!important}
+.kgoal .kgex{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.kgoal .text.kgfield,.kgoal .kgin .text,.kgoal input.text{background:var(--ctl);box-shadow:var(--ctlsh);border:0;border-radius:22px;height:48px}
+.kgoal .kachip{background:var(--ctl);box-shadow:var(--ctlsh)}
+.kgoal .kachip[aria-pressed="true"]{background:var(--fg);color:var(--on-fg);box-shadow:none}
+.kgoal .kgoalc{border-color:var(--dash)}
+.kbody input.num{background:var(--ctl);box-shadow:var(--ctlsh);border:0;border-radius:12px;height:40px}
+:is(.kbody,.kgoalw) .list .row,.kbody .list>.empty{border-color:var(--kpl)}
+/* Weight and Body progress */
+.kbd .kabig{font-size:34px;line-height:40px}
+.kbd .wchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;height:44px;box-sizing:border-box;padding:4px;margin-top:18px;border-radius:22px;background:var(--segtr)}
+html:not([data-theme="light"]) .kbd .wchips{box-shadow:var(--ctlsh)}
+.kbd .wchips .kachip{display:flex;align-items:center;justify-content:center;min-width:0;height:36px;padding:0 6px;border-radius:18px;background:none;box-shadow:none;color:var(--fg);font-size:15px;font-weight:500}
+.kbd .wchips .kachip[aria-pressed="true"]{background:var(--sel);box-shadow:var(--selsh);color:var(--fg);font-weight:700}
+.kbd .kwchart{margin-top:14px;padding:18px;border-radius:32px;background:var(--pnlhi);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.kbd .kwchart>svg{display:block;max-width:100%}
+.kbd .kwchart>.kbnochart{border:0;margin:0;padding:0;min-height:0}
+.kbd .kbmeas{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:28px;padding:0 18px}
+#bodyProgressPage .kbmeas{background:var(--pnlhi);border-radius:26px;padding:0 16px}
+.kbd .kbmrow{border-bottom-color:var(--kpl)}
+.kbd .kbmeas>.kbmrow:last-child{border-bottom:0}
+.kbd .krvrow2{padding:0 18px;min-height:58px;border-radius:28px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.kbd .katile{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.kbd .kbphotos .pthumb{border-radius:26px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.kbd .kbnoph{border-radius:26px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.kbd .kbtake{border-color:var(--dash)}
 /* ---- end b2:profile ---- */
 /* ---- b2:analysis (screen styles for this area go right under this line) ---- */
 /* ---- end b2:analysis ---- */
@@ -9319,8 +9407,8 @@ function vWeights() { // every weigh-in, newest first
     <header><h1 class="title">${L('Weight', 'Vægt')}</h1></header>
     <section><span class="kabig cu">${l ? fmtNum(l.kg) + ' kg' : '—'}</span>${trendTxt() ? `<div class="krvnote" id="trendLine">${esc(trendTxt())}</div>` : ''}
       <div class="kachips wchips" role="group" aria-label="${L('Period', 'Periode')}">${[[30, L('Month', 'Måned')], [90, L('3 mo', '3 mdr')], [365, L('Year', 'År')], [0, L('All', 'Alt')]].map(([v, n]) => `<button class="kachip" data-act="bpRange" data-r="${v}" aria-pressed="${r === v}">${n}</button>`).join('')}</div>
-      ${inW.length > 1 ? weightLineSvg(inW, Math.min(chartW(), 390), '') : `<div class="kbnochart">${L('Fewer than two weigh-ins in this period', 'Færre end to vejninger i perioden')}</div>`}
-      ${ws.length > 2 ? `<div class="krvnote">${L('Dots are weigh-ins. The line is evened out, so one heavy day counts little.', 'Prikkerne er vejninger. Kurven er udjævnet, så én tung dag betyder lidt.')}</div>` : ''}</section>
+      <div class="kwchart">${inW.length > 1 ? weightLineSvg(inW, Math.min(chartW(), 390), '') : `<div class="kbnochart">${L('Fewer than two weigh-ins in this period', 'Færre end to vejninger i perioden')}</div>`}
+      ${ws.length > 2 ? `<div class="krvnote">${L('Dots are weigh-ins. The line is evened out, so one heavy day counts little.', 'Prikkerne er vejninger. Kurven er udjævnet, så én tung dag betyder lidt.')}</div>` : ''}</div></section>
     <button class="btn" data-act="weighOpen" id="weighNew">${L('Log your weight', 'Log din vægt')}</button>
     <h2 class="kah">${L('Weigh-ins', 'Vejninger')}</h2>
     <section class="kbmeas" id="weighList">${show.slice().reverse().map((w) => `<button class="kbmrow" data-act="weighOpen" data-t="${w.t}"><span class="lmain"><span class="mk">${esc(fmtDate(w.t))}</span></span><span class="mv">${fmtNum(w.kg)} kg</span><span class="chev" aria-hidden="true">${svg('<path d="M9 5l7 7-7 7"/>', 16, 1.8)}</span></button>`).join('') || `<div class="kbnochart">${L('No weigh-ins yet', 'Ingen vejninger endnu')}</div>`}</section>
@@ -9650,7 +9738,7 @@ function vSummary() {
 }
 function vEditProfile() {
   const s = state.settings;
-  return `<main class="screen">${backHtml(L('Profile', 'Profil'))}
+  return `<main class="screen kedp">${backHtml(L('Profile', 'Profil'))}
     <header><h1 class="title">${L('Edit profile', 'Rediger profil')}</h1></header>
     <section class="list" id="nameEdit"><button class="row" data-act="editName"><span>${L('Name', 'Navn')}</span><span class="muted">${s.name ? esc(s.name) : L('Add your name', 'Tilføj dit navn')}</span></button></section>
     <section id="avatarEdit"><div class="label">${L('Profile picture', 'Profilbillede')}</div>
