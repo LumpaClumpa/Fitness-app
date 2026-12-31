@@ -4667,6 +4667,8 @@ html[data-theme="light"] .spticket{--hole:#EEEEF2}
 .nschip.on{background:var(--fg);color:var(--bg);border-color:var(--fg);box-shadow:none}
 .nsbars,.nsdays div{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
 .nsbars i{background:var(--trk)}
+/* 0.79: in a split, a long day line wraps onto a second line instead of ending in … (375 px) */
+.spview .spdm span{white-space:normal;overflow:visible;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* ---- end b2:splits ---- */
 /* ---- b2:workout (screen styles for this area go right under this line) ---- */
 /* the workout (B2-Workout, L-Workout): a round glass minimise button, a filled Finish, one panel per exercise; the exercise you are on gets the coloured rim */
@@ -4796,6 +4798,10 @@ html[data-theme="light"] #app:has(.wk-body)~#modal .sheet .list .row.danger{colo
 #modal .sheet:has(>.list [data-act="swapOpen"]){position:relative}
 #modal .sheet:has(>.list [data-act="swapOpen"]){border-color:transparent} /* the coloured rim lies inside the sheet: a sheet scrolls, so a rim outside its edge was cut off */
 #modal .sheet:has(>.list [data-act="swapOpen"])::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--rimhi);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
+/* 0.79 (B2-ExerciseMenu): the exercise's name with a round × to close, as drawn */
+.exmhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.exmhead #mt{margin:0;min-width:0}
+.exmx{width:44px;height:44px;flex:none;border:0;border-radius:22px;display:grid;place-items:center;color:var(--fg);background:var(--ctl);box-shadow:var(--ctlsh)}
 /* ---- end b2:workout ---- */
 /* ---- b2:finish (screen styles for this area go right under this line) ---- */
 /* the finish screens (B2-Fin1 to Fin7): black (light: the page grey), tiles and rows are panels, tracks are the B2 track, new records in blue */
@@ -5435,6 +5441,8 @@ html:not([data-theme="light"]) .sx .sxbtn.line{border-color:transparent}
 html[data-ptr] :is(.sheet,#side) :focus-visible{outline:none}
 /* the ? in Settings and its pages: a raised round control, 44 px, flush with the edge, as on Today */
 .sx .sxnav .sxact>.helpbtn.hbtop{width:44px;height:44px;min-width:44px;min-height:44px;margin:0!important;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg)}
+/* 0.79: the menu panel's coloured rim reads in dark too: the colour runs further down a tall panel */
+html:not([data-theme="light"]) #sideWrap #side::before{background:linear-gradient(200deg,#ffc27a 0,#ff7a2e 9%,#a32a5c 24%,rgba(255,255,255,.16) 46%,rgba(255,255,255,.1))}
 /* ---- end b2:menu ---- */
 /* ---- b2:onboarding (screen styles for this area go right under this line) ---- */
 /* setup and sign in (B2-Login, B2-Account, L-Account, B2-MakeCard): raised controls, the fields as controls, one panel with the coloured rim */
@@ -17503,7 +17511,7 @@ const A = {
   exMenu(d) {
     const a = state.active; const i = Number(d.e); const e = a.ex[i]; if (!e) return; const w = !isCardio(e.exId);
     const n = a.ex[i + 1]; const canLink = w && n && !isCardio(n.exId); const linkedDown = n && e.ss && n.ss === e.ss;
-    openSheet(`<h2 id="mt">${esc(exName(e.exId))}</h2><div class="list">
+    openSheet(`<div class="exmhead"><h2 id="mt">${esc(exName(e.exId))}</h2><button class="exmx" data-act="modalCancel" aria-label="${L('Close', 'Luk')}">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 18, 2.2)}</button></div><div class="list">
       <button class="row" data-act="exHistory" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${L(`${ICON.hist}History`, `${ICON.hist}Historik`)}</span></button>
       <button class="row" data-act="swapOpen" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${svg('<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>', 18, 1.5)}${L('Swap exercise', 'Byt øvelse')}</span></button>
       <button class="row" data-act="howTo" data-id="${esc(e.exId)}"><span style="display:flex;gap:8px;align-items:center">${HOW_ICON(18)}${L('How to do it', 'Sådan gør du')}</span></button>
@@ -17518,7 +17526,7 @@ const A = {
       <button class="row" data-act="plateCalc" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${L(`${svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>', 18, 1.5)}Plate calculator`, `${svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>', 18, 1.5)}Skiveberegner`)}</span></button>
       <button class="row" data-act="warmupCalc" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${L(`${svg('<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>', 18, 1.5)}Add warm-up sets`, `${svg('<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>', 18, 1.5)}Tilføj opvarmningssæt`)}</span></button>` : ''}
       <button class="row danger" data-act="removeExercise" data-e="${i}"><span style="display:flex;gap:8px;align-items:center">${L(`${svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 18, 1.5)}Remove exercise`, `${svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 18, 1.5)}Fjern øvelse`)}</span></button></div>
-      <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`);
+      <button class="btn-quiet" data-act="modalCancel">${L('Close', 'Luk')}</button>`, '.sheet .list .row');
   },
   moveEx(d) {
     const a = state.active; const i = Number(d.e), j = i + Number(d.d); if (j < 0 || j >= a.ex.length) return;
