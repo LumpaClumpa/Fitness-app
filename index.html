@@ -4352,6 +4352,10 @@ html[data-theme="light"] .achrar.r0{color:#5A5F68}html[data-theme="light"] .achr
 .wktog{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:12px 14px;border-radius:18px;background:var(--fill)}.wktog .arfm{flex:1;min-width:0}.wktog .arfm>span{display:flex;align-items:center;gap:6px}
 .wkpills{display:flex;gap:4px;flex:none}.wkpills i{width:8px;height:22px;border-radius:4px;box-shadow:inset 0 0 0 1.5px #C9A2F5}.wkpills i.on{background:#C9A2F5;box-shadow:none}
 .wktognote{margin:0 0 12px;font-size:13px;line-height:1.4;color:var(--muted);text-align:center}
+.arlb2 .arlbt,.arfsec .arlbt{font-size:20px;font-weight:800;color:var(--fg);margin:22px 0 10px;letter-spacing:-.01em}
+.ar .arlb2 .arpseg{flex:none;width:100%;display:grid;grid-template-columns:1fr 1fr;margin:0}.arlb2 .archips{margin:10px 0 2px}
+.arrow2 .kmini.arl{width:64px;height:39px;flex:none}.arrow2{min-height:60px}
+.arseeall{width:100%;margin-top:10px}.arnorank{color:var(--muted);font-weight:600;font-size:14px}.arfhub{margin-top:0}.arfhub .arfm>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.arbadge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#FF453A;color:#fff;font-size:12px;font-style:normal;font-weight:700;margin-left:8px}
 /* ==== SECTION glass (0.72) ==== */
 /* Glass is for what floats over the page and is used to get around: the tab bar, the bars of a workout, sheets, menus, the side menu, the number pad.
    Never for content: the member card, exercises, lists and numbers stay solid. The page behind is blurred and dimmed first, then tinted, so the text
@@ -7239,7 +7243,7 @@ function profileFoldsHtml(favs) {
    board.global.overall = { entries: [{ name, score, pos, id? }], me: { pos, score }, total }, board.global.streak = { entries: [{ name, n, w, pos }], me, total },
    and the same under board.friends. A lift id instead of overall for a lift's board. preview: true means you have no real place yet. */
 const lbNoPlace = () => (NET.live ? L('You get a place once you have a rank', 'Du får en plads, når du har en rank') : L('Log in to get your place', 'Log ind for at få din placering'));
-const lbPos = (lb, e) => (e.you && (lb.preview || !e.pos) ? '' : `<span class="arpos">#${fmtNum(e.pos)}</span> `); // no place for you until it is real
+const lbPos = (lb, e) => ((e.you && lb.preview) || !e.pos ? '' : `<span class="arpos">#${fmtNum(e.pos)}</span> `); // no place for you until it is real
 const scoreRank = (sc) => { const v = Math.max(0, Math.min(20.999, sc)); return { t: Math.floor(v / 3), div: Math.floor(v % 3) + 1 }; };
 const rankScore = (t, div) => t * 3 + (div - 1) + 0.5; // the middle of a rank, for a friend's card that shows only the rank
 function myLbScore(lift) {
@@ -7377,32 +7381,42 @@ function vArena() { // the streak and the recaps are in the menu on Today, achie
     ${arPeopleHtml()}
   </main>${tabsHtml()}`;
 }
-/* 0.62: the Arena's list of people, Global or Friends, each with their card and rank. Friends open their profile; See all opens Friends, or the global leaderboard */
-function arGlobalRowsHtml() {
-  const lb = leaderboard('global', 'overall'), rows = lb.entries.slice(0, 3);
-  if (lb.me && !rows.includes(lb.me)) rows.push(lb.me);
-  return rows.map((e) => { const r = scoreRank(e.score), c = e.you ? cardOf(punchCount()) : cardOf(e.w || 0);
-    const sub = e.you ? L(`Card ${c.n}, ${cardName(c.n)}, you`, `Kort ${c.n}, ${cardName(c.n)}, dig`) : L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`);
-    return `<button class="arfrow${e.you ? ' me' : ''}" data-act="arBoard" data-v="global"${e.you ? ' aria-current="true"' : ''}>${miniCard(c.n, 'arl')}<span class="arfm"><b>${lbPos(lb, e)}${esc(e.you ? (state.settings.name || L('You', 'Dig')) : e.name)}</b><span>${esc(sub)}</span></span><span class="arfr" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span></button>`; }).join('');
+/* 0.78: the Arena's leaderboard, one list with one kind of row whichever you pick: Friends or Global, by Rank or Streak. The top three and you,
+   then See the whole leaderboard under the list. Friends is its own row below (the people, requests, duels and the feed) */
+function arRowHtml(e, sc, by, B) {
+  const c = e.you ? cardOf(punchCount()) : cardOf(e.w || 0), nm = e.you ? (state.settings.name || L('You', 'Dig')) : e.name;
+  const fr = !e.you && e.id && personOf(e.id), r = by === 'rank' && e.score != null ? scoreRank(e.score) : null;
+  const sub = by === 'streak' ? weeksL(e.n) + (e.you ? L(', you', ', dig') : '') : (e.you ? L(`Card ${c.n}, ${cardName(c.n)}, you`, `Kort ${c.n}, ${cardName(c.n)}, dig`) : L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`));
+  const act = fr ? `data-act="openFriendCard" data-id="${esc(e.id)}"` : `data-act="arBoard" data-v="${sc}"${by === 'streak' ? ' data-by="streak"' : ''}`;
+  return `<button class="arfrow arrow2${by === 'streak' ? ' arstk' : ''}${e.you ? ' me' : ''}" ${act}${e.you ? ' aria-current="true"' : ''}>${miniCard(c.n, 'arl')}<span class="arfm"><b>${lbPos(B, e)}${esc(nm)}</b><span>${esc(sub)}</span></span>${by === 'streak' ? `<span class="arfr" aria-hidden="true">${stkNum(e.n)}</span>` : (r ? `<span class="arfr" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span>` : `<span class="arfr arnorank">${L('Unranked', 'Ingen rank')}</span>`)}</button>`;
 }
-// 0.69: the top three by weekly streak instead of rank, Global or Friends, and you. A tap opens the person, as by rank
+function arRows(B) { const rows = B.entries.slice(0, 3); if (B.me && !rows.some((e) => e.you)) rows.push(B.me); return rows; } // you once, never twice
+function arGlobalRowsHtml() { const B = leaderboard('global', 'overall'); return arRows(B).map((e) => arRowHtml(e, 'global', 'rank', B)).join(''); }
 function arStreakRowsHtml(sc) {
-  const B = streakBoard(sc), rows = B.entries.slice(0, 3);
-  if (B.me && !rows.includes(B.me)) rows.push(B.me); // you too, among friends as well: a streak is something to measure yourself against
+  const B = streakBoard(sc), rows = arRows(B);
   if (!rows.length) return `<div class="arnote2 arfex" id="arStkNone">${L('Friends who show their streak on their card show up here', 'Venner, der viser deres streak på kortet, kommer her')}</div>`;
-  return rows.map((e) => { const c = cardOf(e.w), sub = weeksL(e.n) + (e.you ? L(', you', ', dig') : '');
-    const act = sc === 'global' || e.you ? `data-act="arBoard" data-v="${sc}" data-by="streak"` : e.id ? `data-act="openFriendCard" data-id="${esc(e.id)}"` : `data-act="arBoard" data-v="${sc}" data-by="streak"`;
-    return `<button class="arfrow arstk${e.you ? ' me' : ''}" ${act}${e.you ? ' aria-current="true"' : ''}>${miniCard(c.n, 'arl')}<span class="arfm"><b>${lbPos(B, e)}${esc(e.you ? (state.settings.name || L('You', 'Dig')) : e.name)}</b><span>${esc(sub)}</span></span><span class="arfr" aria-hidden="true">${stkNum(e.n)}</span></button>`; }).join('');
+  return rows.map((e) => arRowHtml(e, sc, 'streak', B)).join('');
 }
 function arPeopleHtml() {
   const sc = ui.arScope === 'global' ? 'global' : 'friends', by = ui.arBy === 'streak' ? 'streak' : 'rank';
-  const see = by === 'streak' ? `data-act="arBoard" data-v="${sc}" data-by="streak"` : sc === 'global' ? 'data-act="arBoard" data-v="global"' : 'data-act="tab" data-s="friends"';
-  const note = sc === 'global' ? (!NET.data.board ? L('Log in to see the global board', 'Log ind for at se den globale rangliste') : leaderboard('global', 'overall').preview ? lbNoPlace() : '')
-    : friendCards().length ? '' : L('Trade cards with a friend to see them here', 'Byt kort med en ven for at se dem her');
-  return `<section id="arFriends" class="arfsec"><div class="arh2row"><div class="seg arpseg" role="group" aria-label="${L('Global or friends', 'Global eller venner')}">${[['global', 'Global'], ['friends', L('Friends', 'Venner')]].map(([v, l]) => `<button data-act="arScope" data-v="${v}" aria-pressed="${sc === v}">${l}</button>`).join('')}</div><button class="link arsee" id="arSeeAll" ${see}>${L('See all', 'Se alle')}${ICON.next}</button></div>
+  const B = by === 'streak' ? streakBoard(sc) : leaderboard(sc, 'overall');
+  let rows = arRows(B);
+  if (!rows.length && sc === 'friends' && by === 'rank') rows = people().sort((a, b) => (b.w || 0) - (a.w || 0)).slice(0, 3).map((f) => ({ name: fcName(f), w: f.w, id: f.id, pos: 0 })); // friends without a rank yet still show, as Unranked
+  const note = !rows.length ? (sc === 'global' ? (NET.live ? lbNoPlace() : L('Log in to see the global leaderboard', 'Log ind for at se den globale rangliste'))
+      : people().length ? (by === 'streak' ? L('Your friends have no streak to show yet', 'Dine venner har ingen streak at vise endnu') : L('Your friends have no rank to show yet', 'Dine venner har ingen rank at vise endnu')) : L('Add a friend to compare with them here', 'Tilføj en ven for at måle dig med dem her'))
+    : B.preview && B.me ? lbNoPlace() : '';
+  const P = people(), R = (NET.data.requests || []).length + (NET.data.duels || []).filter((d) => d.state === 'invite' && d.by === 'them').length;
+  return `<section id="arFriends" class="arfsec arlb2">
+      <h2 class="arh2 arlbt">${L('Leaderboard', 'Rangliste')}</h2>
+      <div class="seg arpseg" role="group" aria-label="${L('Friends or everyone', 'Venner eller alle')}">${[['friends', L('Friends', 'Venner')], ['global', 'Global']].map(([v, l]) => `<button data-act="arScope" data-v="${v}" aria-pressed="${sc === v}">${l}</button>`).join('')}</div>
       <div class="archips arby" role="group" aria-label="${L('Rank by', 'Rangér efter')}">${[['rank', 'Rank'], ['streak', 'Streak']].map(([v, l]) => `<button class="chip${by === v ? ' on' : ''}" data-act="arBy" data-v="${v}" aria-pressed="${by === v}">${v === 'streak' ? smallFlame(true, 14) : ''}${l}</button>`).join('')}</div>
-      <div class="arflist" id="arFriendList" data-scope="${sc}" data-by="${by}">${by === 'streak' ? arStreakRowsHtml(sc) : sc === 'global' ? arGlobalRowsHtml() : friendRowsHtml(3)}</div>
-      ${note ? `<div class="arnote2 arfex">${note}</div>` : ''}</section>`;
+      <div class="arflist" id="arFriendList" data-scope="${sc}" data-by="${by}">${rows.map((e) => arRowHtml(e, sc, by, B)).join('')}</div>
+      ${note ? `<div class="arnote2 arfex">${note}</div>` : ''}
+      <button class="arbtn quiet arseeall" id="arSeeAll" data-act="arBoard" data-v="${sc}"${by === 'streak' ? ' data-by="streak"' : ''}>${L('See the whole leaderboard', 'Se hele ranglisten')}</button>
+    </section>
+    <section class="arfsec"><h2 class="arh2 arlbt">${L('Friends', 'Venner')}</h2>
+      <button class="frwait arfhub" id="arFriendsHub" data-act="tab" data-s="friends"><span class="frstack">${P.slice(0, 3).map((f) => avHtml(f, 32, { badge: false })).join('') || `<span class="frico" aria-hidden="true">${svg('<circle cx="9" cy="8" r="3"/><path d="M3 20c.8-3.5 3.2-5 6-5s5.2 1.5 6 5M16 11a2.5 2.5 0 1 0 0-5M17 15c2 .4 3.5 2 4 5"/>', 20, 1.9)}</span>`}</span>
+        <span class="arfm"><b>${P.length ? `${P.length} ${P.length === 1 ? L('friend', 'ven') : L('friends', 'venner')}` : L('Find friends', 'Find venner')}${R ? `<i class="arbadge">${R}</i>` : ''}</b><span>${L('Duels and the feed', 'Dueller og feedet')}</span></span>${ICON.next}</button></section>`;
 }
 /* the friend rows: your friends' cards (0.73: no example friends). Friends shows them all, the Arena the top three (0.62) */
 function friendRowsHtml(max = Infinity) {
@@ -10080,7 +10094,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.77';
+const FAQ_VERSION = '0.78';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -10267,8 +10281,8 @@ const FAQ = {
       'On an iPhone, links open in Safari, which does not share data with the app on your home screen. Tap Copy code there, open KAJZEN from your home screen and paste it under Arena › Friends › Trade cards.',
       'På en iPhone åbner links i Safari, som ikke deler data med appen på din hjemmeskærm. Tryk Kopiér kode dér, åbn KAJZEN fra hjemmeskærmen, og indsæt koden under Arena › Venner › Byt kort.'],
     ['Where did the Friends tab go?', 'Hvor blev Venner-fanen af?',
-      'Friends is in Arena now, so the bar at the bottom has four tabs. The Arena shows your top three friends; tap See all to see everyone.',
-      'Venner ligger nu i Arena, så baren i bunden har fire faner. Arena viser dine tre øverste venner; tryk på Se alle for at se alle.'],
+      'Friends is in Arena now, so the bar at the bottom has four tabs. On the Arena, the Friends row under the leaderboard opens all your friends, duels and the feed.',
+      'Venner ligger nu i Arena, så baren i bunden har fire faner. På Arena åbner rækken Venner under ranglisten alle dine venner, dueller og feedet.'],
     ['How do I find friends?', 'Hvordan finder jeg venner?',
       'Trade cards for now. Later by username: searching, friend requests and seeing each other’s workouts start when the server and accounts arrive. There are no example people in the app: everyone you see is real.',
       'Byt kort indtil videre. Senere via brugernavn: Søgning, venneanmodninger og at se hinandens træninger starter, når serveren og konti kommer. Der er ingen eksempelpersoner i appen: alle, du ser, er rigtige.'],
@@ -12217,7 +12231,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '31 December 2026', da: '31. december 2026', v: '0.77' };
+const PRIVACY_UPDATED = { en: '31 December 2026', da: '31. december 2026', v: '0.78' };
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
     ['Without an account, everything you enter stays on this phone, and the app sends nothing to the developers or to anyone else. With an account, which you choose yourself, a copy of your training is kept on our server in the EU (Stockholm, Sweden), run by Supabase for us. You can also back up to your own server.', 'Uden en konto bliver alt, hvad du skriver, på denne telefon, og appen sender intet til udviklerne eller til andre. Med en konto, som du selv vælger, gemmes en kopi af din træning på vores server i EU (Stockholm, Sverige), som Supabase driver for os. Du kan også tage backup til din egen server.']]],
@@ -12282,8 +12296,14 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.77';
+const VERSION = '0.78';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.78', '2026-12-31', 'Tobias', [
+    ['The Arena has one Leaderboard: Friends or Global, then Rank or Streak, and every row looks the same with the same size card', 'Arenaen har én rangliste: Venner eller Global, derefter Rank eller Streak, og alle rækker ser ens ud med kort i samme størrelse'],
+    ['See the whole leaderboard sits under the list and opens the board you are looking at. Your friends, duels and the feed are their own row below', 'Se hele ranglisten står under listen og åbner den rangliste, du kigger på. Dine venner, dueller og feedet har deres egen række nedenunder'],
+    ['You were shown twice on the global streak list', 'Du blev vist to gange på den globale streak-liste', 'f'],
+    ['Friends without a rank yet show as Unranked instead of disappearing from the list', 'Venner uden rank endnu står som Ingen rank i stedet for at forsvinde fra listen', 'f'],
+  ]],
   ['0.77', '2026-12-31', 'Tobias', [
     ['Friends looks like the drafts: your friends as a list with their card, rank and card name, and a green dot when they train. Requests and challenges to you are at the top', 'Venner ser ud som i tegningerne: dine venner som en liste med deres kort, rank og kortets navn, og en grøn prik, når de træner. Anmodninger og udfordringer til dig står øverst'],
     ['Find friends with + on Friends: search with their card and rank in the results, requests with their card, Trade cards and your friend code', 'Find venner med + på Venner: søgning med kort og rank i resultaterne, anmodninger med kortet, Byt kort og din vennekode'],
