@@ -4478,6 +4478,9 @@ html[data-theme="light"] .b2glow::before{opacity:.55}
 .home .home-bar .bellbtn .dot{top:8px;right:9px}
 /* the next workout: the one panel with the coloured rim. The border box is the rim, so the padding is 1.5 px less */
 .home .hero.ticket{background:var(--pnlhi);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;padding:14.5px 16.5px}
+/* a plain panel as in the draft: no ticket notches cutting through the coloured rim, a thin line instead of the tear */
+.home .hero.ticket .tear::before,.home .hero.ticket .tear::after{display:none}
+.home .hero.ticket .tear{border-top:1px solid var(--line)}
 .home .hero .splitbtn{background:none;box-shadow:none}
 /* a pause, your weight, your goals: calm panels */
 .home :is(.pausecard,.weighline,.tgoal:not(.add)){background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
@@ -4489,7 +4492,7 @@ html[data-theme="light"] .b2glow::before{opacity:.55}
 .home .tgoal.add{background:none;border:1.5px dashed var(--dash);border-radius:26px;box-shadow:none;padding:12.5px 14.5px}
 .home .tgoal.add .muted{color:var(--muted);font-weight:400}
 /* the year (week, month) row on the card's colours: its × is a dark round button, and the text stops before it */
-.home .recaprow .rcmain{padding-right:56px}
+.home .recaprow .rcmain{padding-right:66px} /* the count and its chevron end well before the × */
 .home .recaprow .rcx{border-radius:22px;background:rgba(0,0,0,.6);color:#fff}
 /* the streak and Member since sheets: a light panel on the glass */
 .sheet :is(#streakSheet,#sinceSheet){background:var(--pnlf) padding-box,var(--rimn) border-box;border:1.5px solid transparent;border-radius:24px;box-shadow:var(--pnlsh)}
@@ -4665,7 +4668,9 @@ html[data-theme="light"] .wk-top{background:#F4F4F7}
 .wkx .wk-more{width:44px;height:44px;margin:0 -12px 0 0;color:var(--fg)}
 .wkx .exrank .krank{height:28px;padding:0 11px 0 4px;border-radius:14px;font-size:13px;font-weight:700;gap:5px}
 .wkx .exmleg{font-size:15px;gap:5px}
-.wkx .in-card .exfig .bodymap{width:48px}
+.wkx .in-card .exfig .bodymap{width:56px}
+/* as in the draft: the muscles named on the left, the figure on the right */
+.wkx .eximg-fig.in-card{flex-direction:row-reverse;justify-content:space-between}
 .wkx .exhow>.x{color:var(--muted)}
 /* the sets: plain numbers as in the draft, the set you do next a size bigger; a suggestion stays muted until it is yours */
 .wkx .set-grid{grid-template-columns:30px minmax(0,1fr) 80px 56px 52px;height:56px;min-height:56px;padding:0;font-size:16px} /* every set row is 56 px, the next set too: ticking a set moves nothing */
@@ -4766,7 +4771,8 @@ html[data-theme="light"] #restfull{--rfa:#FFC48F;--rfb:#FF9A52;background:linear
 #app:has(.wk-body)~#modal .sheet .list .row.danger{color:#FF7B7F}
 html[data-theme="light"] #app:has(.wk-body)~#modal .sheet .list .row.danger{color:#C62F36}
 #modal .sheet:has(>.list [data-act="swapOpen"]){position:relative}
-#modal .sheet:has(>.list [data-act="swapOpen"])::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:var(--rimhi);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
+#modal .sheet:has(>.list [data-act="swapOpen"]){border-color:transparent} /* the coloured rim lies inside the sheet: a sheet scrolls, so a rim outside its edge was cut off */
+#modal .sheet:has(>.list [data-act="swapOpen"])::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--rimhi);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
 /* ---- end b2:workout ---- */
 /* ---- b2:finish (screen styles for this area go right under this line) ---- */
 /* the finish screens (B2-Fin1 to Fin7): black (light: the page grey), tiles and rows are panels, tracks are the B2 track, new records in blue */
@@ -4784,6 +4790,10 @@ html .fftiles .pr b,html:not([data-theme="light"]) .fftiles .pr b{color:var(--pr
 .sumv .prline#goalHit{background:var(--ctl);box-shadow:var(--ctlsh);border-radius:21px}
 #app .sumv #sumGoals{background:var(--pnlhi);border-radius:26px} /* #app: the shared panel rule has ids inside :is() */
 .sumv .sumcard{border-radius:26px}
+/* the exercises, the Cardio row and the other lists sit on panels */
+#app .sumv>section.list{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;padding:6px 16px}
+#app .sumv>section.list>.label{margin-top:8px}
+#app .sumv>section.list>.row:last-child{border-bottom:0}
 .sumv #sumMuscles .bmwrap{background:none;border:0;box-shadow:none;padding:4px 0}
 .sumv .sgsegs i,.sumv .scbar,.sumv #sumMuscles .rrbar{background:var(--trk)}
 .sumv .sgsegs i.on{background:var(--fg)}
@@ -4921,6 +4931,8 @@ html[data-theme="light"] #badgesPage .kbcc:not(.off) .kbcard:is(.kc1,.kc10,.kc11
 .achsheet .achser button[aria-current="true"]{box-shadow:0 0 0 2px var(--fg)}
 .achsheet .achdesc{color:var(--fg);opacity:.86}
 .achsheet #badgePin{height:56px;border-radius:28px;font-size:17px;font-weight:700}
+/* Achievements: the cards that spin in (scale 1.6) never make the page scroll sideways */
+#badgesPage{overflow-x:clip}
 /* ---- end b2:arena ---- */
 /* ---- b2:friends (screen styles for this area go right under this line) ---- */
 /* B2 friends: Friends, Find friends, a friend's page, the feed, Challenge a friend, a duel and its end, the friend sheets, training together.
@@ -5072,6 +5084,11 @@ html[data-theme="light"] #duelResult .glassbtn{color:var(--fg)!important;backgro
 /* training together, on top of a workout: a panel */
 .wk-body section.wktog{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px;padding:14px 16px}
 .wktog .iconbtn{background:var(--ctl);box-shadow:var(--ctlsh);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex:none}
+/* a duel row: the subtitle wraps instead of running under the score */
+.frv2 .frrow[data-act="openDuel"] .arfm>span{display:block;white-space:normal;overflow:visible}
+.frv2 .frrow[data-act="openDuel"] .arfr{margin-left:8px}
+/* a friend's page: Training now is a control under the card, readable in both themes, never on the card's edge */
+.kpub>.frlive{position:static;display:inline-flex;margin-top:12px;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg);-webkit-backdrop-filter:none;backdrop-filter:none}
 /* ---- end b2:friends ---- */
 /* ---- b2:profile (screen styles for this area go right under this line) ---- */
 /* Profile in B2 (0.79): the same card, showcase and tags, with raised glass controls and calm panels. The Analysis tab is not styled here */
@@ -5163,6 +5180,8 @@ html:not([data-theme="light"]) .kbd .wchips{box-shadow:var(--ctlsh)}
 .kbd .kbphotos .pthumb{border-radius:26px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
 .kbd .kbnoph{border-radius:26px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
 .kbd .kbtake{border-color:var(--dash)}
+/* the member card's streak flame and "wk" are cream on every dark card design; Mirror and Mother of pearl keep their dark ink, cream would vanish on them */
+:is(.kc,.kmini,.kset):not(.kc8):not(.kc9){--cstr:#FFF1C9}
 /* ---- end b2:profile ---- */
 /* ---- b2:analysis (screen styles for this area go right under this line) ---- */
 /* Analysis (Profile › Analysis): calm panels, the week grid is the one panel with the coloured rim, raised controls */
@@ -5344,6 +5363,8 @@ html:not([data-theme="light"]) .sx .sxbtn.line{border-color:transparent}
 #privacyPolicy .pp .row:last-child{border-bottom:0}
 /* help: the sheet keeps its glass; the two buttons under the questions are calm panels */
 .helpsheet .btn.ghost{height:56px;border-radius:28px;font-size:17px;font-weight:700}
+/* a sheet or the side menu opened by a tap: no square focus ring on its first row (a keyboard still shows it) */
+html[data-ptr] :is(.sheet,#side) :focus-visible{outline:none}
 /* the ? in Settings and its pages: a raised round control, 44 px, flush with the edge, as on Today */
 .sx .sxnav .sxact>.helpbtn.hbtop{width:44px;height:44px;min-width:44px;min-height:44px;margin:0!important;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg)}
 /* ---- end b2:menu ---- */
@@ -6952,6 +6973,9 @@ function rangeShort(per, r) {
 }
 // swipe the week row to the side and it goes, like tapping ×
 let rcSwipe = null;
+// 0.79: a sheet or the side menu opened by a tap puts focus on its first row without the square focus ring; with a keyboard the ring shows as before
+document.addEventListener('pointerdown', () => document.documentElement.setAttribute('data-ptr', ''), true);
+document.addEventListener('keydown', (e) => { if (!(e.target.matches && e.target.matches('input,textarea,select'))) document.documentElement.removeAttribute('data-ptr'); }, true);
 document.addEventListener('pointerdown', (e) => { const el = e.target.closest && e.target.closest('#recapCard'); rcSwipe = el ? { el, x: e.clientX, y: e.clientY, dx: 0, on: false } : null; });
 document.addEventListener('pointermove', (e) => {
   const S = rcSwipe; if (!S) return; const dx = e.clientX - S.x, dy = e.clientY - S.y;
@@ -10578,7 +10602,7 @@ function vSummary() {
   // the card turns over after a moment: the streak on the front ticks up, then the new punch lands on the back
   const sumCard = `<div class="kflip sumflip" id="sumCard"><button class="kflipin sumturn${intro ? ' wait' : ''}" data-act="sumCardAgain" aria-label="${esc(L(`Card ${c.n}. Streak ${fmtStreak(S.streak)}, workout ${n} punched, ${c.done} of ${c.size}. Tap to see it again`, `Kort ${c.n}. Streak ${fmtStreakL(S.streak)}, træning ${n} klippet, ${c.done} af ${c.size}. Tryk for at se det igen`))}">
       <span class="kc kc${c.n} kface"><span class="kin">${cardFrontInner(c, { workouts: n, streakHtml: `<span class="kcnt3"><span class="o">${before}</span><span class="n" id="sumStreakN">${S.streak.n}</span></span><span>${S.streak.per === 'week' ? L('wk', 'u') : L('mo', 'md')}</span>` })}</span></span>
-      <span class="kc kc${c.n} kface kbk kback"><span class="kin">${cardBackInner(c, { noQr: true, big: true, pop: S.punch !== false, ring: true, badge: S.punch === false ? '' : `<span class="kupd">${L('Card updated', 'Kort opdateret')}</span>`, countHtml: `<b><span class="kcnt3 p"><span class="o">${Math.max(0, c.done - (S.punch === false ? 0 : 1))}</span><span class="n">${c.done}</span></span> ${L('of', 'af')} ${c.size}</b> – ${esc(c.n < TOP_CARD ? L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to ${cardName(c.n + 1)}`, `${c.left} klip til ${cardName(c.n + 1)}`) : nextCardText(c))}` })}</span></span></button></div>`;
+      <span class="kc kc${c.n} kface kbk kback"><span class="kin">${cardBackInner(c, { noQr: true, big: true, pop: S.punch !== false, ring: true, badge: S.punch === false ? '' : `<span class="kupd">${L('Card updated', 'Kort opdateret')}</span>`, countHtml: `<b><span class="kcnt3 p"><span class="o">${Math.max(0, c.done - (S.punch === false ? 0 : 1))}</span><span class="n">${c.done}</span></span> ${L('of', 'af')} ${c.size}</b>, ${esc(c.n < TOP_CARD ? L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to ${cardName(c.n + 1)}`, `${c.left} klip til ${cardName(c.n + 1)}`) : nextCardText(c))}` })}</span></span></button></div>`;
   // as AppD4Summary: the dots all filled, Workout complete, three numbers, the card, the exercises; everything else follows below
   return `${intro ? finFxHtml(S) : ''}
   <main class="screen sumv${intro ? ' sumhold' : ''}">
@@ -12409,9 +12433,9 @@ function arRankRowB2(r) {
 }
 // 0.79: a PR entered by hand for a ranked lift (kg and reps, a date if you like). It counts for your rank like a logged best set, and is marked by hand wherever it shows
 const mprSet = (p) => (RANK_STD[p.exId] && RANK_STD[p.exId].bw ? (p.kg > 0 ? `+${fmtNum(p.kg)} kg × ${p.reps}` : `BW × ${p.reps}`) : `${fmtNum(p.kg)} kg × ${p.reps}`);
-function manualPRsHtml() {
+function manualPRsHtml(ready = true) { // 0.79: shown also before weight and sex are set, so you can add your PRs from the start
   const P = (state.manualPRs || []).slice().sort((a, b) => b.t - a.t);
-  return `<section class="arrl" id="manualPRs"><div class="arh2row"><h2 class="arh2">${L('PRs entered by hand', 'PR indtastet manuelt')}</h2></div><div class="arrkp">
+  return `<section class="arrl" id="manualPRs"><div class="arh2row"><h2 class="arh2">${L('PRs entered by hand', 'PR indtastet manuelt')}</h2></div>${ready ? '' : `<p class="arsub" id="manualPRWait">${L('They count for your rank once your weight and sex are set.', 'De tæller for din rank, så snart din vægt og dit køn er sat.')}</p>`}<div class="arrkp">
     ${P.map((p) => `<button class="row armpr" data-act="manualPR" data-id="${esc(p.id)}"><span><span class="row-main" style="display:block">${esc(exName(p.exId))}</span><span class="sub">${esc(mprSet(p))} · ${new Date(p.t).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: 'numeric' })} · ${L('by hand', 'manuelt')}</span></span><span class="archv" aria-hidden="true">${arChevR()}</span></button>`).join('')}
     <button class="row armpradd" id="manualPRAdd" data-act="manualPR"><span><span class="row-main" style="display:block">${L('Add a PR by hand', 'Tilføj en PR manuelt')}</span><span class="sub">${L('Your best set, also without a logged workout', 'Dit bedste sæt, også uden en logget træning')}</span></span><span class="pos small">${L('Add', 'Tilføj')}</span></button></div></section>`;
 }
@@ -12439,7 +12463,7 @@ function vRanks() { // 0.79 (B2): the tiers in the teal panel with the light of 
     <div class="artiers b2ar" role="img" aria-label="Iron, Bronze, Silver, Gold, Platinum, Diamond, Master">${TIERS.map((t, i) => `<span${i === mine ? ' class="mine"' : ''}>${rankEmblem({ t: i, div: 3 }, 40)}<i style="color:${tierInk(i)}">${t.name}</i></span>`).join('')}</div></div>
     ${ready ? `<section class="list arrl" id="rankList"><div class="arh2row"><h2 class="arh2">${L('Your lifts', 'Dine løft')}</h2><span class="arrkc">${L(`${done.length} ranked`, `${done.length} rankede`)}</span></div><div class="arrkp">${[...done, ...todo].map(arRankRowB2).join('')}</div></section>`
     : `<section class="list arrl arlist"><h2 class="arh2">${L('Your lifts', 'Dine løft')}</h2><div class="arrkp">${rankBodyRow()}</div></section>`}
-    ${ready ? manualPRsHtml() : ''}
+    ${manualPRsHtml(ready)}
     <div class="arhowp"><button class="arhow" data-act="ranksHow" aria-expanded="${!!ui.ranksHow}"${ui.ranksHow ? ' aria-controls="ranksHow"' : ''}>${info}<span>${L('How ranks work', 'Sådan virker ranks')}</span><span class="archv" aria-hidden="true">${arChevR()}</span></button>
     ${ui.ranksHow ? `<section class="arhowtxt" id="ranksHow">
       <p>${L('Each lift is ranked from your best set in the last 12 months: your estimated 1RM compared with your bodyweight that day. Sets of up to 15 reps count (25 for pull-ups and dips, where your bodyweight counts as part of the load, and 20 for lateral raises, where the weight of one dumbbell counts). Lighter and heavier lifters are scaled so they compare fairly. Every tier has three steps, and 3 is the best. Your overall rank is the average of your ranked lifts, from three lifts up.',
@@ -12529,7 +12553,7 @@ function recapCard(d) {
   const c = at.n === cur.n && at.stars === cur.stars ? cur : cardInfo(wend);
   const fresh = []; for (let g = wend - n; g < wend; g++) { if (g < 0) continue; const o = cardOf(g + 1); if (o.n === c.n && o.stars === c.stars && o.done > 0) fresh.push(o.done - 1); }
   const next = c.n < TOP_CARD ? cardName(c.n + 1) : L('the next star', 'næste stjerne');
-  const cnt = `<b>${c.done} ${L('of', 'af')} ${c.size}</b> – ${L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to ${next}`, `${c.left} klip til ${next}`)}`;
+  const cnt = `<b>${c.done} ${L('of', 'af')} ${c.size}</b>, ${L(`${c.left} ${c.left === 1 ? 'punch' : 'punches'} to ${next}`, `${c.left} klip til ${next}`)}`;
   let j = 0;
   const html = cardBack(c, { noQr: true, ring: true, big: true, cls: 'rkc', countHtml: cnt }).replace(/<i class="on[^"]*"><\/i>|<i><\/i>/g, (m) => { const q = fresh.indexOf(j++); return q < 0 ? m : `<i class="on rnew" style="--k:${(q * Math.min(1, 8 / Math.max(1, fresh.length))).toFixed(2)}"></i>`; });
   return { html, k: fresh.length, c };
