@@ -4486,6 +4486,136 @@ html[data-theme="light"] .b2glow::before{opacity:.55}
 /* ---- b2:analysis (screen styles for this area go right under this line) ---- */
 /* ---- end b2:analysis ---- */
 /* ---- b2:menu (screen styles for this area go right under this line) ---- */
+/* the side menu (B2): a floating glass panel with the coloured rim, one calm list inside. Notifications are only behind the bell */
+#sideWrap #side{top:10px;bottom:10px;left:calc(max(0px,calc(50% - 215px)) + 10px);width:min(336px,calc(100vw - 64px));box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 30px) 18px calc(env(safe-area-inset-bottom) + 12px);border:0;border-radius:46px;
+  background:linear-gradient(180deg,rgba(58,58,62,.8),rgba(26,26,29,.88));box-shadow:0 18px 50px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);--dl:rgba(255,255,255,.12)}
+#sideWrap #side::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:var(--rimhi);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html[data-theme="light"] #sideWrap #side{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(246,246,249,.94));box-shadow:0 18px 50px rgba(0,0,0,.16);--dl:rgba(0,0,0,.09)}
+#sideWrap .sidescrim{background:rgba(0,0,0,.5)}
+html[data-theme="light"] #sideWrap .sidescrim{background:rgba(0,0,0,.28)}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){#sideWrap #side{background:#1C1C1E}html[data-theme="light"] #sideWrap #side{background:#FFFFFF}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){#sideWrap #side{background:#1C1C1E;-webkit-backdrop-filter:none;backdrop-filter:none}html[data-theme="light"] #sideWrap #side{background:#FFFFFF}}
+#side .sm-head{min-height:66px;padding:0;gap:13px;border-radius:18px}
+#side .sm-head .sidebtn{width:46px;height:46px;border-radius:23px;background:rgba(255,255,255,.14);box-shadow:none;font-size:19px;font-weight:700}
+html[data-theme="light"] #side .sm-head .sidebtn{background:rgba(0,0,0,.11)}
+#side .sm-head .sm-nm{font-size:17px;font-weight:600;line-height:22px}
+#side .sm-head .sm-hd{font-size:14px;line-height:18px;color:var(--muted);margin:0}
+#side .sm-chev{color:var(--muted)}
+#side .sm-card{background:none;border-radius:0;overflow:visible}
+#side .sm-card + .sm-card{margin-top:0}
+#side .sm-first{margin-top:14px}
+#side .sm-shero{padding:0 0 14px;gap:14px}
+#side .sm-num{font-size:46px;line-height:46px;font-weight:750;letter-spacing:-.04em}
+#side .sm-unit{font-size:15px;color:var(--muted)}
+#side .sm-sub{font-size:15px;line-height:20px;color:var(--muted);margin-top:0}
+#side .sm-row{min-height:62px;padding:8px 0;gap:13px;border-top:0;border-bottom:1px solid var(--dl)}
+#side .sm-shero + .sm-row{border-top:1px solid var(--dl)}
+#side .sm-row .sm-t b{font-size:17px;line-height:22px;font-weight:600}
+#side .sm-row .sm-t span{font-size:14px;line-height:18px;color:var(--muted);margin-top:0}
+#side .sm-gn{font-size:16px;font-weight:700}
+#side .sm-dots i:not(.sm-on){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.38)}
+html[data-theme="light"] #side .sm-dots i:not(.sm-on){box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.25)}
+#side .sm-prn{font-size:16px;font-weight:700;min-width:0}
+#side .sm-ficon{width:34px}
+#side .sm-rank{padding:12px 0 14px}
+#side .sm-rtop{gap:13px}
+#side .sm-rtop .sm-t b{font-size:17px;line-height:22px;font-weight:600}
+#side .sm-rtop .sm-t span{font-size:14px;line-height:18px;color:var(--muted);margin-top:0}
+#side .sm-rbar{margin:10px 0 0 47px;background:var(--trk)}
+#side .sm-rcap{margin:6px 0 0 47px;font-size:14px;color:var(--muted)}
+#side .sm-lab,.sidewrap .side .sm-lab{margin:22px 0 4px;font-size:15px;color:var(--muted)}
+#side .sm-rc{height:auto;min-height:50px;padding:0;gap:13px;border-top:0;border-bottom:1px solid var(--dl)}
+#side .sm-rc:last-child{border-bottom:0}
+#side .sm-rc .sm-l{font-size:17px;font-weight:600}
+#side .sm-rc .sm-v{font-size:16px;color:var(--muted)}
+#side .sm-rc .sm-v b{font-weight:700}
+#side .sm-foot{padding-top:16px}
+#side .sm-frow{height:50px;padding:0;gap:13px;font-size:17px;font-weight:600;border-radius:14px}
+#side .sm-frow svg{color:var(--fg);width:22px;height:22px}
+/* the bell's inbox (B2): the newest group in the panel with the coloured rim, the rest under their headings in calm panels */
+.notesscr .nbar .back,.sx .sxnav .back{height:44px;min-height:44px;margin:0 0 0 -6px;padding:0 17px 0 11px;gap:4px;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);font-size:16px;font-weight:600;color:var(--fg);min-width:0}
+.notesscr .nbar .back svg,.sx .sxnav .back svg{width:24px;height:24px;flex:none}
+.notesscr .nbar .back span,.sx .sxnav .back span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx .sxact .helpbtn,.sx .sxnav .sxact>.helpbtn.hbtop{width:44px;height:44px;margin-right:0!important;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg)}
+.notesscr .nbar .link-muted{color:var(--muted)}
+.notesscr h1.title{margin:20px 0 0;font-size:36px;line-height:40px;font-weight:750;letter-spacing:-.025em}
+.notesscr .nh{margin:26px 0 12px;font-size:22px;line-height:26px;font-weight:700;letter-spacing:-.02em;color:var(--fg)}
+.notesscr .nh.first{margin-top:22px}
+.notesscr .ngroup{padding:2px 18px;border-radius:30px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.notesscr .ngroup.b2hi{border-radius:32px}
+.notesscr .note{align-items:center;gap:13px;min-height:66px;padding:10px 0;border-bottom:1px solid var(--sxdl)}
+.notesscr .note:last-child{border-bottom:0}
+.notesscr .note .ic{width:38px;height:38px;background:rgba(255,255,255,.1);box-shadow:none;position:relative}
+html[data-theme="light"] .notesscr .note .ic{background:rgba(0,0,0,.06)}
+.notesscr .note .ic svg{width:19px;height:19px}
+.notesscr .note.new .ic::after{content:"";position:absolute;top:0;right:0;width:9px;height:9px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 2px #000}
+html[data-theme="light"] .notesscr .note.new .ic::after{box-shadow:0 0 0 2px #fff}
+.notesscr .note .ic.iccard{width:38px;height:24px;background:none}
+.notesscr .note .ic.iccard::after{top:-4px;right:-4px}
+.notesscr .nbody{gap:0}
+.notesscr .note .tt{display:block;font-size:17px;line-height:22px;font-weight:600;color:var(--fg)}
+.notesscr .nsub{display:block;font-size:14px;line-height:18px;color:var(--muted)}
+.notesscr .note .bd,.notesscr .note .tm{font-size:14px;line-height:18px;color:var(--muted);margin:0}
+.notesscr .nchev{flex:none;display:flex;color:var(--muted)}
+.notesscr .nans{flex:none;font-size:16px;font-weight:700;color:var(--fg)}
+.notesscr .nfoot{margin-top:16px;font-size:15px;line-height:20px;color:var(--muted)}
+.notesscr #notesEmpty{margin-top:18px}
+/* Settings and its screens (B2): a pill back, panels with a thin rim, the first panel on a screen with the coloured rim */
+.screen.sx,.notesscr{--sxdl:rgba(255,255,255,.12);--sxm:var(--muted)}
+html[data-theme="light"] :is(.screen.sx,.notesscr){--sxdl:rgba(0,0,0,.09);--sxm:var(--muted);--sxred:#C4302B}
+html:not([data-theme="light"]) .screen.sx{--sxred:#F07174}
+.sx .sxg{padding:0 16px;border-radius:26px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.sx > .sxg:not(.sxg ~ .sxg),#dataSettings>.sxtk,.sx > .sxcl,#privacyPolicy>.pp:first-of-type{background:var(--pnlhi)}
+#settings > .sxg:not(.sxg ~ .sxg){background:var(--pnl)}
+.sx .sxr{border-bottom-color:var(--sxdl)}
+.sx .sxi{width:24px;height:24px;border-radius:0;background:none}
+.sx .sxi svg{width:21px;height:21px}
+.sx .sxtest{background:var(--ctl);box-shadow:var(--ctlsh)}
+.sx .sxdel{color:var(--sxred)}
+/* Settings itself, the notifications and the inbox: larger rows and headings, as in their drafts */
+#settings .sxt,#setNotifyPage .sxt{margin-top:20px;font-size:36px;line-height:40px;font-weight:750;letter-spacing:-.025em}
+:is(#settings,#setNotifyPage) .sxh{margin:22px 0 12px;font-size:22px;line-height:26px;font-weight:700;letter-spacing:-.02em;color:var(--fg)}
+:is(#settings,#setNotifyPage) .sxt+.sxh{margin-top:20px}
+:is(#settings,#setNotifyPage) .sxg{padding:2px 18px;border-radius:30px}
+:is(#settings,#setNotifyPage) .sxr{min-height:32px;gap:13px}
+:is(#settings,#setNotifyPage) .sxr.two{min-height:45px;padding:8px 0}
+:is(#settings,#setNotifyPage) .sxl>b{font-size:17px;line-height:22px}
+:is(#settings,#setNotifyPage) .sxl>.sub{font-size:14px;line-height:18px}
+:is(#settings,#setNotifyPage) .sxv{font-size:16px}
+#settings #setAccRow{margin-top:18px}
+#settings #setCard{margin:0;border-radius:28px;background:var(--pnlhi);border:var(--pnlb);box-shadow:var(--pnlsh);background-blend-mode:normal;--cfg:var(--fg);--csub:var(--muted);color:var(--fg)}
+#settings #setCard .kin2{min-height:72px;box-sizing:border-box;padding:8px 18px;gap:13px}
+#settings #setCard .ksett b{font-size:17px;line-height:22px;font-weight:600;color:var(--fg)}
+#settings #setCard .ksett>span{font-size:14px;line-height:18px;color:var(--muted)}
+#settings #setCard>.kin2>svg{color:var(--muted)}
+#settings #setCard .kmini.big{width:60px;height:38px;border-radius:8px}
+/* the screens under Settings */
+.sx .sxtk{border-radius:26px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+#dataSettings>.sxtk{background:var(--pnlhi)}
+.sx .sxtkn{background:var(--b2bg)}
+.sx .sxtkl{border-top-color:var(--b2bg)}
+html[data-theme="light"] .sx .sxtkn{background:#EEEEF2}html[data-theme="light"] .sx .sxtkl{border-top-color:#E2E2E8}
+html[data-theme="light"] .sx .sxtki{background:#F1F1F5}
+.sx .sxtkp{color:var(--muted)}
+.sx .sxg.sxstep{padding:12px 16px}
+.sx .sxstep .chip{box-shadow:none}
+html[data-theme="light"] .sx .sxstep .chip{background:var(--ctl);box-shadow:var(--ctlsh)}
+.sx .sxchips .chip{background:var(--ctl);box-shadow:var(--ctlsh)}
+.sx .sxchips .chip.on{background:var(--fg);color:var(--on-fg);box-shadow:none}
+.sx .sxtext{border-radius:22px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.sx .sxbtn.line,html:not([data-theme="light"]) .sx .sxbtn.line{border:1px solid var(--sxdl);background:var(--ctl);box-shadow:var(--ctlsh)}
+html:not([data-theme="light"]) .sx .sxbtn.line{border-color:transparent}
+/* the changelog and the privacy policy: their lists sit in panels (the policy text is untouched) */
+.sx .sxcl{margin-top:16px;padding:0 18px;border-radius:26px;border:var(--pnlb);box-shadow:var(--pnlsh)}
+.sx .clrow{border-bottom-color:var(--sxdl)}
+.sx .clrow:last-child{border-bottom:0}
+#privacyPolicy .pp{padding:14px 18px 4px;border-radius:26px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+#privacyPolicy .pp:first-of-type{background:var(--pnlhi)}
+#privacyPolicy .pp .label{color:var(--muted)}
+#privacyPolicy .pp .row{border-color:var(--sxdl)}
+#privacyPolicy .pp .row:last-child{border-bottom:0}
+/* help: the sheet keeps its glass; the two buttons under the questions are calm panels */
+.helpsheet .btn.ghost{height:56px;border-radius:28px;font-size:17px;font-weight:700}
 /* ---- end b2:menu ---- */
 /* ---- b2:onboarding (screen styles for this area go right under this line) ---- */
 /* ---- end b2:onboarding ---- */
@@ -6133,7 +6263,7 @@ function todayGoalsHtml() {
     return `<button class="tgoal" data-act="editGoal2" data-id="${esc(g.id)}"><span class="tgn">${esc(goalTitle(g))}</span><b>${Math.round(pc * 100)}%</b><span class="grbar" aria-hidden="true"><i style="width:${(pc * 100).toFixed(1)}%"></i></span></button>`; }).join('')}</section>`;
 }
 /* the side menu on Today: your streak, goal, rank and recaps, out of the way until you want them */
-const sideBtnHtml = (n) => `<button class="sidebtn" id="sideBtn" data-act="openSide" aria-haspopup="dialog" aria-expanded="${!!ui.side}" aria-controls="side" aria-label="${L('Menu: streak, rank and recaps', 'Menu: streak, rank og opsummeringer')}">${svg('<path d="M4 7h16M4 12h16M4 17h10"/>', 22, 2)}${n ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`;
+const sideBtnHtml = () => `<button class="sidebtn" id="sideBtn" data-act="openSide" aria-haspopup="dialog" aria-expanded="${!!ui.side}" aria-controls="side" aria-label="${L('Menu: streak, rank and recaps', 'Menu: streak, rank og opsummeringer')}">${svg('<path d="M4 7h16M4 12h16M4 17h10"/>', 22, 2)}</button>`; // 0.79: no notification dot on the menu: notifications are only behind the bell
 // 0.62: records burn blue: the PR streak and new records get a blue flame, the weekly streak keeps its orange one
 const prFlame = (on, h = 18) => `<svg class="sflame prfl" width="${Math.round(h * 0.8)}" height="${h}" viewBox="0 0 64 80" aria-hidden="true"><path d="${FLAME_OUT}" fill="${on ? 'var(--prfl)' : '#3A3A3C'}"/><path d="${FLAME_IN}" fill="#FFF" fill-opacity="${on ? 0.45 : 0.1}"/></svg>`;
 const smallFlame = (on, h = 18) => `<svg class="sflame" width="${Math.round(h * 0.8)}" height="${h}" viewBox="0 0 64 80" aria-hidden="true"><path d="${FLAME_OUT}" fill="${on ? 'var(--streak)' : '#3A3A3C'}"/><path d="${FLAME_IN}" fill="#FFF" fill-opacity="${on ? 0.45 : 0.1}"/></svg>`;
@@ -6199,8 +6329,8 @@ function sideHtml() {
         ${sidePrHtml()}
       </section>
       <button class="sm-card sm-rank" id="rankCorner" data-act="sideGo" data-to="openRanks" aria-label="${r ? L('Your rank: ', 'Din rank: ') + esc(rankName(r)) : L('Strength ranks', 'Styrke-ranks')}">
-        <span class="sm-rtop">${rankEmblem(r, 38)}<span class="sm-t"><b>${r ? esc(rankName(r)) : L('Unranked', 'Ingen rank endnu')}</b><span>${r ? L('Overall rank', 'Samlet rank') : L('Rank three lifts to get one', 'Få rank i tre løft')}</span></span><span class="sm-chev">${ICON.next}</span></span>
-        ${r ? `<span class="sm-rbar"><i style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(0)}%;background:${tierInk(r.t)}"></i></span><span class="sm-rcap">${r.nextRank ? L(`${Math.round(r.p * 100)}% to ${rankName(r.nextRank)}`, `${Math.round(r.p * 100)}% til ${rankName(r.nextRank)}`) : L('Top rank', 'Højeste rank')}</span>` : ''}
+        <span class="sm-rtop">${rankEmblem(r, 38)}<span class="sm-t"><b${r ? ` style="color:${tierInk(r.t)}"` : ''}>${r ? esc(rankName(r)) : L('Unranked', 'Ingen rank endnu')}</b><span>${r ? L('Overall rank', 'Samlet rank') : L('Rank three lifts to get one', 'Få rank i tre løft')}</span></span><span class="sm-chev">${ICON.next}</span></span>
+        ${r ? `<span class="sm-rbar"><i style="width:${(Math.max(0, Math.min(1, r.p)) * 100).toFixed(0)}%;background:${tierInk(r.t)}"></i></span><span class="sm-rcap">${r.nextRank ? L(`${Math.round(r.p * 100)}% to `, `${Math.round(r.p * 100)}% til `) + `<span style="color:${tierInk(r.nextRank.t)}">${esc(rankName(r.nextRank))}</span>` : L('Top rank', 'Højeste rank')}</span>` : ''}
       </button>
       <div class="sm-lab">${L('Recaps', 'Opsummeringer')}</div>
       <div class="sm-card" id="sideRecaps">${recapRowsHtml()}</div>
@@ -9839,7 +9969,7 @@ function phoneNotifyRow() {
   return `${sxH('On your phone', 'På din telefon')}${sxG(sxRow({ act: 'phoneNotify', id: 'phoneNotify', t: L('Phone notification settings', 'Telefonens notifikations&shy;indstillinger'), s: L('Whether KAJZEN may notify you', 'Om KAJZEN må sende dig notifikationer'), v }))}`;
 }
 function vSetNotify() { return setPage('setNotify', `${phoneNotifyRow()}${sxH('In the app', 'I appen')}${sxG(Object.entries(NOTE_KINDS).map(([k, v]) => sxRow({ t: DA() && v.da ? v.da[0] : v.name, s: DA() && v.da ? v.da[1] : v.desc, v: v.soon ? L('Soon', 'Snart') : null, sw: v.soon ? '' : switchHtml(notifyOn(k), 'toggleNotify" data-k="' + k, DA() && v.da ? v.da[0] : v.name) })).join(''), 'notifySettings')}
-    ${sxH('Before you train', 'Før du træner')}${sxG(sxRow({ act: 'openAn', attrs: ' data-s="patterns"', id: 'remindRow', t: L('Reminder in your calendar', 'Påmindelse i din kalender'), s: remindDays().length ? L('30 minutes before your usual time', '30 minutter før dit sædvanlige tidspunkt') : L('After 6 workouts over 2 weeks', 'Efter 6 træninger over 2 uger') }))}`); }
+    ${sxH('Before you train', 'Før du træner')}${sxG(sxRow({ act: 'openAn', attrs: ' data-s="patterns"', id: 'remindRow', t: L('Reminder in your calendar', 'Påmindelse i din kalender'), s: remindDays().length ? L('30 minutes before your usual time', '30 minutter før dit sædvanlige tidspunkt') : L('After 6 workouts over 2 weeks', 'Efter 6 træninger over 2 uger') }))}`, 'setNotifyPage'); }
 function vSetData() {
   const n = state.lib.filter((x) => x.custom && !x.hidden).length;
   return setPage('setData', `<div id="dataSettings"><button class="sxtk" data-act="importClick" id="importTicket">      <span class="sxtkh"><span class="sxtki">${svg('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>', 22, 1.8)}</span><span class="sxtkt"><b>${L('Import from Hevy or Strong', 'Importér fra Hevy eller Strong')}</b><span>${L('Your history, your split and your punches', 'Din historik, dit split og dine klip')}</span></span></span>
@@ -11104,6 +11234,7 @@ const NOTE_KINDS = {
   badges: { name: 'Achievements', desc: 'New achievements', da: ['Præstationer', 'Nye præstationer'] },
   goals: { name: 'Goals', desc: 'Weekly progress, and when you reach a goal', da: ['Mål', 'Ugentlig status, og når du når et mål'] },
   friends: { name: 'Friends’ workouts', desc: 'When a friend starts or finishes a workout', da: ['Venners træninger', 'Når en ven starter eller afslutter en træning'] },
+  reacts: { name: 'Reactions', desc: 'When friends react to your workouts. At most one every 3 hours, gathered in one', da: ['Reaktioner', 'Når venner reagerer på dine træninger. Højst én hver 3. time, samlet i én'] },
   requests: { name: 'Friend requests', desc: 'When someone wants to be your friend', da: ['Venneanmodninger', 'Når nogen vil være din ven'] },
   duels: { name: 'Duels', desc: 'A challenge to you, and when a friend says yes or no to yours', da: ['Dueller', 'En udfordring til dig, og når en ven siger ja eller nej til din'] }
 };
@@ -11114,6 +11245,37 @@ function pushNote(n) {
   state.notes.unshift({ id: uid(), t: Date.now(), ...n }); state.notes.length = Math.min(state.notes.length, 100);
 }
 const unreadNotes = () => state.notes.filter((n) => n.t > (state.notesSeen || 0)).length;
+/* 0.79: friends' reactions to your own workouts, gathered: at most one note every 3 hours ("Jonas and 2 others reacted to your workout").
+   It reads NET.data.reacted: [{ post, friend: { id, name }, key?, title? }], one row per friend who reacts to one of your posts now
+   (post: the feed item's id, key: the key you sent it with, "w" + workout id). Every (post, friend) pair is counted once, ever:
+   taking a reaction back and giving it again is no new reaction. Kept in the saved state (state.reacts):
+   seen { post: [friend ids] } (the last 300 posts), wait [the pairs not yet told], at (when the last note was made). */
+const REACT_GAP = 3 * 3600e3;
+function reactsState() { const r = state.reacts && typeof state.reacts === 'object' ? state.reacts : (state.reacts = { seen: null, wait: [], at: 0 }); if (!Array.isArray(r.wait)) r.wait = []; return r; }
+function reactNotes(d, now = Date.now()) {
+  const list = Array.isArray(d && d.reacted) ? d.reacted : null, r = reactsState(); let changed = false;
+  if (list) {
+    const first = !r.seen; if (first) r.seen = {};
+    list.forEach((x) => { const p = x && x.post != null ? String(x.post) : '', f = x && x.friend && x.friend.id != null ? String(x.friend.id) : ''; if (!p || !f) return;
+      const got = r.seen[p] || (r.seen[p] = []); if (got.includes(f)) return;
+      got.push(f); changed = true;
+      if (!first && notifyOn('reacts')) r.wait.push({ post: p, fid: f, name: fFirstName(x.friend), key: x.key ? String(x.key) : '', title: x.title ? String(x.title).slice(0, 80) : '' }); }); // the first look only learns what is there
+    const ks = Object.keys(r.seen); if (ks.length > 300) ks.slice(0, ks.length - 300).forEach((k) => delete r.seen[k]);
+  }
+  if (!notifyOn('reacts') && r.wait.length) { r.wait = []; changed = true; } // switched off: what waited is dropped, and stays counted
+  if (r.wait.length && now - (r.at || 0) >= REACT_GAP) { pushReactNote(r.wait, now); r.at = now; r.wait = []; changed = true; }
+  return changed;
+}
+const fFirstName = (f) => String((f && (f.name || f.user)) || L('A friend', 'En ven')).trim().split(/\s+/)[0].slice(0, 30);
+function pushReactNote(w, now) {
+  const names = [], ids = new Set(); w.forEach((x) => { if (!ids.has(x.fid)) { ids.add(x.fid); names.push(x.name); } });
+  const posts = [...new Set(w.map((x) => x.post))], many = posts.length > 1, more = names.length - 1;
+  const who = names.length === 1 ? names[0] : names.length === 2 ? L(`${names[0]} and ${names[1]}`, `${names[0]} og ${names[1]}`) : L(`${names[0]} and ${more} others`, `${names[0]} og ${more} andre`);
+  const titles = [...new Set(w.map((x) => x.title).filter(Boolean))];
+  const one = !many && w[0].key && /^w/.test(w[0].key) ? w[0].key.slice(1) : '', has = one && state.history.some((h) => h.id === one);
+  pushNote({ kind: 'reacts', key: 'react:' + now, title: L(`${who} reacted to your ${many ? 'workouts' : 'workout'}`, `${who} reagerede på ${many ? 'dine træninger' : 'din træning'}`),
+    body: titles.slice(0, 2).join(' · ') + (titles.length > 2 ? ' …' : ''), ...(has ? { act: 'openWorkout', id: one } : { act: 'tabFriends' }) });
+}
 function notesAfterWorkout(w, S) { // called once a workout is saved
   if (S.prs.length) pushNote({ kind: 'records', title: S.prs.length === 1 ? L('New record', 'Ny rekord') : L(`${S.prs.length} new records`, `${S.prs.length} nye rekorder`), body: S.prs.slice(0, 3).map((q) => `${q.name} ${fmtSet(q.set, q.exId)}`).join(' · '), act: 'openWorkout', id: w.id });
   if (S.rankUps && S.rankUps.length) pushNote({ kind: 'ranks', title: S.rankUps.length === 1 ? `${exName(S.rankUps[0].exId)}: ${rankName(S.rankUps[0].to)}` : L(`${S.rankUps.length} rank ups`, `${S.rankUps.length} nye ranks`), body: S.rankUps.slice(0, 3).map((u) => `${exName(u.exId)} ${u.from ? rankName(u.from) + ' → ' : ''}${rankName(u.to)}`).join(' · '), act: 'openRanks', rank: [...S.rankUps].sort((a, b) => rankLevel(b.to) - rankLevel(a.to))[0].to });
@@ -11147,6 +11309,7 @@ function checkNotes() { // the day-based ones; safe to call often, every note ha
   const last = H[H.length - 1];
   if (last && !state.active && !pz && !pausesIn(last.start, Date.now()).length) { const gap = Math.floor((startOfDay(Date.now()) - startOfDay(last.start)) / DAY); const nd = nextDay();
     if (gap >= 5) pushNote({ kind: 'streak', title: L(`${gap} days since your last workout`, `${gap} dage siden din seneste træning`), body: nd && nd.day && !nd.day.rest ? L(`${nd.day.name} is up next when you are ready.`, `${nd.day.name} er næste træning, når du er klar.`) : L('Your next workout is waiting.', 'Din næste træning venter.'), act: 'tabToday', key: 'break:' + last.id }); }
+  reactNotes(null); // friends' reactions that waited for the 3 hours to pass
 }
 const NOTE_ICON = {
   habit: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EDEDEB" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
@@ -11177,7 +11340,11 @@ const NOTE_IC = {
   quests: '<path d="M5 12.5 10 17l9-10"/>', goals: '<path d="M5 12.5 10 17l9-10"/>',
   recaps: '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   badges: '<rect x="4" y="4" width="16" height="16" rx="5"/><path d="m9 12 2 2 4-4"/>',
-  friends: '<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>'
+  friends: '<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>',
+  reacts: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-.5a6 6 0 0 1-4.7-2.3L3.4 14.6a1.5 1.5 0 0 1 2.3-1.9L8 15"/>',
+  requests: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c1-3.6 3.6-5.2 6.5-5.2s5.5 1.6 6.5 5.2"/><path d="M16 5.3a3.5 3.5 0 0 1 0 6.4M18 15.2c1.9.7 3.1 2.3 3.6 4.8"/>',
+  duels: '<path d="M6 4l12 16M18 4L6 20"/><path d="M4 16l4 4M20 16l-4 4"/>',
+  habit: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
 };
 function noteIcon(n) {
   if (n.card) return miniCard(n.card); // the card itself, 40 × 24
@@ -11186,17 +11353,16 @@ function noteIcon(n) {
   if (n.kind === 'streak') return `<svg width="16" height="20" viewBox="0 0 64 80" aria-hidden="true"><path d="M32 2c4 14 22 24 22 46a22 22 0 0 1-44 0c0-12 7-20 12-26 1 8 4 12 8 14-2-14 0-24 2-34z" fill="var(--streak)"/></svg>`;
   return svg(NOTE_IC[n.kind] || NOTE_IC.badges, 20, n.kind === 'quests' || n.kind === 'goals' ? 2.4 : 1.8);
 }
-function vNotes() {
+function vNotes() { // 0.79 (B2): the newest group in the panel with the coloured rim, the rest under their headings; title, then what and when
   const seen = ui.notesSeenBefore ?? state.notesSeen;
   const today = startOfDay(Date.now()); const groups = [[L('Today', 'I dag'), (n) => n.t >= today], [L('This week', 'Denne uge'), (n) => n.t < today && n.t >= today - 6 * DAY], [L('Earlier', 'Tidligere'), (n) => n.t < today - 6 * DAY]];
-  const tt = (x) => esc(x) + (/[.:!?]$/.test(x) ? '' : '.');
-  const row = (n) => `<button class="note${n.t > seen ? ' new' : ''}" data-act="noteTap" data-id="${n.id}"><span class="ic${n.card ? ' iccard' : ''}" aria-hidden="true">${noteIcon(n)}</span>
-    <span class="nbody"><span class="ntext"><b class="tt">${n.body ? tt(n.title) : esc(n.title)}</b>${n.body ? ` <span class="bd">${esc(n.body)}</span>` : ''}</span><span class="tm">${noteTime(n.t)}</span></span></button>`;
+  const row = (n) => `<button class="note${n.t > seen ? ' new' : ''}${n.act ? ' go' : ''}" data-act="noteTap" data-id="${n.id}"><span class="ic${n.card ? ' iccard' : ''}" aria-hidden="true">${noteIcon(n)}</span>
+    <span class="nbody"><b class="tt">${esc(n.title)}</b><span class="nsub">${n.body ? `<span class="bd">${esc(n.body)}</span><span class="nsep">, </span>` : ''}<span class="tm">${noteTime(n.t)}</span></span></span>${n.act === 'duelInvite' ? `<b class="nans">${L('Answer', 'Svar')}</b>` : ''}${n.act ? `<span class="nchev" aria-hidden="true">${SX_CH}</span>` : ''}</button>`;
   let first = true;
   return `<main class="screen notesscr"><div class="nbar">${backHtml(backLabel(L('Today', 'I dag')))}${state.notes.length ? `<button class="link-muted" data-act="clearNotes">${L('Clear all', 'Ryd alle')}</button>` : ''}</div>
     <h1 class="title">${L('Notifications', 'Notifikationer')}</h1>
-    ${state.notes.length ? groups.map(([l, f]) => { const ns = state.notes.filter(f); if (!ns.length) return ''; const h = `<h2 class="nh${first ? ' first' : ''}">${l}</h2>`; first = false; return `<section class="ngroup">${h}${ns.map(row).join('')}</section>`; }).join('')
-      : `<section class="card-s" id="notesEmpty" style="gap:8px"><h2 style="margin:0;font-size:18px">${L('Nothing yet', 'Intet endnu')}</h2><p class="muted" style="margin:0">${L('Records, rank ups, achievements and streak reminders show up here.', 'Rekorder, nye ranks, præstationer og streak-påmindelser kommer her.')}</p></section>`}
+    ${state.notes.length ? groups.map(([l, f]) => { const ns = state.notes.filter(f); if (!ns.length) return ''; const h = `<h2 class="nh${first ? ' first' : ''}">${l}</h2>`, hi = first; first = false; return `${h}<section class="ngroup${hi ? ' b2hi' : ''}" aria-label="${esc(l)}">${ns.map(row).join('')}</section>`; }).join('')
+      : `<section class="card-s b2hi" id="notesEmpty" style="gap:8px"><h2 style="margin:0;font-size:18px">${L('Nothing yet', 'Intet endnu')}</h2><p class="muted" style="margin:0">${L('Records, rank ups, achievements and streak reminders show up here.', 'Rekorder, nye ranks, præstationer og streak-påmindelser kommer her.')}</p></section>`}
     <p class="nfoot">${L('Your friends’ workouts are in the feed under Friends.', 'Dine venners træninger står i feedet under Venner.')}</p>
   </main>`;
 }
@@ -17209,7 +17375,7 @@ const Cloud = (() => {
     if (was) Object.entries(was).forEach(([id, p]) => { if (!seenNow[id] && p.s === 'invite' && p.by === 'me') { pushNote({ kind: 'duels', key: 'dno:' + id, title: L(`${p.f} said no to your challenge`, `${p.f} sagde nej til din udfordring`), body: L('Challenge someone else, or try again later', 'Udfordr en anden, eller prøv igen senere') }); n++; } });
     set({ feedSeen: Math.max(top, first ? now : 0), duelSeen: seenNow }); if (n) save();
   }
-  NET.sync = async () => { if (!NET.live) return; const d = await NET.send('GET', '/social'); if (d && typeof d === 'object') { Object.assign(NET.data, d); friendNotes(d); if (ui.screen !== 'workout' || !state.active) render(); } };
+  NET.sync = async () => { if (!NET.live) return; const d = await NET.send('GET', '/social'); if (d && typeof d === 'object') { Object.assign(NET.data, d); friendNotes(d); if (reactNotes(d)) save(); if (ui.screen !== 'workout' || !state.active) render(); } };
   // the search under Friends
   let searchT = null;
   INPUT.friendSearch = (el) => {

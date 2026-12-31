@@ -328,7 +328,7 @@ with sync_playwright() as p:
     page.locator("#sideBtn").click(); page.wait_for_timeout(450)
     check(page.locator("#side").is_visible() and page.locator("#sideBtn").get_attribute("aria-expanded") == "true", "tapping the menu button opens the side menu")
     sb = page.locator("#side").bounding_box()
-    check(sb["x"] <= 1 and sb["width"] > 250, f"it comes in from the left ({sb})")
+    check(sb["x"] <= 11 and sb["width"] > 250, f"it comes in from the left, 10 px from the edge as a floating panel (0.79) ({sb})")
     check(page.locator("#sideStreak .sm-shero .sm-num").inner_text() == str(n_st) and "Best" in page.locator("#sideStreak .sm-sub").inner_text() and "in a row" in page.locator("#sideStreak .sm-unit").inner_text(), "the menu shows your streak big, weeks in a row and your best")
     check(page.locator("#rankCorner .sm-rtop svg").count() == 2 and "rank" in page.locator("#rankCorner").get_attribute("aria-label").lower(), "and your rank")
     # 0.69: the calm list: no week bars and no Pause in the menu
