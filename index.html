@@ -5254,8 +5254,6 @@ html:not([data-theme="light"]) .kbd .wchips{box-shadow:var(--ctlsh)}
 .kbd .kbphotos .pthumb{border-radius:26px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
 .kbd .kbnoph{border-radius:26px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
 .kbd .kbtake{border-color:var(--dash)}
-/* the member card's streak flame and "wk" are cream on every dark card design; Mirror and Mother of pearl keep their dark ink, cream would vanish on them */
-:is(.kc,.kmini,.kset):not(.kc8):not(.kc9){--cstr:#FFF1C9}
 /* ---- end b2:profile ---- */
 /* ---- b2:analysis (screen styles for this area go right under this line) ---- */
 /* Analysis (Profile › Analysis): calm panels, the week grid is the one panel with the coloured rim, raised controls */
@@ -12973,7 +12971,7 @@ function vFriendPage(f, prof) {
   // your duel with them: the live one, else the one waiting, else the last one
   const D = (NET.data.duels || []).filter((d) => d.friend && d.friend.id === f.id && d.state !== 'no'), du = D.find((d) => d.state === 'live') || D.find((d) => d.state === 'invite') || D.find((d) => d.state === 'done');
   const duel = du ? (() => { const a = duelScore(duelMine(du), du), b = duelScore(duelTheirs(du), du), sc = du.kind === 'str' ? `${pctL(a)} : ${pctL(b)}` : `${a} : ${b}`;
-    return `<button class="frduel b2hi" id="friendDuel" data-act="${du.state === 'invite' && du.by === 'them' ? 'duelInvite' : 'openDuel'}" data-id="${esc(du.id)}"><span class="arfm"><b>${esc(L(`You against ${first}`, `Dig mod ${first}`))}</b><span>${esc(kindL(du))} · ${esc(du.state === 'done' ? L('Over', 'Slut') : du.state === 'invite' ? L('Waiting for a yes', 'Venter på et ja') : daysLeftL(du.end))}</span></span><b class="frdsc tnum">${esc(sc)}</b></button>`; })() : '';
+    return `<button class="frduel b2hi" id="friendDuel" ${du.state === 'invite' && du.by === 'them' ? 'data-act="duelInvite"' : 'data-act="openDuel"'} data-id="${esc(du.id)}"><span class="arfm"><b>${esc(L(`You against ${first}`, `Dig mod ${first}`))}</b><span>${esc(kindL(du))} · ${esc(du.state === 'done' ? L('Over', 'Slut') : du.state === 'invite' ? L('Waiting for a yes', 'Venter på et ja') : daysLeftL(du.end))}</span></span><b class="frdsc tnum">${esc(sc)}</b></button>`; })() : '';
   // their workouts: from the profile, else from the feed
   const feedW = (NET.data.feed || []).filter((q) => q.friend && q.friend.id === f.id).slice(0, 5);
   const recent = (v.recent || []).length ? v.recent.map((w) => `<div class="row"><span><span class="row-main" style="display:block">${esc(w.name)}</span><span class="sub">${esc(new Date(w.start).toLocaleDateString(LOC(), { weekday: 'short', day: 'numeric', month: 'short' }))}</span></span><span class="right">${fmtNum(w.n || 0)} ${L(w.n === 1 ? 'exercise' : 'exercises', w.n === 1 ? 'øvelse' : 'øvelser')}</span></div>`).join('')
