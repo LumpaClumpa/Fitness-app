@@ -1792,12 +1792,8 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading", name="Settings")).to_be_visible(); ok("gear opens Settings")
     check(page.locator("#setMain .setrow").count() == 5 and page.locator(".setrow").count() == 12 and page.locator("#setBody").count() == 1 and page.locator("#howCalcRow").count() == 1 and page.locator("#setAccRow #setCard").count() == 1 and page.locator('[data-act="toggleHealth"]').count() == 0, "Settings is a short list of 12 rows in three groups (0.62: Body added), under your card (account on it), each opening its own screen (0.42)")
     shot(page, "14c_settings")
-    mr = page.evaluate("""() => { const r = document.getElementById('setCard'), was = r.className, out = []; const lum = (c) => { const [a, b, d] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * a + 0.7152 * b + 0.0722 * d; };
-      const n = (c) => c.match(/[\\d.]+/g).slice(0, 3).map(Number), hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-      const top = { 7: '#f2b98f', 12: '#ffb35c', 15: '#ff6b85', 16: '#3fd0a2', 17: '#ff5fa2', 18: '#ffffff', 19: '#ffffff' }; // the brightest spot of each pattern
-      Object.entries(top).forEach(([k, c]) => { r.className = 'kset kc' + k; const s = getComputedStyle(r), sh = s.getPropertyValue('--ksh').trim(), f = n(getComputedStyle(r.querySelector('.ksett>span')).color); if (!sh || !s.backgroundBlendMode.startsWith('multiply')) { out.push([k, 'no shade']); return; }
-        const b = hex(c).map((v, i) => v * hex(sh)[i] / 255), q = (lum(f) + 0.05) / (lum(b) + 0.05); if (q < 4.5) out.push([k, q.toFixed(2)]); }); r.className = was; return out; }""")
-    check(mr == [], f"0.71: your name row on top of Settings can be read on the brightest cards too, 4.5:1 at the brightest spot ({mr})")
+    mr = page.evaluate("() => { const r = document.getElementById('setCard'), s = getComputedStyle(r); return { blend: s.backgroundBlendMode, panel: /gradient/.test(s.backgroundImage), mini: !!r.querySelector('.kmini') }; }")
+    check(not mr["blend"].startswith("multiply") and mr["panel"] and mr["mini"], f"0.79: your name row on top of Settings is a calm panel with your card small on it, so the text never sits on the card's pattern ({mr})")
     setgo(page, "setTraining"); expect(page.get_by_role("heading", name="Training")).to_be_visible()
     check(page.locator(".back").inner_text().strip() == "Settings", "a settings screen goes back to Settings")
     act(page, "toggleHealth"); check(st(page, "state.settings.health") is False, "Apple Health toggle")
