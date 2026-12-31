@@ -195,9 +195,8 @@ with sync_playwright() as p:
     page.locator("#username").fill("@Tobias.Sejer")
     check(page.locator("#idUser").inner_text() == "@tobias.sejer", "the line under the card shows your username")
     page.locator("#firstname").press("Enter"); check(page.locator("#makeCard").is_visible() and page.evaluate("document.activeElement.id") != "firstname", "Enter closes the keyboard, so you see the rest")
-    eta = lambda: page.locator("#obEta").inner_text()
-    e4 = eta(); page.locator('[data-act="goalPick"][data-n="5"]').click(); e5 = eta()
-    check("Graphite, your next card, around" in e4 and e4 != e5 and st(page, "fmtDM(cardEta(5, { per: 'week', count: 5 }))") in e5 and st(page, "Math.round((cardEta(5, { per: 'week', count: 5 }) - Date.now()) / DAY)") == 7, f"your goal shows when your next card comes: 5 workouts at 5 a week is 7 days ({e4} / {e5})")
+    page.locator('[data-act="goalPick"][data-n="5"]').click()
+    check(page.locator("#obEta").count() == 0 and page.locator('[data-act="skipName"]').count() == 0, "0.79: Make your card has no line about the next card, and no Skip")
     check(page.locator('[data-act="goalPick"][aria-pressed="true"]').inner_text() == "5", "5 a week is picked")
     shot(page, "00c_goal")
     act(page, "onbJoin")
@@ -1830,10 +1829,11 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading", name="Create your account")).to_be_visible(); ok("after delete, the sign-in screen shows again")
     act(page, "authSkip"); check(st(page, "state.account.method") == "local", "Start without an account goes on, on this phone")
     expect(page.get_by_role("heading", name="Make your card")).to_be_visible(); ok("after delete, name screen shows again")
-    act(page, "skipName"); act(page, "guideNext"); act(page, "tourSkip")
-    check(st(page, "state.goal") is None, "skipping all steps leaves no goal")
-    check(page.locator("#greeting").is_visible(), "skip through onboarding")
-    check(page.locator("#sideName").text_content() == "You", "the menu says You without a name after Skip")
+    act(page, "onbJoin"); check(page.locator("#makeCard").is_visible() and st(page, "state.settings.onboarded") is False, "0.79: Make your card can't be skipped: Join the club needs your name")
+    page.locator("#firstname").fill("Tobias"); act(page, "onbJoin"); act(page, "guideNext"); act(page, "tourSkip")
+    check(st(page, "state.goal && state.goal.count") == 4, "joining keeps the goal you picked (4 a week)")
+    check(page.locator("#greeting").is_visible(), "through onboarding")
+    check(page.locator("#sideName").text_content() == "Tobias", "the menu shows the name you wrote on your card")
     check(st(page, "state.routines.length") == 0, f"after Delete all, there is no split (0.77: none are built in) ({st(page, 'state.routines.map(r => r.name)')}, {page.locator('.hero-day').count()})")
     shot(page, "16_empty")
     page.locator('nav [data-s="profile"]').click()
@@ -4114,7 +4114,7 @@ with sync_playwright() as p:
         const b = JSON.parse(JSON.stringify(s)); b.settings.starters = 1; b.routines[0].name = 'Full body'; const n = migrate(b); // before 0.72, with a Full body made from a ready split
         return [kept, m.routines.map(r => r.name).join(), (m.routines[1] ? m.routines[1].days[0].ex[3].exId : 'none'), n.routines.map(r => r.name + (r.starter ? '*' : '')).join(), n.settings.starters]; }""")
     check(once == [1, "PPL / Arnold", "none", "Full body", 3], f"a deleted built-in split stays deleted, a name you use is kept apart, your own exercise is used; before 0.72 you get Full body and Upper / Lower once, not one you have already ({once})")
-    act(page, "authSkip"); act(page, "skipName"); act(page, "guideNext"); act(page, "tourSkip")
+    act(page, "authSkip"); page.locator("#firstname").fill("Tobias"); act(page, "onbJoin"); act(page, "guideNext"); act(page, "tourSkip")
     check(page.locator(".hero-day").inner_text() == "Push", "migrated split works on home")
 
     # keyboard: every interactive element reachable
@@ -4123,7 +4123,7 @@ with sync_playwright() as p:
 
     # ---- 0.31: the muscle figure in a workout has a dark and a light version
     fp = b.new_context(viewport={"width": 390, "height": 844}); fp.add_init_script("window.__LOEFT_NOSPLASH = true; window.__noRecWarn = true"); fpg = fp.new_page(); fpg.goto(URL)
-    act(fpg, "authSkip"); act(fpg, "skipName"); act(fpg, "guideNext"); act(fpg, "tourSkip")
+    act(fpg, "authSkip"); fpg.locator("#firstname").fill("Tobias"); act(fpg, "onbJoin"); act(fpg, "guideNext"); act(fpg, "tourSkip")
     fpg.evaluate("""() => { state.active = { id: 'wf', start: Date.now() - 60000, name: 'Fig', ex: [{ exId: 'bench', sets: [{ kg: 60, reps: 8 }] }] }; save(true); ui.screen = 'workout'; render(); }""")
     figcol = """() => { const f = document.querySelector('.eximg-fig.in-card .exfig'); const g = (sel) => getComputedStyle(f.querySelector(sel)).fill;
       return { sil: g('.bmsil'), rest: g('g[fill="#4A4A4F"]'), main: getComputedStyle(f.querySelector('.bm[data-m="Chest"]')).fill, card: getComputedStyle(f.closest('.card-s, .excard, section, div')).backgroundColor }; }"""
@@ -4155,7 +4155,7 @@ with sync_playwright() as p:
     vctx.add_init_script("""window.__LOEFT_NOSPLASH = true; window.__noRecWarn = true; Object.defineProperty(navigator, 'standalone', { get: () => window.__standalone !== false });
       Object.defineProperty(screen, 'width', { get: () => 414 }); Object.defineProperty(screen, 'height', { get: () => window.__screenH || 896 });""")
     vp = vctx.new_page(); vp.on("pageerror", lambda e: errors.append(f"pageerror: {e}")); vp.goto(URL)
-    act(vp, "authSkip"); act(vp, "skipName"); act(vp, "guideNext"); act(vp, "tourSkip")
+    act(vp, "authSkip"); vp.locator("#firstname").fill("Tobias"); act(vp, "onbJoin"); act(vp, "guideNext"); act(vp, "tourSkip")
     check(st(vp, "vfix") == 0, "no fix without a status bar to account for (a desktop browser)")
     vp.evaluate("() => { window.safeTopPx = () => 48; fitScreen(); }")  # Chromium has no notch: stand in for the iPhone's 48 pt
     tb = vp.locator(".tabs").bounding_box()

@@ -4969,6 +4969,83 @@ html[data-theme="light"] :is(#trainingPage,#musclesPage,#patternsPage) .achart l
 /* ---- b2:menu (screen styles for this area go right under this line) ---- */
 /* ---- end b2:menu ---- */
 /* ---- b2:onboarding (screen styles for this area go right under this line) ---- */
+/* setup and sign in (B2-Login, B2-Account, L-Account, B2-MakeCard): raised controls, the fields as controls, one panel with the coloured rim */
+.obs{--ob-hint:var(--muted)}
+.obs .obsub{color:var(--muted);font-size:16px;line-height:21px}
+.obs .obh{font-size:36px;line-height:40px;font-weight:750;letter-spacing:-.025em}
+.obl:not(.obsignup) .obh{font-size:32px;line-height:36px;font-weight:800;letter-spacing:0}
+.obs .obtopbtn{padding:0 18px;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);font-size:16px}
+.obs .btn-quiet{color:var(--fg);font-weight:600}
+.obs .obnote{color:var(--muted)}
+.obl .authbtn{background:var(--ctl);box-shadow:var(--ctlsh);border:0;color:var(--fg)}
+.obl .authbtn.apple{background:var(--fg);color:var(--on-fg);box-shadow:none}
+.obl.obsignup .authbtns{margin-top:22px;gap:10px}
+.obl.obsignup .authbtn{height:56px;border-radius:28px;font-size:17px}
+.obl .author{margin:18px 0 12px;font-size:15px;color:var(--muted)}
+.obl .obf{height:52px;border-radius:26px;padding:0 8px 0 18px;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--muted)}
+.obl .obf .text{font-size:17px}
+.obl .obf:has(.text.err){box-shadow:var(--ctlsh),inset 0 0 0 1.5px var(--down)}
+.obl .pwshow{color:var(--fg);font-weight:700;padding:0 10px}
+.obl.obsignup .authform{background:var(--pnlhi);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:32px;padding:18px 16px 20px;gap:12px}
+.obl .pwlvl{color:var(--muted)}
+.obl .pwrules{margin:2px 4px 0;gap:8px}
+.obl .pwrules li,html:not([data-theme="light"]) .obl .pwrules li{color:var(--muted);font-size:14px}
+.obl .pwrules li svg,html:not([data-theme="light"]) .obl .pwrules li svg{stroke:currentColor;opacity:.55}
+.obl .pwrules li.ok{color:var(--fg)}.obl .pwrules li.ok svg{opacity:1}
+/* the consent: an empty box until you tick it, the agreement in bold, then what it means */
+.obl .authok{margin:18px 0 0;gap:13px;font-size:15px;line-height:20px;color:var(--muted)}
+.obl .authok b{display:block;color:var(--fg);font-weight:700}
+.obl .authok .link{font-size:15px;line-height:20px;font-weight:700;color:var(--fg)}
+.obl .authok input{-webkit-appearance:none;appearance:none;width:26px;height:26px;margin:0;border-radius:9px;border:2px solid var(--muted);background:transparent no-repeat center/16px 16px;flex:none;cursor:pointer}
+.obl .authok input:checked{border-color:var(--fg);background-color:var(--fg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+html[data-theme="light"] .obl .authok input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.obl .authok input:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+/* Make your card: the card gets the coloured rim once it has landed, your name and country sit in a panel, the goal is five raised buttons */
+.obmake .obcardw::after{content:"";position:absolute;inset:0;z-index:4;border-radius:6.286% / 10.28%;padding:1.5px;pointer-events:none;background:var(--rimhi);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.obdealing .obcardw::after{animation:dkUp .4s calc(var(--ty) + .35s) ease-out both}
+.obmake .obmh .obh{margin-top:0}
+.obmake .obmhead{margin-top:58px}
+.obmake .obid{margin-top:14px;min-height:64px;padding:0 18px;gap:12px;border-radius:28px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);font-size:17px;font-weight:600;color:var(--fg)}
+.obmake .obidu{font-weight:600}
+.obmake .obide{font-size:16px;font-weight:700}
+.obmake .obidbox .obinput,.obmake .obidbox .atfield.obinput{border:0;border-radius:26px;background:var(--ctl);box-shadow:var(--ctlsh)}
+.obmake .obidbox .obinput:focus,.obmake .obidbox .obinput:focus-within{box-shadow:var(--ctlsh),inset 0 0 0 1.5px var(--fg)}
+.obmake .obidbox #username.err{color:var(--down)}
+.obmake .obq{margin-top:26px;font-size:22px;line-height:26px;letter-spacing:-.02em}
+.obmake .obpick{gap:9px}
+.obmake .obpick button{height:68px;border:0;border-radius:24px;background:var(--ctl);box-shadow:var(--ctlsh)}
+.obmake .obpick button[aria-pressed="true"]{background:var(--fg);color:var(--on-fg);box-shadow:none}
+.obmake .obpick b{font-weight:750}
+.obs .btn.obbig{height:62px;border-radius:31px;font-size:19px;font-weight:700}
+/* You're set: the stops of the tour in one panel, the numbers as small raised circles */
+.obstops ol{margin-top:6px;padding:6px 16px;border-radius:26px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh)}
+.obstops li.row{height:44px}
+.obstops li b{background:var(--ctl);box-shadow:var(--ctlsh)}
+.obstops h2{color:var(--muted)}
+html[data-theme="light"] .obstick{background:linear-gradient(180deg,rgba(233,233,238,0),#E9E9EE 22px)}
+/* the recaps (B2-Recap, B2-RecapCover … B2-YearEnd): tiles become panels, the main tile of each slide gets the coloured rim, Back and × are raised */
+.recap .rtop .small{color:var(--muted)}
+.recap .rtop .x{width:48px;height:48px;border-radius:24px;justify-content:center;background:var(--ctl);box-shadow:var(--ctlsh)}
+.recap .rtop .x svg{width:21px;height:21px;stroke-width:2}
+.recap .rdate,.recap .rlede,.recap .rkchip,.recap .rtiles>div>span,.recap .rtiles em,.recap .rblt span,.recap .rsplith,.recap .rrb,.recap .rrc,.recap .rgtop,.recap .rgline,.recap .rflame span,.recap .ragain{color:var(--muted)}
+.recap .rrc b,.recap .rbl.top .rblt span{color:var(--fg)}
+.recap .rrc b.rup{color:var(--up)}
+.recap .rtiles>div,.recap .rtile{background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+.recap .rtile.rbars3,.recap .rtile.rflame{background:var(--pnlhi)}
+.recap .rgoals .rtile:first-child{background:var(--pnlhi)}
+.recap .rno{background:var(--ctl);box-shadow:var(--ctlsh)}
+.recap .rfoot .btn.rback{background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg)}
+/* the month at a glance: the four numbers in one panel, and the card's progress in the panel with the coloured rim */
+#recapSlide[data-slide="workouts"] .rtiles{margin-top:30px;padding:20px 22px;gap:20px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:30px}
+#recapSlide[data-slide="workouts"] .rtiles>div{padding:0;background:none;border:0;box-shadow:none;border-radius:0}
+#recapSlide[data-slide="workouts"] .rtiles>div>span{font-size:14px;line-height:18px}
+#recapSlide[data-slide="workouts"] .rtiles b{font-weight:750;letter-spacing:-.02em}
+.recap .rmdays{margin-top:26px;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px}
+.recap .rmdays .rhole{width:100%;max-width:30px;height:auto;aspect-ratio:1;border-radius:50%;justify-self:center}
+.recap .rcardbar,.recap .rcardbar:is(.kc8,.kc9){margin-top:12px;min-height:76px;padding:8px 18px;gap:13px;border-radius:28px;background:var(--pnlhi);border:var(--pnlb);box-shadow:var(--pnlsh);color:var(--fg)}
+.recap .rcardbar .kmini{width:66px;height:42px;border-radius:8px}
+.recap .rcardbar b{font-size:17px;line-height:22px;font-weight:600}
+.recap .rcardbar span{font-size:14px;line-height:18px;color:var(--muted)}
 /* ---- end b2:onboarding ---- */
 /* ==== END glass ==== */
 </style>
@@ -6338,7 +6415,7 @@ function vOnboarding() { // 0.55: sign in, make your card, how your card works. 
   return state.account ? vMake() : vLogin(false);
 }
 // Make your card (0.55): one screen for all of it. The cards deal past, Galaxy first, and the last one to land is yours: the same card you
-// write your name on. Under it, how often you will train, and the day that gives you your next card. The deal plays once, before you have a card
+// write your name on. Under it, how often you will train. 0.79: no way past it without a name, and no line about the next card. The deal plays once, before you have a card
 // (state.settings.cardIntro); a tap on anything shows the end at once. Weight, height and sex are asked for where they are used (ranks, BMI)
 function cleanName() { // the name as written, or null when it can't be used (the field turns red)
   const n = ui.nameDraft.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -6356,7 +6433,6 @@ function vMake() {
   const fly = deal ? order.map((n, i) => cardFront({ n, w: cardStart(n), stars: 0, name: cardName(n), since: y, st: { n: 52, per: 'week' } }, { cls: 'dk dkfly', noRank: true, label: cardName(n) })
     .replace('<div class="kc', `<div style="z-index:${i + 1};--t:${(DECK_T0 + i * DECK_STEP).toFixed(2)}s" class="kc`)).join('') : '';
   return `<main class="screen onb obs obc obmake${deal ? ' obdealing' : ''}${go}" id="makeCard" style="--ty:${ty.toFixed(2)}s;--t:${ty.toFixed(2)}s"><div class="obfirst">
-    <div class="obtop"><span></span><button class="obtopbtn" data-act="skipName">${L('Skip', 'Spring over')}</button></div>
     <header class="obmhead">${deal ? `<div class="obdealh" aria-hidden="true"><div class="title obh">${L(`${TOP_CARD} cards to earn`, `${TOP_CARD} kort at optjene`)}</div><div class="obsub">${L('One workout at a time.', 'Én træning ad gangen.')}</div></div>` : ''}
       <div class="obmh"><h1 class="title obh">${L('Make your card', 'Lav dit kort')}</h1><div class="obsub">${L('Tap it and write your name.', 'Tryk på det, og skriv dit navn.')}</div></div></header>
     <div class="obcardw obn">${deal ? `<div class="cdk-stage obstage" aria-hidden="true"><div class="cdk-glow"></div>${fly}</div>` : ''}${nameCard(ui.nameDraft)}</div>
@@ -6369,16 +6445,10 @@ function vMake() {
         <div class="obcountry"><span id="countryFlag" style="display:flex">${flagSvg(ui.countryDraft, 30)}</span><select id="country" class="text obinput" autocomplete="country" data-change="countryDraft">${countryOptions(ui.countryDraft)}</select></div></div></div>` : ''}
       <h2 class="obq" id="obq">${L('Workouts a week?', 'Træninger om ugen?')}</h2>
       <div class="obpick" role="group" aria-labelledby="obq">${[2, 3, 4, 5, 6].map((n) => `<button data-act="goalPick" data-n="${n}" aria-pressed="${g.per === 'week' && g.count === n}"><b>${n}</b></button>`).join('')}</div>
-      <div class="obeta" id="obEta" aria-live="polite">${cardEtaHtml(g)}</div>
       <section class="obfoot"><button class="btn obbig" data-act="onbJoin" id="onbJoin">${L('Join the club', 'Bliv medlem af klubben')}</button></section></div></div>
   </main>`;
 }
 const idUserHtml = () => (ui.userDraft ? '@' + esc(ui.userDraft) : L('Your username and country', 'Dit brugernavn og land'));
-// what the goal gives you: your next card and about when you have it
-function cardEtaHtml(g) {
-  const c = cardInfo(), top = c.n >= TOP_CARD, d = esc(fmtDM(cardEta(c.left, g)));
-  return `${miniCard(top ? TOP_CARD : c.n + 1)}<span>${top ? L(`Your next star, around <b>${d}</b>`, `Din næste stjerne, omkring <b>${d}</b>`) : L(`${cardName(c.n + 1)}, your next card, around <b>${d}</b>`, `${cardName(c.n + 1)}, dit næste kort, omkring <b>${d}</b>`)}</span>`;
-}
 // what we suggest for a training goal: 3–4 a week (or 12–16 a month) for most people
 function goalRecoHtml(g) {
   const w = g.per === 'week' ? g.count : g.count / 4, sweet = w >= 2.8 && w <= 4.2;
@@ -11421,7 +11491,7 @@ function vLogin(edit) {
   const dm = L('you@example.com', 'dig@eksempel.dk'), demo = em || d.tried ? '' : `<span class="kdemo" aria-hidden="true"${nameFit(dm)}><span class="kdt" style="--n:${[...dm].length}">${esc(dm)}</span><i class="kcaret"></i></span>`;
   if (demo) requestAnimationFrame(loginDemo);
   const lock = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 18, 1.8);
-  return `<main class="screen login onb obs obl${edit ? ' obedit' : onbGo('login')}" id="login"><div class="obfirst">
+  return `<main class="screen login onb obs obl${isNew ? ' obsignup' : ''}${edit ? ' obedit' : onbGo('login')}" id="login"><div class="obfirst">
     <div class="obtop">${edit ? backHtml(L('Account', 'Konto')) : '<span></span>'}<button class="obtopbtn" data-act="authMode" id="authMode" data-m="${isNew ? 'login' : 'new'}">${isNew ? L('Log in', 'Log ind') : L('New account', 'Ny konto')}</button></div>
     <header class="loginhead"><h1 class="title obh">${isNew ? L('Create your account', 'Opret din konto') : L('Log in', 'Log ind')}</h1>
       <div class="obsub">${isNew ? L('Your card is made from it. Your training is kept in your account and on this phone.', 'Dit kort bliver lavet ud fra den. Din træning gemmes på din konto og på denne telefon.') : L('Log in and your card comes back to this phone.', 'Log ind, så kommer dit kort tilbage på denne telefon.')}</div>
@@ -11435,7 +11505,7 @@ function vLogin(edit) {
       <div class="obf pwfield${pwErr ? ' err' : ''}">${lock}<label class="vh" for="authPw">${L('Password', 'Adgangskode')}</label><input id="authPw" class="text${pwErr ? ' err' : ''}" type="${d.show ? 'text' : 'password'}" maxlength="128" autocomplete="${isNew ? 'new-password' : 'current-password'}" autocapitalize="none" spellcheck="false" enterkeyhint="go" data-input="authPw" value="${esc(d.pw)}" placeholder="${L('Password', 'Adgangskode')}">
         <button class="pwshow" data-act="authShow" aria-label="${d.show ? L('Hide password', 'Skjul adgangskode') : L('Show password', 'Vis adgangskode')}" aria-pressed="${d.show}">${d.show ? L('Hide', 'Skjul') : L('Show', 'Vis')}</button></div>
       ${isNew ? `<div id="pwRules">${pwRulesHtml(d.pw, d.email)}</div>` : `<button class="link" style="align-self:flex-start;min-height:36px" data-act="authForgot" id="authForgot">${L('Forgot password?', 'Glemt adgangskode?')}</button>`}</section>
-    ${isNew ? `<label class="authok" for="authConsent"><input type="checkbox" id="authConsent" data-change="authConsent"${d.consent ? ' checked' : ''}><span>${L('I agree that my training, also my body weight and measurements, is kept in my account on KAJZEN’s server in the EU. I can delete it at any time.', 'Jeg giver samtykke til, at min træning, også min kropsvægt og mine mål, gemmes på min konto på KAJZENs server i EU. Jeg kan slette den når som helst.')} <button class="link" data-act="openPrivacyPolicy" type="button">${L('Privacy policy', 'Privatlivspolitik')}</button></span></label>` : ''}
+    ${isNew ? `<label class="authok" for="authConsent"><input type="checkbox" id="authConsent" data-change="authConsent"${d.consent ? ' checked' : ''}><span><b>${L('I agree to save my training in my account.', 'Jeg accepterer, at min træning gemmes på min konto.')}</b> ${L('Your workouts, body weight and measurements are saved on our server in the EU, so they follow you to a new phone. You can delete everything at any time.', 'Dine træninger, din kropsvægt og dine mål gemmes på vores server i EU, så de følger med til en ny telefon. Du kan altid slette det hele.')} <button class="link" data-act="openPrivacyPolicy" type="button">${L('Privacy policy', 'Privatlivspolitik')}</button></span></label>` : ''}
     <section class="loginfoot obfoot"><button class="btn" data-act="authGo" id="authGo"${d.busy ? ' disabled aria-busy="true"' : ''}>${d.busy ? L('One moment…', 'Et øjeblik …') : isNew ? L('Create account', 'Opret konto') : L('Log in', 'Log ind')}</button><button class="btn-quiet" data-act="authSkip" id="authSkip">${edit ? L('Not now', 'Ikke nu') : L('Start without an account', 'Start uden konto')}</button>${edit ? '' : `<p class="obnote" id="ageNote">${L(`KAJZEN is for people aged ${AGE_MIN} or over. By continuing, you confirm that you are.`, `KAJZEN er for dig, der er fyldt ${AGE_MIN} år. Når du fortsætter, bekræfter du det.`)}</p>`}</section></div>
     <section class="obafter"><p class="obnote" id="authNote">${L('Your account keeps a copy of your training on our server in the EU (Stockholm), so it comes back on a new phone. The app works offline too. Your password is never saved on this phone.', 'Din konto gemmer en kopi af din træning på vores server i EU (Stockholm), så den kommer tilbage på en ny telefon. Appen virker også offline. Din adgangskode gemmes aldrig på telefonen.')}</p>${edit ? '' : `<button class="link" data-act="pickProfileFile" id="authRestore" style="align-self:center;min-height:44px">${L('Restore your profile from a file', 'Gendan din profil fra en fil')}</button>`}</section>
   </main>`;
@@ -11971,7 +12041,7 @@ const recapData = (per) => keep('recap' + per, () => {
   };
 });
 const RECAP_BG = ['#000000']; // black as in the draft
-const RECAP_BG_LIGHT = ['#FFFFFF']; // the recap in light mode: the same layout in white and grey
+const RECAP_BG_LIGHT = ['transparent']; // the recap in light mode: the same layout on the light page (0.79: the page's own soft grey shows through)
 /* the recap in the 0.42 design (AppB4Recap): every slide starts with the dates or a small line, a big heading,
    then tiles, bars and rows like Today, the summary and Review. Numbers roll up, holes punch in, bars fill. */
 const rsp = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); // 48.210 kg, like everywhere else
@@ -16071,7 +16141,6 @@ const A = {
     try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(data.text + ' ' + data.url); toast(L('Invite link copied', 'Invitationslink kopieret')); } catch (e) { toast(data.url); }
   },
-  skipName() { onbDone(); },
   idToggle() { ui.idOpen = !ui.idOpen; render(); },
   goalPer(d) { const g = ui.goalDraft; if (g.per !== d.p) { g.per = d.p; g.count = d.p === 'week' ? Math.min(14, Math.max(1, Math.round(g.count / 4.3))) : Math.min(31, Math.round(g.count * 4.3)); } render(); },
   goalStep(d) { const g = ui.goalDraft; g.count = Math.min(g.per === 'week' ? 14 : 31, Math.max(1, g.count + Number(d.d))); render(); },
@@ -16236,13 +16305,13 @@ const A = {
   openBadges: () => go('badges'),
   async onbJoin() {
     const n = cleanName(); if (n == null) return;
-    if (!n) { toast(L('Enter your name, or tap Skip', 'Skriv dit navn, eller tryk Spring over')); focusInput('firstname'); return; }
+    if (!n) { toast(L('Write your name on your card', 'Skriv dit navn på dit kort')); focusInput('firstname'); return; }
     const u = cleanUser(ui.userDraft || suggestUser(n)), err = userError(u) || ((await usernameFree(u)) === false ? USER_TAKEN() : '');
     if (err) { ui.idOpen = true; ui.userDraft = u; render(); toast(err); const el = document.getElementById('username'); if (el) el.classList.add('err'); focusInput('username'); return; }
     if (typeof Cloud !== 'undefined' && Cloud.ready() && !(await Cloud.claim(u))) { ui.idOpen = true; ui.userDraft = u; render(); toast(USER_TAKEN()); focusInput('username'); return; }
     state.settings.name = n; state.settings.username = u; setGoal({ ...ui.goalDraft }); onbDone();
   },
-  goalPick(d) { ui.goalDraft = { per: 'week', count: Number(d.n) }; render(); const e = document.getElementById('obEta'); if (e && !calm()) e.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' }); },
+  goalPick(d) { ui.goalDraft = { per: 'week', count: Number(d.n) }; render(); },
   cardGuidePlay() { const st = document.getElementById('kgStage'); if (st && !st.classList.contains('still')) kgPlay(st); },
   cardGuideFlip() { const st = document.getElementById('kgStage'); if (!st || st.classList.contains('still')) return; kgClear(); st.classList.remove('fade'); KG.played = true; const from = st.dataset.side === 'back' ? 'back' : 'front', to = from === 'back' ? 'front' : 'back'; kgHide(st, from); st.dataset.side = to; KG.side = to; kgDraw(st, to, 650, 220); },
   tourStart() { state.settings.tourSeen = true; ui.recoAdded = null; save(true); tourGo(0); },
