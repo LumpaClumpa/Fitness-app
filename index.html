@@ -4476,6 +4476,35 @@ html[data-theme="light"] .b2glow::before{opacity:.55}
 /* ---- b2:workout (screen styles for this area go right under this line) ---- */
 /* ---- end b2:workout ---- */
 /* ---- b2:finish (screen styles for this area go right under this line) ---- */
+/* the finish screens (B2-Fin1 to Fin7): black (light: the page grey), tiles and rows are panels, tracks are the B2 track, new records in blue */
+.finfx{--ffbg:var(--bg)}
+.ffnotch{background:var(--ffbg)} /* the ticket's notches are cut in the page colour, also in light */
+.ffcheck svg{border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.34),rgba(255,255,255,.08) 72%);box-shadow:0 0 48px rgba(255,255,255,.32)}
+html[data-theme="light"] .ffcheck svg{background:radial-gradient(circle,#fff,rgba(255,255,255,.7) 72%);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.05),0 10px 30px rgba(0,0,0,.1)}
+.ffdots i{background:var(--trk)}.ffdots i.on{background:var(--fg)}
+:is(.fftiles>div,.ffstk,.ffnote,.ffpr,.ffn,.ffg){background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);border-radius:26px}
+html .fftiles .pr b,html:not([data-theme="light"]) .fftiles .pr b{color:var(--prfl)} /* new records use the blue */
+:is(.ffseg i,.ffbar,.ffbar2){background:var(--trk)}
+.ffbar2 .a{background:var(--muted)}
+/* the summary (B2-Summary): the three numbers and the share button are panels, the goal reached is a control, Goals gets the coloured rim */
+.sumv .sumstats div{border-radius:26px}
+.sumv .prline#goalHit{background:var(--ctl);box-shadow:var(--ctlsh);border-radius:21px}
+#app .sumv #sumGoals{background:var(--pnlhi);border-radius:26px} /* #app: the shared panel rule has ids inside :is() */
+.sumv .sumcard{border-radius:26px}
+.sumv #sumMuscles .bmwrap{background:none;border:0;box-shadow:none;padding:4px 0}
+.sumv .sgsegs i,.sumv .scbar,.sumv #sumMuscles .rrbar{background:var(--trk)}
+.sumv .sgsegs i.on{background:var(--fg)}
+.prchip{background:color-mix(in srgb,var(--prfl) 16%,transparent);color:var(--prfl)} /* a new record in the list: blue */
+.sumbtns .btn.ghost{background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg)}
+html[data-theme="light"] .sumbtns{background:#E9E9EE}
+html[data-theme="light"] .sumbtns::before{background:linear-gradient(rgba(233,233,238,0),#E9E9EE)}
+.btn.ghost#shareWorkout{height:56px;border-radius:26px;background:var(--pnl);border:var(--pnlb);box-shadow:var(--pnlsh);font-size:17px;font-weight:700}
+/* a workout and Edit workout (B2-WorkoutDetail, B2-EditWorkout): the back button is a raised pill, the exercises are sections with a hairline under them */
+:is(main.wdv,main.ewv)>button.back{height:44px;min-height:44px;padding:0 17px 0 11px;border-radius:22px;background:var(--ctl);box-shadow:var(--ctlsh);color:var(--fg);font-size:16px!important;font-weight:600}
+:is(main.wdv,main.ewv)>button.back svg{width:26px!important;height:26px!important}
+#app main.ewv .ex.card{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:18px 0 10px}
+main.ewv .ex.card .ex-name{font-size:22px;font-weight:800}
+main.ewv>section>.text,main.ewv .ewtime .text{height:44px;border-radius:22px;border:1px solid transparent;background:var(--ctl);box-shadow:var(--ctlsh);padding:0 14px}
 /* ---- end b2:finish ---- */
 /* ---- b2:arena (screen styles for this area go right under this line) ---- */
 /* ---- end b2:arena ---- */
@@ -9698,7 +9727,7 @@ function vEditWorkout() {
     const colHead = cardio ? '<div class="set-grid c set-head"><span>' + L('Set', 'Sæt') + '</span><span>min</span><span>km</span><span>' + L('incline %', 'stigning %') + '</span><span></span></div>' : `<div class="set-grid set-head${sd ? ' sd' : ''}"><span>` + L('Set', 'Sæt') + '</span><span>kg</span><span>Reps</span><span></span></div>'; // the same column heads as in the workout
     return `<section class="ex card" aria-label="${esc(exName(e.exId))}">${head}${colHead}${rows}<div class="ex-actions"><button class="link" data-act="ewAddSet" data-e="${ei}">${L('+ Add set', '+ Tilføj sæt')}</button></div></section>`;
   }).join('');
-  return `<main class="screen" style="gap:16px">${backHtml(L('Workout', 'Træning'))}
+  return `<main class="screen ewv" style="gap:16px">${backHtml(L('Workout', 'Træning'))}
     <header><h1 class="title">${L('Edit workout', 'Rediger træning')}</h1><div class="muted small">${new Date(W.start).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div></header>
     <section><label class="label" for="ewName">${L('Name', 'Navn')}</label><input id="ewName" class="text" maxlength="40" data-input="ewName" value="${esc(W.name)}"></section>
     <section class="ewtime"><span><label class="label" for="ewStart">${L('Started', 'Startede')}</label><input id="ewStart" class="text" type="datetime-local" max="${localStamp(Date.now())}" data-input="ewStart" value="${esc(W.at)}"></span>
@@ -9710,7 +9739,7 @@ function vWorkoutDetail() {
   const w = state.history.find((x) => x.id === ui.workoutId);
   if (!w) { ui.screen = 'profile'; return vProfile(); }
   const { vol } = wNum(w);
-  return `<main class="screen">${backHtml(L('Profile', 'Profil'))}
+  return `<main class="screen wdv">${backHtml(L('Profile', 'Profil'))}
     <header><div class="muted small">${new Date(w.start).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div><h1 class="title">${esc(w.name)}</h1></header>
     <section><div class="stats">
       <div><div class="muted small">${L('Time', 'Tid')}</div><div class="stat-v">${fmtDur(w.end - w.start)}</div></div>
