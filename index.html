@@ -78,6 +78,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit;transition:transform .12s var(--ease),background-color .18s,color .18s,opacity .18s}
 button:active:not(:disabled){transform:scale(.97)}
 button:disabled{cursor:not-allowed}
+[data-netlock]{cursor:progress}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .app{max-width:430px;margin:0 auto;min-height:calc(100dvh + var(--vfix,0px));position:relative}
 .app:has(>.scr-push){overflow-x:clip} /* a screen sliding in from the right never makes the page scroll sideways */
@@ -8481,7 +8482,7 @@ const foundHtml = (F, q) => (F.length ? F.map((x) => `<div class="frfound"><span
    with no server the lists are empty, and only the friends whose cards you traded (state.cards) show up.
    For the server (see docs/SERVER.md for the whole list):
    · NET.send(method, path, body) → Promise of the answer as JSON. It must reject when there is no connection or no account.
-   · NET.sync(): after sign-in, on opening the app and every minute or so while Friends is open: GET /social fills NET.data.
+   · NET.sync(force): after sign-in, on opening the app and every minute or so while Friends is open: GET /social fills NET.data (0.80: shared and throttled, see the Cloud code).
    · NET.data, each list may be empty:
      friends:  [{ id, user, name, w, since, st, rt, rd, live: { day, start } | null }]   the same fields as a traded card (cardOk), live while they train
      requests: [{ id, from: friend, at }]                                               friend requests to you
@@ -8495,10 +8496,42 @@ const NET = {
   live: false,
   data: { friends: [], requests: [], duels: [], feed: [], together: null, splits: {}, board: null },
   async send(method, path, body) { throw new Error('offline'); }, // the server's code goes here
-  async sync() { if (!NET.live) return; const d = await NET.send('GET', '/social'); if (d && typeof d === 'object') { Object.assign(NET.data, d); render(); } }
+  async sync(force) { if (!NET.live) return; const d = await NET.send('GET', '/social'); if (d && typeof d === 'object') { Object.assign(NET.data, d); render(); } },
+  away: 0 // 0.80: how long the app was away the last time it came back (ms)
 };
-document.addEventListener('visibilitychange', () => { if (!document.hidden) NET.sync().catch(() => {}); }); // and once at start, below
+// 0.80: coming back syncs only after 30 seconds or more away (a quick look at another app sends nothing)
+{ let hiddenAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); return; } NET.away = hiddenAt ? Date.now() - hiddenAt : 0; if (NET.away >= 30000) NET.sync().catch(() => {}); }); } // and once at start, below
 setTimeout(() => NET.sync().catch(() => {}), 0);
+/* 0.80: one tap sends once. A button that sends something to the server is locked while it sends (aria-busy, and disabled when it is a
+   button), and for a moment after; taps meanwhile are ignored. The click handler below does it for the actions in NET_ACTS. */
+const NET_ACTS = new Set(['friendAsk', 'reqYes', 'reqNo', 'friendRemove', 'friendMute', 'duelSend', 'duelAccept', 'duelDecline', 'feedReact', 'friendTrain', 'togetherStop', 'friendSplit',
+  'authGo', 'authForgot', 'cloudSyncNow', 'cloudNewPw', 'cloudUsePhone', 'cloudUseCloud']);
+const NET_GROUP = { reqYes: 'req', reqNo: 'req', duelAccept: 'duelAns', duelDecline: 'duelAns', friendTrain: 'together', togetherStop: 'together' };
+const NET_COOL = 1200;
+function netLockMap() { return netLockMap.m || (netLockMap.m = new Map()); } // key → { busy, until }
+const netLockKey = (act, d) => (NET_GROUP[act] || act) + ':' + ((d && (d.id || d.u)) || '');
+function netLockSet(el, on) {
+  if (!el) return;
+  if (on) { el.setAttribute('aria-busy', 'true'); el.dataset.netlock = '1'; if (el.tagName === 'BUTTON' && !el.classList.contains('fpre')) el.disabled = true; }
+  else if (el.dataset.netlock) { el.removeAttribute('aria-busy'); delete el.dataset.netlock; if (el.tagName === 'BUTTON') el.disabled = false; }
+}
+function netLockMark() { // after a redraw: what still sends looks busy
+  const M = netLockMap(); document.querySelectorAll('[data-act]').forEach((el) => { const a = el.dataset.act; if (NET_ACTS.has(a)) { const x = M.get(netLockKey(a, el.dataset)); if (x && x.busy) netLockSet(el, true); } });
+}
+function netLocked(act, d, el, run) {
+  const M = netLockMap(), k = netLockKey(act, d), x = M.get(k);
+  if (x && (x.busy || Date.now() < x.until)) return null; // still sending, or just sent
+  M.set(k, { busy: true, until: 0 }); netLockSet(el, true); const t0 = Date.now();
+  let r; try { r = run(); } catch (e) { r = Promise.reject(e); }
+  const done = () => { const sent = Date.now() - t0 > 80; // the pause only after a real send (a form that said "check your email" can be tapped again at once)
+    if (!sent) M.delete(k); else { M.set(k, { busy: false, until: Date.now() + NET_COOL }); setTimeout(() => { const y = M.get(k); if (y && !y.busy && Date.now() >= y.until) M.delete(k); }, NET_COOL + 50); }
+    document.querySelectorAll('[data-netlock]').forEach((b) => { if (netLockKey(b.dataset.act, b.dataset) === k) netLockSet(b, false); }); };
+  Promise.resolve(r).then(done, (e) => { done(); console.warn(e); });
+  return r;
+}
+// the server said: too many at once (005_speed.sql answers KZ429 "rate_limited")
+const netSlow = (e) => /KZ429|rate_limited/i.test(String(e && (e.code || '')) + ' ' + String((e && e.message) || e || ''));
+const netFail = (e) => toast(netSlow(e) ? L('Easy there. Wait a moment and try again', 'Rolig nu. Vent lidt, og prøv igen') : L('Could not reach the server. Try again', 'Kunne ikke nå serveren. Prøv igen'));
 // do something that needs the server: send it when it is live, otherwise say plainly that nothing was sent
 async function netDo(method, path, body, what, done) {
   if (!NET.live) {
@@ -8506,7 +8539,7 @@ async function netDo(method, path, body, what, done) {
       <button class="btn" data-act="modalCancel">${L('OK', 'OK')}</button>`, '.sheet .btn');
     return false;
   }
-  try { const r = await NET.send(method, path, body); if (done) done(r); await NET.sync(); return true; } catch (e) { toast(L('Could not reach the server. Try again', 'Kunne ikke nå serveren. Prøv igen')); return false; }
+  try { const r = await NET.send(method, path, body); if (done) done(r); await NET.sync(true); return true; } catch (e) { netFail(e); return false; }
 }
 // your friends: the cards you traded, with what the server knows on top
 function people() {
@@ -14605,6 +14638,7 @@ function render() {
   if (ui.tour && tourEl && !tourEl.classList.contains('settling')) tourPlace();
   document.documentElement.classList.toggle('sideopen', !!ui.side);
   padSync();
+  if (netLockMap.m && netLockMap.m.size) netLockMark(); // 0.80: a button that is still sending stays busy when the screen is drawn again
 }
 
 /* ============================================================
@@ -16780,12 +16814,12 @@ const A = {
     confirmSheet({ title: live ? L('Log out on this phone?', 'Log ud på denne telefon?') : L('Forget your sign-in on this phone?', 'Glem dit login på denne telefon?'),
       text: live ? L('Your training stays on this phone and in your account. Log in again to keep them in step.', 'Din træning bliver på denne telefon og på din konto. Log ind igen for at holde dem ens.') : L('Your workouts stay. Only the saved email or sign-in choice goes.', 'Dine træninger bliver. Kun den gemte e-mail eller dit valg af login forsvinder.'),
       ok: live ? L('Log out', 'Log ud') : L('Forget', 'Glem'), danger: true,
-      onOk: async () => { await Cloud.signOut(); state.account = { method: 'local', at: Date.now() }; save(true); render(); toast(live ? L('Logged out on this phone', 'Logget ud på denne telefon') : L('Forgotten on this phone', 'Glemt på denne telefon')); } });
+      onOk: () => netLocked('authForget', {}, null, async () => { await Cloud.signOut(); state.account = { method: 'local', at: Date.now() }; save(true); render(); toast(live ? L('Logged out on this phone', 'Logget ud på denne telefon') : L('Forgotten on this phone', 'Glemt på denne telefon')); }) });
   },
   async cloudSyncNow() { if (!navigator.onLine) { toast(Cloud.why('offline')); return; } await Cloud.sync(); render(); toast(Cloud.dirty() ? L('Not sent yet. Try again', 'Ikke sendt endnu. Prøv igen') : L('Your account is up to date', 'Din konto er opdateret')); },
   cloudDelete() {
     confirmSheet({ title: L('Delete your account?', 'Slet din konto?'), text: L('Your account and the copy of your training on our server are deleted for good. Your training on this phone stays until you delete it in Settings › Data.', 'Din konto og kopien af din træning på vores server bliver slettet for altid. Din træning på denne telefon bliver, indtil du sletter den under Indstillinger › Data.'), ok: L('Delete account', 'Slet konto'), danger: true,
-      onOk: async () => { try { await Cloud.deleteAccount(); state.account = { method: 'local', at: Date.now() }; save(true); render(); toast(L('Your account is deleted', 'Din konto er slettet')); } catch (e) { toast(Cloud.why(e)); } } });
+      onOk: () => netLocked('cloudDelete', {}, null, async () => { try { await Cloud.deleteAccount(); state.account = { method: 'local', at: Date.now() }; save(true); render(); toast(L('Your account is deleted', 'Din konto er slettet')); } catch (e) { toast(Cloud.why(e)); } }) });
   },
   openChangelog: () => go('changelog'),
   openBadges: () => go('badges'),
@@ -16911,42 +16945,42 @@ const A = {
   duelLift(d) { ui.duel.lift = d.v; render(); },
   duelLen(d) { ui.duel.len = d.v; render(); },
   duelSend() { const u = ui.duel; if (!u || !u.who) return;
-    netDo('POST', '/duels', { friend: u.who, kind: u.kind, lift: u.kind === 'str' ? u.lift : null, len: u.len }, L('Sending a challenge', 'At sende en udfordring'), () => { back(); toast(L('Challenge sent', 'Udfordringen er sendt')); }); },
+    return netDo('POST', '/duels', { friend: u.who, kind: u.kind, lift: u.kind === 'str' ? u.lift : null, len: u.len }, L('Sending a challenge', 'At sende en udfordring'), () => { back(); toast(L('Challenge sent', 'Udfordringen er sendt')); }); },
   openDuel(d) { ui.duelId = d.id; go('duel'); window.scrollTo(0, 0); },
   duelInvite(d) { const x = (NET.data.duels || []).find((y) => y.id === d.id); if (x) openSheet(duelInviteHtml(x), '.sheet .btn', 'frsheet'); },
-  duelAccept(d) { closeModal(); netDo('POST', `/duels/${d.id}/accept`, null, L('Taking a challenge', 'At tage en udfordring'), () => { ui.duelId = d.id; go('duel'); }); },
-  duelDecline(d) { closeModal(); netDo('POST', `/duels/${d.id}/decline`, null, L('Saying no to a challenge', 'At sige nej til en udfordring')); },
+  duelAccept(d) { closeModal(); return netDo('POST', `/duels/${d.id}/accept`, null, L('Taking a challenge', 'At tage en udfordring'), () => { ui.duelId = d.id; go('duel'); }); },
+  duelDecline(d) { closeModal(); return netDo('POST', `/duels/${d.id}/decline`, null, L('Saying no to a challenge', 'At sige nej til en udfordring')); },
   duelAgain(d) { ui.duel = { who: d.id || null, kind: 'att', lift: RANKED[0], len: 'week' }; go('duelNew'); },
   openFeed() { go('feed'); },
   feedReact(d) { const p = (NET.data.feed || []).find((x) => x.id === d.id); if (!p) return;
     if (!NET.live) return netDo('POST', `/feed/${d.id}/react`, { kind: d.k }, L('Reacting', 'At reagere'));
     const was = p.mine; p.reacts = p.reacts || {}; if (was) p.reacts[was] = Math.max(0, (p.reacts[was] || 0) - 1); p.mine = was === d.k ? null : d.k; if (p.mine) p.reacts[p.mine] = (p.reacts[p.mine] || 0) + 1; render();
-    NET.send('POST', `/feed/${d.id}/react`, { kind: p.mine }).catch(() => { toast(L('Could not reach the server. Try again', 'Kunne ikke nå serveren. Prøv igen')); }); },
+    return NET.send('POST', `/feed/${d.id}/react`, { kind: p.mine }).catch((e) => { netFail(e); if (netSlow(e)) NET.sync('fresh').catch(() => {}); }); }, // stopped by the server: the count is put right
   friendMore(d) { const f = personOf(d.id); if (f) openSheet(friendMoreHtml(f), '.sheet .fmrow', 'frsheet'); },
   friendDuel(d) { closeModal(); ui.duel = { who: d.id, kind: 'att', lift: RANKED[0], len: 'week' }; go('duelNew'); },
-  friendMute(d) { closeModal(); netDo('POST', `/friends/${d.id}/mute`, null, L('Hiding a friend in the feed', 'At skjule en ven i feedet')); },
-  friendRemove(d) { closeModal(); if (NET.live) NET.send('DELETE', `/friends/${d.id}`).catch(() => {}); if (friendCards().some((x) => x.id === d.id)) A.cardForget(d); else { NET.data.friends = (NET.data.friends || []).filter((x) => x.id !== d.id); back(); } },
+  friendMute(d) { closeModal(); return netDo('POST', `/friends/${d.id}/mute`, null, L('Hiding a friend in the feed', 'At skjule en ven i feedet')); },
+  friendRemove(d) { closeModal(); const p = NET.live ? NET.send('DELETE', `/friends/${d.id}`).catch(() => {}) : null; if (friendCards().some((x) => x.id === d.id)) A.cardForget(d); else { NET.data.friends = (NET.data.friends || []).filter((x) => x.id !== d.id); back(); } return p; },
   friendTrain(d) { // 0.77: train together while you both train. Your friend sees your exercise and set, and you see theirs
     const f = personOf(d.id); if (!f) return;
     if (!NET.live) return netDo('POST', '/together', null, L('Training together', 'At træne sammen'));
     if (!f.live) { openSheet(`<h2 id="mt">${esc(L(`${fFirst(f)} is not training now`, `${fFirst(f)} træner ikke nu`))}</h2><p>${esc(L(`Training together works while you both train. Start when ${fFirst(f)} does, and tap Train together again.`, `Træn sammen virker, mens I begge træner. Start, når ${fFirst(f)} gør, og tryk Træn sammen igen.`))}</p><button class="btn" data-act="modalCancel">OK</button>`, '.sheet .btn'); return; }
     if (!state.active) { const n = nextDay(); if (!n || !n.day) { toast(L('Make a split first', 'Lav en split først')); return; } startWorkout(n.day.id); }
-    state.active.together = f.id; save(true); ui.stack = []; go('workout'); NET.sync().catch(() => {});
+    state.active.together = f.id; save(true); ui.stack = []; go('workout'); NET.sync(true).catch(() => {});
     toast(L(`Training with ${fFirst(f)}`, `Træner med ${fFirst(f)}`));
   },
-  togetherStop() { if (state.active) { delete state.active.together; save(true); render(); NET.sync().catch(() => {}); } },
+  togetherStop() { if (state.active) { delete state.active.together; save(true); render(); NET.sync(true).catch(() => {}); } },
   openFindFriends() { go('findFriends'); },
   duelShare(d) { const x = (NET.data.duels || []).find((y) => y.id === d.id); if (!x) return; const f = x.friend || {}, a = duelScore(duelMine(x), x), b = duelScore(duelTheirs(x), x);
     const t = a === b ? L(`A draw against ${fFirst(f)} in KAJZEN`, `Uafgjort mod ${fFirst(f)} i KAJZEN`) : a > b ? L(`I beat ${fFirst(f)} in a KAJZEN duel`, `Jeg slog ${fFirst(f)} i en KAJZEN-duel`) : L(`${fFirst(f)} beat me in a KAJZEN duel`, `${fFirst(f)} slog mig i en KAJZEN-duel`);
     if (navigator.share) navigator.share({ text: t }).catch(() => {}); else { try { navigator.clipboard.writeText(t); toast(L('Copied', 'Kopieret')); } catch (e) { toast(t); } } },
   friendSplit(d) { const f = personOf(d.id), sp = (NET.data.splits || {})[d.id]; if (!f) return;
     if (sp) return openSheet(copySplitHtml(f, sp), '.sheet .btn');
-    netDo('GET', `/friends/${d.id}/split`, null, L('Copying a friend’s split', 'At kopiere en vens split'), (r) => { if (r && r.days) { NET.data.splits[d.id] = r; openSheet(copySplitHtml(f, r), '.sheet .btn'); } }); },
+    return netDo('GET', `/friends/${d.id}/split`, null, L('Copying a friend’s split', 'At kopiere en vens split'), (r) => { if (r && r.days) { NET.data.splits[d.id] = r; openSheet(copySplitHtml(f, r), '.sheet .btn'); } }); },
   copySplitGo(d) { const sp = (NET.data.splits || {})[d.id]; if (!sp) return; const known = (id) => state.lib.some((x) => x.id === id && !x.hidden);
     const R = newRoutine(sp.name, sp.mode === 'week' ? 'week' : 'cycle'); R.days = (sp.days || []).map((x) => ({ id: uid(), name: String(x.name || ''), rest: !!x.rest, ex: (x.ex || []).filter((e) => known(e.exId)).map((e) => ({ exId: e.exId, sets: e.sets || 3, min: e.min || 8, max: e.max || 12 })) }));
     state.routines.push(R); save(true); closeModal(); toast(L(`${sp.name} copied to your splits`, `${sp.name} er kopieret til dine splits`)); },
-  reqYes(d) { netDo('POST', `/requests/${d.id}`, { yes: true }, L('Accepting a friend request', 'At acceptere en venneanmodning')); },
-  reqNo(d) { netDo('POST', `/requests/${d.id}`, { yes: false }, L('Declining a friend request', 'At afvise en venneanmodning')); },
+  reqYes(d) { return netDo('POST', `/requests/${d.id}`, { yes: true }, L('Accepting a friend request', 'At acceptere en venneanmodning')); },
+  reqNo(d) { return netDo('POST', `/requests/${d.id}`, { yes: false }, L('Declining a friend request', 'At afvise en venneanmodning')); },
   pubFlip() { ui.cardBack = !ui.cardBack; const b = document.getElementById('pubFlip'); if (!b) return render();
     const F = null, first = '';
     b.classList.toggle('turned', ui.cardBack); b.setAttribute('aria-pressed', String(ui.cardBack));
@@ -17729,7 +17763,7 @@ document.addEventListener('click', (ev) => {
   const el = ev.target.closest('[data-act]');
   if (!el || el.disabled) return;
   const fn = A[el.dataset.act];
-  if (fn) { ev.preventDefault(); ev.stopPropagation(); markTried(el.dataset.act); fn(el.dataset, el); }
+  if (fn) { ev.preventDefault(); ev.stopPropagation(); markTried(el.dataset.act); if (NET_ACTS.has(el.dataset.act)) netLocked(el.dataset.act, el.dataset, el, () => fn(el.dataset, el)); else fn(el.dataset, el); }
 });
 (() => { // drag the rest screen down: past 90 px it goes down to the bar. Drag the bar up (or tap it) and the screen comes back
   let y0 = null, dy = 0, on = null; const f = () => document.getElementById('restfull'), bar = () => document.getElementById('restbar');
@@ -17977,7 +18011,7 @@ setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(fxWarm, { tim
   if (u === state.settings.username) { toast(L('That is your own friend code', 'Det er din egen vennekode')); return; }
   state.friendCodes = [...new Set([...(state.friendCodes || []), u])].slice(-50); save(true);
   toast(NET.live ? L(`@${u} is saved. A friend request goes to them now`, `@${u} er gemt. En venneanmodning bliver sendt nu`) : L(`@${u} is saved. A friend request goes to them when you log in`, `@${u} er gemt. En venneanmodning bliver sendt, når du logger ind`));
-  setTimeout(() => NET.sync().catch(() => {}), 2500);
+  setTimeout(() => NET.sync(true).catch(() => {}), 2500);
 })();
 if (ui.restoreY) { window.scrollTo(0, ui.restoreY); ui.restoreY = 0; }
 const photosReady = loadPhotos();
@@ -18082,7 +18116,11 @@ const Cloud = (() => {
   }
   const has = (s) => !!s && ((s.history && s.history.length) || s.active);
   const payload = () => JSON.parse(profileJson(false)); // the whole profile without pictures, and never the sign-in
-  async function row() {
+  async function row(c) {
+    if (c && c.uid === uid && c.syncedAt) { // 0.80: first only the time; the whole profile only when it changed on another phone
+      const { data, error } = await sb.from(TABLE).select('updated_at').eq('user_id', uid).maybeSingle();
+      if (error) throw error; if (!data || data.updated_at === c.syncedAt) return data;
+    }
     const { data, error } = await sb.from(TABLE).select('data, updated_at').eq('user_id', uid).maybeSingle();
     if (error) throw error; return data;
   }
@@ -18120,8 +18158,8 @@ const Cloud = (() => {
     try {
       await client(); const { data } = await sb.auth.getSession();
       if (!data.session) { busy = false; return; }
-      uid = data.session.user.id; const c = cfg(), r = await row();
-      if (c.uid && c.uid !== uid) set({ syncedAt: null, dirty: true }); // another account than last time on this phone
+      uid = data.session.user.id; const c = cfg(), r = await row(c);
+      if (c.uid && c.uid !== uid) { set({ syncedAt: null, dirty: true }); socClear(); } // another account than last time on this phone
       const known = c.uid === uid && c.syncedAt;
       if (!r) await push();
       else if (!known) { if (!has(state)) take(r); else if (!has(r.data && r.data.state)) await push(); else chooseSheet(r); }
@@ -18159,7 +18197,7 @@ const Cloud = (() => {
     await client();
     const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
     if (error) throw error;
-    uid = data.user.id; return data;
+    uid = data.user.id; syncAt = 0; return data;
   }
   // usernames (0.76): free?, and take it for this account. A name another account has keeps belonging to it
   async function usernameFree(u) {
@@ -18219,16 +18257,44 @@ const Cloud = (() => {
   }
   const myDuels = () => (NET.data.duels || []).filter((d) => d.state === 'live' || d.state === 'done').map((d) => { const m = duelMine(d); return { id: d.id, stat: d.kind === 'str' ? { pct: Math.round(m.pct * 10) / 10 } : { n: m.n, days: m.days } }; });
   async function rpc(name, args) { await client(); const { data, error } = await sb.rpc(name, args || {}); if (error) throw error; return data; }
+  /* 0.80: lighter on the server.
+     · publish_me only when what you publish changed (a hash of it), or every 10 minutes at most. Starting or finishing a workout changes live, so it goes at once.
+     · social_v2 (supabase/005_speed.sql) with the stamp of the last answer: {same: true} when nothing changed. The leaderboards only while one is on screen
+       or when the ones here are older than 5 minutes. Without 005 on the server the app asks social() as before.
+     · The last answer is kept on this phone (kajzen:social), so the friends' screens draw at once when the app opens. */
+  const SOC = 'kajzen:social', SOC0 = () => ({ uid: null, stamp: null, at: 0, boardAt: 0 });
+  let soc = SOC0(), v2 = true, wantFresh = false;
+  const meId = () => uid || (state.account && state.account.uid) || null;
+  function socLoad() {
+    if (!signedIn()) return;
+    try { const c = JSON.parse(localStorage.getItem(SOC)); if (!c || !c.data || c.uid !== state.account.uid) return;
+      soc = { uid: c.uid, stamp: c.stamp == null ? null : c.stamp, at: c.at || 0, boardAt: c.boardAt || 0 };
+      const d = c.data, old = Date.now() - soc.at > 10 * 60e3; if (old && Array.isArray(d.friends)) d.friends = d.friends.map((f) => ({ ...f, live: null })); // who trains now: only from the server
+      Object.assign(NET.data, d);
+    } catch (e) { /* none, or damaged: the server fills it */ }
+  }
+  function socSave() { const u = meId(); if (!u) return; soc.uid = u; const { splits, together, ...data } = NET.data; try { localStorage.setItem(SOC, JSON.stringify({ ...soc, data })); } catch (e) { /* full: the server fills it next time */ } }
+  function socClear() { soc = SOC0(); try { localStorage.removeItem(SOC); } catch (e) { /* ignore */ } Object.assign(NET.data, { friends: [], requests: [], duels: [], feed: [], together: null, splits: {}, board: null }); delete NET.data.reacted; }
+  const hashOf = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + t.length; };
+  const wantBoards = () => /^(arena|leaderboard)/.test(ui.screen) || Date.now() - (soc.boardAt || 0) > 5 * 60e3;
+  const duelEnded = () => (NET.data.duels || []).some((d) => d.state === 'live' && d.end && d.end < Date.now()); // the server says done when it is asked again in full
   let socialBusy = null;
   async function social() {
     if (socialBusy) return socialBusy;
     socialBusy = (async () => {
       if (!state.settings.username) await claimMine();
-      await rpc('publish_me', { m: myMember(), events: myEvents(), duel_stats: myDuels() });
+      const me = meId(); if (soc.uid && soc.uid !== me) socClear();
+      const body = { m: myMember(), events: myEvents(), duel_stats: myDuels() }, h = hashOf(JSON.stringify(body)), last = cfg().pub || {};
+      if (last.uid !== me || last.h !== h || Date.now() - (last.at || 0) > 10 * 60e3) { await rpc('publish_me', body); set({ pub: { uid: me, h, at: Date.now() } }); }
       // friend codes you scanned and cards you traded become friend requests once (asking someone who asked you makes you friends)
       const c = cfg(), asked = new Set(c.asked || []), want = [...(state.friendCodes || []).map((u) => '@' + u), ...friendCards().map((x) => x.id)].filter((x) => !asked.has(x));
       for (const w of want.slice(0, 20)) { try { await rpc('friend_ask', { who: w }); asked.add(w); } catch (e) { /* tried again next time */ } }
       if (want.length) set({ asked: [...asked].slice(-300) });
+      if (v2) {
+        const fresh = wantFresh || soc.uid !== me || duelEnded() || Date.now() - (soc.at || 0) > 30 * 60e3; wantFresh = false;
+        try { return await rpc('social_v2', { known: fresh ? null : soc.stamp, boards: wantBoards() }); }
+        catch (e) { if (!/PGRST202|social_v2|could not find|does not exist|404/i.test(String((e && e.code) || '') + ' ' + String((e && e.message) || ''))) throw e; v2 = false; } // 005 not on the server yet
+      }
       return rpc('social');
     })();
     try { return await socialBusy; } finally { socialBusy = null; }
@@ -18270,24 +18336,47 @@ const Cloud = (() => {
     if (was) Object.entries(was).forEach(([id, p]) => { if (!seenNow[id] && p.s === 'invite' && p.by === 'me') { pushNote({ kind: 'duels', key: 'dno:' + id, title: L(`${p.f} said no to your challenge`, `${p.f} sagde nej til din udfordring`), body: L('Challenge someone else, or try again later', 'Udfordr en anden, eller prøv igen senere') }); n++; } });
     set({ feedSeen: Math.max(top, first ? now : 0), duelSeen: seenNow }); if (n) save();
   }
-  NET.sync = async () => { if (!NET.live) return; const d = await NET.send('GET', '/social'); if (d && typeof d === 'object') { Object.assign(NET.data, d); friendNotes(d); if (reactNotes(d)) save(); if (ui.screen !== 'workout' || !state.active) render(); } };
+  /* 0.80: NET.sync(force). Calls at the same time share one request. Without force it is skipped when the last one was under 15 seconds ago.
+     Actions force it (a forced call while one runs makes it run once more after). 'fresh' also asks for everything, not only what changed. */
+  let syncP = null, syncAt = 0, again = false;
+  async function syncOnce() {
+    const d = await NET.send('GET', '/social'); if (!d || typeof d !== 'object') return;
+    const draw = () => { if (ui.screen !== 'workout' || !state.active) render(); };
+    if (d.same) { if (d.stamp != null) soc.stamp = d.stamp; if (d.board) { NET.data.board = d.board; soc.boardAt = Date.now(); if (signedIn()) socSave(); draw(); } return; } // nothing new
+    const { same, stamp, ...rest } = d; Object.assign(NET.data, rest);
+    soc.stamp = stamp == null ? null : stamp; soc.at = Date.now(); if (d.board) soc.boardAt = Date.now();
+    friendNotes(d); if (reactNotes(d)) save(); if (signedIn()) socSave(); draw();
+  }
+  NET.sync = (force) => {
+    if (!NET.live) return Promise.resolve();
+    if (force === 'fresh') wantFresh = true;
+    if (syncP) { if (force) again = true; return syncP; }
+    if (!force && Date.now() - syncAt < 15000) return Promise.resolve();
+    syncP = (async () => { try { do { again = false; syncAt = Date.now(); await syncOnce(); } while (again); } finally { syncP = null; } })();
+    return syncP;
+  };
+  socLoad(); if (signedIn() && /^(friends|arena|leaderboard|duel|feed|findFriends)/.test(ui.screen)) render();
   // the search under Friends
-  let searchT = null;
+  let searchT = null, searchN = 0; const searched = new Map();
   INPUT.friendSearch = (el) => {
     ui.friendSearch = el.value; const q = cleanUser(el.value);
     const draw = (html) => { let n = document.getElementById('searchNote'); if (!n) { render(); const f = document.getElementById('fsearch'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } n = document.getElementById('searchNote'); } if (n) n.innerHTML = html; };
     clearTimeout(searchT); if (!q) { ui.found = null; render(); const f = document.getElementById('fsearch'); if (f) f.focus(); return; }
     if (!NET.live) { draw(esc(L('Log in to find friends by username', 'Log ind for at finde venner på brugernavn'))); return; }
-    searchT = setTimeout(async () => {
-      try { const r = await NET.send('GET', '/users?q=' + encodeURIComponent(q)); ui.found = Array.isArray(r) ? r : []; }
-      catch (e) { ui.found = null; draw(esc(L('Could not reach the server. Try again', 'Kunne ikke nå serveren. Prøv igen'))); return; }
-      draw(foundRowsHtml(ui.found, q));
+    searchT = setTimeout(async () => { // 0.80: the same search within a minute is not sent again, and only the last answer is drawn
+      const hit = searched.get(q); let r;
+      if (hit && Date.now() - hit.at < 60000) r = hit.r;
+      else { const n = ++searchN;
+        try { r = await NET.send('GET', '/users?q=' + encodeURIComponent(q)); }
+        catch (e) { if (n !== searchN) return; ui.found = null; draw(esc(netSlow(e) ? L('Easy there. Wait a moment and try again', 'Rolig nu. Vent lidt, og prøv igen') : L('Could not reach the server. Try again', 'Kunne ikke nå serveren. Prøv igen'))); return; }
+        if (n !== searchN) return; r = Array.isArray(r) ? r : []; searched.set(q, { at: Date.now(), r }); if (searched.size > 50) searched.delete(searched.keys().next().value); }
+      ui.found = r; draw(foundRowsHtml(ui.found, q));
     }, 300);
   };
   A.friendAsk = async (d) => {
-    try { const r = await NET.send('POST', '/requests', { who: '@' + d.u }); ui.asked = [...(ui.asked || []), d.u]; await NET.sync().catch(() => {}); render();
+    try { const r = await NET.send('POST', '/requests', { who: '@' + d.u }); ui.asked = [...(ui.asked || []), d.u]; await NET.sync(true).catch(() => {}); render();
       toast(r === 'friends' ? L(`You and @${d.u} are friends`, `Du og @${d.u} er venner`) : L(`Friend request sent to @${d.u}`, `Venneanmodning sendt til @${d.u}`)); }
-    catch (e) { toast(L('Could not reach the server. Try again', 'Kunne ikke nå serveren. Prøv igen')); }
+    catch (e) { netFail(e); }
   };
   setInterval(() => { if (NET.live && !document.hidden && /^(friends|arena|leaderboard|duel|feed|findFriends)/.test(ui.screen)) NET.sync().catch(() => {}); }, 60000);
   // 0.77: training together, every 20 seconds: send where you are and update your friend's line at the top of the workout
@@ -18298,7 +18387,7 @@ const Cloud = (() => {
     const t = document.createElement('div'); t.innerHTML = togetherHtml(); const n = t.querySelector('#together'); if (n) el.replaceWith(n);
   }, 20000);
   async function reset(email) { await client(); const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: HOME }); if (error) throw error; }
-  async function signOut() { try { await client(); await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* offline: the login on this phone is dropped below */ } try { localStorage.removeItem('kajzen:auth'); } catch (e) { /* ignore */ } set({ syncedAt: null, uid: null, claimed: null }); }
+  async function signOut() { try { await client(); await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* offline: the login on this phone is dropped below */ } try { localStorage.removeItem('kajzen:auth'); } catch (e) { /* ignore */ } set({ syncedAt: null, uid: null, claimed: null, pub: null }); socClear(); syncAt = 0; }
   async function deleteAccount() { await client(); const { error } = await sb.rpc('delete_my_account'); if (error) throw error; await signOut(); }
   function newPwSheet() {
     openSheet(`<h2 id="mt">${L('Choose a new password', 'Vælg en ny adgangskode')}</h2>
@@ -18321,7 +18410,7 @@ const Cloud = (() => {
   }
   CHANGE.authConsent = (el) => { if (ui.login) ui.login.consent = el.checked; };
   if (signedIn()) setTimeout(() => sync(), 1500); // after the intro has started
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync('quiet'); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (cfg().dirty || NET.away >= 30000)) sync('quiet'); }); // 0.80: after 30 seconds away, or with changes to send
   addEventListener('online', () => sync('quiet'));
   return { signUp, signIn, reset, signOut, deleteAccount, sync, usernameFree, claim, why, syncedAt: () => cfg().syncedAt, dirty: () => !!cfg().dirty, ready: () => signedIn() };
 })();
