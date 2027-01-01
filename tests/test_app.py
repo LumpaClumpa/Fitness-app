@@ -5060,7 +5060,7 @@ NET.data.splits = { jonas001: { name: 'Push / Pull / Legs', mode: 'cycle', days:
 NET.data.together = { friend: F[0], ex: 'bench', set: 4, of: 4 };
  ; numReset(); ui.stack = []; tab('friends'); }"""); fr.wait_for_timeout(300)
     fl = fr.evaluate("""() => [document.querySelectorAll('#friendList .arfrow').length, (document.getElementById('reqLine') || {}).textContent, document.querySelectorAll('#duelInvites .arfrow').length, document.querySelectorAll('#duelList .arfrow').length, document.querySelectorAll('#friendList .frdot').length, document.querySelectorAll('#friendList .kmini').length, document.querySelectorAll('#duelList .frav').length]""")
-    check(fl[0] == 3 and "Friend requests · 1" in fl[1] and fl[2:] == [1, 3, 1, 3, 3], f"0.77 Friends as drawn: three friends with their card and a dot on the one training, a line to the request, a challenge to you and three duels with faces ({fl})"); shot(fr, "077_friends")
+    check(fl[0] == 3 and "1 new" in fl[1] and fl[2:] == [1, 3, 1, 3, 3], f"0.77 Friends as drawn: three friends with their card and a dot on the one training, the request under Requests with a link to Find friends, a challenge to you and three duels with faces ({fl})"); shot(fr, "077_friends")
     fr.click("#reqLine"); fr.wait_for_timeout(300)
     ff = fr.evaluate("""() => [ui.screen, document.querySelectorAll('#requests .frreq2').length, !!document.querySelector('#requests .frreq2 .kmini'), !!document.getElementById('swapCards'), !!document.getElementById('friendCode'), !!document.getElementById('fsearch')]""")
     check(ff == ["findFriends", 1, True, True, True, True], f"Find friends: the request with their card, search, Trade cards and your friend code ({ff})")
