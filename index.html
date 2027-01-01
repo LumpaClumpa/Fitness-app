@@ -563,6 +563,14 @@ html[data-theme="light"] .rdedge{background:rgba(0,0,0,.35)}
 .tour .thead{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .tour .tstate{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--fg);padding:3px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.35)}
 .tour .tstate.done{color:var(--muted);border-color:var(--line)}.tour .tstate svg{width:14px;height:14px}
+.tdemo{border-radius:16px;background:var(--raised);padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-weight:600} /* 0.80.1: what the text says, as a small picture */
+.tdrow{display:flex;align-items:center;gap:8px}.tdrow>i{font-style:normal;color:var(--muted);width:14px;font-size:14px}
+.tdf{flex:1;height:38px;border-radius:12px;background:var(--raised2);display:flex;align-items:center;justify-content:center;gap:4px;font-size:17px;border:1.5px solid transparent}.tdf small{color:var(--muted);font-size:12px;font-weight:500}.tdf.act{border-color:var(--fg)}
+.tdt{width:38px;height:38px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--fg);color:var(--on-fg)}.tdt.pr{background:color-mix(in srgb,var(--prfl) 18%,transparent)}
+.tdrest{height:32px;border-radius:16px;background:linear-gradient(90deg,var(--raised2) 72%,transparent 72%);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:14px;font-variant-numeric:tabular-nums}.tdrest span{font-weight:500}
+.tdcard{width:min(200px,100%);margin:0 auto}
+.demosm .tdrow:first-child:not(:last-child){display:none}.nodemo .tdemo{display:none}
+@media (max-height:620px){.tdemo{display:none}}
 .tour .tbar{height:3px;border-radius:2px;background:var(--raised2);overflow:hidden}.tour .tbar span{display:block;height:100%;background:var(--fg);transition:width .35s var(--ease)}
 .tour .tacts{display:flex;align-items:center;gap:8px;margin-top:4px}.tour .tacts .btn-quiet{width:auto;padding:0 4px;margin:0}
 .tour .tnext{width:auto;min-width:104px;padding:0 20px}
@@ -1166,6 +1174,7 @@ input.num.padfocus{border-color:var(--fg)!important;box-shadow:0 0 0 1px var(--f
 .mecard .pos{font-family:var(--mono);font-size:28px;font-weight:500;color:var(--accent);letter-spacing:-.02em}
 .mecard .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mecard .stat-v{font-size:15px;font-family:inherit;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.lbrow{width:100%}.arstr button.lbrow.me{width:calc(100% + 20px)}
 .lbrow{display:grid;grid-template-columns:48px 32px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:56px;padding:0 12px;border-top:1px solid var(--line)}
 .lbrow .pos{font-family:var(--mono);font-size:13px;color:var(--faint)}
 .lbrow .who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
@@ -1697,6 +1706,9 @@ html:not([data-theme="light"]) .kface:is(.kc1,.kc2,.kc10,.kc11,.kc12,.kc16,.kc17
 .kstats{margin-top:calc(12 * var(--u));display:flex;gap:calc(28 * var(--u));position:relative}
 .kstats span{display:block;font-size:calc(12 * var(--u));color:var(--csub)}
 .kstats b{display:flex;align-items:center;gap:calc(4 * var(--u));font-size:calc(22 * var(--u));font-weight:700}
+.kc{--cso:rgba(20,4,16,.82)}.kc:is(.kc8,.kc9){--cso:transparent} /* 0.80.1: a soft dark edge round the streak, so it reads on every pattern; not on the two light cards, where the text is dark */
+.kst>span,.kst .kstr{text-shadow:0 0 calc(1.5 * var(--u)) var(--cso),0 0 calc(6 * var(--u)) var(--cso)}
+.kst .kfl{overflow:visible;stroke:var(--cso);stroke-width:5;stroke-linejoin:round;paint-order:stroke}
 .kstr{color:var(--cstr)}.kfl{width:calc(13 * var(--u));height:calc(16 * var(--u));fill:var(--cstr);flex:none}
 .kuser{font-size:calc(12 * var(--u));color:var(--csub)}
 .kbot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:calc(14 * var(--u));position:relative}
@@ -4297,7 +4309,7 @@ html[data-theme="light"] .achrar.r0{color:#5A5F68}html[data-theme="light"] .achr
 .dirules{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:10px}.dirules li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4}.dirules svg{flex:none;margin-top:1px}.dirules li.lock{color:var(--arm)}
 .fplist{margin-top:14px;display:flex;flex-direction:column;gap:12px}
 .fpost{border-radius:22px;background:var(--fill);padding:14px;display:flex;flex-direction:column;gap:12px!important}
-.fphead{display:flex;align-items:center;gap:12px}
+.fphead{display:flex;align-items:center;gap:12px;width:100%}
 .fprank{display:flex;align-items:center;gap:14px;border-radius:16px;background:var(--bg);padding:12px}.fprank>span{display:flex;flex-direction:column;gap:2px}.fprank b{font-size:24px;font-weight:800}
 .fpcard .kc{max-width:none}
 .fpres{display:flex;gap:8px}
@@ -6033,15 +6045,15 @@ const setLiveName = (id, v) => { const e = document.getElementById(id); if (!e) 
 // what is on the card, the 19 cards in their families and how you move up: shown when setup is done, and in Help.
 // A real card with lines out to what it shows: the front first, then it turns, then the back (0.42, as Tobias asked)
 const KG = { played: false, timers: [], io: null, side: 'front' };
-const KG_FRONT = [ // in the order they draw; sel: what the line points at; band t/b: above or below the card; row 0 is nearest the card
-  { k: 'word', sel: '.kword', band: 't', row: 1, at: 'top', fx: 0.3, al: 'l', t: ['Family and step', 'Familie og trin'] },
+const KG_FRONT = [ // in the order they draw; sel: what the line points at; band t/b: above or below the card; row 0 is nearest the card. A line from row 1 passes row 0, so no label in row 0 may lie over it (0.80.1)
+  { k: 'word', sel: '.kword', band: 't', row: 1, at: 'top', fx: 0.06, al: 'l', t: ['Family and step', 'Familie og trin'] },
   { k: 'rank', sel: '.krank', band: 't', row: 1, at: 'top', fx: 0.5, al: 'r', opt: true, t: ['Your rank', 'Din rank'] },
-  { k: 'name', sel: '.kname', band: 't', row: 0, at: 'text', fx: 0.72, al: 'c', t: ['Your name', 'Dit navn'] },
-  { k: 'works', sel: '.kw', band: 'b', row: 0, at: 'text', fx: 0.5, al: 'l', t: ['All your workouts', 'Alle dine træninger'], tn: ['All workouts', 'Alle træninger'] },
-  { k: 'since', sel: '.kstats>div:nth-child(2) b', band: 'b', row: 1, at: 'text', fx: 0.5, al: 'c', t: ['The year you joined', 'Året du blev medlem'] },
+  { k: 'name', sel: '.kname', band: 't', row: 0, at: 'text', fx: 0.72, al: 'c', after: 'word', t: ['Your name', 'Dit navn'] },
+  { k: 'works', sel: '.kw', band: 'b', row: 1, at: 'text', fx: 0.5, al: 'l', t: ['All your workouts', 'Alle dine træninger'], tn: ['All workouts', 'Alle træninger'] },
+  { k: 'since', sel: '.kstats>div:nth-child(2) b', band: 'b', row: 0, at: 'text', fx: 0.5, al: 'c', after: 'works', t: ['The year you joined', 'Året du blev medlem'], tn: ['Year you joined', 'Blev medlem'] },
   { k: 'streak', sel: '.kstr', band: 'b', row: 0, at: 'text', fx: 0.5, al: 'c', t: ['Weeks in a row', 'Uger i træk'] }];
 const KG_BACK = [
-  { k: 'holes', sel: '.kholes', band: 't', row: 0, at: 'top', fx: 0.72, al: 'r', t: ['A full card gives you the next', 'Et fuldt kort giver dig det næste'] },
+  { k: 'holes', sel: '.kholes', band: 't', row: 0, at: 'top', fx: 0.72, al: 'r', t: ['Fill the card to get the next one', 'Fyld kortet, og få det næste'] },
   { k: 'qr', sel: '.kqr svg', band: 't', row: 0, at: 'side', al: 'l', t: ['Friend code: scan to add', 'Vennekode: scan og tilføj'], tn: ['Friend code', 'Vennekode'] }];
 // 0.62: what you can tap on your card, shown in the card guide (onboarding and the card explainer)
 function cardTapsHtml() {
@@ -6130,9 +6142,11 @@ function kgLayout(st) {
       const on = pts.slice(0, -1).concat([[vx, edge]]), off = [[vx, edge], last];
       const d = (p) => 'M' + p.map((q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L');
       paths += `<g class="kgl" data-i="${i}"><path class="kgon" d="${d(on)}" style="stroke:${fg}"/><path class="kgoff" d="${d(off)}"/><circle class="kgdot" cx="${pts[0][0].toFixed(1)}" cy="${pts[0][1].toFixed(1)}" r="3" style="fill:${fg}"/></g>`;
-      const tg = document.createElement('span'); tg.className = 'kgt'; tg.dataset.i = i; tg.textContent = L(...(it.tn && W < 330 ? it.tn : it.t)); tags.appendChild(tg);
+      const tg = document.createElement('span'); tg.className = 'kgt'; tg.dataset.i = i; tg.dataset.k = it.k; tg.textContent = L(...(it.tn && W < 330 ? it.tn : it.t)); tags.appendChild(tg);
       const lw = tg.offsetWidth; let left = it.al === 'l' ? vx - 10 : it.al === 'r' ? vx + 10 - lw : vx - lw / 2;
       if (it.k === 'word') left = 0; if (it.k === 'rank') left = W - lw;
+      if (it.after && xs[it.after] != null) left = Math.max(left, xs[it.after] + 10); // clear of the line that passes this row
+      if (it.k === 'streak') { const q = tags.querySelector('[data-k="since"]'); if (q) left = Math.max(left, q.offsetLeft + q.offsetWidth + 8); } // and of the label beside it
       left = Math.max(0, Math.min(W - lw, left));
       tg.style.left = left + 'px'; tg.style.top = rowY(it.band, it.row) + 'px';
     });
@@ -8341,21 +8355,21 @@ function profileTagsHtml(s, withSplit = true) { // how and where you train, as o
 // 0.69: one choice per item in Edit profile: Everyone, Friends or Only me, instead of two lists of switches (everyone, then friends)
 const WHO_OPTS = [['all', 'Everyone', 'Alle'], ['friends', 'Friends', 'Venner'], ['me', 'Only me', 'Kun mig']];
 const whoNow = (k) => { const p = ui.profPriv; return !p.private && p.show[k] ? 'all' : p.friends[k] ? 'friends' : 'me'; };
-const PRIV_ITEMS = { workouts: 'Recent workouts', ranks: 'Ranks and records', badges: 'Achievements and overall rank', stats: 'Workouts and hours', body: 'Bodyweight' };
-const PRIV_DA = { workouts: 'Seneste træninger', ranks: 'Ranks og rekorder', badges: 'Præstationer og samlet rank', stats: 'Træninger og timer', body: 'Kropsvægt' };
-// what others see (show) and, since 0.37, what friends see (friends): you choose both. Bodyweight is off for both until you turn it on
-function privacy() { const p = state.settings.privacy || {}; return { private: !!p.private, show: { workouts: true, ranks: true, badges: true, stats: true, body: false, splits: true, lifts: true, photos: false, ...(p.show || {}) }, friends: { workouts: true, ranks: true, badges: true, stats: true, body: false, splits: true, lifts: true, photos: false, ...(p.friends || {}) } }; } // splits, lifts and photos: chosen in Settings › Privacy › What friends see (0.42)
+const PRIV_ITEMS = { workouts: 'Recent workouts', ranks: 'Ranks and records', badges: 'Achievements and overall rank', stats: 'Workouts and hours' };
+const PRIV_DA = { workouts: 'Seneste træninger', ranks: 'Ranks og rekorder', badges: 'Præstationer og samlet rank', stats: 'Træninger og timer' };
+// what others see (show) and, since 0.37, what friends see (friends): you choose both.
+// Body weight is not a choice: it is always private (0.80.1). An older choice to show it is dropped here, so nothing can turn it on
+function privacy() { const p = state.settings.privacy || {}, own = (o) => { const q = { ...(o || {}) }; delete q.body; return q; }; return { private: !!p.private, show: { workouts: true, ranks: true, badges: true, stats: true, splits: true, lifts: true, photos: false, ...own(p.show) }, friends: { workouts: true, ranks: true, badges: true, stats: true, splits: true, lifts: true, photos: false, ...own(p.friends) } }; } // splits, lifts and photos: chosen in Settings › Privacy › What friends see (0.42)
 // 0.69: the card on a profile others see turns with the same small round icon as on your own profile, not a Turn the card button under it
 const pubTurnBtn = () => `<button class="kpturn pubturn${ui.cardBack ? ' on' : ''}" id="pubTurn" data-act="pubFlip" aria-controls="pubFlip" aria-label="${ui.cardBack ? L('Show the front', 'Vis forsiden') : L('Turn the card', 'Vend kortet')}">${svg('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>', 16, 2)}</button>`;
 function vPublicProfile() { // your own profile as others or a friend see it (0.73: no example friends; a friend's page is friendCard)
   const s = state.settings; const H = state.history; const F = null;
   const mode = F ? 'friend' : ui.viewAs || 'public';
-  const pv = privacy(); const friend = mode === 'friend'; const can = (k) => (F ? k !== 'body' : friend ? pv.friends[k] : !pv.private && pv.show[k]);
+  const pv = privacy(); const friend = mode === 'friend'; const can = (k) => (friend ? pv.friends[k] : !pv.private && pv.show[k]);
   const lockI = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 16, 1.8);
-  const lockLine = (t) => `<div class="arlock">${lockI}<span>${esc(t)}</span></div>`;
   const row = (k, v, id, more) => `<div class="arsh${more != null ? ' one' : ''}"${id ? ` id="${id}"` : ''}><span>${esc(k)}</span><b>${esc(v)}</b>${more ? `<i>${L(`+ ${more} more`, `+ ${more} mere`)}</i>` : ''}</div>`;
   const monthN = (n) => [L('Workouts this month', 'Træninger denne måned'), String(n)];
-  let c, first, rows = [], bodyHtml;
+  let c, first, rows = [];
   {
     c = cardInfo(); first = (s.name || L('They', 'De')).split(' ')[0];
     const ranked = rankReady() ? rankAll().filter((x) => !x.none).sort((a, b) => b.score - a.score) : [];
@@ -8363,8 +8377,6 @@ function vPublicProfile() { // your own profile as others or a friend see it (0.
     if (can('ranks') && can('lifts') && ranked[0]) rows.push([L('Best lift', 'Bedste løft'), `${exName(ranked[0].exId)}, ${rankName(ranked[0])}`]);
     const ar = activeRoutine();
     if (can('workouts') && can('splits') && ar) rows.push(['Split', ar.name, state.routines.length - 1]); // the one you follow; more would not fit on a line
-    const w = state.body.weights.length ? state.body.weights[state.body.weights.length - 1] : null;
-    bodyHtml = can('body') && w ? `<section id="pubBody">${row(L('Body weight', 'Kropsvægt'), fmtNum(w.kg) + ' kg')}</section>` : !friend && pv.private ? '' : lockLine(L(`${first} keeps their body weight to themselves`, `${first} holder sin kropsvægt for sig selv`));
   }
   const cardLabel = L(`${F ? first + '’s' : 'Your'} card${ui.cardBack ? ', back' : ''}. Tap to turn`, `${F ? first + 's' : 'Dit'} kort${ui.cardBack ? ', bagsiden' : ''}. Tryk for at vende`);
   const card = cardFlip(c, { id: 'pubFlip', noRank: !can('ranks'), workoutsHtml: can('workouts') ? null : '–', streakHtml: can('workouts') ? null : '–' })
@@ -8373,7 +8385,7 @@ function vPublicProfile() { // your own profile as others or a friend see it (0.
     : `<span class="pvpill arpv" id="previewPill">${svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', 14, 1.8)}${L('Preview', 'Forhåndsvisning')}</span>`;
   const btns = friend ? `<div class="ar2btn arpbtn"><button class="arbtn" data-act="pubCopySplit">${L('Copy split', 'Kopiér split')}</button><button class="arbtn dark" data-act="pubTrain">${L('Train together', 'Træn sammen')}</button></div>`
     : `<div class="ar2btn arpbtn one"><button class="arbtn dark" data-act="previewRequest">${L('Add friend', 'Tilføj ven')}</button></div>`;
-  const shares = `<h2 class="arh2">${esc(L(`What ${first} shares`, `Det deler ${first}`))}</h2>${rows.map(([k, v, m]) => row(k, v, null, m)).join('')}${bodyHtml}`;
+  const shares = `<h2 class="arh2">${esc(L(`What ${first} shares`, `Det deler ${first}`))}</h2>${rows.map(([k, v, m]) => row(k, v, null, m)).join('')}`;
   // your own profile as others see it: the same page, then the rest of what they see
   const hours = Math.round(H.reduce((t, w) => t + durOf(w), 0) / 3600000);
   const ranked = rankReady() ? rankAll().filter((x) => !x.none).sort((a, b) => b.score - a.score).slice(0, 3) : [];
@@ -8481,22 +8493,25 @@ function streakBoard(scope) {
 }
 const weeksL = (n) => L(`${n} ${n === 1 ? 'week' : 'weeks'} in a row`, `${n} ${n === 1 ? 'uge' : 'uger'} i træk`);
 const stkNum = (n, h = 18) => `<span class="stkn">${smallFlame(n > 0, h)}<b>${fmtNum(n)}</b></span>`;
+// 0.80.1: a tap on a name opens the person: a friend's page, or your own profile. Others on the global board share no page, so their names are not buttons
+const personAct = (e) => (e.you ? ' data-act="openMe"' : e.id && personOf(e.id) ? ` data-act="openFriendCard" data-id="${esc(e.id)}"` : '');
 function lbRowHtml(e, idMe = false, stk = false) {
-  if (stk) return `<div class="lbrow lbstk${e.you ? ' me' : ''}"${e.you && idMe ? ' id="lbMeRow"' : ''}${e.you ? ' aria-current="true"' : ''}><span class="pos">#${fmtNum(e.pos)}</span>${miniCard(cardOf(e.w).n, 'lbml')}
-    <span class="who">${esc(e.you ? lbYouName() : e.name)}</span><span class="r" aria-label="${esc(weeksL(e.n))}">${stkNum(e.n, 16)}</span></div>`;
+  const act = personAct(e), tg = act ? 'button' : 'div';
+  if (stk) return `<${tg} class="lbrow lbstk${e.you ? ' me' : ''}"${act}${e.you && idMe ? ' id="lbMeRow"' : ''}${e.you ? ' aria-current="true"' : ''}><span class="pos">#${fmtNum(e.pos)}</span>${miniCard(cardOf(e.w).n, 'lbml')}
+    <span class="who">${esc(e.you ? lbYouName() : e.name)}</span><span class="r" aria-label="${esc(weeksL(e.n))}">${stkNum(e.n, 16)}</span></${tg}>`;
   const r = scoreRank(e.score);
-  return `<div class="lbrow${e.you ? ' me' : ''}"${e.you && idMe ? ' id="lbMeRow"' : ''}${e.you ? ' aria-current="true"' : ''}><span class="pos">#${fmtNum(e.pos)}</span>${rankEmblem(r, 32)}
-    <span class="who">${esc(e.you ? lbYouName() : e.name)}</span><span class="r" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span></div>`;
+  return `<${tg} class="lbrow${e.you ? ' me' : ''}"${act}${e.you && idMe ? ' id="lbMeRow"' : ''}${e.you ? ' aria-current="true"' : ''}><span class="pos">#${fmtNum(e.pos)}</span>${rankEmblem(r, 32)}
+    <span class="who">${esc(e.you ? lbYouName() : e.name)}</span><span class="r" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span></${tg}>`;
 }
 function podiumHtml(top, mini = false, stk = false) {
   const fill = [0, 1, 2].map((i) => top[i] || { name: L('Open spot', 'Ledig plads'), score: 0, n: 0, pos: i + 1, empty: true });
   const order = [fill[1], fill[0], fill[2]];
-  return `<div class="podium${mini ? ' mini' : ''}${stk ? ' stk' : ''}"${mini ? '' : ' id="podium"'} role="list" aria-label="${L('Top 3', 'Top 3')}">${order.map((e) => { const r = scoreRank(e.score); if (e.you) e = { ...e, name: lbYouName() }; // 0.79: Tobias (You)
+  return `<div class="podium${mini ? ' mini' : ''}${stk ? ' stk' : ''}"${mini ? '' : ' id="podium"'} role="list" aria-label="${L('Top 3', 'Top 3')}">${order.map((e) => { const r = scoreRank(e.score), act = e.empty ? '' : personAct(e), tg = act ? 'button' : 'div'; if (e.you) e = { ...e, name: lbYouName() }; // 0.79: Tobias (You)
     if (stk) return `<div class="pod p${e.pos}${e.you ? ' me' : ''}" role="listitem" aria-label="${esc(L(`Place ${e.pos}: ${e.name}${e.empty ? '' : ', ' + weeksL(e.n)}`, `Plads ${e.pos}: ${e.name}${e.empty ? '' : ', ' + weeksL(e.n)}`))}">
-      <div class="who">${smallFlame(!e.empty, e.pos === 1 ? 44 : 36)}<span class="nm">${esc(e.name)}</span><span class="rk2 stk">${e.empty ? '—' : L(`${fmtNum(e.n)} ${e.n === 1 ? 'week' : 'weeks'}`, `${fmtNum(e.n)} ${e.n === 1 ? 'uge' : 'uger'}`)}</span></div>
+      <${tg} class="who"${act}>${smallFlame(!e.empty, e.pos === 1 ? 44 : 36)}<span class="nm">${esc(e.name)}</span><span class="rk2 stk">${e.empty ? '—' : L(`${fmtNum(e.n)} ${e.n === 1 ? 'week' : 'weeks'}`, `${fmtNum(e.n)} ${e.n === 1 ? 'uge' : 'uger'}`)}</span></${tg}>
       <div class="step"><span class="n" aria-hidden="true">${e.pos}</span></div></div>`;
     return `<div class="pod p${e.pos}${e.you ? ' me' : ''}" role="listitem" aria-label="${L(`Place ${e.pos}: ${esc(e.name)}${e.empty ? '' : ', ' + esc(rankName(r))}`, `Plads ${e.pos}: ${esc(e.name)}${e.empty ? '' : ', ' + esc(rankName(r))}`)}">
-      <div class="who">${e.empty ? rankEmblem(null, mini ? 32 : 44) : rankEmblem(r, mini ? (e.pos === 1 ? 40 : 32) : e.pos === 1 ? 56 : 44)}<span class="nm">${esc(e.name)}</span><span class="rk2"${e.empty ? '' : ` style="color:${tierInk(r.t)}"`}>${e.empty ? '—' : esc(rankName(r))}</span></div>
+      <${tg} class="who"${act}>${e.empty ? rankEmblem(null, mini ? 32 : 44) : rankEmblem(r, mini ? (e.pos === 1 ? 40 : 32) : e.pos === 1 ? 56 : 44)}<span class="nm">${esc(e.name)}</span><span class="rk2"${e.empty ? '' : ` style="color:${tierInk(r.t)}"`}>${e.empty ? '—' : esc(rankName(r))}</span></${tg}>
       <div class="step"><span class="n" aria-hidden="true">${e.pos}</span></div></div>`; }).join('')}</div>`;
 }
 function meTopHtml(lb, scope, what, ink, icon) { // the top of your own card: your place, once it is real; until then what you have and why there is no number
@@ -8593,7 +8608,7 @@ function arRowHtml(e, sc, by, B) { // 0.79 (B2): the place, the rank emblem with
   let em = r; // by streak the emblem is still their rank, where it is known
   if (by === 'streak') em = e.score != null ? scoreRank(e.score) : fr ? fRank(fr) : e.you && rankReady() ? ((o) => (o.t == null ? null : o))(overallRank(rankAll())) : null;
   const sub = by === 'streak' ? weeksL(e.n) : L(`Card ${c.n}, ${cardName(c.n)}`, `Kort ${c.n}, ${cardName(c.n)}`);
-  const act = fr ? `data-act="openFriendCard" data-id="${esc(e.id)}"` : `data-act="arBoard" data-v="${sc}"${by === 'streak' ? ' data-by="streak"' : ''}`;
+  const act = fr || e.you ? personAct(e).trim() : `data-act="arBoard" data-v="${sc}"${by === 'streak' ? ' data-by="streak"' : ''}`;
   const pos = (e.you && B.preview) || !e.pos ? '<span class="arposx" aria-hidden="true"></span>' : `<span class="arpos">${fmtNum(e.pos)}</span>`;
   return `<button class="arfrow arrow2${by === 'streak' ? ' arstk' : ''}${e.you ? ' me' : ''}" ${act}${e.you ? ' aria-current="true"' : ''}>${pos}<span class="arem"${em ? ` style="--ec:${hexRgb(TIERS[em.t].ring)}"` : ''}>${rankEmblem(em, 38)}</span><span class="arfm"><b>${esc(nm)}</b><span>${esc(sub)}</span></span>${by === 'streak' ? `<span class="arfr" aria-label="${esc(weeksL(e.n))}">${stkNum(e.n)}</span>` : (r ? `<span class="arfr" style="color:${tierInk(r.t)}">${esc(rankName(r))}</span>` : `<span class="arfr arnorank">${L('Unranked', 'Ingen rank')}</span>`)}</button>`;
 }
@@ -8891,7 +8906,7 @@ function feedPostHtml(p) {
     : p.kind === 'card' && p.card ? `<div class="fpcard">${cardFront({ n: p.card, w: Math.max(f.w || 0, cardStart(p.card)), stars: 0, name: fcName(f), since: f.since || '', st: { n: f.st || 0, per: 'week' }, rank: fRank(f) }, { label: L(`${fGen(f)} new card: ${cardName(p.card)}`, `${fGen(f)} nye kort: ${cardName(p.card)}`) })}</div>` : '';
   const re = REACTS.map(([k, l, ic]) => { const on = p.mine === k, n = ((p.reacts || {})[k] || 0);
     return `<button class="fpre${on ? ' on' : ''}" data-act="feedReact" data-id="${esc(p.id)}" data-k="${k}" aria-pressed="${on}" aria-label="${esc(l)}, ${n}">${svg(ic, 18, 1.8)}<span>${n}</span></button>`; }).join('');
-  return `<article class="fpost${rk ? ' fprk' : ''}" id="post-${esc(p.id)}"${rk ? ` style="--rkglow:${frRgb(p.rank.t)}"` : ''}><div class="fphead">${avHtml(f, 40)}<span class="arfm"><b>${esc(p.title || '')}</b><span>${esc([p.kind === 'workout' ? p.sub : '', when].filter(Boolean).join(' · '))}</span></span></div>${body}<div class="fpres">${re}</div></article>`;
+  return `<article class="fpost${rk ? ' fprk' : ''}" id="post-${esc(p.id)}"${rk ? ` style="--rkglow:${frRgb(p.rank.t)}"` : ''}><${f.id && personOf(f.id) ? `button class="fphead" data-act="openFriendCard" data-id="${esc(f.id)}"` : 'div class="fphead"'}>${avHtml(f, 40)}<span class="arfm"><b>${esc(p.title || '')}</b><span>${esc([p.kind === 'workout' ? p.sub : '', when].filter(Boolean).join(' · '))}</span></span></${f.id && personOf(f.id) ? 'button' : 'div'}>${body}<div class="fpres">${re}</div></article>`;
 }
 function fmtAgo(t) { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 60 ? L(`${m} min ago`, `${m} min siden`) : m < 1440 ? L(`${Math.round(m / 60)} h ago`, `${Math.round(m / 60)} t siden`) : fmtDM(t); }
 function vFeed() {
@@ -10682,7 +10697,6 @@ function vBodyProgress() { // 0.42: as the draft AppF4Body
     chart = weightLineSvg(inW, W, animIf('bpw', r));
   }
   const bmiC = bmi ? bmiClass(bmi).toLowerCase() : '';
-  const hidden = !privacy().friends.body;
   return `<main class="screen k42 kbd" id="bodyProgressPage">${kBack(L('Analysis', 'Analyse'), `<button class="kbupd" data-act="openBody">${L('Update', 'Opdatér')}</button>`)}
     <header><h1 class="title">${L('Body', 'Krop')}</h1></header>
     <section id="bpWeight"><div class="kbtop"><button class="kbw" data-act="weighOpen" id="bpW"><span class="kak">${L('Body weight', 'Kropsvægt')}</span><span class="kabig cu">${lw ? fmtNum(lw.kg) + ' kg' : '—'}</span><span class="lsub vh">${lw ? esc(fmtDate(lw.t)) : none}</span></button>
@@ -10704,7 +10718,7 @@ function vBodyProgress() { // 0.42: as the draft AppF4Body
     <section class="kbphotos" id="bpPhotos">${inP.map((ph) => { const dt = fmtDate(ph.t); return `<button class="pthumb" data-act="openPhoto" data-id="${esc(ph.id)}" aria-label="${L('Progress photo from', 'Billede fra')} ${esc(dt)}"><img src="${esc(ph.data)}" alt=""><span>${esc(dt)}</span></button>`; }).join('')}
       ${inP.length ? '' : `<div class="kbnoph" id="bpNoPhotos">${L('No photos in this range', 'Ingen billeder i perioden')}</div>`}
       <button class="kbtake" data-act="addPhoto" id="takePhoto">${svg('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 22, 1.8)}${L('Take photo', 'Tag billede')}</button></section>
-    <div class="krvnote kblock">${svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 14, 1.8)}${hidden ? L('Body weight and photos are hidden from friends', 'Kropsvægt og billeder er skjult for venner') : L('Friends see your body weight. Photos stay hidden', 'Venner kan se din kropsvægt. Billeder er skjult')}</div>
+    <div class="krvnote kblock">${svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 14, 1.8)}${L('Only you can see your body weight. Photos stay on this phone', 'Kun du kan se din kropsvægt. Billeder bliver på denne telefon')}</div>
   </main>`;
 }
 
@@ -11126,7 +11140,7 @@ function vSettings() {
       ${sxRow({ act: 'openHowCalc', cls: 'setrow', id: 'howCalcRow', ic: SET_IC.howCalc, t: L('How it is calculated', 'Sådan regnes det ud'), v: '' })}
       ${setRow('setSetup', '')}
       ${sxRow({ act: 'openBody', cls: 'setrow', id: 'setBody', ic: SET_IC.setBody, t: L('Body', 'Krop'), v: latestWeight() ? fmtNum(latestWeight().kg) + ' kg' : L('Add weight', 'Tilføj vægt') })}
-      ${setRow('setPrivacy', f.body ? '' : L('Body weight hidden', 'Kropsvægt skjult'))}`)}
+      ${setRow('setPrivacy', '')}`)}
     ${sxH('KAJZEN', 'KAJZEN')}${sxG(`${sxRow({ act: 'openContact', cls: 'setrow', id: 'setContact', ic: SET_IC.contact, t: L('Contact us', 'Kontakt os'), v: '' })}
       ${setRow('setAbout', `<span id="appVersion">${VERSION}</span>`)}`)}
   </main>`;
@@ -11190,13 +11204,13 @@ function vSetSetup() { const t = TOUR.filter(tourTried).length; return setPage('
       ${sxRow({ act: 'askRedoSetup', t: L('Go through setup again', 'Gennemgå opsætningen igen'), s: L('Name, username, country and goal', 'Navn, brugernavn, land og mål') })}`)}`); }
 function vSetPrivacy() {
   const f = privacy().friends, n = WHO_ITEMS.filter(([k]) => f[k]).length, all = WHO_ITEMS.length;
-  return setPage('setPrivacy', `${sxH('Friends', 'Venner')}${sxG(sxRow({ act: 'openWhoSees', id: 'whoSeesRow', t: L('What friends see', 'Hvad venner ser'), s: L(`Friends see ${n} of ${all}`, `Venner ser ${n} af ${all}`) + (f.body ? '' : L(' · bodyweight hidden', ' · kropsvægt skjult')) }))}
+  return setPage('setPrivacy', `${sxH('Friends', 'Venner')}${sxG(sxRow({ act: 'openWhoSees', id: 'whoSeesRow', t: L('What friends see', 'Hvad venner ser'), s: L(`Friends see ${n} of ${all}`, `Venner ser ${n} af ${all}`) }))}
     ${sxH('Your privacy', 'Dit privatliv')}${sxG(`${sxRow({ act: 'openPrivacy', t: L('Privacy choices', 'Privatlivsvalg'), v: '' })}${sxRow({ act: 'openPrivacyPolicy', t: L('Privacy policy', 'Privatlivspolitik'), v: '' })}`)}
     ${sxH('Contact', 'Kontakt')}${sxG(sxRow({ act: 'openContact', id: 'contactRow', t: L('Contact us', 'Kontakt os'), s: L('Feedback, a bug or an idea', 'Feedback, en fejl eller en idé') }))}
     ${sxH('Delete', 'Slet')}${sxG(`<button class="sxdel" data-act="askDeleteAll">${L('Delete all data', 'Slet alle data')}</button>`)}`);
 }
 // What friends see: your card as they see it, and a switch for each part. [key, English, Danish, in the draft, second line]
-const WHO_ITEMS = [['workouts', 'Workouts and streak', 'Træninger og streak', 1], ['ranks', 'Strength ranks', 'Styrkeranks', 1], ['splits', 'Your splits', 'Dine splits', 1, ['Friends can copy them', 'Venner kan kopiere dem']], ['lifts', 'Lifts and records', 'Løft og rekorder', 1], ['body', 'Body weight', 'Kropsvægt', 1], ['photos', 'Progress photos', 'Fremskridtsbilleder', 1],
+const WHO_ITEMS = [['workouts', 'Workouts and streak', 'Træninger og streak', 1], ['ranks', 'Strength ranks', 'Styrkeranks', 1], ['splits', 'Your splits', 'Dine splits', 1, ['Friends can copy them', 'Venner kan kopiere dem']], ['lifts', 'Lifts and records', 'Løft og rekorder', 1], ['photos', 'Progress photos', 'Fremskridtsbilleder', 1],
   ['badges', 'Achievements and overall rank', 'Præstationer og samlet rank', 0], ['stats', 'Workouts this month', 'Træninger denne måned', 0]];
 const whoRow = ([k, en, da, , sub]) => { const f = privacy().friends; return sxRow({ t: L(en, da), s: sub ? L(...sub) : '', sw: switchHtml(!!f[k], 'whoFriend" data-k="' + k, L(en, da) + L(' shown to friends', ' vist for venner')) }); };
 function vWhoSees() {
@@ -11206,7 +11220,7 @@ function vWhoSees() {
     <p class="sxlead">${L('Friends always see your card front', 'Venner ser altid forsiden af dit kort')}</p>
     <div class="sxwcard kpriv">${cardFront(cardInfo(), { cls: 'small', noRank: !f.ranks, workoutsHtml: f.workouts ? null : '–', streakHtml: f.workouts ? null : '–', label: L('Your card, as friends see it', 'Dit kort, som venner ser det') })}</div>
     ${sxH('Shown to friends', 'Vist for venner')}${sxG(WHO_ITEMS.filter((x) => x[3]).map(whoRow).join(''), 'friendsSee')}
-    <p class="sxnote">${L('Body weight is off from the start', 'Kropsvægt er slået fra fra start')}</p>
+    <p class="sxnote">${L('Your body weight is always private. Only you can see it', 'Din kropsvægt er altid privat. Kun du kan se den')}</p>
     ${sxH('Also on your profile', 'Også på din profil')}${sxG(WHO_ITEMS.filter((x) => !x[3]).map(whoRow).join(''), 'friendsMore')}
   </main>`;
 }
@@ -11520,13 +11534,13 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.80';
+const FAQ_VERSION = '0.80.1';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
     ['Is there a tour of the app?', 'Er der en rundvisning i appen?',
-      'Yes. It comes after setup, and you can take it again from Settings or with the button below. Seven short stops light up the essentials on the real screens and mark what you have not tried yet.',
-      'Ja. Den kommer efter opsætningen, og du kan tage den igen fra Indstillinger eller med knappen nedenfor. Syv korte stop lyser det vigtigste op på de rigtige skærme og markerer, hvad du ikke har prøvet endnu.'],
+      'Yes. It comes after setup, and you can take it again from Settings or with the button below. Seven short stops light up the essentials on the real screens, with small pictures of logging a set and of the back of your card, and mark what you have not tried yet.',
+      'Ja. Den kommer efter opsætningen, og du kan tage den igen fra Indstillinger eller med knappen nedenfor. Syv korte stop lyser det vigtigste op på de rigtige skærme, med små billeder af at logge et sæt og af bagsiden af dit kort, og markerer, hvad du ikke har prøvet endnu.'],
     ['What is on Today?', 'Hvad er der på I dag?',
       'Your KAJZEN card with this card’s punches, your next workout as a ticket with the body parts it trains and a Start workout button, and your own goals. The exercises are in the split.',
       'Dit KAJZEN-kort med kortets klip, din næste træning som en billet med de kropsdele, den træner, og en Start træning-knap, og dine egne mål. Øvelserne står i splittet.'],
@@ -11696,8 +11710,8 @@ const FAQ = {
       'The average of all your ranked lifts. It needs at least 3 ranked lifts and shows in the menu on Today (the menu button at the top left) and on your profile.',
       'Gennemsnittet af alle dine rankede løft. Den kræver mindst 3 rankede løft og står i menuen på I dag (menuknappen øverst til venstre) og på din profil.'],
     ['Who is on the leaderboard?', 'Hvem er på ranglisten?',
-      'Only real people. Friends: you and your friends, by overall rank, weekly streak or a lift. Global: everyone logged in who shows their ranks on a public profile. Your own rank, lifts and weeks in a row are always real. On the Arena, the flame next to Friends and Global switches the list to weekly streak.',
-      'Kun rigtige mennesker. Venner: dig og dine venner, efter samlet rank, ugentlig streak eller et løft. Global: alle, der er logget ind og viser deres ranks på en offentlig profil. Din egen rank, dine løft og dine uger i træk er altid rigtige. På Arena skifter flammen ved siden af Venner og Global listen til ugentlig streak.']
+      'Only real people. Friends: you and your friends, by overall rank, weekly streak or a lift. Global: everyone logged in who shows their ranks on a public profile. Your own rank, lifts and weeks in a row are always real. On the Arena, the flame next to Friends and Global switches the list to weekly streak. Tap a friend’s name to open their page, or your own to open your profile.',
+      'Kun rigtige mennesker. Venner: dig og dine venner, efter samlet rank, ugentlig streak eller et løft. Global: alle, der er logget ind og viser deres ranks på en offentlig profil. Din egen rank, dine løft og dine uger i træk er altid rigtige. På Arena skifter flammen ved siden af Venner og Global listen til ugentlig streak. Tryk på en vens navn for at åbne deres side, eller på dit eget for at åbne din profil.']
   ],
   friends: [
     ['How do I trade cards?', 'Hvordan bytter jeg kort?',
@@ -11713,8 +11727,8 @@ const FAQ = {
       'Trade cards for now. Later by username: searching, friend requests and seeing each other’s workouts start when the server and accounts arrive. There are no example people in the app: everyone you see is real.',
       'Byt kort indtil videre. Senere via brugernavn: Søgning, venneanmodninger og at se hinandens træninger starter, når serveren og konti kommer. Der er ingen eksempelpersoner i appen: alle, du ser, er rigtige.'],
     ['What do friends see?', 'Hvad kan venner se?',
-      'You choose, for friends and for everyone else, item by item: recent workouts, ranks and records, achievements, workouts and hours, and bodyweight. Bodyweight is hidden until you turn it on. Find it under Settings › Privacy › What friends and others see, or Edit profile. Use View as on your profile to check.',
-      'Du vælger selv, for venner og for alle andre, punkt for punkt: seneste træninger, ranks og rekorder, præstationer, træninger og timer samt kropsvægt. Kropsvægt er skjult, indtil du slår den til. Find det under Indstillinger › Privatliv › Hvad venner og andre ser, eller Redigér profil. Brug View as på din profil for at tjekke.'],
+      'You choose, for friends and for everyone else, item by item: recent workouts, ranks and records, achievements, and workouts and hours. Your body weight is always private: only you can see it, and it can’t be turned on for others. Find it under Settings › Privacy › What friends and others see, or Edit profile. Use View as on your profile to check.',
+      'Du vælger selv, for venner og for alle andre, punkt for punkt: seneste træninger, ranks og rekorder, præstationer samt træninger og timer. Din kropsvægt er altid privat: Kun du kan se den, og den kan ikke slås til for andre. Find det under Indstillinger › Privatliv › Hvad venner og andre ser, eller Redigér profil. Brug View as på din profil for at tjekke.'],
     ['Can I change my username?', 'Kan jeg ændre mit brugernavn?',
       'Yes, under Edit profile. When accounts arrive, the app checks that no one else has it.',
       'Ja, under Rediger profil. Når konti kommer, tjekker appen, at ingen andre har det.'],
@@ -11725,8 +11739,8 @@ const FAQ = {
       'Open a friend under Friends while they train and tap Train together. A sheet shows what you share: you both always see each other’s exercise, sets and reps. Your weights are hidden until you turn on Show my weights, and you can turn it off at any time during the workout; your friend decides the same for their own. Tap Start together: your workout starts, if it has not, and at the top you choose You or your friend. Tap their name or swipe sideways to see their workout: their sets with weights and reps, which set they are on and what comes next. A padlock means they keep their weights hidden. It updates every 20 seconds, once your friend has tapped Train together with you too. When you are both done, You trained together shows both cards and your numbers side by side; volume and best lift only if you both shared your weights. You each save your own workout, and the weights are only shared while you train together. Tap × to stop.',
       'Åbn en ven under Venner, mens de træner, og tryk Træn sammen. Et ark viser, hvad I deler: I ser altid hinandens øvelse, sæt og reps. Dine vægte er skjult, indtil du slår Vis mine vægte til, og du kan slå det fra når som helst under træningen; din ven bestemmer det samme for sine egne. Tryk Start sammen: din træning starter, hvis den ikke er i gang, og øverst vælger du Dig eller din ven. Tryk på deres navn eller swipe sidelæns for at se deres træning: deres sæt med vægt og reps, hvilket sæt de er ved, og hvad der kommer bagefter. En hængelås betyder, at de holder deres vægte skjult. Det opdateres hvert 20. sekund, når din ven også har trykket Træn sammen med dig. Når I begge er færdige, viser I trænede sammen begge kort og jeres tal side om side; volumen og bedste løft kun, hvis I begge delte jeres vægte. I gemmer hver jeres træning, og vægtene deles kun, mens I træner sammen. Tryk × for at stoppe.'],
     ['What is the feed?', 'Hvad er feedet?',
-      'The feed shows your friends’ workouts, new ranks and new cards, and you can react with a flame, a dumbbell or a high five. It comes with friends on our server and is empty until then.',
-      'Feedet viser dine venners træninger, nye ranks og nye kort, og du kan reagere med en flamme, en håndvægt eller en high five. Det kommer med venner på vores server og er tomt indtil da.']
+      'The feed shows your friends’ workouts, new ranks and new cards, and you can react with a flame, a dumbbell or a high five. Tap a friend’s name to open their page. It comes with friends on our server and is empty until then.',
+      'Feedet viser dine venners træninger, nye ranks og nye kort, og du kan reagere med en flamme, en håndvægt eller en high five. Tryk på en vens navn for at åbne deres side. Det kommer med venner på vores server og er tomt indtil da.']
   ],
   profile: [
     ['Can I see the workouts behind my punches?', 'Kan jeg se træningerne bag mine klip?',
@@ -11887,8 +11901,8 @@ function helpSheetHtml(sec) {
    Take it again from Settings or from the ? on any screen. Keep TOUR in step with the app, like the FAQ. */
 const TOUR = [ // seven short stops, as listed on "You're set": the essentials, nothing more
   { s: 'today', sel: '#hero', t: ['Today: your next workout', 'I dag: din næste træning'], empty: ['Build your split, the days you train. Then your next workout shows here.', 'Byg dit split, de dage du træner. Så vises din næste træning her.'], x: ['Tap Start when you are at the gym: your card checks in. Or pick another day.', 'Tryk Start, når du er i fitness: dit kort tjekker ind. Eller vælg en anden dag.'], live: ['Your workout is running. Tap here to go back to it.', 'Din træning kører. Tryk her for at gå tilbage til den.'], tried: ['start', 'chooseDay'] },
-  { s: 'today', sel: '[data-act="start"]', alt: '#hero', t: ['Log sets with the number pad', 'Log sæt med taltastaturet'], x: ['Type weight and reps on the number pad and tick each set. The rest timer starts by itself, and a record turns the tick into a blue flame.', 'Skriv vægt og reps på taltastaturet, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv, og en rekord gør fluebenet til en blå flamme.'], live: ['Type weight and reps on the number pad and tick each set. The rest timer starts by itself, and a record turns the tick into a blue flame.', 'Skriv vægt og reps på taltastaturet, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv, og en rekord gør fluebenet til en blå flamme.'], tried: ['toggleSet'] },
-  { s: 'today', sel: '#todayCard', t: ['Your card gets a punch', 'Dit kort får et klip'], x: ['Each day you train is a punch on the back, made when you finish: tap the card to turn it. A full card deals you the next, up to Galaxy.', 'Hver dag, du træner, er et klip på bagsiden, som du får, når du afslutter: tryk på kortet for at vende det. Et fuldt kort giver dig det næste, op til Galakse.'], tried: ['openRecap', 'flipCard'] },
+  { s: 'today', sel: '[data-act="start"]', alt: '#hero', demo: 'sets', t: ['Log sets with the number pad', 'Log sæt med taltastaturet'], x: ['Type weight and reps on the number pad and tick each set. The rest timer starts by itself, and a record turns the tick into a blue flame.', 'Skriv vægt og reps på taltastaturet, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv, og en rekord gør fluebenet til en blå flamme.'], live: ['Type weight and reps on the number pad and tick each set. The rest timer starts by itself, and a record turns the tick into a blue flame.', 'Skriv vægt og reps på taltastaturet, og sæt flueben ved hvert sæt. Pausetimeren starter af sig selv, og en rekord gør fluebenet til en blå flamme.'], tried: ['toggleSet'] },
+  { s: 'today', sel: '#todayCard', demo: 'back', t: ['Your card gets a punch', 'Dit kort får et klip'], x: ['Each day you train is a punch on the back, made when you finish: tap the card to turn it. A full card deals you the next one, up to Galaxy.', 'Hver dag, du træner, er et klip på bagsiden, som du får, når du afslutter: tryk på kortet for at vende det. Et fuldt kort giver dig det næste kort, op til Galakse.'], tried: ['openRecap', 'flipCard'] },
   { s: 'routines', sel: '#activeSplit', alt: '[data-act="newRoutine"]', t: ['Splits you can share', 'Splits, du kan dele'], x: ['The days you train. Tap Edit to change them, or share one. Swipe to switch tabs.', 'De dage du træner. Tryk Edit for at ændre dem, eller del et. Swipe for at skifte fane.'], noSplit: ['A split is the days you train. Make your first one here. Swipe to switch tabs.', 'Et split er de dage, du træner. Lav dit første her. Swipe for at skifte fane.'], tried: ['openRoutine', 'newRoutine', 'shareSplit'] },
   { s: 'arena', sel: '#rankSection', t: ['Arena, ranks and friends', 'Arena, ranks og venner'], x: ['A rank for every lift, the leaderboard and your friends. A rank up gets its own screen after the workout.', 'En rank for hvert løft, ranglisten og dine venner. En ny rank får sin egen skærm efter træningen.'], tried: ['openRanks', 'openLift'] },
   { s: 'profile', sel: '#goalsCard', alt: '[data-act="editProfile"]', t: ['Profile and analysis', 'Profil og analyse'], x: ['Your card, goals and progress. Tap ? on any screen for help.', 'Dit kort, dine mål og din fremgang. Tryk ? på en skærm for hjælp.'], tried: ['newGoal', 'openHelp'] },
@@ -12185,13 +12199,21 @@ function tourCard(st) {
   tourEl.innerHTML = `<div class="tcard">
       <div class="thead"><span class="label">${i + 1} ${L('of', 'af')} ${n}</span><span class="tstate${tried ? ' done' : ''}">${tried ? ICON.check + L('Tried', 'Prøvet') : L('Not tried yet', 'Ikke prøvet endnu')}</span></div>
       <h2 id="tourT">${esc(L(...st.t))}</h2><p>${esc(L(...(state.active && st.live ? st.live : st.empty && !nextDay() ? st.empty : st.noSplit && !state.routines.length ? st.noSplit : st.x)))}</p>
-      <div class="tbar" aria-hidden="true"><span style="width:${((i + 1) / n * 100).toFixed(1)}%"></span></div>
+      ${tourDemo(i)}<div class="tbar" aria-hidden="true"><span style="width:${((i + 1) / n * 100).toFixed(1)}%"></span></div>
       <div class="tacts"><button class="btn-quiet" data-act="tourEnd">${L('End tour', 'Afslut')}</button><span style="flex:1"></span>
         ${i ? `<button class="chip" data-act="tourPrev">${L('Back', 'Tilbage')}</button>` : ''}<button class="btn tnext" data-act="tourNext">${i === n - 1 ? L('Finish', 'Færdig') : L('Next', 'Næste')}</button></div></div>`;
   tourEl.prepend(keep || Object.assign(document.createElement('div'), { className: 'tspot' }));
   if (!keep) tourEl.classList.add('tsnap');
   tourSettle(); // 0.62: place it once the target stands still, then show the card, instead of placing it twice and jumping
   tourEl.querySelector('[data-act="tourNext"]').focus({ preventScroll: true });
+}
+// 0.80.1: two stops tell about something that is not on the screen they light up: logging a set, and the back of the card. They get a small picture of it
+function tourDemo(i) {
+  const k = TOUR[i].demo; if (!k) return '';
+  const set = (n, kg, reps, pr) => `<div class="tdrow"><i>${n}</i><span class="tdf${pr ? ' act' : ''}">${kg}<small>kg</small></span><span class="tdf">${reps}<small>reps</small></span><span class="tdt${pr ? ' pr' : ''}">${pr ? prFlame(true, 22) : WK_CHECK}</span></div>`;
+  const body = k === 'sets' ? `${set(1, 80, 8)}${set(2, 85, 6, true)}<div class="tdrest"><span>${L('Rest', 'Pause')}</span>2:10</div>`
+    : `<div class="tdcard">${cardBack({ ...cardInfo(3) })}</div>`; // three punches on the first card
+  return `<div class="tdemo" aria-hidden="true">${body}</div>`;
 }
 let tourSettleId = 0;
 function tourSettle() { // waits for the target to stop moving (cards rising in, a picture loading), at most about a second
@@ -12218,6 +12240,8 @@ function tourPlace(e) {
   const r = el.getBoundingClientRect();
   Object.assign(spot.style, { opacity: '1', left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
   const below = vh - r.bottom - pad - 16, above = r.top - pad - 16;
+  if (below < ch + 8 && above < ch + 8 && vh - ch - 28 - (r.top - pad) < Math.min(60, r.height) && card.querySelector('.tdemo') && !tourEl.classList.contains('nodemo')) { // no room for the picture beside what is lit up: smaller, then without it
+    tourEl.classList.add(tourEl.classList.contains('demosm') ? 'nodemo' : 'demosm'); return tourPlace(); }
   const top = below >= ch + 8 ? r.bottom + pad + 12 : above >= ch + 8 ? r.top - pad - 12 - ch : vh - ch - 16;
   Object.assign(card.style, { top: Math.max(12, top) + 'px', bottom: 'auto' });
   if (below < ch + 8 && above < ch + 8) { // small screen: the card sits at the bottom, so light only the part of the element above it
@@ -13199,16 +13223,14 @@ function vFriendPage(f, prof) {
   const v = prof || {}, first = fFirst(f), c = fcInfo(f), live = f.live, sp = (NET.data.splits || {})[f.id];
   const B = (id) => BADGES.find((b) => b.id === id), rk = (t, div) => (Number.isInteger(t) && t >= 0 && t <= 6 ? { t, div: Number.isInteger(div) ? div : 1 } : null);
   const r = fRank(f) || (v.overall && rk(v.overall.t, v.overall.div)) || null;
-  const lockI = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 16, 1.8);
   const tile = (ic, val, k, vh) => `<div class="frtile">${ic}<span class="arfm"><b>${vh || esc(val)}</b><span>${esc(k)}</span></span></div>`;
   const traded = friendCards().some((x) => x.id === f.id);
-  // what they share, one row each (B2-Friend: Workouts this month, Best lift, Split, Body weight)
+  // what they share, one row each (B2-Friend: Workouts this month, Best lift, Split; never body weight)
   const rows = [];
   if (v.stats) rows.push([L('Workouts this month', 'Træninger denne måned'), esc(String(v.stats.month || 0))]);
   if (v.best && rk(v.best.t, v.best.div)) { const R = rk(v.best.t, v.best.div); rows.push([L('Best lift', 'Bedste løft'), `<span style="color:${tierInk(R.t)}">${esc(`${exName(v.best.exId)}, ${rankName(R)}`)}</span>`]); }
   const spName = (v.split && v.split.name) || (sp && sp.name) || '';
   if (spName) rows.push(['Split', esc(spName) + (v.split && v.split.more ? ` <i>${L(`+ ${v.split.more} more`, `+ ${v.split.more} mere`)}</i>` : ''), sp ? 'friendSplit' : '', true]);
-  if (prof) rows.push([L('Body weight', 'Kropsvægt'), `<span class="frhid">${lockI}${L('Hidden', 'Skjult')}</span>`]);
   const row = ([k, val, act, one]) => act ? `<button class="arsh frshr${one ? ' one' : ''}" data-act="${act}" data-id="${esc(f.id)}"><span>${esc(k)}</span><b>${val}</b>${ICON.next}</button>` : `<div class="arsh frshr${one ? ' one' : ''}"><span>${esc(k)}</span><b>${val}</b></div>`;
   // your duel with them: the live one, else the one waiting, else the last one
   const D = (NET.data.duels || []).filter((d) => d.friend && d.friend.id === f.id && d.state !== 'no'), du = D.find((d) => d.state === 'live') || D.find((d) => d.state === 'invite') || D.find((d) => d.state === 'done');
@@ -13352,7 +13374,8 @@ function siCard(x, c, X, Y, W, o = {}) { // the front of a card; small: only the
     if (![8, 9].includes(c.n)) x.shadowBlur = 3 * u;
     siText(x, c.name, X + 22 * u, Y + 140 * u, 700, 26 * u, V.fg, { max: 300 * u, min: 15 * u });
     let sx = X + 22 * u; [[L('Workouts', 'Træninger'), String(o.works != null ? o.works : c.total)], [L('Member since', 'Medlem siden'), String(c.since)], ['Streak', streakShort(c.st)]].forEach(([k, v], i) => {
-      const a = siText(x, k, sx, Y + 163 * u, 400, 12 * u, V.sub); let d = 0; if (i === 2) { x.save(); x.shadowBlur = 0; x.translate(sx, Y + 172 * u); x.scale(13 * u / 64, 16 * u / 80); x.fillStyle = V.str; x.fill(new Path2D(SI_FLAME)); x.restore(); d = 17 * u; }
+      if (i === 2 && ![8, 9].includes(c.n)) { x.shadowColor = 'rgba(20,4,16,.82)'; x.shadowBlur = 6 * u; } // the soft dark edge, as on the card
+      const a = siText(x, k, sx, Y + 163 * u, 400, 12 * u, V.sub); let d = 0; if (i === 2) { x.save(); x.translate(sx, Y + 172 * u); x.scale(13 * u / 64, 16 * u / 80); x.fillStyle = V.str; x.fill(new Path2D(SI_FLAME)); x.restore(); d = 17 * u; }
       const b = siText(x, v, sx + d, Y + 188 * u, 700, 22 * u, i === 2 ? V.str : V.fg) + d; sx += Math.max(a, b) + 28 * u; });
   }
   x.restore(); x.strokeStyle = 'rgba(255,255,255,.16)'; x.lineWidth = 2; siRound(x, X + 1, Y + 1, W - 2, H - 2, 22 * u); x.stroke();
@@ -13788,7 +13811,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '1 January 2027', da: '1. januar 2027', v: '0.80' };
+const PRIVACY_UPDATED = { en: '1 January 2027', da: '1. januar 2027', v: '0.80.1' };
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
     ['Without an account, everything you enter stays on this phone, and the app sends nothing to the developers or to anyone else. With an account, which you choose yourself, a copy of your training is kept on our server in the EU (Stockholm, Sweden), run by Supabase for us. You can also back up to your own server.', 'Uden en konto bliver alt, hvad du skriver, på denne telefon, og appen sender intet til udviklerne eller til andre. Med en konto, som du selv vælger, gemmes en kopi af din træning på vores server i EU (Stockholm, Sverige), som Supabase driver for os. Du kan også tage backup til din egen server.']]],
@@ -13808,7 +13831,7 @@ const PRIVACY = [
     ['When you trade cards, the link or QR code holds what your card shows: your name, your username, your punches, the year you started, the date, and your number of workouts, streak and rank if you let friends see them. It also holds a random number, so a newer card can take the place of the old one. It never holds your weights, your body weight or your workouts. Nothing is sent to a server; whoever gets the link or scans the code can read it.', 'Når du bytter kort, indeholder linket eller QR-koden det, dit kort viser: dit navn, dit brugernavn, dine klip, det år, du startede, datoen, og dit antal træninger, din streak og din rank, hvis du lader venner se dem. Den indeholder også et tilfældigt nummer, så et nyere kort kan erstatte det gamle. Den indeholder aldrig dine vægte, din kropsvægt eller dine træninger. Intet sendes til en server; den, der får linket eller scanner koden, kan læse det.'],
     ['Cards you keep from friends stay on this phone until you remove them.', 'Kort, du gemmer fra venner, bliver på denne telefon, indtil du fjerner dem.'],
     ['PRs you enter by hand on Ranks (the lift, kg, reps and the date) are kept with your workouts on this phone, and in your account’s copy if you have one.', 'PR’er, du selv skriver ind under Ranks (løftet, kg, reps og datoen), gemmes sammen med dine træninger på denne telefon og i din kontos kopi, hvis du har en.'],
-    ['Your choices of what friends may see (workouts and streak, ranks, splits, lifts and records, body weight, progress photos) are kept on this phone. Until accounts open, they only decide what is on the cards you send.', 'Dine valg af, hvad venner må se (træninger og streak, ranks, splits, løft og rekorder, kropsvægt, fremskridtsbilleder), gemmes på denne telefon. Indtil konti åbner, bestemmer de kun, hvad der står på de kort, du sender.'],
+    ['Your choices of what friends may see (workouts and streak, ranks, splits, lifts and records, progress photos) are kept on this phone. Until accounts open, they only decide what is on the cards you send.', 'Dine valg af, hvad venner må se (træninger og streak, ranks, splits, løft og rekorder, fremskridtsbilleder), gemmes på denne telefon. Indtil konti åbner, bestemmer de kun, hvad der står på de kort, du sender.'],
     ['A copy of the app itself so it works offline, with its font. It holds no personal data. The font is part of the app, so nothing is fetched from Google Fonts or any other site.', 'En kopi af selve appen, så den virker offline, med dens skrifttype. Den indeholder ingen personlige data. Skrifttypen er en del af appen, så intet hentes fra Google Fonts eller noget andet sted.']]],
   ['Your account', 'Din konto', [
     ['An account is your choice: the app works fully without one. When you create one, you tick a box to agree that your training is kept on our server, also your body weight and body measurements, which count as health data. The box is never ticked in advance. You can take that back at any time by deleting your account.', 'En konto er dit valg: appen virker fuldt ud uden. Når du opretter en, sætter du kryds for at give samtykke til, at din træning gemmes på vores server, også din kropsvægt og dine kropsmål, som tæller som helbredsoplysninger. Feltet er aldrig krydset af på forhånd. Du kan trække det tilbage når som helst ved at slette din konto.'],
@@ -13818,7 +13841,7 @@ const PRIVACY = [
     ['Emails: we send you a link to confirm your email, and a link when you ask for a new password. Nothing else.', 'Mails: vi sender dig et link for at bekræfte din e-mail, og et link, når du beder om en ny adgangskode. Intet andet.'],
     ['How long: as long as you have the account. Settings › Account › Delete my account deletes the account and the copy on the server at once. Log out only removes the login from this phone.', 'Hvor længe: så længe du har kontoen. Indstillinger › Konto › Slet min konto sletter kontoen og kopien på serveren med det samme. Log ud fjerner kun login fra denne telefon.']]],
   ['Friends and the leaderboards', 'Venner og ranglisterne', [
-    ['Only with an account. Your friends see your card (name, username, punches, the year you started) and your profile as you choose in Settings › Privacy › What friends see: your workouts and streak, bio, achievements, numbers, ranks, your active split, and your best weights only if you share lifts and records. While you train, they see the name of the day; while you train together with a friend, that friend sees your exercise, your sets and reps, and your weights only if you turn on Show my weights. That is deleted when the workout ends, at the latest after 6 hours. They never see your body weight.', 'Kun med en konto. Dine venner ser dit kort (navn, brugernavn, klip, det år, du startede) og din profil, som du vælger under Indstillinger › Privatliv › Hvad venner ser: dine træninger og din streak, bio, præstationer, tal, ranks, dit aktive split og dine bedste vægte, kun hvis du deler løft og rekorder. Mens du træner, ser de navnet på dagen; mens du træner sammen med en ven, ser den ven din øvelse, dine sæt og reps, og dine vægte kun hvis du slår Vis mine vægte til. Det slettes, når træningen slutter, senest efter 6 timer. De ser aldrig din kropsvægt.'],
+    ['Only with an account. Your friends see your card (name, username, punches, the year you started) and your profile as you choose in Settings › Privacy › What friends see: your workouts and streak, bio, achievements, numbers, ranks, your active split, and your best weights only if you share lifts and records. While you train, they see the name of the day; while you train together with a friend, that friend sees your exercise, your sets and reps, and your weights only if you turn on Show my weights. That is deleted when the workout ends, at the latest after 6 hours. Your body weight is always private: no one else can see it, and there is no setting that shows it.', 'Kun med en konto. Dine venner ser dit kort (navn, brugernavn, klip, det år, du startede) og din profil, som du vælger under Indstillinger › Privatliv › Hvad venner ser: dine træninger og din streak, bio, præstationer, tal, ranks, dit aktive split og dine bedste vægte, kun hvis du deler løft og rekorder. Mens du træner, ser de navnet på dagen; mens du træner sammen med en ven, ser den ven din øvelse, dine sæt og reps, og dine vægte kun hvis du slår Vis mine vægte til. Det slettes, når træningen slutter, senest efter 6 timer. Din kropsvægt er altid privat: Ingen andre kan se den, og der er ingen indstilling, der viser den.'],
     ['The feed shows your friends the name of each workout and how many exercises it had, for 14 days. It is deleted from the server after 60 days.', 'Feedet viser dine venner navnet på hver træning og hvor mange øvelser den havde, i 14 dage. Det slettes fra serveren efter 60 dage.'],
     ['The global leaderboard shows your name and your rank to everyone logged in, but only when your profile is public and shows ranks. In a duel your friend sees how many days you trained, or in a strength duel only your percent, never the weights.', 'Den globale rangliste viser dit navn og din rank til alle, der er logget ind, men kun når din profil er offentlig og viser ranks. I en duel ser din ven, hvor mange dage du har trænet, eller i en styrkeduel kun din procent, aldrig vægtene.'],
     ['When friends react to your workouts, the app can show you a notification behind the bell: at most one every 3 hours, gathered in one. Your phone remembers which reactions it has already counted, so the same reaction never counts twice. Turn it off under Settings › Notifications › Reactions.', 'Når venner reagerer på dine træninger, kan appen vise dig en notifikation bag klokken: højst én hver 3. time, samlet i én. Din telefon husker, hvilke reaktioner den allerede har talt, så den samme reaktion aldrig tæller to gange. Slå det fra under Indstillinger › Notifikationer › Reaktioner.'],
@@ -13855,8 +13878,15 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.80';
+const VERSION = '0.80.1';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.80.1', '2027-01-01', 'Tobias', [
+    ['Your body weight is always private. The choice to show it to friends or others is gone, and it is off for everyone who had turned it on. You still see it yourself', 'Din kropsvægt er altid privat. Valget om at vise den til venner eller andre er væk, og det er slået fra for alle, der havde slået det til. Du kan stadig selv se den', 'o'],
+    ['How your card works: the lines no longer run through the words, whatever your name and numbers', 'Sådan virker dit kort: linjerne går ikke længere gennem teksten, uanset dit navn og dine tal', 'f'],
+    ['How your card works says it in full: Fill the card to get the next one', 'Sådan virker dit kort siger det tydeligere: Fyld kortet, og få det næste', 'f'],
+    ['The streak on your card has a soft dark edge, so it is easy to read on every card', 'Streaken på dit kort har en blød, mørk kant, så den er nem at læse på alle kort', 'o'],
+    ['The tour shows what it tells about: logging a set with the rest timer and a record, and the punches on the back of your card', 'Rundvisningen viser det, den fortæller om: at logge et sæt med pausetimer og rekord, og klippene på bagsiden af dit kort'],
+    ['Tap a friend\'s name on any leaderboard or in the feed to open their page. Your own name opens your profile', 'Tryk på en vens navn på en rangliste eller i feedet for at åbne deres side. Dit eget navn åbner din profil']]],
   ['0.80', '2027-01-01', 'Tobias', [
     ['Train together with weight: see your friend\'s sets and reps and, if they turn it on, their weights. Swipe or tap their name to switch, and see You trained together at the end', 'Træn sammen med vægt: se din vens sæt og reps og, hvis de slår det til, deres vægte. Swipe eller tryk på navnet for at skifte, og se I trænede sammen til sidst'],
     ['Your weights are hidden from your friend until you turn on Show my weights, and you can turn it off during the workout. A padlock shows when your friend\'s weights are hidden', 'Dine vægte er skjult for din ven, indtil du slår Vis mine vægte til, og du kan slå det fra under træningen. En hængelås viser, når din vens vægte er skjult'],
@@ -17405,6 +17435,7 @@ const A = {
   cardPaste() { const el = document.getElementById('cardIn'), v = el ? el.value.trim() : ''; if (!v) { if (el) el.focus(); return; } if (!readCardCode(v)) { toast(L('That is not a card code', 'Det er ikke en kort-kode')); return; } closeModal(); openCardCode(v); },
   cardKeep() { const q = ui.cardIn; if (!q) return; const old = friendCards().find((x) => x.id === q.f.id); if (old && old.t > q.f.t) { closeModal(); toast(L('You already have a newer card', 'Du har allerede et nyere kort')); return; }
     state.cards = [...friendCards().filter((x) => x.id !== q.f.id), { ...q.f, got: Date.now() }].slice(-200); ui.cardIn = null; closeModal(); numReset(); syncBadges(); save(true); if (state.settings.onboarded && !state.active) { ui.stack = []; tab('friends'); } else render(); toast(L(`${fcName(q.f)} is among your friends`, `${fcName(q.f)} er blandt dine venner`)); },
+  openMe() { ui.side = false; ui.profTab = 'profile'; tab('profile'); }, // your own name on a leaderboard
   openFriendCard(d) { ui.fcId = d.id; go('friendCard'); window.scrollTo(0, 0); friendSplitPeek(d.id); },
   cardForget(d) { const was = state.cards; state.cards = was.filter((x) => x.id !== d.id); numReset(); syncBadges(); save(true); back(); toast(L('Card removed', 'Kortet er fjernet'), () => { state.cards = was; }); },
   // punches
