@@ -2055,10 +2055,10 @@ with sync_playwright() as p:
     # settings: version + changelog
     page.locator('nav [data-s="profile"]').click(); act(page, "openSettings")
     check(page.title() == "KAJZEN Training Club", f"app is named KAJZEN Training Club ({page.title()})")
-    check(page.locator("#appVersion").inner_text() == "0.80", "Settings shows version 0.80")
+    check(page.locator("#appVersion").inner_text() == "0.80.1", "Settings shows version 0.80.1")
     setgo(page, "setAbout"); check(page.locator("#howCalcRow").count() == 0, "How it is calculated is on the main Settings page, not in About too"); check("Tobias Sejer Lind & Victor Aaby Aaes" in page.locator("#madeBy").inner_text(), "About says who made the app"); act(page, "openChangelog")
     check(page.locator("#v0_42").is_visible() and page.locator("#v0_41").is_visible() and page.locator("#v0_40").is_visible() and page.locator("#v0_39").is_visible() and page.locator("#v0_38_1").is_visible() and page.locator("#v0_38").is_visible() and page.locator("#v0_37").is_visible() and page.locator("#v0_36").is_visible() and page.locator("#v0_35").is_visible() and page.locator("#v0_34").is_visible() and page.locator("#v0_33").is_visible() and page.locator("#v0_32").is_visible() and page.locator("#v0_31").is_visible() and page.locator("#v0_30").is_visible() and page.locator("#v0_29").is_visible() and page.locator("#v0_28").is_visible() and page.locator("#v0_27").is_visible() and page.locator("#v0_26").is_visible() and page.locator("#v0_25").is_visible() and page.locator("#v0_24").is_visible() and page.locator("#v0_23").is_visible() and page.locator("#v0_22").is_visible() and page.locator("#v0_21").is_visible() and page.locator("#v0_20").is_visible() and page.locator("#v0_19").is_visible() and page.locator("#v0_18").is_visible() and page.locator("#v0_17").is_visible() and page.locator("#v0_16").is_visible() and page.locator("#v0_15").is_visible() and page.locator("#v0_14").is_visible() and page.locator("#v0_13").is_visible() and page.locator("#v0_12").is_visible() and page.locator("#v0_11").is_visible() and page.locator("#v0_10").is_visible() and page.locator("#v0_9").is_visible() and page.locator("#v0_8").is_visible() and page.locator("#v0_7").is_visible() and page.locator("#v0_1").is_visible() and page.locator("#v0_7 .cl").count() >= 8, "changelog lists 0.19 down to 0.1")
-    check(page.locator("#v0_80").get_by_text("Current").is_visible() and page.locator("#v0_79").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
+    check(page.locator("#v0_80_1").get_by_text("Current").is_visible() and page.locator("#v0_80").get_by_text("Current").count() == 0 and page.locator("#v0_19 .cl").count() >= 6, "current version marked")
     check(page.locator("#v0_37 li.cl").count() == 10 and page.locator("#v0_37 li.cl b").first.text_content() == "A sign-in screen first" and page.locator("#v0_36 li.cl").count() == 4 and page.locator("#v0_36 li.cl b").first.text_content() == "A new name" and page.locator("#v0_35 li.cl").count() == 16 and page.locator("#v0_66 li.cl").first.evaluate("e => getComputedStyle(e, '::before').content") != "none", "the changelog is a bullet list, with the lead of each change in bold")
     grp = page.evaluate("() => [CHANGELOG.every(([, day, who, xs]) => /^\\d{4}-\\d\\d-\\d\\d$/.test(day) && who && xs.length && xs.every((x) => x.length === 2 || (x.length === 3 && ['f', 'o'].includes(x[2])))), [...document.querySelectorAll('#v0_66 h3')].map((e) => e.textContent), document.querySelectorAll('.sxcl details[open]').length, document.querySelectorAll('.sxcl li.cl').length === CHANGELOG.reduce((t, [, , , xs]) => t + xs.length, 0)]")
     check(grp == [True, ["New", "Fixes", "Other"], 1, True], f"0.66: every version is sorted into New, Fixes and Other, and only the newest is open ({grp})")
@@ -2806,7 +2806,7 @@ with sync_playwright() as p:
     act(page, "sendContact"); check(page.locator("#contact").is_visible(), "an empty message is not sent")
     page.locator('[data-act="contactKind"][data-k="bug"]').click(); page.locator("#contactText").fill("The timer stops when the phone locks")
     mt = st(page, "contactMailto()")
-    check(mt.startswith("mailto:") and "subject=KAJZEN%200.80%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.80%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
+    check(mt.startswith("mailto:") and "subject=KAJZEN%200.80.1%3A%20A%20bug" in mt and "The%20timer%20stops" in mt and "KAJZEN%200.80.1%20%C2%B7" in mt, f"the email is written with the kind, the message and the app version ({mt[:120]})")
     check(mt.startswith("mailto:?") and "no contact address yet" in page.locator("#contactAddr").inner_text() and "choose who to send it to" in page.locator("#contactAddr").inner_text(), "no address yet: Contact us says so, and that you choose the recipient")
     act(page, "contactInfo"); check("%C2%B7%20en%20%C2%B7" not in st(page, "contactMailto()"), "the app version and phone can be left out")
     check(page.locator(".back").inner_text().strip() == "Privacy", "Contact us goes back to Privacy")
@@ -2928,6 +2928,22 @@ with sync_playwright() as p:
     act(page, "back"); time.sleep(0.3)
     page.evaluate("() => { ui.stack = []; tab('profile'); go('settings'); go('setSetup'); }"); page.locator("#cardGuideRow").click(); time.sleep(0.3)
     check(st(page, "ui.screen") == "cardGuide", "Settings › Setup › How your card works opens it too")
+    # 0.80.1: no line in the card guide runs through another label and no labels overlap, whatever the name, the numbers, the language and the width
+    KGX = """(W) => { const ci = cardInfo, lang = state.settings.lang, bad = []; window.__kgStill = true;
+      for (const l of ['en', 'da']) for (const [nm, tot, n] of [['test', 305, 53], ['B', 0, 0], ['Bo', 1250, 104], ['Andreas', 48, 7], ['Tobias Sejer Lind', 305, 53], ['Ø'.repeat(34), 12, 3]]) {
+        state.settings.lang = l; cardInfo = () => ({ ...ci(cardStart(18) + 25), name: nm, total: tot, since: 2025, user: 'test', rank: { t: 3, div: 1 }, st: { n, per: 'week' } }); KG.played = false; ui.screen = 'cardGuide'; render();
+        const st = document.getElementById('kgStage'); st.dataset.ready = ''; kgInit();
+        for (const side of ['front', 'back']) { const sd = st.querySelector('.kg' + side), T = [...sd.querySelectorAll('.kgt')].map((t) => ({ i: t.dataset.i, s: t.textContent, l: t.offsetLeft, r: t.offsetLeft + t.offsetWidth, y: t.offsetTop }));
+          T.forEach((a) => T.forEach((b) => { if (a.i < b.i && a.y === b.y && a.l < b.r && b.l < a.r) bad.push([l, nm, a.s + ' / ' + b.s]); }));
+          sd.querySelectorAll('.kgl').forEach((g) => g.querySelectorAll('path').forEach((p) => { for (let q = 0, n2 = p.getTotalLength(); q <= n2; q += 2) { const z = p.getPointAtLength(q), h = T.find((t) => t.i !== g.dataset.i && z.x > t.l - 1 && z.x < t.r + 1 && z.y > t.y + 2 && z.y < t.y + 16); if (h) { bad.push([l, nm, 'line ' + g.dataset.i + ' through ' + h.s]); break; } } })); } }
+      cardInfo = ci; state.settings.lang = lang; window.__kgStill = false; KG.played = false; render(); return bad; }"""
+    vp_ = page.viewport_size
+    for w_ in (320, 375, 390, 440):
+        page.set_viewport_size({"width": w_, "height": 844}); page.wait_for_timeout(100); bad_ = page.evaluate(KGX, w_)
+        check(bad_ == [], f"0.80.1: How your card works at {w_}: every line goes clear of the other words ({bad_[:3]})")
+    page.set_viewport_size(vp_); page.wait_for_timeout(100)
+    ol = page.evaluate("""() => { const d = document.createElement('div'); document.body.appendChild(d); const o = []; for (let n = 1; n <= TOP_CARD; n++) { d.innerHTML = cardFront({ ...cardInfo(cardStart(n)) }); const e = d.querySelector('.kstr'), c = getComputedStyle(e).textShadow; if (/rgba\\(20, 4, 16/.test(c)) o.push(n); } d.remove(); return o; }""")
+    check(ol == [n for n in range(1, 20) if n not in (8, 9)], f"0.80.1: the streak has a dark edge on every card with light text ({ol})")
     act(page, "back"); time.sleep(0.3)
     page.evaluate("() => { state.settings.lang = 'en'; closeModal(); ui.stack = []; tab('today'); }")
     # 0.75: every achievement is a card in the member card's shape, as wide as 1.5 times the old stamp, with its kind's mark and its own mark inside
@@ -3006,6 +3022,9 @@ with sync_playwright() as p:
         bad_ = tp.evaluate(TT, mode_)
         check(bad_ == [], f"0.70: every tour stop points at something that is on its screen ({mode_}: {bad_ or 'all there'})")
     check(tp.locator("#tour").count() == 0 and st(tp, "ui.screen") == "today" and st(tp, "!state.active"), "and the check leaves the tour closed on Today")
+    # 0.80.1: the two stops about something that is not on the screen show a small picture of it, and only those two
+    dm = tp.evaluate("""async () => { const o = []; for (let i = 0; i < TOUR.length; i++) { tourGo(i); await new Promise((r) => setTimeout(r, 60)); const d = document.querySelector('#tour .tdemo'); o.push(!d ? 0 : d.querySelector('.kback') ? 'back' + d.querySelectorAll('.khole.on,.kholes .on').length : 'sets' + d.querySelectorAll('.tdrow').length + (d.querySelector('.prfl') && d.querySelector('.tdrest') ? '+' : '')); } A.tourEnd(); return o; }""")
+    check(dm == [0, "sets2+", "back3", 0, 0, 0, 0], f"0.80.1: the tour shows two sets with a record and the rest timer, and the back of a card with three punches ({dm})")
     tp.locator("#streakHome").click(); time.sleep(0.4); tp.keyboard.press("Escape"); time.sleep(0.3)
     check(st(tp, "!!state.tried.openSide"), "tapping something the tour shows is remembered")
     tp.reload(); time.sleep(0.3)
@@ -3590,7 +3609,7 @@ with sync_playwright() as p:
     page.locator("#pgym").fill("Shit Gym"); act(page, "saveProfile")
     check("friendly" in page.locator("#toast").inner_text() and page.get_by_role("heading", name="Edit profile").is_visible(), "gym names are kept friendly too")
     page.locator("#pgym").fill("   Fitness    World   "); page.locator('[data-act="profPrivate"]').click()
-    check(page.locator("#privacyEdit .row").count() == 1 and page.locator('#whoEdit [data-v="all"][disabled]').count() == 5 and "private" in page.locator("#whoNote").inner_text().lower(), "0.69: a private profile greys out Everyone, so only Friends or Only me can be chosen")
+    check(page.locator("#privacyEdit .row").count() == 1 and page.locator('#whoEdit [data-v="all"][disabled]').count() == 4 and "private" in page.locator("#whoNote").inner_text().lower(), "0.69: a private profile greys out Everyone, so only Friends or Only me can be chosen")
     act(page, "saveProfile")
     check(st(page, "state.settings.gym") == "Fitness World" and st(page, "state.settings.style") == "bodybuilding" and st(page, "privacy().private") is True, "saved: tidy gym name, Bodybuilding, private")
     check(page.locator("#privateTag").count() == 1, "profile says Private")
@@ -3618,19 +3637,26 @@ with sync_playwright() as p:
     page.locator("#pubShowW").click(); page.wait_for_timeout(200); check(page.locator("#pubWorkouts").count() == 0, "and Hide closes them")
     one = page.evaluate("(() => { const e = [...document.querySelectorAll('.arsh.one b')][0]; return !e || [e.textContent === activeRoutine().name, e.getBoundingClientRect().height < 30]; })()")
     check(one == [True, True] or one is True, f"the split you share is one line, only the one you follow ({one})")
-    check(page.locator("#pubBody").count() == 0 and "only what you chose" in page.locator("#viewAsNote").inner_text(), "bodyweight is hidden from friends until you turn it on")
+    check(page.locator("#pubBody").count() == 0 and "only what you chose" in page.locator("#viewAsNote").inner_text(), "body weight is never on your profile as friends see it")
     act(page, "back"); act(page, "editProfile")
-    check(page.locator("#whoEdit .whorow").count() == 5 and page.locator("#friendsEdit").count() == 0 and page.locator('#whoEdit [data-k="body"][data-v="me"]').get_attribute("aria-pressed") == "true", "0.69: Edit profile has one list, Who sees what, with Everyone, Friends or Only me per item, and bodyweight on Only me")
-    page.locator('[data-act="profWho"][data-k="body"][data-v="friends"]').click(); page.locator('[data-act="profWho"][data-k="workouts"][data-v="me"]').click(); act(page, "saveProfile")
-    check(st(page, "privacy().friends.body") and not st(page, "privacy().friends.workouts"), "your choices for friends are saved")
+    check(page.locator("#whoEdit .whorow").count() == 4 and page.locator("#friendsEdit").count() == 0 and page.locator('#whoEdit [data-k="body"]').count() == 0, "0.69: Edit profile has one list, Who sees what, with Everyone, Friends or Only me per item, and body weight is no choice (0.80.1)")
+    page.locator('[data-act="profWho"][data-k="workouts"][data-v="me"]').click(); act(page, "saveProfile")
+    check(not st(page, "privacy().friends.workouts"), "your choices for friends are saved")
     page.evaluate("() => A.viewAs()"); page.wait_for_timeout(200); page.locator('[data-act="viewAsMode"][data-v="friend"]').click()
-    check(page.locator("#pubBody").count() == 1 and page.locator("#pubWorkouts").count() == 0, "View as a friend shows bodyweight and hides recent workouts, as chosen")
+    check(page.locator("#pubBody").count() == 0 and page.locator("#pubWorkouts").count() == 0, "View as a friend hides recent workouts, as chosen")
     page.evaluate("() => { state.settings.privacy.friends = {}; ui.stack = []; go('settings'); }"); setgo(page, "setPrivacy")
-    check("Friends see 6 of 8" in page.locator("#whoSeesRow").inner_text() and "bodyweight hidden" in page.locator("#whoSeesRow").inner_text(), "Settings › Privacy says what friends see")
+    check("Friends see 6 of 7" in page.locator("#whoSeesRow").inner_text(), "Settings › Privacy says what friends see")
     act(page, "openWhoSees"); time.sleep(0.2)
-    check(st(page, "ui.screen") == "whoSees" and page.locator("#friendsSee .switch").count() == 6 and page.locator("#friendsMore .switch").count() == 2 and page.locator("#whoSees .kc").count() == 1, "and opens What friends see, with your card as friends see it (0.42)")
-    page.locator('[data-act="whoFriend"][data-k="body"]').click(); check(st(page, "privacy().friends.body") is True, "a switch there saves at once")
-    page.locator('[data-act="whoFriend"][data-k="body"]').click()
+    check(st(page, "ui.screen") == "whoSees" and page.locator("#friendsSee .switch").count() == 5 and page.locator("#friendsMore .switch").count() == 2 and page.locator("#whoSees .kc").count() == 1, "and opens What friends see, with your card as friends see it (0.42)")
+    page.locator('[data-act="whoFriend"][data-k="photos"]').click(); check(st(page, "privacy().friends.photos") is True, "a switch there saves at once")
+    page.locator('[data-act="whoFriend"][data-k="photos"]').click()
+    # 0.80.1: body weight is always private: no switch, an old choice to show it does nothing, and it is in nothing that others see
+    bw_ = page.evaluate("""() => { const keep = JSON.stringify(state.settings.privacy || null), ws = state.body.weights, scr = ui.screen, va = ui.viewAs, stk = ui.stack; state.body.weights = [...ws, { t: Date.now(), kg: 87.3 }]; numReset();
+      state.settings.privacy = { private: false, show: { body: true }, friends: { body: true } }; A.whoFriend({ k: 'body' }); const o = [document.querySelectorAll('#whoSees [data-k="body"]').length, 'body' in privacy().friends || 'body' in privacy().show];
+      for (const m of ['public', 'friend']) { ui.viewAs = m; ui.screen = 'publicProfile'; render(); o.push(/87[.,]3|body ?weight|kropsvægt/i.test(document.querySelector('main').innerText)); }
+      o.push(JSON.stringify(typeof cardCode === 'function' ? readCardCode(cardCode()) : {}).includes('87.3'));
+      state.settings.privacy = JSON.parse(keep) || undefined; state.body.weights = ws; ui.viewAs = va; ui.screen = scr; ui.stack = stk; numReset(); render(); return o; }""")
+    check(bw_ == [0, False, False, False, False], f"0.80.1: body weight is always private, also when an old choice says otherwise ({bw_})")
     act(page, "back"); act(page, "back"); page.evaluate("() => { ui.stack = []; tab('profile'); }"); page.evaluate("() => A.viewAs()"); page.wait_for_timeout(200)
     page.locator('[data-act="viewAsMode"][data-v="friend"]').click()
     pill = page.evaluate("""() => { const p = document.querySelector('#pubAbout .pfriend'); const mid = (r) => r.top + r.height / 2; const t = document.createRange(); t.selectNodeContents([...p.childNodes].filter((n) => n.textContent.trim()).pop());
@@ -3640,7 +3666,7 @@ with sync_playwright() as p:
     act(page, "back")
     act(page, "editProfile"); page.locator('[data-act="profPrivate"]').click()
     page.locator('[data-act="profWho"][data-k="workouts"][data-v="me"]').click()
-    check(all(page.locator(f'[data-act="profWho"][data-k="{k}"][aria-pressed="true"]').count() == 1 for k in ("workouts", "ranks", "badges", "stats", "body")) and page.locator('[data-act="profWho"][data-k="workouts"][aria-pressed="true"]').get_attribute("data-v") == "me", "each item has exactly one choice, and workouts is now Only me")
+    check(all(page.locator(f'[data-act="profWho"][data-k="{k}"][aria-pressed="true"]').count() == 1 for k in ("workouts", "ranks", "badges", "stats")) and page.locator('[data-act="profWho"][data-k="workouts"][aria-pressed="true"]').get_attribute("data-v") == "me", "each item has exactly one choice, and workouts is now Only me")
     act(page, "saveProfile")
     page.evaluate("() => A.viewAs()"); page.wait_for_timeout(200)
     check(page.locator("#lockedCard").count() == 0 and page.locator("#pubWorkouts").count() == 0 and page.locator("#pubRanks").count() == 1, "public profile: workouts hidden by choice, ranks shown")
@@ -5093,6 +5119,21 @@ NET.data.together = { friend: F[0], ex: 'bench', set: 4, of: 4 };
     rx = fr.evaluate("""async () => { closeModal(); NET.live = true; window.__sent = []; NET.send = async (m, p, b) => { __sent.push([m, p, b && b.kind]); return {}; };
       A.feedReact({ id: 'p2', k: 'clap' }); const a = [NET.data.feed[1].mine, NET.data.feed[1].reacts.clap]; A.feedReact({ id: 'p2', k: 'clap' }); a.push(NET.data.feed[1].mine, NET.data.feed[1].reacts.clap); await new Promise((r) => setTimeout(r, 50)); NET.live = false; return [a, __sent]; }""")
     check(rx == [["clap", 4, None, 3], [["POST", "/feed/p2/react", "clap"], ["POST", "/feed/p2/react", None]]], f"with the server live, a reaction counts at once and is sent, and a second tap takes it back ({rx})")
+    # 0.80.1: a name opens the person: in the feed, on the Arena and on the whole leaderboard. Your own name opens your profile, and someone who is not your friend is not a button
+    fr.locator('#post-p1 .fphead').click(); fr.wait_for_timeout(200); nmz = [st(fr, "[ui.screen, ui.fcId]")]
+    fr.evaluate("""() => { window.__b0 = NET.data.board; window.__nl = NET.live; const you = { name: 'Me', score: 9, n: 2, w: 5, pos: 5, id: 'me', you: true }, E = [['jonas001', 'Jonas Vang'], ['freja001', 'Freja Lund'], ['stranger', 'Some One'], ['mads0001', 'Mads Holm']].map(([id, name], i) => ({ id, name, score: 18 - 2 * i, n: 9 - i, w: 20, pos: i + 1, you: false })); E.push(you);
+      const q = { entries: E, me: you, total: 5 }; NET.data.board = { global: { overall: q, streak: q }, friends: { overall: q, streak: q } }; }""")
+    for by_ in ("rank", "streak"):
+        go_ = f"() => {{ ui.stack = ['arena']; ui.lbScope = 'global'; ui.lbLift = 'overall'; ui.lbBy = '{by_}'; ui.screen = 'leaderboard'; render(); }}"
+        fr.evaluate(go_); nmz.append(fr.evaluate("() => [document.querySelectorAll('#podium button.who').length, document.querySelectorAll('#lbList button.lbrow').length, [...document.querySelectorAll('#podium .who')].filter((e) => /Some One/.test(e.textContent)).map((e) => e.tagName).join()]"))
+        fr.locator('#podium .p2 .who').click(); fr.wait_for_timeout(200); nmz.append(st(fr, "[ui.screen, ui.fcId]"))
+        fr.evaluate("() => A.back()"); fr.wait_for_timeout(200); nmz.append(st(fr, "ui.screen"))
+        fr.locator('#lbList .lbrow:not(.me)').first.click(); fr.wait_for_timeout(200); nmz.append(st(fr, "[ui.screen, ui.fcId]"))
+        fr.evaluate(go_); fr.locator('#lbList .lbrow.me').click(); fr.wait_for_timeout(200); nmz.append(st(fr, "[ui.screen, ui.profTab]"))
+    one_ = [[2, 2, "DIV"], ["friendCard", "freja001"], "leaderboard", ["friendCard", "mads0001"], ["profile", "profile"]]
+    check(nmz == [["friendCard", "jonas001"]] + one_ + one_, f"0.80.1: a tap on a name opens the friend's page, your own opens your profile, others are not buttons ({nmz})")
+    fr.evaluate("() => { const q = NET.data.board.friends.overall; NET.data.board.friends.overall = { ...q, entries: [{ ...q.entries[4], pos: 1 }, { ...q.entries[0], pos: 2 }] }; ui.stack = []; ui.arScope = 'friends'; ui.arBy = 'rank'; tab('arena'); }"); fr.locator('#arFriendList .arfrow.me').click(); fr.wait_for_timeout(200)
+    check(st(fr, "ui.screen") == "profile", "0.80.1: your own row on the Arena opens your profile"); fr.evaluate("() => { NET.data.board = window.__b0; ui.lbBy = 'rank'; }")
     fr.evaluate("() => { ui.stack = ['friends']; A.openFriendCard({ id: 'jonas001' }); }"); fr.wait_for_timeout(300)
     check(fr.locator("#friendActs .arbtn").count() == 3 and fr.locator("#friendLive").count() == 1 and "Push A" in fr.locator("#friendLive").inner_text() and fr.locator("#friendStats .frtile").count() == 4 and "@jonas.pr" in fr.locator(".frname").inner_text(), "a friend's page: name and username, Challenge, Train together, Copy split, that they train now, and rank, workouts, streak and the year they started"); shot(fr, "077_friend")
     fr.click("#friendMore"); fr.wait_for_timeout(300)
