@@ -3121,7 +3121,7 @@ html[data-theme="light"] .bLeg .b{opacity:1}
 .bWide{grid-column:span 2}
 .dB .bTime{display:flex;align-items:center;gap:14px}
 .bTime .bIc{width:46px;height:46px;border-radius:15px;background:var(--fg);color:var(--bg);display:grid;place-items:center;flex:none}
-.bTime .bV{margin-top:4px;font-size:28px;white-space:normal}
+.bTime .bV{margin-top:4px;font-size:min(28px,7vw);white-space:normal;overflow-wrap:normal;word-break:keep-all}
 .bTime .l{flex:1;min-width:0}
 .bMus{display:flex;gap:3px;margin-top:12px;height:22px;align-items:flex-end}
 .bMus i{flex:1;background:var(--raised2);border-radius:2px}.bMus i.z{opacity:.35}
@@ -11520,7 +11520,7 @@ function vBadges() {
 /* ---------- Help: a ? on every screen opens the FAQ for that part of the app ----------
    KEEP IT CURRENT: every release reads through FAQ, fixes what changed and sets FAQ_VERSION to VERSION.
    The tests fail when FAQ_VERSION is behind VERSION, so an update can't ship with an old FAQ. */
-const FAQ_VERSION = '0.79';
+const FAQ_VERSION = '0.80';
 const faqSections = () => [['today', L('Today', 'I dag')], ['workout', L('Workout', 'Træning')], ['routines', L('Routines', 'Rutiner')], ['arena', 'Arena'], ['friends', L('Friends', 'Venner')], ['profile', L('Profile', 'Profil')], ['settings', L('Settings', 'Indstillinger')]];
 const FAQ = {
   today: [
@@ -13788,7 +13788,7 @@ function exImgHtml(id, cls) { // '' when the exercise has no muscles to show
 /* ---------- privacy policy ----------
    Written from what the code does. If the app ever sends data anywhere (fetch, beacons, cookies, a server),
    update this policy first: tests/test_app.py fails while the code sends something the policy says it does not. */
-const PRIVACY_UPDATED = { en: '31 December 2026', da: '31. december 2026', v: '0.79' };
+const PRIVACY_UPDATED = { en: '1 January 2027', da: '1. januar 2027', v: '0.80' };
 const PRIVACY = [
   ['In short', 'Kort fortalt', [
     ['Without an account, everything you enter stays on this phone, and the app sends nothing to the developers or to anyone else. With an account, which you choose yourself, a copy of your training is kept on our server in the EU (Stockholm, Sweden), run by Supabase for us. You can also back up to your own server.', 'Uden en konto bliver alt, hvad du skriver, på denne telefon, og appen sender intet til udviklerne eller til andre. Med en konto, som du selv vælger, gemmes en kopi af din træning på vores server i EU (Stockholm, Sverige), som Supabase driver for os. Du kan også tage backup til din egen server.']]],
@@ -13855,8 +13855,21 @@ function vPrivacyPolicy() {
 }
 
 /* ---------- changelog ---------- */
-const VERSION = '0.79';
+const VERSION = '0.80';
 const CHANGELOG = [ // version, the day it was uploaded, who uploaded it (from the history on GitHub), and its changes. Each change: English, Danish and its group: nothing = new, f = fixed, o = other
+  ['0.80', '2027-01-01', 'Tobias', [
+    ['Train together with weight: see your friend\'s sets and reps and, if they turn it on, their weights. Swipe or tap their name to switch, and see You trained together at the end', 'Træn sammen med vægt: se din vens sæt og reps og, hvis de slår det til, deres vægte. Swipe eller tryk på navnet for at skifte, og se I trænede sammen til sidst'],
+    ['Your weights are hidden from your friend until you turn on Show my weights, and you can turn it off during the workout. A padlock shows when your friend\'s weights are hidden', 'Dine vægte er skjult for din ven, indtil du slår Vis mine vægte til, og du kan slå det fra under træningen. En hængelås viser, når din vens vægte er skjult'],
+    ['Ranks: add or edit your PR right on each lift, without logging a set', 'Ranks: tilføj eller ret din PR direkte på hvert løft, uden at logge et sæt'],
+    ['A friend\'s page shows everything the app knows about them', 'En vens side viser alt, appen ved om dem', 'o'],
+    ['Friends, the feed and leaderboards open at once, and the app asks the server much less often', 'Venner, feed og ranglister åbner med det samme, og appen spørger serveren meget sjældnere', 'o'],
+    ['Buttons that send something can\'t be tapped twice, and the server limits friend requests, reactions, challenges and searches sent in a short time', 'Knapper, der sender noget, kan ikke trykkes to gange, og serveren begrænser venneanmodninger, reaktioner, udfordringer og søgninger sendt på kort tid', 'o'],
+    ['Notifications when friends react to your workouts now work, because the server sends who reacted', 'Notifikationer, når venner reagerer på dine træninger, virker nu, fordi serveren sender, hvem der reagerede', 'o'],
+    ['Today, Friends and the summary laid out as in the drafts, with the bell and help in one button', 'I dag, Venner og opsummeringen sat op som i skitserne, med klokken og hjælp i én knap', 'o'],
+    ['The streak on the member card is orange again', 'Streak på medlemskortet er orange igen', 'f'],
+    ['No doubled New split title', 'Ingen dobbelt Nyt split-titel', 'f'],
+    ['On a small phone, the best time tile in Analysis no longer cuts the day in two', 'På en lille telefon deler feltet med det bedste tidspunkt i Analyse ikke længere dagen i to', 'f'],
+  ]],
   ['0.79', '2026-12-31', 'Tobias', [
     ['The whole app in the new B2 glass look, in dark and light: content sits on calm glass panels with a thin rim, buttons are raised glass, and one panel on each screen has a coloured edge', 'Hele appen i det nye B2-glas-look, i mørkt og lyst: indhold ligger på rolige glaspaneler med en tynd kant, knapper er hævet glas, og ét panel på hver skærm har en farvet kant', 'o'],
     ['Light theme: a soft grey background, white panels with a gentle shadow, green switches, and rank names in darker rank colours that are easy to read', 'Lyst tema: en blød grå baggrund, hvide paneler med en svag skygge, grønne kontakter og ranknavne i mørkere rankfarver, der er lette at læse', 'o'],
