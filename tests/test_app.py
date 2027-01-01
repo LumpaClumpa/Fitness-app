@@ -1892,7 +1892,7 @@ with sync_playwright() as p:
         page.locator("#recapBtn").click()
     check({"intro", "workouts", "time", "streak", "outro"} <= seen, f"recap slides seen: {sorted(seen)}")
     expect(page.locator("#greeting")).to_be_visible(); ok("Done on the last slide closes the recap")
-    check(page.locator("#recapHome").count() == 0, "recap prompt hidden once seen")
+    check(page.locator('#recapHome[data-p="week"]').count() == 0, "recap prompt hidden once seen (on 1 January the year recap may show instead)")
     # monthly recap from the side menu, close button
     page.locator("#sideBtn").click(); page.wait_for_timeout(400)
     page.locator('#sideRecaps [data-p="month"]').click()
@@ -2195,9 +2195,9 @@ with sync_playwright() as p:
       const tab2 = (p, all) => { ui.stack = []; ui.period = p; ui.anAll = !!all; ui.profTab = 'analysis'; tab('profile'); };
       const txt = (sel, i = 0) => (document.querySelectorAll(sel)[i] || {}).textContent;
       for (const p of [30, 90, 365]) { const o = out[p] = {}; tab2(p); o.tile = num(txt('#ovSets .bV')); o.label = txt('#ovSets .bK');
-        A.openReview(); o.rv = ui.rvPeriod; o.review = num(document.querySelectorAll('#reviewCompare .krvc')[2].textContent);
-        ui.stack = []; ui.trTab = 'insights'; go('training'); o.ins = num(document.querySelectorAll('#insCompare .cmprow')[1].querySelector('b').textContent);
-        o.nums = num([...document.querySelectorAll('#metrics .metric')].find((x) => /Hard sets/.test(x.textContent)).querySelector('.v').textContent); }
+        A.openReview(); o.rv = ui.rvPeriod; o.review = num(txt('#reviewCompare .krvc', 2));
+        ui.stack = []; ui.trTab = 'insights'; go('training'); o.ins = num(document.querySelectorAll('#insCompare .cmprow')[1]?.querySelector('b')?.textContent);
+        o.nums = num([...document.querySelectorAll('#metrics .metric')].find((x) => /Hard sets/.test(x.textContent))?.querySelector('.v')?.textContent); }
       tab2(30, true); out.all = num(txt('#ovSets .bV')); out.week = txt('#ovWeek'); ui.anAll = false; ui.trTab = 'graph'; return out; }"""
     hs = page.evaluate("""() => { const keep = JSON.stringify(state); window.__keepHS = keep; const T = Date.now(), S = (kg, type) => ({ kg, reps: 8, type: type || 'normal' });
       const w = { id: 'hs1', name: 'Push', start: T - 80 * 60000, end: T - 1000, ex: [
